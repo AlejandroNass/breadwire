@@ -11,6 +11,7 @@
    ============================================================ */
 
 import { newCircuit, addComp, removeComp, DEVICES, LED_COLORS } from './model.js';
+import { save as saveCircuit, load as loadCircuit } from './store.js';
 import { simulate as solve, errorText } from './solver.js';
 import { createSchematic, netColor } from './schematic.js';
 import { createView2d } from './view2d.js';
@@ -55,7 +56,11 @@ const PALETTE = [
    Estado
    ------------------------------------------------------------ */
 const S = {
-  circuit: EXAMPLES[0].build(),
+  /* Se arranca con lo que hubiera guardado: recargar ya no borra el
+     trabajo. Si lo guardado no tiene forma de circuito (versión vieja,
+     escritura a medias), `loadCircuit()` devuelve null y se abre el
+     ejemplo de siempre. */
+  circuit: loadCircuit() || EXAMPLES[0].build(),
   result: null,
   sel: null,
   armed: null,
@@ -87,6 +92,22 @@ function render() {
   });
 }
 
+/* ---------- guardado ----------
+   Todo cambio de estado acaba pidiendo un repintado, así que el guardado
+   se cuelga de ahí y no de cada acción: mover, girar, tender un cable,
+   borrar y cambiar un valor pasan todos por el mismo sitio. Se espera un
+   poco (arrastrar una pieza pide un repintado por cuadro) y se vuelca al
+   cerrar la pestaña, que si no se perdería lo de los últimos 400 ms. */
+let guardarTimer = 0;
+function persist() {
+  clearTimeout(guardarTimer);
+  guardarTimer = setTimeout(() => { saveCircuit(S.circuit); }, 400);
+}
+function persistNow() {
+  clearTimeout(guardarTimer);
+  saveCircuit(S.circuit);
+}
+
 function doRender() {
   if (S.view === 'sch') {
     sch.render();
@@ -98,6 +119,7 @@ function doRender() {
   /* El panel se rehace aquí y no sólo al seleccionar: cualquier cambio
      (mover, girar, tender un cable) puede cambiar la pieza activa. */
   renderPanel();
+  persist();
 }
 
 /* ------------------------------------------------------------
@@ -415,9 +437,20 @@ function boot() {
     else if (e.key === 'w' || e.key === 'W') { S.mode = 'wire'; S.armed = null; S.wireFrom = null; syncTools(); render(); }
   });
 
+  /* El guardado se vuelca al cerrar o al esconder la pestaña: el retardo
+     de 400 ms está bien para arrastrar, pero no para despedirse. */
+  window.addEventListener('pagehide', persistNow);
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') persistNow();
+  });
+
   simulate();
   renderPanel();
   setView('sch');
+  /* Se guarda ya lo que hay en pantalla: así el primer «recargar» abre
+     esto y no el ejemplo, que es lo que espera quien acaba de mover una
+     pieza. */
+  persistNow();
 }
 
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);

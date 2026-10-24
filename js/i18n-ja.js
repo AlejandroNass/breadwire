@@ -281,6 +281,7 @@ export const JA = {
   'Contador de rizado de 14 etapas': '14 段リップルカウンタ',
   'Fichero de registros de 4 × 4': '4×4 レジスタファイル',
   'Monoestable doble redisparable (RC en ticks)': 'デュアル再トリガ可能モノステーブル（RC はティック単位）',
+  'Registro de desplazamiento con latch de 8 bits': '8 ビットシフトレジスタ（出力ラッチ付き）',
 
   /* --- barra del entorno digital --- */
   'Montaje': '組み立て',

@@ -299,8 +299,8 @@ async function run() {
     assert.equal(Math.round(b1.h), Math.round(b0.w));
   });
 
-  /* ---------- 11. las 118 piezas giran sin perder patas ---------- */
-  test('girar no pierde ninguna pata en las 118 piezas del catálogo', () => {
+  /* ---------- 11. todas las piezas giran sin perder patas ---------- */
+  test('girar no pierde ninguna pata en las 119 piezas del catálogo', () => {
     const ids = Object.keys(LAB_CHIPS);
     let revisadas = 0;
     for (const id of ids) {
@@ -325,7 +325,8 @@ async function run() {
       }
       revisadas++;
     }
-    assert.equal(revisadas, 118);
+    assert.equal(revisadas, Object.keys(LAB_CHIPS).length);
+    assert.equal(revisadas, 119, 'el catálogo cambió de tamaño: revisa que la pieza nueva también gire');
   });
 
   console.log('\n' + passed + ' ok, ' + failed + ' fallos');

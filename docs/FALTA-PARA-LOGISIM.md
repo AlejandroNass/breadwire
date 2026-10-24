@@ -112,6 +112,17 @@ en §2 con su motivo. La verificación es nueva y es la que faltaba:
 y ninguna puede contestar «esa acción todavía no hace nada».
 
 
+**Revisión del 24 oct (octava pasada: 59 de 69, y el VHDL de salida entra).**
+El VHDL estaba en `na` con un motivo que no aguanta: «hace falta un sintetizador».
+Exportar un `.vhd` no sintetiza nada, escribe texto. Entra *Simular → Generar
+ficheros de simulación VHDL* (`js/digital/vhdl.js`), con 14 comprobaciones de
+unidad y una pulsación real en Chrome que comprueba la descarga. La aplicación
+queda en **59 de 69** y las **10** que no aplican siguen siendo las mismas de
+fuera del editor. En esa misma tanda entran el `74HC595` (catálogo, **119
+piezas**), el guardado del simulador analógico y el repositorio `git`; el detalle
+está en §4.26 de `docs/PROYECTO.md`.
+
+
 ---
 
 ## 1. La biblioteca: 74 de 74 piezas, y 69 de 69 integrados
@@ -172,22 +183,28 @@ puede hacer un motor de asentamiento, así que se porta tal cual
 defecto (10 kΩ, 100 nF) el pulso dura un tick a cualquier frecuencia razonable,
 igual que allí. El motivo escrito estaba mal, no el integrado.
 
-Deuda dentro de la biblioteca, ya anotada en §8: `matrix` (el DotMatrix de
-Logisim) existe y simula, pero **no tiene dibujo**; `twopinled` y `buzzer` tampoco
-(este último además está mudo: sin `AudioContext`).
+**Deuda que había aquí y ya no está.** Este párrafo decía que `matrix` (el
+DotMatrix de Logisim) existía y simulaba pero **no tenía dibujo**, y que
+`twopinled` y `buzzer` tampoco, con el zumbador además mudo. Comprobado en el
+código el 24 oct: es falso desde hace tandas. `circuit.js` reserva banda a los
+tres (`matrixBand()` para el DotMatrix, `HAS_VISUAL = { twopinled, buzzer }` para
+los otros dos), `schematic-editor.js` los dibuja (`buzzerMarkup()`) y
+`js/digital/audio.js` les da voz (`updateBuzzers` / `updateBuzzersLab`, con
+interruptor de sonido). Se deja escrito para que nadie lo vuelva a apuntar como
+pendiente.
 
-## 2. La aplicación: 58 de 69 entradas de menú
+## 2. La aplicación: 59 de 69 entradas de menú
 
 Las 69 son las de Logisim (`S.get` de `Menu{File,Edit,Project,Simulate,Help}.java`:
-13 + 17 + 19 + 14 + 6). De ellas **58 se pulsan** y **11 no aplican**, con el
+13 + 17 + 19 + 14 + 6). De ellas **59 se pulsan** y **10 no aplican**, con el
 motivo escrito y la fila apagada en la barra:
 
 | Menú | Logisim | Aquí | Las que no aplican, y por qué |
 | --- | --- | --- | --- |
 | Archivo | 13 | **10** | cerrar la ventana, salir y extraer el proyecto ejecutable: son del proceso de escritorio o producen un `.jar` de Java |
 | Edición | 17 | **17** | ninguna: el z-order (24 oct), los puntos de control del símbolo (24 oct) y el historial con sus menús están dentro |
-| Proyecto | 19 | **15** | añadir/importar VHDL y cargar bibliotecas de Logisim o `.jar`: VHDL es para una FPGA y un `.jar` son clases Java compiladas |
-| Simular | 14 | **11** | habilitar y generar VHDL, y el visor de ensamblador: ídem, son del procesador que se carga en la FPGA |
+| Proyecto | 19 | **15** | añadir/importar VHDL y cargar bibliotecas de Logisim o `.jar`: el VHDL de **entrada** es para una FPGA y un `.jar` son clases Java compiladas. El de **salida** sí se hace (§4.26) |
+| Simular | 14 | **12** | habilitar la simulación VHDL (no hay nada que simular: aquí no hay FPGA) y el visor de ensamblador, que es del procesador que se carga en ella. «Generar ficheros de simulación VHDL» **sí** se hace desde el 24 oct |
 | Ayuda | 6 | **5** | el sitio del proyecto: breadwire no se publica en un sitio, se abre con `node tools/serve.js` desde la carpeta |
 
 **Lo que entró el 24 oct, por tandas.** En la tercera, vectores de prueba,
@@ -208,9 +225,18 @@ el proyecto entero:
   `open`, `order`), y al abrirlo se recuperan; el archivo de proyecto y el de una
   hoja suelta son el mismo formato.
 
+**Y en la octava, el VHDL de salida** (§4.26 del proyecto): *Simular → Generar
+ficheros de simulación VHDL* escribe un `.vhd` con `entity`, `architecture rtl`,
+`std_logic_vector` y `ieee.numeric_std`. El motivo por el que estaba en `na`
+—«hace falta un sintetizador»— era falso: **exportar no es sintetizar**, sólo es
+escribir texto. Se traducen compuertas, `buf`, negador, constante, VCC/GND,
+multiplexores, decodificadores, sumadores, restadores y comparadores (con signo).
+Lo que no se traduce **se declara** en la cabecera del fichero y en el aviso de
+estado; un `.vhd` que parece completo y no lo es sería peor que no exportarlo.
+
 **Las cuatro que se notaban ya no están**: medio paso, estado arriba/abajo,
 z-order y los tres de ayuda entraron entre la tercera y la sexta tanda. Ninguna
-de las 11 que quedan hace falta para dibujar, simular y montar un circuito en una
+de las 10 que quedan hace falta para dibujar, simular y montar un circuito en una
 protoboard, ni para traerse un ejercicio de Logisim.
 
 ## 3. Lo que breadwire tiene y Logisim no
@@ -271,8 +297,8 @@ Cinco números, según qué signifique «acabar»:
 | **La biblioteca TTL, por integrados** | **100 %** (69 de 69) | nada: el **74123** entró el 24 oct con la cuenta de ticks de Logisim |
 | **Dibujar, simular y montar** (lo que se usa) | **100 %** | **nada pendiente** |
 | **Traerse un ejercicio de Logisim** | **100 %** | `.circ` 2.7.2 → esquemático + tabla, 93,4 % de patas sobre cable, resto declarado con su nombre |
-| **Las entradas de menú** | **84 %** (58 de 69) | las 11 que no son funciones del editor: ventana, proceso, `.jar` y VHDL (§2) |
-| **Logisim entero, clon incluido** | **~97 %** | nada de lo que queda se usa; ver «lo que no pienso hacer» |
+| **Las entradas de menú** | **86 %** (59 de 69) | las 10 que no son funciones del editor: ventana, proceso, `.jar` y la FPGA (§2) |
+| **Logisim entero, clon incluido** | **~98 %** | nada de lo que queda se usa; ver «lo que no pienso hacer» |
 
 Una «jornada» = lo que ha costado el menú Wiring de un día: piezas + símbolos +
 pruebas + documentación + `dist`.

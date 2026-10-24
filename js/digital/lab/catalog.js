@@ -399,9 +399,50 @@ const BASE_CHIPS = {
     }
   },
 
+  /* ---------- 74595 · registro de desplazamiento con latch ----------
+     La pieza que enseña a multiplicar salidas: entra un bit cada flanco de
+     SRCLK y los ocho no salen a la vez, salen cuando RCLK los copia al
+     latch. Es lo que hace falta para gobernar un display o 16 LEDs con
+     tres patas del micro.
+
+     El modelo es el del datasheet, no una aproximación: el registro de
+     desplazamiento (SRCLK) y el latch (RCLK) son dos estados separados,
+     SRCLR borra **sólo** el registro (activo a 0) y QH' saca el registro,
+     no el latch, que es justo lo que permite encadenar dos 595.
+
+     OE (activo a 0) apaga las ocho salidas del latch. Aquí se apagan a 0
+     y no a alta impedancia, como el resto del catálogo: el motor de la
+     placa maneja 0 y 1, y decir «z» sería mentir sobre lo que se simula. */
+  '74595': {
+    name: '74HC595', title: 'Registro de desplazamiento con latch de 8 bits',
+    pins: 16, vcc: 16, gnd: 8,
+    pinNames: {
+      1: 'QB', 2: 'QC', 3: 'QD', 4: 'QE', 5: 'QF', 6: 'QG', 7: 'QH', 8: 'GND',
+      9: "QH'", 10: 'SRCLR', 11: 'SRCLK', 12: 'RCLK', 13: 'OE', 14: 'SER', 15: 'QA', 16: 'VCC'
+    },
+    init: () => ({ sr: 0, lat: 0 }),
+    update(v, s, ctx) {
+      /* El borrado serie es asíncrono y activo a 0: no espera al reloj. */
+      if (b(v, 10) === 0) s.sr = 0;
+      /* Flanco de subida de SRCLK: entra SER por abajo (QA es el último
+         bit que entró) y lo que había en QH se va por QH'. */
+      if (ctx.prev[11] === 0 && b(v, 11)) s.sr = ((s.sr << 1) | b(v, 14)) & 255;
+      /* Flanco de subida de RCLK: el latch copia el registro entero. */
+      if (ctx.prev[12] === 0 && b(v, 12)) s.lat = s.sr;
+    },
+    outputs(v, s) {
+      const oe = b(v, 13);
+      const out = {};
+      /* QA…QH salen del LATCH, en el orden de patas del DIP. */
+      [15, 1, 2, 3, 4, 5, 6, 7].forEach((p, i) => { out[p] = oe ? 0 : (s.lat >> i) & 1; });
+      /* QH' sale del registro y no le afecta OE. */
+      out[9] = (s.sr >> 7) & 1;
+      return out;
+    }
+  },
+
   /* ---------- decodificador BCD a 7 segmentos ---------- */
-  '7447': {
-    name: '74LS47', title: 'BCD a 7 segmentos (activo a 0)',
+  '7447': {    name: '74LS47', title: 'BCD a 7 segmentos (activo a 0)',
     pins: 16, vcc: 16, gnd: 8,
     pinNames: {
       1: 'B', 2: 'C', 3: 'LT', 4: 'BI', 5: 'RBI', 6: 'D', 7: 'A', 8: 'GND',
@@ -960,7 +1001,7 @@ export const CHIP_GROUPS = [
     chips: [
       '74160', '74161', '74162', '74163', '74164', '74165', '74166', '74168',
       '74169', '74170', '74190', '74191', '74192', '74193', '74194', '74195',
-      '74196', '74197', '7495', '74669'
+      '74196', '74197', '74595', '7495', '74669'
     ]
   },
   {

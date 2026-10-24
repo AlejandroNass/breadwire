@@ -297,6 +297,7 @@ export const DICT = {
     'Contador de rizado de 14 etapas': '14-stage ripple counter',
     'Fichero de registros de 4 × 4': '4 × 4 register file',
     'Monoestable doble redisparable (RC en ticks)': 'Dual retriggerable monostable (RC in ticks)',
+    'Registro de desplazamiento con latch de 8 bits': '8-bit shift register with output latch',
     'Montaje': 'Assembly',
     'Paso': 'Step',
     'Un paso de reloj': 'One clock step',

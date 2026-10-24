@@ -2,7 +2,7 @@
 
 // Run: node tests/symbols.test.js
 //
-// Los símbolos de los 118 integrados del catálogo.
+// Los símbolos de los 119 integrados del catálogo.
 //
 // Hasta hoy once familias compartían el mismo bloque redondeado y sólo se
 // distinguían por la sigla de dentro: un registro, un biestable y un
@@ -17,7 +17,7 @@
 //   · las burbujas de nivel bajo sólo van en patas de ENTRADA, porque una
 //     burbuja de más es un dato falso en un catálogo que se coteja con el
 //     datasheet;
-//   · los 118 tienen símbolo y familia.
+//   · los 119 tienen símbolo y familia.
 
 const assert = require('node:assert/strict');
 const path = require('node:path');
@@ -84,8 +84,8 @@ async function run() {
   const familias = [...new Set(ids.map(id => (chipMeta(id) || {}).family).filter(Boolean))];
 
   /* ---------- 1. todas las piezas tienen símbolo ---------- */
-  test('los 118 integrados del catálogo tienen símbolo y familia', () => {
-    assert.equal(ids.length, 118);
+  test('los 119 integrados del catálogo tienen símbolo y familia', () => {
+    assert.equal(ids.length, 119);
     const sinSimbolo = ids.filter(id => !chipMeta(id));
     assert.deepEqual(sinSimbolo, [], 'sin símbolo: ' + sinSimbolo.join(', '));
     const sinFamilia = ids.filter(id => !(chipMeta(id) || {}).family);

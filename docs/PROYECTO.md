@@ -1366,7 +1366,7 @@ hace este motor al asentar, así que se porta la misma cuenta
 fórmulas). Con los valores por defecto (10 kΩ, 100 nF) el pulso dura un tick a
 cualquier frecuencia razonable, que es exactamente lo que pasa en Logisim. Con
 esto la biblioteca TTL queda en **69 de 69** y el catálogo en **118 piezas**
-(117 integrados + la PLA).
+(117 integrados + la PLA). Con el `74HC595` (§4.26) son **119**: 118 + la PLA.
 
 **Puntos de control del símbolo** (`editAddControlItem` / `editRemoveControlItem`).
 Son los vértices del trazo: `artControlShapes()`, `artControlPoints()`,
@@ -1472,6 +1472,75 @@ Barrido completo: **37 sondas, todas en verde** (se saltan tres que van contra
 `dist/`). Suite: **35 suites · 1071 comprobaciones · 0 fallos · 95 s**;
 `--fast`, **33 · 1063 · 11 s**.
 
+### 4.26 Cerrar el capítulo: VHDL, el 595, el guardado y el repositorio (24 oct 2026)
+
+La pregunta era si el capítulo del constructor digital se podía cerrar diciendo
+«está todo». Se cerró, pero antes hubo que tapar los cuatro agujeros que el
+informe anterior nombraba y uno más que apareció al taparlos.
+
+**VHDL de salida (`js/digital/vhdl.js`, ~370 líneas).** La entrada del menú
+*Proyecto → Exportar VHDL* existía como `na` con el motivo «hace falta un
+sintetizador». El motivo era malo: exportar no necesita sintetizador, sólo
+escribir texto. Ahora genera un `.vhd` con `entity`/`architecture rtl`,
+`std_logic`/`std_logic_vector`, `ieee.numeric_std` (nunca `std_logic_arith`) y
+concurrentes `… when … else`. Traduce compuertas (`and`/`or`/`xor`/`nand`/`nor`/
+`xnor`/`not`), `buf`, `negator`, `const`, `power`/`ground`, `mux`, `decoder`,
+`adder`/`subtractor` (acarreo en señal aparte y resultado ensanchado con
+`resize(unsigned(x), n)`) y `comparator` (firmado o no).
+
+Lo que **no** se traduce no se calla: cada pieza sin traducción se declara en la
+cabecera del fichero y en un comentario al final, y el estado lo dice
+(«VHDL exportado en X: N piezas traducidas, M declaradas sin traducir»). Un
+fichero que parece completo y no lo es sería peor que no exportar.
+
+Tres trampas del lenguaje que costaron un rato y están en `tests/vhdl.test.js`
+(14 comprobaciones): el nombre de la entidad no puede coincidir con el de un
+puerto (se renombra), `clk` **no** es palabra reservada de VHDL pero `in` sí (se
+prefija `p_`), y los acentos se transliteran (`Sumá` → `Suma`). El reloj se
+emite como puerto y **no** cuenta como pieza sin traducir.
+
+**`74HC595`.** El único hueco del catálogo que se notaba al montar. Registro de
+desplazamiento y latch **separados** (`s.sr` y `s.lat`), que es lo que hace el
+chip de verdad: `SRCLK` desplaza, `RCLK` copia, `OE` sólo apaga las salidas y
+`QH'` sale del registro, no del latch. 13 comprobaciones contra el datasheet,
+incluida la que más se equivoca: **encadenar dos** muestreando `QH'` **antes**
+del flanco compartido. El catálogo pasa a **119 piezas** (88 del 097 + 30 de
+Logisim + la PLA).
+
+**El simulador analógico ya guarda.** `js/sim/store.js` guarda en
+`wireboard.sim.v1` con lista blanca de los siete tipos de dispositivo, tira los
+cables que apuntan a piezas que ya no están, renumera `seq` y devuelve `null`
+ante basura (JSON roto, versión desconocida, `localStorage` de sólo lectura en
+modo privado). Se guarda con retardo de 400 ms al final de `doRender()` y a la
+fuerza en `pagehide`/`visibilitychange`. 12 comprobaciones de unidad con un
+`localStorage` falso y 9 en Chrome real (colocar, recargar, seguir).
+
+**`git init`.** El `.gitignore` estaba escrito desde hacía tandas, pero no había
+repositorio. El primer `git add -A` metió `crumb-desencriptado/` (3,1 GB) y se
+llevó por delante el shell; añadidas las reglas, `git rm -r --cached .` y
+`git gc --prune=now`, el repositorio queda en **4,5 MB y 251 ficheros**
+(commit `420077b`).
+
+**Los cuatro recuentos que se quedaron atrás.** Al entrar el 595, cuatro suites
+se pusieron rojas (`catalog-all`, `chip-symbols`, `rotate`, `symbols`) por
+números escritos a mano: 118 → 119 y 58 → 59 secuenciales. Estaba bien que
+fallaran —es lo que se les pide— pero el arreglo no es cambiar el número: en
+`catalog-all` el total pasa a ser una constante `TOTAL`/`SECUENCIALES` y en
+`rotate` se compara contra `Object.keys(LAB_CHIPS).length`, con un literal al
+lado que avisa de que el catálogo cambió de tamaño. Cinco literales sueltos fue
+justo el problema.
+
+También se movieron a la papelera los seis guiones de depuración
+(`tools/_dbg-*.mjs`, `_dbg-*.cjs`, `_prueba-vhdl.mjs`) que se habían quedado en
+`tools/`: un `tools/_*` que no sea `_pw.cjs` es basura de una sesión.
+
+Cierre medido: **38 suites · 1114 comprobaciones · 0 fallos · 86 s**;
+`--fast`, **36 · 1106 · 10 s**. Menús de Logisim: **59 de 69** (10 `na`, todas
+de Java, FPGA o proceso de escritorio). Las 53 entradas con acción se pulsan de
+verdad en `tools/t-menu-all.cjs` (41 ok), incluida la nueva de VHDL, que
+comprueba la descarga, el sufijo `.vhd`, `entity … is`, `architecture rtl of`,
+las dos bibliotecas `ieee` y el mensaje de estado.
+
 ## 5. Capa compartida
 
 - **Tema** (`js/theme.js` + `css/theme.css`): claro/oscuro y color de acento; la
@@ -1505,15 +1574,16 @@ Todo en `localStorage`, con prefijo `wireboard.`:
 | `wireboard.tutorial.v1` | si el tutorial ya se vio |
 | `wireboard.editor` / `wireboard.statusbar` / `wireboard.inspector` | preferencias de la UI |
 
-El simulador analógico no persiste su estado (deuda conocida). El laboratorio
-digital sí: guarda el montaje en `wireboard.digital.lab.v1` y lo restaura al
-recargar; mientras el montaje sea la traducción automática, la clave se borra.
+El simulador analógico **sí persiste** desde el 24 oct (§4.26): `wireboard.sim.v1`
+en `js/sim/store.js`, con lista blanca de los siete tipos y basura descartada. El
+laboratorio digital guarda el montaje en `wireboard.digital.lab.v1` y lo restaura
+al recargar; mientras el montaje sea la traducción automática, la clave se borra.
 
 ## 7. Calidad
 
 ```
-node tools/test.js                                    35 suites · 1071 ok
-node tools/test.js --fast                             33 suites · 1063 ok   (11 s)
+node tools/test.js                                    38 suites · 1114 ok
+node tools/test.js --fast                             36 suites · 1106 ok   (10 s)
 ```
 
 `tools/test.js` es el «npm test» del proyecto (no hay `package.json` a
@@ -1534,6 +1604,9 @@ node tests/rotate.test.js                               16 ok
 node tests/symbols.test.js                               9 ok
 node tests/circ-import.test.js                          19 ok
 node tests/logisim-ttl.test.js                          34 ok
+node tests/chip-595.test.js                             13 ok
+node tests/vhdl.test.js                                 14 ok
+node tests/sim-store.test.js                            12 ok
 node tests/appearance.test.js                           25 ok
 node tests/sub-layout.test.js                           12 ok
 node tests/logisim-menus.test.js                        16 ok
@@ -1596,7 +1669,7 @@ con `tools/t-chips.cjs`; el ida y vuelta plano ⇄ placa, con `tools/t-sync.cjs`
 (las dos aceptan `BW_URL`).
 
 `tests/chip-symbols.test.js` es el vigilante del símbolo de cada integrado
-(§4.6): los 118 con familia, sin patas solapadas, todas dentro de la caja, las
+(§4.6): las 119 con familia, sin patas solapadas, todas dentro de la caja, las
 de señal con punto de conexión y VCC/GND sin él, las salidas del símbolo contra
 las que escribe el modelo (sondeando con doce patrones), NAND/XOR/7474/74161
 leídos por las redes del plano y el puente plano ⇄ placa.
@@ -1761,24 +1834,28 @@ el host.
 | Tres sondas muertas quedaron fuera de `tools/` el 24 oct | `t-digital`, `t-digital-full` y `t-digital-zoom` volcaban números de la página antigua y esperaban `#svgSchD`/`#tabTruth`, que ya no existen: salían como tres fallos que no eran del programa. Están en `backup/2026-10-24-sondas-muertas/` con el motivo. Lo que miraban lo cubren `t-audit-features`, `t-display*`, `t-board-views`, `t-circ` y `t-menu-all` |
 | Los subcircuitos no se anidan | Una hoja puede usar subcircuitos guardados y hojas importadas, pero un subcircuito no puede contener otro. El `.circ` sí se importa desde el 24 oct (§4.22) |
 | El **PLA de la placa** es fijo 4 × 8 × 4 | El del esquemático ya es 1–8 × 1–8 con términos ilimitados; el de la placa es un DIP-14 y no se redimensiona, que es lo correcto |
-| La biblioteca va **74/74** de categorías y **69/69** de TTL; los menús, 58/69 | Las 11 que faltan no son funciones del editor: son de Java, de VHDL, de la FPGA o del proceso de escritorio (cerrar la ventana, salir, cargar un `.jar`). Inventario en `docs/FALTA-PARA-LOGISIM.md` §2 y §5 |
-| **Falta `git init`** | El `.gitignore` está escrito y correcto, pero no hay repositorio: lo único que protege el trabajo es `backup/` a mano |
-| El simulador analógico **no guarda nada** | `js/sim/` no toca `localStorage`: recargar borra el circuito, y es lo único del programa que pierde trabajo del usuario |
-| No hay **`74HC595`** | Es el único hueco del catálogo que se nota al montar (`docs/CRUMB-INVENTARIO.md` §6): registro de desplazamiento con latch, la pieza con la que se enseña a multiplicar salidas |
+| La biblioteca va **74/74** de categorías y **69/69** de TTL; los menús, **59/69** | Las 10 que faltan no son funciones del editor: son de Java, de la FPGA o del proceso de escritorio (cerrar la ventana, salir, cargar un `.jar`). El VHDL de salida sí se hace desde el 24 oct (§4.26). Inventario en `docs/FALTA-PARA-LOGISIM.md` §2 y §5 |
+| ~~Falta `git init`~~ | **Cerrado el 24 oct (§4.26).** Repositorio creado, primer commit `420077b`, 251 ficheros y 4,5 MB. Costó un susto: el primer `git add -A` metió `crumb-desencriptado/` (3,1 GB) porque no estaba en `.gitignore`, y hubo que rehacerlo con `git rm -r --cached .` + `git gc --prune=now` |
+| ~~El simulador analógico no guarda nada~~ | **Cerrado el 24 oct (§4.26).** `js/sim/store.js` guarda en `wireboard.sim.v1` con lista blanca de los siete tipos, tira los cables huérfanos y reconstruye `seq`; probado con 12 comprobaciones de unidad y 9 en Chrome real (recargar y seguir) |
+| ~~No hay `74HC595`~~ | **Cerrado el 24 oct (§4.26).** Modelo con registro y latch separados, familia `shift`, grupo «Registros y contadores», 13 comprobaciones contra el datasheet (incluido el encadenado de dos). El catálogo pasa a **119 piezas** |
 
 ## 9. Siguiente paso razonable
 
-**Logisim está cerrado** (24 oct, séptima tanda, §4.24): biblioteca **74/74** de
-categorías, **69/69** de TTL, **58/69** entradas de menú —las 11 que quedan son
-de Java, VHDL o del proceso de escritorio—, dibujar, simular y montar al 100 %, y
-**traerse un ejercicio de Logisim** al 100 % (`.circ`, hojas con árbol,
-apariencia y disposición de la hoja). Cada una de las 52 entradas con acción se
-pulsa de verdad en `tools/t-menu-all.cjs`. El inventario está en
-**`docs/FALTA-PARA-LOGISIM.md`** §2 y §5.
+**Logisim está cerrado** (24 oct, octava tanda, §4.24 y §4.26): biblioteca
+**74/74** de categorías, **69/69** de TTL, **59/69** entradas de menú —las 10
+que quedan son de Java, de la FPGA o del proceso de escritorio—, dibujar, simular
+y montar al 100 %, **traerse un ejercicio de Logisim** al 100 % (`.circ`, hojas
+con árbol, apariencia y disposición de la hoja) y **sacar el VHDL** de lo que se
+dibuja. Cada una de las 53 entradas con acción se pulsa de verdad en
+`tools/t-menu-all.cjs`. El inventario está en **`docs/FALTA-PARA-LOGISIM.md`**
+§2 y §5.
 
-Lo que queda no es «terminar el clon», es **no perder lo hecho**: `git init`
-(media hora), guardar el simulador analógico (media jornada) y añadir el
-`74HC595` (media jornada). El orden y el porqué están en §6 de ese documento.
+Los tres agujeros que quedaban **están tapados** (§4.26): `git init`, guardar el
+simulador analógico y el `74HC595`. Lo que queda de verdad son dos cosas de
+fondo, y ninguna es una función que falte del editor:
+
+- **Buses en la placa**: un bus de 8 en el 2D sigue siendo ocho cables.
+- **Subcircuitos anidados**: un subcircuito no puede contener otro.
 
 Cerrado el 24 oct (§4.14): las tres piezas mudas, las tipografías locales, la
 suite del analógico, los duplicados que se podían unificar, el aviso de
@@ -1791,13 +1868,9 @@ sentido, el valor flotante «Z» y el conflicto «E», los cables con varios
 quiebros, los vectores de prueba, simular en continuo desde el plano, el registro
 con estadísticas y el buscador de la paleta.
 
-1. Importar `.circ` de Logisim (2–3 j; el XML cambia entre 2.x y 5.x y las patas
-   de cada compuerta se colocan con la geometría de Logisim). Hay ficheros de
-   prueba reales en `SimuladorDigital_097/…/recursos/sitio/examples/*.circ`.
-2. Editor de apariencia del subcircuito (2 j).
-3. Hojas múltiples con árbol y «marcar como principal» (1,5 j).
-4. Persistencia del simulador analógico, con las mismas claves `wireboard.*`.
-5. Buses en la placa (una línea con derivaciones en vez de ocho cables).
-6. El `74HC595` (el hueco más visible frente a CRUMB, `docs/CRUMB-INVENTARIO.md`).
-7. `git init` (ya hay `.gitignore`).
-8. Lo que falta del 097, por orden de uso (`docs/FALTA-DEL-097.md`).
+Orden si se sigue:
+
+1. Buses en la placa (una línea con derivaciones en vez de ocho cables).
+2. Subcircuitos anidados.
+3. Editor de apariencia del subcircuito.
+4. Lo que falta del 097, por orden de uso (`docs/FALTA-DEL-097.md`).

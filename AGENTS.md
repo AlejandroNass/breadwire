@@ -102,8 +102,8 @@ libros/                material de consulta, 11 GB — nunca entra en `dist/` ni
 ## 5. Pruebas
 
 ```bash
-node tools/test.js                    # 35 suites · 1071 ok · 95 s
-node tools/test.js --fast             # 33 suites · 1063 ok · 11 s
+node tools/test.js                    # 38 suites · 1114 ok · 86 s
+node tools/test.js --fast             # 36 suites · 1106 ok · 10 s
 node tests/catalog-097.test.js                      # 38 ok
 node tests/translator.test.js                       # 32 ok
 node tests/digital.test.js                          # 30 ok
@@ -112,6 +112,9 @@ node tests/lab.test.js                              # 25 ok
 node tests/appearance.test.js                       # 25 ok (símbolo y puntos de control)
 node tests/sub-layout.test.js                       # 12 ok (disposición de patas)
 node tests/logisim-menus.test.js                    # 16 ok (paridad de menús)
+node tests/chip-595.test.js                         # 13 ok (74HC595 contra el datasheet)
+node tests/vhdl.test.js                             # 14 ok (exportar .vhd)
+node tests/sim-store.test.js                        # 12 ok (guardado del analógico)
 node tests/rows.test.js                             # 6 ok
 node tests/clock.test.js                            # 5 ok
 node tests/cable-surface.test.js                    # ok
@@ -220,12 +223,15 @@ enlaza `css/theme.css` y `css/shell.css`, añade `js/i18n-boot.js` y
   simula 0 y parece que el circuito está mal.
 - **`board.js` calcula `sw.y`/`led.y`**, no `view2d.js`. Si lo mueves de vuelta al
   2D, el 3D sale vacío cuando el usuario no ha abierto antes el 2D.
-- **`libros/` son 11 GB.** No lo copies a ningún sitio, no lo metas en `dist/`,
-  y no lo incluyas en un futuro `git init` (hace falta `.gitignore`).
+- **`libros/` son 11 GB.** No lo copies a ningún sitio, no lo metas en `dist/` y
+  no lo des de alta en git: el repositorio existe desde el 24 oct y `.gitignore`
+  ya lo deja fuera, igual que `crumb-desencriptado/` (3,1 GB), `dist/`, `backup/`,
+  `shots/`, `.workbuddy-ai/` y `SimuladorDigital_097/`. Un `git add -A` sin mirar
+  se lleva 3 GB por delante.
 - **`home.html` carga `i18n-boot.js` dos veces** (heredado). Es idempotente, pero
   no lo imites.
 
-## 8. Estado actual (19 oct 2026)
+## 8. Estado actual (24 oct 2026)
 
 - El esquemático del entorno digital tiene la biblioteca de componentes estilo
   Logisim Evolution: buses de 1–32 bits, plexores, aritmética, memoria,
@@ -234,13 +240,16 @@ enlaza `css/theme.css` y `css/shell.css`, añade `js/i18n-boot.js` y
   circuito»), además del camino inverso que ya existía.
 - El esquemático dibujado a mano persiste en `wireboard.digital.circuit.v1` y
   en el JSON de Guardar, con el estado de memorias y biestables.
-- No hay subcircuitos jerárquicos, ni importación de `.circ`, ni tercer estado
-  real; la placa 2D/3D sigue montando sólo compuertas.
+- **Sí hay** subcircuitos guardados, hojas múltiples con árbol, editor de
+  apariencia, importación de `.circ` de Logisim y exportación de **VHDL**
+  (`js/digital/vhdl.js`). Lo que **no** hay: subcircuitos **anidados** y **buses
+  en la placa** (un bus de 8 en el 2D siguen siendo ocho cables).
+- La placa monta los **119** integrados del catálogo, `74HC595` incluido.
+- El simulador analógico **guarda** en `wireboard.sim.v1` (`js/sim/store.js`).
 
 - 7 páginas sirviendo 200 por HTTP, **0 errores de consola** en Chrome real.
-- 5 suites en verde (32 + 23 + 3 escenarios + 5 escenarios + cable-surface).
-- `dist/` regenerado y byte a byte igual a las fuentes (salvo `translator.js`,
-  que va ofuscado: 108,3 KB → 111,9 KB).
-- Copias: `backup/2026-10-17-pre-unificacion/` y `backup/2026-10-17-post-pasos/`.
-- Detalle funcional y deuda pendiente: `docs/PROYECTO.md`.
+- **38 suites · 1114 comprobaciones** en verde; `--fast`, 36 · 1106.
+- `dist/` se regenera con `tools/build-deploy.js` (no editar a mano).
+- Repositorio `git` desde el 24 oct (primer commit `420077b`).
+- Detalle funcional y deuda pendiente: `docs/PROYECTO.md` §8 y §9.
 - Diagramas y flujo interno: `docs/DIAGRAMA-FLUJO.md`.

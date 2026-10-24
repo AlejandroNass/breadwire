@@ -56,7 +56,9 @@ const SUITES = [
   { file: 'appearance.test.js' },
   { file: 'sub-layout.test.js' },
   { file: 'logisim-ttl.test.js' },
+  { file: 'chip-595.test.js' },
   { file: 'vhdl.test.js' },
+  { file: 'sim-store.test.js' },
   { file: 'logisim-menus.test.js' },
   { file: 'modules.test.js', vm: true, slow: true },
   { file: 'multiboard.test.js', vm: true, slow: true }

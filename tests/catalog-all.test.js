@@ -3,9 +3,9 @@
 // Run: node --experimental-vm-modules tests/catalog-all.test.js
 //
 // La otra cara de `catalog-097.test.js`. Aquélla comprueba la ESTRUCTURA de
-// los 118 integrados y la LÓGICA familia por familia (JK, contadores,
+// los integrados y la LÓGICA familia por familia (JK, contadores,
 // registros, codificadores, 74181…). Ésta hace lo que faltaba: pasar **una
-// por una las 118 piezas** por el banco y comprobar que ninguna miente.
+// por una las piezas** por el banco y comprobar que ninguna miente.
 //
 //   · calcula sin reventar con entradas al azar, y devuelve 0/1 en patas que
 //     existen, no en alimentación y no en patas que no declaró como salida;
@@ -14,11 +14,18 @@
 //     el mismo sitio;
 //   · símbolo y DIP miden lo mismo (si un día se añade una pieza con 16 patas
 //     y el símbolo se queda en 14, aquí salta);
-//   · los 58 secuenciales aguantan 24 pasos y su estado se puede guardar
+//   · los secuenciales aguantan 24 pasos y su estado se puede guardar
 //     (`JSON.stringify` no revienta: el guardado del montaje lo necesita).
 //
 // No sustituye a las pruebas de familia —ésas saben qué debe salir—; esto
-// garantiza que **ninguna de las 118** se queda sin pasar por el motor.
+// garantiza que **ninguna pieza** se queda sin pasar por el motor.
+//
+// El total va en una constante y no repetido por el texto: cuando entró el
+// 74HC595 (24 oct 2026) hubo que tocar cinco literales sueltos y uno se
+// quedó atrás.
+
+const TOTAL = 119;      // piezas del catálogo
+const SECUENCIALES = 59; // de ésas, las que tienen `update`
 
 const assert = require('node:assert/strict');
 const path = require('node:path');
@@ -77,7 +84,7 @@ async function run() {
   const declaradas = new Map(ids.map(id => [id, declaredOutputs(LAB_CHIPS[id])]));
 
   /* ---------- 1 · todas calculan ---------- */
-  test('las 118 piezas calculan con entradas al azar sin reventar', () => {
+  test('las '+TOTAL+' piezas calculan con entradas al azar sin reventar', () => {
     const malas = [];
     for (const id of ids) {
       const def = LAB_CHIPS[id];
@@ -149,7 +156,7 @@ async function run() {
   });
 
   /* ---------- 2 · el símbolo y el DIP son la misma pieza ---------- */
-  test('el símbolo del plano mide lo mismo que el DIP, en las 118', () => {
+  test('el símbolo del plano mide lo mismo que el DIP, en todas', () => {
     const malos = ids.filter(id => {
       const meta = chipMeta(id);
       return !meta || meta.pins !== LAB_CHIPS[id].pins;
@@ -192,7 +199,7 @@ async function run() {
   /* ---------- 3 · los secuenciales aguantan y se pueden guardar ---------- */
   test('los secuenciales aguantan 24 pasos y su estado se guarda', () => {
     const seq = ids.filter(id => LAB_CHIPS[id].update);
-    assert.equal(seq.length, 58, 'la cuenta de secuenciales cambió');
+    assert.equal(seq.length, SECUENCIALES, 'la cuenta de secuenciales cambió');
     const malos = [];
     for (const id of seq) {
       const def = LAB_CHIPS[id];
@@ -220,8 +227,8 @@ async function run() {
   });
 
   /* ---------- 4 · el catálogo cubre el 097 y no repite ids ---------- */
-  test('los 118 son 118 ids distintos y sin huecos', () => {
-    assert.equal(ids.length, 118);
+  test('los '+TOTAL+' son '+TOTAL+' ids distintos y sin huecos', () => {
+    assert.equal(ids.length, TOTAL);
     assert.equal(new Set(ids.map(s => s.toUpperCase())).size, ids.length, 'hay ids repetidos');
     const sinNombre = ids.filter(id => !LAB_CHIPS[id].name && !LAB_CHIPS[id].title);
     assert.deepEqual(sinNombre, [], 'sin nombre visible: ' + sinNombre.join(' '));
@@ -229,7 +236,7 @@ async function run() {
 
   /* Un integrado que está en el catálogo pero no en ningún grupo de la paleta
      no se puede colocar: existe y no se puede usar. */
-  test('las 118 se pueden colocar: todas están en un grupo de la paleta', () => {
+  test('las '+TOTAL+' se pueden colocar: todas están en un grupo de la paleta', () => {
     const enPaleta = new Set();
     for (const g of CHIP_GROUPS) for (const id of g.chips) enPaleta.add(id);
     const fuera = ids.filter(id => !enPaleta.has(id));
