@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>breadwire · Paso 1: dibujar el esquema</title>
+<link rel="icon" type="image/svg+xml" href="breadwire-logo.svg">
+<script>
+/* Entrar por la raíz del sitio es entrar por la portada.
+   ------------------------------------------------------------
+   Cuando alguien abre `/`, el servidor entrega este archivo porque se
+   llama `index.html`, pero la barra de direcciones sigue diciendo `/`.
+   La puerta de breadwire es la portada (las tres tarjetas), así que
+   desde aquí se manda allí. Al llegar desde la portada la dirección es
+   `index.html`, y entonces no se redirige: sería un bucle.
+
+   En Vercel esto ni se ejecuta, porque `vercel.json` ya manda `/` a
+   `home.html`; sirve para cualquier otro hosting estático, que no lee
+   ese archivo. */
+(function () {
+  try {
+    var p = location.pathname;
+    if (p === '/' || p.slice(-1) === '/') {
+      location.replace('home.html' + location.search + location.hash);
+    }
+  } catch (_) {}
+})();
+</script>
+<link rel="stylesheet" href="css/fonts.css">
+<script>
+/* Aplica el tema guardado antes del primer pintado (evita el parpadeo). */
+(function(){try{var B=['default','dark','midnight','neon','light','sepia'];var t=JSON.parse(localStorage.getItem('wireboard.theme.v1')||'null')||{};var base=B.indexOf(t.base)>=0?t.base:'default';var accent=base==='default'?'#00e0ff':(t.accent||'#00e0ff');var hex=String(accent).replace('#','');if(hex.length===3)hex=hex[0]+hex[0]+hex[1]+hex[1]+hex[2]+hex[2];var n=parseInt(hex,16);if(isNaN(n))n=0x00e0ff;var d=document.documentElement;d.setAttribute('data-theme',base);d.style.setProperty('--accent',accent);d.style.setProperty('--accent-rgb',((n>>16)&255)+', '+((n>>8)&255)+', '+(n&255));}catch(_){}})();
+</script>
+<script>
+/* Idioma guardado, antes del primer pintado: fija <html lang> y, si no es
+   español, oculta la interfaz hasta que el traductor la reescriba (así no
+   se ve primero en español y luego en inglés). La clase la retira el
+   propio traductor; el temporizador es sólo una red de seguridad. */
+(function(){try{var l=localStorage.getItem('wireboard.lang.v1')||'en';var d=document.documentElement;d.setAttribute('lang',l);if(l!=='es'){d.className=(d.className?d.className+' ':'')+'i18n-pending';setTimeout(function(){d.classList.remove('i18n-pending');},2500);}}catch(_){}})();
+</script>
+<script type="module" src="js/i18n-boot.js"></script>
+<link rel="stylesheet" href="css/theme.css">
+<link rel="stylesheet" href="css/editor.css">
+<link rel="stylesheet" href="css/shell.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="home.html" title="Ir a la pantalla de inicio">
+  <svg class="mark" viewBox="0 0 48 48" fill="none" aria-hidden="true"><defs><linearGradient id="bwWire" x1="44" y1="36" x2="24" y2="22" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="var(--metal-copper)"/><stop offset=".5" stop-color="var(--metal-solder)"/><stop offset="1" stop-color="var(--accent)"/></linearGradient><filter id="bwSoft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2"/></filter><filter id="bwLed" x="-250%" y="-250%" width="600%" height="600%"><feGaussianBlur stdDeviation="2.4" result="g"/><feMerge><feMergeNode in="g"/><feMergeNode in="g"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><path d="M8,41.5 L8,19 C8,12.4 12.6,7.8 18.2,7.8 C21.6,7.8 23.3,9.9 24,11.6 C24.7,9.9 26.4,7.8 29.8,7.8 C35.4,7.8 40,12.4 40,19 L40,41.5 Z" fill="var(--bread-crumb)" fill-opacity=".12" stroke="var(--bread-crust)" stroke-width="2.4" stroke-linejoin="round"/><g fill="var(--bread-crumb)" fill-opacity=".32"><circle cx="15" cy="17" r="1.15"/><circle cx="24" cy="17" r="1.15"/><circle cx="33" cy="17" r="1.15"/><circle cx="15" cy="34" r="1.15"/><circle cx="24" cy="34" r="1.15"/><circle cx="33" cy="34" r="1.15"/></g><path d="M44,36 L33,36 L33,28 L24,28 L24,22" stroke="var(--accent)" stroke-opacity=".5" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" filter="url(#bwSoft)"/><path d="M44,36 L33,36 L33,28 L24,28 L24,22" stroke="url(#bwWire)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="22" r="3.2" fill="var(--accent)" filter="url(#bwLed)"/><circle cx="24" cy="22" r="1.5" fill="#f2fbff"/></svg>
+  <h1>breadwire</h1>
+  </a>
+</header>
+
+<main>
+  <section id="editor" aria-label="Editor de esquema">
+    <div id="toolbar" role="toolbar" aria-label="Herramientas">
+      <button class="tool" id="btnUndo" type="button" disabled title="Deshacer el último cambio (Ctrl+Z)" aria-label="Deshacer">
+        <svg class="dd-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.6 14.4 4.6 9.4l5-5"/><path d="M4.6 9.4H14a5.6 5.6 0 0 1 0 11.2h-3.4"/></svg>
+        <span class="hist-txt">Deshacer</span>
+      </button>
+      <button class="tool" id="btnRedo" type="button" disabled title="Rehacer el cambio deshecho (Ctrl+Y)" aria-label="Rehacer">
+        <svg class="dd-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.4 14.4 19.4 9.4l-5-5"/><path d="M19.4 9.4H10a5.6 5.6 0 0 0 0 11.2h3.4"/></svg>
+        <span class="hist-txt">Rehacer</span>
+      </button>
+      <span class="sep"></span>
+      <button class="tool on" data-tool="select">Seleccionar <kbd>V</kbd></button>
+      <button class="tool" data-tool="wire">Cable <kbd>W</kbd></button>
+      <span class="sep"></span>
+      <button class="tool" id="btnRotate">Rotar <kbd>R</kbd></button>
+      <button class="tool" id="btnDelete">Borrar <kbd>Supr</kbd></button>
+      <button class="tool" id="btnLock" type="button" aria-pressed="false" title="Fijar el circuito: bloquea el esquema y el montaje 2D y 3D hasta volver a pulsarlo">
+        <svg class="dd-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.6" y="10.4" width="14.8" height="9.6" rx="2.2"/><path d="M8.2 10.4V7.6a3.8 3.8 0 0 1 7.6 0v2.8"/></svg>
+        <span class="lock-txt">Fijar</span>
+      </button>
+      <span class="sep"></span>
+      <div class="dd" id="fileMenu">
+        <button class="tool dd-btn" id="btnFile" type="button" data-dd-btn aria-haspopup="menu" aria-expanded="false" title="Archivo: cargar un ejemplo, exportar o importar el esquema">
+          <svg class="dd-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.6A1.6 1.6 0 0 1 5.6 4h3.9l1.8 2.3h7.1A1.6 1.6 0 0 1 20 7.9v10.5A1.6 1.6 0 0 1 18.4 20H5.6A1.6 1.6 0 0 1 4 18.4z"/></svg>
+          <span>Archivo</span>
+          <span class="dd-chev" aria-hidden="true">▾</span>
+        </button>
+        <div class="dd-pop dd-pop-list" data-dd-pop hidden role="menu" aria-label="Archivo">
+          <div class="dd-head"><span class="dd-head-val">Esquema</span><span class="dd-head-unit">ejemplos y archivo</span></div>
+          <button class="dd-item" id="miExample" type="button" role="menuitem">
+            <svg class="dd-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v5.5"/><path d="M8.5 7.5h7L12 13z"/><path d="M8.5 13h7"/><path d="M12 13v9"/></svg>
+            Circuito básico con LED
+          </button>
+          <button class="dd-item" id="miPhaseMeter" type="button" role="menuitem">
+            <svg class="dd-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 14.5c3.2-6.5 6.3-6.5 9.5 0s6.3 6.5 9.5 0"/><path d="M12 3v18" stroke-dasharray="2.5 2.5"/></svg>
+            Medidor de desfase
+          </button>
+          <button class="dd-item" id="miDivider" type="button" role="menuitem">
+            <svg class="dd-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5v2"/><rect x="8.5" y="4.5" width="7" height="5.5" rx="1.2"/><path d="M12 10v4"/><rect x="8.5" y="14" width="7" height="5.5" rx="1.2"/><path d="M12 19.5v2"/></svg>
+            Divisor de tensión
+          </button>
+          <div class="dd-sep"></div>
+          <button class="dd-item" id="miExport" type="button" role="menuitem">
+            <svg class="dd-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3.5"/><path d="M8 7.5l4-4 4 4"/><path d="M4 16.5v3A1.5 1.5 0 0 0 5.5 21h13a1.5 1.5 0 0 0 1.5-1.5v-3"/></svg>
+            Exportar esquema
+          </button>
+          <button class="dd-item" id="miImport" type="button" role="menuitem">
+            <svg class="dd-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5V15"/><path d="M8 11l4 4 4-4"/><path d="M4 16.5v3A1.5 1.5 0 0 0 5.5 21h13a1.5 1.5 0 0 0 1.5-1.5v-3"/></svg>
+            Importar esquema
+          </button>
+        </div>
+      </div>
+      <span class="sep"></span>
+      <button class="tool" id="btnClear">Limpiar todo</button>
+      <input type="file" id="fileInput" accept=".json,application/json" style="display:none">
+    </div>
+    <div id="canvasWrap">
+      <svg id="svg" viewBox="0 0 960 640" aria-label="Lienzo del esquema"></svg>
+      <div id="zoomAreaRect" class="zoom-area"></div>
+      <div id="zoomWidget" role="group" aria-label="Zoom">
+        <button id="zoomIn" type="button" title="Acercar (rueda del ratón arriba)" aria-label="Acercar">
+          <svg class="zi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="10" r="6.6"/><path d="M14.8 14.8 20.5 20.5"/><path d="M10 6.8v6.4M6.8 10h6.4"/></svg>
+        </button>
+        <button id="zoomOut" type="button" title="Alejar (rueda del ratón abajo)" aria-label="Alejar">
+          <svg class="zi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="10" r="6.6"/><path d="M14.8 14.8 20.5 20.5"/><path d="M6.8 10h6.4"/></svg>
+        </button>
+        <span class="zoom-level" id="zoomLevel">100%</span>
+        <span class="divider"></span>
+        <button id="zoomFit" type="button" title="Ajustar y centrar el circuito (Ctrl+0)" aria-label="Ajustar y centrar el circuito">
+          <svg class="zi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.4" y="3.4" width="13.2" height="13.2" rx="2.2"/><path d="M14.9 14.9 20.6 20.6"/></svg>
+        </button>
+        <button id="zoomArea" type="button" title="Zoom a una zona: pulsa y arrastra un recuadro sobre el esquema" aria-label="Zoom a una zona">
+          <svg class="zi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="10" r="6.6"/><path d="M14.8 14.8 20.5 20.5"/><path d="M7.2 7.2h5.6v5.6H7.2z" stroke-dasharray="2 2"/></svg>
+        </button>
+      </div>
+      <div id="transPanel" hidden>
+        <span class="trans-title" id="tpTitle">Transistor configurable</span>
+        <label>Tipo
+          <select id="tpSubtype">
+            <option value="NPN">NPN</option>
+            <option value="PNP">PNP</option>
+          </select>
+        </label>
+        <label>Encapsulado
+          <select id="tpPackage">
+            <option value="TO-92">TO-92</option>
+            <option value="TO-220">TO-220</option>
+          </select>
+        </label>
+        <label>Pinout
+          <select id="tpPinout"></select>
+        </label>
+      </div>
+      <div id="resPanel" hidden>
+        <div class="res-head">
+          <span class="res-title" id="resTitle">Resistencia</span>
+          <span class="res-swatch" id="resSwatch"></span>
+        </div>
+        <div class="res-edit">
+          <label for="resInput">Valor</label>
+          <input id="resInput" type="text" inputmode="text" autocomplete="off" spellcheck="false"
+                 placeholder="p. ej. 220, 4k7, 14k, 1M" aria-label="Valor de la resistencia">
+        </div>
+        <div class="res-grid">
+          <label>Banda 1<select id="rb1"></select></label>
+          <label>Banda 2<select id="rb2"></select></label>
+          <label>Multiplicador<select id="rb3"></select></label>
+          <label>Tolerancia<select id="rb4"></select></label>
+        </div>
+        <div class="res-value" id="resValue">—</div>
+      </div>
+      <div id="ledPanel" hidden>
+        <div class="res-head">
+          <span class="res-title" id="ledTitle">LED</span>
+          <span class="res-swatch" id="ledSwatch"></span>
+        </div>
+        <div class="res-grid">
+          <label>Color<select id="ledColor"></select></label>
+        </div>
+        <div class="res-value" id="ledValue">—</div>
+      </div>
+    </div>
+    <div id="statusbar"><span id="hint"></span><span class="coords" id="coords"></span><button class="sb-close" id="statusbarClose" type="button" title="Ocultar esta ayuda" aria-label="Ocultar esta ayuda">×</button></div>
+  </section>
+
+  <aside id="palette" aria-label="Paleta de componentes">
+    <nav class="step-box" aria-label="Pasos">
+      <a href="index.html" aria-current="page"><span class="sb-n">1</span><span class="sb-t">Esquema</span></a>
+      <a href="protoboard.html"><span class="sb-n">2</span><span class="sb-t">Protoboard</span></a>
+      <a href="protoboard3d.html"><span class="sb-n">3</span><span class="sb-t">Protoboard 3D</span></a>
+    </nav>
+    <div class="ptitle">
+      <h2>Componentes</h2>
+      <p>Despliega una categoría y haz clic en un componente para colocarlo en la cuadrícula.</p>
+    </div>
+    <div class="psearch">
+      <span class="psearch-ic" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.4"/><path d="M15.2 15.2 20.5 20.5"/></svg>
+      </span>
+      <input type="search" id="paletteSearch" placeholder="Buscar componente…" aria-label="Buscar componente" autocomplete="off" spellcheck="false">
+      <button class="psearch-x" id="paletteSearchClear" type="button" title="Borrar la búsqueda" aria-label="Borrar la búsqueda" hidden>✕</button>
+    </div>
+    <div id="paletteBody"></div>
+    <p class="psearch-empty" id="paletteEmpty" hidden>Ningún componente coincide con la búsqueda.</p>
+  </aside>
+</main>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script src="translator.js"></script>
+<script type="module" src="js/editor/main.js"></script>
+<script type="module" src="js/shell.js"></script>
+</body>
+</html>

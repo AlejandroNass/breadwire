@@ -1,0 +1,2023 @@
+/* ============================================================
+   breadwire · idioma de la interfaz
+   ------------------------------------------------------------
+   Tres idiomas: English (por defecto), Español y 日本語 (japonés).
+
+   El diccionario va del TEXTO EN ESPAÑOL a su traducción. La fuente
+   sigue escrita en español —es el idioma del proyecto— y aquí sólo
+   se traduce lo que se ve. Así no hay que inventar una clave por
+   cadena ni tocar el marcado: la propia frase es la clave.
+
+       t('Fijar')                  -> 'Lock'   (en) / 'Fijar' (es)
+       t('columna {x}, fila {y}', {x, y})
+
+   Además de las frases exactas, el diccionario admite CLAVES CON
+   MARCADORES (`{n}`, `{ref}`…). Esas claves funcionan como patrón:
+   `t()` y el traductor del DOM las reconocen dentro de una frase ya
+   montada, así que una cadena compuesta por el código
+
+       `Paso ${n} de ${total}`
+
+   se traduce sola sin tocar el JS. Cuando varias claves encajan gana
+   la más específica (la que tiene más texto literal).
+
+   `translateStatic()` recorre el documento y traduce los nodos de
+   texto y los atributos `title` / `aria-label` / `placeholder` cuya
+   frase esté en el diccionario. Guarda el original Y la última salida,
+   así que se puede repetir sin estropear nada: si el nodo sigue con
+   lo que él escribió, reaplica la traducción; si el código ha puesto
+   texto nuevo, lo toma como original. Los bloques con marcado interno
+   (negritas dentro de una frase) se marcan con `data-i18n-html` y se
+   traducen enteros.
+
+   `startAutoTranslate()` (lo llama `initI18n`) pone un observador
+   sobre el documento: lo que el código pinta DESPUÉS del arranque
+   —avisos, guía, resumen, paneles, nombres de componente…— se traduce
+   en cuanto aparece. Sin él sólo se traduciría el marcado de partida.
+
+   Cambiar de idioma RECARGA la página: todo lo que se pinta por JS
+   (montaje, guía, avisos) se regenera ya en el idioma nuevo, y el
+   esquema y el montaje viven en localStorage, así que no se pierde
+   nada. Es la forma de que no quede media interfaz en un idioma y
+   media en el otro.
+   ============================================================ */
+
+import { JA } from './i18n-ja.js';
+
+export const LANGS = [
+  { id: 'en', label: 'English' },
+  { id: 'es', label: 'Español' },
+  { id: 'ja', label: '日本語' }
+];
+export const DEFAULT_LANG = 'en';
+const KEY = 'wireboard.lang.v1';
+
+/* ---------- Diccionario ---------- */
+export const DICT = {
+  en: {
+    /* --- navegación y cabecera --- */
+    'Esquema': 'Schematic',
+    'Protoboard': 'Breadboard',
+    'Protoboard 3D': 'Breadboard 3D',
+    /* --- nombres de los tres entornos --- */
+    'Modo de operación': 'Operating mode',
+    'Traductor': 'Translator',
+    'Simulador': 'Simulator',
+    'Digitales': 'Digital',
+    'Esquema → protoboard': 'Schematic → breadboard',
+    'Circuito analógico': 'Analog circuit',
+    'Lógica y compuertas': 'Logic and gates',
+    /* --- entorno de electrónica digital (digital.html) --- */
+    'Espacio de trabajo': 'Workspace',
+    'Tabla': 'Table',
+    'Ecuación': 'Equation',
+    'Entrada de la tabla': 'Table entry',
+    'Número de variables': 'Number of variables',
+    'Número de salidas': 'Number of outputs',
+    'Todo 0': 'All 0',
+    'Poner toda la salida a 0': 'Set the whole output to 0',
+    'Poner toda la salida a 1': 'Set the whole output to 1',
+    'Invertir la salida': 'Invert the output',
+    'Generar circuito': 'Generate circuit',
+    'Construir el circuito a partir de la tabla': 'Build the circuit from the table',
+    'Borrar pieza': 'Delete part',
+    'Forma de implementar el circuito': 'How the circuit is implemented',
+    'Generar desde la tabla': 'Generate from the table',
+    'Editor de esquemático lógico': 'Logic schematic editor',
+    'Integrado': 'Chip',
+    'Integrado para añadir': 'Chip to add',
+    'Añadir': 'Add',
+    'Ordenar': 'Arrange',
+    'Repartir los integrados en la placa': 'Spread the chips across the board',
+    'Arrastra un integrado para moverlo · pulsa un interruptor': 'Drag a chip to move it · click a switch',
+    'Panel del circuito': 'Circuit panel',
+    'Protoboard en 2D con los integrados': 'Breadboard in 2D with the chips',
+    'Salidas': 'Outputs',
+    'Salida': 'Output',
+    'Entrada': 'Input',
+    'Compuerta': 'Gate',
+    'Circuito': 'Circuit',
+    'Comprobación': 'Verification',
+    'Aviso': 'Notice',
+    'Montaje manual': 'Manual assembly',
+    'Sin integrados': 'No chips',
+    'Piezas': 'Parts',
+    'Reloj': 'Clock',
+    'Puertas básicas': 'Basic gates',
+    'Combinacionales': 'Combinational',
+    'Secuenciales': 'Sequential',
+    'Visualización': 'Display',
+    'Flip-flops y latches': 'Flip-flops and latches',
+    'Registros y contadores': 'Registers and counters',
+    'Contadores de rizado': 'Ripple counters',
+    'Programables': 'Programmable',
+    'Aritmética': 'Arithmetic',
+    /* El PLA del 097 y su editor. */
+    'Matriz lógica programable de 4 entradas, 8 términos y 4 salidas':
+      'Programmable logic array, 4 inputs, 8 terms, 4 outputs',
+    'Matriz programable': 'Programmable array',
+    'Términos producto': 'Product terms',
+    'Borrar matriz': 'Clear array',
+    'La matriz está vacía: todas las salidas valen 0. Marca las entradas y las salidas de cada término.':
+      'The array is empty: every output reads 0. Tick the inputs and outputs of each term.',
+    'Un término se cumple cuando coinciden todas sus entradas. Las salidas se encienden con la OR de los términos que las marcan.':
+      'A term matches when all its inputs agree. Outputs turn on with the OR of the terms that tick them.',
+    'El montaje tiene una PLA programada.': 'The assembly has a programmed PLA.',
+    'Tabla de verdad de la PLA': 'PLA truth table',
+    /* Guardar y abrir (el «Almacenar / Recuperar» del 097). */
+    'Guardar': 'Save',
+    'Abrir': 'Open',
+    'Guardar el circuito y el montaje en un archivo': 'Save the circuit and the assembly to a file',
+    'Abrir un circuito guardado': 'Open a saved circuit',
+    'Circuito guardado en circuito-digital.json.': 'Circuit saved to circuito-digital.json.',
+    'No se pudo guardar el archivo: {msg}': 'Could not save the file: {msg}',
+    'No se pudo leer el archivo.': 'Could not read the file.',
+    'Ese archivo no es un circuito de breadwire.': 'That file is not a breadwire circuit.',
+    'Circuito abierto: {n} integrados y {c} cables.': 'Circuit opened: {n} chips and {c} wires.',
+    'Circuito generado desde la tabla.': 'Circuit generated from the table.',
+    'La ecuación se convirtió en tabla y se minimizó.': 'The expression became a table and was minimised.',
+    'Cable añadido al esquemático y a la tabla.': 'Wire added to the schematic and to the table.',
+    'Cable añadido a la placa. Esa pata no tiene equivalente en el esquemático, así que el plano no cambia.':
+      'Wire added to the board. That pin has no equivalent in the schematic, so the drawing does not change.',
+    'Añadido a mano: se cablea y se simula en la placa, pero no forma parte del circuito, así que el esquemático no lo dibuja.':
+      'Added by hand: it can be wired and simulated on the board, but it is not part of the circuit, so the schematic does not draw it.',
+    'El esquemático ha cambiado después de montar la placa: el montaje es anterior. Vuelve a la traducción para rehacerlo, o sigue montando a mano.':
+      'The schematic changed after you built the board: the assembly is older. Go back to the translation to rebuild it, or keep building by hand.',
+    /* Integrados en el esquemático: símbolo propio y enlace con la placa. */
+    'Integrado {name} añadido al esquemático y a la placa, en la columna {col}.':
+      'Chip {name} added to the schematic and to the board, at column {col}.',
+    'Integrado {name} dibujado en el esquemático y montado en la placa.':
+      'Chip {name} drawn in the schematic and assembled on the board.',
+    'Dibujado en el esquemático con su símbolo: cablear aquí o allí es lo mismo.':
+      'Drawn in the schematic with its own symbol: wiring here or there is the same.',
+    'Añadido a mano sin símbolo en el plano: se cablea y se simula en la placa.':
+      'Added by hand without a symbol in the drawing: it is wired and simulated on the board.',
+    'patas': 'pins',
+    /* Temporizador: velocidad de la simulación y frecuencia de cada reloj. */
+    'Velocidad': 'Speed',
+    'Velocidad de simulación': 'Simulation speed',
+    'Frecuencia del reloj': 'Clock frequency',
+    /* Guía de uso del constructor digital (lo que en el 097 era el
+       «Diálogo de ayuda»). */
+    'Empieza por la tabla de verdad': 'Start from the truth table',
+    'Marca las salidas de cada fila y el circuito se genera solo. «Generar desde la tabla» lo rehace cuando cambies algo; el esquemático, el 2D y el 3D se actualizan a la vez.':
+      'Tick the outputs of each row and the circuit builds itself. “Generate from the table” rebuilds it when you change something; the schematic, 2D and 3D update together.',
+    'Elige cómo se construye': 'Choose how it is built',
+    '«Implementación» rehace el esquemático de cuatro maneras: suma de productos, producto de sumas, sólo compuertas de dos entradas o sólo NAND. El panel de la derecha cuenta compuertas y cables, y la comprobación avisa si el circuito deja de coincidir con la tabla fila por fila.':
+      '“Implementation” rebuilds the schematic four ways: sum of products, product of sums, two-input gates only, or NAND only. The right-hand panel counts gates and wires, and the check warns when the circuit stops matching the table row by row.',
+    'Elige el integrado': 'Pick the chip',
+    'La paleta agrupa los 88 integrados del 097 por familias, más los que sólo tiene Logisim (búferes, compuertas conmutadas y XNOR) y la PLA. Pulsa uno y se coloca en la placa; también puedes añadirlo desde el desplegable de la barra.':
+      'The palette groups the 097’s 88 chips by family, plus the ones only Logisim has (buffers, Schmitt gates and XNORs) and the PLA. Click one to place it on the board; you can also add it from the toolbar dropdown.',
+    'Cablea pata con pata': 'Wire pin to pin',
+    'Pulsa una pata y luego otra para tender el cable. Pulsa un cable para seleccionarlo y Supr para quitarlo. Los cables se colorean por red, así que dos patas unidas comparten color.':
+      'Click one pin and then another to run the wire. Click a wire to select it and Delete to remove it. Wires are coloured by net, so two joined pins share a colour.',
+    'Mueve y ordena': 'Move and arrange',
+    'Arrastra un integrado para cambiarle la columna. «Ordenar» los reparte sin solaparse y, si no caben en una fila, la placa crece hacia abajo en matrices.':
+      'Drag a chip to change its column. “Arrange” spreads them without overlap and, when they do not fit in one row, the board grows downwards in matrices.',
+    'Programa la PLA': 'Program the PLA',
+    'La PLA 4×8×4 se programa desde el panel: pulsa una celda de entrada para pasar de «no importa» a la letra y a la letra negada, y marca las salidas de cada término. Debajo verás la función que has escrito como suma de mintermos.':
+      'The 4×8×4 PLA is programmed from the panel: click an input cell to cycle from “don’t care” to the letter and to the negated letter, and tick the outputs of each term. Below you will see the function you wrote as a sum of minterms.',
+    'Hazlo correr': 'Make it run',
+    '«Paso» conmuta los relojes una vez. «Simular» los hace correr y «Velocidad» marca el ritmo. Cada reloj tiene además su propia frecuencia en el panel, así que dos pueden ir a distinta velocidad.':
+      '“Step” toggles the clocks once. “Run” keeps them going and “Speed” sets the pace. Each clock also has its own frequency in the panel, so two can run at different rates.',
+    '«Guardar» baja el circuito y el montaje a un archivo, y «Abrir» lo devuelve. Además se guarda solo en el navegador: al recargar sigue donde lo dejaste.':
+      '“Save” downloads the circuit and the assembly to a file, and “Open” brings it back. It is also saved in the browser on its own: reload and it is still there.',
+    /* Títulos de los integrados del catálogo (los 88 del 097). */
+    'Cuádruple NAND de 2 entradas': 'Quad 2-input NAND',
+    'Cuádruple NOR de 2 entradas': 'Quad 2-input NOR',
+    'De Logisim': 'From Logisim',
+    /* Los que sólo tiene Logisim. */
+    'Doble NAND de 4 entradas (Schmitt)': 'Dual 4-input NAND (Schmitt)',
+    'Hex inversor (Schmitt)': 'Hex inverter (Schmitt)',
+    'Cuádruple NAND de 2 entradas (Schmitt)': 'Quad 2-input NAND (Schmitt)',
+    'Cuádruple NAND de 2 entradas (colector abierto)': 'Quad 2-input NAND (open collector)',
+    'Hex búfer': 'Hex buffer',
+    'Cuádruple XNOR (colector abierto)': 'Quad 2-input XNOR (open collector)',
+    'Cuádruple XNOR': 'Quad 2-input XNOR',
+    'Búfer octal inversor de 3 estados': 'Octal inverting buffer (3-state)',
+    'Búfer octal de 3 estados': 'Octal buffer (3-state)',
+    'Transceptor octal de 3 estados': 'Octal transceiver (3-state)',
+    'Cuádruple búfer de 3 estados': 'Quad buffer (3-state)',
+    /* Módulos de biblioteca en el esquemático. */
+    'Subcircuitos': 'Subcircuits',
+    'Colocar una instancia de {name}': 'Place an instance of {name}',
+    'Pulsa una fila para llevar el circuito a ese estado.': 'Click a row to drive the circuit to that state.',
+    'módulo': 'module',
+    '{n} piezas de biblioteca bajan a la placa como módulos y se simulan con el mismo motor que el esquemático.':
+      '{n} library parts drop onto the board as modules and are simulated with the same engine as the schematic.',
+    'Módulo {name} añadido al esquemático y a la placa.': 'Module {name} added to the schematic and the board.',
+    '{name} añadido al esquemático. Es una ayuda de dibujo: no se monta en la placa.':
+      '{name} added to the schematic. It is a drawing aid: it is not built on the board.',
+    'Séxtuple inversora': 'Hex inverter',
+    'Cuádruple AND de 2 entradas': 'Quad 2-input AND',
+    'Triple NAND de 3 entradas': 'Triple 3-input NAND',
+    'Triple AND de 3 entradas': 'Triple 3-input AND',
+    'Doble NAND de 4 entradas': 'Dual 4-input NAND',
+    'Doble AND de 4 entradas': 'Dual 4-input AND',
+    'NAND de 8 entradas': '8-input NAND',
+    'Cuádruple OR de 2 entradas': 'Quad 2-input OR',
+    'Cuádruple XOR de 2 entradas': 'Quad 2-input XOR',
+    'Triple NOR de 3 entradas': 'Triple 3-input NOR',
+    'Doble NOR de 5 entradas': 'Dual 5-input NOR',
+    'Doble AND-OR-Invert (2 y 3 entradas)': 'Dual AND-OR-Invert (2 and 3 inputs)',
+    'NAND de 13 entradas': '13-input NAND',
+    'AND-OR-Invert de 3-2-2-3 entradas': '3-2-2-3 input AND-OR-Invert',
+    'AND-OR-Invert de 4-4 entradas': '4-4 input AND-OR-Invert',
+    'Decodificador 3 a 8 (salidas activas a 0)': '3-to-8 decoder (active-low outputs)',
+    'Doble decodificador 2 a 4 (activas a 0)': 'Dual 2-to-4 decoder (active low)',
+    'Multiplexor 8 a 1': '8-to-1 multiplexer',
+    'Doble multiplexor 4 a 1': 'Dual 4-to-1 multiplexer',
+    'Cuádruple multiplexor 2 a 1': 'Quad 2-to-1 multiplexer',
+    'Cuádruple multiplexor 2 a 1 (inversor)': 'Quad 2-to-1 multiplexer (inverting)',
+    'Doble multiplexor 4 a 1 (inversor)': 'Dual 4-to-1 multiplexer (inverting)',
+    'Codificador de prioridad 10 a 4 (activo a 0)': '10-to-4 priority encoder (active low)',
+    'Codificador de prioridad 8 a 3 (activo a 0)': '8-to-3 priority encoder (active low)',
+    'Decodificador BCD a decimal (activo a 0)': 'BCD-to-decimal decoder (active low)',
+    'Decodificador 3 a 8 con latches de dirección': '3-to-8 decoder with address latches',
+    'Doble latch direccionable de 4 bits': 'Dual 4-bit addressable latch',
+    'Latch direccionable de 8 bits': '8-bit addressable latch',
+    'Cuádruple multiplexor 2 a 1 con registro': 'Quad 2-to-1 multiplexer with register',
+    'Cuádruple multiplexor 2 a 1 con registro (Q y Q negada)': 'Quad 2-to-1 multiplexer with register (Q and Q-bar)',
+    'Sumador binario de 4 bits con acarreo': '4-bit binary adder with carry',
+    'Comparador de magnitud de 4 bits': '4-bit magnitude comparator',
+    'Paridad par/impar de 9 bits': '9-bit even/odd parity',
+    'ALU de 4 bits': '4-bit ALU',
+    'Fichero de registros 4 × 4': '4 × 4 register file',
+    'Doble flip-flop D (flanco de subida)': 'Dual D flip-flop (rising edge)',
+    'Doble JK (flanco de bajada)': 'Dual JK (falling edge)',
+    'Doble JK (flanco de subida) con CLR y PRE': 'Dual JK (rising edge) with CLR and PRE',
+    'Doble JK (flanco de bajada) con CLR y PRE': 'Dual JK (falling edge) with CLR and PRE',
+    'Doble JK (flanco de bajada) con CLR': 'Dual JK (falling edge) with CLR',
+    'Doble JK (flanco de bajada) con PRE': 'Dual JK (falling edge) with PRE',
+    'Octal flip-flop D con borrado': 'Octal D flip-flop with clear',
+    'Séxtuple flip-flop D con borrado': 'Hex D flip-flop with clear',
+    'Cuádruple flip-flop D con Q y Q negada': 'Quad D flip-flop with Q and Q-bar',
+    'Cuádruple latch D (Q y Q negada)': 'Quad D latch (Q and Q-bar)',
+    'Cuádruple latch D': 'Quad D latch',
+    'Octal flip-flop D con habilitación': 'Octal D flip-flop with enable',
+    'Séxtuple flip-flop D con habilitación': 'Hex D flip-flop with enable',
+    'Cuádruple flip-flop D con habilitación (Q y Q negada)': 'Quad D flip-flop with enable (Q and Q-bar)',
+    'Cuádruple latch S-R': 'Quad S-R latch',
+    'Contador binario de 4 bits (reset asíncrono)': '4-bit binary counter (async reset)',
+    'Contador de décadas (reset asíncrono)': 'Decade counter (async reset)',
+    'Contador de décadas (reset síncrono)': 'Decade counter (sync reset)',
+    'Contador binario de 4 bits (reset síncrono)': '4-bit binary counter (sync reset)',
+    'Contador arriba/abajo de décadas': 'Up/down decade counter',
+    'Contador arriba/abajo de 4 bits': 'Up/down 4-bit counter',
+    'Contador arriba/abajo de décadas con carga': 'Up/down decade counter with load',
+    'Contador arriba/abajo de 4 bits con carga': 'Up/down 4-bit counter with load',
+    'Contador décadas arriba/abajo con carga': 'Up/down decade counter with load',
+    'Contador binario de 4 bits arriba/abajo': '4-bit up/down binary counter',
+    'Registro de desplazamiento serie → paralelo': 'Serial-to-parallel shift register',
+    'Registro universal de 4 bits': '4-bit universal register',
+    'Registro de desplazamiento de 4 bits': '4-bit shift register',
+    'Registro 8 bits paralelo → serie': '8-bit parallel-to-serial register',
+    'Registro 8 bits serie → paralelo': '8-bit serial-to-parallel register',
+    'Registro de 4 bits con carga en paralelo': '4-bit register with parallel load',
+    'Contador de décadas (÷2 y ÷5)': 'Decade counter (÷2 and ÷5)',
+    'Contador ÷2 y ÷6': '÷2 and ÷6 counter',
+    'Contador binario ÷2 y ÷8': '÷2 and ÷8 binary counter',
+    'Doble contador de décadas (÷2 y ÷5)': 'Dual decade counter (÷2 and ÷5)',
+    'Doble contador binario de 4 bits': 'Dual 4-bit binary counter',
+    'Contador programable de décadas': 'Programmable decade counter',
+    'Contador programable de 4 bits': 'Programmable 4-bit counter',
+    'BCD a 7 segmentos (activo a 0)': 'BCD to 7-segment (active low)',
+    /* Los títulos de las piezas del catálogo también se traducen: son
+       texto visible en la paleta y en el selector de integrados, y el
+       barrido `tools/t-i18n-scan.cjs` los caza en la interfaz inglesa. */
+    'Decodificador exceso-3 a decimal (activo a 0)': 'Excess-3 to decimal decoder (active low)',
+    'Decodificador exceso-3 Gray a decimal (activo a 0)': 'Excess-3 Gray to decimal decoder (active low)',
+    'Doble AND-OR (3+3 y 2+2)': 'Dual AND-OR (3+3 and 2+2)',
+    'AND-OR-Invert de 4-2-3-2': '4-2-3-2 AND-OR-Invert',
+    'Verdadero/complemento, cero/uno de 4 bits': '4-bit true/complement, zero/one',
+    'Doble JK con preajuste y borrado (pinout de Logisim)': 'Dual JK with preset and clear (Logisim pinout)',
+    'Registro D de 4 bits con salida de 3 estados': '4-bit D register with 3-state output',
+    'Generador de acarreo anticipado': 'Look-ahead carry generator',
+    'Registro universal de 8 bits': '8-bit universal shift register',
+    'Contador de rizado de 14 etapas': '14-stage ripple counter',
+    'Fichero de registros de 4 × 4': '4 × 4 register file',
+    'Monoestable doble redisparable (RC en ticks)': 'Dual retriggerable monostable (RC in ticks)',
+    'Montaje': 'Assembly',
+    'Paso': 'Step',
+    'Un paso de reloj': 'One clock step',
+    'Simular en continuo': 'Run continuously',
+    'Borrar lo seleccionado': 'Delete the selection',
+    'Pulsa una pata y luego otra para tender un cable. Pulsa un interruptor para cambiarlo.': 'Click one pin and then another to run a wire. Click a switch to change it.',
+    'Pulsa una pata y luego otra para cablear · arrastra un integrado para moverlo': 'Click one pin and then another to wire · drag a chip to move it',
+    'Primer extremo elegido. Pulsa otra pata.': 'First end picked. Click another pin.',
+    'Ese cable ya existe.': 'That wire already exists.',
+    '{name} añadido.': '{name} added.',
+    'Simulando. Pulsa otra vez para parar.': 'Running. Click again to stop.',
+    'El montaje vuelve a ser la traducción del circuito.': 'The assembly is the circuit translation again.',
+    'Montado a mano: la tabla ya no lo reconstruye.': 'Built by hand: the table no longer rebuilds it.',
+    'Volver a la traducción': 'Back to the translation',
+    '{n} integrados · {p} piezas · {c} cables': '{n} chips · {p} parts · {c} wires',
+    'Repartido en {n} matrices: la placa crece hacia abajo.': 'Split over {n} matrices: the board grows downwards.',
+    'El montaje ocupa {n} matrices; con tantos integrados cuesta leerlo. Conviene simplificar la función.': 'The assembly takes {n} matrices; with that many chips it is hard to read. Try simplifying the function.',
+    'El montaje hace lo que dice la tabla, fila por fila.': 'The assembly does what the table says, row by row.',
+    '1 fila no coincide con el montaje.': '1 row does not match the assembly.',
+    '{n} filas no coinciden con el montaje.': '{n} rows do not match the assembly.',
+    'Dos salidas están cableadas al mismo punto.': 'Two outputs are wired to the same point.',
+    'El circuito oscila: no se puede resolver.': 'The circuit oscillates: it cannot be solved.',
+    'El montaje tiene {n} avisos': 'The assembly has {n} warnings',
+    'col.': 'col.',
+    'variables': 'variables',
+    'entrada': 'input',
+    'entradas': 'inputs',
+    'salidas': 'outputs',
+    'filas': 'rows',
+    'Salida de la fila {n}': 'Output of row {n}',
+    'Ecuación de {name}': 'Equation for {name}',
+    'Entradas de la compuerta': 'Gate inputs',
+    'El circuito coincide con la tabla': 'The circuit matches the table',
+    '{n} filas no coinciden': '{n} rows do not match',
+    'La tabla y el circuito coinciden fila por fila.': 'The table and the circuit match row by row.',
+    'Todavía hay filas distintas.': 'Some rows still differ.',
+    'Haz clic en una pieza y luego en el lienzo. Arrastra desde un pin para cablear.':
+      'Click a part, then click the canvas. Drag from a pin to wire it up.',
+    'Arrastra un integrado para moverlo. Pulsa un interruptor para cambiar la entrada.':
+      'Drag a chip to move it. Click a switch to change the input.',
+    'No se pueden unir dos pines del mismo tipo.': 'Two pins of the same kind cannot be joined.',
+    'No se pudo leer la ecuación: {msg}': 'The equation could not be read: {msg}',
+    'No se pudo cargar la vista 3D: {msg}': 'The 3D view could not be loaded: {msg}',
+    'Primer extremo elegido. Pulsa otro agujero.': 'First end picked. Click another hole.',
+    'Pulsa dos agujeros para tender un cable.': 'Click two holes to run a wire.',
+    'Cable desactivado.': 'Wire mode off.',
+    'Integrado {name} añadido en la columna {col}.': 'Chip {name} added at column {col}.',
+    'Interruptor {name} añadido.': 'Switch {name} added.',
+    'LED {name} añadido.': 'LED {name} added.',
+    'Integrados repartidos en la placa.': 'Chips spread across the board.',
+    'Quitar lo añadido a mano': 'Remove what was added by hand',
+    'Seleccionado. Pulsa Supr para quitarlo.': 'Selected. Press Del to remove it.',
+    '{n} integrados añadidos · {j} cables a mano': '{n} chips added · {j} hand-run wires',
+    'Añadido a mano: {n} integrados · {j} cables': 'Added by hand: {n} chips · {j} wires',
+    /* diagnósticos del circuito (js/digital/circuit.js) */
+    'Dos salidas están unidas en la misma red.': 'Two outputs are joined on the same net.',
+    'El circuito no tiene ninguna salida.': 'The circuit has no output.',
+    'Una entrada de la compuerta no está conectada.': 'A gate input is not connected.',
+    'La salida {name} no está conectada.': 'Output {name} is not connected.',
+    'Pasos': 'Steps',
+    'Idioma': 'Language',
+    'Elegir el idioma de la interfaz': 'Choose the interface language',
+    'breadwire · Paso 1: dibujar el esquema': 'breadwire · Step 1: draw the schematic',
+    'breadwire · Paso 2: protoboard': 'breadwire · Step 2: breadboard',
+    'breadwire · Paso 3: protoboard 3D': 'breadwire · Step 3: breadboard 3D',
+
+    /* --- barra del esquema --- */
+    'Deshacer': 'Undo',
+    'Rehacer': 'Redo',
+    'Seleccionar': 'Select',
+    'Cable': 'Wire',
+    'Rotar': 'Rotate',
+    'Borrar': 'Delete',
+    'Supr': 'Del',
+    'Fijar': 'Lock',
+    'Fijado': 'Locked',
+    'Archivo': 'File',
+    'ejemplos y archivo': 'examples and file',
+    'Circuito básico con LED': 'Basic LED circuit',
+    'Medidor de desfase': 'Phase meter',
+    'Divisor de tensión': 'Voltage divider',
+    'Exportar esquema': 'Export schematic',
+    'Importar esquema': 'Import schematic',
+    /* --- exportación del proyecto (JSON + PDF) --- */
+    'Esquema + montaje en protoboard': 'Schematic + breadboard assembly',
+    'Esquema del circuito': 'Circuit schematic',
+    'Esquema institucional (blanco y negro)': 'Institutional schematic (black and white)',
+    'Dibujo normalizado del circuito, sin colores.': 'Standard circuit drawing, without colours.',
+    'Esquema tal como se dibujó en el editor.': 'Schematic as drawn in the editor.',
+    'Montaje en protoboard (vista 2D)': 'Breadboard assembly (2D view)',
+    'Traducción automática del esquema a la protoboard.':
+      'Automatic translation of the schematic to the breadboard.',
+    'Colocación de los componentes y puentes generados automáticamente.':
+      'Component placement and jumpers generated automatically.',
+    'No se pudo generar la vista 2D; se muestra el esquema.':
+      'The 2D view could not be generated; the schematic is shown instead.',
+    'Lista de componentes': 'Component list',
+    'Lista de componentes (continúa)': 'Component list (continued)',
+    'Referencia': 'Reference',
+    'Referencias': 'References',
+    'Componente': 'Component',
+    'Detalle': 'Detail',
+    'Cant.': 'Qty',
+    '{n} componentes en total': '{n} components in total',
+    '{n} componentes · {k} tipos': '{n} components · {k} types',
+    '{comps} componentes · {wires} cables · {nets} redes · {date}':
+      '{comps} components · {wires} wires · {nets} nets · {date}',
+    '¿Qué quieres exportar?': 'What do you want to export?',
+    'Se genera primero y después eliges la carpeta.':
+      'It is generated first, then you choose the folder.',
+    'Descargar': 'Download',
+    'Van a la carpeta de descargas del navegador.': 'They go to the browser downloads folder.',
+    'Descargar los archivos': 'Download the files',
+    'Descargar los dos': 'Download both',
+    'Se guardan tal cual, sin abrir más ventanas.': 'Saved as is, without opening more windows.',
+    'Listo. Elige dónde guardar.': 'Ready. Choose where to save.',
+    'Proyecto (.json)': 'Project (.json)',
+    'Esquema + protoboard, para volver a abrirlo aquí.':
+      'Schematic + breadboard, to open it here again.',
+    'PDF (.pdf)': 'PDF (.pdf)',
+    'Esquema en blanco y negro, montaje y lista de componentes.':
+      'Black-and-white schematic, assembly and component list.',
+    'Los dos': 'Both',
+    'El proyecto y el PDF, en la misma carpeta.': 'The project and the PDF, in the same folder.',
+    'Cancelar': 'Cancel',
+    'Preparando el esquema…': 'Preparing the schematic…',
+    'Dibujando el esquema institucional…': 'Drawing the institutional schematic…',
+    'Dibujando el esquema…': 'Drawing the schematic…',
+    'Montando la protoboard…': 'Assembling the breadboard…',
+    'Componiendo la lista de componentes…': 'Composing the component list…',
+    'Componiendo el PDF…': 'Composing the PDF…',
+    'Guardando…': 'Saving…',
+    'No hay nada que exportar: el esquema está vacío.':
+      'Nothing to export: the schematic is empty.',
+    'Generando el proyecto y el PDF…': 'Building the project and the PDF…',
+    'No se pudo generar la exportación.': 'The export could not be generated.',
+    'Guardados {a} y {b}': 'Saved {a} and {b}',
+    'Guardado {a}': 'Saved {a}',
+    'Descargados {a} y {b}': 'Downloaded {a} and {b}',
+    'Descargado {a}': 'Downloaded {a}',
+    'No se pudieron guardar los archivos.': 'The files could not be saved.',
+    'Limpiar todo': 'Clear all',
+    '¿Seguro? Clic otra vez': 'Sure? Click again',
+    'Deshacer el último cambio (Ctrl+Z)': 'Undo the last change (Ctrl+Z)',
+    'Rehacer el cambio deshecho (Ctrl+Y)': 'Redo the undone change (Ctrl+Y)',
+    'Fijar el circuito: bloquea el esquema y el montaje 2D y 3D hasta volver a pulsarlo':
+      'Lock the circuit: freezes the schematic and the 2D and 3D assembly until you press it again',
+    'Circuito fijado: pulsa para poder editarlo otra vez': 'Circuit locked: press to edit it again',
+    'Archivo: cargar un ejemplo, exportar o importar el esquema': 'File: load an example, export or import the schematic',
+
+    /* --- ayudas de la barra de estado (esquema) --- */
+    'Arrastra componentes o cables. Un cable con sus dos extremos sobre pines se estira; sin anclas se mueve entero. Arrastra en vacío para seleccionar en bloque (los cables también) y Supr para borrar.':
+      'Drag components or wires. A wire whose two ends sit on pins stretches; with no anchors it moves as a whole. Drag on empty space to box-select (wires included) and press Del to delete.',
+    'Haz clic en un pin (o en cualquier punto) para empezar un cable.':
+      'Click a pin (or any point) to start a wire.',
+    'Clic para fijar una esquina. Clic en un pin o en el mismo punto para terminar. Espacio cambia la esquina, Retroceso deshace, Esc cancela.':
+      'Click to set a corner. Click a pin or the same point to finish. Space flips the corner, Backspace undoes, Esc cancels.',
+    'Clic para colocar. Sigue haciendo clic para colocar más. R rota. Esc termina.':
+      'Click to place. Keep clicking to place more. R rotates. Esc finishes.',
+    'Ninguna herramienta activa: el lienzo no responde a los clics. Pulsa V (o el botón Seleccionar) para volver a mover y seleccionar.':
+      'No active tool: the canvas ignores clicks. Press V (or the Select button) to move and select again.',
+    'Coloca una fuente y un LED, y únelos con cables': 'Place a source and an LED, and join them with wires',
+    'o abre el menú "Archivo" para cargar un ejemplo': 'or open the "File" menu to load an example',
+
+    /* --- paneles del esquema --- */
+    'Transistor configurable': 'Configurable transistor',
+    'Tipo': 'Type',
+    'Encapsulado': 'Package',
+    'Pinout': 'Pinout',
+    'Resistencia': 'Resistor',
+    'Valor': 'Value',
+    'Valor de la resistencia': 'Resistor value',
+    'p. ej. 220, 4k7, 14k, 1M': 'e.g. 220, 4k7, 14k, 1M',
+    'Banda 1': 'Band 1',
+    'Banda 2': 'Band 2',
+    'Multiplicador': 'Multiplier',
+    'Tolerancia': 'Tolerance',
+    'Color': 'Color',
+    'Nuevo transistor — configuración': 'New transistor — settings',
+    'Nueva resistencia': 'New resistor',
+    'Nuevo LED': 'New LED',
+    'Configurar {ref}': 'Edit {ref}',
+    'Modificando {ref}': 'Editing {ref}',
+
+    /* --- inspector --- */
+    'Lo que hay detrás del dibujo': 'What is behind the drawing',
+    'Cada cambio en el esquema se traduce a estos datos. Es lo único que el traductor a protoboard va a leer.':
+      'Every change in the schematic is translated into this data. It is the only thing the breadboard translator reads.',
+    'Redes': 'Nets',
+    'Componentes': 'Components',
+    'Buscar componente…': 'Search component…',
+    'Buscar componente': 'Search component',
+    'Borrar la búsqueda': 'Clear the search',
+    'Ningún componente coincide con la búsqueda.': 'No component matches the search.',
+    'Despliega una categoría y haz clic en un componente para colocarlo en la cuadrícula.':
+      'Open a category and click a component to place it on the grid.',
+    'Mostrar el panel de detalles (redes, componentes y datos que lee el traductor)':
+      'Show the details panel (nets, components and the data the translator reads)',
+    'Ocultar el panel de detalles': 'Hide the details panel',
+    'Panel de detalles': 'Details panel',
+    'Paleta de componentes': 'Component palette',
+    'Copiar netlist': 'Copy netlist',
+    'Copiado': 'Copied',
+    'No se pudo copiar': 'Could not copy',
+
+    /* --- contenido del inspector --- */
+    'Alimentación +': 'Power +',
+    'Masa −': 'Ground −',
+    'Señal': 'Signal',
+    'Una <b>red</b> es el conjunto de puntos unidos por cable. La protoboard solo necesita saber esto: qué patas comparten red.':
+      'A <b>net</b> is the set of points joined by wire. The breadboard only needs to know this: which pins share a net.',
+    'Todavía no hay redes. Une al menos dos pines con un cable.':
+      'There are no nets yet. Join at least two pins with a wire.',
+    '{n} patas · {w} cable': '{n} pins · {w} wire',
+    '{n} patas · {w} cables': '{n} pins · {w} wires',
+    'En la protoboard: estas {n} patas deben quedar en huecos unidos entre sí (una misma tira, o con un jumper).':
+      'On the breadboard: these {n} pins must sit in holes joined to each other (the same strip, or with a jumper).',
+    'Incompleta': 'Incomplete',
+    'cable {ids}': 'wire {ids}',
+    'Cada componente tiene una posición en el esquema y pines con nombre.':
+      'Every component has a position in the schematic and named pins.',
+    'No hay componentes todavía.': 'There are no components yet.',
+    'sin conectar': 'not connected',
+    'Estos dos bloques son el resultado completo.': 'These two blocks are the complete result.',
+    '1. Netlist (conexiones)': '1. Netlist (connections)',
+    '2. Dibujo (geometría)': '2. Drawing (geometry)',
+
+    /* --- notas del inspector (con marcado interno) --- */
+    'Lienzo vacío. Elige <b>Batería</b> o <b>LED</b> arriba y colócalos en la cuadrícula.':
+      'Empty canvas. Pick <b>Battery</b> or <b>LED</b> above and place them on the grid.',
+    'Un cable sale de <b>{ref}</b> pero no llega a otro pin.':
+      'A wire leaves <b>{ref}</b> but does not reach another pin.',
+    '<b>{ref}</b> está sin conectar.': '<b>{ref}</b> is not connected.',
+    'El cable <b>{ids}</b> no toca ningún pin.': 'Wire <b>{ids}</b> touches no pin.',
+    'El cable <b>{id}</b> tiene un extremo suelto en ({x}, {y}).':
+      'Wire <b>{id}</b> has a loose end at ({x}, {y}).',
+    '<b>{ref}</b>: el + y el − están en la misma red. Eso es un cortocircuito.':
+      '<b>{ref}</b>: + and − are on the same net. That is a short circuit.',
+    '<b>{ref}</b>: sus dos patas están en la misma red, así que no hace nada (está en corto).':
+      '<b>{ref}</b>: its two pins are on the same net, so it does nothing (it is shorted).',
+    '<b>{ref}</b>: colector y emisor en la misma red. El transistor queda puenteado.':
+      '<b>{ref}</b>: collector and emitter on the same net. The transistor is bypassed.',
+    '<b>{ref}</b>: base y colector en la misma red.': '<b>{ref}</b>: base and collector on the same net.',
+    '<b>{ref}</b>: base y emisor en la misma red.': '<b>{ref}</b>: base and emitter on the same net.',
+    '<b>{ref}</b>: ánodo y cátodo en la misma red. El LED está en corto y no enciende.':
+      '<b>{ref}</b>: anode and cathode on the same net. The LED is shorted and will not light.',
+    '<b>{ref}</b> está en directa: {from} → {to}': '<b>{ref}</b> is forward-biased: {from} → {to}',
+    '<b>{ref}</b> está en directa y hay una resistencia limitando la corriente. Circuito cerrado.':
+      '<b>{ref}</b> is forward-biased and a resistor limits the current. Circuit closed.',
+    '<b>{ref}</b> está en inversa (ánodo hacia el −): no encenderá.':
+      '<b>{ref}</b> is reverse-biased (anode towards −): it will not light.',
+
+    /* --- zoom --- */
+    'Zoom': 'Zoom',
+    'Acercar (rueda del ratón arriba)': 'Zoom in (mouse wheel up)',
+    'Alejar (rueda del ratón abajo)': 'Zoom out (mouse wheel down)',
+    'Acercar': 'Zoom in',
+    'Alejar': 'Zoom out',
+    'Ajustar y centrar el circuito (Ctrl+0)': 'Fit and centre the circuit (Ctrl+0)',
+    'Ajustar y centrar el circuito': 'Fit and centre the circuit',
+    'Ajustar la protoboard a la ventana (Ctrl+0)': 'Fit the breadboard to the window (Ctrl+0)',
+    'Ajustar la protoboard a la ventana': 'Fit the breadboard to the window',
+    'Ajustar y centrar la vista': 'Fit and centre the view',
+    'Zoom a una zona: pulsa y arrastra un recuadro sobre el esquema': 'Zoom to an area: press and drag a box over the schematic',
+    'Zoom a una zona: pulsa y arrastra un recuadro sobre la protoboard': 'Zoom to an area: press and drag a box over the breadboard',
+    'Zoom a una zona': 'Zoom to an area',
+    'Editor de esquema': 'Schematic editor',
+    'Herramientas': 'Tools',
+    'Lienzo del esquema': 'Schematic canvas',
+    'Protoboard vista desde arriba': 'Breadboard seen from above',
+
+    /* --- barra de la protoboard --- */
+    'Tamaño': 'Size',
+    'Estándar': 'Standard',
+    'Mini': 'Mini',
+    'Mediana': 'Medium',
+    'Grande': 'Large',
+    'Personalizada': 'Custom',
+    'Proyectos micro y chips aislados': 'Micro projects and single chips',
+    '30 filas (1–30) y letras a–j': '30 rows (1–30) and letters a–j',
+    'La placa de siempre, 63 columnas': 'The usual board, 63 columns',
+    'Dos placas de 830 unidas': 'Two 830-point boards joined',
+    'Abre el submenú para escribir las columnas': 'Open the submenu to type the columns',
+    '{cols} col.': '{cols} col.',
+    '{cols} columnas · entre {min} y {max}': '{cols} columns · between {min} and {max}',
+    'Escribe un número entre {min} y {max}': 'Type a number between {min} and {max}',
+    'Elegir el tamaño de la protoboard (puntos disponibles). «Personalizada» te deja escribir las columnas a mano.':
+      'Choose the breadboard size (available points). “Custom” lets you type the columns yourself.',
+    'Tamaño de la protoboard': 'Breadboard size',
+    'Una columna menos': 'One column fewer',
+    'Una columna más': 'One column more',
+    'Columnas de la protoboard personalizada': 'Columns of the custom breadboard',
+    'Módulos': 'Boards',
+    'protoboards': 'breadboards',
+    '{size} protoboards': '{size} breadboards',
+    'Elegir cuántas protoboards hay (filas × columnas, máx. 3 × 3). El origen es la casilla inferior izquierda.':
+      'Choose how many breadboards there are (rows × columns, max. 3 × 3). The origin is the bottom-left cell.',
+    'Tamaño de la matriz de protoboards': 'Breadboard matrix size',
+    'Rieles': 'Rails',
+    'Cables': 'Cables',
+    'Densidad': 'Density',
+    'Guía de montaje': 'Assembly guide',
+    'Guía activa': 'Guide active',
+    /* --- guía de montaje del entorno digital (24 oct) ---
+       Las etiquetas de paso se componen con `{...}`: los huecos tienen
+       que llamarse igual en las tres lenguas. */
+    'Guía': 'Guide',
+    'Cerrar la guía': 'Close the guide',
+    'pata {n}': 'pin {n}',
+    'pata {n} ({name})': 'pin {n} ({name})',
+    'Interruptor {name}': 'Switch {name}',
+    'Pulsador {name}': 'Button {name}',
+    'LED {name}': 'LED {name}',
+    'Coloca {name} en la columna {col} (ocupa {n} columnas)': 'Place {name} at column {col} (it takes {n} columns)',
+    'Coloca el visualizador {n} en la placa': 'Place display {n} on the board',
+    'Pon {name} en la tira de la izquierda': 'Put {name} on the left strip',
+    'Cablea {a} ({ca}) con {b} ({cb})': 'Wire {a} ({ca}) to {b} ({cb})',
+    'Cablea {a} ({ca}) con {b} ({cb}) y une {n} patas más a esa red': 'Wire {a} ({ca}) to {b} ({cb}) and join {n} more pins to that net',
+    'Montaje terminado. Comprueba que las entradas hacen lo que dice la tabla.': 'Assembly complete. Check that the inputs do what the table says.',
+    'Montaje terminado. El aviso de la barra de estado dice si el montaje hace lo que dice la tabla.': 'Assembly complete. The status bar says whether the assembly matches the table.',
+    'Paso {i} de {n}': 'Step {i} of {n}',
+    'No hay nada que montar todavía.': 'There is nothing to assemble yet.',
+    'Guía cerrada.': 'Guide closed.',
+    'La placa está vacía: no hay nada que guiar.': 'The board is empty: there is nothing to guide.',
+    'Ver el montaje paso a paso': 'See the assembly step by step',
+    'Reset fuentes': 'Reset sources',
+    'Volver a la posición automática de las fuentes': 'Back to the automatic source positions',
+    'Cerrar aviso': 'Close notice',
+    'Ocultar esta barra de información': 'Hide this information bar',
+    'Ocultar esta ayuda': 'Hide this help',
+    'La protoboard está vacía': 'The breadboard is empty',
+    'La protoboard 3D está vacía': 'The 3D breadboard is empty',
+    'Dibuja algo en el <b>Esquema</b> para ver la traducción':
+      'Draw something in the <b>Schematic</b> to see the translation',
+    'Dibuja algo en el <b>Esquema</b> para ver la traducción en 3D':
+      'Draw something in the <b>Schematic</b> to see the 3D translation',
+
+    /* --- barra de estado de la protoboard --- */
+    'Clic en un <b>cable</b>, una <b>fuente</b> o un <b>componente</b> para aislarlo · <b>H</b>, botón central o doble clic en el fondo para mover la vista · <b>Rueda</b> para zoom · <b>Arrastra las fuentes</b> (sin límite)':
+      'Click a <b>wire</b>, a <b>source</b> or a <b>component</b> to isolate it · <b>H</b>, middle button or double-click the background to pan · <b>Wheel</b> to zoom · <b>Drag the sources</b> (no limit)',
+    '<b>Cable aislado</b> · se ilumina la <b>red completa</b>: tiras (rectángulos de color), componentes y todos los jumpers de esa red. Clic afuera para volver.':
+      '<b>Wire isolated</b> · the <b>whole net</b> lights up: strips (coloured rectangles), components and every jumper of that net. Click outside to go back.',
+    '<b>Arduino aislado {ref}</b> · se iluminan las redes de todas sus patas: tiras, componentes y jumpers. Clic afuera para volver.':
+      '<b>Arduino {ref} isolated</b> · the nets of all its pins light up: strips, components and jumpers. Click outside to go back.',
+    '<b>Fuente aislada {ref}</b> · se iluminan las redes de sus terminales <b>+</b> y <b>−</b>: tiras, componentes y jumpers. Otras fuentes que comparten riel quedan ocultas. Clic afuera para volver.':
+      '<b>Source {ref} isolated</b> · the nets of its <b>+</b> and <b>−</b> terminals light up: strips, components and jumpers. Other sources sharing a rail stay hidden. Click outside to go back.',
+    '<b>Componente aislado {ref}</b> · se iluminan las <b>redes completas</b> de sus patas: tiras (rectángulos de color), componentes y jumpers. Clic afuera para volver.':
+      '<b>Component {ref} isolated</b> · the <b>whole nets</b> of its pins light up: strips (coloured rectangles), components and jumpers. Click outside to go back.',
+
+    /* --- resumen del tablero --- */
+    '<b>{cols}</b> columnas': '<b>{cols}</b> columns',
+    '<b>{n}</b> módulos': '<b>{n}</b> boards',
+    '<b>{n}</b> componentes': '<b>{n}</b> components',
+    '<b>{n}</b> jumpers': '<b>{n}</b> jumpers',
+    'tablero vacío.': 'empty board.',
+    'Longitud total: {n}.': 'Total length: {n}.',
+    'Densidad {a}% → {b}% en {n} pasada(s).': 'Density {a}% → {b}% in {n} pass(es).',
+    '{n} movidos verticalmente.': '{n} moved vertically.',
+    'Avisos: ': 'Warnings: ',
+    '{n} sin sitio · {placed}/{total} colocados': '{n} with no room · {placed}/{total} placed',
+    '{n} problema(s)': '{n} problem(s)',
+    'Montaje correcto · {comp} comp · {cables} cables': 'Assembly OK · {comp} comp · {cables} cables',
+    'El montaje no está completo.': 'The assembly is not complete.',
+    'No se pudo cargar translator.js': 'translator.js could not be loaded',
+    '⚠ El circuito no cabe ni al tamaño máximo. Añade más protoboards desde «Módulos».':
+      '⚠ The circuit does not fit even at the maximum size. Add more breadboards from “Boards”.',
+
+    /* --- guía de montaje --- */
+    'Guía de montaje paso a paso': 'Step-by-step assembly guide',
+    'Primer paso': 'First step',
+    'Paso anterior': 'Previous step',
+    'Paso siguiente': 'Next step',
+    'Último paso': 'Last step',
+    'Salir de la guía': 'Leave the guide',
+    'Paso {n} de {total}': 'Step {n} of {total}',
+    /* --- tarjeta flotante de la guía --- */
+    'Fuente': 'Source',
+    'Placa': 'Board',
+    'Pata': 'Pin',
+    'Sus patas van a: {where}': 'Its pins go to: {where}',
+    'Se coloca sobre la protoboard.': 'It sits on the breadboard.',
+    'Lleva {pin} a {where}.': 'Take {pin} to {where}.',
+    'Cable {n} de {total} · red {net}': 'Wire {n} of {total} · net {net}',
+    'Une {from} con {to}.': 'Links {from} to {to}.',
+    'Coloca {ref} · {name}': 'Place {ref} · {name}',
+    'Conecta {ref}.{pin} ({n} de {total})': 'Connect {ref}.{pin} ({n} of {total})',
+    'Conecta cable {n} de {total} · red {net} · {from} → {to}':
+      'Connect wire {n} of {total} · net {net} · {from} → {to}',
+    'columna {col} ({half}), fila {row}': 'column {col} ({half}), row {row}',
+    'columna {col}, fila {row}': 'column {col}, row {row}',
+    'columna {x}, fila {y}': 'column {x}, row {y}',
+    'riel superior +': 'top rail +',
+    'riel superior −': 'top rail −',
+    'riel inferior +': 'bottom rail +',
+    'riel inferior −': 'bottom rail −',
+    'Guía cerrada: montaje completo visible': 'Guide closed: the whole assembly is visible',
+    'No hay componentes para guiar: dibuja el esquema primero':
+      'There is nothing to guide: draw the schematic first',
+    'No hay pasos que mostrar': 'There are no steps to show',
+
+    /* --- avisos y estados --- */
+    'Circuito fijado: el esquema y el montaje están bloqueados. Pulsa «Fijado» en la barra para poder editarlo otra vez.':
+      'Circuit locked: the schematic and the assembly are frozen. Press “Locked” in the bar to edit them again.',
+    'Circuito fijado: el esquema y el montaje quedan bloqueados': 'Circuit locked: the schematic and the assembly are now frozen',
+    'Circuito desfijado: puedes volver a editar': 'Circuit unlocked: you can edit again',
+    'El circuito está fijado. Pulsa «Fijado» para desbloquearlo.': 'The circuit is locked. Press “Locked” to unlock it.',
+    'El circuito está fijado. Pulsa «Fijar» para poder editarlo.': 'The circuit is locked. Press “Lock” to edit it.',
+    'Circuito fijado: se puede simular, pero no editar.': 'Circuit locked: you can simulate it, but not edit it.',
+    'Circuito desbloqueado.': 'Circuit unlocked.',
+    'Esquemático lógico': 'Logic schematic',
+    'Montaje en protoboard': 'Breadboard assembly',
+    'suma de productos': 'sum of products',
+    'producto de sumas': 'product of sums',
+    'dos entradas': 'two inputs',
+    'sólo NAND': 'NAND only',
+    '{n} variables · {m} salidas · {impl}': '{n} variables · {m} outputs · {impl}',
+    '{name}.pdf descargado.': '{name}.pdf downloaded.',
+    'No se pudo crear el PDF: {msg}': 'Could not build the PDF: {msg}',
+    'Circuito fijado: pulsa para poder cambiar el montaje otra vez': 'Circuit locked: press to change the assembly again',
+    'Fijar el circuito: bloquea el esquema y el montaje hasta volver a pulsarlo':
+      'Lock the circuit: freezes the schematic and the assembly until you press it again',
+    'Circuito fijado: el montaje queda bloqueado': 'Circuit locked: the assembly is now frozen',
+    'Circuito desfijado: puedes volver a cambiar el tablero': 'Circuit unlocked: you can change the board again',
+    'No hay nada que deshacer.': 'There is nothing to undo.',
+    'No hay nada que rehacer.': 'There is nothing to redo.',
+    'Tablero ampliado a {cols} columnas para que quepa todo el circuito':
+      'Board widened to {cols} columns so the whole circuit fits',
+    'No hay posiciones manuales que resetear': 'There are no manual positions to reset',
+    '{n} fuente volvió al auto-place': '{n} source went back to auto-place',
+    '{n} fuentes volvieron al auto-place': '{n} sources went back to auto-place',
+    '{n} con posición manual · Pulsa "Reset fuentes" para volver al auto': '{n} with a manual position · Press "Reset sources" to go back to auto',
+    'Arrástralas para reubicarlas': 'Drag them to move them',
+    '⚠ <b>{n} fuentes</b> · Desmarca <b>Rieles</b> para un montaje más limpio':
+      '⚠ <b>{n} sources</b> · Uncheck <b>Rails</b> for a cleaner assembly',
+    '⚠ <b>{n} fuentes</b> · Se apilan alrededor del tablero':
+      '⚠ <b>{n} sources</b> · They stack around the board',
+    '{n} módulos': '{n} boards',
+    '{cols} columnas': '{cols} columns',
+    'El archivo no es JSON válido.': 'The file is not valid JSON.',
+    'El archivo no parece un esquema de breadwire.': 'The file does not look like a breadwire schematic.',
+    'El archivo no contiene componentes válidos.': 'The file has no valid components.',
+    'Se reemplazará el esquema actual ({comp} componentes, {cables} cables) por el importado ({ncomp} componentes, {ncables} cables). ¿Continuar?':
+      'The current schematic ({comp} components, {cables} wires) will be replaced by the imported one ({ncomp} components, {ncables} wires). Continue?',
+    'Esquema exportado ({comp} comp · {cables} cables)': 'Schematic exported ({comp} comp · {cables} wires)',
+    'Esquema importado ({comp} comp · {cables} cables)': 'Schematic imported ({comp} comp · {cables} wires)',
+    'Divisor de tensión cargado · R1 = R2 = 10 kΩ → Vout = 4,5 V':
+      'Voltage divider loaded · R1 = R2 = 10 kΩ → Vout = 4.5 V',
+    'Medidor de desfase cargado (banco R–L serie + rama R–C, ganancia del canal de corriente)':
+      'Phase meter loaded (series R–L bank + R–C branch, current-channel gain)',
+    'Un pin solo no forma una red: hace falta conectarlo a otro.':
+      'A single pin is not a net: it has to be connected to another one.',
+    'Un cable que no toca ningún pin no aporta nada.': 'A wire that touches no pin adds nothing.',
+    'Este LED está directo a la fuente: en la vida real se quema. Agrega una resistencia en serie.':
+      'This LED is straight across the source: in real life it burns out. Add a series resistor.',
+
+    /* --- avisos del traductor (problemas de colocación) --- */
+    '{ref}: sin sitio libre.': '{ref}: no free spot.',
+    'Sin huecos para el jumper de {net} entre {a} y {b}.':
+      'No holes for the jumper of {net} between {a} and {b}.',
+    'Sin huecos para el jumper de {net} al riel.': 'No holes for the jumper of {net} to the rail.',
+    '{ref}: sin hueco para + ({net}).': '{ref}: no hole for + ({net}).',
+    '{ref}: sin hueco para − ({net}).': '{ref}: no hole for − ({net}).',
+    '{ref}: sin hueco para {pin} ({net}).': '{ref}: no hole for {pin} ({net}).',
+
+    /* --- comprobación del montaje (verificación) --- */
+    'Componente {ref} no se colocó en la protoboard.': 'Component {ref} was not placed on the breadboard.',
+    'Red {net}: referencia de pata malformada "{pin}".': 'Net {net}: malformed pin reference "{pin}".',
+    'Red {net}: el pin {pin} pertenece a {other} según el componente.':
+      'Net {net}: pin {pin} belongs to {other} according to the component.',
+    'Red {net}: la pata {pin} no está en ningún componente colocado.':
+      'Net {net}: pin {pin} is not in any placed component.',
+    'Red {net}: sus patas quedaron en {n} zonas separadas.': 'Net {net}: its pins ended up in {n} separate zones.',
+    'Red {net}: sin conexión física.': 'Net {net}: no physical connection.',
+    'Corto: la tira {strip} tiene patas de {refs}.': 'Short: strip {strip} has pins from {refs}.',
+    'Pata flotante de {ref} comparte la tira {node} con otra pata.':
+      'Floating pin of {ref} shares strip {node} with another pin.',
+    '{ref}: sus 3 patas quedaron en {n} tira(s).': '{ref}: its 3 pins ended up on {n} strip(s).',
+    '{ref}: sus {total} patas quedaron en {n} tira(s).': '{ref}: its {total} pins ended up on {n} strip(s).',
+    'Jumper {i} de {net} es redundante ({a} ↔ {b}).': 'Jumper {i} of {net} is redundant ({a} ↔ {b}).',
+    'Jumper {i} de {net} sale de una tira ajena a la red ({node}).':
+      'Jumper {i} of {net} starts on a strip not belonging to the net ({node}).',
+    'Jumper {i} de {net} llega a una tira ajena a la red ({node}).':
+      'Jumper {i} of {net} reaches a strip not belonging to the net ({node}).',
+
+    /* --- nombres de componente (esquema) --- */
+    'Batería': 'Battery',
+    'Tierra': 'Ground',
+    'Fuente V': 'V source',
+    'Fuente A': 'I source',
+    'Fuente V senoidal': 'Sine V source',
+    'Fuente A senoidal': 'Sine I source',
+    'Diodo': 'Diode',
+    'Cap. electrolítico': 'Electrolytic cap.',
+    'Interruptor': 'Switch',
+    'Pulsador': 'Push button',
+    'Potenciómetro': 'Potentiometer',
+    'Transistor': 'Transistor',
+    'Transistor NPN': 'NPN transistor',
+    'Transistor PNP': 'PNP transistor',
+    'Regulador 7805': '7805 regulator',
+    'Comparador LM311': 'LM311 comparator',
+    'Amplificador LM358': 'LM358 amplifier',
+    'Op-amp doble LM358': 'LM358 dual op-amp',
+    'Op-Amp': 'Op-amp',
+    'Amplificador operacional': 'Operational amplifier',
+    'Sensor ACS712': 'ACS712 sensor',
+    'Sensor de corriente ACS712': 'ACS712 current sensor',
+    'Transformador': 'Transformer',
+    'Puente rectificador': 'Rectifier bridge',
+    'Fotorresistencia (LDR)': 'LDR photoresistor',
+    'Fotorresistencia LDR': 'LDR photoresistor',
+    'Fotodiodo': 'Photodiode',
+    'Fusible': 'Fuse',
+    'Termistor': 'Thermistor',
+    'Motor DC': 'DC motor',
+    'Diodo zener': 'Zener diode',
+    'Arduino': 'Arduino',
+    'Arduino UNO': 'Arduino UNO',
+    'Display LCD 16×2': 'LCD 16×2 display',
+
+    /* --- grupos de la paleta --- */
+    'Fuentes': 'Sources',
+    'Básicos': 'Basics',
+    'Semiconductores': 'Semiconductors',
+    'Transistores': 'Transistors',
+    'Integrados': 'Integrated circuits',
+    'Actuadores': 'Actuators',
+
+    /* --- colores de la resistencia y del LED --- */
+    'Negro': 'Black',
+    'Marrón': 'Brown',
+    'Rojo': 'Red',
+    'Naranja': 'Orange',
+    'Amarillo': 'Yellow',
+    'Verde': 'Green',
+    'Azul': 'Blue',
+    'Violeta': 'Violet',
+    'Gris': 'Grey',
+    'Blanco': 'White',
+    'Dorado': 'Gold',
+    'Plateado': 'Silver',
+    'Dorado  ±5%': 'Gold  ±5%',
+    'Dorado ±5%': 'Gold ±5%',
+    'Plateado ±10%': 'Silver ±10%',
+    'Sin banda ±20%': 'No band ±20%',
+
+    /* --- apariencia --- */
+    'Configuración': 'Settings',
+    'Configuración de apariencia': 'Appearance settings',
+    'Apariencia': 'Appearance',
+    'Tema': 'Theme',
+    'Tema base': 'Base theme',
+    'Predeterminado': 'Default',
+    'Claro': 'Light',
+    'Oscuro': 'Dark',
+    'Medianoche': 'Midnight',
+    'Neón': 'Neon',
+    'Sepia': 'Sepia',
+    'El acento no se aplica al tema Predeterminado.': 'The accent does not apply to the Default theme.',
+    'Color de acento': 'Accent colour',
+    'El acento se aplica con los temas Claro u Oscuro.': 'The accent applies with the Light or Dark themes.',
+    'Acento {hex}': 'Accent {hex}',
+    'Cerrar': 'Close',
+
+    /* --- ayuda «Cómo usar breadwire» (js/help.js) --- */
+    'Cómo usar breadwire': 'How to use breadwire',
+    'Abrir en ventana': 'Open in a window',
+    'Ver el tutorial': 'Replay the tutorial',
+    'Los pasos para sacarle partido a breadwire.': 'The steps to get the most out of breadwire.',
+    'Pulsa Esc o el aspa para cerrar esta ayuda.': 'Press Esc or the close button to dismiss this help.',
+
+    /* --- tutorial interactivo (primera visita al esquemático) --- */
+    'Te damos la bienvenida a breadwire': 'Welcome to breadwire',
+    'Un recorrido rápido por la interfaz. Puedes saltarlo cuando quieras.':
+      'A quick tour of the interface. You can skip it whenever you like.',
+    'Saltar tutorial': 'Skip tutorial',
+    'Empezar': 'Start',
+    'Siguiente': 'Next',
+    'Anterior': 'Back',
+    'Terminar': 'Finish',
+    'No volver a mostrar': 'Do not show again',
+    'Este es el lienzo': 'This is the canvas',
+    'Aquí dibujas el circuito: colocas los componentes, los unes con cables y ves si hay algún error de conexión mientras trabajas.':
+      'Here you draw the circuit: you place the components, join them with wires and see any wiring problem while you work.',
+    'La paleta de componentes': 'The component palette',
+    'Toda la electrónica está aquí, por categorías. Escribe en el buscador y el componente que quieras aparece al instante.':
+      'All the electronics is here, by category. Type in the search box and the component you want shows up instantly.',
+    'Coloca y conecta': 'Place and connect',
+    'Pulsa un componente y haz clic en el lienzo para ponerlo; con «Cable» (o W) unes un pin con otro. «Seleccionar» (V) mueve y selecciona.':
+      'Click a component and click the canvas to place it; with «Wire» (or W) you join one pin to another. «Select» (V) moves and selects.',
+    'Ejemplos listos para usar': 'Ready-made examples',
+    'El menú Archivo trae ejemplos montados (LED, medidor de desfase, divisor): la forma más rápida de ver breadwire en acción.':
+      'The File menu brings assembled examples (LED, phase meter, divider): the fastest way to see breadwire in action.',
+    'El montaje, en 2D y 3D': 'The assembly, in 2D and 3D',
+    'Los tres pasos —esquemático, protoboard 2D y 3D— están en esta caja. El traductor coloca y cablea solo lo que dibujaste.':
+      'The three steps — schematic, 2D breadboard and 3D — live in this box. The translator places and wires what you drew on its own.',
+    'Siempre a mano': 'Always at hand',
+    'En la tuerca tienes el tema, el idioma y esta misma ayuda. ¡Ya puedes empezar a construir!':
+      'In the gear you have the theme, the language and this same help. You can start building now!',
+    'Abre un ejemplo o dibuja el tuyo': 'Open an example or draw your own',
+    'En el esquema, usa el menú Archivo para cargar un ejemplo (LED, medidor de desfase, divisor) o coloca componentes desde la paleta de la derecha.':
+      'In the schematic, use the File menu to load an example (LED, phase meter, divider) or place components from the palette on the right.',
+    'Busca cualquier componente': 'Search for any component',
+    'El buscador de la paleta filtra por nombre: escribe «led», «resistor» o «arduino» y aparece al instante, con su categoría abierta.':
+      'The palette search filters by name: type “led”, “resistor” or “arduino” and it shows up instantly, with its category open.',
+    'Mueve la vista sin perderte': 'Move the view without getting lost',
+    'Botón central, botón derecho, la tecla H o doble clic en el fondo para desplazarte. Rueda del ratón o las lupas para el zoom, y el recuadro para acercarte a una zona.':
+      'Middle button, right button, the H key or double-click on the background to pan. Mouse wheel or the magnifiers to zoom, and the box tool to zoom into a region.',
+    'Dibuja las conexiones': 'Draw the connections',
+    'Pulsa «Cable» (o W) y haz clic en un pin y luego en otro para unirlos. «Seleccionar» (V) mueve y selecciona; arrastra en vacío para seleccionar en bloque y Supr para borrar.':
+      'Press “Wire” (or W) and click one pin then another to join them. “Select” (V) moves and selects; drag on empty space for a box selection and press Del to delete.',
+    'Lee el montaje': 'Read the assembly',
+    'El traductor coloca y cablea solo: la placa muestra los componentes, los rieles y los cables. Arrastra las fuentes para reubicarlas y pulsa un cable o un componente para aislar su red.':
+      'The translator places and wires everything on its own: the board shows the components, the rails and the cables. Drag the sources to move them and click a cable or a component to isolate its net.',
+    'Sigue la guía de montaje': 'Follow the assembly guide',
+    'La barra inferior te lleva paso a paso, componente a componente y cable a cable, revelando solo lo que ya está montado. Usa ← y → para avanzar.':
+      'The bottom bar walks you step by step, component by component and wire by wire, revealing only what is already mounted. Use ← and → to move on.',
+    'Ajusta el tablero': 'Adjust the board',
+    'Elige cuántas placas y de qué tamaño con los menús de la barra, y regula la densidad y los rieles. «Fijar» congela el circuito para que no se toque por accidente.':
+      'Choose how many boards and what size with the toolbar menus, and adjust density and rails. “Lock” freezes the circuit so it cannot be changed by accident.',
+    'Guarda o comparte': 'Save or share',
+    'Exporta el esquema en JSON desde el menú Archivo e impórtalo en otro equipo. Todo se guarda en el navegador y las vistas 2D y 3D se sincronizan solas.':
+      'Export the schematic as JSON from the File menu and import it on another computer. Everything is stored in the browser and the 2D and 3D views stay in sync.',
+
+    /* --- configuración (tuerca): tema, apariencia e idioma --- */
+    'Claro u oscuro de un toque; abajo están los seis temas.':
+      'Light or dark in one tap; the six themes are below.',
+    /* Nombres de las seis tarjetas de tema (distintos del interruptor de
+       apariencia de arriba, a propósito). */
+    'Tostado': 'Toasted',
+    'Noche azul': 'Blue night',
+    'Papel': 'Paper',
+
+    /* --- portada (home.html) --- */
+    'breadwire · Inicio': 'breadwire · Home',
+    'Dibuja un esquema y obtén la protoboard real, montada y cableada.':
+      'Draw a schematic and get the real breadboard, assembled and wired.',
+    'Empezar a construir': 'Start building',
+    'Pulsa para empezar ·': 'Press to start ·',
+    'Menú': 'Menu',
+    'Cerrar el menú': 'Close the menu',
+    'Menú principal': 'Main menu',
+    'Traductor de esquemático': 'Schematic translator',
+    'Esquema → protoboard, montaje y guía':
+      'Schematic → breadboard, assembly and guide',
+    'Esquemático': 'Schematic',
+    'Empecemos': 'Let’s start',
+    'Pulsa para empezar': 'Press to start',
+    '¿Qué es breadwire?': 'What is breadwire?',
+    'Ir a la pantalla de inicio': 'Go to the home screen',
+    'Información y contacto': 'Information and contact',
+    'convierte un esquema eléctrico en una protoboard real. Elige un paso para verlo en detalle.':
+      'turns an electrical schematic into a real breadboard. Pick a step to see it in detail.',
+    'Dibuja el esquema': 'Draw the schematic',
+    'Montaje automático': 'Automatic assembly',
+    'Vista 2D y 3D': '2D and 3D view',
+    'Recorrido de breadwire': 'breadwire tour',
+    'Paso 1 · Dibuja el esquema': 'Step 1 · Draw the schematic',
+    'Coloca componentes desde la paleta y únelos con cables. Mientras dibujas, el análisis de conectividad te avisa en vivo: una pata suelta, una resistencia en corto o un LED directo a la fuente.':
+      'Place components from the palette and join them with wires. While you draw, the connectivity analysis warns you live: a loose lead, a shorted resistor or an LED straight to the source.',
+    'cualquier componente en la paleta con el buscador.':
+      'any component in the palette with the search box.',
+    'con los botones o': 'with the buttons or',
+    'congela el circuito para que no se toque por accidente.':
+      'freezes the circuit so it cannot be touched by accident.',
+    'Paso 2 · Montaje automático': 'Step 2 · Automatic assembly',
+    'El traductor lee la conectividad del dibujo y decide':
+      'The translator reads the connectivity of the drawing and decides',
+    'dónde va cada componente': 'where each component goes',
+    'qué riel lleva cada red': 'which rail carries each net',
+    'cómo corren los cables': 'how the cables run',
+    '. Un optimizador global mueve e intercambia piezas para acortar el cableado, y solo acepta montajes eléctricamente válidos.':
+      '. A global optimizer moves and swaps parts to shorten the wiring, and it only accepts electrically valid assemblies.',
+    'Colocación por coste y compactación por bloques.':
+      'Cost-based placement and block compaction.',
+    'Router geométrico A* que esquiva las patas de los componentes.':
+      'Geometric A* router that dodges component leads.',
+    'Sin posición manual: todo se recalcula solo.':
+      'No manual positioning: everything is recomputed on its own.',
+    'Paso 3 · Vista 2D y 3D': 'Step 3 · 2D and 3D view',
+    'El mismo montaje se ve en la': 'The same assembly is shown on the',
+    '(rejilla real de huecos, rieles, colores de cable) y en la':
+      '(real grid of holes, rails, cable colours) and in the',
+    'a escala real: una unidad del mundo es un milímetro, así que lo que encaja en pantalla encaja en la placa.':
+      'at real scale: one world unit is one millimetre, so what fits on screen fits on the board.',
+    'Hasta': 'Up to',
+    'tableros': 'boards',
+    'y varios tamaños.': 'and several sizes.',
+    'Control de': 'Control of',
+    'densidad': 'density',
+    'colores de cable': 'cable colours',
+    'Aislar una red': 'Isolate a net',
+    ': pulsa un cable o un componente y se ilumina entero.':
+      ': click a cable or a component and it lights up entirely.',
+    'Paso 4 · Guía de montaje': 'Step 4 · Assembly guide',
+    'La guía te lleva de la mano': 'The guide walks you through',
+    'componente a componente': 'component by component',
+    ', pata a pata y cable a cable, revelando solo lo que ya está montado. El orden de los pasos es el mismo en 2D y en 3D.':
+      ', lead by lead and wire by wire, revealing only what is already mounted. The step order is the same in 2D and in 3D.',
+    'Tarjeta por paso: qué se añade y dónde va.':
+      'One card per step: what is added and where it goes.',
+    'Marcas de': 'Marks for',
+    'polaridad': 'polarity',
+    '(+ / −) donde el sentido importa.': '(+ / −) where the direction matters.',
+    'Importa y exporta el esquema en JSON.': 'Import and export the schematic as JSON.',
+    'Sin servidor ni instalación: se abre en el navegador y funciona.':
+      'No server, no install: it opens in the browser and works.',
+    'Proyecto': 'Project',
+    '— traductor de esquema a protoboard.': '— schematic-to-breadboard translator.',
+    'Desarrolladores': 'Developers',
+    'Universidad': 'University',
+    'Universidad Pedagógica y Tecnológica de Colombia (UPTC)':
+      'Pedagogical and Technological University of Colombia (UPTC)',
+
+    /* --- bloques con marcado interno (`data-i18n-html`) --- */
+    'Dibuja algo en el': 'Draw something in the',
+    'para ver la traducción': 'to see the translation',
+    'para ver la traducción en 3D': 'to see the 3D translation',
+    'Clic en un': 'Click a',
+    ', una': ', a',
+    'o un': 'or a',
+    'para aislarlo ·': 'to isolate it ·',
+    ', botón central o doble clic en el fondo para mover la vista ·':
+      ', middle button or double-click on the background to pan ·',
+    'para zoom ·': 'to zoom ·',
+    'Arrastra las fuentes': 'Drag the sources',
+    '(sin límite)': '(no limit)',
+
+    /* --- simulador de circuitos (beta) --- */
+    'Simulador de circuitos': 'Circuit simulator',
+    'Simulador de circuitos (beta)': 'Circuit simulator (beta)',
+    'Vistas': 'Views',
+    'Esquemático del circuito': 'Circuit schematic',
+    'Vista 2D del montaje': '2D view of the build',
+    'Vista del circuito': 'Circuit view',
+    'Circuito de ejemplo': 'Example circuit',
+    'Volver a resolver el circuito': 'Solve the circuit again',
+    'Mostrar u ocultar las medidas sobre el dibujo':
+      'Show or hide the readings on the drawing',
+    'Seleccionar y mover componentes': 'Select and move components',
+    'Tender un cable entre dos patas': 'Run a wire between two pins',
+    'Girar el componente seleccionado': 'Rotate the selected component',
+    'Empezar un circuito vacío': 'Start an empty circuit',
+    'Limpiar': 'Clear',
+    'Medidas': 'Readings',
+    'Simular': 'Run',
+    'Ejemplo': 'Example',
+    'Nodos': 'Nodes',
+    'Pasivos': 'Passives',
+    'Conexión': 'Wiring',
+    'Pila / fuente': 'Battery / source',
+    'Tensión continua': 'DC voltage',
+    'Fuente de corriente': 'Current source',
+    'Corriente fija': 'Fixed current',
+    'Ley de Ohm': "Ohm's law",
+    '0,7 V en directa': '0.7 V forward',
+    'LED': 'LED',
+    'Se enciende con la corriente': 'Lights up with current',
+    'Doble clic para abrir/cerrar': 'Double-click to open/close',
+    'Nodo de referencia (0 V)': 'Reference node (0 V)',
+    'Fuente de tensión': 'Voltage source',
+    'Tensión directa': 'Forward voltage',
+    'Cerrado': 'Closed',
+    'Conexión ideal': 'Ideal connection',
+    'Ámbar': 'Amber',
+    'Selecciona un componente para ver y cambiar sus valores.':
+      'Select a component to see and change its values.',
+    'Resuelto en {n} iteraciones · {k} nodos': 'Solved in {n} iterations · {k} nodes',
+    'Resuelto en 1 iteración · {k} nodos': 'Solved in 1 iteration · {k} nodes',
+    'sin tierra: se tomó el nodo con más conexiones':
+      'no ground: took the most connected node',
+    'No se pudo cargar la vista 3D.': 'The 3D view could not be loaded.',
+    'Añade componentes en el esquemático': 'Add components in the schematic',
+    'Añade componentes para simular.': 'Add components to simulate.',
+    'Elige una pieza a la izquierda y púlsala en la hoja.':
+      'Pick a part on the left and click on the sheet.',
+    'Una fuente tiene sus dos patas en el mismo nodo (cortocircuito).':
+      'A source has both pins on the same node (short circuit).',
+    'Sin solución: hay un nodo flotante o una fuente mal conectada.':
+      'No solution: there is a floating node or a badly connected source.',
+    'El circuito no converge: revisa las resistencias serie y los diodos.':
+      'The circuit does not converge: check the series resistors and the diodes.',
+    'No hay nada que resolver: falta cerrar el circuito.':
+      'Nothing to solve: the circuit is not closed.',
+    'No se pudo simular.': 'The simulation failed.',
+    'LED con resistencia': 'LED with resistor',
+    'Dos LED en paralelo': 'Two LEDs in parallel',
+    'Diodo en directa': 'Forward-biased diode',
+    'Serie y paralelo': 'Series and parallel',
+    'Sin conectar': 'Not connected',
+    'cerrado': 'closed',
+    'abierto': 'open',
+    '{n} sin conectar': '{n} not connected',
+    'Dibuja, resuelve y mira el circuito en 2D y 3D':
+      'Draw it, solve it and see it in 2D and 3D',
+
+    /* ── Entorno de Electrónica digital (beta) ── */
+    'Entorno de Electrónica digital': 'Digital electronics environment',
+    'Electrónica digital': 'Digital electronics',
+    'Tabla de verdad': 'Truth table',
+    '2D': '2D',
+    '3D': '3D',
+    'Variables': 'Variables',
+    'Implementación': 'Implementation',
+    'Suma de productos': 'Sum of products',
+    'Producto de sumas': 'Product of sums',
+    'Sólo dos entradas': 'Two-input gates only',
+    'Sólo NAND': 'NAND only',
+    'Limpiar tabla': 'Clear table',
+    'Encuadrar': 'Fit view',
+    'Vista': 'View',
+    'Diagonal': 'Diagonal',
+    'Arriba': 'Top',
+    'Frente': 'Front',
+    'Lado': 'Side',
+    'Punto de vista del montaje 3D': '3D assembly viewpoint',
+    'Expresión': 'Expression',
+    'Minterms': 'Minterms',
+    'Desde una expresión': 'From an expression',
+    'Todo 1': 'All 1',
+    'Invertir': 'Invert',
+    'La tabla del circuito coincide fila por fila.': 'The circuit table matches row by row.',
+    'Sin circuito': 'No circuit',
+    'Compuertas: {n} · Integrados: {c}': 'Gates: {n} · Chips: {c}',
+    'tabla verificada': 'table verified',
+    'la tabla no coincide': 'the table does not match',
+    'No se pudo traducir: {msg}': 'Could not translate: {msg}',
+    'No se pudo leer la expresión: {msg}': 'Could not read expression: {msg}',
+    'La expresión se convirtió en tabla y se minimizó.': 'The expression was turned into a table and minimised.',
+    'No caben todos los integrados en la protoboard: el montaje se corta.': 'Not all chips fit on the breadboard: the layout is truncated.',
+    'Básicas': 'Basic',
+    'Universales': 'Universal',
+    'Exclusivas': 'Exclusive',
+    'Entradas': 'Inputs',
+    'Compuertas': 'Gates',
+    'VCC en la pata {vcc}, GND en la {gnd}.': 'VCC on pin {vcc}, GND on pin {gnd}.',
+    'Se implementa con': 'Implemented with',
+    'salida': 'output',
+    'el circuito oscila': 'the circuit oscillates',
+    'usa variables A, B, C o D': 'use variables A, B, C or D',
+    'como mucho 4 variables': 'at most 4 variables',
+    'la expresión no tiene variables': 'the expression has no variables',
+    'La tabla está a 0: el circuito sólo necesita una constante.': 'The table is all 0: the circuit only needs a constant.',
+    'Mayoría de 3': 'Majority of 3',
+    'Paridad impar de 3': 'Odd parity of 3',
+    'Una sola entrada activa': 'Only one input active',
+    'Medio sumador (A ⊕ B)': 'Half adder (A ⊕ B)',
+    'Medio sumador (S y Cout)': 'Half adder (S and Cout)',
+    'Número primo de 4 bits': '4-bit prime number',
+    '7 segmentos · segmento a': '7-segment · segment a',
+    '7 segmentos': '7-segment',
+    'Display 7 segmentos': '7-segment display',
+    'Visualizador de 7 segmentos': '7-segment display',
+    'Empezar en blanco': 'Start blank',
+    'Esquemático sincronizado': 'Synchronized schematic',
+    'Compuertas básicas': 'Basic gates',
+    'Puerta de transmisión': 'Transmission gate',
+    'No conectar': 'Do not connect',
+    'Tabla desde el circuito': 'Table from circuit',
+    'El circuito no tiene entradas y salidas para volver a la tabla.': 'The circuit has no inputs and outputs to rebuild the table.',
+    'Para volver a la tabla, las entradas deben llamarse A, B, C… en orden.': 'To rebuild the table, inputs must be named A, B, C… in order.',
+    'Demasiadas variables: como mucho {n}.': 'Too many variables: at most {n}.',
+    'Tabla reconstruida desde el circuito.': 'Table rebuilt from the circuit.',
+    'La placa monta las compuertas; las piezas de biblioteca ({n}) se simulan en el esquemático.': 'The board mounts the gates; the {n} library parts are simulated in the schematic.',
+    'Reiniciar': 'Reset',
+    'Sentido': 'Direction',
+    'Constante': 'Constant',
+    'Túnel': 'Tunnel',
+    'Divisor de bus': 'Bus splitter',
+    'Extensor de bits': 'Bit extender',
+    'Sonda': 'Probe',
+    'Resistencia de pull': 'Pull resistor',
+    /* --- texto libre (herramienta de texto de Logisim) --- */
+    'Texto': 'Text',
+    'Nota': 'Note',
+    /* --- etiquetas de pieza y familias que faltaban (22 oct) ---
+       Las encontró `tools/t-i18n-scan.cjs`: con la interfaz en inglés, la
+       paleta y los desplegables seguían enseñando el nombre en español
+       porque la clave no existía. */
+    'VCC': 'VCC',
+    'GND': 'GND',
+    'TTL': 'TTL',
+    'Integrados TTL': 'TTL chips',
+    'Integrado TTL': 'TTL chip',
+    'Coma flotante': 'Floating point',
+    'RAM de dos puertos': 'Dual-port RAM',
+    'Joystick': 'Joystick',
+    'Deslizador': 'Slider',
+    'Conmutador de dos vías': 'Two-way switch',
+    'LED de dos patas': 'Two-pin LED',
+    'Zumbador': 'Buzzer',
+    'Osciloscopio digital': 'Digital oscilloscope',
+    'Matriz de puntos': 'Dot matrix',
+    'Teclado': 'Keyboard',
+    'Teclado matricial': 'Keypad',
+    'TTY': 'TTY',
+    'Terminal': 'Terminal',
+    'Puerto de E/S': 'I/O port',
+    'Reloj de tiempo real': 'Real-time clock',
+    'Bus local Reptar': 'Reptar local bus',
+    'Temporizador 555': '555 timer',
+    'Generador programable': 'Programmable generator',
+    'PLA programable': 'Programmable PLA',
+    'Constante flotante': 'Float const',
+    'Suma flotante': 'Float add',
+    'Resta flotante': 'Float sub',
+    'Multiplicación flotante': 'Float mul',
+    'División flotante': 'Float div',
+    'Comparador flotante': 'Float cmp',
+    'Valor absoluto flotante': 'Float abs',
+    'Negación flotante': 'Float neg',
+    'Mín / máx flotante': 'Float min/max',
+    'Raíz flotante': 'Float sqrt',
+    'Exponencial flotante': 'Float exp',
+    'Logaritmo flotante': 'Float log',
+    'Trigonometría flotante': 'Float trig',
+    'Redondeo flotante': 'Float round',
+    'Entero a flotante': 'Int → float',
+    'Flotante a entero': 'Float → int',
+    'Clasificador flotante': 'Float class',
+    /* --- atributos `title` del entorno digital que no tenían clave --- */
+    'Fijar el circuito: bloquea la edición hasta volver a pulsarlo': 'Lock the circuit: blocks editing until you press it again',
+    'Un paso del reloj del esquemático': 'One step of the schematic clock',
+    'Simular en continuo: el reloj del plano avanza solo': 'Run continuously: the schematic clock ticks on its own',
+    'Borrar biestables y memorias': 'Clear flip-flops and memories',
+    'Integrado para dibujar en el esquemático': 'Chip to draw in the schematic',
+    'Dibujar el símbolo del integrado en el plano': 'Draw the chip symbol in the schematic',
+    'Descargar el esquemático en una hoja A4 (PDF)': 'Download the schematic as an A4 sheet (PDF)',
+    'Reconstruir la tabla evaluando el circuito dibujado': 'Rebuild the table by evaluating the drawn circuit',
+    'Descargar el montaje en una hoja A4 (PDF)': 'Download the assembly as an A4 sheet (PDF)',
+    'Volver a encuadrar el montaje': 'Re-centre the assembly',
+    'Encuadrar el circuito en la ventana (Ctrl+0)': 'Fit the circuit to the window (Ctrl+0)',
+    'Encuadrar el circuito': 'Fit the circuit',
+    'Zoom a una zona: pulsa y arrastra un recuadro sobre el esquemático': 'Zoom to an area: click and drag a box over the schematic',
+    'Esquemático del circuito, sincronizado': 'Schematic of the circuit, synchronised',
+    'POR Reset': 'POR Reset',
+    'Buffer': 'Buffer',
+    'Buffer controlado': 'Controlled buffer',
+    'Paridad par': 'Even parity',
+    'Paridad impar': 'Odd parity',
+    'Multiplexor': 'Multiplexer',
+    'Demultiplexor': 'Demultiplexer',
+    'Decodificador': 'Decoder',
+    'Codificador de prioridad': 'Priority encoder',
+    'Selector de bit': 'Bit selector',
+    'Contador de unos': 'Bit adder',
+    'Sumador': 'Adder',
+    'Restador': 'Subtractor',
+    'Divisor aritmético': 'Divider',
+    'Comparador': 'Comparator',
+    'Negador': 'Negator',
+    'Desplazador': 'Shifter',
+    'Mínimo / máximo': 'Min / max',
+    'Valor absoluto': 'Absolute value',
+    'Exponente': 'Exponent',
+    'Raíz cuadrada': 'Square root',
+    'Buscador de bit': 'Bit finder',
+    'Biestable D': 'D flip-flop',
+    'Biestable JK': 'JK flip-flop',
+    'Biestable T': 'T flip-flop',
+    'Biestable SR': 'SR flip-flop',
+    'Registro': 'Register',
+    'Contador': 'Counter',
+    'Registro de desplazamiento': 'Shift register',
+    'RAM': 'RAM',
+    'ROM': 'ROM',
+    'Generador aleatorio': 'Random generator',
+    'Botón': 'Button',
+    'Interruptor DIP': 'DIP switch',
+    'Barra de LED': 'LED bar',
+    'Dígito hexadecimal': 'Hex digit',
+    'LED RGB': 'RGB LED',
+    'Cableado': 'Wiring',
+    'Plexores': 'Plexers',
+    'Memoria': 'Memory',
+    'Entrada/Salida': 'Input/Output',
+    'Bits': 'Bits',
+    'Etiqueta': 'Label',
+    'Reparto': 'Fan-out',
+    'Bits de entrada': 'Input bits',
+    'Bits de salida': 'Output bits',
+    'Con signo': 'Signed',
+    'Frecuencia': 'Frequency',
+    'Tirar a': 'Pull to',
+    'Activo a 0': 'Active low',
+    'Bits de datos': 'Data bits',
+    'Bits de selección': 'Select bits',
+    'Con enable': 'With enable',
+    'Modo': 'Mode',
+    'Dirección': 'Direction',
+    'Cuenta': 'Count',
+    'Desplaza': 'Shift',
+    'Bits de dirección': 'Address bits',
+    'Bits por línea': 'Bits per line',
+    'Transparente': 'Transparent',
+    'La dirección cuenta bytes y cada palabra ocupa esta cantidad. Una dirección que no sea múltiplo queda desalineada y no lee ni escribe.':
+      'The address counts bytes and each word takes this many. An address that is not a multiple is misaligned: it neither reads nor writes.',
+    'Encendido, la salida enseña el valor recién escrito en el mismo flanco. Apagado, enseña el anterior.':
+      'On, the output shows the value just written in the same edge. Off, it shows the previous one.',
+    'Contenido (hex)': 'Contents (hex)',
+    'Semilla': 'Seed',
+    'Bits por color': 'Bits per colour',
+    'Busca': 'Find',
+    'izquierda': 'left',
+    'derecha': 'right',
+    'aritmética': 'arithmetic',
+    'rotar izquierda': 'roll left',
+    'rotar derecha': 'roll right',
+    /* --- «la placa manda»: montar en el 2D y ver plano y tabla --- */
+    'La placa manda': 'The board leads',
+    'Ahí no cabe: otro integrado ocupa esos huecos.': 'It does not fit there: another chip takes those holes.',
+    'La placa manda: cada cable que tiendas aquí se dibuja en el esquemático y rehace la tabla de verdad': 'The board leads: every wire you run here is drawn in the schematic and rebuilds the truth table',
+    'Plano y tabla rehechos desde la placa: {c} integrados.': 'Schematic and table rebuilt from the board: {c} chips.',
+    'Plano y tabla rehechos desde la placa. {n} avisos: revisa las redes marcadas.': 'Schematic and table rebuilt from the board. {n} warnings: check the marked nets.',
+    'La placa manda: monta un integrado y cablea; el plano y la tabla se harán solos.': 'The board leads: place a chip and wire it; the schematic and the table build themselves.',
+    'La placa ya no manda: el esquemático vuelve a ser lo que edites en él.': 'The board no longer leads: the schematic is what you edit in it again.',
+    'Disparo': 'Trigger',
+    'subida': 'rising edge',
+    'bajada': 'falling edge',
+    'mínimo': 'minimum',
+    'máximo': 'maximum',
+    'arriba': 'up',
+    'abajo': 'down',
+    'el más bajo': 'lowest',
+    'el más alto': 'highest',
+    'Piezas de biblioteca': 'Library parts',
+    'Cambiar a {v}': 'Switch to {v}',
+    'Parámetros': 'Parameters',
+    'Un paso de reloj.': 'One clock step.',
+    'Biestables y memorias reiniciados.': 'Flip-flops and memories reset.',
+    'Haz clic en una pieza y luego en el lienzo. Arrastra desde un pin para cablear. Doble clic en una entrada la cambia de 0 a 1. Arrastra en vacío para marcar varias piezas y en la bolita de un cable para quebrarlo. Con Espacio (o el botón central) se desplaza la vista.': 'Click a part and then the canvas. Drag from a pin to wire. Double-click an input to switch it between 0 and 1. Drag on empty space to select several parts, and on a wire dot to bend it. Hold Space (or the middle button) to pan.',
+    'Selección': 'Selection',
+    '{n} piezas marcadas. Supr las borra, Ctrl+D las duplica, las flechas las mueven y arrastrando una se mueve el grupo.': '{n} parts selected. Del deletes them, Ctrl+D duplicates them, the arrow keys nudge them and dragging one moves the whole group.',
+    'Pulsa Paso': 'Press Step',
+    'Deshecho.': 'Undone.',
+    'Rehecho.': 'Redone.',
+    'Elige un integrado para girarlo.': 'Pick a chip to rotate it.',
+    'Integrado girado 180°: el pin 1 pasa al otro extremo.': 'Chip rotated 180°: pin 1 moves to the other end.',
+    'Elige un integrado para duplicarlo.': 'Pick a chip to duplicate it.',
+    '{name} duplicado en la columna {col}.': '{name} duplicated in column {col}.',
+    'Para guardar un subcircuito, la hoja necesita al menos una entrada y una salida.': 'To save a subcircuit, the sheet needs at least one input and one output.',
+    'Nombre del subcircuito': 'Subcircuit name',
+    'Esa hoja ya contiene una instancia de «{name}»: no puede contenerse a sí misma.': 'This sheet already holds an instance of “{name}”: it cannot contain itself.',
+    '«{name}» guardado como subcircuito. Está en la paleta, listo para colocar.': '“{name}” saved as a subcircuit. It is in the palette, ready to place.',
+    'Hoja en blanco. La tabla sigue ahí; el circuito es nuevo.': 'Blank sheet. The table is still there; the circuit is new.',
+    'Tabla descargada en tabla-verdad.csv.': 'Table downloaded as tabla-verdad.csv.',
+    'Esa vista no está dibujada todavía.': 'That view is not drawn yet.',
+    '{name}.svg descargado.': '{name}.svg downloaded.',
+    '{name}.png descargado.': '{name}.png downloaded.',
+    'No se pudo crear el PNG: {msg}': 'The PNG could not be created: {msg}',
+    'No se pudo exportar: {msg}': 'Export failed: {msg}',
+    'Elige una pieza para duplicarla.': 'Pick a part to duplicate it.',
+    'Otros': 'Others',
+    'Ningún integrado coincide': 'No chip matches',
+    'Traza': 'Trace',
+    'Cada Paso guarda una muestra de los canales. Reiniciar la borra.': 'Every Step stores one sample per channel. Reset clears it.',
+    'Canal {n}': 'Channel {n}',
+    '{n} de {max} muestras': '{n} of {max} samples',
+    'Borrar traza': 'Clear trace',
+    'Arrastra un recuadro sobre el esquemático para encuadrar esa zona.': 'Drag a box over the schematic to frame that area.',
+    'Arrastra un recuadro sobre la placa para encuadrar esa zona.': 'Drag a box over the board to frame that area.',
+    'Arrastra un recuadro sobre el montaje para encuadrar esa zona.': 'Drag a box over the build to frame that area.',
+    'Añadir ocho interruptores de una vez (el banco de un contador de 4 bits)': 'Add eight switches at once (the bank of a 4-bit counter)',
+    'Añadir ocho LED de una vez': 'Add eight LEDs at once',
+    '8 interruptores añadidos.': '8 switches added.',
+    '8 LED añadidos.': '8 LEDs added.',
+    'Zoom por zona cancelado.': 'Area zoom cancelled.',
+    'Sonido del zumbador': 'Buzzer sound',
+    'Sonido silenciado': 'Sound muted',
+    '{n} salidas en forma aproximada': '{n} outputs in approximate form',
+    'Pieza armada: pulsa en el lienzo para colocarla.': 'Part armed: click the canvas to place it.',
+    'Traza a CSV': 'Trace to CSV',
+    'El osciloscopio no tiene muestras todavía.': 'The oscilloscope has no samples yet.',
+    'Traza del osciloscopio descargada.': 'Oscilloscope trace downloaded.',
+    'Circuito generado desde la tabla, pero con {n} salidas sin minimización exacta: la forma cubre la tabla y puede no ser mínima.':
+      'Circuit generated from the table, but {n} outputs could not be minimised exactly: the form covers the table and may not be minimal.',
+    'Vista acercada a la zona.': 'View zoomed to that area.',
+    'Forma aproximada': 'Approximate form',
+    'Con {n} variables la minimización exacta tarda demasiado: esta forma cubre la función, pero puede no ser mínima.':
+      'With {n} variables exact minimisation takes too long: this form covers the function, but it may not be minimal.',
+    'CSV': 'CSV',
+    'Duplicar': 'Duplicate',
+    'Girar': 'Rotate',
+    'Espejar H': 'Mirror H',
+    'Espejar V': 'Mirror V',
+    'Girar 90° la pieza seleccionada (R; Mayús+R al revés)':
+      'Rotate the selected part 90° (R; Shift+R the other way)',
+    'Espejar en horizontal la pieza seleccionada (H)':
+      'Mirror the selected part horizontally (H)',
+    'Espejar en vertical la pieza seleccionada (V)':
+      'Mirror the selected part vertically (V)',
+    "Al frente": "Bring to front",
+    "Al fondo": "Send to back",
+    "Traer la pieza al frente (Ctrl+Mayús+Arriba)": "Bring the part to the front (Ctrl+Shift+Up)",
+    "Mandar la pieza al fondo (Ctrl+Mayús+Abajo)": "Send the part to the back (Ctrl+Shift+Down)",
+    "Elige una pieza para traerla al frente.": "Pick a part to bring it to the front.",
+    "Elige una pieza para mandarla al fondo.": "Pick a part to send it to the back.",
+    "Pieza traída al frente.": "Part brought to the front.",
+    "Pieza mandada al fondo.": "Part sent to the back.",
+    'Elige una pieza para girarla.': 'Pick a part to rotate it.',
+    'Elige una pieza para espejarla.': 'Pick a part to mirror it.',
+    'Bit': 'Bit',
+    'Ancho': 'Width',
+    'Reparto del bus': 'Bus split',
+    'Añadir rama': 'Add branch',
+    'Quitar esta rama': 'Remove this branch',
+    'Cada rama dice de qué bit del bus entra y cuántos bits lleva.':
+      'Each branch says which bus bit comes in and how many bits it carries.',
+    'Subcircuito': 'Subcircuit',
+    'Hoja en blanco': 'Blank sheet',
+    'Importar .circ': 'Import .circ',
+    'Traer un esquemático de Logisim (.circ)': 'Bring in a Logisim schematic (.circ)',
+    'No se pudo leer «{name}»: {msg}': 'Could not read «{name}»: {msg}',
+    'El fichero no tiene ningún circuito.': 'The file has no circuit in it.',
+    'Esquemático importado: {n} piezas y {w} cables.':
+      'Schematic imported: {n} parts and {w} wires.',
+    '{n} hojas más guardadas como subcircuitos.':
+      '{n} more sheets saved as subcircuits.',
+    'Las entradas se han renombrado {list}.':
+      'The inputs have been renamed {list}.',
+    'Sin colocar: {list}.': 'Not placed: {list}.',
+    'Hojas': 'Sheets',
+    'principal': 'main',
+    'Hoja principal': 'Main sheet',
+    'Añadir hoja': 'Add sheet',
+    'Marcar principal': 'Mark as main',
+    'Hoja {n}': 'Sheet {n}',
+    'Hoja «{name}» abierta.': 'Sheet «{name}» opened.',
+    '«{name}» es la hoja principal del proyecto.': '«{name}» is the project\'s main sheet.',
+    'Hoja «{name}» en blanco. La tabla sigue ahí; el circuito es nuevo.':
+      'Sheet «{name}» is blank. The table is still there; the circuit is new.',
+    'Quitar': 'Remove',
+    'Dibujo del símbolo': 'Symbol drawing',
+    'Vista previa del símbolo': 'Symbol preview',
+    'Aplicar a la hoja': 'Apply to the sheet',
+    'Un trazo por línea: rect x y ancho alto · circle cx cy r · line x1 y1 x2 y2 · poly x1 y1 x2 y2 … · text x y texto. Cuadro de 100 × 60.':
+      'One stroke per line: rect x y width height · circle cx cy r · line x1 y1 x2 y2 · poly x1 y1 x2 y2 … · text x y text. A 100 × 60 box.',
+    'Sin dibujo: se ve la caja con sus patas.':
+      'No drawing: the box with its pins is shown.',
+    'Apariencia aplicada a «{name}».': 'Appearance applied to «{name}».',
+    '«{name}» vuelve a verse como una caja con sus patas.':
+      '«{name}» is shown as a box with its pins again.',
+    'La apariencia tiene un error: {msg}': 'The appearance has an error: {msg}',
+    'SVG': 'SVG',
+    'PNG': 'PNG',
+    'Buscar…': 'Search…',
+    'Buscar integrado para el esquemático': 'Search a chip for the schematic',
+    'Buscar integrado para la placa': 'Search a chip for the board',
+    'Buscar integrado para la placa 3D': 'Search a chip for the 3D board',
+    'Deshacer (Ctrl+Z)': 'Undo (Ctrl+Z)',
+    'Rehacer (Ctrl+Y)': 'Redo (Ctrl+Y)',
+    'Duplicar la pieza seleccionada (Ctrl+D)': 'Duplicate the selected part (Ctrl+D)',
+    'Girar 180° el integrado seleccionado (R)': 'Rotate the selected chip 180° (R)',
+    'Montar otra copia del integrado seleccionado': 'Place another copy of the selected chip',
+    'Guardar esta hoja como subcircuito reutilizable': 'Save this sheet as a reusable subcircuit',
+    'Empezar una hoja en blanco (se puede deshacer)': 'Start a blank sheet (it can be undone)',
+    'Descargar el esquemático en SVG': 'Download the schematic as SVG',
+    'Descargar el esquemático en PNG': 'Download the schematic as PNG',
+    'Descargar el montaje en SVG': 'Download the build as SVG',
+    'Descargar el montaje en PNG': 'Download the build as PNG',
+    'Descargar una foto del montaje 3D en PNG': 'Download a picture of the 3D build as PNG',
+    'La vista 3D no está dibujada todavía.': 'The 3D view is not drawn yet.',
+    'montaje-3d.png descargado.': 'montaje-3d.png downloaded.',
+    'Descargar la tabla de verdad en CSV': 'Download the truth table as CSV',
+
+    /* ---------- vectores de prueba, registro y paleta (24 oct) ---------- */
+    'Vectores de prueba': 'Test vectors',
+    'Una fila por caso: primero las entradas y después las salidas esperadas. Una x deja esa salida sin mirar.':
+      'One row per case: inputs first, then the expected outputs. An x leaves that output unchecked.',
+    'Cargar de la tabla': 'Load from the table',
+    'Ejecutar': 'Run',
+    'Los {n} vectores pasan.': 'All {n} vectors pass.',
+    '{f} de {n} vectores fallan.': '{f} of {n} vectors fail.',
+    'Fila {n}': 'Row {n}',
+    'No hay vectores que ejecutar.': 'There are no vectors to run.',
+    'Hay {n} filas de vectores que no se entienden.': '{n} vector rows cannot be read.',
+    '{n} vectores cargados desde la tabla.': '{n} vectors loaded from the table.',
+    'Registro de actividad': 'Activity log',
+    'Aquí se apunta lo que va pasando: comprobaciones, avisos y errores.':
+      'Everything that happens is noted here: checks, warnings and errors.',
+    'Profundidad': 'Depth',
+    'Buscar pieza…': 'Search part…',
+    'Buscar pieza en la paleta': 'Search a part in the palette',
+
+    /* ---------- atributos nuevos de las piezas (paridad con Logisim) ---------- */
+    'Ciclo de trabajo': 'Duty cycle',
+    'Fase': 'Phase',
+    'Bits de cada salida': 'Bits per output',
+    'Valor máximo': 'Maximum value',
+    'Al llegar': 'On goal',
+    'envolver': 'wrap',
+    'parar': 'stay',
+    'seguir': 'continue',
+    'cargar': 'load',
+    /* Cortas a propósito: en la paleta el botón mide 95 px y «Binario a
+       BCD» salía como «Binary to…». La flecha se lee igual en las tres
+       lenguas. */
+    'Bin→BCD': 'Bin→BCD',
+    'BCD→7seg': 'BCD→7seg',
+    '{n} piezas, {m} redes': '{n} parts, {m} nets',
+    /* --- menús de Logisim (paridad entrada por entrada) --- */
+    'Edición': 'Edit',
+    'Ayuda': 'Help',
+    'Nuevo': 'New',
+    'Fusionar dos .circ': 'Merge two .circ files',
+    'Abrir reciente': 'Open recent',
+    'Guardar como': 'Save as',
+    'Exportar proyecto': 'Export project',
+    'Extraer y ejecutar el proyecto': 'Extract and run project',
+    'Exportar imagen': 'Export image',
+    'Imprimir': 'Print',
+    'Preferencias': 'Preferences',
+    'Salir': 'Quit',
+    'Historial de deshacer': 'Undo history',
+    'Historial de rehacer': 'Redo history',
+    'Limpiar historial': 'Clear history',
+    'Cortar': 'Cut',
+    'Copiar': 'Copy',
+    'Pegar': 'Paste',
+    'Seleccionar todo': 'Select all',
+    'Subir un paso': 'Raise one step',
+    'Bajar un paso': 'Lower one step',
+    'Al frente': 'Bring to front',
+    'Al fondo': 'Send to back',
+    'Añadir punto de control': 'Add control point',
+    'Quitar punto de control': 'Remove control point',
+    'Los puntos de control son los vértices del trazo: pincha uno para elegirlo y la cruz del medio de un segmento para añadirlo ahí.': 'Control points are the vertices of a stroke: click one to pick it, and the cross in the middle of a segment to add one there.',
+    'Elige una instancia de subcircuito para editar su símbolo.': 'Pick a subcircuit instance to edit its symbol.',
+    'No se puede añadir el punto: {msg}': 'The point cannot be added: {msg}',
+    'No se puede quitar el punto: {msg}': 'The point cannot be removed: {msg}',
+    'Punto de control añadido. «Aplicar a la hoja» lo guarda.': 'Control point added. «Apply to the sheet» saves it.',
+    'Punto de control quitado. «Aplicar a la hoja» lo guarda.': 'Control point removed. «Apply to the sheet» saves it.',
+    'no hay ningún trazo «line» o «poly» al que añadirle un punto': 'there is no «line» or «poly» stroke to add a point to',
+    'no hay ningún trazo «line» o «poly» al que quitarle un punto': 'there is no «line» or «poly» stroke to remove a point from',
+    'esa línea no es un trazo «line» o «poly»': 'that line is not a «line» or «poly» stroke',
+    'una línea tiene dos puntos fijos: conviértela en «poly» para poder quitarlos': 'a «line» has two fixed points: turn it into a «poly» to remove them',
+    'el trazo ya tiene dos puntos, los mínimos': 'the stroke already has two points, the minimum',
+    'Disposición': 'Layout',
+    'Cambiar de lado': 'Switch side',
+    'Subir': 'Move up',
+    'Bajar': 'Move down',
+    'Qué lado del símbolo ocupa cada pata y en qué orden. Mover una pata no cambia el circuito: los cables la siguen.': 'Which side of the symbol each pin takes and in what order. Moving a pin does not change the circuit: its wires follow it.',
+    'Elige una instancia de subcircuito para ordenar sus patas.': 'Pick a subcircuit instance to order its pins.',
+    'Para editar la disposición, selecciona una instancia de subcircuito en el plano.': 'To edit the layout, select a subcircuit instance on the schematic.',
+    'Disposición de «{name}»: elige el lado y el orden de cada pata.': 'Layout of «{name}»: choose the side and order of each pin.',
+    'Elige una instancia de subcircuito para ver su disposición o su apariencia.': 'Pick a subcircuit instance to see its layout or its appearance.',
+    'Se muestra la disposición de «{name}».': 'Showing the layout of «{name}».',
+    'Se muestra la apariencia de «{name}».': 'Showing the appearance of «{name}».',
+    'Proyecto exportado en {file}: {n} hojas.': 'Project exported to {file}: {n} sheets.',
+    'VHDL exportado en {file}: {n} piezas traducidas, ninguna fuera.': 'VHDL written to {file}: {n} components translated, none left out.',
+    'VHDL exportado en {file}: {n} piezas traducidas, {m} sin traducir ({lista}).': 'VHDL written to {file}: {n} components translated, {m} left out ({lista}).',
+    'No se pudo generar el VHDL: {msg}': 'The VHDL could not be generated: {msg}',
+    'No se pudo exportar el proyecto: {msg}': 'The project could not be exported: {msg}',
+    'Añadir VHDL': 'Add VHDL',
+    'Importar VHDL': 'Import VHDL',
+    'Cargar biblioteca': 'Load library',
+    'Biblioteca incorporada': 'Built-in library',
+    'Biblioteca de Logisim': 'Logisim library',
+    'Biblioteca .jar': 'JAR library',
+    'Descargar bibliotecas': 'Unload libraries',
+    'Subir la hoja': 'Move sheet up',
+    'Bajar la hoja': 'Move sheet down',
+    'Marcar como principal': 'Set as main',
+    'Quitar la hoja': 'Remove sheet',
+    'Revertir la apariencia': 'Revert appearance',
+    'Editar la disposición': 'Edit layout',
+    'Editar la apariencia': 'Edit appearance',
+    'Alternar disposición y apariencia': 'Toggle layout/appearance',
+    'Analizar el circuito': 'Analyze circuit',
+    'Estadísticas del circuito': 'Circuit statistics',
+    'Opciones': 'Options',
+    'Habilitar la simulación VHDL': 'Enable VHDL simulation',
+    'Generar ficheros de simulación VHDL': 'Generate VHDL simulation files',
+    'Subir un estado': 'Go up a state',
+    'Bajar un estado': 'Go down a state',
+    'Medio paso': 'Tick half',
+    'Paso completo': 'Tick full',
+    'Reloj activo': 'Ticks enabled',
+    'Probar los vectores': 'Test the vectors',
+    'Visor de ensamblador': 'Assembly viewer',
+    'Buscar una acción': 'Find an action',
+    'Tutorial': 'Tutorial',
+    'Guía de uso': 'User guide',
+    'Referencia de la biblioteca': 'Library reference',
+    'Acerca de breadwire': 'About breadwire',
+    'Sitio del proyecto': 'Project website',
+    'no aplica': 'n/a',
+    'No hay ventanas que cerrar: la pestaña la cierra el navegador.': 'There are no windows to close: the browser closes the tab.',
+    'El proyecto de Logisim es un .jar con clases Java; aquí el proyecto ya es el circuito guardado.': 'A Logisim project is a .jar with Java classes; here the project is the saved circuit.',
+    'Extraer un proyecto ejecutable produce un .jar de Java: no hay nada que ejecutar en el navegador.': 'Extracting a runnable project produces a Java .jar: there is nothing to run in the browser.',
+    'Una página web no se cierra desde dentro.': 'A web page cannot close itself.',
+    'Los puntos de control son los vértices del trazado del símbolo. Aquí el símbolo se escribe con rect/circle/line/poly, sin vértices que arrastrar.': 'Control points are the vertices of the symbol path. Here the symbol is written with rect/circle/line/poly, with no vertices to drag.',
+    'Mismo motivo: el trazado es texto, no una lista de puntos.': 'Same reason: the path is text, not a list of points.',
+    'VHDL es para programar una FPGA; breadwire monta en una protoboard.': 'VHDL is for programming an FPGA; breadwire builds on a breadboard.',
+    'Ídem: no hay FPGA ni simulación VHDL.': 'Same: there is no FPGA and no VHDL simulation.',
+    'Cargar una biblioteca de Logisim es leer su .jar con clases Java compiladas.': 'Loading a Logisim library means reading its .jar with compiled Java classes.',
+    'Un .jar de Java no se puede ejecutar en el navegador.': 'A Java .jar cannot run in the browser.',
+    'La disposición es dónde caen las patas del símbolo. Aquí las pone la caja sola, según sus patas.': 'The layout is where the symbol pins fall. Here the box places them by itself, from its pins.',
+    'Es cambiar entre las dos pestañas del editor de Logisim; aquí sólo hay una, la apariencia.': 'It switches between the two tabs of the Logisim editor; here there is only one, the appearance.',
+    'No hay VHDL que simular.': 'There is no VHDL to simulate.',
+    'El visor de ensamblador es del procesador que se carga en la FPGA de Logisim.': 'The assembly viewer belongs to the processor loaded into Logisim FPGA.',
+    'breadwire no tiene sitio publicado: se abre con `node tools/serve.js` desde la carpeta.': 'breadwire has no published site: it opens with `node tools/serve.js` from the folder.',
+    'Todavía no has abierto ningún archivo.': 'You have not opened any file yet.',
+    'Paso {n}': 'Step {n}',
+    'Cambio': 'Change',
+    'Proyecto nuevo': 'New project',
+    'Añadir una pieza': 'Add a part',
+    'Colocar una pieza': 'Place a part',
+    'Tender un cable': 'Run a wire',
+    'Mover una pieza': 'Move a part',
+    'Girar o espejar': 'Rotate or flip',
+    'Cambiar el orden': 'Change the order',
+    'Cambiar un parámetro': 'Change a parameter',
+    'Cambiar de hoja': 'Switch sheet',
+    'Reiniciar el montaje': 'Reset the build',
+    'Programar la PLA': 'Program the PLA',
+    'Temporización RC': 'RC timing',
+    'Mitad {n}': 'Half {n}',
+    'R (kΩ)': 'R (kΩ)',
+    'C (pF)': 'C (pF)',
+    'Pulso de {n} ticks.': 'Pulse of {n} ticks.',
+    'Logisim no simula el RC: cuenta el pulso en ticks. t = 0,45 · R · C · f, con R en kΩ, C en pF y f en hercios.':
+      'Logisim does not simulate the RC: it counts the pulse in ticks. t = 0.45 · R · C · f, with R in kΩ, C in pF and f in hertz.',
+    'Borrar una traza': 'Clear a trace',
+    'Guardar un subcircuito': 'Save a subcircuit',
+    'Editar la tabla': 'Edit the table',
+    'Cambiar la implementación': 'Change the implementation',
+    'Generar el circuito': 'Generate the circuit',
+    'Cargar un ejemplo': 'Load an example',
+    'Importar un .circ': 'Import a .circ',
+    'Cambiar la apariencia': 'Change the appearance',
+    'Ordenar la placa': 'Tidy the board',
+    'Cambiar una entrada': 'Change an input',
+    'Proyecto nuevo: tabla en blanco y circuito vacío.': 'New project: blank table and empty circuit.',
+    'Ese archivo reciente ya no está.': 'That recent file is gone.',
+    '{n} hojas traídas de «{name}».': '{n} sheets brought in from «{name}».',
+    'Circuito guardado en {file}.': 'Circuit saved as {file}.',
+    'La tabla se descarga en CSV desde su propia barra.': 'The table downloads as CSV from its own toolbar.',
+    'Las preferencias están en la tuerca de la cabecera.': 'The preferences are behind the gear in the header.',
+    'No hay nada seleccionado para cortar.': 'There is nothing selected to cut.',
+    'Cortado. Ctrl+V lo pega.': 'Cut. Ctrl+V pastes it.',
+    'Copiado. Ctrl+V lo pega.': 'Copied. Ctrl+V pastes it.',
+    'No hay nada seleccionado para copiar.': 'There is nothing selected to copy.',
+    'Pegado.': 'Pasted.',
+    'No hay nada que pegar.': 'There is nothing to paste.',
+    'No hay nada seleccionado para borrar.': 'There is nothing selected to delete.',
+    '{n} piezas marcadas.': '{n} parts selected.',
+    'Elige una pieza para cambiar su orden.': 'Pick a part to change its order.',
+    'Una capa más cerca.': 'One layer closer.',
+    'Una capa más atrás.': 'One layer further back.',
+    'Historial limpio: lo que hay ahora es el nuevo punto de partida.': 'History cleared: what is here now is the new starting point.',
+    'Esa hoja ya está en el extremo.': 'That sheet is already at the end.',
+    'Hoja «{name}» movida.': 'Sheet «{name}» moved.',
+    'Un proyecto necesita al menos una hoja.': 'A project needs at least one sheet.',
+    'No se pudo abrir otra hoja.': 'Could not open another sheet.',
+    'Hoja «{name}» quitada.': 'Sheet «{name}» removed.',
+    'Elige una instancia de subcircuito para revertir su dibujo.': 'Pick a subcircuit instance to revert its drawing.',
+    'Para editar la apariencia, selecciona una instancia de subcircuito en el plano.': 'To edit the appearance, select a subcircuit instance in the schematic.',
+    'Apariencia de «{name}»: escribe trazos y se ven al momento.': 'Appearance of «{name}»: type strokes and see them at once.',
+    'Paleta filtrada por «{name}».': 'Palette filtered by «{name}».',
+    'Paleta sin filtro: están todas las piezas.': 'Palette unfiltered: every part is there.',
+    'Un paso de propagación: el reloj no se ha movido.': 'One propagation step: the clock has not moved.',
+    'Medio paso de reloj.': 'Half a clock tick.',
+    'Un paso de reloj completo.': 'A full clock tick.',
+    'No hay estados anteriores.': 'There are no earlier states.',
+    'No hay estados posteriores.': 'There are no later states.',
+    'Estado {n} de {total}.': 'State {n} of {total}.',
+    'El reloj avanza a {hz} Hz.': 'The clock runs at {hz} Hz.',
+    'Reloj detenido: los biestables no cambian solos.': 'Clock stopped: the flip-flops do not change on their own.',
+    'Reloj en marcha.': 'Clock running.',
+    'Escribe el nombre de una acción…': 'Type the name of an action…',
+    'Ninguna acción se llama así.': 'No action has that name.',
+    'El tutorial está en la tuerca de la cabecera, en «Cómo usar breadwire».': 'The tutorial is behind the header gear, under «Cómo usar breadwire».',
+    '{n} integrados en la paleta de la placa, {m} piezas en la biblioteca del plano.': '{n} chips in the board palette, {m} parts in the schematic library.',
+    'entorno de electrónica digital': 'digital electronics environment',
+    'Traduce un esquemático a un montaje en protoboard (2D y 3D) y simula lo que monta.': 'Translates a schematic into a breadboard build (2D and 3D) and simulates what it builds.',
+    'Paridad con Logisim': 'Parity with Logisim',
+    'Entradas de menú': 'Menu entries',
+    'Hechas aquí': 'Done here',
+    'No aplican a una página web': 'Not applicable to a web page',
+    'Integrados en la paleta': 'Chips in the palette',
+    'Las entradas que no aplican se quedan en el menú, apagadas y con su motivo: esconderlas daría a entender que no existen.': 'The entries that do not apply stay in the menu, greyed out with their reason: hiding them would suggest they do not exist.',
+    'Expresión mínima': 'Minimal expression',
+    'Sin problemas de cableado.': 'No wiring problems.',
+    'Cables de la placa': 'Board wires',
+    'El registro está al final del panel derecho.': 'The log is at the bottom of the right panel.',
+    'Los vectores de prueba están en el panel derecho.': 'The test vectors are in the right panel.',
+    'Esa acción todavía no hace nada.': 'That action does nothing yet.',
+    'Nombre del archivo': 'File name',
+    'Se descarga con ese nombre y queda en «Abrir reciente».': 'It downloads with that name and stays in «Abrir reciente».',
+    'BFH': 'BFH'
+  },
+  es: {},
+  /* El japonés vive en su propio módulo: es el diccionario más largo y
+     así `i18n.js` no se convierte en un muro de mil líneas. */
+  ja: JA
+};
+
+/* El español es el idioma fuente: su diccionario es la identidad. */
+Object.keys(DICT.en).forEach(k => { DICT.es[k] = k; });
+
+/* ---------- Estado ---------- */
+/* El idioma se lee del almacenamiento la primera vez que hace falta, no
+   al cargar el módulo: así `t()` da la respuesta correcta aunque se use
+   desde el cuerpo de otro módulo, antes de `initI18n()`. */
+let current = null;
+
+function readLang() {
+  try {
+    const v = localStorage.getItem(KEY);
+    if (v && DICT[v]) return v;
+  } catch (_) { /* sin almacenamiento: idioma por defecto */ }
+  return DEFAULT_LANG;
+}
+
+function ensure() {
+  if (current === null) current = readLang();
+  return current;
+}
+
+export function lang() { return ensure(); }
+
+/* ---------- Patrones de las claves con marcadores ----------
+   Las claves que llevan `{algo}` valen como plantilla: se convierten en
+   una expresión regular que reconoce la frase ya montada. Se ordenan de
+   más específica (más texto literal) a menos, para que una clave general
+   no se coma a otra más concreta. */
+const PATTERNS = {};
+
+function escapeRe(s) { return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
+
+function patternsFor(langId) {
+  if (PATTERNS[langId]) return PATTERNS[langId];
+  const table = DICT[langId] || {};
+  const out = [];
+  Object.keys(table).forEach(key => {
+    if (key.indexOf('{') < 0) return;
+    const names = [];
+    let src = '', last = 0, m;
+    const re = /\{(\w+)\}/g;
+    while ((m = re.exec(key))) {
+      src += escapeRe(key.slice(last, m.index)) + '(.+?)';
+      names.push(m[1]);
+      last = m.index + m[0].length;
+    }
+    src += escapeRe(key.slice(last));
+    out.push({
+      re: new RegExp('^' + src + '$'),
+      names,
+      tpl: table[key],
+      literal: key.replace(/\{\w+\}/g, '').length
+    });
+  });
+  out.sort((a, b) => b.literal - a.literal);
+  PATTERNS[langId] = out;
+  return out;
+}
+
+/* Busca una frase EN UN IDIOMA: primero exacta, luego por patrón.
+   Devuelve la traducción o `null` si ahí no está. */
+function matchIn(langId, text) {
+  const table = DICT[langId] || {};
+  if (Object.prototype.hasOwnProperty.call(table, text)) return table[text];
+  const pats = patternsFor(langId);
+  for (let i = 0; i < pats.length; i++) {
+    const p = pats[i];
+    const m = p.re.exec(text);
+    if (!m) continue;
+    let out = p.tpl, ok = true;
+    for (let j = 0; j < p.names.length; j++) {
+      const val = m[j + 1];
+      if (val == null || val === '') { ok = false; break; }
+      out = out.split('{' + p.names[j] + '}').join(val);
+    }
+    if (ok) return out;
+  }
+  return null;
+}
+
+/* Busca una frase en el idioma actual y, si ahí no está, en el idioma
+   por defecto. El respaldo importa: un idioma a medio traducir dejaría
+   español crudo en la interfaz, y media interfaz en inglés se lee mucho
+   mejor que media en un idioma que el usuario no ha pedido. */
+function lookup(text) {
+  const id = ensure();
+  const hit = matchIn(id, text);
+  if (hit !== null) return hit;
+  if (id !== DEFAULT_LANG) return matchIn(DEFAULT_LANG, text);
+  return null;
+}
+
+/* Traduce una frase. Si no está en el diccionario se devuelve tal cual
+   (en inglés eso deja ver el español: es la señal de que falta). */
+export function t(text, vars) {
+  if (text == null) return text;
+  const hit = lookup(text);
+  let out = hit === null ? text : hit;
+  if (vars) out = out.replace(/\{(\w+)\}/g, (m, k) => (vars[k] === undefined ? m : String(vars[k])));
+  return out;
+}
+
+export function setLang(id) {
+  if (!DICT[id]) return;
+  current = id;
+  try { localStorage.setItem(KEY, id); } catch (_) { /* nada que guardar */ }
+  /* Recarga: así el montaje, la guía y los avisos se regeneran en el
+     idioma nuevo. El circuito vive en localStorage, no se pierde nada. */
+  if (typeof location !== 'undefined' && location && location.reload) location.reload();
+}
+
+/* ---------- Traducción del marcado ----------
+   Por cada nodo se guardan DOS cosas: el texto original y la última
+   salida escrita. Así `translateStatic` puede llamarse tantas veces como
+   haga falta: si el nodo sigue con lo que escribió el traductor, se
+   reaplica sobre el original; si el código ha puesto texto nuevo, ese
+   texto pasa a ser el original. */
+const ORIG = new WeakMap();
+
+function swap(value) {
+  const m = /^(\s*)([\s\S]*?)(\s*)$/.exec(value);
+  if (!m) return value;
+  const core = m[2].replace(/\s+/g, ' ');
+  if (!core) return value;
+  const hit = lookup(core);
+  if (hit === null) return value;
+  return m[1] + hit + m[3];
+}
+
+const ATTRS = ['title', 'aria-label', 'placeholder'];
+
+function applyText(node) {
+  const cur = node.nodeValue;
+  const st = ORIG.get(node);
+  if (!st) {
+    const out = swap(cur);
+    ORIG.set(node, { orig: cur, out });
+    if (out !== cur) node.nodeValue = out;
+    return;
+  }
+  if (cur === st.out) {
+    const out = swap(st.orig);
+    st.out = out;
+    if (out !== cur) node.nodeValue = out;
+    return;
+  }
+  const out = swap(cur);
+  st.orig = cur; st.out = out;
+  if (out !== cur) node.nodeValue = out;
+}
+
+function applyAttr(node, a) {
+  const cur = node.getAttribute(a);
+  if (cur == null) return;
+  let st = ORIG.get(node);
+  if (!st) { st = {}; ORIG.set(node, st); }
+  const rec = st['@' + a];
+  if (!rec) {
+    const out = swap(cur);
+    st['@' + a] = { orig: cur, out };
+    if (out !== cur) node.setAttribute(a, out);
+    return;
+  }
+  if (cur === rec.out) {
+    const out = swap(rec.orig);
+    rec.out = out;
+    if (out !== cur) node.setAttribute(a, out);
+    return;
+  }
+  const out = swap(cur);
+  rec.orig = cur; rec.out = out;
+  if (out !== cur) node.setAttribute(a, out);
+}
+
+function applyHtml(node) {
+  const cur = node.innerHTML;
+  let st = ORIG.get(node);
+  if (!st) { st = {}; ORIG.set(node, st); }
+  const rec = st['#html'];
+  if (!rec) {
+    const out = swap(cur);
+    st['#html'] = { orig: cur, out };
+    if (out !== cur) node.innerHTML = out;
+    return;
+  }
+  if (cur === rec.out) {
+    const out = swap(rec.orig);
+    rec.out = out;
+    if (out !== cur) node.innerHTML = out;
+    return;
+  }
+  const out = swap(cur);
+  rec.orig = cur; rec.out = out;
+  if (out !== cur) node.innerHTML = out;
+}
+
+function walkStatic(node) {
+  if (!node || typeof node.nodeType !== 'number') return;
+  if (node.nodeType === 3) { applyText(node); return; }
+  if (node.nodeType !== 1) return;
+  const has = a => node.hasAttribute && node.hasAttribute(a);
+  ATTRS.forEach(a => { if (has(a)) applyAttr(node, a); });
+  /* Un bloque con marcado interno se traduce entero, no por trozos. */
+  if (has('data-i18n-html')) { applyHtml(node); return; }
+  const kids = node.childNodes;
+  if (!kids) return;
+  for (let i = 0; i < kids.length; i++) walkStatic(kids[i]);
+}
+
+/* Traduce lo que ya está pintado: nodos de texto, atributos y bloques
+   `data-i18n-html`. Es idempotente (guarda original y salida). */
+export function translateStatic(root) {
+  const host = root || (typeof document !== 'undefined' ? document.body : null);
+  if (!host) return;
+  try { walkStatic(host); } catch (_) { /* DOM simulado o incompleto */ }
+  if (typeof document !== 'undefined' && document.title) {
+    let orig = ORIG.get(document);
+    if (orig === undefined) { orig = document.title; ORIG.set(document, orig); }
+    const out = swap(orig);
+    if (out !== document.title) document.title = out;
+  }
+}
+
+/* ---------- Traducción de lo que el código pinta después ----------
+   Los módulos escriben texto en español cuando construyen paneles,
+   avisos o la guía. En vez de repartir `t()` por todo el código, se
+   observa el documento: en cuanto aparece un nodo nuevo (o cambia el
+   texto o un `title`/`aria-label`) se traduce. Se procesan sólo los
+   nodos afectados, así que no cuesta nada durante el arrastre. */
+const OBSERVE_OPTS = {
+  childList: true, subtree: true, characterData: true,
+  attributes: true, attributeFilter: ATTRS
+};
+
+export function startAutoTranslate(host) {
+  if (typeof MutationObserver === 'undefined') return null;
+  const target = host || (typeof document !== 'undefined' ? document.body : null);
+  if (!target) return null;
+  let busy = false;
+  const obs = new MutationObserver(records => {
+    /* Nuestras propias escrituras vuelven a disparar el observador; con
+       `busy` no se reentra y la segunda pasada no cambia nada. */
+    if (busy) return;
+    busy = true;
+    try {
+      for (let i = 0; i < records.length; i++) {
+        const r = records[i];
+        if (r.type === 'childList') {
+          const added = r.addedNodes;
+          for (let j = 0; j < added.length; j++) walkStatic(added[j]);
+        } else {
+          walkStatic(r.target);
+        }
+      }
+    } catch (_) { /* DOM incompleto */ }
+    busy = false;
+  });
+  obs.observe(target, OBSERVE_OPTS);
+  return obs;
+}
+
+/* ---------- Sección de idioma ----------
+   El selector de idioma vive DENTRO del panel de configuración (la
+   tuerca), no en la cabecera: la tuerca es el único punto de
+   configuración del programa. Esta función devuelve el grupo ya
+   montado y con sus manejadores; quien lo cuelga es `js/theme.js`, que
+   es también quien conoce el acordeón de grupos del panel. */
+const GLOBE = '<svg class="dd-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.6"/><path d="M3.4 12h17.2"/><path d="M12 3.4c2.4 2.4 3.6 5.3 3.6 8.6S14.4 18.2 12 20.6C9.6 18.2 8.4 15.3 8.4 12S9.6 5.8 12 3.4z"/></svg>';
+
+export function buildLangSection() {
+  if (typeof document === 'undefined' || typeof document.createElement !== 'function') return null;
+
+  const group = document.createElement('div');
+  group.className = 'sp-group';
+  group.setAttribute('data-group', 'lang');
+  group.innerHTML =
+    '<button class="sp-group-head" type="button" aria-expanded="false">' +
+    GLOBE +
+    '<span>Idioma</span>' +
+    '<span class="sp-chev" aria-hidden="true">▾</span>' +
+    '</button>' +
+    '<div class="sp-group-body">' +
+    '<div class="sp-seg" role="radiogroup" aria-label="Idioma">' +
+    LANGS.map(l => `<button type="button" data-lang="${l.id}"` +
+      ` class="${l.id === ensure() ? 'on' : ''}" aria-current="${l.id === ensure()}">${l.label}</button>`).join('') +
+    '</div>' +
+    '</div>';
+
+  const btns = typeof group.querySelectorAll === 'function'
+    ? Array.prototype.slice.call(group.querySelectorAll('button[data-lang]')) : [];
+  btns.forEach(b => b.addEventListener('click', () => {
+    const id = b.getAttribute('data-lang');
+    if (id && id !== ensure()) setLang(id);
+  }));
+  return group;
+}
+
+/* Arranque: fija el idioma guardado, traduce lo estático y deja el
+   observador para todo lo que se pinte después. Las tres vistas lo
+   llaman lo primero de todo, y además lo llama `js/i18n-boot.js` desde
+   el <head> para que la interfaz no se vea primero en español y luego
+   en inglés. La segunda llamada no hace nada.
+
+   El selector de idioma ya no se cuelga aquí: vive dentro del panel de
+   configuración, que construye `js/theme.js` (ver `buildLangSection`).
+   Como el observador ya está en marcha, ese grupo se traduce solo en
+   cuanto aparece. */
+let booted = false;
+
+export function initI18n() {
+  if (booted) return current;
+  booted = true;
+  current = readLang();
+  if (typeof document !== 'undefined' && document.documentElement && document.documentElement.setAttribute) {
+    document.documentElement.setAttribute('lang', current);
+  }
+  translateStatic(null);
+  startAutoTranslate();
+  /* Ya traducido: se levanta el telón que dejó el <script> en línea del
+     <head> (ver `html.i18n-pending` en css/theme.css). */
+  if (typeof document !== 'undefined' && document.documentElement && document.documentElement.classList) {
+    document.documentElement.classList.remove('i18n-pending');
+  }
+  return current;
+}

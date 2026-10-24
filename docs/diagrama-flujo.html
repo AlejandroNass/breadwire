@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>breadwire — diagrama de flujo completo</title>
+<meta name="description" content="Visor local de los diagramas de flujo de breadwire (docs/DIAGRAMA-FLUJO.md).">
+<style>
+  /* Página de documentación: papel cálido, tipografía de sistema y el
+     mínimo mobiliario. Sin dependencias propias salvo mermaid (CDN). */
+  :root {
+    --paper: #faf7f1;
+    --panel: #fffdf9;
+    --ink: #241f18;
+    --muted: #6d6555;
+    --line: #e3dbcc;
+    --accent: #a4552a;
+    --accent-soft: #f2e3d6;
+    --code-bg: #f3efe6;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --paper: #161412;
+      --panel: #1e1b17;
+      --ink: #eae6dd;
+      --muted: #a79e8d;
+      --line: #322d26;
+      --accent: #e0a26b;
+      --accent-soft: #2e2823;
+      --code-bg: #242019;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { color-scheme: light dark; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font: 16px/1.55 ui-sans-serif, system-ui, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 32px 22px 72px; }
+  header.doc { border-bottom: 1px solid var(--line); padding-bottom: 18px; margin-bottom: 8px; }
+  .crumb { font-size: 12.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0 0 10px; }
+  h1 { font-size: clamp(24px, 3.4vw, 34px); line-height: 1.15; margin: 0 0 10px; letter-spacing: -0.015em; }
+  .lede { margin: 0; color: var(--muted); max-width: 68ch; }
+  .lede a { color: var(--accent); }
+  .lede a:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 3px; }
+  #status { margin: 26px 0; color: var(--muted); }
+  #status.error { color: #b3261e; }
+  @media (prefers-color-scheme: dark) { #status.error { color: #ff9d94; } }
+  nav.toc { margin: 22px 0 6px; }
+  nav.toc h2 { font-size: 13px; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); margin: 0 0 8px; }
+  nav.toc ol { margin: 0; padding-left: 22px; columns: 2; column-gap: 34px; }
+  @media (max-width: 640px) { nav.toc ol { columns: 1; } }
+  nav.toc li { margin: 3px 0; break-inside: avoid; }
+  nav.toc a { color: var(--ink); text-decoration: none; border-bottom: 1px solid transparent; }
+  nav.toc a:hover { border-bottom-color: var(--accent); color: var(--accent); }
+  figure.diagram {
+    margin: 30px 0 0;
+    padding: 18px 18px 12px;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    overflow-x: auto;
+  }
+  figure.diagram figcaption {
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--muted);
+    margin: 0 0 14px;
+    letter-spacing: .01em;
+  }
+  figure.diagram .mmd { text-align: center; }
+  figure.diagram svg { max-width: 100%; height: auto; }
+  figure.diagram pre.err {
+    text-align: left;
+    background: var(--code-bg);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 12px 14px;
+    overflow-x: auto;
+    font-size: 12.5px;
+    line-height: 1.5;
+  }
+  footer.doc { margin-top: 44px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13.5px; }
+  @media print {
+    body { background: #fff; color: #000; }
+    figure.diagram { border: 0; padding: 0; margin: 20px 0; break-inside: avoid; }
+    nav.toc { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="doc">
+    <p class="crumb">breadwire · documentación</p>
+    <h1>Diagrama de flujo completo</h1>
+    <p class="lede">
+      Vista de los diagramas de <a href="DIAGRAMA-FLUJO.md">docs/DIAGRAMA-FLUJO.md</a>.
+      Este visor se sirve <strong>por HTTP</strong> (igual que el resto del proyecto:
+      con <code>file://</code> no funcionan los módulos ni la carga del documento).
+      Atajo sin dependencias: <code>node tools/serve.js</code> en la raíz del proyecto y
+      abre <code>http://localhost:3000/docs/diagrama-flujo.html</code>.
+      Mermaid llega por CDN: hace falta conexión la primera vez.
+    </p>
+  </header>
+
+  <p id="status" role="status">Cargando el documento…</p>
+  <nav class="toc" id="toc" hidden aria-label="Índice de diagramas">
+    <h2>Diagramas</h2>
+    <ol id="tocList"></ol>
+  </nav>
+
+  <main id="diagrams"></main>
+
+  <footer class="doc">
+    Los diagramas se generan desde el Markdown en el momento de abrir la página:
+    si editas <code>docs/DIAGRAMA-FLUJO.md</code>, recarga y ya está.
+  </footer>
+</div>
+
+<script type="module">
+const statusEl = document.getElementById('status');
+const mainEl = document.getElementById('diagrams');
+const tocEl = document.getElementById('toc');
+const tocListEl = document.getElementById('tocList');
+
+function slug(text, fallback) {
+  const s = (text || '').toLowerCase()
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+  return s || fallback;
+}
+
+/* Del Markdown solo interesan los bloques ```mermaid y el último
+   título que aparece antes de cada uno: es su pie de figura. */
+function parse(md) {
+  const lines = md.split(/\r?\n/);
+  const blocks = [];
+  let lastHeading = '';
+  let i = 0;
+  while (i < lines.length) {
+    const line = lines[i];
+    const h = line.match(/^(#{2,6})\s+(.*)$/);
+    if (h) lastHeading = h[2].trim();
+    if (/^```mermaid\s*$/.test(line.trim())) {
+      const buf = [];
+      i++;
+      while (i < lines.length && !/^```\s*$/.test(lines[i])) { buf.push(lines[i]); i++; }
+      blocks.push({ title: lastHeading, code: buf.join('\n') });
+    }
+    i++;
+  }
+  return blocks;
+}
+
+async function run() {
+  let md;
+  try {
+    const res = await fetch('DIAGRAMA-FLUJO.md', { cache: 'no-cache' });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    md = await res.text();
+  } catch (err) {
+    statusEl.classList.add('error');
+    statusEl.innerHTML = 'No se pudo cargar <code>DIAGRAMA-FLUJO.md</code> (' +
+      String(err && err.message || err) + '). Sírvelo por HTTP, por ejemplo:<br>' +
+      '<code>node tools/serve.js</code> en la raíz del proyecto (o cualquier servidor ' +
+      'estático) y abre <code>/docs/diagrama-flujo.html</code>. También puedes leer el documento tal cual: ' +
+      '<a href="DIAGRAMA-FLUJO.md">DIAGRAMA-FLUJO.md</a>.';
+    return;
+  }
+
+  const blocks = parse(md);
+  if (!blocks.length) {
+    statusEl.textContent = 'El documento no tiene bloques mermaid.';
+    return;
+  }
+
+  let mermaid;
+  try {
+    ({ default: mermaid } = await import('https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs'));
+  } catch (err) {
+    statusEl.classList.add('error');
+    statusEl.innerHTML = 'No se pudo cargar Mermaid desde el CDN (' +
+      String(err && err.message || err) + '). Con conexión, recarga la página. ' +
+      'Los diagramas siguen disponibles en <a href="DIAGRAMA-FLUJO.md">DIAGRAMA-FLUJO.md</a>.';
+    return;
+  }
+
+  const dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+  mermaid.initialize({
+    startOnLoad: false,
+    securityLevel: 'strict',
+    theme: dark ? 'dark' : 'neutral',
+    flowchart: { htmlLabels: true, useMaxWidth: true },
+    themeVariables: dark ? {} : { fontFamily: 'ui-sans-serif, system-ui, "Segoe UI", Roboto, sans-serif' }
+  });
+
+  statusEl.hidden = true;
+  tocEl.hidden = false;
+
+  for (let n = 0; n < blocks.length; n++) {
+    const b = blocks[n];
+    const title = b.title || ('Diagrama ' + (n + 1));
+    const id = slug(title, 'diagrama-' + (n + 1));
+
+    const li = document.createElement('li');
+    const a = document.createElement('a');
+    a.href = '#' + id;
+    a.textContent = title;
+    li.appendChild(a);
+    tocListEl.appendChild(li);
+
+    const fig = document.createElement('figure');
+    fig.className = 'diagram';
+    fig.id = id;
+    const cap = document.createElement('figcaption');
+    const num = document.createElement('span');
+    num.setAttribute('aria-hidden', 'true');
+    num.textContent = String(n + 1) + ' · ';
+    cap.appendChild(num);
+    cap.appendChild(document.createTextNode(title));
+    fig.appendChild(cap);
+
+    const box = document.createElement('div');
+    box.className = 'mmd';
+    box.setAttribute('role', 'img');
+    box.setAttribute('aria-label', title);
+    try {
+      const { svg } = await mermaid.render('mmd-' + n, b.code);
+      box.innerHTML = svg;
+      fig.appendChild(box);
+    } catch (err) {
+      const pre = document.createElement('pre');
+      pre.className = 'err';
+      pre.textContent = 'No se pudo dibujar este diagrama:\n' +
+        String(err && err.message || err) + '\n\n' + b.code;
+      fig.appendChild(pre);
+    }
+    mainEl.appendChild(fig);
+  }
+}
+
+run();
+</script>
+</body>
+</html>

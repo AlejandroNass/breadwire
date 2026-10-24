@@ -1,0 +1,141 @@
+/* ============================================================
+   breadwire · cabecera compartida y caja de pasos
+   ------------------------------------------------------------
+   Las tres pantallas (traductor, simulador y digitales) comparten la
+   misma cabecera: la marca a la izquierda y la tuerca de tema/idioma a
+   la derecha. **No hay conmutador de entorno**: se cambia de entorno
+   pulsando el pan, que lleva a la portada.
+
+   La parte superior queda RESERVADA a la marca y a la configuración.
+   Los pasos del traductor (Esquema · Protoboard · Protoboard 3D) ya no
+   viven ahí: van en su propia caja (`.step-box`), más visibles.
+
+   La especificidad es alta (`html header …`) a propósito: tiene que
+   ganar a las reglas de `css/editor.css`, `css/protoboard.css` y
+   `css/sim.css`, que reparten los elementos de la cabecera a su manera.
+   ============================================================ */
+
+/* ---------- la tuerca, siempre al extremo derecho ---------- */
+html header .hdr-settings{margin-left:auto;flex:none}
+
+/* En las vistas beta la marca va seguida de la píldora «beta»; la
+   tuerca se queda igualmente en el extremo derecho. */
+html header .sim-brand + .dig-beta ~ .hdr-settings{margin-left:auto}
+
+/* ============================================================
+   Caja de pasos del traductor
+   ------------------------------------------------------------
+   Tres pasos numerados dentro de un marco con el color de acento, para
+   que se distingan de un vistazo. Dos colocaciones:
+
+     .step-box            vertical  → encima de la paleta de componentes
+     .step-box--bar       horizontal → bajo la cabecera (protoboard y 3D)
+   ============================================================ */
+.step-box{
+  display:flex;
+  flex-direction:column;
+  gap:3px;
+  flex:none;
+  padding:6px;
+  border-radius:12px;
+  background:linear-gradient(180deg,rgba(var(--accent-rgb),.11),rgba(var(--accent-rgb),.03));
+  border:1px solid rgba(var(--accent-rgb),.30);
+  box-shadow:0 0 18px rgba(var(--accent-rgb),.09), inset 0 1px 0 rgba(var(--hair-rgb),.06);
+}
+
+.step-box a{
+  display:flex;
+  align-items:center;
+  gap:9px;
+  padding:7px 9px;
+  border-radius:8px;
+  border:1px solid transparent;
+  color:var(--text-dim);
+  text-decoration:none;
+  font:500 13px var(--sans);
+  line-height:1.2;
+  white-space:nowrap;
+  transition:color .18s ease,background .18s ease,border-color .18s ease,box-shadow .18s ease;
+}
+.step-box a:hover{
+  color:var(--text);
+  background:rgba(var(--accent-rgb),.08);
+  border-color:rgba(var(--accent-rgb),.20);
+}
+.step-box a[aria-current="page"]{
+  color:var(--accent);
+  background:linear-gradient(180deg,rgba(var(--accent-rgb),.22),rgba(var(--accent-rgb),.07));
+  border-color:rgba(var(--accent-rgb),.42);
+  box-shadow:inset 0 0 0 1px rgba(var(--accent-rgb),.18), 0 0 14px rgba(var(--accent-rgb),.14);
+}
+
+/* El número del paso: un disco que se enciende en el paso actual. */
+.step-box .sb-n{
+  width:22px;height:22px;flex:none;
+  display:grid;place-items:center;
+  border-radius:50%;
+  font:700 11px var(--mono);
+  color:var(--text-mute);
+  background:var(--glass-control);
+  border:1px solid var(--glass-border);
+  transition:all .18s ease;
+}
+.step-box a[aria-current="page"] .sb-n{
+  color:var(--accent-ink,#04150f);
+  background:var(--accent);
+  border-color:var(--accent);
+  box-shadow:0 0 10px rgba(var(--accent-rgb),.55);
+}
+.step-box .sb-t{
+  min-width:0;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+
+/* ---------- colocación 1 · encima de la paleta de componentes ---------- */
+/* Se queda pegada arriba mientras se recorre la paleta. */
+#palette > .step-box{
+  position:sticky;
+  top:0;
+  z-index:3;
+  margin:12px 12px 2px;
+  background:linear-gradient(180deg,rgba(var(--accent-rgb),.13),rgba(var(--accent-rgb),.04)),var(--glass-1);
+  backdrop-filter:blur(var(--blur-1));
+  -webkit-backdrop-filter:blur(var(--blur-1));
+}
+
+/* ---------- colocación 2 · bajo la cabecera (protoboard y 3D) ---------- */
+.step-box--bar{
+  flex-direction:row;
+  align-self:center;
+  margin:10px 12px 0;
+}
+.step-box--bar a{padding:6px 14px 6px 8px}
+.step-box--bar .sb-t{overflow:visible}
+
+/* ---------- pantallas estrechas ---------- */
+/* Por debajo de 980 px la paleta deja de ser una columna y pasa a ser una
+   banda inferior a todo el ancho (ver `css/editor.css`). La caja de pasos
+   se pone entonces en fila: tres botones horizontales ocupan 40 px en vez
+   de 134 y no se comen el lienzo. */
+@media (max-width:980px){
+  #palette > .step-box{
+    flex-direction:row;
+    flex-wrap:wrap;
+    justify-content:center;
+    position:static;
+  }
+  #palette > .step-box a{flex:1 1 auto;justify-content:center;min-width:120px}
+}
+
+@media (max-width:900px){
+  .step-box--bar{flex-wrap:wrap;justify-content:center}
+  .step-box--bar .sb-t{display:none}
+  .step-box--bar a{padding:7px}
+}
+
+/* Con muy poco ancho se queda sólo el número, que sigue diciendo el paso. */
+@media (max-width:520px){
+  .step-box .sb-t{display:none}
+  .step-box a{padding:7px}
+}

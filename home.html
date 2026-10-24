@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>breadwire · Inicio</title>
+<link rel="icon" type="image/svg+xml" href="breadwire-logo.svg">
+<link rel="stylesheet" href="css/fonts.css">
+<script>
+/* Aplica el tema guardado antes del primer pintado (evita el parpadeo).
+   Mismo comportamiento que las tres vistas: la portada hereda el tema. */
+(function(){try{var B=['default','dark','midnight','neon','light','sepia'];var t=JSON.parse(localStorage.getItem('wireboard.theme.v1')||'null')||{};var base=B.indexOf(t.base)>=0?t.base:'default';var accent=base==='default'?'#00e0ff':(t.accent||'#00e0ff');var hex=String(accent).replace('#','');if(hex.length===3)hex=hex[0]+hex[0]+hex[1]+hex[1]+hex[2]+hex[2];var n=parseInt(hex,16);if(isNaN(n))n=0x00e0ff;var d=document.documentElement;d.setAttribute('data-theme',base);d.style.setProperty('--accent',accent);d.style.setProperty('--accent-rgb',((n>>16)&255)+', '+((n>>8)&255)+', '+(n&255));}catch(_){}})();
+</script>
+<script>
+/* Idioma guardado, antes del primer pintado: fija <html lang> y, si no es
+   español, oculta la interfaz hasta que el traductor la reescriba. La clase
+   la retira `initI18n()`; el temporizador es sólo una red de seguridad. */
+(function(){try{var l=localStorage.getItem('wireboard.lang.v1')||'en';var d=document.documentElement;d.setAttribute('lang',l);if(l!=='es'){d.className=(d.className?d.className+' ':'')+'i18n-pending';setTimeout(function(){d.classList.remove('i18n-pending');},2500);}}catch(_){}})();
+</script>
+<script type="module" src="./js/i18n-boot.js"></script>
+<link rel="stylesheet" href="css/theme.css">
+<link rel="stylesheet" href="css/home.css">
+</head>
+<body>
+
+<!-- Cabecera: los dos iconos de información + la tuerca de configuración
+     (esta última la construye js/theme.js, que la cuelga de este <header>). -->
+<header class="lnd-head">
+  <div class="lnd-icons">
+    <button class="lnd-ic" id="btnAbout" type="button" title="¿Qué es breadwire?" aria-label="¿Qué es breadwire?">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 10.6v5.6"/><circle cx="12" cy="7.4" r="1.15" fill="currentColor" stroke="none"/></svg>
+    </button>
+    <button class="lnd-ic" id="btnInfo" type="button" title="Información y contacto" aria-label="Información y contacto">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.6 2.6 8.2 12 12.8l9.4-4.6z"/><path d="M6 10.4V15c0 1.5 2.7 2.7 6 2.7s6-1.2 6-2.7v-4.6"/><path d="M21.4 8.2v5.4"/></svg>
+    </button>
+  </div>
+</header>
+
+<!-- Portada -->
+<main class="lnd-hero">
+  <svg class="lnd-mark" viewBox="0 0 48 48" fill="none" aria-hidden="true"><defs><linearGradient id="bwWire" x1="44" y1="36" x2="24" y2="22" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="var(--metal-copper)"/><stop offset=".5" stop-color="var(--metal-solder)"/><stop offset="1" stop-color="var(--accent)"/></linearGradient><filter id="bwSoft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2"/></filter><filter id="bwLed" x="-250%" y="-250%" width="600%" height="600%"><feGaussianBlur stdDeviation="2.4" result="g"/><feMerge><feMergeNode in="g"/><feMergeNode in="g"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><path d="M8,41.5 L8,19 C8,12.4 12.6,7.8 18.2,7.8 C21.6,7.8 23.3,9.9 24,11.6 C24.7,9.9 26.4,7.8 29.8,7.8 C35.4,7.8 40,12.4 40,19 L40,41.5 Z" fill="var(--bread-crumb)" fill-opacity=".12" stroke="var(--bread-crust)" stroke-width="2.4" stroke-linejoin="round"/><g fill="var(--bread-crumb)" fill-opacity=".32"><circle cx="15" cy="17" r="1.15"/><circle cx="24" cy="17" r="1.15"/><circle cx="33" cy="17" r="1.15"/><circle cx="15" cy="34" r="1.15"/><circle cx="24" cy="34" r="1.15"/><circle cx="33" cy="34" r="1.15"/></g><path d="M44,36 L33,36 L33,28 L24,28 L24,22" stroke="var(--accent)" stroke-opacity=".5" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" filter="url(#bwSoft)"/><path d="M44,36 L33,36 L33,28 L24,28 L24,22" stroke="url(#bwWire)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="22" r="3.2" fill="var(--accent)" filter="url(#bwLed)"/><circle cx="24" cy="22" r="1.5" fill="#f2fbff"/></svg>
+
+  <h1 class="lnd-name">breadwire</h1>
+  <p class="lnd-tag">Dibuja un esquema y obtén la protoboard real, montada y cableada.</p>
+
+  <button class="lnd-play" id="btnPlay" type="button" aria-label="Empezar a construir" aria-expanded="false" aria-controls="lndMenu">
+    <span class="lnd-play-ico" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v8.5"/><path d="M8.6 8.1 12 11.5l3.4-3.4"/><rect x="4.6" y="14" width="14.8" height="6.4" rx="1.8"/><path d="M8 17.2h.01M11 17.2h.01"/></svg>
+    </span>
+    <span class="lnd-play-txt">Empezar</span>
+  </button>
+  <p class="lnd-hint">Pulsa para empezar</p>
+</main>
+
+<!-- Menú lateral -->
+<div class="lnd-scrim" id="lndScrim" hidden></div>
+<aside class="lnd-menu" id="lndMenu" aria-hidden="true" aria-label="Menú principal">
+  <div class="lnd-menu-head">
+    <h2>Menú</h2>
+    <button class="lnd-x" id="btnMenuClose" type="button" title="Cerrar el menú" aria-label="Cerrar el menú">✕</button>
+  </div>
+
+  <nav class="lnd-nav">
+    <!-- Un único puente al programa: «Traductor de esquemático» lleva
+         directo a la interfaz (index.html). Ni subgrupo de vistas ni
+         botón intermedio: el usuario pidió que el menú sea la puerta
+         y nada más. -->
+    <a class="lnd-item lnd-item-main" id="lndGo" href="index.html">
+      <span class="lnd-ico" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="2.6"/><path d="M7.5 3.5v17M16.5 3.5v17"/><circle cx="12" cy="8.4" r="1.5"/><circle cx="12" cy="15.6" r="1.5"/></svg>
+      </span>
+      <span class="lnd-item-txt">
+        <span class="lnd-item-t">Traductor de esquemático</span>
+        <span class="lnd-item-s">Esquema → protoboard, montaje y guía</span>
+      </span>
+      <span class="lnd-chev" aria-hidden="true">→</span>
+    </a>
+
+    <!-- Segundo entorno, aparte del traductor: el simulador. Es una beta y
+         así se anuncia; no comparte nada con el traductor más allá del tema
+         y el idioma, así que lo que se rompa aquí no toca el esquema. -->
+    <a class="lnd-item lnd-item-beta" id="lndSim" href="simulador.html">
+      <span class="lnd-ico" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7.5h4.2M16.8 7.5H21"/><rect x="7.2" y="4.8" width="9.6" height="5.4" rx="1.2"/><path d="M3 16.5h6.5M15.5 16.5H21"/><path d="M9.5 13.6 13 19.4M9.5 19.4 13 13.6"/><path d="M13 16.5h2.5"/></svg>
+      </span>
+      <span class="lnd-item-txt">
+        <span class="lnd-item-t">Simulador de circuitos <span class="lnd-beta">beta</span></span>
+        <span class="lnd-item-s">Dibuja, resuelve y mira el circuito en 2D y 3D</span>
+      </span>
+      <span class="lnd-chev" aria-hidden="true">→</span>
+    </a>
+
+    <!-- Tercer entorno: electrónica digital. Es una beta aparte, con su
+         propio traductor de tablas de verdad y simulación de compuertas. -->
+    <a class="lnd-item lnd-item-digital" id="lndDig" href="digital.html">
+      <span class="lnd-ico" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3.5" width="18" height="17" rx="2"/><path d="M3 9h18M3 14.5h18M9.5 3.5v17"/></svg>
+      </span>
+      <span class="lnd-item-txt">
+        <span class="lnd-item-t">Entorno de Electrónica digital <span class="dig-beta">beta</span></span>
+        <span class="lnd-item-s">Tablas de verdad, compuertas, protoboard 2D y 3D</span>
+      </span>
+      <span class="lnd-chev" aria-hidden="true">→</span>
+    </a>
+  </nav>
+</aside>
+
+<!-- Modal: qué es breadwire (interactivo: recorrido por pasos) -->
+<div class="lnd-modal" id="modalAbout" hidden role="dialog" aria-modal="true" aria-labelledby="aboutTitle">
+  <div class="lnd-card lnd-card-wide">
+    <button class="lnd-x" type="button" data-close title="Cerrar" aria-label="Cerrar">✕</button>
+    <div class="lnd-brandline">
+      <svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><defs><linearGradient id="bwWire2" x1="44" y1="36" x2="24" y2="22" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="var(--metal-copper)"/><stop offset=".5" stop-color="var(--metal-solder)"/><stop offset="1" stop-color="var(--accent)"/></linearGradient></defs><path d="M8,41.5 L8,19 C8,12.4 12.6,7.8 18.2,7.8 C21.6,7.8 23.3,9.9 24,11.6 C24.7,9.9 26.4,7.8 29.8,7.8 C35.4,7.8 40,12.4 40,19 L40,41.5 Z" fill="var(--bread-crumb)" fill-opacity=".12" stroke="var(--bread-crust)" stroke-width="2.4" stroke-linejoin="round"/><g fill="var(--bread-crumb)" fill-opacity=".32"><circle cx="15" cy="17" r="1.15"/><circle cx="24" cy="17" r="1.15"/><circle cx="33" cy="17" r="1.15"/><circle cx="15" cy="34" r="1.15"/><circle cx="24" cy="34" r="1.15"/><circle cx="33" cy="34" r="1.15"/></g><path d="M44,36 L33,36 L33,28 L24,28 L24,22" stroke="url(#bwWire2)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="22" r="3" fill="var(--accent)"/></svg>
+      <strong>breadwire</strong>
+    </div>
+    <h2 id="aboutTitle">¿Qué es breadwire?</h2>
+    <p class="lnd-about-lead"><strong>breadwire</strong> convierte un esquema eléctrico en una protoboard real. Elige un paso para verlo en detalle.</p>
+
+    <!-- Recorrido por pasos: cada botón revela su panel. -->
+    <div class="lnd-steps" id="aboutSteps" role="tablist" aria-label="Recorrido de breadwire">
+      <button class="lnd-step-btn on" type="button" role="tab" data-step="0" aria-selected="true" aria-controls="aboutPanel0" id="aboutTab0">
+        <span class="lnd-step-n">1</span>
+        <span class="lnd-step-t">Dibuja el esquema</span>
+      </button>
+      <button class="lnd-step-btn" type="button" role="tab" data-step="1" aria-selected="false" aria-controls="aboutPanel1" id="aboutTab1">
+        <span class="lnd-step-n">2</span>
+        <span class="lnd-step-t">Montaje automático</span>
+      </button>
+      <button class="lnd-step-btn" type="button" role="tab" data-step="2" aria-selected="false" aria-controls="aboutPanel2" id="aboutTab2">
+        <span class="lnd-step-n">3</span>
+        <span class="lnd-step-t">Vista 2D y 3D</span>
+      </button>
+      <button class="lnd-step-btn" type="button" role="tab" data-step="3" aria-selected="false" aria-controls="aboutPanel3" id="aboutTab3">
+        <span class="lnd-step-n">4</span>
+        <span class="lnd-step-t">Guía de montaje</span>
+      </button>
+    </div>
+
+    <div class="lnd-panels">
+      <div class="lnd-panel on" id="aboutPanel0" role="tabpanel" aria-labelledby="aboutTab0" data-step="0">
+        <h3>Paso 1 · Dibuja el esquema</h3>
+        <p>Coloca componentes desde la paleta y únelos con cables. Mientras dibujas, el análisis de conectividad te avisa en vivo: una pata suelta, una resistencia en corto o un LED directo a la fuente.</p>
+        <ul>
+          <li><b>Busca</b> cualquier componente en la paleta con el buscador.</li>
+          <li><b>Deshacer / rehacer</b> con los botones o <kbd>Ctrl+Z</kbd> / <kbd>Ctrl+Y</kbd>.</li>
+          <li><b>Fijar</b> congela el circuito para que no se toque por accidente.</li>
+        </ul>
+      </div>
+      <div class="lnd-panel" id="aboutPanel1" role="tabpanel" aria-labelledby="aboutTab1" data-step="1">
+        <h3>Paso 2 · Montaje automático</h3>
+        <p>El traductor lee la conectividad del dibujo y decide <b>dónde va cada componente</b>, <b>qué riel lleva cada red</b> y <b>cómo corren los cables</b>. Un optimizador global mueve e intercambia piezas para acortar el cableado, y solo acepta montajes eléctricamente válidos.</p>
+        <ul>
+          <li>Colocación por coste y compactación por bloques.</li>
+          <li>Router geométrico A* que esquiva las patas de los componentes.</li>
+          <li>Sin posición manual: todo se recalcula solo.</li>
+        </ul>
+      </div>
+      <div class="lnd-panel" id="aboutPanel2" role="tabpanel" aria-labelledby="aboutTab2" data-step="2">
+        <h3>Paso 3 · Vista 2D y 3D</h3>
+        <p>El mismo montaje se ve en la <b>protoboard 2D</b> (rejilla real de huecos, rieles, colores de cable) y en la <b>vista 3D</b> a escala real: una unidad del mundo es un milímetro, así que lo que encaja en pantalla encaja en la placa.</p>
+        <ul>
+          <li>Hasta <b>3 × 3 tableros</b> y varios tamaños.</li>
+          <li>Control de <b>densidad</b> y <b>colores de cable</b>.</li>
+          <li><b>Aislar una red</b>: pulsa un cable o un componente y se ilumina entero.</li>
+        </ul>
+      </div>
+      <div class="lnd-panel" id="aboutPanel3" role="tabpanel" aria-labelledby="aboutTab3" data-step="3">
+        <h3>Paso 4 · Guía de montaje</h3>
+        <p>La guía te lleva de la mano <b>componente a componente</b>, pata a pata y cable a cable, revelando solo lo que ya está montado. El orden de los pasos es el mismo en 2D y en 3D.</p>
+        <ul>
+          <li>Tarjeta por paso: qué se añade y dónde va.</li>
+          <li>Marcas de <b>polaridad</b> (+ / −) donde el sentido importa.</li>
+          <li>Importa y exporta el esquema en JSON.</li>
+        </ul>
+      </div>
+    </div>
+
+    <p class="lnd-about-foot">Sin servidor ni instalación: se abre en el navegador y funciona.</p>
+  </div>
+</div>
+
+<!-- Modal: información y contacto -->
+<div class="lnd-modal" id="modalInfo" hidden role="dialog" aria-modal="true" aria-labelledby="infoTitle">
+  <div class="lnd-card">
+    <button class="lnd-x" type="button" data-close title="Cerrar" aria-label="Cerrar">✕</button>
+    <h2 id="infoTitle">Información y contacto</h2>
+    <p>Proyecto <strong>breadwire</strong> — traductor de esquema a protoboard.</p>
+
+    <h3>Desarrolladores</h3>
+    <ul class="lnd-devs">
+      <li>
+        <span class="lnd-dev-name">Juan Esteban Vargas Reyes</span>
+        <a class="lnd-mail" href="mailto:juan.vargas43@uptc.edu.co">juan.vargas43@uptc.edu.co</a>
+      </li>
+      <li>
+        <span class="lnd-dev-name">Nestor Alejandro Menjuren Sepulveda</span>
+        <a class="lnd-mail" href="mailto:nestor.menjuren@uptc.edu.co">nestor.menjuren@uptc.edu.co</a>
+      </li>
+    </ul>
+
+    <h3>Universidad</h3>
+    <p class="lnd-uni">Universidad Pedagógica y Tecnológica de Colombia (UPTC)</p>
+  </div>
+</div>
+
+<script>
+(function(){
+  var menu = document.getElementById('lndMenu');
+  var scrim = document.getElementById('lndScrim');
+  var play = document.getElementById('btnPlay');
+  var closeBtn = document.getElementById('btnMenuClose');
+
+  function openMenu(open){
+    menu.classList.toggle('open', open);
+    menu.setAttribute('aria-hidden', open ? 'false' : 'true');
+    play.setAttribute('aria-expanded', open ? 'true' : 'false');
+    if (open){ scrim.hidden = false; requestAnimationFrame(function(){ scrim.classList.add('show'); }); }
+    else { scrim.classList.remove('show'); setTimeout(function(){ if(!menu.classList.contains('open')) scrim.hidden = true; }, 300); }
+  }
+
+  play.addEventListener('click', function(){ openMenu(!menu.classList.contains('open')); });
+  closeBtn.addEventListener('click', function(){ openMenu(false); });
+  scrim.addEventListener('click', function(){ openMenu(false); });
+
+  /* Los dos entornos del menú son enlaces normales —no necesitan manejador
+     de navegación—: «Traductor de esquemático» (index.html) y «Simulador de
+     circuitos» (simulador.html). Al pulsarlos se cierra el menú para que la
+     transición a la interfaz sea limpia. */
+  ['lndGo', 'lndSim', 'lndDig'].forEach(function(id){
+    var go = document.getElementById(id);
+    if (go) go.addEventListener('click', function(){ openMenu(false); });
+  });
+
+  function openModal(id){
+    var m = document.getElementById(id);
+    if (!m) return;
+    m.hidden = false;
+    var x = m.querySelector('[data-close]');
+    if (x) x.focus();
+  }
+  function closeModal(m){ if (m) m.hidden = true; }
+
+  /* Recorrido por pasos del modal «¿Qué es breadwire?»: cada botón
+     enciende su panel. Se reutiliza un único manejador delegado. */
+  var steps = document.getElementById('aboutSteps');
+  if (steps){
+    steps.addEventListener('click', function(e){
+      var b = e.target.closest ? e.target.closest('.lnd-step-btn') : null;
+      if (!b) return;
+      var n = b.getAttribute('data-step');
+      Array.prototype.forEach.call(steps.querySelectorAll('.lnd-step-btn'), function(x){
+        var on = x === b;
+        x.classList.toggle('on', on);
+        x.setAttribute('aria-selected', on ? 'true' : 'false');
+      });
+      Array.prototype.forEach.call(document.querySelectorAll('#modalAbout .lnd-panel'), function(p){
+        p.classList.toggle('on', p.getAttribute('data-step') === n);
+      });
+    });
+    /* Navegación con las flechas del teclado entre pasos. */
+    steps.addEventListener('keydown', function(e){
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      var btns = Array.prototype.slice.call(steps.querySelectorAll('.lnd-step-btn'));
+      var i = btns.indexOf(document.activeElement);
+      if (i < 0) return;
+      var j = (i + (e.key === 'ArrowRight' ? 1 : -1) + btns.length) % btns.length;
+      btns[j].focus(); btns[j].click(); e.preventDefault();
+    });
+  }
+
+  document.getElementById('btnAbout').addEventListener('click', function(){ openModal('modalAbout'); });
+  document.getElementById('btnInfo').addEventListener('click', function(){ openModal('modalInfo'); });
+
+  Array.prototype.forEach.call(document.querySelectorAll('.lnd-modal'), function(m){
+    m.addEventListener('click', function(e){ if (e.target === m) closeModal(m); });
+    Array.prototype.forEach.call(m.querySelectorAll('[data-close]'), function(b){
+      b.addEventListener('click', function(){ closeModal(m); });
+    });
+  });
+
+  window.addEventListener('keydown', function(e){
+    if (e.key !== 'Escape') return;
+    var open = Array.prototype.filter.call(document.querySelectorAll('.lnd-modal'), function(m){ return !m.hidden; });
+    if (open.length){ closeModal(open[open.length - 1]); return; }
+    if (menu.classList.contains('open')) openMenu(false);
+  });
+})();
+</script>
+
+<!-- Tuerca de configuración (Tema + Idioma), la misma de las tres vistas.
+     Se reutiliza js/theme.js, así que el panel es idéntico y comparte las
+     claves de localStorage. La portada también está traducida: `i18n-boot.js`
+     se carga UNA vez, en el `<head>` (línea 22), y aplica el idioma guardado
+     antes del primer pintado. Aquí sólo se arranca el tema, y va después para
+     que construya el panel ya en el idioma correcto. -->
+<script type="module">
+  import { initTheme } from './js/theme.js';
+  /* La portada no es una vista de trabajo: el panel se pide SIN el grupo
+     de ayuda («Cómo usar breadwire»), que solo tiene sentido en el
+     esquema, la protoboard 2D y la 3D. */
+  initTheme({ help: false });
+</script>
+</body>
+</html>

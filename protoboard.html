@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>breadwire · Paso 2: protoboard</title>
+<link rel="icon" type="image/svg+xml" href="breadwire-logo.svg">
+<link rel="stylesheet" href="css/fonts.css">
+<script>
+/* Aplica el tema guardado antes del primer pintado (evita el parpadeo). */
+(function(){try{var B=['default','dark','midnight','neon','light','sepia'];var t=JSON.parse(localStorage.getItem('wireboard.theme.v1')||'null')||{};var base=B.indexOf(t.base)>=0?t.base:'default';var accent=base==='default'?'#00e0ff':(t.accent||'#00e0ff');var hex=String(accent).replace('#','');if(hex.length===3)hex=hex[0]+hex[0]+hex[1]+hex[1]+hex[2]+hex[2];var n=parseInt(hex,16);if(isNaN(n))n=0x00e0ff;var d=document.documentElement;d.setAttribute('data-theme',base);d.style.setProperty('--accent',accent);d.style.setProperty('--accent-rgb',((n>>16)&255)+', '+((n>>8)&255)+', '+(n&255));}catch(_){}})();
+</script>
+<script>
+/* Idioma guardado, antes del primer pintado: fija <html lang> y, si no es
+   español, oculta la interfaz hasta que el traductor la reescriba (así no
+   se ve primero en español y luego en inglés). La clase la retira el
+   propio traductor; el temporizador es sólo una red de seguridad. */
+(function(){try{var l=localStorage.getItem('wireboard.lang.v1')||'en';var d=document.documentElement;d.setAttribute('lang',l);if(l!=='es'){d.className=(d.className?d.className+' ':'')+'i18n-pending';setTimeout(function(){d.classList.remove('i18n-pending');},2500);}}catch(_){}})();
+</script>
+<script type="module" src="js/i18n-boot.js"></script>
+<link rel="stylesheet" href="css/theme.css">
+<link rel="stylesheet" href="css/protoboard.css">
+<link rel="stylesheet" href="css/shell.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="home.html" title="Ir a la pantalla de inicio">
+  <svg class="mark" viewBox="0 0 48 48" fill="none" aria-hidden="true"><defs><linearGradient id="bwWire" x1="44" y1="36" x2="24" y2="22" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="var(--metal-copper)"/><stop offset=".5" stop-color="var(--metal-solder)"/><stop offset="1" stop-color="var(--accent)"/></linearGradient><filter id="bwSoft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2"/></filter><filter id="bwLed" x="-250%" y="-250%" width="600%" height="600%"><feGaussianBlur stdDeviation="2.4" result="g"/><feMerge><feMergeNode in="g"/><feMergeNode in="g"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><path d="M8,41.5 L8,19 C8,12.4 12.6,7.8 18.2,7.8 C21.6,7.8 23.3,9.9 24,11.6 C24.7,9.9 26.4,7.8 29.8,7.8 C35.4,7.8 40,12.4 40,19 L40,41.5 Z" fill="var(--bread-crumb)" fill-opacity=".12" stroke="var(--bread-crust)" stroke-width="2.4" stroke-linejoin="round"/><g fill="var(--bread-crumb)" fill-opacity=".32"><circle cx="15" cy="17" r="1.15"/><circle cx="24" cy="17" r="1.15"/><circle cx="33" cy="17" r="1.15"/><circle cx="15" cy="34" r="1.15"/><circle cx="24" cy="34" r="1.15"/><circle cx="33" cy="34" r="1.15"/></g><path d="M44,36 L33,36 L33,28 L24,28 L24,22" stroke="var(--accent)" stroke-opacity=".5" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" filter="url(#bwSoft)"/><path d="M44,36 L33,36 L33,28 L24,28 L24,22" stroke="url(#bwWire)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="22" r="3.2" fill="var(--accent)" filter="url(#bwLed)"/><circle cx="24" cy="22" r="1.5" fill="#f2fbff"/></svg>
+  <h1>breadwire</h1>
+  </a>
+</header>
+
+<nav class="step-box step-box--bar" aria-label="Pasos">
+  <a href="index.html"><span class="sb-n">1</span><span class="sb-t">Esquema</span></a>
+  <a href="protoboard.html" aria-current="page"><span class="sb-n">2</span><span class="sb-t">Protoboard</span></a>
+  <a href="protoboard3d.html"><span class="sb-n">3</span><span class="sb-t">Protoboard 3D</span></a>
+</nav>
+
+<main>
+  <section id="editor" aria-label="Protoboard">
+    <div id="toolbar">
+      <div class="dd" id="sizePick">
+        <button class="tool dd-btn" id="sizeBtn" type="button" data-dd-btn aria-haspopup="true" aria-expanded="false" title="Elegir el tamaño de la protoboard (puntos disponibles). «Personalizada» te deja escribir las columnas a mano.">
+          <span class="lab">Tamaño</span>
+          <span class="dd-val" data-dd-val>Estándar</span>
+          <span class="dd-chev" aria-hidden="true">▾</span>
+        </button>
+        <div class="dd-pop dd-pop-list dd-pop-size" data-dd-pop hidden>
+          <div class="dd-head"><span class="dd-head-val" data-dd-head-val>Estándar</span><span class="dd-head-unit" data-dd-head-unit>830 pts</span></div>
+          <div data-size-list role="menu" aria-label="Tamaño de la protoboard"></div>
+          <!-- Segunda página del mismo menú: se despliega al elegir
+               «Personalizada» y deja escribir las columnas ahí mismo. -->
+          <div class="sz-custom" data-size-custom hidden>
+            <button class="dd-item dd-back" type="button" data-size-back>
+              <span class="dd-ico" aria-hidden="true">‹</span><span class="sz-name">Tamaño</span>
+            </button>
+            <div class="sz-row">
+              <span class="lab">Cols</span>
+              <button class="tool step" type="button" data-size-minus title="Una columna menos" aria-label="Una columna menos">−</button>
+              <input type="number" min="5" max="150" step="1" data-size-cols aria-label="Columnas de la protoboard personalizada">
+              <button class="tool step" type="button" data-size-plus title="Una columna más" aria-label="Una columna más">+</button>
+            </div>
+            <p class="sz-hint" data-size-hint></p>
+          </div>
+        </div>
+      </div>
+      <span class="sep"></span>
+      <div class="dd" id="modPick">
+        <button class="tool dd-btn" id="modBtn" type="button" data-dd-btn aria-haspopup="true" aria-expanded="false" title="Elegir cuántas protoboards hay (filas × columnas, máx. 3 × 3). El origen es la casilla inferior izquierda.">
+          <span class="lab">Módulos</span>
+          <span class="dd-val" data-dd-val>1 × 1</span>
+          <span class="dd-chev" aria-hidden="true">▾</span>
+        </button>
+        <div class="dd-pop" data-dd-pop hidden>
+          <div class="dd-head"><span class="dd-head-val" data-dd-head-val>1 × 1</span><span class="dd-head-unit">protoboards</span></div>
+          <div class="modgrid" data-mod-grid role="grid" aria-label="Tamaño de la matriz de protoboards"></div>
+        </div>
+      </div>
+      <span class="sep"></span>
+      <label class="check"><input type="checkbox" id="rails" checked> Rieles</label>
+      <span class="sep"></span>
+      <span class="lab">Densidad</span>
+      <input type="range" id="balance" min="10" max="95" value="60" step="5">
+      <span id="balanceVal">60%</span>
+      <span class="sep"></span>
+      <button class="tool" id="btnGuide" title="Ver el montaje paso a paso">Guía de montaje</button>
+      <button class="tool" id="resetBats" title="Volver a la posición automática de las fuentes">Reset fuentes</button>
+      <span class="sep"></span>
+      <span id="mountStatus" class="vbadge" role="status" aria-live="polite" hidden></span>
+      <button class="tool" id="btnLockBoard" type="button" aria-pressed="false" title="Fijar el circuito: bloquea el esquema y el montaje hasta volver a pulsarlo">
+        <svg class="dd-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.6" y="10.4" width="14.8" height="9.6" rx="2.2"/><path d="M8.2 10.4V7.6a3.8 3.8 0 0 1 7.6 0v2.8"/></svg>
+        <span class="lock-txt">Fijar</span>
+      </button>
+    </div>
+    <div id="canvasWrap">
+      <div id="multiBatNotice" class="notice">
+        <button class="notice-close" id="noticeClose" type="button" title="Cerrar aviso" aria-label="Cerrar aviso">×</button>
+        <div id="multiBatNoticeBody"></div>
+      </div>
+      <div id="emptyNotice" class="notice" role="status">
+        <button class="notice-close" id="emptyNoticeClose" type="button" title="Cerrar aviso" aria-label="Cerrar aviso">×</button>
+        <div>La protoboard está vacía<span class="sub" data-i18n-html>Dibuja algo en el <b>Esquema</b> para ver la traducción</span></div>
+      </div>
+      <div id="canvasInner">
+        <svg id="svg" aria-label="Protoboard vista desde arriba"></svg>
+      </div>
+
+      <div id="zoomWidget" role="group" aria-label="Zoom">
+        <button id="zoomIn" type="button" title="Acercar (rueda del ratón arriba)" aria-label="Acercar">
+          <svg class="zi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="10" r="6.6"/><path d="M14.8 14.8 20.5 20.5"/><path d="M10 6.8v6.4M6.8 10h6.4"/></svg>
+        </button>
+        <button id="zoomOut" type="button" title="Alejar (rueda del ratón abajo)" aria-label="Alejar">
+          <svg class="zi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="10" r="6.6"/><path d="M14.8 14.8 20.5 20.5"/><path d="M6.8 10h6.4"/></svg>
+        </button>
+        <span class="zoom-level" id="zoomLevel">100%</span>
+        <span class="divider"></span>
+        <button id="zoomFit" type="button" title="Ajustar la protoboard a la ventana (Ctrl+0)" aria-label="Ajustar la protoboard a la ventana">
+          <svg class="zi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.4" y="3.4" width="13.2" height="13.2" rx="2.2"/><path d="M14.9 14.9 20.6 20.6"/></svg>
+        </button>
+        <button id="zoomArea" type="button" title="Zoom a una zona: pulsa y arrastra un recuadro sobre la protoboard" aria-label="Zoom a una zona">
+          <svg class="zi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="10" r="6.6"/><path d="M14.8 14.8 20.5 20.5"/><path d="M7.2 7.2h5.6v5.6H7.2z" stroke-dasharray="2 2"/></svg>
+        </button>
+      </div>
+      <div id="zoomAreaRect" class="zoom-area"></div>
+
+      <div id="guideBar" role="group" aria-label="Guía de montaje paso a paso">
+        <!-- Tarjeta flotante: dice QUÉ se añade en este paso y cómo va
+             colocado. Va anclada a la barra (bottom:100%), así que
+             aparece siempre encima de los controles y nunca se mueve. -->
+        <div class="g-card" id="guideCard" aria-live="polite">
+          <span class="g-kind" id="guideKind"></span>
+          <div class="g-card-txt">
+            <span class="g-card-title" id="guideTitle"></span>
+            <span class="g-card-desc" id="guideDesc"></span>
+          </div>
+        </div>
+        <button id="guideFirst" type="button" title="Primer paso">⏮</button>
+        <button id="guidePrev" type="button" title="Paso anterior">◀</button>
+        <span class="g-step" id="guideStepLbl">Paso 0 de 0</span>
+        <span class="g-label" id="guideLabel"></span>
+        <button id="guideNext" type="button" title="Paso siguiente">▶</button>
+        <button id="guideLast" type="button" title="Último paso">⏭</button>
+        <button id="guideExit" class="g-exit" type="button" title="Salir de la guía">✕</button>
+      </div>
+    </div>
+    <!-- La barra de estado es la única línea de información de la vista.
+         Arriba, el estado del tablero (columnas, componentes, jumpers,
+         densidad); abajo, la ayuda de siempre, que se convierte en la
+         explicación de lo que se aísla mientras haya algo seleccionado. -->
+    <div id="statusbar">
+      <span id="summary"></span>
+      <span id="statusText" data-i18n-html>Clic en un <b>cable</b>, una <b>fuente</b> o un <b>componente</b> para aislarlo · <b>H</b>, botón central o doble clic en el fondo para mover la vista · <b>Rueda</b> para zoom · <b>Arrastra las fuentes</b> (sin límite)</span>
+      <button class="sb-close" id="statusbarClose" type="button" title="Ocultar esta barra de información" aria-label="Ocultar esta barra de información">×</button>
+    </div>
+  </section>
+</main>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<!-- Canal de datos legible por máquina: el resultado exacto de la
+     traducción (componentes y cables). No se pinta en ninguna parte; es
+     el mismo volcado que se consulta desde la consola o desde las
+     pruebas para comprobar que el motor no cambia. -->
+<script type="application/json" id="translationJson"></script>
+
+<script src="translator.js"></script>
+
+<script type="module" src="js/protoboard/main.js"></script>
+</body>
+</html>

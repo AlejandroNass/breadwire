@@ -1,0 +1,3022 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>breadwire · Paso 3: protoboard 3D</title>
+<link rel="icon" type="image/svg+xml" href="breadwire-logo.svg">
+<link rel="stylesheet" href="css/fonts.css">
+<script>
+/* Aplica el tema guardado antes del primer pintado (evita el parpadeo). */
+(function(){try{var B=['default','dark','midnight','neon','light','sepia'];var t=JSON.parse(localStorage.getItem('wireboard.theme.v1')||'null')||{};var base=B.indexOf(t.base)>=0?t.base:'default';var accent=base==='default'?'#00e0ff':(t.accent||'#00e0ff');var hex=String(accent).replace('#','');if(hex.length===3)hex=hex[0]+hex[0]+hex[1]+hex[1]+hex[2]+hex[2];var n=parseInt(hex,16);if(isNaN(n))n=0x00e0ff;var d=document.documentElement;d.setAttribute('data-theme',base);d.style.setProperty('--accent',accent);d.style.setProperty('--accent-rgb',((n>>16)&255)+', '+((n>>8)&255)+', '+(n&255));}catch(_){}})();
+</script>
+<script>
+/* Idioma guardado, antes del primer pintado: fija <html lang> y, si no es
+   español, oculta la interfaz hasta que el traductor la reescriba (así no
+   se ve primero en español y luego en inglés). La clase la retira el
+   propio traductor; el temporizador es sólo una red de seguridad. */
+(function(){try{var l=localStorage.getItem('wireboard.lang.v1')||'en';var d=document.documentElement;d.setAttribute('lang',l);if(l!=='es'){d.className=(d.className?d.className+' ':'')+'i18n-pending';setTimeout(function(){d.classList.remove('i18n-pending');},2500);}}catch(_){}})();
+</script>
+<link rel="stylesheet" href="css/theme.css">
+<link rel="stylesheet" href="css/protoboard.css">
+<link rel="stylesheet" href="css/shell.css">
+<style>
+/* Solo los estilos propios del visor 3D; el resto viene de css/protoboard.css */
+#stage{flex:1;min-height:0;position:relative;background:var(--stage-bg)}
+#view3d{position:absolute;inset:0}
+#view3d canvas{display:block}
+#holeTip{position:fixed;padding:4px 9px;background:rgba(var(--panel-rgb),.94);border:1px solid rgba(var(--accent-rgb),.45);border-radius:8px;font:500 12px var(--mono);color:var(--accent);z-index:30;pointer-events:none;display:none;box-shadow:0 4px 14px rgba(0,0,0,.5), 0 0 10px rgba(var(--accent-rgb),.15)}
+/* El aviso #emptyNotice vive en css/protoboard.css: lo comparten las dos vistas. */
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "./vendor/three/build/three.module.js",
+    "three/addons/": "./vendor/three/addons/"
+  }
+}
+</script>
+<!-- El arranque del idioma va DESPUÉS del importmap: si se adelantara, el
+     navegador lo ignoraría y three.js no se resolvería. -->
+<script type="module" src="js/i18n-boot.js"></script>
+</head>
+<body>
+<header>
+  <a class="brand" href="home.html" title="Ir a la pantalla de inicio">
+  <svg class="mark" viewBox="0 0 48 48" fill="none" aria-hidden="true"><defs><linearGradient id="bwWire" x1="44" y1="36" x2="24" y2="22" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="var(--metal-copper)"/><stop offset=".5" stop-color="var(--metal-solder)"/><stop offset="1" stop-color="var(--accent)"/></linearGradient><filter id="bwSoft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2"/></filter><filter id="bwLed" x="-250%" y="-250%" width="600%" height="600%"><feGaussianBlur stdDeviation="2.4" result="g"/><feMerge><feMergeNode in="g"/><feMergeNode in="g"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><path d="M8,41.5 L8,19 C8,12.4 12.6,7.8 18.2,7.8 C21.6,7.8 23.3,9.9 24,11.6 C24.7,9.9 26.4,7.8 29.8,7.8 C35.4,7.8 40,12.4 40,19 L40,41.5 Z" fill="var(--bread-crumb)" fill-opacity=".12" stroke="var(--bread-crust)" stroke-width="2.4" stroke-linejoin="round"/><g fill="var(--bread-crumb)" fill-opacity=".32"><circle cx="15" cy="17" r="1.15"/><circle cx="24" cy="17" r="1.15"/><circle cx="33" cy="17" r="1.15"/><circle cx="15" cy="34" r="1.15"/><circle cx="24" cy="34" r="1.15"/><circle cx="33" cy="34" r="1.15"/></g><path d="M44,36 L33,36 L33,28 L24,28 L24,22" stroke="var(--accent)" stroke-opacity=".5" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" filter="url(#bwSoft)"/><path d="M44,36 L33,36 L33,28 L24,28 L24,22" stroke="url(#bwWire)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="22" r="3.2" fill="var(--accent)" filter="url(#bwLed)"/><circle cx="24" cy="22" r="1.5" fill="#f2fbff"/></svg>
+  <h1>breadwire</h1>
+  </a>
+</header>
+
+<nav class="step-box step-box--bar" aria-label="Pasos">
+  <a href="index.html"><span class="sb-n">1</span><span class="sb-t">Esquema</span></a>
+  <a href="protoboard.html"><span class="sb-n">2</span><span class="sb-t">Protoboard</span></a>
+  <a href="protoboard3d.html" aria-current="page"><span class="sb-n">3</span><span class="sb-t">Protoboard 3D</span></a>
+</nav>
+
+<div id="toolbar">
+  <div class="dd" id="sizePick">
+    <button class="tool dd-btn" id="sizeBtn" type="button" data-dd-btn aria-haspopup="true" aria-expanded="false" title="Elegir el tamaño de la protoboard (puntos disponibles). «Personalizada» te deja escribir las columnas a mano.">
+      <span class="lab">Tamaño</span>
+      <span class="dd-val" data-dd-val>Estándar</span>
+      <span class="dd-chev" aria-hidden="true">▾</span>
+    </button>
+    <div class="dd-pop dd-pop-list dd-pop-size" data-dd-pop hidden>
+      <div class="dd-head"><span class="dd-head-val" data-dd-head-val>Estándar</span><span class="dd-head-unit" data-dd-head-unit>830 pts</span></div>
+      <div data-size-list role="menu" aria-label="Tamaño de la protoboard"></div>
+      <!-- Segunda página del mismo menú: se despliega al elegir
+           «Personalizada» y deja escribir las columnas ahí mismo. -->
+      <div class="sz-custom" data-size-custom hidden>
+        <button class="dd-item dd-back" type="button" data-size-back>
+          <span class="dd-ico" aria-hidden="true">‹</span><span class="sz-name">Tamaño</span>
+        </button>
+        <div class="sz-row">
+          <span class="lab">Cols</span>
+          <button class="tool step" type="button" data-size-minus title="Una columna menos" aria-label="Una columna menos">−</button>
+          <input type="number" min="5" max="150" step="1" data-size-cols aria-label="Columnas de la protoboard personalizada">
+          <button class="tool step" type="button" data-size-plus title="Una columna más" aria-label="Una columna más">+</button>
+        </div>
+        <p class="sz-hint" data-size-hint></p>
+      </div>
+    </div>
+  </div>
+  <span class="sep"></span>
+  <div class="dd" id="modPick">
+    <button class="tool dd-btn" id="modBtn" type="button" data-dd-btn aria-haspopup="true" aria-expanded="false" title="Elegir cuántas protoboards hay (filas × columnas, máx. 3 × 3). El origen es la casilla inferior izquierda.">
+      <span class="lab">Módulos</span>
+      <span class="dd-val" data-dd-val>1 × 1</span>
+      <span class="dd-chev" aria-hidden="true">▾</span>
+    </button>
+    <div class="dd-pop" data-dd-pop hidden>
+      <div class="dd-head"><span class="dd-head-val" data-dd-head-val>1 × 1</span><span class="dd-head-unit">protoboards</span></div>
+      <div class="modgrid" data-mod-grid role="grid" aria-label="Tamaño de la matriz de protoboards"></div>
+    </div>
+  </div>
+  <span class="sep"></span>
+  <label class="check"><input type="checkbox" id="rails" checked> Rieles</label>
+  <label class="check"><input type="checkbox" id="cables3d"> Cables</label>
+  <span class="sep"></span>
+  <span class="lab">Densidad</span>
+  <input type="range" id="balance" min="10" max="95" value="60" step="5">
+  <span id="balanceVal">60%</span>
+  <span class="sep"></span>
+  <button class="tool" id="btnGuide" title="Ver el montaje paso a paso">Guía de montaje</button>
+  <button class="tool" id="resetBats" title="Volver a la posición automática de las fuentes">Reset fuentes</button>
+  <span class="sep"></span>
+  <span id="verifyStatus" class="vbadge" role="status" aria-live="polite"></span>
+  <button class="tool" id="btnLock3d" type="button" aria-pressed="false" title="Fijar el circuito: bloquea el esquema y el montaje hasta volver a pulsarlo">
+    <svg class="dd-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.6" y="10.4" width="14.8" height="9.6" rx="2.2"/><path d="M8.2 10.4V7.6a3.8 3.8 0 0 1 7.6 0v2.8"/></svg>
+    <span class="lock-txt">Fijar</span>
+  </button>
+</div>
+
+<div id="stage">
+  <div id="view3d"></div>
+  <div id="holeTip"></div>
+  <div id="emptyNotice" class="notice" role="status">
+    <button class="notice-close" id="emptyNoticeClose" type="button" title="Cerrar aviso" aria-label="Cerrar aviso">×</button>
+    <div>La protoboard 3D está vacía<span class="sub" data-i18n-html>Dibuja algo en el <b>Esquema</b> para ver la traducción en 3D</span></div>
+  </div>
+
+  <div id="zoomWidget" role="group" aria-label="Zoom">
+    <button id="zoomIn" type="button" title="Acercar (rueda del ratón arriba)" aria-label="Acercar">
+      <svg class="zi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="10" r="6.6"/><path d="M14.8 14.8 20.5 20.5"/><path d="M10 6.8v6.4M6.8 10h6.4"/></svg>
+    </button>
+    <button id="zoomOut" type="button" title="Alejar (rueda del ratón abajo)" aria-label="Alejar">
+      <svg class="zi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="10" r="6.6"/><path d="M14.8 14.8 20.5 20.5"/><path d="M6.8 10h6.4"/></svg>
+    </button>
+    <span class="zoom-level" id="zoomLevel">100%</span>
+    <span class="divider"></span>
+    <button id="zoomFit" type="button" title="Ajustar y centrar la vista" aria-label="Ajustar y centrar la vista">
+      <svg class="zi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.4" y="3.4" width="13.2" height="13.2" rx="2.2"/><path d="M14.9 14.9 20.6 20.6"/></svg>
+    </button>
+    <button id="zoomArea" type="button" title="Zoom a una zona: pulsa y arrastra un recuadro sobre la protoboard" aria-label="Zoom a una zona">
+      <svg class="zi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="10" r="6.6"/><path d="M14.8 14.8 20.5 20.5"/><path d="M7.2 7.2h5.6v5.6H7.2z" stroke-dasharray="2 2"/></svg>
+    </button>
+  </div>
+  <div id="zoomAreaRect" class="zoom-area"></div>
+
+  <div id="guideBar" role="group" aria-label="Guía de montaje paso a paso">
+    <!-- Tarjeta flotante: dice QUÉ se añade en este paso y cómo va
+         colocado. Anclada a la barra, así que nunca se mueve. -->
+    <div class="g-card" id="guideCard" aria-live="polite">
+      <span class="g-kind" id="guideKind"></span>
+      <div class="g-card-txt">
+        <span class="g-card-title" id="guideTitle"></span>
+        <span class="g-card-desc" id="guideDesc"></span>
+      </div>
+    </div>
+    <button id="guideFirst" type="button" title="Primer paso">⏮</button>
+    <button id="guidePrev" type="button" title="Paso anterior">◀</button>
+    <span class="g-step" id="guideStepLbl">Paso 0 de 0</span>
+    <span class="g-label" id="guideLabel"></span>
+    <button id="guideNext" type="button" title="Paso siguiente">▶</button>
+    <button id="guideLast" type="button" title="Último paso">⏭</button>
+    <button id="guideExit" class="g-exit" type="button" title="Salir de la guía">✕</button>
+  </div>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script src="translator.js"></script>
+
+<script type="module">
+/* ============================================================
+   breadwire · protoboard 3D
+   ------------------------------------------------------------
+   · Misma apariencia y toolbar que la vista 2D (css/protoboard.css).
+   · Cables de fuentes y Arduino pegados a la punta y al hueco:
+     se recalculan sólo al mover, no en cada frame.
+   · Snap a rejilla (5 mm) al arrastrar fuentes.
+   · Render pausado cuando pestaña está oculta.
+   · Protos modulares 3×3 con badge de #N sobre cada placa.
+   ============================================================ */
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { initTheme, onThemeChange } from './js/theme.js';
+import { initI18n, t } from './js/i18n.js';
+import { initHelp } from './js/help.js';
+import { COMP_NAMES, polarityOf, isSourceType, isExternalType } from './js/protoboard/config.js';
+import { boardLayout, boardPad as boardPadOf } from './js/protoboard/board.js';
+import { getStoredNetlist } from './js/protoboard/persistence.js';
+import { spreadRoutes, hopPoints, surfacePath, routeHitsBox } from './js/protoboard/cable-surface.js';
+import { initBoardSizeMenu } from './js/protoboard/board-size.js';
+import { initModulePicker } from './js/protoboard/module-picker.js';
+import { isLocked, writeLocked } from './js/lock.js';
+
+/* ---------- Constantes físicas ---------- */
+const P = 2.54;
+const BOARD_H = 9;
+const BOARD_TOP = BOARD_H / 2;
+const TABLE_TOP = -BOARD_H / 2;
+const INSERT_Y = BOARD_TOP - 2;
+const COMP_S = 1;
+/* Altura a la que apoya el cuerpo sobre la placa y radio de pata (0.6 mm de
+   diámetro, como un cable AWG 22). Antes iban multiplicados por COMP_S:
+   ahora son medidas propias, no una fracción de la escala de los cuerpos. */
+const BODY_CLEAR = 3.5;
+const LEAD_R = 0.3;
+/* Cables: sección del tubo y cuánto se levanta al saltar por encima de
+   otro. Un cable de puente se apoya en la placa; sólo se despega en el
+   tramo donde le estorba algo (ver js/protoboard/cable-surface.js). */
+const CABLE_R = 0.36;
+const CABLE_CLEAR = 0.45;
+/* Las protoboards modulares quedan fijadas por sus lados, sin huecos. */
+const LAYOUT_GAP_COLS = 0;
+const LAYOUT_GAP_ROWS = 0;
+/* Mismo pad vertical que la vista 2D para que las geometrías coincidan. */
+/* El 2D usa pad 0.9 con rieles y 1.7 sin rieles; replicamos exactamente eso. */
+/* El margen de la placa y el reparto de filas salen de `js/protoboard/board.js`
+   —la misma cuenta que hace la vista 2D—. Aquí sólo se les da la placa
+   actual, que es el único dato que la 3D tiene a mano. */
+const pad = () => boardPadOf(board && board.rails);
+const DRAG_SNAP = P * 2;    /* Snap a rejilla al arrastrar (5.08 mm) */
+
+/* Paleta amplia para cables 3D: se define tras hslToHex (más abajo). */
+const COL_WHITE = new THREE.Color(0xffffff);
+const RAIL_DEFS = [
+  { id: 'top+', rowKey: 'railTopOuter', pol: '+', side: 'superior' },
+  { id: 'top-', rowKey: 'railTopInner', pol: '-', side: 'superior' },
+  { id: 'bot-', rowKey: 'railBotInner', pol: '-', side: 'inferior' },
+  { id: 'bot+', rowKey: 'railBotOuter', pol: '+', side: 'inferior' }
+];
+
+/* ============================================================
+   COLORES DE CABLE (paleta amplia para distinguir redes en 3D)
+   ============================================================ */
+const PALETTE = ['#E63946','#1D3557','#2A9D8F','#F4A261','#7209B7','#4CC9F0','#F72585','#3A0CA3','#4361EE','#FFB703','#52B788','#D90429','#0F172A','#1E293B','#334155','#475569','#F8FAFC','#94A3B8','#3B82F6','#10B981','#EF4444','#F59E0B','#64748B','#00F5D4'];
+function hexToHsl(hex){
+  let r=parseInt(hex.slice(1,3),16)/255,g=parseInt(hex.slice(3,5),16)/255,b=parseInt(hex.slice(5,7),16)/255;
+  const mx=Math.max(r,g,b),mn=Math.min(r,g,b);let h=0,s=0,l=(mx+mn)/2;
+  if(mx!==mn){const d=mx-mn;s=l>0.5?d/(2-mx-mn):d/(mx+mn);
+    if(mx===r)h=((g-b)/d+(g<b?6:0))/6;else if(mx===g)h=((b-r)/d+2)/6;else h=((r-g)/d+4)/6;}
+  return [h*360,s*100,l*100];
+}
+function hslToHex(h,s,l){s/=100;l/=100;const a=s*Math.min(l,1-l);
+  const f=n=>{const k=(n+h/30)%12;const c=l-a*Math.max(Math.min(k-3,9-k,1),-1);return Math.round(255*c).toString(16).padStart(2,'0');};
+  return `#${f(0)}${f(8)}${f(4)}`;}
+
+/* ============================================================
+   Tablero lógico
+   ============================================================ */
+/* `boardLayout(rails)` viene de `js/protoboard/board.js`: es la misma
+   tabla de filas que usa la vista 2D (rieles, j–f, canaleta, e–a, rieles).
+   Antes estaba copiada aquí con las letras a mano. */
+
+function makeBoard({cols=30,rails=true,step:stepOverride}={}){
+  const L=boardLayout(rails);
+  const rows=L.height;
+  const holes=[],nodes=new Map(),byId=new Map();
+  const addNode=(id,label,kind,extra)=>{const n={id,label,kind,holes:[],...extra};nodes.set(id,n);return n;};
+  const addHole=(id,x,y,node,extra)=>{const h={id,x,y,node:node.id,...extra};holes.push(h);byId.set(id,h);node.holes.push(h);};
+  const placements = (typeof boardPlacements!=='undefined' && boardPlacements.length) ? boardPlacements : [{gridRow:0,gridCol:0,index:0}];
+  /* `step` (columnas por placa) se puede pasar explícitamente: lo usa el
+     auto-ajuste para probar tamaños sin tocar el estado global. */
+  const step = stepOverride || moduleCols || cols;
+  placements.forEach(bp=>{
+    const i=bp.index, r=bp.gridRow, c=bp.gridCol;
+    const x0=i*step;
+    for(let col=1;col<=step;col++){
+      const x=x0+col;
+      const top=addNode(`col${x}-fj`,`Columna ${col} · f–j`,'strip',{col:x,half:'f–j',gc:c,gr:r,module:i});
+      const bot=addNode(`col${x}-ae`,`Columna ${col} · a–e`,'strip',{col:x,half:'a–e',gc:c,gr:r,module:i});
+      ['j','i','h','g','f'].forEach(rw=>addHole(`${x}${rw}`,x,r*rows+L[rw],top,{col:x,row:rw,gc:c,gr:r,lx:col,ly:L[rw],module:i}));
+      ['e','d','c','b','a'].forEach(rw=>addHole(`${x}${rw}`,x,r*rows+L[rw],bot,{col:x,row:rw,gc:c,gr:r,lx:col,ly:L[rw],module:i}));
+    }
+  });
+  if(rails) RAIL_DEFS.forEach(d=>{
+    const n=addNode('rail-'+d.id,`Riel ${d.side} ${d.pol==='+'?'+':'−'}`,'rail',{polarity:d.pol});
+    placements.forEach(bp=>{
+      const i=bp.index, r=bp.gridRow, c=bp.gridCol;
+      for(let g=0;6*g+5<=step;g++) for(let j=0;j<5;j++){
+        const k=g*5+j, lx=1+k+g;
+        addHole(`${i}-${d.id}:${k+1}`,i*step+lx,r*rows+L[d.rowKey],n,{rail:d.id,k:k+1,gc:c,gr:r,lx,ly:L[d.rowKey],module:i});
+      }
+    });
+  });
+  return {cols:placements.length*step,rails,layout:L,holes,nodes,holeById:id=>byId.get(id)||null,moduleCols:step,moduleCount:placements.length};
+}
+
+/* ---------- Utils ---------- */
+const $=id=>document.getElementById(id);
+/* 48 colores de luminosidad media para cables, legibles en ambos temas. */
+function toCableColor(hex){
+  const [h,s,l] = hexToHsl(hex);
+  if(l > 70) return hslToHex(h, Math.min(85,s), 45);
+  if(l < 25) return hslToHex(h, Math.min(85,s), 38);
+  return hex;
+}
+const CABLE_COLORS = (function(){
+  const list = [];
+  const used = new Set();
+  PALETTE.forEach(c=>{
+    const cc = toCableColor(c);
+    if(!used.has(cc.toLowerCase())) { used.add(cc.toLowerCase()); list.push(cc); }
+  });
+  for(let i=0; list.length<48; i++){
+    const h = (i*137.508)%360;
+    const s = 58 + (i%4)*9;
+    const l = 34 + (i%5)*6;
+    const c = hslToHex(h,s,l);
+    if(!used.has(c.toLowerCase())){ used.add(c.toLowerCase()); list.push(c); }
+  }
+  return list;
+})();
+function colorsFor(netlist,jumpers){
+  const API=window.WIREBOARD_CABLE_COLORS;
+  if(API){
+    const out=API.colorsForAssembly(netlist,jumpers||[],{palette:CABLE_COLORS});
+    (jumpers||[]).forEach((j,i)=>{if(j&&out.cables[i])j.color=out.cables[i];});
+    return out.nets;
+  }
+  const map={};Object.keys(netlist.nets).forEach((id,i)=>{map[id]=CABLE_COLORS[i%CABLE_COLORS.length];});return map;
+}
+function showToast(msg,isErr){const t=$('toast');if(!t) return;t.textContent=msg;t.classList.toggle('err',!!isErr);t.classList.add('show');clearTimeout(showToast._t);showToast._t=setTimeout(()=>t.classList.remove('show'),2800);}
+
+/* ---------- Text sprite cache ---------- */
+const TEXT_SPRITE_CACHE = new Map();
+function makeTextSprite(text,opts={}){
+  const fg = opts.fg || '#e6edf3';
+  const size = opts.size || 64;
+  const weight = opts.weight || 'bold';
+  const scale = opts.scale || 8;
+  const key = `${text}|${fg}|${size}|${weight}|${scale}`;
+  if(TEXT_SPRITE_CACHE.has(key)){
+    const sp = TEXT_SPRITE_CACHE.get(key);
+    return sp.clone();
+  }
+  const c=document.createElement('canvas');c.width=256;c.height=128;
+  const ctx=c.getContext('2d');ctx.clearRect(0,0,256,128);
+  if(opts.bg){ctx.fillStyle=opts.bg;ctx.fillRect(0,0,256,128);}
+  ctx.fillStyle=fg;
+  ctx.font=weight+' '+size+'px "JetBrains Mono", monospace';
+  ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(text,128,64);
+  const tex=new THREE.CanvasTexture(c);tex.minFilter=THREE.LinearFilter;
+  const mat=new THREE.SpriteMaterial({map:tex,depthTest:false,transparent:true});
+  mat.userDataOwned=true;
+  const sp=new THREE.Sprite(mat);sp.scale.set(scale*2,scale,1);
+  TEXT_SPRITE_CACHE.set(key,sp);
+  return sp.clone();
+}
+function makeScreenPlane(text){
+  const c=document.createElement('canvas');c.width=256;c.height=128;
+  const ctx=c.getContext('2d');ctx.fillStyle='#0a0e14';ctx.fillRect(0,0,256,128);
+  ctx.strokeStyle='rgba(0,224,255,.3)';ctx.lineWidth=4;ctx.strokeRect(2,2,252,124);
+  ctx.fillStyle='#ffb84d';ctx.font='bold 64px "JetBrains Mono", monospace';
+  ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(text,128,64);
+  const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;
+  const mat=new THREE.MeshStandardMaterial({map:tex,roughness:0.4,emissive:0x221500,emissiveIntensity:0.6});mat.userDataOwned=true;
+  return new THREE.Mesh(new THREE.PlaneGeometry(11,5.5),mat);
+}
+function makeCanvasTexture(size,draw){
+  const c=document.createElement('canvas');c.width=c.height=size;
+  const ctx=c.getContext('2d');draw(ctx,size);
+  const tex=new THREE.CanvasTexture(c);tex.wrapS=tex.wrapT=THREE.RepeatWrapping;tex.colorSpace=THREE.SRGBColorSpace;return tex;
+}
+function speck(ctx,s,n,a){for(let i=0;i<n;i++){ctx.fillStyle=`rgba(0,0,0,${Math.random()*a})`;ctx.fillRect(Math.random()*s,Math.random()*s,1.6,1.6);}}
+const TEX={
+  table: makeCanvasTexture(256,(ctx,s)=>{
+    ctx.fillStyle='#1d222b';ctx.fillRect(0,0,s,s);
+    for(let i=0;i<70;i++){ctx.strokeStyle=`rgba(255,255,255,${Math.random()*0.035})`;ctx.lineWidth=1+Math.random()*2;const y=Math.random()*s;ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(s,y+(Math.random()*10-5));ctx.stroke();}
+    speck(ctx,s,900,0.07);}),
+  ceramic: makeCanvasTexture(128,(ctx,s)=>{ctx.fillStyle='#e9d5af';ctx.fillRect(0,0,s,s);speck(ctx,s,700,0.07);})
+};
+function disposeObject(obj){
+  if(!obj) return; if(obj.geometry) obj.geometry.dispose();
+  if(obj.material){const mats=Array.isArray(obj.material)?obj.material:[obj.material];mats.forEach(m=>{if(m&&m.userDataOwned) m.dispose();});}
+  if(obj.children) obj.children.slice().forEach(disposeObject);
+}
+
+/* ---------- Estado global ---------- */
+let moduleCols = 63, rails = true, balanceDensity = 0.6;
+let layoutRows = 1, layoutCols = 1;
+let modPicker = null, sizePicker = null;
+let boardPlacements = [];
+let board = null, netlist = null, translation = null, colors = {};
+let board3d = null;
+let comps3d = [], jumpers3d = [];
+let hoverHoleId = null;
+/* Componente bajo el ratón. Sin nada seleccionado enciende suavemente lo
+   que hay debajo; con algo seleccionado manda la red y el ratón no pinta. */
+let hoverCompRef = null;
+let selectedHoleId = null, selectedCompRef = null, selectedJumperIdx = null;
+let guideStep = null, guideSteps = [];
+/* El aviso de «3D vacía» es un anuncio con ×: se retira al pulsarla y
+   vuelve a aparecer cuando el tablero se vacía otra vez. */
+let emptyNoticeDismissed = false;
+let _straightCables = false;
+/* «Fijar»: con esto encendido el montaje no se recalcula y los controles
+   que lo cambian (tamaño, módulos, densidad y rieles) se apagan. */
+let locked = false;
+let selHoleColors = new Map();
+let drag = null;
+let sourcePositions = {};
+function loadSourcePositions(){try{const o=JSON.parse(localStorage.getItem('wireboard.sourcePositions.v1')||'null');return(o&&typeof o==='object')?o:{};}catch(_){return{};}}
+function saveSourcePositions(){try{localStorage.setItem('wireboard.sourcePositions.v1',JSON.stringify(sourcePositions));}catch(_){}}
+sourcePositions = loadSourcePositions();
+
+function recomputeBoardPlacements(){
+  boardPlacements = [];
+  for(let r=0; r<layoutRows; r++)
+    for(let c=0; c<layoutCols; c++)
+      boardPlacements.push({gridRow:r, gridCol:c, index:boardPlacements.length});
+}
+function cellW(){return (moduleCols+1+LAYOUT_GAP_COLS)*P;}
+function cellD(){return (board ? board.layout.height - 1 + 2*pad() + LAYOUT_GAP_ROWS : 1 + LAYOUT_GAP_ROWS)*P;}
+function boardCenter(bp){
+  const c = bp.gridCol, r = bp.gridRow;
+  const R = layoutRows, C = layoutCols;
+  return {
+    x: (c - (C-1)/2) * cellW(),
+    z: ((R-1)/2 - r) * cellD()
+  };
+}
+function posOf(hole){
+  if(!board||!boardPlacements.length) return new THREE.Vector3(0,BOARD_TOP,0);
+  const idx = (hole.module !== undefined) ? hole.module : Math.floor((hole.x - 1) / (board.moduleCols || moduleCols));
+  const bp = boardPlacements[idx] || boardPlacements[0];
+  const c = boardCenter(bp);
+  const localX = ((hole.lx !== undefined ? hole.lx : (((hole.x - 1) % (board.moduleCols || moduleCols)) + 1)) - ((board.moduleCols || moduleCols) + 1)/2) * P;
+  /* Los huecos de riel no tienen `row` (tienen `rail`); usar `ly` evita NaN. */
+  const ly = (hole.ly !== undefined) ? hole.ly : ((hole.row !== undefined) ? board.layout[hole.row] : hole.y);
+  const localZ = ((ly === undefined ? (board.layout.height-1)/2 : ly) - (board.layout.height - 1)/2) * P;
+  return new THREE.Vector3(c.x + localX, BOARD_TOP, c.z + localZ);
+}
+
+/* Convierte una celda de la rejilla lógica del traductor (x = columna,
+   y = fila del módulo) en una posición 3D. También vale para celdas sin
+   hueco — trinchera o separadores — por las que un cable pasa por encima. */
+function worldFromGrid(gx,gy){
+  if(!board||!boardPlacements.length) return new THREE.Vector3(0,BOARD_TOP,0);
+  const step = board.moduleCols || moduleCols;
+  const modRows = board.layout.height;
+  let mi = step>0 ? Math.floor((gx-1)/step) : 0;
+  if(mi<0) mi=0;
+  if(mi>boardPlacements.length-1) mi=boardPlacements.length-1;
+  const bp = boardPlacements[mi];
+  const c = boardCenter(bp);
+  const lx = gx - mi*step;
+  const ly = gy - bp.gridRow*modRows;
+  return new THREE.Vector3(c.x + (lx - (step+1)/2)*P, BOARD_TOP, c.z + (ly - (modRows-1)/2)*P);
+}
+
+/* ---------- Escena Three.js ---------- */
+const $view = $('view3d');
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x0c0a09);
+scene.fog = new THREE.Fog(0x0c0a09, 700, 2200);
+const camera = new THREE.PerspectiveCamera(45,1,0.1,5000);
+camera.position.set(90,80,120);
+const renderer = new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 0.78;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+$view.appendChild(renderer.domElement);
+/* Mientras se elige la zona del zoom (cuarta lupa) el cursor es una
+   cruz: lo pone css/theme.css sobre .canvas-zoom-target. */
+renderer.domElement.classList.add('canvas-zoom-target');
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(),0.04).texture;
+const controls = new OrbitControls(camera,renderer.domElement);
+controls.enableDamping = true; controls.dampingFactor = 0.08;
+controls.maxPolarAngle = Math.PI*0.495; controls.minPolarAngle = 0.08;
+controls.minDistance = 25; controls.maxDistance = 3500;
+controls.target.set(0,BOARD_TOP,0); controls.update();
+/* Mover la vista con el botón central y con el derecho; el izquierdo gira
+   la cámara. Es el mismo reparto que en las vistas 2D. */
+controls.mouseButtons = { LEFT: THREE.MOUSE.ROTATE, MIDDLE: THREE.MOUSE.PAN, RIGHT: THREE.MOUSE.PAN };
+/* La escena va deliberadamente contenida: la protoboard tiene que
+   leerse como un banco de trabajo con la luz justa, no como un
+   escaparate. El tema claro sube la exposición porque su fondo es
+   claro y sin ese empujón todo se ve gris. */
+const ambientLight = new THREE.HemisphereLight(0xbfd4ff,0x1a1410,0.42);
+scene.add(ambientLight);
+const keyLight = new THREE.DirectionalLight(0xfff4e6,1.15);
+keyLight.position.set(120,220,100); keyLight.castShadow = true;
+keyLight.shadow.mapSize.set(2048,2048);
+keyLight.shadow.camera.left=-1200; keyLight.shadow.camera.right=1200;
+keyLight.shadow.camera.top=1200; keyLight.shadow.camera.bottom=-1200;
+keyLight.shadow.camera.near=1; keyLight.shadow.camera.far=3500;
+keyLight.shadow.camera.updateProjectionMatrix();
+keyLight.shadow.bias=-0.0003; scene.add(keyLight);
+const fillLight = new THREE.DirectionalLight(0xd8c3a0,0.28);
+fillLight.position.set(-80,60,-100); scene.add(fillLight);
+/* Contraluz muy suave: despega el canto de la placa del fondo. Sin él,
+   sobre los temas oscuros el borde de la protoboard se funde con el
+   fondo y la escena parece recortada con tijeras. Va a intensidad baja
+   a propósito: el banco de trabajo sigue teniendo la luz justa. */
+const rimLight = new THREE.DirectionalLight(0x9fd4ff,0.18);
+rimLight.position.set(60,45,-150); scene.add(rimLight);
+
+/* Fondo de la escena: degradado radial con viñeta, no un color plano.
+   Un plano de color hace que la placa parezca flotar en el vacío; con
+   el degradado hay un «estudio» detrás —más luz por el centro, donde
+   está el montaje, y los bordes cayendo— que es lo que separa el objeto
+   del fondo. Se rehace con cada tema. */
+let stageTex = null;
+function makeStageTexture(bg, light){
+  const S = 512;
+  const c = document.createElement('canvas'); c.width = c.height = S;
+  const ctx = c.getContext('2d');
+  const base = new THREE.Color(bg);
+  const inner = base.clone().lerp(new THREE.Color(0xffffff), light ? 0.06 : 0.11);
+  const outer = base.clone().lerp(new THREE.Color(0x000000), light ? 0.07 : 0.34);
+  const g = ctx.createRadialGradient(S*0.5, S*0.34, S*0.06, S*0.5, S*0.55, S*0.78);
+  g.addColorStop(0, '#' + inner.getHexString());
+  g.addColorStop(0.55, '#' + base.getHexString());
+  g.addColorStop(1, '#' + outer.getHexString());
+  ctx.fillStyle = g; ctx.fillRect(0, 0, S, S);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
+/* Tema compartido: fondo, niebla, luces y exposición siguen el tema.
+   Cada tema trae su propio ambiente —el charcoal cálido, el negro
+   azulado, el azul de medianoche, el negro puro del neón y los dos
+   claros— en vez de repartirse entre «claro» y «oscuro». */
+const SCENE_THEME = {
+  default : { bg:0x0c0a09, light:false, exposure:0.78, ambient:0.42, key:1.15, fill:0.28 },
+  dark    : { bg:0x070809, light:false, exposure:0.74, ambient:0.38, key:1.12, fill:0.26 },
+  midnight: { bg:0x080b1a, light:false, exposure:0.78, ambient:0.42, key:1.15, fill:0.30 },
+  neon    : { bg:0x040406, light:false, exposure:0.70, ambient:0.34, key:1.10, fill:0.24 },
+  light   : { bg:0xefe9df, light:true,  exposure:1.02, ambient:0.90, key:1.15, fill:0.30 },
+  sepia   : { bg:0xf4ead6, light:true,  exposure:1.00, ambient:0.88, key:1.15, fill:0.30 },
+};
+function applySceneTheme(theme){
+  const s = SCENE_THEME[theme && theme.base] || SCENE_THEME.default;
+  if(stageTex) stageTex.dispose();
+  stageTex = makeStageTexture(s.bg, s.light);
+  scene.background = stageTex;
+  if(scene.fog) scene.fog.color.setHex(s.bg);
+  renderer.toneMappingExposure = s.exposure;
+  ambientLight.intensity = s.ambient;
+  keyLight.intensity = s.key;
+  fillLight.intensity = s.fill;
+  rimLight.intensity = s.light ? 0.12 : 0.18;
+}
+
+const table = new THREE.Mesh(new THREE.PlaneGeometry(9000,9000),
+  new THREE.MeshStandardMaterial({map:TEX.table,roughness:0.9,metalness:0.05}));
+table.rotation.x = -Math.PI/2;
+table.position.y = TABLE_TOP;
+table.receiveShadow = true;
+scene.add(table);
+
+const boardGroup = new THREE.Group(); scene.add(boardGroup);
+const compGroup  = new THREE.Group(); scene.add(compGroup);
+const jumperGroup = new THREE.Group(); scene.add(jumperGroup);
+const cableGroup = new THREE.Group(); scene.add(cableGroup);
+
+const MAT = {
+  lead: new THREE.MeshStandardMaterial({color:0xc3c9d1,metalness:1.0,roughness:0.18}),
+  leadTip: new THREE.MeshStandardMaterial({color:0xd7dbe2,metalness:1.0,roughness:0.15}),
+  resBody: new THREE.MeshStandardMaterial({map:TEX.ceramic,color:0xffffff,roughness:0.6}),
+  plastic: new THREE.MeshStandardMaterial({color:0x2a2f3a,roughness:0.5}),
+  bandCache: new Map()
+};
+function bandMaterial(hex){
+  if(!MAT.bandCache.has(hex)) MAT.bandCache.set(hex,new THREE.MeshStandardMaterial({color:hex,roughness:0.4}));
+  return MAT.bandCache.get(hex);
+}
+function metalMaterial(color,rough){return new THREE.MeshStandardMaterial({color,metalness:0.95,roughness:rough||0.25});}
+
+/* ============================================================
+   Breadboard3D — malla modular 6×6
+   ============================================================ */
+class Breadboard3D {
+  constructor(board){this.board=board;this.group=new THREE.Group();
+    this.holeIndexById=new Map();
+    this.defaultColor=new THREE.Color(0x15181d);
+    this.hoverColor=new THREE.Color(0x00e0ff);
+    this.dimmed=false;this.boardMats=[];this._savedMatColors=new Map();this._lastSel=null;}
+  build(){
+    while(this.group.children.length){const c=this.group.children[0];this.group.remove(c);disposeObject(c);}
+    this.boardMats=[];this._savedMatColors.clear();
+    if(!boardPlacements.length) return;
+    const L=this.board.layout;
+    const BW=(moduleCols+1)*P;
+    const modD=(L.height - 1 + 2*pad())*P;
+    boardPlacements.forEach((bp,i)=>{
+      const c = boardCenter(bp);
+      const bodyMat = new THREE.MeshStandardMaterial({color:0xf0ece3,roughness:0.62});
+      bodyMat.userDataOwned=true; this.boardMats.push(bodyMat);
+      const body = new THREE.Mesh(new RoundedBoxGeometry(BW-P*0.4,BOARD_H,modD,4,1.0),bodyMat);
+      body.position.set(c.x,0,c.z);
+      body.castShadow = body.receiveShadow = true;
+      this.group.add(body);
+      const trenchMat = new THREE.MeshStandardMaterial({color:0xd9d4c7,roughness:0.85});
+      trenchMat.userDataOwned = true; this.boardMats.push(trenchMat);
+      const trenchZ = c.z + (L.trench-(L.height-1)/2)*P;
+      const trench = new THREE.Mesh(new RoundedBoxGeometry(BW-P*0.8,1.3,P*0.72,2,0.4),trenchMat);
+      trench.position.set(c.x,BOARD_TOP-0.65,trenchZ);
+      this.group.add(trench);
+      if(this.board.rails){
+        /* Las tiras de riel se dibujan con el MISMO alcance que el 2D:
+           de hueco mínimo a hueco máximo del módulo, no de borde a borde. */
+        const moduleIndex = i;
+        RAIL_DEFS.forEach(d=>{
+          const node = this.board.nodes.get('rail-'+d.id);
+          let x0 = 1, x1 = moduleCols;
+          if(node){
+            const locals = [];
+            node.holes.forEach(h=>{
+              if((h.module !== undefined ? h.module : Math.floor((h.x-1)/moduleCols)) === moduleIndex) locals.push(h.lx !== undefined ? h.lx : ((h.x-1)%moduleCols)+1);
+            });
+            if(locals.length){ x0 = Math.min(...locals); x1 = Math.max(...locals); }
+          }
+          const side = d.side==='superior'?-1:1;
+          const zRail = c.z + (L[d.rowKey]-(L.height-1)/2)*P + side*P*0.62;
+          const stripeW = (x1 - x0 + 0.8)*P;
+          const stripeCX = c.x + ((x0+x1)/2 - (moduleCols+1)/2)*P;
+          const stripeMat = new THREE.MeshStandardMaterial({color:d.pol==='+'?0xc0392b:0x1f4e79,roughness:0.6});
+          stripeMat.userDataOwned = true; this.boardMats.push(stripeMat);
+          const stripe = new THREE.Mesh(new THREE.BoxGeometry(stripeW,0.14,P*0.34),stripeMat);
+          stripe.position.set(stripeCX,BOARD_TOP+0.07,zRail);
+          this.group.add(stripe);
+        });
+      }
+      /* Badge #N sobre cada placa modular */
+      if(layoutRows*layoutCols > 1){
+        const sp = makeTextSprite('#'+(i+1),{size:44,scale:4.5,fg:'#5a6472'});
+        sp.position.set(c.x, BOARD_TOP+2.5, c.z + modD/2 + 2);
+        this.group.add(sp);
+      }
+    });
+    const holes = this.board.holes;
+    this.holeIndexById = new Map();
+    const records = holes.map((h,i)=>({hole:h,pos:posOf(h),index:i}));
+    records.forEach(r=>this.holeIndexById.set(r.hole.id,r));
+    const shape = new THREE.Shape();
+    {const s=0.62,r=0.16;
+      shape.moveTo(-s+r,-s);shape.lineTo(s-r,-s);shape.quadraticCurveTo(s,-s,s,-s+r);
+      shape.lineTo(s,s-r);shape.quadraticCurveTo(s,s,s-r,s);
+      shape.lineTo(-s+r,s);shape.quadraticCurveTo(-s,s,-s,s-r);
+      shape.lineTo(-s,-s+r);shape.quadraticCurveTo(-s,-s,-s+r,-s);
+    }
+    const hGeo = new THREE.ShapeGeometry(shape,10); hGeo.rotateX(-Math.PI/2);
+    const hMat = new THREE.MeshStandardMaterial({color:0xffffff,roughness:0.9});
+    hMat.userDataOwned = true;
+    this.holeInst = new THREE.InstancedMesh(hGeo,hMat,holes.length);
+    const m4 = new THREE.Matrix4(), q0 = new THREE.Quaternion(), one = new THREE.Vector3(1,1,1);
+    records.forEach((r,i)=>{
+      m4.compose(new THREE.Vector3(r.pos.x,BOARD_TOP+0.02,r.pos.z),q0,one);
+      this.holeInst.setMatrixAt(i,m4);
+      this.holeInst.setColorAt(i,this.defaultColor);
+    });
+    this.holeInst.instanceMatrix.needsUpdate = true;
+    if(this.holeInst.instanceColor) this.holeInst.instanceColor.needsUpdate = true;
+    this.group.add(this.holeInst);
+    const cGeo = new THREE.CylinderGeometry(0.28,0.28,0.05,10);
+    const cMat = metalMaterial(0xc9ced6,0.2); cMat.userDataOwned = true;
+    this.boardMats.push(cMat);
+    this.contactInst = new THREE.InstancedMesh(cGeo,cMat,holes.length);
+    records.forEach((r,i)=>{m4.makeTranslation(r.pos.x,BOARD_TOP+0.05,r.pos.z);this.contactInst.setMatrixAt(i,m4);});
+    this.contactInst.instanceMatrix.needsUpdate = true;
+    this.group.add(this.contactInst);
+    boardGroup.add(this.group);
+  }
+  applyHoleColors(selHoleColors){
+    if(!this.holeInst) return;
+    this._lastSel = selHoleColors;
+    const tmp = new THREE.Color();
+    this.holeIndexById.forEach(r=>{
+      let col = this.defaultColor;
+      if(selHoleColors){
+        const hex = selHoleColors instanceof Map ? selHoleColors.get(r.hole.id) : null;
+        if(hex!=null){tmp.setHex(hex);col=tmp;}
+      }
+      if(hoverHoleId===r.hole.id) col=this.hoverColor;
+      this.holeInst.setColorAt(r.index,col);
+    });
+    this.holeInst.instanceColor.needsUpdate = true;
+  }
+  setDim(on){
+    if(this.dimmed===on) return;
+    this.dimmed=on;
+    this.boardMats.forEach(m=>{
+      if(on){if(!this._savedMatColors.has(m))this._savedMatColors.set(m,m.color.getHex());
+        m.color.setHex(this._savedMatColors.get(m)).multiplyScalar(0.22);}
+      else if(this._savedMatColors.has(m)) m.color.setHex(this._savedMatColors.get(m));
+    });
+    this.defaultColor.setHex(on?0x07090d:0x15181d);
+    this.applyHoleColors(this._lastSel);
+  }
+}
+
+/* ============================================================
+   NetEngine
+   ============================================================ */
+class NetEngine {
+  constructor(){this.pinNet=new Map();this.holeNode=new Map();this.netHoles=new Map();this.nodeNets=new Map();}
+  rebuild(translation,board){
+    this.pinNet.clear();this.holeNode.clear();this.netHoles.clear();this.nodeNets.clear();
+    if(board) board.holes.forEach(h=>this.holeNode.set(h.id,h.node));
+    translation.placements.forEach(pl=>{
+      Object.values(pl.pins).forEach(h=>{
+        if(!h||!h.id) return;
+        if(!this.holeNode.has(h.id)) this.holeNode.set(h.id,h.node);
+        if(h.net) this.pinNet.set(h.id,h.net);
+      });
+    });
+    translation.jumpers.forEach(j=>{
+      if(!j||!j.net) return;
+      if(!this.netHoles.has(j.net)) this.netHoles.set(j.net,new Set());
+      if(j.a&&j.a.hole&&j.a.hole.id) this.netHoles.get(j.net).add(j.a.hole.id);
+      if(j.b&&j.b.hole&&j.b.hole.id) this.netHoles.get(j.net).add(j.b.hole.id);
+      [j.a,j.b].forEach(end=>{
+        if(!end||!end.node) return;
+        if(!this.nodeNets.has(end.node)) this.nodeNets.set(end.node,new Set());
+        this.nodeNets.get(end.node).add(j.net);
+      });
+    });
+    this.pinNet.forEach((net,holeId)=>{
+      if(!this.netHoles.has(net)) this.netHoles.set(net,new Set());
+      this.netHoles.get(net).add(holeId);
+    });
+    this.holeNode.forEach((node,holeId)=>{
+      const net = this.pinNet.get(holeId);
+      if(!net) return;
+      if(!this.nodeNets.has(node)) this.nodeNets.set(node,new Set());
+      this.nodeNets.get(node).add(net);
+    });
+    if(board) board.nodes.forEach(n=>{
+      const nets = this.nodeNets.get(n.id);
+      if(!nets) return;
+      n.holes.forEach(h=>{
+        nets.forEach(net=>{
+          if(!this.netHoles.has(net)) this.netHoles.set(net,new Set());
+          this.netHoles.get(net).add(h.id);
+        });
+      });
+    });
+  }
+  netsOfHole(holeId){
+    const node = this.holeNode.get(holeId);
+    if(node&&this.nodeNets.has(node)&&this.nodeNets.get(node).size) return [...this.nodeNets.get(node)];
+    const net = this.pinNet.get(holeId); return net?[net]:[];
+  }
+  netsOfComponent(pl){
+    const s=new Set(); Object.values(pl.pins).forEach(h=>{if(h&&h.net) s.add(h.net);}); return [...s];
+  }
+  holesOfNets(nets){
+    const s=new Set(); nets.forEach(n=>{const hs=this.netHoles.get(n);if(hs) hs.forEach(id=>s.add(id));}); return s;
+  }
+}
+const netEngine = new NetEngine();
+
+/* ============================================================
+   Componentes 3D
+   ============================================================ */
+function leadTube(from,to,ctrlY,radius=LEAD_R){
+  const ctrl = new THREE.Vector3(to.x,ctrlY,to.z);
+  const curve = new THREE.QuadraticBezierCurve3(from.clone(),ctrl,to.clone());
+  const geo = new THREE.TubeGeometry(curve,16,radius,10);
+  const mesh = new THREE.Mesh(geo,MAT.lead); mesh.castShadow = true; return mesh;
+}
+/* Cable individual reutilizable: la geometría se regenera en cada rebuild
+   (o durante el arrastre) y el material se conserva para no crear basura.
+   Los cables de un módulo (Arduino, fuente) sí describen un arco: llegan
+   desde otra placa y no pueden tumbarse sobre la protoboard sin
+   atravesarla. El arco es el mínimo que los deja pasar por encima de los
+   componentes que tienen debajo — antes era `max(6, dist*0.28)`, hasta
+   45 mm de altura para un cable largo. */
+function cableCurve(from,to,lift){
+  const dist = from.distanceTo(to);
+  const mid = from.clone().lerp(to,0.5);
+  let need = 3;
+  for(let t=0.05;t<0.96;t+=0.02){
+    const x = from.x+(to.x-from.x)*t, z = from.z+(to.z-from.z)*t;
+    for(let i=0;i<cableBoxes.length;i++){
+      const b = cableBoxes[i];
+      if(x>b.x0&&x<b.x1&&z>b.z0&&z<b.z1&&b.h+1>need) need = b.h+1;
+    }
+  }
+  mid.y = Math.max(from.y,to.y) + Math.min(24,Math.max(need,dist*0.10)) + (lift||0);
+  return new THREE.QuadraticBezierCurve3(from,mid,to);
+}
+function updateCableMesh(mesh,from,to,radius,lift){
+  const geo = new THREE.TubeGeometry(cableCurve(from,to,lift),40,radius,12);
+  if(mesh.geometry) mesh.geometry.dispose();
+  mesh.geometry = geo;
+}
+function makeFreeCable(from,to,radius,colorHex,lift){
+  const mat = new THREE.MeshStandardMaterial({color:colorHex,roughness:0.38});
+  mat.userDataOwned = true;
+  mat.userData.glowColor = new THREE.Color(colorHex);
+  const mesh = new THREE.Mesh(new THREE.BufferGeometry(),mat);
+  mesh.castShadow = true;
+  updateCableMesh(mesh,from,to,radius,lift);
+  return mesh;
+}
+/* Cruces en planta (plano XZ) entre dos segmentos. */
+function segsCrossXZ(a1,a2,b1,b2){
+  const d1=(a2.x-a1.x)*(b1.z-a1.z)-(a2.z-a1.z)*(b1.x-a1.x);
+  const d2=(a2.x-a1.x)*(b2.z-a1.z)-(a2.z-a1.z)*(b2.x-a1.x);
+  const d3=(b2.x-b1.x)*(a1.z-b1.z)-(b2.z-b1.z)*(a1.x-b1.x);
+  const d4=(b2.x-b1.x)*(a2.z-b1.z)-(b2.z-b1.z)*(a2.x-b1.x);
+  return ((d1>0&&d2<0)||(d1<0&&d2>0)) && ((d3>0&&d4<0)||(d3<0&&d4>0));
+}
+function linesCrossXZ(la,lb){
+  for(let i=1;i<la.length;i++) for(let k=1;k<lb.length;k++) if(segsCrossXZ(la[i-1],la[i],lb[k-1],lb[k])) return true;
+  return false;
+}
+
+/* ---------- Cables apoyados en la placa ----------
+   La geometría la calcula js/protoboard/cable-surface.js: el cable va
+   pegado a la cara superior y sólo se levanta en el tramo donde le
+   estorba otro cable (o el cuerpo de un componente). */
+function surfaceCurve(route,opts){
+  const pts = surfacePath(route,opts);
+  const v = pts.map(p=>new THREE.Vector3(p.x,p.y,p.z));
+  return new THREE.CatmullRomCurve3(v,false,'centripetal',0.5);
+}
+/* Cuerpos de los componentes como cajas en planta, con su altura. Un
+   cable que las atraviese tiene que pasarles por encima. */
+let cableBoxes = [];
+function collectCableBoxes(){
+  cableBoxes = [];
+  const box = new THREE.Box3();
+  comps3d.forEach(c=>{
+    if(!c || !c.group || !c.pl || !c.pl.type) return;
+    if(isSourceType(c.pl.type) || isExternalType(c.pl.type)) return;
+    try{ box.setFromObject(c.group); }catch(_){ return; }
+    if(box.isEmpty() || !isFinite(box.min.x)) return;
+    const h = box.max.y - BOARD_TOP + CABLE_CLEAR;
+    if(h < 0.5) return;
+    cableBoxes.push({x0:box.min.x-0.25,x1:box.max.x+0.25,z0:box.min.z-0.25,z1:box.max.z+0.25,h});
+  });
+}
+/* Saltos que exige el recorrido de un cable por los cuerpos que pisa. */
+function boxHops(route){
+  const out = [];
+  cableBoxes.forEach(b=>{ if(routeHitsBox(route,b)) out.push(b); });
+  return out;
+}
+/* Capas para cables que se cruzan en planta: dos que se cortan no pueden
+   ir a la misma altura. Coloración voraz por orden de índice (estable). */
+function assignCableLayers(lines){
+  const layers = new Array(lines.length).fill(0);
+  for(let i=0;i<lines.length;i++){
+    const used = new Set();
+    for(let k=0;k<i;k++) if(linesCrossXZ(lines[i],lines[k])) used.add(layers[k]);
+    let L=0; while(used.has(L)) L++;
+    layers[i]=L;
+  }
+  return layers;
+}
+
+class Component3D {
+  constructor(pl){
+    this.pl=pl; this.group=new THREE.Group(); this.group.userData.component = this;
+    this.meshes=[]; this.ownedMats=[]; this.sharedMeshes=[];
+    this.holes=[]; this.pinWorld=[];
+    /* Patas y cuerpo por separado: la colisión inclina el cuerpo y
+       vuelve a tender las patas desde el anclaje nuevo hasta el mismo
+       hueco (ver `resolveComponentCollisions`). */
+    this.leads=[]; this.bodyGroup=null; this._lift=0;
+    /* Posición del cuerpo que deja la colisión (inclinación + elevación).
+       El «pop» de selección se compone SOBRE ella, así que hay que
+       recordarla para no perderla ni al animar ni al volver al reposo. */
+    this._tiltPos=new THREE.Vector3(); this._popC=null;
+    this.pinNames = Object.keys(pl.pins).filter(n=>pl.pins[n]);
+    this.draggable=false;
+    this.dimmed=false; this.hot=false; this.clicked=false; this.hover=false;
+    this.hotColor=new THREE.Color(0x00e0ff);
+    this._savedColors=new Map(); this._wasLit=false;
+    /* --- Animación -------------------------------------------------
+       Cada magnitud persigue su objetivo con suavizado exponencial
+       (independiente de los FPS), así que entrar y salir del resaltado
+       son la misma cuenta y nada salta de golpe:
+         _lit   0→1  resaltado (red o ratón encima)
+         _dim   0→1  apagado: el resto del tablero se va, no desaparece
+         _pop   0→1  «pop» de selección: crece un poco y se eleva
+         _flash      destello breve justo al seleccionar            */
+    this._lit=0; this._dim=0; this._pop=0; this._flash=0;
+    this._wasClicked=false; this._wasLit=false;
+    this._phase=(String(this.pl.ref||'').length*0.7)+(String(this.pl.type||'').length*0.3);
+    this._center=null;
+  }
+  holePos(h){return posOf(h);}
+  holePoint(h){const p=this.holePos(h);return new THREE.Vector3(p.x,INSERT_Y,p.z);}
+  setHoles(holes){this.holes=holes;this.pinWorld=holes.map(h=>this.holePos(h));}
+  add(mesh){
+    mesh.userData.component = this; this.group.add(mesh); this.meshes.push(mesh);
+    const m = mesh.material;
+    if(m && m.userDataOwned && this.ownedMats.indexOf(m)<0) this.ownedMats.push(m);
+    else if(m && !m.userDataOwned) this.sharedMeshes.push(mesh);
+    return mesh;
+  }
+  ownMat(base){const m=base.clone();m.userDataOwned=true;if(this.ownedMats.indexOf(m)<0)this.ownedMats.push(m);return m;}
+  /* Una pata se guarda con su trazado (extremos y cota de control) para
+     poder rehacerla cuando el cuerpo se inclina: el extremo del cuerpo
+     se mueve con él, el del hueco no. */
+  trackLead(mesh,from,to,spec){
+    if(mesh) this.leads.push({
+      mesh,
+      from:from.clone(), to:to.clone(),
+      ctrlY:(spec&&spec.ctrlY!=null)?spec.ctrlY:BOARD_TOP,
+      radius:(spec&&spec.radius)||LEAD_R,
+      straight:!!(spec&&spec.straight)
+    });
+    return mesh;
+  }
+  lead(from,to,bodyY,radius=LEAD_R){
+    const ctrlY = Math.max(bodyY,BOARD_TOP+3);
+    return this.trackLead(this.add(leadTube(from,to,ctrlY,radius)),from,to,{ctrlY,radius});
+  }
+  straightLead(from,to,radius=LEAD_R){
+    const curve = new THREE.LineCurve3(from.clone(),to.clone());
+    const geo = new THREE.TubeGeometry(curve,6,radius,8);
+    const mesh = new THREE.Mesh(geo,MAT.lead); mesh.castShadow = true;
+    return this.trackLead(this.add(mesh),from,to,{radius,straight:true});
+  }
+  /* Rehace la geometría de una pata entre `from` (nuevo) y su hueco.
+     `ctrlY` fuerza la cota del punto de control: cuando el cuerpo se
+     levanta, la pata sale del anclaje alto, pasa por encima del hueco
+     y baja recta hasta él — el arco de una pata estirada. */
+  rebuildLead(l,from,ctrlY){
+    if(!l || !l.mesh) return;
+    const to = l.to;
+    let geo;
+    if(l.straight){
+      geo = new THREE.TubeGeometry(new THREE.LineCurve3(from.clone(),to.clone()),6,l.radius,8);
+    } else {
+      const cy = (ctrlY != null) ? Math.max(ctrlY, l.ctrlY) : l.ctrlY;
+      geo = new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(from.clone(),
+          new THREE.Vector3(to.x,cy,to.z),to.clone()),16,l.radius,10);
+    }
+    if(l.mesh.geometry) l.mesh.geometry.dispose();
+    l.mesh.geometry = geo;
+  }
+  /* Cuerpo = todo menos las patas. Las etiquetas (sprites) viajan
+     DENTRO del grupo del cuerpo para que no se queden flotando donde
+     estaba al inclinarlo o levantarlo; `bodyBox` las ignora porque no
+     son materia y no deben chocar con nada. */
+  separateBody(){
+    if(this.bodyGroup) return this.bodyGroup;
+    const leadSet = new Set();
+    this.leads.forEach(l=>{ if(l.mesh) leadSet.add(l.mesh); });
+    const body = new THREE.Group();
+    body.userData.component = this;
+    const movers = this.meshes.filter(m=>m && !leadSet.has(m) && m.parent===this.group);
+    this.group.add(body);
+    movers.forEach(m=>body.add(m));
+    this.bodyGroup = body;
+    /* Suelo de referencia: la altura más baja del cuerpo tal como lo
+       deja el montaje. Al inclinar, el cuerpo no baja de ahí. */
+    this.group.updateMatrixWorld(true);
+    const b0 = this.bodyBox();
+    this._floorY = isFinite(b0.min.y) ? b0.min.y : BOARD_TOP;
+    return body;
+  }
+  /* Huella del cuerpo en planta (XZ), sin patas ni etiquetas. */
+  bodyBox(out){
+    const box = out || new THREE.Box3();
+    box.makeEmpty();
+    if(!this.bodyGroup) return box;
+    this.bodyGroup.updateWorldMatrix(true,true);
+    this.bodyGroup.children.forEach(m=>{ if(m && m.visible!==false && !m.isSprite) box.expandByObject(m); });
+    return box;
+  }
+  /* Coloca el cuerpo con un giro `v` (eje × ángulo, en radianes) con el
+     pivote en su base, sobre la placa, y `liftY` mm de altura extra, y
+     vuelve a tender las patas. Es lo que hace que un componente «se
+     apoye» en el vecino como en la vida real, en vez de atravesarlo:
+       · inclinarse aparta la PARTE ALTA del cuerpo;
+       · levantarse separa dos cuerpos que comparten huella (una
+         resistencia dentro de la carcasa de un interruptor), dejando
+         las patas estiradas como si se hubieran doblado hacia arriba.
+     Al girar, una arista de la base baja por debajo de la placa: el
+     cuerpo se levanta justo lo necesario para seguir apoyado en ella. */
+  applyBodyTilt(v, liftY = 0){
+    if(!this.bodyGroup) return;
+    this._lift = liftY;   /* elevación real, para diagnóstico */
+    const angle = v.length();
+    if(angle >= 1e-4){
+      const axis = v.clone().divideScalar(angle);
+      const q = new THREE.Quaternion().setFromAxisAngle(axis,angle);
+      const pivot = this._tiltPivot();
+      this.bodyGroup.quaternion.copy(q);
+      this.bodyGroup.position.copy(pivot).sub(pivot.clone().applyQuaternion(q));
+    } else {
+      this.bodyGroup.quaternion.identity();
+      this.bodyGroup.position.set(0,0,0);
+    }
+    this.bodyGroup.position.y += liftY;
+    this.group.updateMatrixWorld(true);
+    const box = this.bodyBox();
+    if(this._floorY != null && isFinite(box.min.y) && box.min.y < this._floorY){
+      this.bodyGroup.position.y += (this._floorY - box.min.y);
+    }
+    /* Las patas salen del anclaje nuevo del cuerpo y siguen clavadas en
+       el hueco de siempre: eso es «doblar la pata». Si además el cuerpo
+       va levantado, la pata se estira (el codo sube a la altura del
+       anclaje) y se ve el arco del puente, como en la placa real. */
+    const bq = this.bodyGroup.quaternion, bp = this.bodyGroup.position;
+    const stretched = Math.abs(liftY) > 0.4;
+    this.leads.forEach(l=>{
+      const nf = l.from.clone().applyQuaternion(bq).add(bp);
+      this.rebuildLead(l, nf, stretched ? nf.y : null);
+    });
+    this._tiltPos.copy(bp);
+  }
+  /* Base del cuerpo: el centro de sus huecos, sobre la placa. */
+  _tiltPivot(){
+    const p = new THREE.Vector3();
+    const hs = this.holes.map(h=>this.holePos(h));
+    if(!hs.length) return p.set(0,BOARD_TOP,0);
+    hs.forEach(h=>p.add(h));
+    p.divideScalar(hs.length);
+    p.y = BOARD_TOP;
+    return p;
+  }
+  dispose(){
+    for(const m of this.meshes){
+      if(m.geometry) m.geometry.dispose();
+      if(m.material && m.material.userDataOwned) m.material.dispose();
+    }
+    this.group.removeFromParent();
+  }
+  setHot(on,color){this.hot=on;if(color!==undefined) this.hotColor=new THREE.Color(color);}
+  setHover(on){this.hover=!!on;}
+  setClicked(on){
+    if(on && !this._wasClicked) this._flash = 1;   /* destello al entrar */
+    this._wasClicked = on;
+    this.clicked = on;
+  }
+  setDim(on){
+    if(this.dimmed===on) return;
+    this.dimmed=on;
+    this.sharedMeshes.forEach(mesh=>{mesh.visible=!on;});
+    /* Solo se recuerda el color de partida: el apagado lo interpola
+       tick() para que sea progresivo y no un salto seco. */
+    if(on) this.ownedMats.forEach(m=>{ if(!this._savedColors.has(m)) this._savedColors.set(m,m.color.getHex()); });
+  }
+  /* ------------------------------------------------------------
+     Polaridad (+ / −)
+     ------------------------------------------------------------
+     Un LED, un diodo o un electrolítico girados no funcionan, y el
+     cuerpo no lo dice: es simétrico. Así que cada componente con
+     sentido lleva su signo encima de la pata, apagado, y se enciende
+     al seleccionarlo — que es justo cuando hay que fijarse.
+     Van con `depthTest` apagado para que ningún cuerpo los tape. */
+  buildPolarityMarks(){
+    const signs = polarityOf(this.pl);
+    if(!signs) return;
+    this.polarity = [];
+    Object.keys(signs).forEach(name=>{
+      const h = this.pl.pins[name];
+      if(!h) return;
+      const p = this.holePos(h);
+      const plus = signs[name] === '+';
+      const sp = makeTextSprite(signs[name],{
+        size:110, scale:3.0,
+        fg: plus ? '#ff8a8a' : '#9fd4ff',
+        bg: 'rgba(10,14,20,.92)'
+      });
+      /* Pegado al hueco, no a la altura del cuerpo: el signo tiene que
+         leerse como «esta pata es el +», no como una etiqueta del
+         componente. */
+      sp.position.set(p.x, BOARD_TOP+1.4, p.z);
+      sp.visible = false;
+      sp.renderOrder = 20;
+      if(sp.material){
+        sp.material = sp.material.clone();
+        sp.material.depthTest = false;
+        sp.material.userDataOwned = true;
+      }
+      this.group.add(sp); this.meshes.push(sp);
+      this.polarity.push(sp);
+    });
+  }
+  setPolarityVisible(on){
+    if(!this.polarity) return;
+    this.polarity.forEach(sp=>{ sp.visible = !!on; });
+  }
+  /* Centro visual del componente (una sola vez; su geometría no se mueve). */
+  center(){
+    if(!this._center){
+      const bb = new THREE.Box3().setFromObject(this.group);
+      this._center = bb.isEmpty() ? new THREE.Vector3(0,BOARD_TOP,0) : bb.getCenter(new THREE.Vector3());
+    }
+    return this._center;
+  }
+  /* Centro del CUERPO (sin patas ni etiquetas), que es sobre el que gira
+     el «pop»: así el cuerpo crece sobre sí mismo y no se desplaza. Se
+     calcula una sola vez, antes de que el propio «pop» lo escale. */
+  _popCenter(){
+    if(!this._popC){
+      const bb = this.bodyGroup ? this.bodyBox() : null;
+      this._popC = (bb && !bb.isEmpty()) ? bb.getCenter(new THREE.Vector3()) : this.center().clone();
+    }
+    return this._popC;
+  }
+  tick(t,dt){
+    dt = (typeof dt==='number' && dt>0 && dt<0.25) ? dt : 1/60;
+    /* Objetivo del resaltado: seleccionado manda, luego la red, luego
+       el ratón encima (más suave). */
+    const litTarget = this.clicked ? 1 : (this.hot ? 1 : (this.hover ? 0.45 : 0));
+    this._lit  += (litTarget - this._lit) * (1 - Math.exp(-11*dt));
+    this._dim  += ((this.dimmed?1:0) - this._dim) * (1 - Math.exp(-9*dt));
+    this._pop  += ((this.clicked?1:0) - this._pop) * (1 - Math.exp(-13*dt));
+    if(this._flash>0) this._flash = Math.max(0, this._flash - dt*3.2);
+    const active = this._lit>0.004 || this._dim>0.004 || this._pop>0.004 || this._flash>0.004;
+    if(!active){
+      /* Primer fotograma ya en reposo: se deja todo exactamente como
+         estaba y se para hasta la próxima selección. */
+      if(this._wasLit) this._rest();
+      this._wasLit=false;
+      return;
+    }
+    this._wasLit=true;
+    /* Latido lento y desfasado por componente: parece vivo, no un metrónomo. */
+    const beat = 0.5 + 0.5*Math.sin(t*3.1 + this._phase);
+    const clickedCol = this.hotColor.clone().lerp(COL_WHITE,0.55);
+    this.ownedMats.forEach(m=>{
+      if(m.color!==undefined && this._savedColors.has(m)){
+        const base = this._savedColors.get(m);
+        const k = 1 - 0.78*this._dim;
+        if(k>0.998) m.color.setHex(base);
+        else m.color.setHex(base).multiplyScalar(k);
+      }
+      if(m.emissive===undefined) return;
+      if(this._lit<=0.004 && this._flash<=0.004){ m.emissive.setHex(0x000000); m.emissiveIntensity=0; return; }
+      const col = this.clicked ? clickedCol
+        : (m.userData && m.userData.glowColor ? m.userData.glowColor : this.hotColor);
+      m.emissive.copy(col);
+      m.emissiveIntensity = this._lit*(0.42+0.40*beat) + this._flash*0.85;
+    });
+    /* Los cables libres de una fuente o del Arduino viven en cableGroup,
+       no dentro del grupo del componente. */
+    if(this._cables) this._cables.forEach(m=>{
+      if(!m.material || m.material.emissive===undefined) return;
+      if(this._lit<=0.004){ m.material.emissive.setHex(0x000000); m.material.emissiveIntensity=0; return; }
+      m.material.emissive.copy(this.hotColor);
+      m.material.emissiveIntensity = this._lit*(0.55+0.35*beat);
+    });
+    /* «Pop»: al seleccionar, el componente da un estirón y vuelve.
+       Se escala SOLO EL CUERPO, nunca el grupo entero: el grupo incluye
+       las patas, y escalarlo movía su extremo fuera del hueco (el
+       componente parecía desclavarse de la placa). El cuerpo se escala
+       sobre su propio centro, así que crece sin desplazarse, y las patas
+       se quedan exactamente donde estaban. */
+    this.group.scale.setScalar(1);
+    if(this.draggable){
+      /* Las fuentes y el Arduino se arrastran: su posición la manda el
+         arrastre, así que solo se elevan. Es una traslación pura, y sus
+         cables libres viven fuera del grupo: no hay nada que desclavar. */
+      const dragging = (typeof drag!=='undefined') && drag && drag.comp===this;
+      this.group.position.y = dragging ? 0 : 1.6*this._pop;
+    } else {
+      this.group.position.set(0,0,0);
+      if(this.bodyGroup){
+        /* Estirón transitorio (usa `_flash`, que ya decae solo): crecer
+           mientras está seleccionado dejaría el componente «hinchado»
+           todo el rato, y eso también es perder la forma. */
+        const swell = this._flash*this._flash;
+        const s = 1 + 0.075*swell;
+        const c = this._popCenter(), b = this._tiltPos;
+        this.bodyGroup.scale.setScalar(s);
+        this.bodyGroup.position.set(
+          b.x + c.x*(1-s),
+          b.y + c.y*(1-s),
+          b.z + c.z*(1-s));
+      }
+    }
+  }
+  /* Devuelve el componente a su estado de reposo exacto. */
+  _rest(){
+    this.ownedMats.forEach(m=>{
+      if(m.color!==undefined && this._savedColors.has(m)) m.color.setHex(this._savedColors.get(m));
+      if(m.emissive!==undefined){ m.emissive.setHex(0x000000); m.emissiveIntensity=0; }
+    });
+    if(this._cables) this._cables.forEach(m=>{
+      if(m.material && m.material.emissive!==undefined){ m.material.emissive.setHex(0x000000); m.material.emissiveIntensity=0; }
+    });
+    this.group.scale.setScalar(1);
+    if(this.draggable) this.group.position.y = 0;
+    else this.group.position.set(0,0,0);
+    /* El cuerpo vuelve a su tamaño y a la posición que le dio la
+       colisión (inclinación/elevación), no al origen. */
+    if(this.bodyGroup){
+      this.bodyGroup.scale.setScalar(1);
+      this.bodyGroup.position.copy(this._tiltPos);
+    }
+  }
+}
+
+/* ---------- Resistor3D ---------- */
+class Resistor3D extends Component3D {
+  build(){
+    const holes=this.holes;
+    const p1=this.holePos(holes[0]),p2=this.holePos(holes[1]);
+    const bodyY=BOARD_TOP+BODY_CLEAR;
+    const dx=p2.x-p1.x,dz=p2.z-p1.z;
+    const horizontal = Math.abs(dx)>=Math.abs(dz);
+    const d = Math.hypot(dx,dz);
+    const R = 1.15*COMP_S;
+    const bodyLen = Math.min(Math.max(4.5,d-4.5),6.3)*COMP_S;
+    const axis = new THREE.Vector3(dx/d,0,dz/d);
+    const mid = new THREE.Vector3((p1.x+p2.x)/2,bodyY,(p1.z+p2.z)/2);
+    const orient = mesh=>{if(horizontal) mesh.rotation.z=Math.PI/2;else mesh.rotation.x=Math.PI/2;};
+    const body = new THREE.Mesh(new THREE.CapsuleGeometry(R,bodyLen,6,16),this.ownMat(MAT.resBody));
+    orient(body);body.position.copy(mid);body.castShadow=true; this.add(body);
+    const RB = window.WIREBOARD_RES; const spec = this.pl.bands;
+    const fallback = ['#c0392b','#c0392b','#6b3a1a','#d4a017'];
+    for(let i=0;i<4;i++){
+      if(spec&&i===3&&spec.tol==='sin') continue;
+      const key = spec?[spec.d1,spec.d2,spec.mult,spec.tol][i]:null;
+      const col = (key&&RB&&RB.colorOf(key))?RB.colorOf(key).hex:fallback[i];
+      const band = new THREE.Mesh(new THREE.CylinderGeometry(R+0.14,R+0.14,0.5,16),bandMaterial(col));
+      orient(band);
+      band.position.copy(mid).addScaledVector(axis,((i/3)-0.5)*bodyLen*0.72);
+      this.add(band);
+    }
+    const L2 = bodyLen/2 + R - 0.2;
+    this.lead(mid.clone().addScaledVector(axis,-L2),this.holePoint(holes[0]),bodyY);
+    this.lead(mid.clone().addScaledVector(axis,L2),this.holePoint(holes[1]),bodyY);
+    const sp = makeTextSprite(this.pl.ref,{size:40,scale:5});
+    sp.position.set(mid.x,bodyY+3.5,mid.z); this.add(sp);
+  }
+}
+
+/* ---------- Diode3D ---------- */
+class Diode3D extends Component3D {
+  build(){
+    const holes=this.holes;
+    const p1=this.holePos(holes[0]),p2=this.holePos(holes[1]);
+    const bodyY=BOARD_TOP+BODY_CLEAR;
+    const dx=p2.x-p1.x,dz=p2.z-p1.z;
+    const horizontal = Math.abs(dx)>=Math.abs(dz);
+    const d = Math.hypot(dx,dz);
+    /* El LED de 5 mm no es axial: sus dos patas salen paralelas por abajo,
+       así que se pincha de pie con la cúpula hacia arriba. Antes se dibujaba
+       tumbado a lo largo del eje entre sus dos huecos, que es como no queda
+       nunca un LED en una protoboard. */
+    if(this.pl.type==='led'){ this.buildLedUpright(p1,p2); return; }
+    const R = 0.9;
+    const len = Math.min(Math.max(4,d-4.5),6);
+    const axis = new THREE.Vector3(dx/d,0,dz/d);
+    const mid = new THREE.Vector3((p1.x+p2.x)/2,bodyY,(p1.z+p2.z)/2);
+    const orient = mesh=>{if(horizontal) mesh.rotation.z=Math.PI/2;else mesh.rotation.x=Math.PI/2;};
+    const conf = {diode:{color:0x1c1c1c,emissive:0x000000,glass:false},zener:{color:0xff7a2a,emissive:0x1c0000,glass:true}}[this.pl.type]||{color:0x1c1c1c,emissive:0x000000,glass:false};
+    const mat = conf.glass ? this.ownMat(new THREE.MeshPhysicalMaterial({color:conf.color,roughness:0.18,transmission:0.82,thickness:1.4,ior:1.5,emissive:conf.emissive,transparent:true})) : this.ownMat(new THREE.MeshStandardMaterial({color:conf.color,roughness:0.4,emissive:conf.emissive}));
+    const body = new THREE.Mesh(new THREE.CylinderGeometry(R,R,len,20),mat);
+    orient(body);body.position.copy(mid);body.castShadow=true; this.add(body);
+    const band = new THREE.Mesh(new THREE.CylinderGeometry(R+0.12,R+0.12,0.7,16),bandMaterial('#d8d8d8'));
+    orient(band); band.position.copy(mid).addScaledVector(axis,len/2-1.0); this.add(band);
+    const leadA = len/2-0.2;
+    const leadK = len/2-0.2;
+    this.lead(mid.clone().addScaledVector(axis,-leadA),this.holePoint(holes[0]),bodyY);
+    this.lead(mid.clone().addScaledVector(axis,leadK),this.holePoint(holes[1]),bodyY);
+    const sp = makeTextSprite(this.pl.ref,{size:40,scale:4.5});
+    sp.position.set(mid.x,bodyY+(R+2.5),mid.z); this.add(sp);
+  }
+
+  /* LED de 5 mm de pie: cuerpo cilíndrico, cúpula arriba, ceja en la base y
+     las dos patas abriéndose desde el borde inferior hasta sus huecos. */
+  buildLedUpright(p1,p2){
+    const R = 2.5, LEN = 4.0;
+    const cx = (p1.x+p2.x)/2, cz = (p1.z+p2.z)/2;
+    const baseY = BOARD_TOP + 2.5;
+    /* El color del cuerpo es el del componente (en el medidor de desfase,
+       cada color identifica un rango de desfase). */
+    const LC = window.WIREBOARD_LED_COLORS;
+    const led = LC && LC.colorOf ? LC.colorOf(this.pl.color) : null;
+    const mat = this.ownMat(new THREE.MeshPhysicalMaterial({color:new THREE.Color(led?led.hex:'#ee3333'),roughness:0.18,transmission:0.82,thickness:1.4,ior:1.5,emissive:(led?led.emissive:0x550000),transparent:true}));
+    const body = new THREE.Mesh(new THREE.CylinderGeometry(R,R,LEN,20),mat);
+    body.position.set(cx,baseY+LEN/2,cz); body.castShadow=true; this.add(body);
+    const dome = new THREE.Mesh(new THREE.SphereGeometry(R+0.05,20,16,0,Math.PI*2,0,Math.PI/2),mat);
+    dome.position.set(cx,baseY+LEN,cz); this.add(dome);
+    const rim = new THREE.Mesh(new THREE.CylinderGeometry(R+0.4,R+0.4,0.7,16),bandMaterial(led?led.rim:'#c0392b'));
+    rim.position.set(cx,baseY+0.35,cz); this.add(rim);
+    const dir = new THREE.Vector3(p2.x-p1.x,0,p2.z-p1.z).normalize();
+    const off = R*0.55;
+    this.lead(new THREE.Vector3(cx-dir.x*off,baseY,cz-dir.z*off),this.holePoint(this.holes[0]),baseY);
+    this.lead(new THREE.Vector3(cx+dir.x*off,baseY,cz+dir.z*off),this.holePoint(this.holes[1]),baseY);
+    const sp = makeTextSprite(this.pl.ref,{size:40,scale:4.5});
+    sp.position.set(cx,baseY+LEN+R+2.5,cz); this.add(sp);
+  }
+}
+
+/* ---------- Transistor3D ---------- */
+function makeTO92Shape(r){const s=new THREE.Shape();s.moveTo(0,-r);s.absarc(0,0,r,-Math.PI/2,Math.PI/2,false);s.closePath();return s;}
+class Transistor3D extends Component3D {
+  build(){
+    const entries = this.pinNames.map((n,i)=>({name:n,hole:this.holes[i]})).filter(e=>e.hole);
+    entries.sort((a,b)=>a.hole.x-b.hole.x);
+    if(entries.length<3) return;
+    const bodyY = BOARD_TOP+BODY_CLEAR;
+    const positions = entries.map(e=>this.holePos(e.hole));
+    const xs = positions.map(p=>p.x);
+    const z0 = positions[0].z;
+    const cx = (xs[0]+xs[xs.length-1])/2;
+    const isTO220 = this.pl.package==='TO-220';
+    if(isTO220){
+      const body = new THREE.Mesh(new RoundedBoxGeometry(10.2,9.5,4.5,3,0.6),this.ownMat(MAT.plastic));
+      body.position.set(cx,bodyY+2.5,z0); body.castShadow=true; this.add(body);
+      const tab = new THREE.Mesh(new RoundedBoxGeometry(6.0,11,2.0,2,0.4),metalMaterial(0xc8ccd4));
+      tab.position.set(cx,bodyY+6.5,z0-3); this.add(tab);
+      const tabHole = new THREE.Mesh(new THREE.CylinderGeometry(1.8,1.8,2.4,12),bandMaterial('#0a0a0a'));
+      tabHole.rotation.x = Math.PI/2; tabHole.position.set(cx,bodyY+6.5,z0-3); this.add(tabHole);
+      const sp = makeTextSprite(this.pl.subtype||'TO-220',{size:32,scale:5});
+      sp.position.set(cx,bodyY+1.5,z0+3); this.add(sp);
+    } else {
+      const shape = makeTO92Shape(2.3);
+      const geo = new THREE.ExtrudeGeometry(shape,{depth:3.2,bevelEnabled:true,bevelSize:0.25,bevelThickness:0.25,bevelSegments:2,curveSegments:24});
+      geo.translate(0,0,-1.6); geo.rotateY(Math.PI/2);
+      const body = new THREE.Mesh(geo,this.ownMat(MAT.plastic));
+      body.position.set(cx,bodyY+1.2,z0); body.castShadow=true; this.add(body);
+      const sp = makeTextSprite(this.pl.subtype||'NPN',{size:32,scale:3.5,fg:'#9aa5b4'});
+      sp.position.set(cx,bodyY+1.2,z0+1.8); this.add(sp);
+    }
+    const pinBaseY = bodyY - 1.5;
+    positions.forEach((pos,i)=>{
+      const from = new THREE.Vector3(pos.x,pinBaseY,pos.z);
+      const to = this.holePoint(entries[i].hole);
+      this.trackLead(this.add(leadTube(from,to,pinBaseY-0.5)),from,to,{ctrlY:pinBaseY-0.5,radius:LEAD_R});
+    });
+    const sp = makeTextSprite(this.pl.ref,{size:32,scale:4});
+    sp.position.set(cx,bodyY+(isTO220?12:6.5),z0); this.add(sp);
+  }
+}
+
+/* ---------- BoxPart3D ---------- */
+class BoxPart3D extends Component3D {
+  build(){
+    if(this.pl.type==='switch'){ this.buildSwitch(); return; }
+    const hs = this.holes.map(h=>this.holePos(h));
+    const mid = new THREE.Vector3(); hs.forEach(p=>mid.add(p));
+    mid.divideScalar(Math.max(1,hs.length));
+    const DIP_TYPES = ['lm311','lm358','opamp'];
+    const DEFAULTS = {pushbutton:{w:6.0,h:4.5,d:6.0},potentiometer:{w:9.5,h:7.0,d:9.5},acs712:{w:30,h:8.0,d:20},transformer:{w:25,h:20,d:21},bridge:{w:20,h:6.5,d:20},display:{w:80,h:12,d:36}};
+    let conf;
+    if(DIP_TYPES.indexOf(this.pl.type)>=0){
+      let minX=Infinity,maxX=-Infinity,minZ=Infinity,maxZ=-Infinity;
+      hs.forEach(p=>{minX=Math.min(minX,p.x);maxX=Math.max(maxX,p.x);minZ=Math.min(minZ,p.z);maxZ=Math.max(maxZ,p.z);});
+      const span = (maxX-minX)/P;
+      conf = {w:span<5?9.3:19.3, h:3.3, d:6.4};
+    } else conf = DEFAULTS[this.pl.type]||{w:12,h:6,d:10};
+    const bodyY = BOARD_TOP + conf.h/2 + 0.5;
+    mid.y = bodyY;
+    const body = new THREE.Mesh(new RoundedBoxGeometry(conf.w,conf.h,conf.d,3,0.6),this.ownMat(MAT.plastic));
+    body.position.copy(mid); body.castShadow=body.receiveShadow=true; this.add(body);
+    this.holes.forEach(h=>{
+      const p = this.holePos(h);
+      const from = new THREE.Vector3(p.x,BOARD_TOP+0.2,p.z);
+      this.straightLead(from,this.holePoint(h));
+    });
+    if(DIP_TYPES.indexOf(this.pl.type)>=0){
+      const notch = new THREE.Mesh(new THREE.CylinderGeometry(0.9,0.9,conf.h+0.2,12,1,false,0,Math.PI),bandMaterial('#0a0a0a'));
+      notch.rotation.z = Math.PI/2; notch.rotation.y = Math.PI/2;
+      notch.position.set(mid.x-conf.w/2+0.5,bodyY,mid.z-conf.d/2+0.3);
+      this.add(notch);
+      const lbl = makeTextSprite(this.pl.ref+' '+(this.pl.subtype||''),{size:30,scale:conf.w*0.85});
+      lbl.position.set(mid.x,bodyY+conf.h/2+3,mid.z); this.add(lbl);
+    } else if(this.pl.type==='display'){
+      const screen = new THREE.Mesh(new RoundedBoxGeometry(66,3,22,2,0.4),bandMaterial('#0a0e14'));
+      screen.position.set(mid.x,bodyY+conf.h/2+1.6,mid.z-conf.d/2+18); this.add(screen);
+      const lbl = makeTextSprite('LCD 16x2',{fg:'#00e0ff',size:34,scale:14});
+      lbl.position.set(mid.x,bodyY+conf.h/2+3.4,mid.z-conf.d/2+18); this.add(lbl);
+    } else if(this.pl.type==='pushbutton'){
+      const cap = new THREE.Mesh(new THREE.CylinderGeometry(2.5,2.5,2.4,18),bandMaterial('#1a1a1a'));
+      cap.position.set(mid.x,bodyY+conf.h/2+1.2,mid.z); this.add(cap);
+    } else if(this.pl.type==='potentiometer'){
+      const shaft = new THREE.Mesh(new THREE.CylinderGeometry(1.3,1.3,6,10),MAT.lead);
+      shaft.position.set(mid.x,bodyY+conf.h/2+3,mid.z); this.add(shaft);
+      const knob = new THREE.Mesh(new THREE.CylinderGeometry(3.2,3.2,1.4,18),MAT.plastic);
+      knob.position.set(mid.x,bodyY+conf.h/2+6.5,mid.z); this.add(knob);
+    }
+    const spRef = makeTextSprite(this.pl.ref,{size:36,scale:5});
+    spRef.position.set(mid.x,bodyY+conf.h/2+5.5,mid.z); this.add(spRef);
+  }
+
+  /* Interruptor basculante SPST (rocker) como el de las placas de
+     entrenamiento: carcasa negra sobre el zócalo, marco con hueco,
+     tecla que bascula con las marcas I/O y dos patas a los huecos.
+     El eje del cuerpo sigue al de las patas, así que también vale
+     girado 90°. */
+  buildSwitch(){
+    const hs = this.holes.map(h=>this.holePos(h));
+    const mid = new THREE.Vector3(); hs.forEach(p=>mid.add(p));
+    mid.divideScalar(Math.max(1,hs.length));
+    const p1 = hs[0], p2 = hs.length>1?hs[1]:null;
+    const span = p2?Math.hypot(p2.x-p1.x,p2.z-p1.z):P*3;
+    const phi = p2?-Math.atan2(p2.z-p1.z,p2.x-p1.x):0;   /* eje local X -> pata 2 */
+    const L = Math.max(span+4.4,11.4), B = 7.9;
+    const y0 = BOARD_TOP+0.28, H = 5.0, BEZ = 1.15;
+    const frameW = 1.5, OL = L-3.2, OD = B-2.4;          /* hueco del marco */
+    const capL = OL-0.7, capD = OD-0.7;                  /* tecla, con holgura */
+    const yF = y0+H+0.32, pivotY = y0+H+0.62, psi = 0.155;
+    const UP = new THREE.Vector3(0,1,0);
+    const put = (mesh,y)=>{
+      mesh.position.set(mid.x,y,mid.z); mesh.rotation.y = phi;
+      mesh.castShadow = true; this.add(mesh); return mesh;
+    };
+    put(new THREE.Mesh(new RoundedBoxGeometry(L,H,B,3,0.55),this.ownMat(new THREE.MeshStandardMaterial({color:0x1a1d23,roughness:0.55}))),y0+H/2);
+    /* Marco: cuatro barras; el hueco deja ver la carcasa y la tecla. */
+    const frameMat = this.ownMat(new THREE.MeshStandardMaterial({color:0x24282f,roughness:0.3}));
+    const barGeoZ = new RoundedBoxGeometry(OL+2*frameW,BEZ,frameW,2,0.28);
+    const barGeoX = new RoundedBoxGeometry(frameW,BEZ,OD+0.2,2,0.28);
+    const fz = new THREE.Vector3(0,0,OD/2+frameW/2).applyAxisAngle(UP,phi);
+    const fx = new THREE.Vector3(OL/2+frameW/2,0,0).applyAxisAngle(UP,phi);
+    [-1,1].forEach(s=>{
+      put(new THREE.Mesh(barGeoZ,frameMat),yF).position.add(fz.clone().multiplyScalar(s));
+      put(new THREE.Mesh(barGeoX,frameMat),yF).position.add(fx.clone().multiplyScalar(s));
+    });
+    /* La tecla y sus marcas basculan juntas: comparten cuaternión. */
+    const rot = new THREE.Quaternion().setFromAxisAngle(UP,phi)
+      .multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,0,1),psi));
+    const pivot = new THREE.Vector3(mid.x,pivotY,mid.z);
+    const place = (mesh,lx,ly,lz)=>{
+      mesh.quaternion.copy(rot);
+      mesh.position.copy(pivot).add(new THREE.Vector3(lx,ly,lz).applyQuaternion(rot));
+      this.add(mesh); return mesh;
+    };
+    const white = ()=>this.ownMat(new THREE.MeshStandardMaterial({color:0xe8eef6,roughness:0.35}));
+    const cap = place(new THREE.Mesh(new RoundedBoxGeometry(capL,1.9,capD,3,0.5),this.ownMat(new THREE.MeshStandardMaterial({color:0x2f343b,roughness:0.42}))),0,0,0);
+    cap.castShadow = true;
+    /* "I" hundido y "O" levantado, como un interruptor real. */
+    place(new THREE.Mesh(new THREE.BoxGeometry(0.5,0.07,2.5),white()),-capL*0.30,0.98,0);
+    const ringGeo = new THREE.TorusGeometry(0.85,0.16,8,18); ringGeo.rotateX(-Math.PI/2);
+    place(new THREE.Mesh(ringGeo,white()),capL*0.30,0.98,0);
+    this.holes.forEach(h=>{
+      const p = this.holePos(h);
+      this.straightLead(new THREE.Vector3(p.x,BOARD_TOP+0.2,p.z),this.holePoint(h));
+    });
+    const spRef = makeTextSprite(this.pl.ref,{size:36,scale:5});
+    spRef.position.set(mid.x,y0+H+5.0,mid.z); this.add(spRef);
+  }
+}
+
+/* ---------- CylinderPart3D ---------- */
+class CylinderPart3D extends Component3D {
+  buildInductor(){
+    const holes = this.holes;
+    const p1 = this.holePos(holes[0]),p2 = this.holePos(holes[1]);
+    const mid = new THREE.Vector3((p1.x+p2.x)/2,0,(p1.z+p2.z)/2);
+    const bodyY = BOARD_TOP + 6.5;
+    const torus = new THREE.Mesh(new THREE.TorusGeometry(4.2,1.7,12,26),this.ownMat(new THREE.MeshStandardMaterial({color:0xb08a24,roughness:0.55})));
+    torus.position.set(mid.x,bodyY,mid.z); torus.castShadow=true; this.add(torus);
+    const winding = new THREE.Mesh(new THREE.TorusGeometry(4.2,1.9,12,26,Math.PI*1.65),metalMaterial(0xc97a3d,0.35));
+    winding.position.copy(torus.position); this.add(winding);
+    const baseY = bodyY-4.2;
+    this.lead(new THREE.Vector3(mid.x-2.6,baseY,mid.z),this.holePoint(holes[0]),baseY);
+    this.lead(new THREE.Vector3(mid.x+2.6,baseY,mid.z),this.holePoint(holes[1]),baseY);
+    const sp = makeTextSprite(this.pl.ref,{size:34,scale:5});
+    sp.position.set(mid.x,bodyY+7,mid.z); this.add(sp);
+  }
+  build(){
+    if(this.pl.type==='inductor'){this.buildInductor();return;}
+    /* `upright`: las piezas radiales (condensadores, LDR, termistor, fotodiodo
+       y buzzer) van de pie sobre la placa, con las patas abriéndose desde la
+       base hasta sus dos huecos. Antes se tumbaban a lo largo del eje, que no
+       es como se monta ninguna: un electrolítico o un LDR se pinchan de pie.
+       Siguen tumbadas las axiales (fusible) y el motor. */
+    const conf = {
+      capacitor:{r:2.5,len:3.0,color:0xd9c3a0,upright:true},
+      capacitor_el:{r:3.15,len:7.5,color:0x2b3a67,band:'#c9d4f0',caps:true,upright:true},
+      buzzer:{r:6.0,len:4.5,color:0x15181d,upright:true},
+      ldr:{r:2.5,len:2.4,color:0xd9c9a0,upright:true},
+      motor:{r:4.0,len:9.0,color:0x9aa3ad,shaft:true},
+      fuse:{r:2.0,len:6.5,color:0xd9e0e6,glass:true,caps:true},
+      thermistor:{r:2.0,len:3.0,color:0x2b2b2b,upright:true},
+      photodiode:{r:2.5,len:3.5,color:0x16162a,band:'#555555',upright:true}
+    }[this.pl.type]||{r:3,len:5,color:0x888888};
+    const holes = this.holes;
+    const p1 = this.holePos(holes[0]),p2 = this.holePos(holes[1]);
+    const bodyY = BOARD_TOP+Math.max(conf.len/2+1,4.5);
+    const dx = p2.x-p1.x,dz = p2.z-p1.z;
+    const horizontal = Math.abs(dx)>=Math.abs(dz);
+    const d = Math.hypot(dx,dz);
+    const len = Math.min(Math.max(conf.len,d-4.5),conf.len+3);
+    const axis = new THREE.Vector3(dx/d,0,dz/d);
+    const mid = new THREE.Vector3((p1.x+p2.x)/2,bodyY,(p1.z+p2.z)/2);
+    const orient = mesh=>{if(horizontal) mesh.rotation.z=Math.PI/2;else mesh.rotation.x=Math.PI/2;};
+    const mat = conf.glass ? this.ownMat(new THREE.MeshPhysicalMaterial({color:conf.color,roughness:0.2,transmission:0.8,thickness:1.2,ior:1.5,transparent:true})) : this.ownMat(new THREE.MeshStandardMaterial({color:conf.color,roughness:0.5}));
+    if(conf.upright){
+      const cx=(p1.x+p2.x)/2, cz=(p1.z+p2.z)/2;
+      const baseY = BOARD_TOP + 2.5;
+      const body = new THREE.Mesh(new THREE.CylinderGeometry(conf.r,conf.r,conf.len,24),mat);
+      body.position.set(cx,baseY+conf.len/2,cz); body.castShadow=true; this.add(body);
+      if(conf.caps){
+        const capGeo=new THREE.CylinderGeometry(conf.r+0.3,conf.r+0.3,1.4,16);
+        [0.7,conf.len-0.7].forEach(y=>{const cap=new THREE.Mesh(capGeo,metalMaterial(0xc9ced6));cap.position.set(cx,baseY+y,cz);this.add(cap);});
+      }
+      if(conf.band){
+        const stripe=new THREE.Mesh(new THREE.CylinderGeometry(conf.r+0.12,conf.r+0.12,1.2,16),bandMaterial(conf.band));
+        stripe.position.set(cx,baseY+conf.len-1.2,cz); this.add(stripe);
+      }
+      const off = conf.r*0.55;
+      this.lead(new THREE.Vector3(cx-axis.x*off,baseY,cz-axis.z*off),this.holePoint(holes[0]),baseY);
+      this.lead(new THREE.Vector3(cx+axis.x*off,baseY,cz+axis.z*off),this.holePoint(holes[1]),baseY);
+      const sp = makeTextSprite(this.pl.ref,{size:34,scale:5});
+      sp.position.set(cx,baseY+conf.len+conf.r+3,cz); this.add(sp);
+      return;
+    }
+    const body = new THREE.Mesh(new THREE.CylinderGeometry(conf.r,conf.r,len,24),mat);
+    orient(body);body.position.copy(mid);body.castShadow=true; this.add(body);
+    if(conf.glass){const wire=new THREE.Mesh(new THREE.CylinderGeometry(0.14,0.14,len*0.7,8),MAT.lead);orient(wire);wire.position.copy(mid);this.add(wire);}
+    if(conf.caps){const capGeo=new THREE.CylinderGeometry(conf.r+0.3,conf.r+0.3,1.4,16);[-1,1].forEach(s=>{const cap=new THREE.Mesh(capGeo,metalMaterial(0xc9ced6));orient(cap);cap.position.copy(mid).addScaledVector(axis,s*(len/2+0.4));this.add(cap);});}
+    if(conf.band){const stripe=new THREE.Mesh(new THREE.CylinderGeometry(conf.r+0.12,conf.r+0.12,1.2,16),bandMaterial(conf.band));orient(stripe);stripe.position.copy(mid).addScaledVector(axis,-(len/2-1.2));this.add(stripe);}
+    if(conf.shaft){const shaft=new THREE.Mesh(new THREE.CylinderGeometry(1.0,1.0,7,8),MAT.lead);orient(shaft);shaft.position.copy(mid).addScaledVector(axis,len/2);this.add(shaft);}
+    let leadExtA=-0.2,leadExtB=-0.2;
+    if(conf.caps){leadExtA=1.0;leadExtB=1.0;}
+    if(conf.shaft){leadExtA=-0.2;leadExtB=3.4;}
+    this.lead(mid.clone().addScaledVector(axis,-(len/2+leadExtA)),this.holePoint(holes[0]),bodyY);
+    this.lead(mid.clone().addScaledVector(axis,len/2+leadExtB),this.holePoint(holes[1]),bodyY);
+    const sp = makeTextSprite(this.pl.ref,{size:34,scale:5});
+    sp.position.set(mid.x,bodyY+conf.r+3,mid.z); this.add(sp);
+  }
+}
+
+/* ============================================================
+   Source3D — cables en cableGroup
+   ============================================================ */
+class Source3D extends Component3D {
+  constructor(pl,idx){super(pl);this.idx=idx;this.draggable=true;this._cables=[];this._pinLocal={};}
+  build(){
+    const isBatt = this.pl.type==='battery';
+    if(isBatt){
+      /* Un 9 V real mide 26.5 × 17.5 × 48.5 mm. El modelo era un bloque de
+         17.5 mm de alto: le faltaba la altura entera, así que parecía una
+         pila pequeña tumbada en vez de una de 9 V de pie. */
+      const BL=26.5,BW=17.5,BH=48.5;
+      const body = new THREE.Mesh(new RoundedBoxGeometry(BL,BH,BW,3,1.2),this.ownMat(new THREE.MeshStandardMaterial({color:0xc23a1e,roughness:0.5})));
+      body.position.set(0,TABLE_TOP+BH/2,0); body.castShadow=body.receiveShadow=true; this.add(body);
+      const top = new THREE.Mesh(new RoundedBoxGeometry(BL-1,2.6,BW-1,2,0.4),bandMaterial('#1a1a1a'));
+      top.position.set(0,TABLE_TOP+BH+1.3,0); this.add(top);
+      const termY = TABLE_TOP+BH+3.8;
+      const neg = new THREE.Mesh(new THREE.CylinderGeometry(3.2,3.2,2.2,6),metalMaterial(0xb8b8b8,0.25));
+      neg.position.set(-5.0,termY,0); this.add(neg);
+      const pos = new THREE.Mesh(new THREE.CylinderGeometry(1.7,1.7,2.8,12),metalMaterial(0xd0d0d0,0.22));
+      pos.position.set(5.0,termY+0.3,0); this.add(pos);
+      this._pinLocal['+'] = new THREE.Vector3(5.0,termY+1.8,0);
+      this._pinLocal['-'] = new THREE.Vector3(-5.0,termY+1.2,0);
+      const sp = makeTextSprite('9V '+this.pl.ref,{size:34,scale:6});
+      sp.position.set(0,TABLE_TOP+BH+7,0); this.add(sp);
+    } else {
+      const BW=30,BH=60,BD=25;
+      const body = new THREE.Mesh(new RoundedBoxGeometry(BW,BH,BD,3,1.5),this.ownMat(new THREE.MeshStandardMaterial({color:0xb8bcc4,metalness:0.5,roughness:0.4})));
+      body.position.set(0,TABLE_TOP+BH/2,0); body.castShadow=body.receiveShadow=true; this.add(body);
+      const label = {vsource:'V',isource:'A',vsource_ac:'∿',isource_ac:'A∿'}[this.pl.type]||'V';
+      const screen = makeScreenPlane(label);
+      screen.position.set(0,TABLE_TOP+BH-6,BD/2+0.15); this.add(screen);
+      const tPos = new THREE.Vector3(BW/2+1.5,TABLE_TOP+BH-10,-6);
+      const tNeg = new THREE.Vector3(BW/2+1.5,TABLE_TOP+BH-22,6);
+      const term = (v,color)=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(1.5,1.5,4,10),bandMaterial(color));m.rotation.z=Math.PI/2;m.position.copy(v);this.add(m);};
+      term(tPos,'#d64545'); term(tNeg,'#1a1a1a');
+      this._pinLocal['+'] = new THREE.Vector3(tPos.x+2,tPos.y,tPos.z);
+      this._pinLocal['-'] = new THREE.Vector3(tNeg.x+2,tNeg.y,tNeg.z);
+      const sp = makeTextSprite(this.pl.ref,{size:34,scale:6});
+      sp.position.set(0,TABLE_TOP+BH+6,0); this.add(sp);
+    }
+    this.rebuildCables();
+  }
+  rebuildCables(){
+    const wp = this.group.position;
+    const jobs = [];
+    for(const pinName of ['+','-']){
+      const hole = this.pl.pins[pinName];
+      const lp = this._pinLocal[pinName];
+      if(!hole||!lp) continue;
+      const holeWorld = posOf(hole);
+      const from = new THREE.Vector3(wp.x+lp.x,lp.y,wp.z+lp.z);
+      const to = new THREE.Vector3(holeWorld.x,BOARD_TOP-0.8,holeWorld.z);
+      const net = hole.net;
+      const hex = (net&&colors[net])||(pinName==='+'?'#d94040':'#1a1a1a');
+      jobs.push({from,to,radius:0.5,hex});
+    }
+    if(this._cables.length === jobs.length){
+      jobs.forEach((job,i)=>updateCableMesh(this._cables[i],job.from,job.to,job.radius));
+      return;
+    }
+    this._cables.forEach(m=>{cableGroup.remove(m);disposeObject(m);});
+    this._cables = [];
+    jobs.forEach(job=>{
+      const mesh = makeFreeCable(job.from,job.to,job.radius,job.hex);
+      cableGroup.add(mesh); this._cables.push(mesh);
+    });
+  }
+  moveTo(x,z){this.group.position.set(x,0,z);this.rebuildCables();}
+  /* El encendido de los cables libres lo interpola Component3D.tick()
+     sobre `this._cables`, así que aquí no hay nada que hacer. */
+  setHot(on,color){super.setHot(on,color);}
+  setDim(on){super.setDim(on);this._cables.forEach(m=>{m.visible=!on||this.hot||this.clicked;});}
+  dispose(){this._cables.forEach(m=>{cableGroup.remove(m);disposeObject(m);});this._cables=[];super.dispose();}
+}
+
+/* ============================================================
+   ArduinoBoard3D
+   ============================================================ */
+const MCU_DIGITAL_L = ['SCL','SDA','AREF','GND','D13','D12','D11','D10','D9','D8','D7','D6','D5','D4','D3','D2','D1','D0'];
+const MCU_POWER_L   = ['IOREF','RESET','3V3','5V','GND1','GND2','VIN'];
+const MCU_ANALOG_L  = ['A0','A1','A2','A3','A4','A5'];
+const MCU_ICSP_L    = ['ICSP-MISO','ICSP-VCC','ICSP-SCK','ICSP-MOSI','ICSP-RESET','ICSP-GND'];
+class ArduinoBoard3D extends Component3D {
+  constructor(pl,idx){super(pl);this.idx=idx;this.draggable=true;this._cables=[];}
+  _terminalLocal(name,BW,BD){
+    const y = 1.0;
+    const zTop = -BD/2+3; const zBot = BD/2-3;
+    if(MCU_DIGITAL_L.indexOf(name)>=0){
+      const i = MCU_DIGITAL_L.indexOf(name);
+      const x = -(BW-12)/2 + ((BW-12)*i)/(MCU_DIGITAL_L.length-1);
+      return new THREE.Vector3(x,y,zTop);
+    }
+    const botList = MCU_POWER_L.concat(MCU_ANALOG_L);
+    if(botList.indexOf(name)>=0){
+      const i = botList.indexOf(name);
+      const x = -(BW-12)/2 + ((BW-12)*i)/(botList.length-1);
+      return new THREE.Vector3(x,y,zBot);
+    }
+    if(MCU_ICSP_L.indexOf(name)>=0){
+      const i = MCU_ICSP_L.indexOf(name);
+      const col = i%2, row = Math.floor(i/2);
+      const x = BW/2-12 + (col===0?-3:3);
+      const z = zTop+6+row*3;
+      return new THREE.Vector3(x,y,z);
+    }
+    return new THREE.Vector3(0,y,0);
+  }
+  build(){
+    const BW = 68.6, BD = 53.4, BH = 1.6;
+    const yBody = TABLE_TOP + BH/2;
+    const board = new THREE.Mesh(new RoundedBoxGeometry(BW,BH,BD,3,1.5),this.ownMat(new THREE.MeshStandardMaterial({color:0x0d7377,roughness:0.5})));
+    board.position.set(0,yBody,0); board.castShadow=board.receiveShadow=true; this.add(board);
+    const hMat = bandMaterial('#14181d');
+    /* Cabeceras como en la placa real: base negra fina y cada patita
+       visible como un pin metálico propio (antes eran barras macizas). */
+    const pinMat = metalMaterial(0xd2d6dc,0.3);
+    const topBase = new THREE.Mesh(new RoundedBoxGeometry(BW-8,1.8,2.6,2,0.3),hMat);
+    topBase.position.set(0,yBody+BH/2+0.9,-BD/2+3); this.add(topBase);
+    const botBase = new THREE.Mesh(new RoundedBoxGeometry(BW-8,1.8,2.6,2,0.3),hMat);
+    botBase.position.set(0,yBody+BH/2+0.9,BD/2-3); this.add(botBase);
+    const icspBase = new THREE.Mesh(new RoundedBoxGeometry(10,1.8,10.5,2,0.3),hMat);
+    icspBase.position.set(BW/2-12,yBody+BH/2+0.9,-BD/2+12); this.add(icspBase);
+    const pinH = 5.2;
+    this._pinTopY = yBody+BH/2+1.8+pinH;
+    MCU_DIGITAL_L.concat(MCU_POWER_L,MCU_ANALOG_L,MCU_ICSP_L).forEach(name=>{
+      const local = this._terminalLocal(name,BW,BD);
+      const pin = new THREE.Mesh(new RoundedBoxGeometry(1.5,pinH,1.5,1,0.25),pinMat);
+      pin.position.set(local.x,yBody+BH/2+1.8+pinH/2,local.z);
+      pin.castShadow = true; this.add(pin);
+    });
+    const usb = new THREE.Mesh(new RoundedBoxGeometry(12,10,16,2,0.6),metalMaterial(0xc8ccd4,0.35));
+    usb.position.set(-BW/2+4,yBody+6,-BD/2+10); this.add(usb);
+    const jack = new THREE.Mesh(new THREE.CylinderGeometry(4.5,4.5,9,12),bandMaterial('#1a1a1a'));
+    jack.rotation.z = Math.PI/2; jack.position.set(-BW/2+4,yBody+4,BD/2-12); this.add(jack);
+    /* Etiquetas de cada pin en sus cabeceras (estética tipo referencia) */
+    const labelY = yBody+BH/2+7.5;
+    const labelAll = (names, zTop) => names.forEach(name=>{
+      const local = this._terminalLocal(name,BW,BD);
+      const connected = !!(this.pl.pins[name] && this.pl.pins[name].id);
+      const sp = makeTextSprite(name,{size:20,scale:1.35,fg:connected?'#ffffff':'#9fd4ff'});
+      sp.position.set(local.x,labelY,local.z);
+      this.add(sp);
+    });
+    labelAll(MCU_DIGITAL_L, true);
+    labelAll(MCU_POWER_L, false);
+    labelAll(MCU_ANALOG_L, false);
+    labelAll(MCU_ICSP_L, false);
+    const lbl = makeTextSprite('ARDUINO UNO',{size:36,scale:22});
+    lbl.position.set(0,yBody+BH/2+0.6,0); this.add(lbl);
+    this._BW = BW; this._BD = BD; this._BH = BH; this._yBody = yBody;
+    this.rebuildCables();
+  }
+  rebuildCables(){
+    const BW = this._BW, BD = this._BD, yBody = this._yBody;
+    const pinNames = Object.keys(this.pl.pins).filter(n=>this.pl.pins[n]&&this.pl.pins[n].id);
+    /* Qué pata alimenta cada cable de `_cables`: la guía enciende uno por
+       paso y necesita poder mapear índice de malla -> nombre de pata. */
+    this._cablePin = pinNames;
+    const wp = this.group.position;
+    const yStart = (this._pinTopY||(yBody+6.4))-0.6;
+    /* Cada cable del MCU es una recta en planta; los que se cruzan entre sí
+       (o con el recorrido de un puente) reciben capas distintas para no
+       atravesarse. */
+    const lines = pinNames.map(name=>{
+      const holeWorld = posOf(this.pl.pins[name]);
+      const local = this._terminalLocal(name,BW,BD);
+      return [{x:wp.x+local.x,z:wp.z+local.z},{x:holeWorld.x,z:holeWorld.z}];
+    });
+    const layers = assignCableLayers(lines);
+    const bridgeLines = (typeof translation!=='undefined'&&translation&&translation.jumpers?translation.jumpers:[])
+      .filter(j=>j&&j.path&&j.path.length>=2)
+      .map(j=>j.path.map(p=>{const w=worldFromGrid(p.x,p.y);return {x:w.x,z:w.z};}));
+    const jobs = [];
+    pinNames.forEach((name,i)=>{
+      const hole = this.pl.pins[name];
+      const holeWorld = posOf(hole);
+      const local = this._terminalLocal(name,BW,BD);
+      const from = new THREE.Vector3(wp.x+local.x,yStart,wp.z+local.z);
+      const to = new THREE.Vector3(holeWorld.x,BOARD_TOP-0.8,holeWorld.z);
+      const col = colors[hole.net]||'#8899aa';
+      let layer = layers[i];
+      if(bridgeLines.some(l=>linesCrossXZ(lines[i],l))) layer += 1;
+      jobs.push({from,to,radius:0.4,hex:col,lift:layer*LANE_STEP});
+    });
+    if(this._cables.length === jobs.length){
+      jobs.forEach((job,i)=>updateCableMesh(this._cables[i],job.from,job.to,job.radius,job.lift));
+      return;
+    }
+    this._cables.forEach(m=>{cableGroup.remove(m);disposeObject(m);});
+    this._cables = [];
+    jobs.forEach(job=>{
+      const mesh = makeFreeCable(job.from,job.to,job.radius,job.hex,job.lift);
+      cableGroup.add(mesh); this._cables.push(mesh);
+    });
+  }
+  moveTo(x,z){this.group.position.set(x,0,z);this.rebuildCables();}
+  /* Igual que en Source3D: el encendido de los cables lo anima tick(). */
+  setHot(on,color){super.setHot(on,color);}
+  setDim(on){super.setDim(on);this._cables.forEach(m=>{m.visible=!on||this.hot||this.clicked;});}
+  dispose(){this._cables.forEach(m=>{cableGroup.remove(m);disposeObject(m);});this._cables=[];super.dispose();}
+}
+
+/* ---------- Jumper3D ---------- */
+function makeDashTexture(){
+  const c = document.createElement('canvas'); c.width = 128; c.height = 8;
+  const ctx = c.getContext('2d'); ctx.clearRect(0,0,128,8);
+  ctx.fillStyle = '#ffffff'; for(let x=0;x<128;x+=16) ctx.fillRect(x,1,9,6);
+  const tex = new THREE.CanvasTexture(c); tex.wrapS=tex.wrapT=THREE.RepeatWrapping; tex.repeat.set(10,1);
+  tex.colorSpace = THREE.SRGBColorSpace; return tex;
+}
+const DASH_TEX = makeDashTexture();
+/* Aro de selección: UN único objeto reutilizado que late bajo lo que
+   está elegido. No añade mallas por componente ni toca la geometría de
+   nadie, así que no puede alterar el montaje. */
+const HALO_MAT = new THREE.MeshBasicMaterial({color:0x00e0ff,transparent:true,opacity:0,
+  side:THREE.DoubleSide,blending:THREE.AdditiveBlending,depthWrite:false});
+const selHalo = new THREE.Mesh(new THREE.RingGeometry(3.1,4.1,48), HALO_MAT);
+selHalo.rotation.x = -Math.PI/2; selHalo.visible = false; selHalo.renderOrder = 3;
+scene.add(selHalo);
+let haloPhase = 0;
+let selHaloColor = 0x00e0ff;
+const _haloBox = new THREE.Box3(), _haloCenter = new THREE.Vector3();
+/* ---------- Cables: no pueden atravesarse ----------
+   El router deja cables que comparten celda (se veían fundidos en uno).
+   Cada celda compartida reparte capas 0, 1, 2… y cada cable sube
+   LANE_STEP por capa: uno pasa por encima del otro, como al montar. */
+const LANE_STEP = 1.15;
+function computeJumperLanes(jumpers){
+  const byCell = new Map();
+  (jumpers||[]).forEach((j,i)=>{
+    if(!j||!j.path) return;
+    j.path.forEach(p=>{
+      const k = p.x+'|'+p.y;
+      let list = byCell.get(k);
+      if(!list) byCell.set(k, list=[]);
+      if(list[list.length-1]!==i) list.push(i);
+    });
+  });
+  const lanes = new Map();
+  byCell.forEach((list,key)=>{
+    if(list.length<2) return;
+    list.sort((a,b)=>a-b);
+    list.forEach((idx,layer)=>{
+      let m = lanes.get(idx);
+      if(!m) lanes.set(idx, m=new Map());
+      m.set(key, layer);
+    });
+  });
+  return lanes;
+}
+class Jumper3D {
+  constructor(j,idx){this.j=j;this.idx=idx;this.group=new THREE.Group();
+    this.group.userData.jumper=this;this.mesh=null;this.mat=null;this.straight=null;this.straightMat=null;this.flow=null;this.tips=[];
+    this.hot=false;this.dimmed=false;this.hotColor='#00e0ff';this._savedColor=null;this._savedStraightColor=null;
+    /* Animación: mismo suavizado exponencial que los componentes. */
+    this._lit=0; this._dim=0; this._wasLit=false;
+    /* Capa por celda de este cable (null = va a nivel de placa). */
+    this.laneOf=null;}
+  /* Recorrido del cable en coordenadas de mundo, a nivel de la placa. */
+  gridPoints(){
+    const path = this.j && this.j.path;
+    if(!path || path.length<2) return [];
+    const out = [];
+    path.forEach(p=>{
+      const w = worldFromGrid(p.x,p.y);
+      const last = out[out.length-1];
+      if(last && Math.abs(last.x-w.x)<0.01 && Math.abs(last.z-w.z)<0.01) return;
+      out.push({x:w.x,z:w.z,cell:p.x+'|'+p.y});
+    });
+    return out;
+  }
+  /* Capa del cable en una celda: 0 = pegado a la placa, 1 = encima… */
+  laneAt(cell){ return (this.laneOf && this.laneOf.get(cell)) || 0; }
+  build(){
+    const a = posOf(this.j.a.hole), b = posOf(this.j.b.hole);
+    const y0 = BOARD_TOP-0.8;
+    const p1 = new THREE.Vector3(a.x,y0,a.z); const p2 = new THREE.Vector3(b.x,y0,b.z);
+    const liftAt = cell => this.laneAt(cell)*LANE_STEP;
+    const grid = this.gridPoints();
+    /* El cable va APOYADO en la placa: sube al hueco, se tumba y sólo se
+       levanta en los tramos donde le estorba otro cable (los saltos los
+       calculó buildComponents para toda la placa a la vez). */
+    const route = (this._flat && this._flat.length>=2) ? this._flat
+      : (grid.length>=2 ? grid : [{x:a.x,z:a.z,cell:null},{x:b.x,z:b.z,cell:null}]);
+    const curve = surfaceCurve(route,{
+      baseY: BOARD_TOP + CABLE_R, fromY: y0, toY: y0,
+      radius: CABLE_R, hops: this._hops || []
+    });
+    const segs = Math.max(24,Math.min(220,curve.points.length));
+    const geo = new THREE.TubeGeometry(curve,segs,CABLE_R,10);
+    this.mat = new THREE.MeshStandardMaterial({color:this.j.color||colors[this.j.net]||'#8899aa',roughness:0.4});
+    this.mat.userDataOwned = true;
+    this.mesh = new THREE.Mesh(geo,this.mat); this.mesh.castShadow = true; this.group.add(this.mesh);
+    const flowGeo = new THREE.TubeGeometry(curve,segs,0.55,10);
+    const flowMat = new THREE.MeshBasicMaterial({map:DASH_TEX,transparent:true,opacity:0.85,blending:THREE.AdditiveBlending,depthWrite:false});
+    flowMat.userDataOwned = true;
+    this.flow = new THREE.Mesh(flowGeo,flowMat); this.flow.visible = false; this.group.add(this.flow);
+    /* Representación de CABLE RECTO (opción "Cables"): entra al hueco,
+       sube a un carril recto y vuelve a bajar al otro hueco. */
+    const yS = BOARD_TOP + 1.4;
+    const sPath = new THREE.CurvePath();
+    const sPts = grid.length>=2 ? grid : [{x:p1.x,z:p1.z,cell:null},{x:p2.x,z:p2.z,cell:null}];
+    const lane = sPts.map(p=>new THREE.Vector3(p.x, yS + (p.cell?liftAt(p.cell):0), p.z));
+    sPath.add(new THREE.LineCurve3(new THREE.Vector3(a.x,y0,a.z), lane[0]));
+    for(let i=1;i<lane.length;i++) sPath.add(new THREE.LineCurve3(lane[i-1],lane[i]));
+    sPath.add(new THREE.LineCurve3(lane[lane.length-1], new THREE.Vector3(b.x,y0,b.z)));
+    const sGeo = new THREE.TubeGeometry(sPath,24,0.34,8);
+    this.straightMat = new THREE.MeshStandardMaterial({color:this.j.color||colors[this.j.net]||'#8899aa',roughness:0.4});
+    this.straightMat.userDataOwned = true;
+    this.straight = new THREE.Mesh(sGeo,this.straightMat); this.straight.castShadow = true; this.group.add(this.straight);
+    const tipGeo = new THREE.CylinderGeometry(0.4,0.4,BOARD_TOP-INSERT_Y,10);
+    [p1,p2].forEach(p=>{const tip=new THREE.Mesh(tipGeo,MAT.leadTip);tip.position.set(p.x,(BOARD_TOP+INSERT_Y)/2,p.z);this.tips.push(tip);this.group.add(tip);});
+  }
+  setHot(on,color){
+    this.hot=on; if(color!==undefined) this.hotColor=color;
+    if(this.flow) this.flow.visible = on && !_straightCables;
+  }
+  setDim(on){
+    if(!this.mat||this.dimmed===on) return;
+    this.dimmed = on;
+    this.tips.forEach(tip=>{tip.visible=!on;});
+    /* Solo se recuerda el color original; el apagado lo interpola tick(). */
+    if(on){
+      if(this._savedColor==null) this._savedColor = this.mat.color.getHex();
+      if(this.straightMat && this._savedStraightColor==null) this._savedStraightColor = this.straightMat.color.getHex();
+    }
+  }
+  tick(t,dt){
+    if(!this.mat) return;
+    dt = (typeof dt==='number' && dt>0 && dt<0.25) ? dt : 1/60;
+    this._lit += ((this.hot?1:0) - this._lit) * (1 - Math.exp(-11*dt));
+    this._dim += ((this.dimmed?1:0) - this._dim) * (1 - Math.exp(-9*dt));
+    const mats = [this.mat, this.straightMat].filter(Boolean);
+    const active = this._lit>0.004 || this._dim>0.004;
+    if(!active){
+      if(this._wasLit){
+        mats.forEach(m=>{ m.emissive.setHex(0x000000); m.emissiveIntensity=0; });
+        if(this._savedColor!=null) this.mat.color.setHex(this._savedColor);
+        if(this._savedStraightColor!=null && this.straightMat) this.straightMat.color.setHex(this._savedStraightColor);
+        if(this.flow && this.flow.material) this.flow.material.opacity = 0.85;
+        this._wasLit=false;
+      }
+      return;
+    }
+    this._wasLit=true;
+    /* Latido desfasado por red: los cables de la misma red van juntos. */
+    const beat = 0.5+0.5*Math.sin(t*3.4 + String(this.j.net||'').length*0.9);
+    const k = 1 - 0.78*this._dim;
+    mats.forEach(m=>{
+      if(m===this.mat && this._savedColor!=null) m.color.setHex(this._savedColor).multiplyScalar(k);
+      else if(m===this.straightMat && this._savedStraightColor!=null) m.color.setHex(this._savedStraightColor).multiplyScalar(k);
+      if(m.emissive===undefined) return;
+      if(this._lit<=0.004){ m.emissive.setHex(0x000000); m.emissiveIntensity=0; return; }
+      m.emissive.set(this.hotColor);
+      m.emissiveIntensity = this._lit*(0.6+0.45*beat);
+    });
+    if(this.flow && this.flow.material) this.flow.material.opacity = 0.3 + 0.6*this._lit;
+  }
+  dispose(){this.group.children.slice().forEach(disposeObject);this.group.removeFromParent();}
+}
+function applyJumperMode(){
+  const straight = _straightCables;
+  jumpers3d.forEach(jd=>{
+    if(jd.mesh) jd.mesh.visible = !straight;
+    if(jd.straight) jd.straight.visible = straight;
+    if(jd.flow) jd.flow.visible = !straight && jd.hot;
+  });
+}
+
+/* ============================================================
+   Colisión entre componentes (acabado visual, solo en el 3D)
+   ============================================================
+   Dónde va cada componente lo decide el traductor sobre la rejilla de
+   huecos, y esa decisión no se toca: es la misma para el esquema, el 2D
+   y el 3D. Pero en la placa real dos cuerpos pueden acabar tan juntos
+   que se atraviesen, o tan pegados que parezcan una sola pieza — los
+   interruptores del medidor de desfase, por ejemplo. Aquí, y solo aquí,
+   se hace lo que haría alguien montando el circuito: el cuerpo que
+   invade a su vecino se inclina un poco hacia fuera y sus patas se
+   doblan para seguir clavadas en su hueco.
+
+   Cómo se decide, en tres reglas:
+     · Se mide el hueco entre los cuerpos. Si se rozan sin llegar a
+       solaparse (menos de COLLISION_TOUCH) no se toca nada: dos
+       resistencias que se tocan están bien puestas.
+     · Si el hueco es negativo (se atraviesan) o menor que
+       COLLISION_CLEARANCE (están pegados), primero se inclinan los dos
+       cuerpos hacia fuera repartiéndose el movimiento según su tamaño:
+       el pequeño se aparta casi todo y el grande (un DIP, un display)
+       apenas se mueve.
+     · Si inclinarse no basta —los dos cuerpos comparten huella y uno
+       está metido en el otro, como una resistencia dentro de la carcasa
+       de un interruptor—, se levanta el de menor planta por encima del
+       otro, con las patas estiradas hacia arriba. Solo si la
+       penetración supera COLLISION_DEEP: si es un roce, inclinarse ya
+       separó la parte visible y subir el cuerpo entero lo dejaría
+       flotando; y solo lo hace quien tiene patas que estirar, con el
+       tope de elevación que fija su preferencia de montaje (ver `MOUNT`).
+     · **Nada se acepta si no mejora**: después de mover se vuelve a
+       medir y, si el solape no ha bajado, se deshace. Así este acabado
+       nunca puede empeorar el montaje.
+
+   Nada de esto altera posiciones, ruteo ni netlist: el pivote es el
+   centro de los huecos del propio componente y cada pata sigue
+   terminando exactamente en el suyo.
+*/
+const COLLISION_CLEARANCE = 0.9;  /* aire que se pide entre cuerpos (mm) */
+const COLLISION_TOUCH     = 0.2;  /* rozarse por debajo de esto no es chocar */
+const COLLISION_TARGET    = 1.6;  /* separación a la que se apunta al inclinar */
+const COLLISION_DEEP      = 0.45; /* penetración a partir de la cual se levanta */
+const COLLISION_PASSES    = 4;    /* inclinar a uno puede acercarlo a un tercero */
+
+/* ------------------------------------------------------------
+   Preferencias de montaje: qué se puede doblar y qué no
+   ------------------------------------------------------------
+   En una placa real no todos los cuerpos se portan igual cuando hay
+   que meterlos entre vecinos. Estas preferencias son SOLO del acabado
+   visual de la colisión: nunca mueven al componente de su hueco ni
+   tocan el ruteo (eso lo decide el traductor sobre la rejilla).
+
+     · STRETCH — patas largas y flexibles. Se levantan de la placa sin
+       problema y, al hacerlo, la pata se estira y se ve el arco: una
+       resistencia, un inductor o un condensador. Es lo que pide el
+       usuario que «estire las patas».
+     · FLEX — patas axiales doblables pero cortas. Se inclinan bien y
+       admiten un estirado moderado: diodos, LED, termistor, LDR,
+       fotodiodo y fusible.
+     · TILT — cuerpo rígido con patas cortas. Se inclinan un poco,
+       nunca se levantan: interruptor, pulsador, potenciómetro,
+       zumbador, motor, transformador, puente, regulador y
+       transistores.
+     · FIXED — patas en fila clavadas en el hueco. Van pegados a la
+       placa, como mucho un cabeceo mínimo: integrados DIP, display y
+       módulos. En la realidad no se pueden separar sin sacarlos.
+*/
+const MOUNT = {
+  stretch:{ maxTilt:0.26, maxLift:14.0, lifts:true  },
+  flex   :{ maxTilt:0.22, maxLift:12.0, lifts:true  },
+  tilt   :{ maxTilt:0.20, maxLift: 0.0, lifts:false },
+  fixed  :{ maxTilt:0.09, maxLift: 0.0, lifts:false },
+};
+const MOUNT_BY_TYPE = {
+  resistor:'stretch', inductor:'stretch', capacitor:'stretch', capacitor_el:'stretch',
+  diode:'flex', led:'flex', zener:'flex', photodiode:'flex', ldr:'flex',
+  thermistor:'flex', fuse:'flex',
+  switch:'tilt', pushbutton:'tilt', potentiometer:'tilt', buzzer:'tilt',
+  motor:'tilt', transformer:'tilt', bridge:'tilt', regulator:'tilt',
+  npn:'tilt', pnp:'tilt', transistor:'tilt',
+  lm311:'fixed', lm358:'fixed', opamp:'fixed', acs712:'fixed',
+  mcu:'fixed', display:'fixed',
+};
+const MOUNT_DEFAULT = 'tilt';
+function mountPref(type){ return MOUNT[MOUNT_BY_TYPE[type] || MOUNT_DEFAULT]; }
+
+function planViewArea(box){
+  return Math.max(0,box.max.x-box.min.x) * Math.max(0,box.max.z-box.min.z);
+}
+
+/* Hueco entre dos cajas: > 0 separadas (mm de aire), < 0 solapadas
+   (profundidad del solape). */
+function boxGap(a,b){
+  const apart = Math.max(
+    Math.max(a.min.x-b.max.x, b.min.x-a.max.x),
+    Math.max(a.min.y-b.max.y, b.min.y-a.max.y),
+    Math.max(a.min.z-b.max.z, b.min.z-a.max.z));
+  if(apart > 0) return apart;
+  return -Math.min(
+    Math.min(a.max.x,b.max.x)-Math.max(a.min.x,b.min.x),
+    Math.min(a.max.y,b.max.y)-Math.max(a.min.y,b.min.y),
+    Math.min(a.max.z,b.max.z)-Math.max(a.min.z,b.min.z));
+}
+
+/* Volumen de la intersección de dos cajas (0 si no se tocan). */
+function boxIntersectionVolume(a,b){
+  const ox = Math.min(a.max.x,b.max.x)-Math.max(a.min.x,b.min.x);
+  const oy = Math.min(a.max.y,b.max.y)-Math.max(a.min.y,b.min.y);
+  const oz = Math.min(a.max.z,b.max.z)-Math.max(a.min.z,b.min.z);
+  return (ox>0 && oy>0 && oz>0) ? ox*oy*oz : 0;
+}
+
+/* Las cajas crecen media holgura por lado, así el coste castiga también
+   «están pegados» y no solo «se atraviesan». */
+function inflateBox(b,m){
+  return new THREE.Box3(
+    new THREE.Vector3(b.min.x-m,b.min.y-m,b.min.z-m),
+    new THREE.Vector3(b.max.x+m,b.max.y+m,b.max.z+m));
+}
+
+/* Desplazamiento de punta (mm) → giro alrededor de un eje horizontal.
+   Cuanto más alto es el cuerpo, menos tiene que inclinarse para apartar
+   la punta lo mismo. Girar alrededor de `up × dir` vuelca la punta
+   justo hacia `dir`. */
+function addCollisionTilt(acc,box,dir,delta,maxTilt){
+  if(!(delta > 0)) return;
+  const h = Math.max(1.5, box.max.y - BOARD_TOP);
+  const angle = Math.min(maxTilt, Math.atan2(delta,h));
+  acc.addScaledVector(new THREE.Vector3(dir.z,0,-dir.x).normalize(), angle);
+}
+
+function resolveComponentCollisions(){
+  const parts = comps3d.filter(c=>c && c.pl && c.group && !c.draggable &&
+    !isSourceType(c.pl.type) && !isExternalType(c.pl.type));
+  if(parts.length < 2) return 0;
+
+  parts.forEach(c=>c.separateBody());
+
+  const half = COLLISION_CLEARANCE/2;
+  const boxes = parts.map(c=>c.bodyBox());
+  /* Copia de la geometría original: las decisiones de levantar se toman
+     sobre el montaje tal cual llega, no sobre el que van dejando las
+     inclinaciones — si no, un cuerpo ya inclinado pediría cada vez más
+     altura y acabaría flotando. */
+  const origBoxes = boxes.map(b=>b.clone());
+  const tilt  = parts.map(()=>new THREE.Vector3());
+  const lift  = parts.map(()=>0);
+  /* Qué puede hacer cada cuerpo cuando se topa con un vecino: las patas
+     de una resistencia se estiran, las de un DIP no. Ver `MOUNT`. */
+  const pref  = parts.map(c=>mountPref(c.pl.type));
+  const trace = Array.isArray(window.__WB_TRACE) ? window.__WB_TRACE : null;
+
+  /* Coste de un componente: cuánto invade a todos los demás, contando la
+     holgura. Es lo que hay que bajar, ya sea inclinando o levantando. */
+  const cost = i => {
+    const g = boxes.map(b=>inflateBox(b,half));
+    let s = 0;
+    for(let k=0;k<g.length;k++) if(k!==i) s += boxIntersectionVolume(g[i],g[k]);
+    return s;
+  };
+  const reflow = i => { parts[i].applyBodyTilt(tilt[i], lift[i]); boxes[i] = parts[i].bodyBox(); };
+
+  let found = 0, fixed = 0;
+  for(let pass=0; pass<COLLISION_PASSES; pass++){
+    let changed = false;
+    for(let i=0;i<parts.length;i++){
+      for(let k=i+1;k<parts.length;k++){
+        if(boxes[i].isEmpty() || boxes[k].isEmpty()) continue;
+        const gap = boxGap(boxes[i],boxes[k]);
+        if(gap >= COLLISION_CLEARANCE) continue;
+        /* Rozarse no es chocar: dos resistencias que se tocan están bien. */
+        if(gap < 0 && -gap < COLLISION_TOUCH) continue;
+        if(pass === 0) found++;
+
+        const a = boxes[i], b = boxes[k];
+        const ca = a.getCenter(new THREE.Vector3());
+        const cb = b.getCenter(new THREE.Vector3());
+        /* Se apartan por el eje de menor penetración: es el movimiento
+           más corto para dejar de invadirse. */
+        const ox = Math.min(a.max.x,b.max.x)-Math.max(a.min.x,b.min.x);
+        const oz = Math.min(a.max.z,b.max.z)-Math.max(a.min.z,b.min.z);
+        const dir = (ox < oz)
+          ? new THREE.Vector3(ca.x>=cb.x?1:-1,0,0)
+          : new THREE.Vector3(0,0,ca.z>=cb.z?1:-1);
+
+        const need = COLLISION_TARGET - gap;
+        if(need <= 0) continue;
+        const aa = planViewArea(a), ab = planViewArea(b), tot = aa+ab;
+        const shareI = tot>0 ? ab/tot : 0.5;   /* el pequeño se aparta más */
+
+        const before = cost(i)+cost(k);
+        const bi = tilt[i].clone(), bk = tilt[k].clone();
+
+        /* Intento 1: inclinar los dos hacia fuera, cada uno hasta donde
+           su montaje lo permite (un DIP apenas cabecea; una resistencia
+           se deja inclinar más). */
+        addCollisionTilt(tilt[i], a, dir, need*shareI, pref[i].maxTilt);
+        addCollisionTilt(tilt[k], b, dir.clone().negate(), need*(1-shareI), pref[k].maxTilt);
+        if(tilt[i].length() > pref[i].maxTilt) tilt[i].setLength(pref[i].maxTilt);
+        if(tilt[k].length() > pref[k].maxTilt) tilt[k].setLength(pref[k].maxTilt);
+        reflow(i); reflow(k);
+
+        if(cost(i)+cost(k) < before - 1e-4){ changed = true; fixed++; if(trace) trace.push(`p${pass} TILT ${parts[i].pl.ref}/${parts[k].pl.ref}`); continue; }
+
+        /* Intento 2: inclinar no basta cuando los dos cuerpos comparten
+           huella y uno está metido en el otro (una resistencia dentro de
+           la carcasa de un interruptor): el pivote está en la base, así
+           que la parte baja no se mueve. Entonces se hace lo otro que
+           hace una mano de verdad: levantar el de menor planta por
+           encima del otro, con las patas estiradas hacia arriba.
+           Solo se levanta si la penetración es de verdad (COLLISION_DEEP):
+           si solo se rozan un poco, inclinarse ya ha separado la parte
+           visible y subir el cuerpo entero lo dejaría flotando.
+           Y solo lo hace quien tiene patas que estirar: un integrado
+           clavado en fila no se despega de la placa. */
+        tilt[i].copy(bi); tilt[k].copy(bk); reflow(i); reflow(k);
+        if(boxGap(origBoxes[i],origBoxes[k]) > -COLLISION_DEEP) continue;
+        if(!pref[i].lifts && !pref[k].lifts) continue;   /* ninguno tiene patas que estirar */
+        const mi = (pref[i].lifts && pref[k].lifts)
+          ? (aa <= ab ? i : k)                            /* los dos pueden: sube el pequeño */
+          : (pref[i].lifts ? i : k);                      /* solo uno puede: sube ese */
+        const oi = mi === i ? k : i;
+        /* Altura OBJETIVO (la que deja al pequeño justo por encima del
+           grande) y lo que falta por subir respecto a lo ya subido: así
+           pasar varias veces no apila elevaciones. El tope lo pone la
+           propia preferencia del componente. */
+        const goal = Math.min(pref[mi].maxLift,
+          (origBoxes[oi].max.y + COLLISION_CLEARANCE) - origBoxes[mi].min.y);
+        const up = goal - lift[mi];
+        if(up > 1e-4){
+          lift[mi] += up;
+          reflow(mi);
+          if(cost(i)+cost(k) < before - 1e-4){ changed = true; fixed++; if(trace) trace.push(`p${pass} LIFT ${parts[mi].pl.ref} +${up.toFixed(1)} (${parts[i].pl.ref}/${parts[k].pl.ref})`); continue; }
+          lift[mi] -= up; reflow(mi);
+        }
+        /* Si tampoco mejora, se deshace y el montaje se queda como estaba. */
+      }
+    }
+    if(!changed) break;
+  }
+  return found;
+}
+
+function createComponent3D(pl){
+  switch(pl.type){
+    case 'resistor': return new Resistor3D(pl);
+    case 'led': case 'diode': case 'zener': return new Diode3D(pl);
+    case 'npn': case 'pnp': case 'transistor': case 'regulator': return new Transistor3D(pl);
+    case 'switch': case 'pushbutton': case 'potentiometer': return new BoxPart3D(pl);
+    case 'lm311': case 'lm358': case 'opamp': case 'acs712':
+    case 'transformer': case 'bridge': case 'display': return new BoxPart3D(pl);
+    case 'capacitor': case 'capacitor_el': case 'inductor': case 'buzzer':
+    case 'ldr': case 'motor': case 'fuse': case 'thermistor': case 'photodiode':
+      return new CylinderPart3D(pl);
+    default:
+      return Object.keys(pl.pins).length>=3?new BoxPart3D(pl):new CylinderPart3D(pl);
+  }
+}
+
+/* ============================================================
+   Construcción desde el netlist
+   ============================================================ */
+function buildComponents(){
+  comps3d.forEach(c=>c.dispose()); comps3d = [];
+  jumpers3d.forEach(j=>j.dispose()); jumpers3d = [];
+  while(cableGroup.children.length){const c=cableGroup.children[0];cableGroup.remove(c);disposeObject(c);}
+
+  const sources = translation.placements.filter(p=>isSourceType(p.type));
+  const externals = translation.placements.filter(p=>isExternalType(p.type));
+
+  translation.placements.forEach(pl=>{
+    if(isSourceType(pl.type)||isExternalType(pl.type)) return;
+    const c = createComponent3D(pl);
+    if(!c) return;
+    const holes = c.pinNames.map(n=>pl.pins[n]).filter(Boolean);
+    c.setHoles(holes); c.build(); c.buildPolarityMarks(); c.group.position.set(0,0,0);
+    compGroup.add(c.group); comps3d.push(c);
+  });
+
+  const BW = (moduleCols+1+LAYOUT_GAP_COLS)*P;
+  const BH = (board.layout.height - 1 + 2*pad() + LAYOUT_GAP_ROWS)*P;
+  const boardW = BW*layoutCols;
+  const boardD = BH*layoutRows;
+
+  /* Los cuerpos ya están montados: los que se invaden entre sí se
+     inclinan aquí, antes de medir nada, para que los cables que pasan
+     por encima se calculen ya con la silueta definitiva. */
+  resolveComponentCollisions();
+
+  /* Los cuerpos ya están montados: se miden AHORA, antes de tender un
+     solo cable, porque tanto los puentes como los cables de los módulos
+     necesitan saber por encima de qué tienen que pasar. */
+  collectCableBoxes();
+
+  externals.forEach((pl,i)=>{
+    const c = new ArduinoBoard3D(pl,i); c.build();
+    const saved = sourcePositions[pl.ref];
+    const defX = -boardW/2 - 70 - i*100;
+    const x = (saved && isFinite(saved.x)) ? saved.x : defX;
+    const z = (saved && isFinite(saved.z)) ? saved.z : 0;
+    c.moveTo(x,z);
+    compGroup.add(c.group); comps3d.push(c);
+  });
+  sources.forEach((pl,i)=>{
+    const c = new Source3D(pl,i); c.build();
+    const saved = sourcePositions[pl.ref];
+    let x, z;
+    if(saved && isFinite(saved.x) && isFinite(saved.z)){ x=saved.x; z=saved.z; }
+    else {
+      const hs = Object.values(pl.pins).filter(h=>h&&h.x);
+      let avgX = 0;
+      if(hs.length){ hs.forEach(h=>{const w=posOf(h);avgX+=w.x;}); avgX/=hs.length; }
+      const offX = (i-(sources.length-1)/2)*60;
+      x = avgX + offX*0.5;
+      z = boardD/2 + 60 + Math.abs(offX)*0.2;
+    }
+    c.moveTo(x,z);
+    compGroup.add(c.group); comps3d.push(c);
+  });
+
+  /* Los puentes se planifican TODOS juntos: primero se abre de lado a los
+     que comparten recorrido y después se decide quién salta por encima de
+     quién. Cable a cable no se puede — cada uno necesita saber por dónde
+     van los demás. */
+  const jumperLanes = computeJumperLanes(translation.jumpers);
+  const planned = [];
+  translation.jumpers.forEach((j,i)=>{
+    if(!j||!j.a||!j.b||!j.a.hole||!j.b.hole) return;
+    const jd = new Jumper3D(j,i); jd.laneOf = jumperLanes.get(i)||null;
+    jd._flat = jd.gridPoints();
+    if(jd._flat.length < 2) return;
+    planned.push(jd);
+  });
+  const flat = planned.map(jd=>jd._flat);
+  const spread = spreadRoutes(flat);
+  const hops = hopPoints(spread,{
+    baseY: BOARD_TOP + CABLE_R, fromY: BOARD_TOP-0.8, toY: BOARD_TOP-0.8, radius: CABLE_R
+  });
+  planned.forEach((jd,k)=>{
+    jd._flat = spread[k];
+    jd._hops = hops[k].concat(boxHops(spread[k]));
+    jd.build();
+    jumpers3d.push(jd); jumperGroup.add(jd.group);
+  });
+}
+
+/* ============================================================
+   Guía de montaje 3D — los pasos revelan componentes y cables
+   de forma incremental, igual que la guía 2D.
+   ============================================================ */
+/* Nombre legible de un hueco: hay que decir la mitad (a–e / f–j) y el
+   riel; en la placa cada columna son DOS tiras separadas por el canal,
+   así que ir de "columna 19 (a–e)" a "columna 19 (f–j)" cruza el canal
+   y el cable es necesario. */
+function holeLabel3D(h){
+  if(!h) return '—';
+  if(h.rail) return t('riel ' + (String(h.rail).indexOf('top')===0 ? 'superior' : 'inferior') + (String(h.rail).slice(-1)==='+' ? ' +' : ' −'));
+  const half = 'abcde'.indexOf(h.row) >= 0 ? 'a–e' : 'f–j';
+  return t('columna {col} ({half}), fila {row}',{col:h.col,half,row:h.row});
+}
+function buildGuideSteps(tr){
+  const sources = tr.placements.filter(p=>isSourceType(p.type)||isExternalType(p.type));
+  const rest = tr.placements.filter(p=>!(isSourceType(p.type)||isExternalType(p.type)));
+  const ordered = sources.concat(rest);
+  const steps = [];
+  ordered.forEach(pl=>{
+    const prev = steps.length ? steps[steps.length-1] : {placements:[],jumpers:[],revealed:new Map()};
+    if(isExternalType(pl.type)){
+      /* La placa primero, sin ningún cable… */
+      const none = new Map(prev.revealed); none.set(pl.ref,new Set());
+      steps.push({kind:'comp',ref:pl.ref,placements:prev.placements.concat([pl]),jumpers:prev.jumpers,revealed:none,
+        label:t('Coloca {ref} · {name}',{ref:pl.ref,name:t(COMP_NAMES[pl.type]||pl.type)})});
+      /* …y luego un paso por cada pata conectada, igual que la guía 2D. Antes
+         la placa entraba en un solo paso con todos sus cables de golpe, así
+         que en 3D se encendían los diez del Arduino a la vez. */
+      const pins = Object.keys(pl.pins).filter(pn=>pl.pins[pn]);
+      pins.forEach((pn,idx)=>{
+        const last = steps[steps.length-1];
+        const next = new Map(last.revealed);
+        const cur = new Set(next.get(pl.ref)||[]); cur.add(pn); next.set(pl.ref,cur);
+        steps.push({kind:'mcu-pin',ref:pl.ref,pin:pn,placements:last.placements,jumpers:last.jumpers,revealed:next,
+          label:t('Conecta {ref}.{pin} ({n} de {total})',{ref:pl.ref,pin:pn,n:idx+1,total:pins.length})});
+      });
+      return;
+    }
+    steps.push({kind:'comp',ref:pl.ref,placements:prev.placements.concat([pl]),jumpers:prev.jumpers,revealed:prev.revealed,
+      label:t('Coloca {ref} · {name}',{ref:pl.ref,name:t(COMP_NAMES[pl.type]||pl.type)})});
+  });
+  tr.jumpers.forEach((j,i)=>{
+    const prev = steps.length ? steps[steps.length-1] : {placements:[],jumpers:[],revealed:new Map()};
+    steps.push({kind:'jumper',index:i,net:j.net,placements:prev.placements,jumpers:prev.jumpers.concat([j]),revealed:prev.revealed,
+      label:t('Conecta cable {n} de {total} · red {net} · {from} → {to}',{n:i+1,total:tr.jumpers.length,net:j.net,from:holeLabel3D(j.a.hole),to:holeLabel3D(j.b.hole)})});
+  });
+  return steps;
+}
+function applyGuideVisibility(){
+  if(guideStep===null || !guideSteps[guideStep]){
+    comps3d.forEach(c=>{
+      c.group.visible = true;
+      if(c._cables) c._cables.forEach(m=>{ m.visible = true; });
+    });
+    jumpers3d.forEach(jd=>{ jd.group.visible = true; });
+    return;
+  }
+  const st = guideSteps[guideStep];
+  const refs = new Set(st.placements.map(p=>p.ref));
+  const jumperCount = st.jumpers.length;
+  comps3d.forEach(c=>{
+    const on = refs.has(c.pl.ref);
+    c.group.visible = on;
+    if(!c._cables) return;
+    /* Los cables de un elemento externo van uno por paso: solo se encienden
+       los de las patas ya reveladas. */
+    const shown = st.revealed ? st.revealed.get(c.pl.ref) : null;
+    const pinOf = c._cablePin || null;
+    c._cables.forEach((m,i)=>{
+      if(!on){ m.visible = false; return; }
+      if(!shown || !pinOf){ m.visible = true; return; }
+      m.visible = shown.has(pinOf[i]);
+    });
+  });
+  jumpers3d.forEach((jd,i)=>{ jd.group.visible = i < jumperCount; });
+}
+/* Tarjeta flotante del paso: QUÉ se añade y cómo va colocado. Igual que
+   en la guía 2D, se arma con `t()` porque son frases compuestas y cada
+   plantilla es una entrada del diccionario. */
+function stepCard(st, tr){
+  if(!st || !tr) return null;
+  const pl = st.ref ? tr.placements.find(p=>p.ref===st.ref) : null;
+  if(st.kind==='comp' || st.kind==='mcu-pin'){
+    const type = (pl && pl.type) || st.type || '';
+    const name = t(COMP_NAMES[type] || type);
+    if(st.kind==='mcu-pin'){
+      const h = pl && pl.pins[st.pin];
+      return { kind:t('Pata'), title:`${st.ref} · ${name}`,
+        desc:t('Lleva {pin} a {where}.',{pin:st.pin, where:holeLabel3D(h)}) };
+    }
+    const pins = pl ? Object.keys(pl.pins).filter(n=>pl.pins[n]) : [];
+    const where = pins.map(n=>`${n} → ${holeLabel3D(pl.pins[n])}`).join('   ·   ');
+    const kind = isExternalType(type) ? t('Placa')
+      : (isSourceType(type) ? t('Fuente') : t('Componente'));
+    return { kind, title:t('Coloca {ref} · {name}',{ref:st.ref,name}),
+      desc: where ? t('Sus patas van a: {where}',{where}) : t('Se coloca sobre la protoboard.') };
+  }
+  if(st.kind==='jumper'){
+    const j = tr.jumpers[st.index];
+    return { kind:t('Cable'),
+      title:t('Cable {n} de {total} · red {net}',{n:st.index+1,total:tr.jumpers.length,net:st.net}),
+      desc: j ? t('Une {from} con {to}.',{from:holeLabel3D(j.a.hole),to:holeLabel3D(j.b.hole)}) : '' };
+  }
+  return null;
+}
+function updateGuideUI(){
+  const bar = $('guideBar'); if(!bar) return;
+  if(guideStep===null){
+    bar.classList.remove('on');
+    const b = $('btnGuide'); if(b){ b.classList.remove('on'); b.textContent=t('Guía de montaje'); }
+    return;
+  }
+  bar.classList.add('on');
+  const b = $('btnGuide'); if(b){ b.classList.add('on'); b.textContent=t('Guía activa'); }
+  const total = guideSteps.length;
+  const st = guideSteps[guideStep] || {label:''};
+  if($('guideStepLbl')) $('guideStepLbl').textContent = t('Paso {n} de {total}',{n:guideStep+1,total});
+  if($('guideLabel')) $('guideLabel').textContent = st.label || '';
+  const card = stepCard(st, translation);
+  if(card){
+    if($('guideKind'))  $('guideKind').textContent  = card.kind;
+    if($('guideTitle')) $('guideTitle').textContent = card.title;
+    if($('guideDesc'))  $('guideDesc').textContent  = card.desc;
+  }
+  if($('guideFirst')) $('guideFirst').disabled = guideStep <= 0;
+  if($('guidePrev')) $('guidePrev').disabled = guideStep <= 0;
+  if($('guideNext')) $('guideNext').disabled = guideStep >= total-1;
+  if($('guideLast')) $('guideLast').disabled = guideStep >= total-1;
+}
+function enterGuide(){
+  if(!translation || !translation.placements.length){ showToast(t('No hay componentes para guiar: dibuja el esquema primero'), true); return; }
+  guideSteps = buildGuideSteps(translation);
+  if(!guideSteps.length){ showToast(t('No hay pasos que mostrar'), true); return; }
+  guideStep = 0;
+  clearSelection();
+  applyGuideVisibility();
+  updateGuideUI();
+}
+function exitGuide(){
+  guideStep = null; guideSteps = [];
+  applyGuideVisibility();
+  updateGuideUI();
+  showToast(t('Guía cerrada: montaje completo visible'));
+}
+function guideGo(d){
+  if(guideStep===null) return;
+  const n = guideStep + d;
+  if(n < 0 || n >= guideSteps.length) return;
+  guideStep = n;
+  applyGuideVisibility();
+  updateGuideUI();
+}
+
+function rebuildAll(){
+  netlist = getStoredNetlist();
+  const hasNets = Object.keys(netlist.nets||{}).length>0;
+  const isEmpty = !netlist.components.length && !hasNets;
+  recomputeBoardPlacements();
+  const totalCols = Math.max(1,boardPlacements.length)*moduleCols;
+  board = makeBoard({cols:totalCols,rails});
+  board.moduleCols = moduleCols;
+  board.moduleCount = boardPlacements.length;
+  if(board3d){boardGroup.remove(board3d.group);disposeObject(board3d.group);}
+  board3d = new Breadboard3D(board); board3d.build();
+  if(isEmpty){
+    translation = {placements:[],jumpers:[],problems:[],totalLength:0,verify:{ok:true,errors:[]}};
+    colors = {};
+  } else {
+    try { translation = window.translateCircuit(netlist,board,{balanceDensity,optimize:true,optimizeIterations:1200}); }
+    catch(err){ translation = {placements:[],jumpers:[],problems:[String(err&&err.message||err)],totalLength:0,verify:{ok:false,errors:[String(err&&err.message||err)]}}; }
+    colors = colorsFor(netlist, translation.jumpers);
+  }
+  if(guideStep !== null){
+    guideSteps = buildGuideSteps(translation);
+    if(!guideSteps.length) guideStep = null;
+    else if(guideStep >= guideSteps.length) guideStep = guideSteps.length - 1;
+  }
+  buildComponents();
+  netEngine.rebuild(translation,board);
+  _straightCables = $('cables3d').checked;
+  jumperGroup.visible = true;
+  applyJumperMode();
+  applyGuideVisibility();
+  selectedHoleId = null; selectedCompRef = null; selectedJumperIdx = null;
+  selHoleColors = new Map();
+  board3d.applyHoleColors(selHoleColors);
+  updateSelectionVisuals();
+  updateStatus();
+  /* Anuncio, no cortina: cuando no hay circuito se avisa arriba a la
+     derecha y se puede quitar con su ×. Al volver a vaciarse el tablero
+     reaparece, porque la bajada de «hay circuito» a «no hay nada» es
+     justo el momento en que el aviso aporta algo. */
+  if(!isEmpty) emptyNoticeDismissed = false;
+  const emptyNotice = $('emptyNotice');
+  if(emptyNotice) emptyNotice.style.display = (isEmpty && !emptyNoticeDismissed) ? 'block' : 'none';
+  updateGuideUI();
+}
+function updateStatus(){
+  const el = $('verifyStatus');
+  if(el){
+    /* El voladizo lleva una línea por aviso: se traduce cada uno por
+       separado, que es lo que el diccionario entiende. */
+    const tooltip = list => list.map(x=>t(x)).join('\n');
+    const totalComps = (netlist&&netlist.components)?netlist.components.length:0;
+    /* La insignia solo existe para avisar de un problema: un montaje
+       correcto no se anuncia. */
+    if(!translation||!translation.placements.length){
+      const probs = (translation&&translation.problems)||[];
+      if(totalComps>0&&probs.length){el.hidden=false;el.textContent='✗ '+t('{n} problema(s)',{n:probs.length});el.className='vbadge bad';el.title=tooltip(probs);}
+      else {el.hidden=true;el.textContent='';el.className='vbadge';el.title='';}
+      return;
+    }
+    const faltan = totalComps - translation.placements.length;
+    if(faltan>0){
+      const errs = (translation.verify?translation.verify.errors:[]).concat(translation.problems||[]);
+      el.hidden=false;
+      el.textContent='✗ '+t('{n} sin sitio · {placed}/{total} colocados',{n:faltan,placed:translation.placements.length,total:totalComps});
+      el.className='vbadge bad'; el.title=tooltip(errs);
+    } else if(translation.verify&&translation.verify.ok){
+      el.hidden=true; el.textContent=''; el.className='vbadge'; el.title='';
+    } else {
+      const errs = translation.verify?translation.verify.errors:[];
+      el.hidden=false;
+      el.textContent='✗ '+t('{n} problema(s)',{n:errs.length}); el.className='vbadge bad';
+      el.title=tooltip(errs.concat(translation.problems||[]));
+    }
+  }
+}
+
+/* ============================================================
+   Interacción
+   ============================================================ */
+const raycaster = new THREE.Raycaster();
+const ndc = new THREE.Vector2();
+function setNdc(e){
+  const rect = renderer.domElement.getBoundingClientRect();
+  ndc.x = ((e.clientX-rect.left)/rect.width)*2-1;
+  ndc.y = -((e.clientY-rect.top)/rect.height)*2+1;
+  raycaster.setFromCamera(ndc,camera);
+}
+function pickHole(e){
+  setNdc(e);
+  if(!board3d||!board3d.holeInst) return null;
+  const hits = raycaster.intersectObject(board3d.holeInst,false);
+  if(!hits.length) return null;
+  const rec = [...board3d.holeIndexById.values()].find(r=>r.index===hits[0].instanceId);
+  return rec?rec.hole:null;
+}
+function pickComponent(e){
+  setNdc(e);
+  const hits = raycaster.intersectObjects(compGroup.children,true);
+  for(const h of hits){
+    let o = h.object;
+    while(o){if(o.userData&&o.userData.component) return o.userData.component;o=o.parent;}
+  }
+  return null;
+}
+function pickJumper(e){
+  if(!jumperGroup.visible) return null;
+  setNdc(e);
+  const hits = raycaster.intersectObjects(jumperGroup.children,true);
+  for(const h of hits){
+    let o = h.object;
+    while(o){if(o.userData&&o.userData.jumper) return o.userData.jumper;o=o.parent;}
+  }
+  return null;
+}
+function currentSelNets(){
+  const nets = new Set();
+  if(selectedHoleId) netEngine.netsOfHole(selectedHoleId).forEach(n=>nets.add(n));
+  if(selectedCompRef){
+    const pl = translation.placements.find(p=>p.ref===selectedCompRef);
+    if(pl) netEngine.netsOfComponent(pl).forEach(n=>nets.add(n));
+  }
+  if(selectedJumperIdx!==null){
+    const j = translation.jumpers[selectedJumperIdx];
+    if(j&&j.net) nets.add(j.net);
+  }
+  return nets;
+}
+function updateSelectionVisuals(){
+  const nets = currentSelNets();
+  const hasSel = nets.size>0;
+  selHoleColors = new Map();
+  nets.forEach(net=>{
+    const hex = parseInt((colors[net]||'#00e0ff').slice(1),16);
+    netEngine.holesOfNets([net]).forEach(id=>selHoleColors.set(id,hex));
+  });
+  board3d.setDim(hasSel);
+  board3d.applyHoleColors(selHoleColors);
+  const netCol = nets.size?(colors[[...nets][0]]||'#00e0ff'):'#00e0ff';
+  /* El aro de selección toma el color de la red elegida. */
+  selHaloColor = parseInt(String(netCol).slice(1),16);
+  if(!isFinite(selHaloColor)) selHaloColor = 0x00e0ff;
+  const clickedPl = selectedCompRef?translation.placements.find(p=>p.ref===selectedCompRef):null;
+  const clickedIsSource = clickedPl ? (isSourceType(clickedPl.type)||isExternalType(clickedPl.type)) : false;
+  jumpers3d.forEach(jd=>{
+    const isHot = hasSel && nets.has(jd.j.net);
+    jd.setHot(isHot,isHot?(colors[jd.j.net]||netCol):netCol);
+    jd.setDim(hasSel&&!isHot);
+  });
+  comps3d.forEach(c=>{
+    const plNets = netEngine.netsOfComponent(c.pl);
+    const isClicked = clickedPl!==null&&c.pl.ref===clickedPl.ref;
+    let isHot = hasSel&&!isClicked&&plNets.some(n=>nets.has(n));
+    if(clickedIsSource && (isSourceType(c.pl.type)||isExternalType(c.pl.type)) && c.pl.ref!==clickedPl.ref) isHot = false;
+    const glowNet = plNets.find(n=>nets.has(n));
+    const glowCol = glowNet?(colors[glowNet]||netCol):netCol;
+    c.setClicked(isClicked); c.setHot(isHot,glowCol);
+    /* El signo de polaridad solo se enciende con el componente elegido. */
+    c.setPolarityVisible(isClicked);
+    /* Con algo ya seleccionado el resaltado lo manda la red; sin nada
+       seleccionado, el ratón enciende suavemente lo que hay debajo. */
+    c.setHover(!hasSel && hoverCompRef!==null && c.pl.ref===hoverCompRef);
+    c.setDim(hasSel&&!isHot&&!isClicked);
+  });
+}
+function updateHoleTip(e){
+  const tip = $('holeTip'); if(!tip) return;
+  if(!hoverHoleId){tip.style.display='none';return;}
+  const r = board3d.holeIndexById.get(hoverHoleId);
+  const h = r?r.hole:null;
+  const nets = h?netEngine.netsOfHole(h.id):[];
+  tip.textContent = h?`${h.id} · ${h.node}${nets.length?' · '+nets.join(', '):''}`:hoverHoleId;
+  tip.style.display = 'block';
+  tip.style.left = (e.clientX+14)+'px';
+  tip.style.top = (e.clientY+16)+'px';
+}
+function hideHoleTip(){const tip=$('holeTip');if(tip) tip.style.display='none';}
+function selectHole(id){selectedHoleId=id;selectedCompRef=null;selectedJumperIdx=null;updateSelectionVisuals();}
+function selectComponent(ref){selectedCompRef=ref;selectedHoleId=null;selectedJumperIdx=null;updateSelectionVisuals();}
+function selectJumper(idx){selectedJumperIdx=idx;selectedHoleId=null;selectedCompRef=null;updateSelectionVisuals();}
+function clearSelection(){selectedHoleId=null;selectedCompRef=null;selectedJumperIdx=null;updateSelectionVisuals();}
+
+const sourcePlane = new THREE.Plane(new THREE.Vector3(0,1,0),-TABLE_TOP);
+function rayToPlane(e,plane){
+  setNdc(e);
+  const pt = new THREE.Vector3();
+  return raycaster.ray.intersectPlane(plane,pt)?pt:null;
+}
+function snapToGrid(v,step){ return Math.round(v/step)*step; }
+
+renderer.domElement.addEventListener('pointerdown',e=>{
+  if(e.button!==0) return;
+  if(guideStep!==null) return; /* en modo guía solo se orbita la cámara */
+  const comp = pickComponent(e);
+  if(comp && comp.draggable){
+    controls.enabled = false;
+    const pt = rayToPlane(e,sourcePlane);
+    drag = {comp, moved:false, startX:e.clientX, startY:e.clientY,
+      offset: pt?{x:comp.group.position.x-pt.x, z:comp.group.position.z-pt.z}:null};
+    renderer.domElement.style.cursor = 'grabbing';
+    renderer.domElement.setPointerCapture(e.pointerId);
+  }
+});
+renderer.domElement.addEventListener('pointermove',e=>{
+  if(drag){
+    const pt = rayToPlane(e,sourcePlane);
+    if(pt){
+      if(!drag.moved && (Math.abs(e.clientX-drag.startX)+Math.abs(e.clientY-drag.startY))>4) drag.moved = true;
+      let nx = pt.x+(drag.offset?drag.offset.x:0);
+      let nz = pt.z+(drag.offset?drag.offset.z:0);
+      /* Snap a rejilla si está en movimiento */
+      if(drag.moved){
+        nx = snapToGrid(nx, DRAG_SNAP);
+        nz = snapToGrid(nz, DRAG_SNAP);
+      }
+      drag.comp.group.position.set(nx,0,nz);
+      /* El cable se estira dinámicamente: la geometría se regenera en cada
+         movimiento para mantener los extremos clavados en terminal y hueco. */
+      if(drag.comp.rebuildCables) drag.comp.rebuildCables();
+    }
+    return;
+  }
+  const hole = pickHole(e);
+  const id = hole?hole.id:null;
+  if(id!==hoverHoleId){hoverHoleId=id;board3d.applyHoleColors(selHoleColors);}
+  updateHoleTip(e);
+  const comp = pickComponent(e);
+  const jumper = pickJumper(e);
+  const ref = comp?comp.pl.ref:null;
+  if(ref!==hoverCompRef){ hoverCompRef=ref; updateSelectionVisuals(); }
+  renderer.domElement.style.cursor = comp&&comp.draggable?'grab':(jumper?'pointer':'');
+});
+renderer.domElement.addEventListener('pointerup',e=>{
+  if(drag){
+    controls.enabled = true;
+    const comp = drag.comp, wasMoved = drag.moved;
+    drag = null; renderer.domElement.style.cursor = '';
+    try{ renderer.domElement.releasePointerCapture(e.pointerId); }catch(_){}
+    if(wasMoved){
+      sourcePositions[comp.pl.ref] = {x:comp.group.position.x, z:comp.group.position.z};
+      /* Reconstruir cables una sola vez al soltar */
+      if(comp.rebuildCables) comp.rebuildCables();
+      saveSourcePositions();
+    } else selectComponent(comp.pl.ref);
+    return;
+  }
+  if(e.button!==0) return;
+  const comp = pickComponent(e);
+  if(comp){selectComponent(comp.pl.ref);return;}
+  const jumper = pickJumper(e);
+  if(jumper){selectJumper(jumper.idx);return;}
+  const hole = pickHole(e);
+  if(hole) selectHole(hole.id);
+  else clearSelection();
+});
+renderer.domElement.addEventListener('pointerleave',()=>{
+  if(drag) return;
+  if(hoverHoleId!==null){hoverHoleId=null;board3d.applyHoleColors(selHoleColors);}
+  if(hoverCompRef!==null){hoverCompRef=null;updateSelectionVisuals();}
+  hideHoleTip();
+});
+window.addEventListener('keydown',e=>{if(e.key==='Escape') clearSelection();});
+
+/* ============================================================
+   Toolbar + config persistente
+   ============================================================ */
+function saveBoardConfig(){
+  try{localStorage.setItem('wireboard.boardConfig.v1',JSON.stringify({
+    cols:moduleCols, rails, cables:$('cables3d').checked, balanceDensity,
+    layoutRows, layoutCols
+  }));}catch(_){}
+}
+function loadBoardConfig(){
+  try{
+    const o = JSON.parse(localStorage.getItem('wireboard.boardConfig.v1')||'null');
+    if(!o||typeof o!=='object') return;
+    if(typeof o.cols==='number') moduleCols = Math.max(5,Math.min(150,Math.round(+o.cols)||63));
+    if(typeof o.rails==='boolean') rails = o.rails;
+    if(typeof o.balanceDensity==='number') balanceDensity = o.balanceDensity;
+    if(typeof o.layoutRows==='number') layoutRows = Math.max(1,Math.min(3,Math.round(+o.layoutRows)||1));
+    if(typeof o.layoutCols==='number') layoutCols = Math.max(1,Math.min(3,Math.round(+o.layoutCols)||1));
+    $('rails').checked = rails;
+    $('cables3d').checked = (typeof o.cables==='boolean')?o.cables:false;
+    $('balance').value = Math.round(balanceDensity * 100);
+    $('balanceVal').textContent = $('balance').value + '%';
+    recomputeBoardPlacements();
+    syncModulePicker3d();
+    syncSizePicker3d();
+  }catch(_){}
+}
+const clampCols3d = v => Math.max(5, Math.min(150, Math.round(+v) || 63));
+/* Fija el número de columnas (los puntos por placa) y reconstruye la
+   escena. Es el ÚNICO punto por el que cambia el tamaño del tablero: los
+   presets y el campo del submenú «Personalizada» pasan todos por aquí.
+   El ruteo, el netlist y el montaje no cambian, solo reciben una placa
+   más larga o más corta. */
+function applyCols3d(v){
+  const cols = clampCols3d(v);
+  if(cols === moduleCols){ syncSizePicker3d(); return; }
+  moduleCols = cols;
+  rebuildAll(); saveBoardConfig(); syncSizePicker3d();
+}
+/* Fija el número de placas a rows × cols y reconstruye la escena. Es el
+   único punto por el que cambia la rejilla: antes lo hacían los botones
+   + Arriba / + Derecha / − Quitar. El ruteo, el netlist y el montaje no
+   cambian, solo reciben más o menos tableros. */
+function setModules3d(rows, cols){
+  const R = Math.max(1, Math.min(3, Math.round(+rows) || 1));
+  const C = Math.max(1, Math.min(3, Math.round(+cols) || 1));
+  if(R === layoutRows && C === layoutCols) return;
+  layoutRows = R; layoutCols = C;
+  recomputeBoardPlacements(); rebuildAll(); saveBoardConfig();
+  if(modPicker) modPicker.sync();
+}
+function syncModulePicker3d(){ if(modPicker) modPicker.sync(); }
+function syncSizePicker3d(){ if(sizePicker) sizePicker.sync(); }
+
+/* ============================================================
+   «Fijar» y auto-ajuste del tablero
+   ------------------------------------------------------------
+   «Fijar» congela el montaje: apaga los controles que lo cambian
+   (tamaño, módulos, densidad y rieles). El auto-ajuste amplía el
+   tablero cuando el circuito no cabe, para que no desaparezca ningún
+   componente (ni sus cables). Comparten la bandera con las otras dos
+   vistas a través de js/lock.js.
+   ============================================================ */
+function applyLockUI3d(){
+  ['sizeBtn','modBtn'].forEach(id=>{const el=$(id);if(el)el.disabled=locked;});
+  ['balance','rails'].forEach(id=>{const el=$(id);if(el)el.disabled=locked;});
+  ['sizePick','modPick'].forEach(id=>{const el=$(id);if(el)el.classList.toggle('locked',locked);});
+  document.body.classList.toggle('locked',locked);
+  const b = $('btnLock3d');
+  if(b){
+    b.classList.toggle('on',locked);
+    b.setAttribute('aria-pressed',locked?'true':'false');
+    b.title = locked ? 'Circuito fijado: pulsa para poder cambiar el montaje otra vez'
+                     : 'Fijar el circuito: bloquea el esquema y el montaje hasta volver a pulsarlo';
+    const t = b.querySelector('.lock-txt'); if(t) t.textContent = locked?'Fijado':'Fijar';
+  }
+}
+function setLocked3d(v,announce){
+  locked = !!v; writeLocked(locked); applyLockUI3d();
+  if(announce) showToast(locked ? 'Circuito fijado: el montaje queda bloqueado'
+                                : 'Circuito desfijado: puedes volver a cambiar el tablero', false);
+}
+const FIT_LADDER_3D = [17,30,40,50,63,80,100,126,150];
+function fitsCols3d(cols){
+  recomputeBoardPlacements();
+  const b = makeBoard({cols:Math.max(1,boardPlacements.length)*cols,rails,step:cols});
+  b.moduleCols = cols; b.moduleCount = boardPlacements.length;
+  const r = window.translateCircuit(netlist,b,{balanceDensity,optimize:false,geometric:false});
+  return r.placements.length >= netlist.components.length;
+}
+function autoFitBoard3d(){
+  if(locked) return false;
+  netlist = getStoredNetlist();
+  const total = (netlist.components||[]).length;
+  if(!total) return false;
+  if(fitsCols3d(moduleCols)) return false;
+  for(const cols of FIT_LADDER_3D){
+    if(cols<=moduleCols) continue;
+    if(fitsCols3d(cols)){ moduleCols = cols; return true; }
+  }
+  return false;
+}
+const btnLock3d = $('btnLock3d');
+if(btnLock3d) btnLock3d.addEventListener('click',()=>setLocked3d(!locked,true));
+locked = isLocked();
+applyLockUI3d();
+$('rails').addEventListener('change',e=>{rails=e.target.checked;rebuildAll();saveBoardConfig();});
+$('cables3d').addEventListener('change',e=>{_straightCables=e.target.checked;applyJumperMode();saveBoardConfig();});
+modPicker = initModulePicker({
+  sel: '#modPick',
+  getSize: () => ({ rows: layoutRows, cols: layoutCols }),
+  onSelect: (rows, cols) => setModules3d(rows, cols)
+});
+/* «Personalizada» despliega su propia página dentro del menú (el campo
+   de columnas vive ahí), así que aquí solo hay que aplicar lo que
+   devuelva. */
+sizePicker = initBoardSizeMenu({
+  sel: '#sizePick',
+  getCols: () => moduleCols,
+  onSelect: cols => applyCols3d(cols)
+});
+$('resetBats').addEventListener('click',()=>{
+  const n = Object.keys(sourcePositions).length;
+  sourcePositions = {};
+  saveSourcePositions();
+  rebuildAll();
+  showToast(n ? `${n} fuente${n === 1 ? '' : 's'} volvió al auto-place` : 'No hay posiciones manuales que resetear');
+});
+$('zoomFit').addEventListener('click',resetView);
+$('btnGuide').addEventListener('click',()=>{ if(guideStep===null) enterGuide(); else exitGuide(); });
+$('guideFirst').addEventListener('click',()=>{ if(guideStep!==null){ guideStep=0; applyGuideVisibility(); updateGuideUI(); } });
+$('guidePrev').addEventListener('click',()=>guideGo(-1));
+$('guideNext').addEventListener('click',()=>guideGo(1));
+$('guideLast').addEventListener('click',()=>{ if(guideStep!==null){ guideStep=guideSteps.length-1; applyGuideVisibility(); updateGuideUI(); } });
+$('guideExit').addEventListener('click',exitGuide);
+const emptyNoticeClose = $('emptyNoticeClose');
+if(emptyNoticeClose) emptyNoticeClose.addEventListener('click',()=>{
+  emptyNoticeDismissed = true;
+  const en = $('emptyNotice'); if(en) en.style.display = 'none';
+});
+
+const $bal = $('balance'), $balVal = $('balanceVal');
+$bal.addEventListener('input',()=>{ balanceDensity = $bal.value / 100; $balVal.textContent = $bal.value + '%'; });
+$bal.addEventListener('change',()=>{ balanceDensity = $bal.value / 100; $balVal.textContent = $bal.value + '%'; rebuildAll(); saveBoardConfig(); });
+
+window.addEventListener('storage',e=>{
+  if(e.key==='wireboard.netlist.v1'||e.key==='wireboard.v1'){
+    if(autoFitBoard3d()){ saveBoardConfig(); syncSizePicker3d(); showToast(`Tablero ampliado a ${moduleCols} columnas para que quepa todo el circuito`); }
+    rebuildAll();
+  }
+  else if(e.key==='wireboard.boardConfig.v1'){loadBoardConfig();syncModulePicker3d();rebuildAll();}
+  else if(e.key==='wireboard.sourcePositions.v1'){sourcePositions=loadSourcePositions();rebuildAll();}
+  else if(e.key==='wireboard.locked.v1'){locked=isLocked();applyLockUI3d();}
+});
+
+/* Zoom */
+let BASE_DIST = 150;
+let zoomMode3d = false;
+function cameraDist(){return camera.position.distanceTo(controls.target);}
+function updateZoomLabel(){
+  const el = $('zoomLevel'); if(!el) return;
+  const pct = Math.round((BASE_DIST/Math.max(1,cameraDist()))*100);
+  el.textContent = Math.min(999,pct)+'%';
+}
+function zoomBy(factor){
+  const dir = camera.position.clone().sub(controls.target);
+  const dist = THREE.MathUtils.clamp(dir.length()/factor,controls.minDistance,controls.maxDistance);
+  dir.setLength(dist); camera.position.copy(controls.target).add(dir);
+  controls.update(); updateZoomLabel();
+}
+/* Las lupas avanzan 10 puntos porcentuales exactos (100 % → 110 % → …).
+   El rótulo es BASE_DIST/distancia, así que para subir 10 puntos el
+   factor es (pct+10)/pct. */
+const ZOOM_PCT_STEP = 10;
+function zoomByPercent3d(delta){
+  const pct = Math.max(1, BASE_DIST/Math.max(1,cameraDist())*100);
+  const target = Math.max(5, Math.min(999, pct + delta));
+  zoomBy(target/pct);
+}
+/* Una lupa que se mantiene pulsada sigue acercando o alejando. La
+   repetición se encadena con setTimeout, sin setInterval. */
+function bindZoomHold(btn, step){
+  if(!btn) return;
+  let timer = 0;
+  const stop = ()=>{ clearTimeout(timer); timer = 0; };
+  const tick = ()=>{ step(); timer = setTimeout(tick, 70); };
+  btn.addEventListener('mousedown', e=>{
+    if(e.button !== 0) return;
+    e.preventDefault(); stop(); step();
+    timer = setTimeout(tick, 300);
+  });
+  btn.addEventListener('mouseup', stop);
+  btn.addEventListener('mouseleave', stop);
+  btn.addEventListener('blur', stop);
+  window.addEventListener('mouseup', stop);
+}
+bindZoomHold($('zoomIn'),  ()=>zoomByPercent3d(ZOOM_PCT_STEP));
+bindZoomHold($('zoomOut'), ()=>zoomByPercent3d(-ZOOM_PCT_STEP));
+/* El clic derecho mueve la vista: que no abra el menú del navegador. */
+const stageCtx = $('stage');
+if(stageCtx) stageCtx.addEventListener('contextmenu', e=>e.preventDefault());
+controls.addEventListener('change',updateZoomLabel);
+
+/* ---- Zoom a una zona: se arrastra un recuadro y la cámara encuadra
+   ese trozo de tablero. La mirada se lleva al punto del tablero que
+   queda bajo el centro del recuadro y la distancia se acorta en la
+   misma proporción que el recuadro respecto a la ventana. ---- */
+const zoomAreaEl = $('zoomAreaRect');
+const stageEl = $('stage');
+let zoomDrag3d = null;
+
+function setZoomMode3d(on){
+  zoomMode3d = !!on;
+  const b = $('zoomArea');
+  if(b && b.classList) b.classList.toggle('on', zoomMode3d);
+  document.documentElement.classList.toggle('bw-zooming', zoomMode3d);
+}
+function paintZoomRect3d(){
+  if(!zoomAreaEl || !zoomDrag3d) return;
+  const d = zoomDrag3d;
+  zoomAreaEl.style.left = Math.min(d.x0,d.x1)+'px';
+  zoomAreaEl.style.top = Math.min(d.y0,d.y1)+'px';
+  zoomAreaEl.style.width = Math.abs(d.x1-d.x0)+'px';
+  zoomAreaEl.style.height = Math.abs(d.y1-d.y0)+'px';
+  zoomAreaEl.classList.add('on');
+}
+function zoomToScreenRect(x,y,w,h){
+  const cvs = renderer.domElement;
+  const cr = cvs.getBoundingClientRect();
+  const sr = stageEl.getBoundingClientRect();
+  const vw = cr.width||1, vh = cr.height||1;
+  const ndc = new THREE.Vector2(
+    ((sr.left+x+w/2)-cr.left)/vw*2-1,
+    -(((sr.top+y+h/2)-cr.top)/vh)*2+1
+  );
+  raycaster.setFromCamera(ndc,camera);
+  const plane = new THREE.Plane(new THREE.Vector3(0,1,0),-BOARD_TOP);
+  const hit = new THREE.Vector3();
+  if(raycaster.ray.intersectPlane(plane,hit)) controls.target.copy(hit);
+  const frac = Math.min(1,Math.hypot(w,h)/Math.hypot(vw,vh));
+  zoomBy(1/Math.max(0.06,frac));
+  controls.update(); updateZoomLabel();
+}
+$('zoomArea').addEventListener('click',()=>setZoomMode3d(!zoomMode3d));
+stageEl.addEventListener('pointerdown',e=>{
+  if(!zoomMode3d || e.button!==0) return;
+  e.preventDefault(); e.stopPropagation();
+  const sr = stageEl.getBoundingClientRect();
+  const x = e.clientX-sr.left, y = e.clientY-sr.top;
+  zoomDrag3d = {x0:x,y0:y,x1:x,y1:y};
+  paintZoomRect3d();
+},true);
+window.addEventListener('pointermove',e=>{
+  if(!zoomDrag3d) return;
+  const sr = stageEl.getBoundingClientRect();
+  zoomDrag3d.x1 = e.clientX-sr.left;
+  zoomDrag3d.y1 = e.clientY-sr.top;
+  paintZoomRect3d();
+});
+window.addEventListener('pointerup',()=>{
+  if(!zoomDrag3d) return;
+  const d = zoomDrag3d; zoomDrag3d = null;
+  if(zoomAreaEl) zoomAreaEl.classList.remove('on');
+  const w = Math.abs(d.x1-d.x0), h = Math.abs(d.y1-d.y0);
+  if(w>=12 && h>=12) zoomToScreenRect(Math.min(d.x0,d.x1),Math.min(d.y0,d.y1),w,h);
+  setZoomMode3d(false);
+});
+window.addEventListener('keydown',e=>{
+  if(e && e.key==='Escape' && zoomMode3d){ setZoomMode3d(false); zoomDrag3d=null; if(zoomAreaEl) zoomAreaEl.classList.remove('on'); }
+});
+
+function resetView(){
+  const bbox = new THREE.Box3();
+  bbox.expandByObject(boardGroup);
+  if(compGroup.children.length) bbox.expandByObject(compGroup);
+  if(cableGroup.children.length) bbox.expandByObject(cableGroup);
+  if(bbox.isEmpty()) { camera.position.set(90,80,120); controls.target.set(0,BOARD_TOP,0); controls.update(); updateZoomLabel(); return; }
+  const size = bbox.getSize(new THREE.Vector3());
+  const center = bbox.getCenter(new THREE.Vector3());
+  const maxDim = Math.max(size.x,size.z,size.y*1.5,1);
+  const d = Math.max(80,maxDim*1.1);
+  BASE_DIST = Math.hypot(d*0.85,d*0.7,d);
+  camera.position.set(center.x+d*0.6,center.y+d*0.8,center.z+d*0.9);
+  controls.target.set(center.x,BOARD_TOP,center.z);
+  controls.update(); updateZoomLabel();
+}
+
+/* Bucle */
+function resize(){
+  const w = $view.clientWidth||1, h = $view.clientHeight||1;
+  camera.aspect = w/h; camera.updateProjectionMatrix();
+  renderer.setSize(w,h);
+}
+window.addEventListener('resize',resize);
+const clock = new THREE.Clock();
+let _paused = false;
+document.addEventListener('visibilitychange',()=>{ _paused = document.hidden; });
+/* Aro que late bajo lo elegido: se expande y se apaga en bucle. */
+function updateSelHalo(dt){
+  let hx=null, hz=null, size=1;
+  if(selectedCompRef){
+    const c = comps3d.find(x=>x.pl.ref===selectedCompRef);
+    if(c){ _haloBox.setFromObject(c.group); if(!_haloBox.isEmpty()){ _haloBox.getCenter(_haloCenter);
+      hx=_haloCenter.x; hz=_haloCenter.z;
+      size = Math.max(0.7, Math.max(_haloBox.max.x-_haloBox.min.x, _haloBox.max.z-_haloBox.min.z)/8); } }
+  } else if(selectedJumperIdx!==null){
+    const jd = jumpers3d[selectedJumperIdx];
+    if(jd){ _haloBox.setFromObject(jd.group); if(!_haloBox.isEmpty()){ _haloBox.getCenter(_haloCenter);
+      hx=_haloCenter.x; hz=_haloCenter.z;
+      size = Math.max(0.7, Math.max(_haloBox.max.x-_haloBox.min.x, _haloBox.max.z-_haloBox.min.z)/8); } }
+  } else if(selectedHoleId && board3d){
+    const r = board3d.holeIndexById.get(selectedHoleId);
+    if(r && r.hole){ const p = posOf(r.hole); hx=p.x; hz=p.z; size=0.55; }
+  }
+  if(hx===null){ selHalo.visible=false; haloPhase=0; return; }
+  selHalo.visible = true;
+  haloPhase = (haloPhase + dt) % 1.5;
+  const cyc = haloPhase/1.5;
+  selHalo.position.set(hx, BOARD_TOP+0.4, hz);
+  selHalo.scale.setScalar(size*(0.7+0.75*cyc));
+  HALO_MAT.color.setHex(selHaloColor);
+  HALO_MAT.opacity = 0.55*(1-cyc)*(1-cyc);
+}
+let _elapsed = 0;
+renderer.setAnimationLoop(()=>{
+  if(_paused){ return; }
+  /* getDelta() reinicia el reloj interno, así que el tiempo transcurrido
+     se acumula aquí: mezclarlo con getElapsedTime() daría saltos. */
+  const dt = Math.min(0.06, clock.getDelta());
+  _elapsed += dt;
+  const t = _elapsed;
+  controls.update();
+  comps3d.forEach(c=>c.tick(t,dt));
+  jumpers3d.forEach(jd=>jd.tick(t,dt));
+  /* El flujo de los cables se acelera mientras hay algo seleccionado:
+     se ve por dónde va la corriente. */
+  const flowHot = jumpers3d.some(j=>j.hot);
+  DASH_TEX.offset.x -= (flowHot?0.032:0.012) * dt * 60;
+  updateSelHalo(dt);
+  renderer.render(scene,camera);
+});
+
+/* ============================================================
+   Arranque
+   ============================================================ */
+initI18n();
+/* Primero la vista y luego el tema: el grupo de ayuda del panel se
+   construye dentro de `initTheme()` y necesita saber qué pasos mostrar. */
+initHelp('board3d');
+initTheme();
+onThemeChange(applySceneTheme);
+if(!window.translateCircuit){
+  showToast(t('No se pudo cargar translator.js'),true);
+} else {
+  loadBoardConfig();
+  syncModulePicker3d();
+  if(autoFitBoard3d()){ saveBoardConfig(); syncSizePicker3d(); showToast(`Tablero ampliado a ${moduleCols} columnas para que quepa todo el circuito`); }
+  resize();
+  rebuildAll();
+  resetView();
+  setTimeout(()=>{
+    if(translation&&translation.placements&&netlist&&netlist.components){
+      if(translation.placements.length<netlist.components.length){
+        showToast(`⚠ El circuito no cabe ni al tamaño máximo. Añade más protoboards desde «Módulos».`,true);
+      }
+    }
+  },200);
+}
+/* __WB_TEST_HOOK__ */
+window.__wb = { scene, camera, controls, comps3d:()=>comps3d, compGroup, jumpers3d:()=>jumpers3d, jumperGroup, cableGroup, THREE, renderer, resetView, mountPref, MOUNT, MOUNT_BY_TYPE };
+</script>
+</body>
+</html>

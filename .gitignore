@@ -1,0 +1,40 @@
+# Material de consulta: 11 GB de libros. No entra en el repo ni en dist/.
+libros/
+
+# Paquete de publicación: se regenera con `node tools/build-deploy.js`.
+dist/
+
+# Copias fechadas del árbol completo.
+backup/
+
+# Capturas y artefactos de las sondas de Chrome.
+shots/
+tmp-*.png
+tmp-*.cjs
+tmp-*.mjs
+*.log
+
+# Memoria de trabajo del agente.
+.workbuddy-ai/
+
+# Sondas y material de terceros que no forman parte del producto.
+SimuladorDigital_097/
+logimsim evolution/
+bench/
+medidor-desfase/
+# CRUMB descomprimido: 3,1 GB de material ajeno, se lee y no se copia.
+crumb-desencriptado/
+
+# Restos de herramientas del entorno.
+.tmp-check/
+.workbuddy/
+.wbapp_*.genie
+
+# Dependencias (el runtime no tiene ninguna: Playwright vive fuera del repo).
+node_modules/
+package-lock.json
+
+# Sistema
+.DS_Store
+Thumbs.db
+desktop.ini

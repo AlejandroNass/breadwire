@@ -1,0 +1,214 @@
+/* ============================================================
+   Simulador · modelo del circuito
+   ------------------------------------------------------------
+   Piezas, cables y nodos. Nada de DOM: este módulo se puede probar
+   suelto, y el solucionador (solver.js) trabaja solo con lo que sale
+   de aquí.
+
+   TEORÍA (libros del proyecto, carpeta `libros/`):
+     · «Principios de circuitos eléctricos» (Floyd) — cap. 2-7: voltaje,
+       corriente, resistencia, ley de Ohm, serie/paralelo.
+     · «Principios de circuitos eléctricos» — cap. 9: análisis de nodos.
+     · «Principios de electrónica» (Malvino) — cap. 3: teoría de diodos
+       (ecuación de Shockley) y cap. 4: circuitos con diodos.
+
+   Un NODO es un conjunto de terminales unidas por cables (y por los
+   interruptores cerrados). Unir terminales es exactamente lo que hace
+   un cable ideal: no hay caída de tensión en él.
+   ============================================================ */
+
+/* ---------- Tipos de componente ---------- */
+export const DEVICES = {
+  vsource: { pins: 2, prefix: 'V', unit: 'V', def: 9, label: 'Fuente de tensión' },
+  isource: { pins: 2, prefix: 'I', unit: 'A', def: 0.01, label: 'Fuente de corriente' },
+  resistor: { pins: 2, prefix: 'R', unit: 'Ω', def: 1000, label: 'Resistencia' },
+  diode: { pins: 2, prefix: 'D', unit: 'V', def: 0.7, label: 'Diodo' },
+  led: { pins: 2, prefix: 'D', unit: 'V', def: 2.0, label: 'LED' },
+  switch: { pins: 2, prefix: 'S', unit: '', def: 0, label: 'Interruptor' },
+  ground: { pins: 1, prefix: 'GND', unit: '', def: 0, label: 'Tierra' }
+};
+
+/* Colores de LED: tensión directa nominal y color de la luz. */
+export const LED_COLORS = {
+  red: { label: 'Rojo', vf: 1.8, rgb: '#ff4d4d', en: 'Red' },
+  orange: { label: 'Ámbar', vf: 2.0, rgb: '#ff9f1c', en: 'Amber' },
+  yellow: { label: 'Amarillo', vf: 2.1, rgb: '#ffe14d', en: 'Yellow' },
+  green: { label: 'Verde', vf: 2.2, rgb: '#4ade80', en: 'Green' },
+  blue: { label: 'Azul', vf: 3.2, rgb: '#5b8cff', en: 'Blue' },
+  white: { label: 'Blanco', vf: 3.1, rgb: '#f4f8ff', en: 'White' }
+};
+
+export function newCircuit() {
+  return { comps: [], wires: [], seq: {} };
+}
+
+function nextRef(circuit, type) {
+  const p = DEVICES[type].prefix;
+  circuit.seq[p] = (circuit.seq[p] || 0) + 1;
+  return p + circuit.seq[p];
+}
+
+export function addComp(circuit, type, x, y, extra = {}) {
+  const dev = DEVICES[type];
+  if (!dev) throw new Error('tipo desconocido: ' + type);
+  const c = {
+    id: 'c' + Math.random().toString(36).slice(2, 9),
+    type,
+    x: Math.round(x),
+    y: Math.round(y),
+    rot: 0,
+    ref: nextRef(circuit, type),
+    value: dev.def,
+    ...extra
+  };
+  if (type === 'led') c.color = c.color || 'red';
+  if (type === 'switch') c.closed = c.closed !== false;
+  if (type === 'ground') c.ref = 'GND';
+  circuit.comps.push(c);
+  return c;
+}
+
+export function removeComp(circuit, id) {
+  circuit.comps = circuit.comps.filter(c => c.id !== id);
+  circuit.wires = circuit.wires.filter(w => w.a.comp !== id && w.b.comp !== id);
+}
+
+export function addWire(circuit, a, b) {
+  if (a.comp === b.comp && a.pin === b.pin) return null;
+  const dup = circuit.wires.some(w =>
+    (w.a.comp === a.comp && w.a.pin === a.pin && w.b.comp === b.comp && w.b.pin === b.pin) ||
+    (w.b.comp === a.comp && w.b.pin === a.pin && w.a.comp === b.comp && w.a.pin === b.pin));
+  if (dup) return null;
+  const w = { id: 'w' + Math.random().toString(36).slice(2, 9), a: { ...a }, b: { ...b } };
+  circuit.wires.push(w);
+  return w;
+}
+
+export function removeWire(circuit, id) {
+  circuit.wires = circuit.wires.filter(w => w.id !== id);
+}
+
+export function compById(circuit, id) {
+  return circuit.comps.find(c => c.id === id) || null;
+}
+
+export function pinKey(compId, pin) {
+  return compId + ':' + pin;
+}
+
+/* Terminales de un componente, en el orden en que los usa el modelo:
+   2 patas → [0, 1]; tierra → [0]. */
+export function pinsOf(comp) {
+  const n = DEVICES[comp.type].pins;
+  return Array.from({ length: n }, (_, i) => i);
+}
+
+/* ------------------------------------------------------------
+   buildNets(circuit)
+   ------------------------------------------------------------
+   Agrupa terminales en nodos eléctricos con un union-find:
+     · cada cable une sus dos terminales;
+     · un interruptor cerrado también (ideal, 0 Ω);
+     · todas las tierras son el mismo nodo 0.
+   Si no hay tierra explícita se elige el nodo con más terminales y se
+   avisa (`autoGrounded`): sin referencia, el sistema no tiene solución
+   única.
+   ------------------------------------------------------------ */
+export function buildNets(circuit) {
+  const parent = new Map();
+
+  const find = k => {
+    let r = k;
+    while (parent.get(r) !== r) r = parent.get(r);
+    while (parent.get(k) !== r) { const n = parent.get(k); parent.set(k, r); k = n; }
+    return r;
+  };
+  const union = (a, b) => {
+    const ra = find(a), rb = find(b);
+    if (ra !== rb) parent.set(ra, rb);
+  };
+
+  for (const c of circuit.comps) {
+    for (const p of pinsOf(c)) {
+      const k = pinKey(c.id, p);
+      parent.set(k, k);
+    }
+  }
+  for (const w of circuit.wires) {
+    const ka = pinKey(w.a.comp, w.a.pin);
+    const kb = pinKey(w.b.comp, w.b.pin);
+    if (parent.has(ka) && parent.has(kb)) union(ka, kb);
+  }
+  for (const c of circuit.comps) {
+    if (c.type === 'switch' && c.closed) union(pinKey(c.id, 0), pinKey(c.id, 1));
+  }
+
+  /* Todas las tierras al mismo nodo. */
+  const grounds = circuit.comps.filter(c => c.type === 'ground');
+  for (let i = 1; i < grounds.length; i++) {
+    union(pinKey(grounds[0].id, 0), pinKey(grounds[i].id, 0));
+  }
+
+  /* Índices de nodo. */
+  const groups = new Map();          // root -> { index, keys: [] }
+  const of = new Map();              // pinKey -> índice
+  let count = 0;
+
+  let groundRoot = grounds.length ? find(pinKey(grounds[0].id, 0)) : null;
+  let autoGrounded = false;
+
+  if (!groundRoot) {
+    /* Sin tierra: se toma el nodo con más terminales. */
+    const size = new Map();
+    for (const k of parent.keys()) {
+      const r = find(k);
+      size.set(r, (size.get(r) || 0) + 1);
+    }
+    let best = null;
+    for (const [r, n] of size) if (!best || n > best.n) best = { r, n };
+    groundRoot = best ? best.r : null;
+    autoGrounded = !!groundRoot;
+  }
+
+  if (groundRoot) {
+    groups.set(groundRoot, { index: 0, keys: [] });
+    count = 1;
+  }
+
+  for (const k of parent.keys()) {
+    const r = find(k);
+    if (!groups.has(r)) {
+      groups.set(r, { index: count++, keys: [] });
+    }
+    groups.get(r).keys.push(k);
+    of.set(k, groups.get(r).index);
+  }
+
+  const compNodes = new Map();
+  for (const c of circuit.comps) {
+    compNodes.set(c.id, pinsOf(c).map(p => of.get(pinKey(c.id, p))));
+  }
+
+  const nets = [];
+  for (const [, g] of groups) {
+    nets.push({ index: g.index, terminals: g.keys.slice() });
+  }
+  nets.sort((a, b) => a.index - b.index);
+
+  return {
+    count,
+    hasGround: grounds.length > 0,
+    autoGrounded,
+    of,
+    compNodes,
+    nets
+  };
+}
+
+/* Número de terminales de cada nodo (para el suelo automático y para
+   las etiquetas de la vista 2D). */
+export function netDegree(nets) {
+  const d = new Array(nets.count).fill(0);
+  for (const n of nets.nets) d[n.index] = n.terminals.length;
+  return d;
+}

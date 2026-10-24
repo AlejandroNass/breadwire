@@ -1,0 +1,241 @@
+import { buildGuideSteps, highlightGuideStep, updateGuideUI } from './assembly-guide.js';
+import { boardPad, makeBoard } from './board.js';
+import { BOTTOM_SPACE, HS, P, RAIL_DEFS, RIGHT_SPACE, TOP_SPACE } from './config.js';
+import { $summary, svg, splitBodyLayers } from './dom.js';
+import { renderBatteryLayer } from './external-components.js';
+import { X, Y, boardBounds, moduleOrigin } from './geometry.js';
+import { applySelection, refreshView } from './highlighting.js';
+import { t } from '../i18n.js';
+import { updateEmptyNotice, updateMultiBatNotice } from './interaction.js';
+import { renderJumpers } from './jumper-rendering.js';
+import { getStoredNetlist } from './persistence.js';
+import { renderPlacements } from './placements.js';
+import { assignOffsets, componentBBoxes } from './routing.js';
+import { state } from './state.js';
+
+/* El reparto de colores vive en translator.js (tope de 3 cables por
+   color, barajado estable para que 2D y 3D coincidan). Aquí se aplica
+   y se deja el color de cada puente en `j.color`, que también viaja a
+   los subconjuntos de la guía de montaje. */
+export function colorsFor(netlist, jumpers) {
+  const API = typeof window !== 'undefined' && window.WIREBOARD_CABLE_COLORS;
+  if (API) {
+    const out = API.colorsForAssembly(netlist, jumpers || []);
+    (jumpers || []).forEach((j, i) => { if (j && out.cables[i]) j.color = out.cables[i]; });
+    return out.nets;
+  }
+  const map = {};
+  Object.keys(netlist.nets).forEach(id => { map[id] = '#8899aa'; });
+  return map;
+}
+
+/* La traducción (colocar, optimizar y rutear) es LO caro: varios segundos
+   en un circuito de 27 componentes. Todo lo demás que hace build() es
+   dibujo. Como el montaje solo depende del netlist, de la geometría de la
+   placa y de la densidad, se guarda el último resultado y se reutiliza
+   mientras esas entradas no cambien.
+
+   Sin esto, cada paso de la guía de montaje volvía a traducir el circuito
+   entero: la guía del medidor de desfase tiene 75 pasos y cada «▶»
+   congelaba la página durante segundos. La vista 3D ya revelaba los pasos
+   sin reconstruir; la 2D pasa a hacer lo mismo. */
+let trKey = null, trValue = null, trColors = null;
+
+function translationKey(netlist) {
+  return JSON.stringify(netlist) + '|' + state.cols + '|' + state.rails + '|'
+    + state.layoutRows + '|' + state.layoutCols + '|' + state.balanceDensity;
+}
+
+export function build() {
+  state.board = makeBoard({ cols: state.cols, rails: state.rails, modules: state.modules });
+  const b = state.board;
+  const pad = boardPad(state.rails);
+  state.OY = TOP_SPACE + Math.round(pad * P) + 10;
+  const bounds = boardBounds();
+  const W = bounds.right + RIGHT_SPACE;
+  const H = bounds.bottom + 10 + BOTTOM_SPACE;
+  svg.setAttribute('width', W); svg.setAttribute('height', H); svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+
+  const rows = b.rowsPerModule;
+  const colsPerModule = b.colsPerModule;
+  const bodyW = (colsPerModule + 1) * P;
+  const bodyH = (rows - 1 + 2 * pad) * P;
+
+  let s = '';
+
+  /* Placa y serigrafía de cada módulo: comparten el lado más largo cuando
+     se apilan (arriba/abajo) y el lado corto cuando se unen a la derecha. */
+  b.modules.forEach((m, mi) => {
+    const o = moduleOrigin(m);
+    const left = o.x;
+    const top = o.y - pad * P;
+    s += `<rect class="bd" x="${left}" y="${top}" width="${bodyW}" height="${bodyH}" rx="8"/>`;
+    s += `<rect class="trench" x="${left + 0.3 * P}" y="${o.y + (b.layout.trench - 0.3) * P}" width="${(colsPerModule + 0.4) * P}" height="${0.6 * P}" rx="2"/>`;
+
+    if (state.rails) RAIL_DEFS.forEach(d => {
+      const n = b.nodes.get('rail-' + d.id);
+      if (!n) return;
+      const modHoles = n.holes.filter(h => h.module === mi);
+      if (!modHoles.length) return;
+      const ly = b.layout[d.rowKey];
+      const y = o.y + ly * P;
+      const x0 = modHoles[0].lx, x1 = modHoles[modHoles.length - 1].lx;
+      const ys = d.side === 'superior' ? y - 0.62 * P : y + 0.62 * P;
+      const cls = d.pol === '+' ? 'plus' : 'minus';
+      s += `<line class="stripe ${cls}" x1="${left + (x0 - 0.4) * P}" x2="${left + (x1 + 0.4) * P}" y1="${ys}" y2="${ys}"/>
+            <text class="lbl ${cls}" x="${left - 0.55 * P}" y="${y + 5}">${d.pol === '+' ? '+' : '−'}</text>`;
+    });
+
+    ['j', 'i', 'h', 'g', 'f', 'e', 'd', 'c', 'b', 'a'].forEach(r => {
+      s += `<text class="lbl" x="${left - 0.55 * P}" y="${o.y + b.layout[r] * P + 4}">${r}</text>`;
+    });
+
+    for (let c = 1; c <= colsPerModule; c++) if (c === 1 || c % 5 === 0) {
+      s += `<text class="lbl" x="${left + c * P}" y="${o.y + (b.layout.j - 1) * P + 4}">${c}</text>`;
+      s += `<text class="lbl" x="${left + c * P}" y="${o.y + (b.layout.a + 1) * P + 4}">${c}</text>`;
+    }
+  });
+
+  s += `<rect class="bar" id="bar" style="display:none" rx="6"/>`;
+  b.holes.forEach(h => {
+    s += `<rect class="hole" data-id="${h.id}" x="${X(h.x) - HS / 2}" y="${Y(h.y) - HS / 2}" width="${HS}" height="${HS}" rx="2.5"/>`;
+  });
+
+  const netlist = getStoredNetlist();
+  const hasNets = Object.keys(netlist.nets).length > 0;
+  const isEmpty = !netlist.components.length && !hasNets;
+
+  let translation;
+  if (isEmpty) {
+    translation = {
+      placements: [], jumpers: [], problems: [], totalLength: 0,
+      balance: { applied: false, densityBefore: 1, densityAfter: 1, passes: 0, vMoved: 0 },
+      verify: { ok: true, errors: [] }
+    };
+    trKey = null; trValue = null; trColors = null;
+  } else {
+    const key = translationKey(netlist);
+    if (key === trKey && trValue) {
+      translation = trValue;
+    } else {
+      translation = translateCircuit(netlist, state.board, { balanceDensity: state.balanceDensity, optimize: true, optimizeIterations: 1200 });
+      trKey = key; trValue = translation;
+      /* Los colores solo dependen del netlist y de los puentes, así que
+         viajan en la misma caché. `colorsFor` deja además el color de
+         cada puente en `j.color`, que es lo que leen los subconjuntos de
+         la guía. */
+      trColors = colorsFor(netlist, translation.jumpers);
+    }
+  }
+  state.lastTranslation = translation;
+
+  const colors = isEmpty ? {} : (trColors || colorsFor(netlist, translation.jumpers));
+  state.lastColors = colors;
+
+  if (!isEmpty) {
+    let visiblePlacements = translation.placements;
+    let visibleJumpers = translation.jumpers;
+    let visibleMcuRevealed = null;
+    if (state.guideStep !== null) {
+      state.guideSteps = buildGuideSteps(translation);
+      if (!state.guideSteps.length) { state.guideStep = null; }
+      else {
+        if (state.guideStep >= state.guideSteps.length) state.guideStep = state.guideSteps.length - 1;
+        const st = state.guideSteps[state.guideStep];
+        visiblePlacements = st.placements;
+        visibleJumpers = st.jumpers;
+        visibleMcuRevealed = st.mcuRevealed || null;
+      }
+    }
+    state.lastVisibleTranslation = Object.assign({}, translation, {
+      placements: visiblePlacements,
+      jumpers: visibleJumpers,
+      mcuRevealed: visibleMcuRevealed
+    });
+    if (state.guideStep !== null) assignOffsets(translation.placements); else assignOffsets(visiblePlacements);
+    const boxes = componentBBoxes(visiblePlacements);
+    s += renderJumpers(visibleJumpers, colors, boxes);
+    s += renderPlacements(visiblePlacements, colors, boxes);
+  } else {
+    /* Sin circuito no se pinta ningún texto encima de la placa: el aviso
+       va en el anuncio con × de la esquina (updateEmptyNotice). */
+    state.lastVisibleTranslation = translation;
+  }
+
+  svg.innerHTML = `<g id="staticLayer">${s}</g><g id="netHlLayer"></g><g id="batteryLayer"></g>`;
+  splitBodyLayers(svg);
+
+  state.holeEls = new Map(); svg.querySelectorAll('.hole').forEach(el => state.holeEls.set(el.dataset.id, el));
+  state.barEl = document.getElementById('bar');
+
+  renderBatteryLayer();
+  updateMultiBatNotice();
+  updateEmptyNotice(isEmpty);
+  if (state.guideStep !== null) highlightGuideStep();
+
+  /* Volcado exacto de la traducción. No se pinta: es el canal de datos
+     que consultan la consola y las pruebas para comprobar que el motor
+     devuelve siempre lo mismo con el mismo circuito. */
+  const data = document.getElementById('translationJson');
+  if (data) data.textContent = isEmpty
+    ? '{}'
+    : JSON.stringify({ placements: translation.placements, jumpers: translation.jumpers }, null, 2);
+
+  /* Aviso VISIBLE del estado del montaje: la barra solo lleva la cifra
+     cuando falta algo o la verificación falla. El montaje correcto no se
+     anuncia. */
+  const badge = document.getElementById('mountStatus');
+  if (badge) {
+    const total = netlist.components.length;
+    const faltan = total - translation.placements.length;
+    if (isEmpty || (!faltan && translation.verify && translation.verify.ok)) {
+      badge.hidden = true;
+      badge.className = 'vbadge';
+      badge.textContent = '';
+      badge.title = '';
+    } else {
+      badge.hidden = false;
+      badge.className = 'vbadge bad';
+      const errs = (translation.verify && translation.verify.errors) || [];
+      badge.textContent = '✗ ' + (faltan
+        ? t('{n} sin sitio · {placed}/{total} colocados', { n: faltan, placed: translation.placements.length, total })
+        : t('{n} problema(s)', { n: errs.length }));
+      /* El título es un voladizo con una línea por aviso: se traduce cada
+         aviso por separado, que es lo que el diccionario entiende. */
+      const list = (translation.problems || []).concat(errs).map(x => t(x));
+      badge.title = list.length ? list.join('\n') : t('El montaje no está completo.');
+    }
+  }
+
+  /* El resumen se arma con `t()` porque encadena varias frases con
+     cifras: los patrones del diccionario necesitan la frase entera. */
+  const moduleTxt = state.modules.length > 1
+    ? ' · ' + t('<b>{n}</b> módulos', { n: state.modules.length }) : '';
+  if (isEmpty) {
+    $summary.innerHTML = t('<b>{cols}</b> columnas', { cols: state.cols })
+      + moduleTxt + ' · ' + t('tablero vacío.');
+  } else {
+    let msg = t('<b>{cols}</b> columnas', { cols: state.cols }) + moduleTxt
+      + ' · ' + t('<b>{n}</b> componentes', { n: translation.placements.length })
+      + ' · ' + t('<b>{n}</b> jumpers', { n: translation.jumpers.length }) + '.';
+    if (translation.totalLength) msg += ' ' + t('Longitud total: {n}.', { n: translation.totalLength });
+    if (translation.balance && translation.balance.applied) {
+      msg += ' ' + t('Densidad {a}% → {b}% en {n} pasada(s).', {
+        a: Math.round(translation.balance.densityBefore * 100),
+        b: Math.round(translation.balance.densityAfter * 100),
+        n: translation.balance.passes
+      });
+    }
+    if (translation.balance && translation.balance.vMoved) {
+      msg += ' ' + t('{n} movidos verticalmente.', { n: translation.balance.vMoved });
+    }
+    if (translation.problems && translation.problems.length) {
+      msg += ' ' + t('Avisos: ') + translation.problems.map(x => t(x)).join(' · ');
+    }
+    $summary.innerHTML = msg;
+  }
+
+  applySelection();
+  refreshView();
+  updateGuideUI();
+}

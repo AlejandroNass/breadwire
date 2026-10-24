@@ -1,0 +1,173 @@
+/* ============================================================
+   Simulador · vista 2D del montaje
+   ------------------------------------------------------------
+   La misma colocación que calcula `layout.js`, dibujada como una
+   placa con las piezas puestas: resistencias con sus bandas de color
+   reales, LED que se encienden con la corriente que los atraviesa,
+   cables por red y el valor/medida de cada pieza al lado.
+
+   No es el traductor de protoboard (ese vive en js/protoboard y no se
+   toca): es la vista física del simulador, para ver dónde queda cada
+   cosa y qué tensión hay en cada rama.
+   ============================================================ */
+
+import { LED_COLORS } from './model.js';
+import { compValue, compMeasure, resistorBands, fmtV } from './format.js';
+import { netColor } from './schematic.js';
+
+const BOARD_BG = '#0d4a38';
+const BOARD_BG2 = '#0a3b2d';
+const BOARD_HOLE = '#0b4232';
+const BOARD_EDGE = '#17795c';
+const INK = '#e9f4ee';
+const INK_DIM = '#9dbfb1';
+
+function pointsToPath(pts) {
+  return pts.map((p, i) => (i ? 'L' : 'M') + p.x + ' ' + p.y).join(' ');
+}
+
+/* Cuerpo de cada pieza, en coordenadas locales (centro en 0,0). */
+function body2d(comp, lead) {
+  const L = lead;
+  const out = [];
+
+  switch (comp.type) {
+    case 'resistor': {
+      const bands = resistorBands(comp.value);
+      out.push(`<path class="ld" d="M${-L} 0h${L - 39}M39 0h${L - 39}"/>`);
+      out.push('<rect x="-39" y="-13" width="78" height="26" rx="4" fill="#d9c9a3" stroke="#8a7a58" stroke-width="1.4"/>');
+      /* Bandas: dos dígitos, multiplicador y tolerancia. */
+      out.push(`<rect x="-26" y="-13" width="7" height="26" fill="${bands[0]}"/>`);
+      out.push(`<rect x="-15" y="-13" width="7" height="26" fill="${bands[1]}"/>`);
+      out.push(`<rect x="-4" y="-13" width="7" height="26" fill="${bands[2]}"/>`);
+      out.push(`<rect x="20" y="-13" width="5" height="26" fill="${bands[3]}"/>`);
+      break;
+    }
+    case 'vsource': {
+      out.push(`<path class="ld" d="M${-L} 0h${L - 24}M24 0h${L - 24}"/>`);
+      out.push('<rect x="-24" y="-32" width="48" height="64" rx="6" fill="#1f2937" stroke="#4b5563" stroke-width="1.6"/>');
+      out.push('<rect x="-24" y="-32" width="48" height="12" rx="6" fill="#374151"/>');
+      out.push('<circle cx="-12" cy="-26" r="3.4" fill="#cbd5e1"/>');
+      out.push(`<text class="t2d-v" x="0" y="6">${fmtV(comp.value)}</text>`);
+      out.push('<text class="t2d-plus" x="-6" y="-38">+</text>');
+      break;
+    }
+    case 'isource': {
+      out.push(`<path class="ld" d="M${-L} 0h${L - 28}M28 0h${L - 28}"/>`);
+      out.push('<circle cx="0" cy="0" r="28" fill="#1f2937" stroke="#4b5563" stroke-width="1.6"/>');
+      out.push('<path d="M-10 0h20M6-6 14 0 6 6" fill="none" stroke="#93c5fd" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>');
+      break;
+    }
+    case 'diode': {
+      out.push(`<path class="ld" d="M${-L} 0h${L - 26}M26 0h${L - 26}"/>`);
+      out.push('<rect x="-26" y="-11" width="52" height="22" rx="11" fill="#111827" stroke="#4b5563" stroke-width="1.4"/>');
+      out.push('<rect x="12" y="-11" width="7" height="22" fill="#e5e7eb"/>');
+      break;
+    }
+    case 'led': {
+      const c = LED_COLORS[comp.color] || LED_COLORS.red;
+      out.push(`<path class="ld" d="M${-L} 0h${L - 26}M26 0h${L - 26}"/>`);
+      out.push('<rect x="-26" y="-9" width="52" height="18" rx="4" fill="#111827" stroke="#4b5563" stroke-width="1.4"/>');
+      out.push(`<path d="M-26 0h52" stroke="${c.rgb}" stroke-width="3" opacity=".55"/>`);
+      out.push(`<circle cx="0" cy="0" r="17" fill="${c.rgb}" opacity=".9" stroke="rgba(0,0,0,.35)" stroke-width="1.2"/>`);
+      out.push('<circle cx="-5" cy="-5" r="4" fill="#fff" opacity=".55"/>');
+      break;
+    }
+    case 'switch': {
+      out.push(`<path class="ld" d="M${-L} 0h${L - 30}M30 0h${L - 30}"/>`);
+      out.push('<rect x="-30" y="-8" width="60" height="16" rx="4" fill="#1f2937" stroke="#4b5563" stroke-width="1.4"/>');
+      out.push('<circle cx="-20" cy="0" r="3.5" fill="#cbd5e1"/><circle cx="20" cy="0" r="3.5" fill="#cbd5e1"/>');
+      out.push(comp.closed
+        ? '<rect x="-20" y="-3" width="40" height="6" rx="3" fill="#cbd5e1"/>'
+        : '<path d="M-18 0 16-16" stroke="#cbd5e1" stroke-width="5" stroke-linecap="round"/>');
+      break;
+    }
+    case 'ground': {
+      out.push('<path class="ld" d="M0-30v20"/>');
+      out.push('<path d="M-18-10h36" stroke="#cbd5e1" stroke-width="3.5" stroke-linecap="round"/>');
+      out.push('<path d="M-11-2h22" stroke="#cbd5e1" stroke-width="3.5" stroke-linecap="round"/>');
+      out.push('<path d="M-5 6h10" stroke="#cbd5e1" stroke-width="3.5" stroke-linecap="round"/>');
+      break;
+    }
+    default:
+      break;
+  }
+  return out.join('');
+}
+
+export function createView2d(svgEl) {
+  function render(lay, state) {
+    if (!lay || !lay.items.length) {
+      svgEl.innerHTML = '<text class="empty2d" x="50%" y="50%" text-anchor="middle">Añade componentes en el esquemático</text>';
+      return;
+    }
+
+    const pad = 40;
+    svgEl.setAttribute('viewBox', `${-pad} ${-pad} ${lay.W + pad * 2} ${lay.H + pad * 2}`);
+    svgEl.setAttribute('preserveAspectRatio', 'xMidYMid meet');
+
+    const res = state.result && state.result.ok ? state.result : null;
+
+    /* Agujeros de la placa: una rejilla suave que da escala física. */
+    let holes = '';
+    for (let x = 26; x < lay.W; x += 26) {
+      for (let y = 26; y < lay.H; y += 26) {
+        holes += `<circle cx="${x}" cy="${y}" r="2.4" fill="${BOARD_HOLE}"/>`;
+      }
+    }
+
+    let wires = '';
+    lay.routes.forEach((r, i) => {
+      let color = '#8fb8a8';
+      if (res && res.nets) {
+        const node = res.nets.of.get(r.wire.a.comp + ':' + r.wire.a.pin);
+        if (node != null) color = netColor(node);
+      }
+      wires += `<path d="${pointsToPath(r.points)}" fill="none" stroke="${color}"
+        stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" opacity=".95"/>`;
+    });
+
+    let bodies = '';
+    for (const it of lay.items) {
+      const c = it.comp;
+      const el = res ? res.el.get(c.id) : null;
+      const led = res && res.leds ? res.leds.get(c.id) : null;
+      const glow = led ? Math.min(1, led.glow) : 0;
+
+      const isGnd = c.type === 'ground';
+      const refY = isGnd ? 32 : (c.type === 'vsource' ? -46 : -26);
+      /* En la pila el valor ya va escrito en el cuerpo: no se repite. */
+      const showVal = !isGnd && c.type !== 'vsource';
+      const meas = !isGnd && res && el && !el.ideal && !el.floating ? compMeasure(el, c) : '';
+
+      bodies += `<g class="item2d" transform="translate(${it.x} ${it.y})">
+        ${glow > 0.03 ? `<circle cx="0" cy="0" r="${26 + 26 * glow}" fill="${(LED_COLORS[c.color] || LED_COLORS.red).rgb}" opacity="${Math.min(0.7, 0.1 + glow * 0.55)}" filter="url(#v2dGlow)"/>` : ''}
+        ${body2d(c, lay.lead)}
+        <text class="t2d-ref" x="0" y="${refY}">${c.ref}</text>
+        ${showVal ? `<text class="t2d-val" x="0" y="34">${compValue(c)}</text>` : ''}
+        ${meas ? `<text class="t2d-meas" x="0" y="46">${meas}</text>` : ''}
+      </g>`;
+    }
+
+    svgEl.innerHTML = `
+      <defs>
+        <filter id="v2dGlow" x="-120%" y="-120%" width="340%" height="340%">
+          <feGaussianBlur stdDeviation="9"/>
+        </filter>
+        <linearGradient id="v2dBoard" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="${BOARD_BG}"/>
+          <stop offset="1" stop-color="${BOARD_BG2}"/>
+        </linearGradient>
+      </defs>
+      <rect x="0" y="0" width="${lay.W}" height="${lay.H}" rx="22" fill="url(#v2dBoard)" stroke="${BOARD_EDGE}" stroke-width="3"/>
+      ${holes}
+      <circle cx="18" cy="18" r="6" fill="#082c22" stroke="${BOARD_EDGE}" stroke-width="2"/>
+      <circle cx="${lay.W - 18}" cy="18" r="6" fill="#082c22" stroke="${BOARD_EDGE}" stroke-width="2"/>
+      <circle cx="18" cy="${lay.H - 18}" r="6" fill="#082c22" stroke="${BOARD_EDGE}" stroke-width="2"/>
+      <circle cx="${lay.W - 18}" cy="${lay.H - 18}" r="6" fill="#082c22" stroke="${BOARD_EDGE}" stroke-width="2"/>
+      <g class="wires2d">${wires}</g>
+      <g class="bodies2d">${bodies}</g>`;
+  }
+
+  return { render };
+}

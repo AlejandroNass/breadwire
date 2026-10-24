@@ -1,0 +1,96 @@
+/* ============================================================
+   Simulador · formato de números y valores
+   ------------------------------------------------------------
+   Un simulador se lee por los números: 4,5 V, 7,4 mA, 33 mW. Aquí
+   viven las dos funciones que los escriben, para que el esquemático,
+   el panel y la vista 2D digan exactamente lo mismo.
+   ============================================================ */
+
+import { LED_COLORS } from './model.js';
+
+/* Tres cifras significativas, sin ceros de más. */
+function sig(n, digits = 3) {
+  if (!isFinite(n)) return '—';
+  if (n === 0) return '0';
+  const a = Math.abs(n);
+  if (a >= 100) return String(Math.round(n));
+  if (a >= 10) return String(Math.round(n * 10) / 10);
+  return String(Math.round(n * 100) / 100);
+}
+
+/* 0,0045 → «4.5 mA». */
+export function si(value, unit = '') {
+  if (value == null || !isFinite(value)) return '—';
+  const a = Math.abs(value);
+  let out;
+  if (a === 0) out = '0';
+  else if (a >= 1e6) out = sig(value / 1e6) + ' M';
+  else if (a >= 1e3) out = sig(value / 1e3) + ' k';
+  else if (a >= 1) out = sig(value) + ' ';
+  else if (a >= 1e-3) out = sig(value * 1e3) + ' m';
+  else if (a >= 1e-6) out = sig(value * 1e6) + ' µ';
+  else out = value.toExponential(2) + ' ';
+  return (out + unit).trim();
+}
+
+export const fmtV = v => si(v, 'V');
+export const fmtI = i => si(i, 'A');
+export const fmtP = p => si(p, 'W');
+export const fmtR = r => si(r, 'Ω');
+
+/* Valor de placa de un componente, para la etiqueta del esquema. */
+export function compValue(comp) {
+  switch (comp.type) {
+    case 'resistor': return fmtR(comp.value);
+    case 'vsource': return fmtV(comp.value);
+    case 'isource': return fmtI(comp.value);
+    case 'diode': return fmtV(comp.value);
+    case 'led': {
+      const c = LED_COLORS[comp.color] || LED_COLORS.red;
+      return fmtV(comp.vf || c.vf);
+    }
+    case 'switch': return comp.closed ? 'cerrado' : 'abierto';
+    default: return '';
+  }
+}
+
+/* Medida de un componente ya simulado: «1.59 V · 7.4 mA». En una fuente
+   de tensión la tensión ya está en el valor de placa, así que sólo se
+   enseña la corriente (si no, «9 V» aparecía dos veces). */
+export function compMeasure(el, comp) {
+  if (!el || el.ideal || el.floating) return '';
+  if (comp && comp.type === 'vsource') return fmtI(el.i);
+  return fmtV(el.v) + ' · ' + fmtI(el.i);
+}
+
+/* ------------------------------------------------------------
+   Código de colores de resistencias (Floyd, apéndice A)
+   ------------------------------------------------------------
+   Se usa en la vista 2D para pintar las bandas reales del cuerpo.
+   ------------------------------------------------------------ */
+const BANDS = [
+  ['#1a1a1a', '#1a1a1a'], /* 0 negro */
+  ['#7a4a1e', '#7a4a1e'], /* 1 marrón */
+  ['#e03a3a', '#e03a3a'], /* 2 rojo */
+  ['#ff8c1a', '#ff8c1a'], /* 3 naranja */
+  ['#ffe14d', '#ffe14d'], /* 4 amarillo */
+  ['#4ade80', '#4ade80'], /* 5 verde */
+  ['#5b8cff', '#5b8cff'], /* 6 azul */
+  ['#a855f7', '#a855f7'], /* 7 violeta */
+  ['#9ca3af', '#9ca3af'], /* 8 gris */
+  ['#f4f8ff', '#f4f8ff']  /* 9 blanco */
+];
+
+/* Devuelve los colores de las bandas (dígitos + multiplicador + tolerancia). */
+export function resistorBands(value) {
+  let v = Number(value);
+  if (!isFinite(v) || v <= 0) return ['#1a1a1a', '#1a1a1a', '#7a4a1e', '#d4af37'];
+  let exp = Math.floor(Math.log10(v)) - 1;
+  let digits = Math.round(v / Math.pow(10, exp));
+  if (digits >= 100) { digits = Math.round(digits / 10); exp += 1; }
+  if (digits < 10) { digits *= 10; exp -= 1; }
+  const d1 = Math.floor(digits / 10) % 10;
+  const d2 = digits % 10;
+  const mult = Math.max(0, Math.min(9, exp));
+  return [BANDS[d1][0], BANDS[d2][0], BANDS[mult][0], '#d4af37'];
+}

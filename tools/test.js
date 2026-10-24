@@ -1,0 +1,144 @@
+'use strict';
+
+/* Un solo comando para todas las suites: `node tools/test.js`.
+
+   No hace falta `npm` ni `package.json` —el proyecto no tiene dependencias de
+   ejecución a propósito—, así que el «npm test» es este script.
+
+     node tools/test.js           las 25 suites (las dos lentas incluidas)
+     node tools/test.js --fast    sin `modules` ni `multiboard` (~4 min menos)
+     node tools/test.js sim lab   sólo las que contengan «sim» o «lab»
+     node tools/test.js --list    qué hay, sin ejecutar nada
+
+   Cada suite es un proceso aparte: si una revienta, las demás siguen y el
+   código de salida es 1. Las que usan `vm` para simular el DOM necesitan
+   `--experimental-vm-modules`; aquí ya se les pasa.
+*/
+const { spawn } = require('node:child_process');
+const path = require('node:path');
+const fs = require('node:fs');
+
+const RAIZ = path.resolve(__dirname, '..');
+const TESTS = path.join(RAIZ, 'tests');
+
+/* `slow`: tarda minutos de cálculo real (no está colgada; ver PROYECTO §7).
+   `vm`:   necesita --experimental-vm-modules. */
+const SUITES = [
+  { file: 'translator.test.js' },
+  { file: 'catalog-097.test.js' },
+  { file: 'catalog-all.test.js', vm: true },
+  { file: 'digital.test.js' },
+  { file: 'lib.test.js' },
+  { file: 'lab.test.js' },
+  { file: 'analyze.test.js' },
+  { file: 'chip-symbols.test.js', vm: true },
+  { file: 'board-layout.test.js', vm: true },
+  { file: 'parity.test.js' },
+  { file: 'bridge.test.js' },
+  { file: 'truth-e2e.test.js' },
+  { file: 'i18n.test.js' },
+  { file: 'lab-to-circuit.test.js' },
+  { file: 'lab-to-table.test.js', vm: true },
+  { file: 'board-views.test.js' },
+  { file: 'guide.test.js' },
+  { file: 'table-to-board.test.js' },
+  { file: 'rows.test.js' },
+  { file: 'clock.test.js' },
+  { file: 'cable-surface.test.js' },
+  { file: 'sim.test.js', vm: true },
+  { file: 'mute-parts.test.js', vm: true },
+  { file: 'export.test.js' },
+  { file: 'logisim-parity.test.js' },
+  { file: 'vectors.test.js' },
+  { file: 'rotate.test.js' },
+  { file: 'symbols.test.js' },
+  { file: 'circ-import.test.js' },
+  { file: 'appearance.test.js' },
+  { file: 'sub-layout.test.js' },
+  { file: 'logisim-ttl.test.js' },
+  { file: 'vhdl.test.js' },
+  { file: 'logisim-menus.test.js' },
+  { file: 'modules.test.js', vm: true, slow: true },
+  { file: 'multiboard.test.js', vm: true, slow: true }
+];
+
+const args = process.argv.slice(2);
+const soloLista = args.includes('--list');
+const rapido = args.includes('--fast');
+const filtros = args.filter(a => !a.startsWith('--'));
+
+const elegidas = SUITES.filter(s =>
+  (!rapido || !s.slow) && (!filtros.length || filtros.some(f => s.file.includes(f)))
+);
+
+if (soloLista) {
+  for (const s of elegidas) {
+    console.log(`${s.vm ? 'vm ' : '   '}${s.slow ? 'lenta ' : '      '}${s.file}`);
+  }
+  process.exit(0);
+}
+
+/* De la salida de cada suite se saca el número de comprobaciones. Cada una
+   lo dice a su manera; estas expresiones cubren las tres formas que hay. */
+function contar(texto) {
+  let m = texto.match(/(\d+)\s+ok,\s+(\d+)\s+fallid/);
+  if (m) return { ok: Number(m[1]), ko: Number(m[2]) };
+  m = texto.match(/(\d+)\s+correctas,\s+(\d+)\s+fallidas/);
+  if (m) return { ok: Number(m[1]), ko: Number(m[2]) };
+  m = texto.match(/(\d+)\s+ok,\s+(\d+)\s+fallos/);
+  if (m) return { ok: Number(m[1]), ko: Number(m[2]) };
+  const oks = (texto.match(/^ok\b/gm) || []).length;
+  if (oks) return { ok: oks, ko: (texto.match(/^FALLO\b/gm) || []).length };
+  return { ok: 0, ko: 0 };
+}
+
+function correr(s) {
+  return new Promise(resolve => {
+    const t0 = Date.now();
+    const flags = s.vm ? ['--experimental-vm-modules'] : [];
+    const p = spawn(process.execPath, [...flags, path.join(TESTS, s.file)], {
+      cwd: RAIZ, stdio: ['ignore', 'pipe', 'pipe']
+    });
+    let salida = '';
+    p.stdout.on('data', d => { salida += d.toString(); });
+    p.stderr.on('data', d => { salida += d.toString(); });
+    p.on('close', code => {
+      const { ok, ko } = contar(salida);
+      resolve({
+        file: s.file, code, ok, ko,
+        seg: (Date.now() - t0) / 1000,
+        fallo: code !== 0,
+        salida
+      });
+    });
+  });
+}
+
+(async () => {
+  console.log(`Ejecutando ${elegidas.length} suites…\n`);
+  const res = [];
+  for (const s of elegidas) {
+    const r = await correr(s);
+    res.push(r);
+    const marca = r.fallo ? 'FALLA' : '  ok ';
+    console.log(`${marca} ${s.file.padEnd(26)} ${String(r.ok).padStart(4)} ok` +
+      `${r.ko ? ' · ' + r.ko + ' fallos' : ''}   ${r.seg.toFixed(1)} s`);
+    if (r.fallo) {
+      /* Se enseña el final de la suite que ha fallado, que es donde está la
+         pista: el aserto y lo que salió. */
+      const cola = r.salida.trim().split('\n').slice(-12).join('\n');
+      console.log(cola.replace(/^/gm, '        '));
+    }
+  }
+
+  const ok = res.reduce((a, r) => a + r.ok, 0);
+  const ko = res.reduce((a, r) => a + r.ko, 0);
+  const fallidas = res.filter(r => r.fallo);
+  const seg = res.reduce((a, r) => a + r.seg, 0);
+  console.log(`\n${res.length - fallidas.length}/${res.length} suites · ` +
+    `${ok} comprobaciones ok · ${ko} fallos · ${seg.toFixed(0)} s`);
+  if (fallidas.length) {
+    console.log('Fallan: ' + fallidas.map(r => r.file).join(', '));
+    process.exitCode = 1;
+  }
+})();

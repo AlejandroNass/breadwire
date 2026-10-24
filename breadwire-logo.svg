@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48" role="img" aria-label="breadwire">
+  <title>breadwire</title>
+  <desc>Una rebanada de pan atravesada por un cable que termina en un LED encendido.</desc>
+  <defs>
+    <linearGradient id="bwWire" x1="44" y1="36" x2="24" y2="22" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#b87333"/>
+      <stop offset=".5" stop-color="#d4af37"/>
+      <stop offset="1" stop-color="#00e0ff"/>
+    </linearGradient>
+    <filter id="bwSoft" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="2"/>
+    </filter>
+    <filter id="bwLed" x="-250%" y="-250%" width="600%" height="600%">
+      <feGaussianBlur stdDeviation="2.4" result="g"/>
+      <feMerge>
+        <feMergeNode in="g"/>
+        <feMergeNode in="g"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <path d="M8,41.5 L8,19 C8,12.4 12.6,7.8 18.2,7.8 C21.6,7.8 23.3,9.9 24,11.6 C24.7,9.9 26.4,7.8 29.8,7.8 C35.4,7.8 40,12.4 40,19 L40,41.5 Z"
+        fill="#f2e8d5" fill-opacity=".10" stroke="#c08a4e" stroke-width="2.4" stroke-linejoin="round"/>
+  <g fill="#f2e8d5" fill-opacity=".30">
+    <circle cx="15" cy="17" r="1.15"/>
+    <circle cx="24" cy="17" r="1.15"/>
+    <circle cx="33" cy="17" r="1.15"/>
+    <circle cx="15" cy="34" r="1.15"/>
+    <circle cx="24" cy="34" r="1.15"/>
+    <circle cx="33" cy="34" r="1.15"/>
+  </g>
+
+  <path d="M44,36 L33,36 L33,28 L24,28 L24,22" fill="none" stroke="#00e0ff" stroke-opacity=".5"
+        stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" filter="url(#bwSoft)"/>
+  <path d="M44,36 L33,36 L33,28 L24,28 L24,22" fill="none" stroke="url(#bwWire)"
+        stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <circle cx="24" cy="22" r="3.2" fill="#00e0ff" filter="url(#bwLed)"/>
+  <circle cx="24" cy="22" r="1.5" fill="#f2fbff"/>
+</svg>

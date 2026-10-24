@@ -1,0 +1,72 @@
+'use strict';
+
+// Minimal DOM/storage doubles for module integration tests; not a browser renderer.
+const vm = require('node:vm');
+
+/* Temporizadores. Antes eran `()=>1`: el callback NUNCA se ejecutaba. Con eso,
+   cualquier trozo de la app que espere un fotograma (`requestAnimationFrame`)
+   o un `setTimeout` se quedaba esperando para siempre y la suite se colgaba
+   sin decir por qué (pasaba en `modules.test.js` al quitar los rieles).
+   Ahora se apoyan en los temporizadores reales de Node, que es lo que hace un
+   navegador: el callback llega en el siguiente turno, no en el mismo.
+   `BW_STUB_TIMERS=0` devuelve el comportamiento mudo de antes. */
+const REAL_TIMERS = process.env.BW_STUB_TIMERS !== '0';
+const later = (fn, ms) => (REAL_TIMERS ? setTimeout(fn, ms || 0) : 1);
+const cancel = id => { if (REAL_TIMERS) clearTimeout(id); };
+
+function environment() {
+  const elements = new Map(), storage = new Map(), events = [];
+  class Element {
+    constructor(id) {
+      this.id = id; this.innerHTML = ''; this.textContent = ''; this.value = '';
+      this.checked = false; this.hidden = false; this.disabled = false;
+      this.style = {}; this.dataset = {}; this.attributes = {};
+      this.clientWidth = 960; this.clientHeight = 640;
+      this.scrollLeft = 0; this.scrollTop = 0;
+      this.viewBox = {baseVal:{x:0,y:0,width:960,height:640}};
+      const classes = new Set();
+      this.classList = {
+        add: (...names) => names.forEach(n=>classes.add(n)),
+        remove: (...names) => names.forEach(n=>classes.delete(n)),
+        contains: n=>classes.has(n),
+        toggle: (n,on) => { const next=on ?? !classes.has(n); if(next) classes.add(n);else classes.delete(n);return next; }
+      };
+      this.listeners = [];
+    }
+    addEventListener(type, fn, options) { this.listeners.push({type,fn});events.push([this.id,type,options]); }
+    setAttribute(k,v) { this.attributes[k] = String(v); if(k==='viewBox') { const [x,y,width,height]=String(v).split(' ').map(Number);this.viewBox.baseVal={x,y,width,height}; } }
+    getAttribute(k) { return this.attributes[k] ?? null; }
+    querySelectorAll() { return []; }
+    querySelector() { return null; }
+    closest() { return null; }
+    appendChild() {}
+    removeChild() {}
+    remove() {}
+    click() { this.fire('click'); }
+    fire(type, extra={}) { for(const l of this.listeners) if(l.type===type) l.fn({target:this,preventDefault(){},stopPropagation(){},...extra}); }
+    getBoundingClientRect() { return { left:0, top:0, width:960, height:640 }; }
+    getScreenCTM() { return { inverse(){return this;} }; }
+    createSVGPoint() { return { x:0,y:0,matrixTransform(){return {x:this.x,y:this.y};} }; }
+  }
+  const get = id => { if(!elements.has(id)) elements.set(id,new Element(id));return elements.get(id); };
+  const sandbox = {
+    console,
+    setTimeout: (fn, ms, ...args) => later(() => fn(...args), ms),
+    clearTimeout: cancel,
+    setInterval: (fn, ms, ...args) => (REAL_TIMERS ? setInterval(fn, ms, ...args) : 1),
+    clearInterval: id => { if (REAL_TIMERS) clearInterval(id); },
+    requestAnimationFrame: fn => later(() => fn(Date.now())),
+    cancelAnimationFrame: cancel,
+    document: { getElementById:get, querySelector:s=>get(s), querySelectorAll:()=>[],createElement:n=>get(n),createElementNS:(_,n)=>get(n),body:get('body'),documentElement:get('html') },
+    localStorage: {getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,String(v)),removeItem:k=>storage.delete(k)},
+    getComputedStyle:()=>({paddingLeft:'0',paddingTop:'0'}),
+    navigator: { clipboard: {writeText:()=>Promise.resolve()} },
+    confirm:()=>true, Blob, URL: {createObjectURL:()=> 'blob:mock',revokeObjectURL(){}},
+    FileReader: class { readAsText(file) { this.onload({target:{result:file}}); } },
+    addEventListener:(...args)=>get('window').addEventListener(...args)
+  };
+  sandbox.window = sandbox;
+  return {context:vm.createContext(sandbox), elements,storage,events,get};
+}
+
+module.exports = environment;

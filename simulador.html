@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>breadwire · Simulador de circuitos (beta)</title>
+<link rel="icon" type="image/svg+xml" href="breadwire-logo.svg">
+<link rel="stylesheet" href="css/fonts.css">
+<script>
+/* Aplica el tema guardado antes del primer pintado (evita el parpadeo).
+   Mismo comportamiento que el resto de vistas: el simulador hereda el tema. */
+(function(){try{var B=['default','dark','midnight','neon','light','sepia'];var t=JSON.parse(localStorage.getItem('wireboard.theme.v1')||'null')||{};var base=B.indexOf(t.base)>=0?t.base:'default';var accent=base==='default'?'#00e0ff':(t.accent||'#00e0ff');var hex=String(accent).replace('#','');if(hex.length===3)hex=hex[0]+hex[0]+hex[1]+hex[1]+hex[2]+hex[2];var n=parseInt(hex,16);if(isNaN(n))n=0x00e0ff;var d=document.documentElement;d.setAttribute('data-theme',base);d.style.setProperty('--accent',accent);d.style.setProperty('--accent-rgb',((n>>16)&255)+', '+((n>>8)&255)+', '+(n&255));}catch(_){}})();
+</script>
+<script>
+/* Idioma guardado antes del primer pintado: si no es español se oculta la
+   interfaz hasta que el traductor la reescriba. La clase la retira
+   `initI18n()`; el temporizador es sólo una red de seguridad. */
+(function(){try{var l=localStorage.getItem('wireboard.lang.v1')||'en';var d=document.documentElement;d.setAttribute('lang',l);if(l!=='es'){d.className=(d.className?d.className+' ':'')+'i18n-pending';setTimeout(function(){d.classList.remove('i18n-pending');},2500);}}catch(_){}})();
+</script>
+<!-- three.js para la vista 3D. El importmap va ANTES de cualquier módulo:
+     si se adelantara `i18n-boot`, el navegador lo ignoraría y `three` no
+     se resolvería. Mismo patrón que protoboard3d.html. -->
+<script type="importmap">
+{
+  "imports": {
+    "three": "./vendor/three/build/three.module.js",
+    "three/addons/": "./vendor/three/addons/"
+  }
+}
+</script>
+<script type="module" src="js/i18n-boot.js"></script>
+<link rel="stylesheet" href="css/theme.css">
+<link rel="stylesheet" href="css/sim.css">
+<link rel="stylesheet" href="css/shell.css">
+</head>
+<body>
+
+<header class="sim-head">
+  <a class="sim-brand" href="home.html" title="Ir a la pantalla de inicio">
+    <svg class="mark" viewBox="0 0 48 48" fill="none" aria-hidden="true"><defs><linearGradient id="bwWire" x1="44" y1="36" x2="24" y2="22" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="var(--metal-copper)"/><stop offset=".5" stop-color="var(--metal-solder)"/><stop offset="1" stop-color="var(--accent)"/></linearGradient><filter id="bwSoft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2"/></filter><filter id="bwLed" x="-250%" y="-250%" width="600%" height="600%"><feGaussianBlur stdDeviation="2.4" result="g"/><feMerge><feMergeNode in="g"/><feMergeNode in="g"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><path d="M8,41.5 L8,19 C8,12.4 12.6,7.8 18.2,7.8 C21.6,7.8 23.3,9.9 24,11.6 C24.7,9.9 26.4,7.8 29.8,7.8 C35.4,7.8 40,12.4 40,19 L40,41.5 Z" fill="var(--bread-crumb)" fill-opacity=".12" stroke="var(--bread-crust)" stroke-width="2.4" stroke-linejoin="round"/><g fill="var(--bread-crumb)" fill-opacity=".32"><circle cx="15" cy="17" r="1.15"/><circle cx="24" cy="17" r="1.15"/><circle cx="33" cy="17" r="1.15"/><circle cx="15" cy="34" r="1.15"/><circle cx="24" cy="34" r="1.15"/><circle cx="33" cy="34" r="1.15"/></g><path d="M44,36 L33,36 L33,28 L24,28 L24,22" stroke="var(--accent)" stroke-opacity=".5" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" filter="url(#bwSoft)"/><path d="M44,36 L33,36 L33,28 L24,28 L24,22" stroke="url(#bwWire)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="22" r="3.2" fill="var(--accent)" filter="url(#bwLed)"/><circle cx="24" cy="22" r="1.5" fill="#f2fbff"/></svg>
+    <h1>breadwire</h1>
+  </a>
+  <span class="sim-beta">beta</span>
+</header>
+
+<div class="sim-tools">
+  <div class="sim-tabs" role="tablist" aria-label="Vista del circuito">
+    <button class="sim-tab on" id="tabSch" type="button" data-view="sch" role="tab" aria-selected="true" aria-controls="view-sch">
+      <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h6M15 6h6"/><rect x="9" y="3.6" width="6" height="4.8" rx="1"/><path d="M3 18h3"/><path d="M18 18h3"/><path d="M6 15.5 10.5 20.5M6 20.5 10.5 15.5"/><path d="M10.5 18h7.5"/></svg>
+      Esquemático
+    </button>
+    <button class="sim-tab" id="tab2d" type="button" data-view="2d" role="tab" aria-selected="false" aria-controls="view-2d">
+      <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="2"/><path d="M2.5 9.5h19M2.5 14.5h19"/><circle cx="6" cy="7.2" r=".8"/><circle cx="6" cy="12" r=".8"/><circle cx="6" cy="17" r=".8"/></svg>
+      2D
+    </button>
+    <button class="sim-tab" id="tab3d" type="button" data-view="3d" role="tab" aria-selected="false" aria-controls="view-3d">
+      <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.8 21 7.4v9.2L12 21.2 3 16.6V7.4z"/><path d="M3 7.4 12 12l9-4.6M12 12v9.2"/></svg>
+      3D
+    </button>
+  </div>
+
+  <span class="sim-sep"></span>
+
+  <button class="sim-tool on" id="btnSelect" type="button" title="Seleccionar y mover componentes">Seleccionar <kbd>V</kbd></button>
+  <button class="sim-tool" id="btnWire" type="button" title="Tender un cable entre dos patas">Cable <kbd>W</kbd></button>
+  <button class="sim-tool" id="btnRotate" type="button" title="Girar el componente seleccionado">Rotar <kbd>R</kbd></button>
+  <button class="sim-tool" id="btnDelete" type="button" title="Borrar lo seleccionado">Borrar <kbd>Supr</kbd></button>
+  <button class="sim-tool" id="btnClear" type="button" title="Empezar un circuito vacío">Limpiar</button>
+
+  <span class="sim-sep"></span>
+
+  <button class="sim-tool on" id="btnMeasures" type="button" title="Mostrar u ocultar las medidas sobre el dibujo">Medidas</button>
+  <button class="sim-tool" id="btnSim" type="button" title="Volver a resolver el circuito">Simular</button>
+
+  <span class="sim-sep"></span>
+  <label class="sim-pick">
+    <span>Ejemplo</span>
+    <select id="exampleSel" aria-label="Circuito de ejemplo"></select>
+  </label>
+</div>
+
+<main class="sim-body">
+  <aside class="sim-pal" id="palette" aria-label="Paleta de componentes"></aside>
+
+  <div class="sim-stage">
+    <div class="sim-view on" id="view-sch"><svg id="svgSch" role="img" aria-label="Esquemático del circuito"></svg></div>
+    <div class="sim-view" id="view-2d"><svg id="svg2d" role="img" aria-label="Vista 2D del montaje"></svg></div>
+    <div class="sim-view" id="view-3d"><canvas id="three3d"></canvas></div>
+  </div>
+
+  <aside class="sim-panel">
+    <section>
+      <div class="sec-h">Componente</div>
+      <div id="panelElem"></div>
+    </section>
+    <section class="grow">
+      <div class="sec-h">Nodos</div>
+      <ul id="panelNodes"></ul>
+    </section>
+  </aside>
+</main>
+
+<div class="sim-status">
+  <div id="status" role="status" aria-live="polite"></div>
+  <div class="spacer"></div>
+  <div class="keys">
+    <span><kbd>V</kbd>Seleccionar</span>
+    <span><kbd>W</kbd>Cable</span>
+    <span><kbd>R</kbd>Rotar</span>
+    <span><kbd>Supr</kbd>Borrar</span>
+  </div>
+</div>
+
+<script type="module" src="js/sim/app.js"></script>
+<script type="module" src="js/shell.js"></script>
+</body>
+</html>

@@ -1,0 +1,368 @@
+/* ============================================================
+   breadwire · pantalla de inicio (home.html)
+   ------------------------------------------------------------
+   Capa nueva y aislada: no toca editor.css ni protoboard.css.
+   Consume los mismos tokens de css/theme.css, así que hereda los
+   seis temas base y el color de acento sin duplicar nada.
+   Prefijo de clases: lnd- (landing).
+   ============================================================ */
+
+html,body{height:100%;margin:0}
+body{
+  font-family:var(--sans);
+  color:var(--text);
+  background:var(--bg);
+  background-image:var(--body-glow);
+  overflow:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+
+/* ---------- Cabecera: iconos + tuerca de configuración ----------
+   La tuerca la cuelga js/theme.js de este <header>; queda a la derecha
+   de los dos iconos. La barra es transparente para no competir con la
+   portada, y solo captura clics en sus controles. */
+.lnd-head{
+  position:fixed;top:0;left:0;right:0;z-index:35;
+  display:flex;align-items:center;justify-content:flex-end;gap:10px;
+  padding:14px 16px;pointer-events:none;
+}
+.lnd-head .hdr-settings{pointer-events:auto}
+.lnd-icons{display:flex;gap:10px;pointer-events:auto}
+.lnd-ic{
+  width:42px;height:42px;padding:0;
+  display:inline-flex;align-items:center;justify-content:center;
+  border-radius:12px;cursor:pointer;
+  color:var(--text-dim);
+  background:var(--glass-2);
+  border:1px solid var(--glass-border);
+  box-shadow:var(--glass-specular);
+  backdrop-filter:blur(var(--blur-2));-webkit-backdrop-filter:blur(var(--blur-2));
+  transition:color .2s,border-color .2s,transform .15s,background .2s;
+}
+.lnd-ic svg{width:22px;height:22px;display:block}
+.lnd-ic:hover{
+  color:var(--accent);border-color:rgba(var(--accent-rgb),.45);
+  background:var(--glass-3);transform:translateY(-1px);
+}
+.lnd-ic:focus-visible{outline:2px solid var(--accent-ink);outline-offset:2px}
+
+/* ---------- Héroe: logo grande + nombre + botón play ---------- */
+.lnd-hero{
+  position:absolute;inset:0;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:6px;padding:24px;text-align:center;
+  animation:lndIn .5s ease both;
+}
+@keyframes lndIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.lnd-hero{animation:none}}
+
+.lnd-mark{
+  width:min(180px,38vw);height:min(180px,38vw);
+  filter:drop-shadow(0 0 26px rgba(var(--accent-rgb),.45));
+}
+.lnd-name{
+  margin:2px 0 0;font-size:clamp(38px,7vw,64px);font-weight:600;letter-spacing:.02em;
+  line-height:1.05;
+  background:linear-gradient(90deg,var(--head-grad-a),var(--head-grad-b));
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.lnd-tag{
+  margin:0;max-width:32ch;font-size:clamp(13px,2.4vw,15px);
+  color:var(--text-dim);line-height:1.5;
+}
+.lnd-play{
+  margin-top:26px;
+  display:inline-flex;align-items:center;gap:12px;
+  padding:14px 30px 14px 20px;border-radius:999px;
+  cursor:pointer;border:1px solid rgba(var(--accent-rgb),.5);
+  color:#04121a;
+  font:600 17px var(--sans);letter-spacing:.01em;
+  background:radial-gradient(circle at 32% 25%,rgba(var(--accent-rgb),1),rgba(var(--accent-rgb),.82));
+  box-shadow:0 0 0 1px rgba(255,255,255,.14) inset,0 14px 40px rgba(var(--accent-rgb),.35);
+  transition:transform .18s,box-shadow .25s,filter .2s;
+}
+.lnd-play-ico{width:30px;height:30px;flex:none;display:inline-flex;align-items:center;justify-content:center;
+  border-radius:50%;background:rgba(255,255,255,.22)}
+.lnd-play-ico svg{width:19px;height:19px;display:block}
+.lnd-play-txt{white-space:nowrap}
+.lnd-play:hover{transform:scale(1.05);box-shadow:0 0 0 1px rgba(255,255,255,.2) inset,0 18px 54px rgba(var(--accent-rgb),.5)}
+.lnd-play:active{transform:scale(.98)}
+.lnd-play:focus-visible{outline:2px solid var(--accent-ink);outline-offset:4px}
+.lnd-play[aria-expanded="true"]{filter:brightness(.92)}
+.lnd-hint{margin:14px 0 0;font-size:12.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--text-mute)}
+.lnd-hint b{color:var(--accent-ink);font-weight:600}
+
+/* ---------- Menú lateral izquierdo ---------- */
+.lnd-scrim{
+  position:fixed;inset:0;z-index:40;
+  background:rgba(0,0,0,.5);
+  backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px);
+  opacity:0;transition:opacity .28s;
+}
+.lnd-scrim.show{opacity:1}
+.lnd-menu{
+  position:fixed;top:0;left:0;bottom:0;z-index:50;
+  width:min(360px,86vw);padding:20px 18px;
+  display:flex;flex-direction:column;gap:16px;
+  background:var(--glass-solid);
+  border-right:1px solid var(--glass-border);
+  box-shadow:var(--glass-shadow);
+  backdrop-filter:blur(var(--blur-3));-webkit-backdrop-filter:blur(var(--blur-3));
+  transform:translateX(-104%);
+  transition:transform .32s cubic-bezier(.22,.61,.36,1);
+  visibility:hidden;
+}
+.lnd-menu.open{transform:none;visibility:visible}
+@media (prefers-reduced-motion:reduce){.lnd-menu{transition:none}}
+.lnd-menu-head{display:flex;align-items:center;justify-content:space-between}
+.lnd-menu-head h2{margin:0;font-size:13px;font-weight:500;letter-spacing:.16em;text-transform:uppercase;color:var(--text-mute)}
+.lnd-x{
+  width:34px;height:34px;border-radius:9px;cursor:pointer;
+  display:inline-flex;align-items:center;justify-content:center;
+  font-size:16px;line-height:1;color:var(--text-dim);
+  background:var(--glass-control);border:1px solid var(--glass-border);
+  transition:color .2s,background .2s;
+}
+.lnd-x:hover{color:var(--text);background:var(--glass-control-hi)}
+
+.lnd-nav{display:flex;flex-direction:column;gap:8px}
+.lnd-item{
+  display:flex;flex-direction:column;gap:3px;
+  padding:12px 14px;border-radius:12px;text-decoration:none;
+  color:var(--text);border:1px solid transparent;
+  background:var(--glass-control);
+  transition:background .2s,border-color .2s,transform .15s;
+}
+.lnd-item:hover{background:var(--glass-control-hi);border-color:var(--glass-border);transform:translateX(2px)}
+.lnd-item:focus-visible{outline:2px solid var(--accent-ink);outline-offset:2px}
+.lnd-item-main{
+  flex-direction:row;align-items:center;gap:12px;
+  border-color:rgba(var(--accent-rgb),.35);
+  background:linear-gradient(180deg,rgba(var(--accent-rgb),.16),rgba(var(--accent-rgb),.06));
+}
+.lnd-item-main:hover{border-color:rgba(var(--accent-rgb),.6)}
+.lnd-item-main .lnd-ico{
+  width:34px;height:34px;flex:none;border-radius:9px;
+  display:inline-flex;align-items:center;justify-content:center;
+  color:var(--accent);background:rgba(var(--accent-rgb),.14);
+}
+.lnd-item-main .lnd-ico svg{width:20px;height:20px;display:block}
+
+/* Segundo entorno del menú: el simulador. Comparte forma con el traductor
+   pero no su color, para que se lean como dos puertas distintas y la beta
+   se anuncie sola. */
+.lnd-item-beta{
+  flex-direction:row;align-items:center;gap:12px;
+  border-color:rgba(var(--warn-rgb),.28);
+  background:linear-gradient(180deg,rgba(var(--warn-rgb),.10),rgba(var(--warn-rgb),.03));
+}
+.lnd-item-beta:hover{border-color:rgba(var(--warn-rgb),.5)}
+.lnd-item-beta .lnd-ico{
+  width:34px;height:34px;flex:none;border-radius:9px;
+  display:inline-flex;align-items:center;justify-content:center;
+  color:var(--warn);background:rgba(var(--warn-rgb),.14);
+}
+.lnd-item-beta .lnd-ico svg{width:20px;height:20px;display:block}
+.lnd-beta{
+  font:600 9px var(--mono);letter-spacing:.13em;text-transform:uppercase;
+  padding:2px 5px;margin-left:5px;border-radius:4px;vertical-align:2px;
+  color:var(--warn);border:1px solid rgba(var(--warn-rgb),.45);
+  background:rgba(var(--warn-rgb),.12);
+}
+/* Tercer entorno del menú: electrónica digital. Se lee como una puerta
+   distinta, en verde, para no confundirla con la beta del simulador
+   analógico (ámbar). */
+.lnd-item-digital{
+  flex-direction:row;align-items:center;gap:12px;
+  border-color:rgba(var(--ok-rgb),.28);
+  background:linear-gradient(180deg,rgba(var(--ok-rgb),.10),rgba(var(--ok-rgb),.03));
+}
+.lnd-item-digital:hover{border-color:rgba(var(--ok-rgb),.5)}
+.lnd-item-digital .lnd-ico{
+  width:34px;height:34px;flex:none;border-radius:9px;
+  display:inline-flex;align-items:center;justify-content:center;
+  color:var(--ok);background:rgba(var(--ok-rgb),.14);
+}
+.lnd-item-digital .lnd-ico svg{width:20px;height:20px;display:block}
+.dig-beta{
+  font:600 9px var(--mono);letter-spacing:.13em;text-transform:uppercase;
+  padding:2px 6px;border-radius:4px;
+  color:var(--ok);border:1px solid rgba(var(--ok-rgb),.45);
+  background:rgba(var(--ok-rgb),.12);
+}
+
+.lnd-item-t{display:block;font-size:14.5px;font-weight:500;line-height:1.2}
+.lnd-item-s{display:block;font-size:12px;color:var(--text-dim);line-height:1.35;margin-top:2px}
+
+/* ---------- Desplegable del menú ----------
+   «Traductor de esquemático» es un acordeón: al pulsarlo se abren las
+   Vistas y el Ejecutable. Nace plegado. */
+.lnd-item-txt{min-width:0}
+.lnd-acc{display:flex;flex-direction:column}
+.lnd-acc-head{width:100%;font:inherit;text-align:left;color:inherit;cursor:pointer}
+.lnd-acc-head .lnd-item-txt{flex:1}
+.lnd-chev{margin-left:auto;flex:none;color:var(--text-mute);transition:transform .2s ease}
+.lnd-acc.open .lnd-chev{transform:rotate(180deg)}
+.lnd-acc-body{display:none;flex-direction:column;gap:6px;margin-top:8px;padding-left:6px;border-left:1px solid var(--border)}
+.lnd-acc.open .lnd-acc-body{display:flex}
+.lnd-sub-label{font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--text-mute);padding:2px 0 2px 8px}
+.lnd-acc-body .lnd-item{padding:9px 12px;font-size:13.5px;background:transparent;border-color:transparent}
+.lnd-acc-body .lnd-item:hover{background:var(--glass-control);border-color:var(--glass-border)}
+/* ---------- Botón «Empecemos» (interactivo) ----------
+   Es el punto de arranque: abre la aplicación. Se usa un relleno de
+   acento translúcido con texto en `--accent-ink`, que es legible en los
+   seis temas (el acento puro no lo sería en los claros). */
+.lnd-start{
+  position:relative;overflow:hidden;
+  margin-top:10px;width:100%;
+  display:flex;align-items:center;justify-content:center;gap:10px;
+  padding:13px 16px;border-radius:12px;cursor:pointer;
+  font:500 15px var(--sans);
+  color:var(--accent-ink);
+  background:linear-gradient(180deg,rgba(var(--accent-rgb),.24),rgba(var(--accent-rgb),.10));
+  border:1px solid rgba(var(--accent-rgb),.5);
+  box-shadow:0 8px 22px rgba(var(--accent-rgb),.16), var(--glass-specular);
+  transition:transform .18s ease, box-shadow .25s ease, background .25s ease, border-color .2s ease;
+}
+.lnd-start-ico{width:18px;height:18px;flex:none;transition:transform .22s ease}
+.lnd-start:hover{
+  transform:translateY(-2px);
+  background:linear-gradient(180deg,rgba(var(--accent-rgb),.34),rgba(var(--accent-rgb),.16));
+  border-color:rgba(var(--accent-rgb),.78);
+  box-shadow:0 16px 34px rgba(var(--accent-rgb),.3), var(--glass-specular);
+}
+.lnd-start:hover .lnd-start-ico{transform:translateX(4px)}
+.lnd-start:active{transform:translateY(0) scale(.98)}
+.lnd-start:focus-visible{outline:2px solid var(--accent-ink);outline-offset:3px}
+/* Barrido de brillo al pasar el ratón. */
+.lnd-start::after{
+  content:'';position:absolute;top:0;bottom:0;left:0;width:40%;
+  background:linear-gradient(100deg,transparent,rgba(255,255,255,.45),transparent);
+  transform:translateX(-260%);pointer-events:none;
+}
+.lnd-start:hover::after{animation:lndShine .7s ease}
+
+/* ---------- Animaciones ----------
+   Todo el movimiento va bajo `prefers-reduced-motion` para no molestar a
+   quien lo tenga desactivado. */
+@media (prefers-reduced-motion: no-preference){
+  /* Los elementos del desplegable entran escalonados. */
+  .lnd-acc.open .lnd-acc-body > *{animation:lndItem .34s both}
+  .lnd-acc.open .lnd-acc-body > *:nth-child(1){animation-delay:.02s}
+  .lnd-acc.open .lnd-acc-body > *:nth-child(2){animation-delay:.07s}
+  .lnd-acc.open .lnd-acc-body > *:nth-child(3){animation-delay:.12s}
+  .lnd-acc.open .lnd-acc-body > *:nth-child(4){animation-delay:.17s}
+  .lnd-acc.open .lnd-acc-body > *:nth-child(5){animation-delay:.22s}
+  /* Latido suave alrededor del botón «Let's build». */
+  .lnd-play{position:relative}
+  .lnd-play::after{
+    content:'';position:absolute;inset:-3px;border-radius:999px;
+    border:2px solid rgba(var(--accent-rgb),.45);
+    animation:lndPulse 2.6s ease-out infinite;pointer-events:none;
+  }
+}
+@keyframes lndItem{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:none}}
+@keyframes lndPulse{0%{transform:scale(1);opacity:.55}70%{transform:scale(1.34);opacity:0}100%{opacity:0}}
+@keyframes lndShine{to{transform:translateX(420%)}}
+
+/* ---------- Modales ---------- */
+/* El `display:flex` de abajo ganaría al `display:none` que el navegador
+   da a [hidden], así que hay que reponerlo explícitamente: sin esto, el
+   modal cerrado sigue ocupando toda la pantalla y bloquea los clics. */
+.lnd-modal[hidden]{display:none}
+.lnd-scrim[hidden]{display:none}
+.lnd-modal{
+  position:fixed;inset:0;z-index:60;
+  display:flex;align-items:center;justify-content:center;padding:20px;
+  background:rgba(0,0,0,.55);
+  backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);
+  animation:lndFade .2s ease both;
+}
+@keyframes lndFade{from{opacity:0}to{opacity:1}}
+.lnd-card{
+  position:relative;width:min(560px,100%);max-height:86vh;overflow:auto;
+  padding:26px 26px 24px;border-radius:16px;
+  background:var(--glass-solid);
+  border:1px solid var(--glass-border);
+  box-shadow:var(--glass-shadow),var(--glass-specular);
+  animation:lndPop .26s cubic-bezier(.22,.61,.36,1) both;
+}
+@keyframes lndPop{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:none}}
+.lnd-card .lnd-x{position:absolute;top:14px;right:14px}
+.lnd-card h2{margin:0 0 6px;font-size:20px;font-weight:600;color:var(--text)}
+.lnd-card h3{margin:18px 0 6px;font-size:12px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:var(--text-mute)}
+.lnd-card p{margin:0 0 10px;font-size:14px;line-height:1.6;color:var(--text-dim)}
+.lnd-card p strong{color:var(--text);font-weight:500}
+.lnd-card ul{margin:0 0 6px;padding-left:20px}
+.lnd-card li{font-size:13.5px;line-height:1.6;color:var(--text-dim)}
+.lnd-card li b{color:var(--text);font-weight:500}
+.lnd-card a{color:var(--accent-ink);text-decoration:none;border-bottom:1px solid rgba(var(--accent-rgb),.4)}
+.lnd-card a:hover{border-bottom-color:var(--accent)}
+.lnd-role{margin:0 0 4px;font-size:13.5px;color:var(--text-dim)}
+.lnd-mail{display:inline-block;font-family:var(--mono);font-size:13px;margin:2px 0}
+.lnd-brandline{display:flex;align-items:center;gap:10px;margin-bottom:4px}
+.lnd-brandline svg{width:34px;height:34px;flex:none;filter:drop-shadow(0 0 10px rgba(var(--accent-rgb),.5))}
+.lnd-brandline strong{font-size:16px;font-weight:600;letter-spacing:.02em}
+
+/* ---------- Modal «¿Qué es breadwire?»: recorrido por pasos ---------- */
+.lnd-card-wide{width:min(640px,100%)}
+.lnd-about-lead{margin-bottom:16px}
+/* Fila de botones de paso: cada uno enciende su panel. */
+.lnd-steps{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px}
+.lnd-step-btn{
+  display:flex;flex-direction:column;align-items:flex-start;gap:6px;
+  padding:10px 11px;border-radius:11px;cursor:pointer;text-align:left;
+  font:inherit;color:var(--text-dim);
+  background:var(--glass-control);border:1px solid var(--glass-border);
+  transition:background .2s,border-color .2s,color .2s,transform .15s;
+}
+.lnd-step-btn:hover{background:var(--glass-control-hi);border-color:var(--border-hi);transform:translateY(-1px)}
+.lnd-step-btn:focus-visible{outline:2px solid var(--accent-ink);outline-offset:2px}
+.lnd-step-n{
+  width:22px;height:22px;flex:none;border-radius:50%;
+  display:inline-flex;align-items:center;justify-content:center;
+  font:600 12px var(--mono);
+  background:var(--glass-control-hi);color:var(--text-mute);
+  border:1px solid var(--glass-border);
+  transition:background .2s,color .2s,border-color .2s;
+}
+.lnd-step-t{font-size:12.5px;font-weight:500;line-height:1.25}
+.lnd-step-btn.on{
+  color:var(--text);
+  background:linear-gradient(180deg,rgba(var(--accent-rgb),.18),rgba(var(--accent-rgb),.06));
+  border-color:rgba(var(--accent-rgb),.55);
+}
+.lnd-step-btn.on .lnd-step-n{
+  background:rgba(var(--accent-rgb),.9);color:#04121a;border-color:transparent;
+}
+/* Paneles: solo el activo se ve. */
+.lnd-panels{position:relative;min-height:186px}
+.lnd-panel{display:none}
+.lnd-panel.on{display:block;animation:lndPanel .3s ease both}
+@keyframes lndPanel{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.lnd-panel.on{animation:none}}
+.lnd-panel h3{margin-top:0}
+.lnd-about-foot{margin-top:16px!important;padding-top:12px;border-top:1px solid var(--border);font-size:13px}
+kbd{
+  font-family:var(--mono);font-size:11.5px;padding:1px 6px;border-radius:5px;
+  background:var(--glass-control-hi);border:1px solid var(--glass-border);color:var(--text-dim);
+}
+
+/* ---------- Lista de desarrolladores (con su correo) ---------- */
+.lnd-devs{list-style:none;padding-left:0;margin:0 0 4px}
+.lnd-devs li{
+  display:flex;flex-direction:column;gap:1px;
+  padding:9px 12px;border-radius:10px;margin-bottom:7px;
+  background:var(--glass-control);border:1px solid var(--glass-border);
+}
+.lnd-dev-name{font-size:14px;font-weight:500;color:var(--text)}
+.lnd-devs .lnd-mail{margin:0;border-bottom:0}
+.lnd-uni{font-size:13.5px;color:var(--text-dim)}
+
+@media (max-width:520px){
+  .lnd-head{padding:10px 12px}
+  .lnd-ic{width:38px;height:38px}
+  .lnd-card{padding:22px 18px}
+  .lnd-steps{grid-template-columns:repeat(2,1fr)}
+  .lnd-play{padding:12px 24px 12px 16px;font-size:16px}
+}

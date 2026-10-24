@@ -1,0 +1,563 @@
+/* ============================================================
+   Electrónica digital · montaje en la protoboard
+   ------------------------------------------------------------
+   Convierte el netlist de compuertas en un MONTAJE FÍSICO:
+
+     1. normaliza el circuito a compuertas que existan en un 74LS
+        (una AND de 4 entradas se hace con dos 7408, no con magia);
+     2. reparte esas compuertas en integrados (7400, 7404, 7408…);
+     3. coloca los integrados sobre la placa;
+     4. calcula de qué agujero a qué agujero va cada cable.
+
+   La placa es una de 63 columnas (la de 830 puntos, la de siempre):
+   cada DIP-14 ocupa 7 columnas y va a caballo del canal, con los
+   pines 1-7 en la fila e y los 8-14 en la f.
+
+   Este módulo no dibuja nada: sólo geometría y datos. Lo usan igual
+   la vista 2D y la 3D, así que las dos enseñan el MISMO montaje.
+   ============================================================ */
+
+import { CHIPS, chipForGate } from './gates.js';
+import { LAB_CHIPS } from './lab/catalog.js';
+
+/* Un integrado puede venir del catálogo del laboratorio (contadores,
+   sumadores, decodificadores…) o del de compuertas (el que usa la
+   traducción automática). La geometría pregunta siempre por aquí: una
+   pata es una pata venga de donde venga. */
+const defOf = id => LAB_CHIPS[id] || CHIPS[id] || null;
+
+/* ---------- geometría de la placa ---------- */
+export const BOARD = {
+  pitch: 15,          /* separación entre agujeros, en unidades de dibujo */
+  cols: 63,
+  rows: ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j'],
+  channel: 14,        /* hueco del canal entre e y f */
+  marginX: 34,
+  marginY: 26,
+  railGap: 12         /* separación entre el par de rieles y la matriz */
+};
+
+function rowIndex(row) {
+  return BOARD.rows.indexOf(row);
+}
+
+/* Franjas verticales de la placa, de arriba abajo:
+   margen · riel + · riel − · matriz (10 filas + canal) · riel + · riel − · margen */
+export const BANDS = {
+  topPlus: 0,
+  topMinus: 1,
+  matrix: 2,
+  botPlus: 3,
+  botMinus: 4
+};
+
+function bandTop(band) {
+  const y0 = BOARD.marginY;
+  const g = BOARD.railGap;
+  switch (band) {
+    case 0: return y0;
+    case 1: return y0 + g;
+    case 2: return y0 + g * 2;
+    case 3: return y0 + g * 2 + 10 * BOARD.pitch + BOARD.channel + g;
+    default: return y0 + g * 2 + 10 * BOARD.pitch + BOARD.channel + g * 2;
+  }
+}
+
+/* Tamaño total del lienzo de la placa. `bands` = cuántas matrices
+   apiladas tiene (1 por defecto; se añaden cuando no caben los
+   integrados). */
+export function boardSize(bands = 1) {
+  const n = Math.max(1, Math.round(bands) || 1);
+  const w = BOARD.cols * BOARD.pitch + BOARD.marginX * 2;
+  const h = bandTop(4) + BOARD.railGap + BOARD.marginY + (n - 1) * bandOffset();
+  return { w, h };
+}
+
+/* Alto de una banda completa (rieles + matriz + canal + rieles). */
+export function bandOffset() {
+  return 10 * BOARD.pitch + BOARD.channel + BOARD.railGap * 4;
+}
+
+/* ---------- tiras de piezas (interruptores y LED) ----------
+   Van fuera de la placa: los interruptores a la izquierda y los LED a la
+   derecha, en una columna de arriba abajo. Con pocas piezas el paso es el
+   de siempre (44) y la caja de 34. Con muchas el paso se aprieta hasta 28
+   para que la tira no se salga del lienzo. Antes se apilaban a 44 fijo: a
+   partir de la sexta pieza se salían por abajo y no se veían ni se podían
+   pulsar — justo lo que pasa al montar un contador de 4 bits con sus ocho
+   interruptores. Si aun apretando no caben, el lienzo crece de alto (lo
+   hace `stripBottom`): la tira sigue colgando de la placa, como debe. */
+export const STRIP = {
+  top: 46,      /* altura de la primera pieza */
+  step: 44,     /* paso cómodo entre piezas */
+  minStep: 28,  /* paso mínimo: por debajo, la caja no se lee */
+  box: 34,      /* alto de la caja del interruptor */
+  gap: 12       /* aire que se deja por debajo */
+};
+
+export function stripSlots(count, boardH) {
+  const n = Math.max(0, Math.round(count) || 0);
+  if (!n) return [];
+  const avail = Math.max(60, (boardH || 276) - STRIP.top - STRIP.gap);
+  /* El paso y el alto de la caja se condicionan: cuanto más apretado el
+     paso, más baja la caja, y con la caja más baja cabe un paso algo
+     mayor. Tres pasadas bastan para que el último centro quede dentro. */
+  let step = n > 1 ? Math.min(STRIP.step, avail / (n - 1)) : STRIP.step;
+  let box = STRIP.box;
+  for (let k = 0; k < 3; k++) {
+    box = Math.min(STRIP.box, Math.max(18, step - 4));
+    if (n === 1) break;
+    step = Math.min(STRIP.step, Math.max(STRIP.minStep, (avail - box / 2) / (n - 1)));
+  }
+  box = Math.min(STRIP.box, Math.max(18, step - 4));
+  const out = [];
+  for (let i = 0; i < n; i++) out.push({ row: i, y: STRIP.top + i * step, h: box, step });
+  return out;
+}
+
+/* Último píxel que ocupa una tira de `count` piezas. La vista 2D lo usa
+   para dar alto al lienzo y el 3D para encuadrar. */
+export function stripBottom(count, boardH) {
+  const slots = stripSlots(count, boardH);
+  if (!slots.length) return 0;
+  const last = slots[slots.length - 1];
+  /* Con la caja holgada el LED lleva su nombre debajo (30 por debajo del
+     centro); apretada lo lleva al lado y basta con media caja. */
+  const bajo = last.h >= 30 ? 30 : last.h / 2;
+  return last.y + bajo + STRIP.gap;
+}
+
+/* Coordenada de un agujero de la matriz. `band` apila matrices hacia
+   abajo; la 0 es la de siempre. */
+export function holeXY(col, row, band = 0) {
+  const ri = rowIndex(row);
+  const x = BOARD.marginX + (col - 1) * BOARD.pitch + BOARD.pitch / 2;
+  const y = BOARD.marginY + BOARD.railGap * 2 + ri * BOARD.pitch
+    + (ri >= 5 ? BOARD.channel : 0) + BOARD.pitch / 2
+    + (band || 0) * bandOffset();
+  return { x, y };
+}
+
+/* Coordenada de un agujero de riel. `side` = 'top' | 'bottom',
+   `sign` = '+' | '−'. */
+export function railXY(side, sign, col, band = 0) {
+  const x = BOARD.marginX + (col - 1) * BOARD.pitch + BOARD.pitch / 2;
+  const b = side === 'top'
+    ? (sign === '+' ? BANDS.topPlus : BANDS.topMinus)
+    : (sign === '+' ? BANDS.botPlus : BANDS.botMinus);
+  return { x, y: bandTop(b) + BOARD.railGap / 2 + (band || 0) * bandOffset() };
+}
+
+/* ---------- 1. normalización a compuertas «de catálogo» ----------
+   Deja sólo: not, and2, or2, nand2, nand3, nand4, nor2, xor2.
+   Las de más entradas se hacen con un árbol de 2 entradas (que es lo
+   que haría cualquiera con las puertas que hay en el cajón). */
+export function normalizeForBoard(nl) {
+  const out = { vars: nl.vars.slice(), inputs: nl.inputs.map(i => ({ ...i })), gates: [], outputs: [] };
+  const byNet = new Map();
+  let seq = 0;
+  const id = () => 'n' + (++seq);
+
+  const emit = (type, ins) => {
+    const g = { id: id(), type, ins: ins.slice() };
+    g.out = g.id;
+    out.gates.push(g);
+    return g.out;
+  };
+
+  /* Árbol de 2 entradas. */
+  const tree = (type, nets) => {
+    let level = nets.slice();
+    while (level.length > 2) {
+      const next = [];
+      for (let i = 0; i < level.length; i += 2) {
+        next.push(i + 1 < level.length ? emit(type, [level[i], level[i + 1]]) : level[i]);
+      }
+      level = next;
+    }
+    return level.length === 1 ? level[0] : emit(type, level);
+  };
+
+  for (const g of nl.gates) {
+    /* Las entradas se resuelven contra el netlist COMPLETO, no sólo
+       contra lo ya emitido: el orden de la lista no tiene por qué ser
+       el topológico (una compuerta puede aparecer antes que sus
+       entradas, y entonces su red se quedaba con el nombre viejo). */
+    const ins = g.ins.map(n => (byNet.has(n) ? byNet.get(n) : n));
+    let net;
+    switch (g.type) {
+      case 'not': net = emit('not', ins); break;
+      case 'and': net = tree('and', ins); break;
+      case 'or': net = tree('or', ins); break;
+      case 'xor': net = tree('xor', ins); break;
+      case 'nand': {
+        /* Un NAND de N entradas NO se puede partir en árbol de NANDs
+           (NAND no es asociativo). La forma correcta es AND en árbol de
+           las N−1 primeras y un NAND final:
+             NAND(AND(a,b,c,d), e) = NAND(a,b,c,d,e). */
+        if (ins.length <= 2) net = emit('nand', ins);
+        else if (ins.length === 3) net = emit('nand3', ins);
+        else if (ins.length === 4) net = emit('nand4', ins);
+        else net = emit('nand', [tree('and', ins.slice(0, -1)), ins[ins.length - 1]]);
+        break;
+      }
+      case 'nor': {
+        /* No hay NOR de 3 en la serie LS: OR en árbol + inversora. */
+        if (ins.length <= 2) net = emit('nor', ins);
+        else net = emit('not', [tree('or', ins)]);
+        break;
+      }
+      case 'xnor': {
+        const x = emit('xor', ins);
+        net = emit('not', [x]);
+        break;
+      }
+      default:
+        net = emit('and', ins);
+    }
+    byNet.set(g.out, net);
+  }
+
+  /* Segunda pasada: si alguna compuerta se emitió antes que su fuente,
+     su entrada quedó con el nombre original. Se reescribe ahora que
+     todas las redes ya tienen su nombre definitivo. */
+  for (const g of out.gates) {
+    g.ins = g.ins.map(n => (byNet.has(n) ? byNet.get(n) : n));
+  }
+
+  out.outputs = nl.outputs.map(o => ({ name: o.name, net: byNet.get(o.net) || o.net }));
+
+  /* Vuelta atrás: de la red normalizada a la red que tenía el circuito.
+     Las compuertas se renombran (n1, n2…) al partirlas, así que sin este
+     mapa una pata de la placa no sabría de qué red del esquemático
+     viene, y un cable tendido en el 2D no podría volver al plano. */
+  out.back = {};
+  for (const [orig, norm] of byNet) if (!(norm in out.back)) out.back[norm] = orig;
+  return out;
+}
+
+/* ---------- 2. reparto en integrados ---------- */
+export function assignChips(nl) {
+  const byChip = new Map();
+  for (const g of nl.gates) {
+    const chipId = chipForGate(g.type, g.ins.length);
+    if (!byChip.has(chipId)) byChip.set(chipId, []);
+    byChip.get(chipId).push(g);
+  }
+
+  const chips = [];
+  for (const [chipId, list] of byChip) {
+    const cap = CHIPS[chipId].units.length;
+    for (let i = 0; i < list.length; i += cap) {
+      chips.push({
+        id: 'U' + (chips.length + 1),
+        chip: chipId,
+        gates: list.slice(i, i + cap)
+      });
+    }
+  }
+
+  /* Orden estable: primero los que tienen más compuertas (los que más
+     cablean) y luego por tipo, para que el dibujo no cambie de una
+     pasada a otra. */
+  chips.sort((a, b) => (b.gates.length - a.gates.length) || a.chip.localeCompare(b.chip));
+
+  /* Asignación de unidad dentro del chip. */
+  for (const c of chips) {
+    const def = defOf(c.chip);
+    c.units = c.gates.map((g, i) => ({
+      gate: g,
+      unit: i,
+      pins: def.units[i],
+      ins: def.units[i].ins,
+      out: def.units[i].out
+    }));
+  }
+  return chips;
+}
+
+/* ---------- 3. colocación ---------- */
+const CHIP_COLS = 7;          /* un DIP-14 ocupa 7 columnas */
+const CHIP_GAP = 1;           /* una columna libre entre integrados */
+/* Integrados que caben en una banda (una matriz de 10 filas). Es la
+   cuenta nominal, la de un DIP-14; el reparto real mira el ancho de
+   cada pieza, porque un DIP-24 ocupa 12 columnas y no 7. */
+export const PER_BAND = Math.max(1, Math.floor((BOARD.cols - 2) / (CHIP_COLS + CHIP_GAP)));
+export const MAX_CHIPS = PER_BAND;
+/* A partir de aquí la placa sigue creciendo, pero es tan alta que el
+   montaje deja de leerse de un vistazo: se avisa. No se recorta nunca,
+   porque un integrado que no se dibuja es un cable que falta. */
+export const MAX_BANDS = 6;
+
+/* Ancho de un integrado en columnas: media pata por columna. Un DIP-14
+   mide 7 y un DIP-24 mide 12. Sin esto, dos integrados anchos seguidos
+   se solapan y sus patas caen en el mismo agujero, que en la placa es
+   un cortocircuito. */
+export function chipCols(chip) {
+  const def = chip && chip.pins ? chip : (chip && (chip.def || defOf(chip.chip)));
+  const pins = def && def.pins ? def.pins : 14;
+  return Math.max(1, Math.ceil(pins / 2));
+}
+
+export function bandsFor(count) {
+  return Math.max(1, Math.ceil((count || 0) / PER_BAND));
+}
+
+/* Bandas que pide un montaje ya colocado. `bandsFor` cuenta piezas y
+   supone DIP-14; esto mira dónde cayó cada una. */
+export function bandsOf(chips) {
+  let max = 0;
+  for (const c of chips || []) max = Math.max(max, (c.band || 0) + 1);
+  return Math.max(1, max);
+}
+
+export function placeChips(chips, cols = {}) {
+  /* La columna se puede fijar a mano (el usuario arrastra el integrado
+     en la vista 2D). Si no, se reparten en fila reservando el ancho de
+     cada uno y, cuando no cabe, se pasa a la banda de abajo. */
+  let band = 0;
+  let cursor = 2;
+  chips.forEach((c) => {
+    const manual = cols[c.id];
+    const w = chipCols(c);
+    if (Number.isFinite(manual)) {
+      c.col = manual;
+    } else {
+      if (cursor + w - 1 > BOARD.cols - 1) { band++; cursor = 2; }
+      c.col = cursor;
+      cursor += w + CHIP_GAP;
+    }
+    if (!Number.isFinite(c.band)) c.band = band;
+    c.row = 'e';              /* fila donde cae el pin 1 */
+  });
+  return chips;
+}
+
+/* Agujero de un pin del integrado.
+   Un DIP va SIEMPRE a caballo del canal: sus dos filas de patas tienen
+   que caer a un lado y otro de la ranura, o la tira las cortocircuita.
+   Por eso girarlo 90° no es una opción física; lo que sí se puede —y es
+   lo que hace `rot`— es girarlo 180°, que cambia de extremo la muesca y
+   el pin 1 sin mover una sola pata de sitio. */
+export function pinHole(chip, pin) {
+  /* Un módulo de biblioteca trae su propia definición (nombre y patas):
+     así comparte agujeros, cables y dibujo con los integrados. */
+  const def = chip.def || defOf(chip.chip);
+  const half = def.pins / 2;
+  const band = chip.band || 0;
+  const flip = (chip.rot || 0) === 180;
+  /* Columna dentro del cuerpo (0 = extremo del pin 1). */
+  const off = pin <= half ? pin - 1 : def.pins - pin;
+  const col = chip.col + (flip ? half - 1 - off : off);
+  if (pin <= half) return { col, row: flip ? 'f' : 'e', band };
+  return { col, row: flip ? 'e' : 'f', band };
+}
+
+/* ---------- piezas sobre la placa ---------- */
+/* Visualizador de 7 segmentos. La geometría vive aquí —y no en la vista
+   que lo dibuja— para que el 2D y el 3D enseñen la MISMA pieza en el
+   mismo sitio y con las patas en el mismo agujero. Las coordenadas que
+   salen de aquí son de placa; cada vista les suma su propio margen. */
+export const DISPLAY = { w: 46, h: 68, firstCol: 46, stepCols: 10 };
+
+/* Esquina superior izquierda del visualizador `index` (0, 1, 2…). */
+export function displayXY(index = 0) {
+  const col = DISPLAY.firstCol + Math.max(0, index | 0) * DISPLAY.stepCols;
+  return {
+    x: BOARD.marginX + (col - 1) * BOARD.pitch + BOARD.pitch / 2,
+    y: holeXY(1, 'b').y - 18
+  };
+}
+
+/* Las ocho patas salen por el borde derecho, repartidas. */
+export function displayPinXY(index, pin) {
+  const o = displayXY(index);
+  const step = (DISPLAY.h - 18) / 7;
+  return { x: o.x + DISPLAY.w, y: o.y + 9 + (pin - 1) * step };
+}
+
+/* Trazo de cada segmento, relativo a la esquina del visualizador. Es una
+   línea gruesa con las puntas redondeadas: la forma que se reconoce de un
+   vistazo y que no necesita polígonos. */
+export const SEG_LINES = {
+  a: [9, 8, 31, 8], b: [34, 11, 34, 28], c: [34, 34, 34, 51],
+  d: [9, 54, 31, 54], e: [6, 34, 6, 51], f: [6, 11, 6, 28], g: [9, 31, 31, 31]
+};
+
+/* ---------- 4. cableado ---------- */
+/* Devuelve la lista de cables con sus dos extremos ya resueltos a
+   coordenadas, y el nombre de la red que llevan. */
+export function buildBoard(netlist, opts = {}) {
+  const nl = normalizeForBoard(netlist);
+  const chips = placeChips(assignChips(nl), opts.chipCols || {});
+
+  /* Integrados añadidos a mano: no implementan compuertas del circuito,
+     pero se colocan, se cablean y se ven como cualquier otro. Es lo que
+     permite usar la placa como espacio de construcción. */
+  let freeBand = bandsOf(chips);
+  for (const extra of opts.extraChips || []) {
+    const manualBand = Number.isFinite(extra.band);
+    chips.push({
+      id: extra.id,
+      chip: extra.chip,
+      col: Number.isFinite(extra.col) ? extra.col : 2,
+      /* Sin banda dicha, va a una libre: una pieza añadida nunca debe
+         caer encima de las que ya estaban. */
+      band: manualBand ? extra.band : freeBand,
+      row: 'e',
+      units: [],
+      extra: true
+    });
+    if (!manualBand) freeBand++;
+  }
+
+  /* Red → lista de puntos (agujeros o terminales externos). */
+  const points = new Map();
+  const addPoint = (net, p) => {
+    if (!points.has(net)) points.set(net, []);
+    points.get(net).push(p);
+  };
+
+  const chipOfGate = new Map();
+  for (const c of chips) {
+    for (const u of c.units) chipOfGate.set(u.gate.id, { chip: c, unit: u });
+  }
+
+  /* Pines de cada compuerta. */
+  for (const g of nl.gates) {
+    const owner = chipOfGate.get(g.id);
+    if (!owner) continue;
+    g.ins.forEach((net, i) => {
+      const pin = owner.unit.ins[i];
+      addPoint(net, { kind: 'pin', chip: owner.chip, pin, gate: g.id, side: 'in' });
+    });
+    addPoint(g.out, { kind: 'pin', chip: owner.chip, pin: owner.unit.out, gate: g.id, side: 'out' });
+  }
+
+  /* Entradas primarias: un interruptor por variable. */
+  const switches = nl.inputs.map((inp, i) => {
+    const firstPin = (points.get(inp.net) || []).find(p => p.kind === 'pin');
+    const col = firstPin ? firstPin.chip.col : 2 + i * 3;
+    return {
+      name: inp.name,
+      net: inp.net,
+      col: Math.min(BOARD.cols - 1, Math.max(1, col)),
+      index: i
+    };
+  });
+  for (const sw of switches) {
+    addPoint(sw.net, { kind: 'switch', sw });
+  }
+
+  /* Interruptores añadidos a mano (no pertenecen a ninguna variable del
+     circuito; sirven para montar y practicar el cableado). */
+  for (const extra of opts.extraSwitches || []) {
+    const sw = {
+      name: extra.name,
+      net: extra.net,
+      col: Math.min(BOARD.cols - 1, Math.max(1, extra.col || 1)),
+      index: switches.length,
+      extra: true
+    };
+    switches.push(sw);
+    addPoint(sw.net, { kind: 'switch', sw });
+  }
+
+  /* Salidas: un LED por salida. */
+  const leds = nl.outputs.map((o, i) => {
+    const last = (points.get(o.net) || []).find(p => p.kind === 'pin');
+    return {
+      name: o.name,
+      net: o.net,
+      col: last ? Math.min(BOARD.cols - 1, last.chip.col + chipCols(last.chip) - 1) : BOARD.cols - 2,
+      index: i
+    };
+  });
+  for (const led of leds) {
+    addPoint(led.net, { kind: 'led', led });
+  }
+
+  /* LED añadidos a mano. */
+  for (const extra of opts.extraLeds || []) {
+    const led = {
+      name: extra.name,
+      net: extra.net,
+      col: Math.min(BOARD.cols - 1, Math.max(1, extra.col || 1)),
+      index: leds.length,
+      extra: true
+    };
+    leds.push(led);
+    addPoint(led.net, { kind: 'led', led });
+  }
+
+  /* Altura de cada interruptor y de cada LED en su tira. Se calcula
+     aquí —y no en la vista 2D— para que el 3D pueda dibujar el montaje
+     aunque la vista 2D no se haya abierto todavía. El reparto lo hace
+     `stripSlots`: aprieta el paso y abre columnas para que la tira quepa
+     entera en el alto de la placa. */
+  const alto = boardSize(bandsOf(chips)).h;
+  const swSlots = stripSlots(switches.length, alto);
+  const ledSlots = stripSlots(leds.length, alto);
+  switches.forEach((s, i) => { Object.assign(s, swSlots[i] || {}); });
+  leds.forEach((l, i) => { Object.assign(l, ledSlots[i] || {}); });
+
+  /* Cables: un extremo es el que «manda» (salida de compuerta, switch)
+     y los demás son consumidores. Se tiende un cable por consumidor. */
+  const wires = [];
+  for (const [net, list] of points) {
+    const src = list.find(p => p.kind === 'switch') ||
+      list.find(p => p.kind === 'pin' && p.side === 'out') ||
+      list[0];
+    for (const p of list) {
+      if (p === src) continue;
+      if (src.kind === 'pin' && p.kind === 'pin' && src.chip === p.chip && src.pin === p.pin) continue;
+      wires.push({ net, a: src, b: p });
+    }
+  }
+
+  /* Alimentación: VCC de cada integrado al riel +, GND al riel −.
+     Se usan los rieles de arriba y de abajo respectivamente, que son
+     los que quedan al lado del pin. */
+  const power = [];
+  for (const c of chips) {
+    const def = defOf(c.chip);
+    const vcc = pinHole(c, def.vcc);
+    const gnd = pinHole(c, def.gnd);
+    power.push({ net: 'VCC', kind: 'vcc', chip: c, from: vcc, rail: { side: 'bottom', sign: '+' } });
+    power.push({ net: 'GND', kind: 'gnd', chip: c, from: gnd, rail: { side: 'top', sign: '−' } });
+  }
+
+  return {
+    netlist: nl,
+    chips,
+    switches,
+    leds,
+    wires,
+    power,
+    points,
+    /* Red normalizada → red del circuito, para poder deshacer el camino. */
+    netBack: nl.back || {},
+    /* Cuántas matrices apiladas pide el montaje y si, aun así, es tan
+       alto que conviene avisar. Se cuenta por dónde cayó cada pieza,
+       no por cuántas hay: un DIP-24 ocupa casi dos DIP-14. */
+    bands: bandsOf(chips),
+    overflow: bandsOf(chips) > MAX_BANDS
+  };
+}
+
+/* Color de cada red: reutiliza la paleta del esquemático. */
+export function netColor(index) {
+  const hues = [190, 275, 145, 32, 330, 210, 95, 0, 255, 60];
+  return `hsl(${hues[index % hues.length]} 62% 58%)`;
+}
+
+/* Asigna un color estable a cada red del montaje. */
+export function netPalette(board) {
+  const map = new Map();
+  let i = 0;
+  for (const net of board.points.keys()) {
+    if (net === 'VCC' || net === 'GND') continue;
+    map.set(net, netColor(i++));
+  }
+  return map;
+}
