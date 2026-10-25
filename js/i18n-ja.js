@@ -89,6 +89,36 @@ export const JA = {
   /* --- archivo --- */
   'Guardar': '保存',
   'Abrir': '開く',
+  'Plantillas':
+    'テンプレート',
+  'Proyectos listos por nivel, de un clic':
+    'レベル別の完成プロジェクト。ワンクリックで開けます',
+  'Filtrar por nivel':
+    'レベルで絞り込む',
+  'Todas':
+    'すべて',
+  'Principiante':
+    '初級',
+  'Intermedio':
+    '中級',
+  'Avanzado':
+    '上級',
+  'Un proyecto hecho, con su tabla de verdad, su montaje y su guía. Abrirlo sustituye lo que tengas en ese entorno.':
+    '完成したプロジェクト。真理値表・組み立て・ガイド付き。開くとその環境の内容が置き換わります。',
+  '{n} min':
+    '{n} 分',
+  'No hay plantillas de este nivel.':
+    'このレベルのテンプレートはありません。',
+  'No hay plantillas disponibles.':
+    '利用できるテンプレートがありません。',
+  'La plantilla no es un proyecto válido.':
+    'このテンプレートは有効なプロジェクトではありません。',
+  'No se pudo abrir la plantilla.':
+    'テンプレートを開けませんでした。',
+  'No se pudo abrir la plantilla: {msg}':
+    'テンプレートを開けませんでした: {msg}',
+  'el Simulador':
+    'シミュレーター',
   'Guardar el circuito y el montaje en un archivo': '回路と組み立てをファイルに保存',
   'Abrir un circuito guardado': '保存した回路を開く',
   'Circuito guardado en circuito-digital.json.': '回路を circuito-digital.json に保存しました。',

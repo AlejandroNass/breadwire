@@ -103,8 +103,41 @@
       </span>
       <span class="lnd-chev" aria-hidden="true">→</span>
     </a>
+
+    <!-- Plantillas: proyectos hechos, con su nivel y su tiempo, que se
+         abren de un clic. Es un botón y no un enlace porque no navega:
+         abre el selector (plan 03 · R6). -->
+    <button class="lnd-item lnd-item-tpl" id="btnTemplates" type="button">
+      <span class="lnd-ico" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.2" y="4" width="7.4" height="7.4" rx="1.4"/><rect x="13.4" y="4" width="7.4" height="7.4" rx="1.4"/><rect x="3.2" y="14.6" width="7.4" height="5.4" rx="1.4"/><path d="M13.4 17.3h7.4M13.4 20.2h4.6"/></svg>
+      </span>
+      <span class="lnd-item-txt">
+        <span class="lnd-item-t">Plantillas</span>
+        <span class="lnd-item-s">Proyectos listos por nivel, de un clic</span>
+      </span>
+      <span class="lnd-chev" aria-hidden="true">→</span>
+    </button>
   </nav>
 </aside>
+
+<!-- Selector de plantillas (plan 03 · R6). Es un <dialog> nativo: el foco,
+     el Escape y el fondo ya vienen resueltos por el navegador, y no hay que
+     reimplementar el patrón modal a mano. -->
+<dialog class="tpl-dlg" id="tplDlg" aria-labelledby="tplTitle">
+  <div class="tpl-head">
+    <h2 id="tplTitle">Plantillas</h2>
+    <button class="lnd-x" id="tplClose" type="button" title="Cerrar" aria-label="Cerrar">✕</button>
+  </div>
+  <p class="tpl-lead">Un proyecto hecho, con su tabla de verdad, su montaje y su guía. Abrirlo sustituye lo que tengas en ese entorno.</p>
+  <div class="tpl-filter" id="tplFilter" role="group" aria-label="Filtrar por nivel">
+    <button type="button" data-level="all" aria-pressed="true">Todas</button>
+    <button type="button" data-level="beginner" aria-pressed="false">Principiante</button>
+    <button type="button" data-level="intermediate" aria-pressed="false">Intermedio</button>
+    <button type="button" data-level="advanced" aria-pressed="false">Avanzado</button>
+  </div>
+  <div class="tpl-list" id="tplList"></div>
+  <p class="tpl-msg" id="tplMsg" role="status"></p>
+</dialog>
 
 <!-- Modal: qué es breadwire (interactivo: recorrido por pasos) -->
 <div class="lnd-modal" id="modalAbout" hidden role="dialog" aria-modal="true" aria-labelledby="aboutTitle">
@@ -302,10 +335,14 @@
      que construya el panel ya en el idioma correcto. -->
 <script type="module">
   import { initTheme } from './js/theme.js';
+  import { mountTemplates } from './js/templates.js';
   /* La portada no es una vista de trabajo: el panel se pide SIN el grupo
      de ayuda («Cómo usar breadwire»), que solo tiene sentido en el
      esquema, la protoboard 2D y la 3D. */
   initTheme({ help: false });
+  /* Selector de plantillas. Si falla el índice (404, JSON roto) la portada
+     sigue funcionando: las plantillas son un extra, no la puerta. */
+  mountTemplates().catch(e => console.warn('[breadwire] plantillas:', e && e.message));
 </script>
 </body>
 </html>

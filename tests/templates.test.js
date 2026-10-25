@@ -1,0 +1,141 @@
+'use strict';
+
+// Run: node tests/templates.test.js
+// Las plantillas de proyecto (plan 03 · R6). No basta con que los ficheros
+// existan: cada tabla de verdad tiene que implementar LA FUNCIÓN que su
+// tarjeta promete, o la plantilla enseña un circuito que no es el suyo.
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const { pathToFileURL } = require('node:url');
+
+const ROOT = path.resolve(__dirname, '..');
+const EJ = path.join(ROOT, 'ejemplos');
+const MODEL = pathToFileURL(path.join(ROOT, 'js', 'project-model.js')).href;
+
+let passed = 0;
+let failed = 0;
+
+function test(name, fn) {
+  try {
+    fn();
+    passed++;
+    console.log('ok  - ' + name);
+  } catch (e) {
+    failed++;
+    console.log('FALLO - ' + name);
+    console.log('        ' + (e && e.message));
+  }
+}
+
+const read = f => JSON.parse(fs.readFileSync(path.join(EJ, f), 'utf8'));
+/* Valor de la tabla en la fila `i` (orden binario, primera variable la más
+   significativa) para la salida `o`. */
+const cell = (t, i, o = 0) => t.cells[i][o];
+const bits = (n, nVars) => Array.from({ length: nVars }, (_, k) => (n >> (nVars - 1 - k)) & 1);
+
+async function run() {
+  const P = await import(MODEL);
+  const index = read('index.json');
+
+  test('el índice tiene forma y versión', () => {
+    assert.equal(index.v, 1);
+    assert.ok(Array.isArray(index.items) && index.items.length >= 4, 'al menos cuatro plantillas');
+  });
+
+  test('cada entrada del índice apunta a un fichero que existe', () => {
+    for (const it of index.items) {
+      assert.ok(it.file && it.title, 'file y title son obligatorios');
+      assert.ok(fs.existsSync(path.join(EJ, it.file)), 'falta ' + it.file);
+      assert.ok(['beginner', 'intermediate', 'advanced'].includes(it.level), 'nivel raro en ' + it.file);
+      assert.ok(Number(it.minutes) > 0, 'minutos en ' + it.file);
+      assert.ok(it.kind === 'digital' || it.kind === 'analog', 'kind en ' + it.file);
+    }
+  });
+
+  test('cada fichero es un proyecto que breadwire sabe abrir', () => {
+    for (const it of index.items) {
+      const p = P.migrateProject(read(it.file));
+      assert.ok(P.isProject(p), it.file + ' no pasa isProject()');
+      assert.equal(p.kind, it.kind, 'el kind del fichero y el del índice no coinciden: ' + it.file);
+      assert.equal(typeof it.title, 'object', 'el título del índice va en tres idiomas: ' + it.file);
+      assert.ok(it.title.es && it.title.en && it.title.ja, 'faltan idiomas en ' + it.file);
+      assert.equal(p.title, it.title.es, 'el título del fichero y el español del índice no coinciden: ' + it.file);
+    }
+  });
+
+  test('cada tabla tiene las filas y columnas que dice su cabecera', () => {
+    for (const it of index.items) {
+      const t = read(it.file).digital.table;
+      assert.equal(t.v, 1, 'la tabla lleva v:1');
+      assert.equal(t.cells.length, 2 ** t.nVars, 'filas de ' + it.file);
+      for (const row of t.cells) assert.equal(row.length, t.nOuts, 'columnas de ' + it.file);
+      /* 2..9 variables y 1..7 salidas: los topes de la app. */
+      assert.ok(t.nVars >= 2 && t.nVars <= 9, 'nVars de ' + it.file);
+      assert.ok(t.nOuts >= 1 && t.nOuts <= 7, 'nOuts de ' + it.file);
+    }
+  });
+
+  /* ---------- que cada tabla haga lo que promete ---------- */
+  test('and-2: la salida es A AND B', () => {
+    const t = read('and-2.breadwire.json').digital.table;
+    assert.equal(t.nVars, 2);
+    for (let i = 0; i < 4; i++) {
+      const [a, b] = bits(i, 2);
+      assert.equal(cell(t, i), a && b ? 1 : 0, 'fila ' + i);
+    }
+  });
+
+  test('semisumador: S es A XOR B y Cout es A AND B', () => {
+    const t = read('semisumador.breadwire.json').digital.table;
+    assert.equal(t.nOuts, 2);
+    for (let i = 0; i < 4; i++) {
+      const [a, b] = bits(i, 2);
+      assert.equal(cell(t, i, 0), a !== b ? 1 : 0, 'suma en la fila ' + i);
+      assert.equal(cell(t, i, 1), a && b ? 1 : 0, 'acarreo en la fila ' + i);
+    }
+  });
+
+  test('mayoria-3: vale 1 con dos o más entradas altas', () => {
+    const t = read('mayoria-3.breadwire.json').digital.table;
+    assert.equal(t.nVars, 3);
+    for (let i = 0; i < 8; i++) {
+      const ones = bits(i, 3).reduce((s, v) => s + v, 0);
+      assert.equal(cell(t, i), ones >= 2 ? 1 : 0, 'fila ' + i);
+    }
+  });
+
+  test('bcd-7seg: los dígitos 0–9 encienden los segmentos que toca', () => {
+    const t = read('bcd-7seg.breadwire.json').digital.table;
+    assert.equal(t.nVars, 4);
+    assert.equal(t.nOuts, 7);
+    /* Segmentos a…g, tal como los dibuja el visualizador de la app. */
+    const SEG = {
+      0: 'abcdef', 1: 'bc', 2: 'abdeg', 3: 'abcdg', 4: 'bcfg',
+      5: 'acdfg', 6: 'acdefg', 7: 'abc', 8: 'abcdefg', 9: 'abcdfg'
+    };
+    for (let d = 0; d <= 9; d++) {
+      const on = SEG[d];
+      for (let s = 0; s < 7; s++) {
+        const esperado = on.includes('abcdefg'[s]) ? 1 : 0;
+        assert.equal(cell(t, d, s), esperado,
+          'dígito ' + d + ', segmento ' + 'abcdefg'[s]);
+      }
+    }
+  });
+
+  test('bcd-7seg: de 10 a 15 queda apagado', () => {
+    const t = read('bcd-7seg.breadwire.json').digital.table;
+    for (let i = 10; i < 16; i++) {
+      for (let s = 0; s < 7; s++) {
+        assert.equal(cell(t, i, s), 0, 'fila ' + i + ', segmento ' + 'abcdefg'[s]);
+      }
+    }
+  });
+
+  console.log('');
+  console.log(`Resultado: ${passed} ok, ${failed} fallidos`);
+  if (failed) process.exitCode = 1;
+}
+
+run().catch(error => { console.error(error); process.exitCode = 1; });

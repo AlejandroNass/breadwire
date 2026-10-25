@@ -25,6 +25,7 @@ const TESTS = path.join(RAIZ, 'tests');
    `vm`:   necesita --experimental-vm-modules. */
 const SUITES = [
   { file: 'translator.test.js' },
+  { file: 'translator-v10.test.js' },
   { file: 'catalog-097.test.js' },
   { file: 'catalog-all.test.js', vm: true },
   { file: 'digital.test.js' },
@@ -49,6 +50,7 @@ const SUITES = [
   { file: 'wire-via.test.js' },
   { file: 'scope.test.js' },
   { file: 'strips.test.js' },
+  { file: 'templates.test.js' },
   { file: 'sim.test.js', vm: true },
   { file: 'mute-parts.test.js', vm: true },
   { file: 'export.test.js' },

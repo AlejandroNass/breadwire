@@ -143,10 +143,13 @@ Estado de breadwire relevante (verificado en el código):
   rejilla de 1,27 mm, huellas THT, contorno, DRC de separaciones y exportar Gerber RS-274X
   (capas F.Cu/B.Cu, Edge.Cuts, taladros Excellon). Solo empezar tras R4.
 
-#### R6 · Plantillas de proyecto
+#### R6 · Plantillas de proyecto ✅
 - Carpeta `ejemplos/` con proyectos (`.breadwire.json`, ver 02/P1-08) +
   `ejemplos/index.json` (título, nivel, tiempo, etiquetas, miniatura). Selector
   en `start.html` con filtros por nivel y tipo, como las tarjetas de Schematik.
+- **Hecho (25 oct)**: ver «Estado verificado» al final. El selector va en
+  `home.html` y no en `start.html` porque `start.html` es una portada de 30
+  líneas: el hub de los tres entornos es `home.html`.
 
 ### De Tinkercad
 
@@ -241,6 +244,72 @@ Estado de breadwire relevante (verificado en el código):
 - PCBX: https://www.pcbx.com/ · https://www.pcbx.com/article/Introducing-PCBX's-New-Tool-Simplifying-PCB-Design-and-Simulation · https://www.pcbx.com/help/article/eda-design-tutorial · https://www.pcbx.com/chat · https://groupdiy.com/threads/unlock-your-potential-free-online-circuit-eda-simulation.89338/post-1180803
 - Tinkercad: https://www.tinkercad.com/dashboard · https://zbotic.in/tinkercad-arduino-simulation-teach-electronics-online-free/ · https://trainme.erau.edu/tinkercad/create · https://www.etechnophiles.com/best-arduino-simulators · https://www.vskills.in/certification/tutorial/using-arduino-serial-port-in-tinkercad-simulation/ · https://www.tinkered.ai/tinkercad (competidor)
 - Schematik: https://www.schematik.io/ · https://www.schematik.io/ai-info.md · https://www.schematik.io/llms.txt · https://www.schematik.io/parts · https://www.schematik.io/community · https://www.schematik.io/blog
+
+## Estado verificado (25 oct, tarde)
+
+Encargo: «verifica e implementa perfectamente el plan 03». Comprobado contra el
+disco y contra la suite, no contra este texto. **Casi todo estaba hecho**: el
+plan se escribió como investigación y se fue ejecutando sin marcar los ✅.
+
+| ID | Estado | Dónde está | Cómo se comprobó |
+| --- | --- | --- | --- |
+| R1 ERC | ✅ hecho | `js/design/erc.js` (14 códigos: `LED_NO_R`, `LED_REVERSE`, `CAP_POLARITY`, `SHORT`, `FLOATING_PIN`, `REG_NO_CAPS`, `IC_NO_POWER`, `NO_SOURCE`, `BJT_BASE_NO_R`, `OPAMP_HALF` y los cinco `D_*` digitales) | `tests/design.test.js` (39 ok), pestaña «Revisión» de `js/design/panel.js` |
+| R2 BOM | ✅ hecho | `js/design/bom.js` (`buildBom`, `buildLabBom`, `bomCsv`, `bomCount`) | pruebas de BOM y de CSV con columnas de proveedor en `design.test.js` |
+| R3 instrumentos | ✅ hecho | `meter` (XMM, modos V/A/Ω) y `fgen` (seno/cuadrada/triangular) en `js/sim/model.js`; `js/sim/transient.js`; `js/sim/scope.js` | `tests/transient.test.js`; el analizador lógico digital es `js/digital/scope.js` (§4.40) |
+| R3 paso 5 (AC/Bode) | ❌ no | — | marcado «opcional» en el propio plan |
+| R4 SPICE + KiCad | ✅ hecho | `toSpice` y `toKicad` en `js/design/export.js`, pestaña «Exportar» | pruebas de SPICE (nodo 0, modelos, `.tran`) y de KiCad en `design.test.js` |
+| R5 PCB de una cara | ❌ no | — | el plan lo pone a largo plazo, después de R4 |
+| R6 plantillas | ✅ **hecho hoy** | `ejemplos/` (4 proyectos + `index.json`), `js/templates.js`, selector en `home.html` | `tests/templates.test.js` (9) y `tools/t-templates.cjs` (11 en Chrome) |
+| T1 galería | ◑ parcial | `projects.html`, `is_public`/`remix` en `js/auth/projects-page.js` | falta la moderación («Denunciar») y depende del plan 01, que aún no tiene las claves de la nube |
+| T2 Blockly | ❌ no | — | no hay `vendor/blockly/` ni generador de bloques |
+| T3 trazador serie | ✅ hecho | `tests/plotter.test.js` | suite en verde |
+| T4 clases | ❌ no | — | necesita el backend del plan 01 |
+| T5 embed | ❌ no | — | no hay `?embed=1` en ninguna página; su forma útil (`&p=<id>`) depende de la nube |
+| T6 instrumentos | ✅ hecho | = R3 | ver R3 |
+| S1 texto → proyecto | ✅ hecho | `js/bot/` + `api/bot.js` (es el plan 04) | `tests/bot.test.js` (68) y `bot-eval` (8) |
+| S2 proyecto guiado | ✅ hecho | `js/design/guide.js` + pestaña «Proyecto» | pruebas de la guía en `design.test.js` |
+| S3 catálogo con fichas | ◑ parcial | `js/bot/catalog.json` (para el bot) | falta `js/parts/catalog.json` con `vmin`/`vmax`/notas/enlace a datasheet y su panel |
+| S4 `llms.txt` | ✅ hecho | `llms.txt` y `ai-info.md` en la raíz | los dos entran en `dist/` |
+
+**Lo que se ha implementado en esta tanda: R6.** Cuatro plantillas digitales,
+cada una una **tabla de verdad** de verdad (que es la semilla del proyecto:
+tabla → circuito → placa → guía):
+
+| Plantilla | Función | Nivel | Tiempo |
+| --- | --- | --- | --- |
+| `and-2` | A AND B | principiante | 10 min |
+| `semisumador` | S = A⊕B, Cout = A·B | principiante | 20 min |
+| `mayoria-3` | 1 con dos o más entradas altas | intermedio | 30 min |
+| `bcd-7seg` | 0–9 en siete segmentos; 10–15 apagado | avanzado | 60 min |
+
+Cuatro decisiones que importan:
+
+1. **Las tablas se comprueban, no se copian.** `tests/templates.test.js` no se
+   conforma con que el fichero exista: recalcula la función de cada plantilla
+   (AND, XOR/AND, mayoría, y los siete segmentos de los diez dígitos) fila a
+   fila. Una plantilla que enseñe un circuito que no es el suyo es peor que no
+   tenerla.
+2. **Todo pasa por `applyProject`**, el mismo camino que abrir un archivo desde
+   el engranaje. No hay una segunda forma de cargar un proyecto que se pueda
+   desincronizar de la primera.
+3. **Sólo se avisa si hay algo que perder**: si el entorno de destino no tiene
+   nada guardado, la plantilla se abre sin preguntar. Preguntar por sistema
+   enseña a decir que sí sin leer, que es peor que no preguntar. Y el aviso usa
+   **la misma clave** que ya usaba el engranaje, no un texto nuevo.
+4. **Los títulos van en tres idiomas** dentro de `index.json` (`title`/`note`
+   como `{es,en,ja}`) porque son **contenido**, no interfaz; el barrido
+   `t-i18n-scan` los cazó como textos sin traducir y tenía razón.
+
+**Pendiente real del plan 03**: T2 (Blockly), T4 (clases), T5 (embed), R5 (PCB),
+el paso AC de R3, la mitad que falta de T1 y de S3. De ésos, T1, T4 y T5 están
+**bloqueados por el plan 01** (las claves de la nube siguen vacías).
+
+**Cierre medido**: `node tools/test.js --fast` **59 suites · 1484
+comprobaciones · 0 fallos** (el traductor ya está en verde: lo cerró Claude Code
+en paralelo); `tests/templates.test.js` 9; `tools/t-templates.cjs` 11 contra el
+servidor de desarrollo **y 11 contra `dist/`**; `t-i18n-scan` 0 textos sin
+traducir; `dup-report --check` sin duplicados nuevos; `dist/` regenerado con
+`ejemplos/` dentro (sin eso, las plantillas darían 404 en producción).
 
 ## Registro de cambios
 - 2026-10-25: versión con investigación web y diseños ejecutables.

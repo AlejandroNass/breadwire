@@ -127,6 +127,36 @@ export const DICT = {
     /* Guardar y abrir (el «Almacenar / Recuperar» del 097). */
     'Guardar': 'Save',
     'Abrir': 'Open',
+    'Plantillas':
+      'Templates',
+    'Proyectos listos por nivel, de un clic':
+      'Ready-made projects by level, one click away',
+    'Filtrar por nivel':
+      'Filter by level',
+    'Todas':
+      'All',
+    'Principiante':
+      'Beginner',
+    'Intermedio':
+      'Intermediate',
+    'Avanzado':
+      'Advanced',
+    'Un proyecto hecho, con su tabla de verdad, su montaje y su guía. Abrirlo sustituye lo que tengas en ese entorno.':
+      'A finished project, with its truth table, its build and its guide. Opening it replaces whatever you have in that environment.',
+    '{n} min':
+      '{n} min',
+    'No hay plantillas de este nivel.':
+      'No templates at this level.',
+    'No hay plantillas disponibles.':
+      'No templates available.',
+    'La plantilla no es un proyecto válido.':
+      'That template is not a valid project.',
+    'No se pudo abrir la plantilla.':
+      'The template could not be opened.',
+    'No se pudo abrir la plantilla: {msg}':
+      'The template could not be opened: {msg}',
+    'el Simulador':
+      'the Simulator',
     'Guardar el circuito y el montaje en un archivo': 'Save the circuit and the assembly to a file',
     'Abrir un circuito guardado': 'Open a saved circuit',
     'Circuito guardado en circuito-digital.json.': 'Circuit saved to circuito-digital.json.',

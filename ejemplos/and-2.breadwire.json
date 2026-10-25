@@ -1,0 +1,30 @@
+{
+  "app": "breadwire",
+  "format": 1,
+  "kind": "digital",
+  "title": "Puerta AND de 2 entradas",
+  "savedAt": "2026-10-25T00:00:00.000Z",
+  "digital": {
+    "table": {
+      "v": 1,
+      "nVars": 2,
+      "nOuts": 1,
+      "impl": "sop",
+      "cells": [
+        [
+          0
+        ],
+        [
+          0
+        ],
+        [
+          0
+        ],
+        [
+          1
+        ]
+      ],
+      "exprs": []
+    }
+  }
+}

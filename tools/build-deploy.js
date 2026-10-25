@@ -64,7 +64,7 @@ const dist = path.join(root, 'dist');
    `projects.html` y las dos legales, por lo mismo: son destinos enlazados
    desde la cuenta y desde la pantalla de entrada. */
 const FILES = ['start.html','home.html','index.html','protoboard.html','protoboard3d.html','simulador.html','digital.html','login.html','projects.html','privacidad.html','condiciones.html','breadwire-logo.svg','vercel.json','llms.txt','ai-info.md'];
-const DIRS = ['css', 'js', 'vendor', 'api'];
+const DIRS = ['css', 'js', 'vendor', 'api', 'ejemplos'];
 
 function copyDir(from, to) {
   fs.mkdirSync(to, { recursive: true });

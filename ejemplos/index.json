@@ -1,0 +1,85 @@
+{
+  "v": 1,
+  "items": [
+    {
+      "file": "and-2.breadwire.json",
+      "title": {
+        "es": "Puerta AND de 2 entradas",
+        "en": "2-input AND gate",
+        "ja": "2 入力 AND ゲート"
+      },
+      "kind": "digital",
+      "level": "beginner",
+      "minutes": 10,
+      "note": {
+        "es": "La más corta: una 7408, dos interruptores y un LED.",
+        "en": "The shortest one: a 7408, two switches and an LED.",
+        "ja": "いちばん短い例。7408 と 2 つのスイッチ、LED。"
+      },
+      "tags": [
+        "digital",
+        "combinacional"
+      ]
+    },
+    {
+      "file": "semisumador.breadwire.json",
+      "title": {
+        "es": "Semisumador de 2 bits",
+        "en": "2-bit half adder",
+        "ja": "2 ビット半加算器"
+      },
+      "kind": "digital",
+      "level": "beginner",
+      "minutes": 20,
+      "note": {
+        "es": "Suma y acarreo: media 7486 y media 7408 en el mismo integrado.",
+        "en": "Sum and carry: half a 7486 and half a 7408 in one chip.",
+        "ja": "和と桁上げ。7486 と 7408 を半分ずつ。"
+      },
+      "tags": [
+        "digital",
+        "combinacional"
+      ]
+    },
+    {
+      "file": "mayoria-3.breadwire.json",
+      "title": {
+        "es": "Detector de mayoría de 3",
+        "en": "3-input majority detector",
+        "ja": "3 入力多数決検出器"
+      },
+      "kind": "digital",
+      "level": "intermediate",
+      "minutes": 30,
+      "note": {
+        "es": "Vale 1 cuando al menos dos entradas están a 1. Un 7408 y un 7432.",
+        "en": "It reads 1 when at least two inputs are high. One 7408 and one 7432.",
+        "ja": "2 つ以上が 1 のとき 1。7408 と 7432。"
+      },
+      "tags": [
+        "digital",
+        "combinacional"
+      ]
+    },
+    {
+      "file": "bcd-7seg.breadwire.json",
+      "title": {
+        "es": "BCD a 7 segmentos",
+        "en": "BCD to 7-segment",
+        "ja": "BCD → 7 セグメント"
+      },
+      "kind": "digital",
+      "level": "advanced",
+      "minutes": 60,
+      "note": {
+        "es": "De 0 a 9 en siete salidas (a…g); de 10 a 15, apagado.",
+        "en": "0 to 9 on seven outputs (a…g); 10 to 15 blank.",
+        "ja": "0〜9 を 7 出力 (a…g) に。10〜15 は消灯。"
+      },
+      "tags": [
+        "digital",
+        "combinacional"
+      ]
+    }
+  ]
+}

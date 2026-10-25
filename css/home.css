@@ -376,3 +376,67 @@ kbd{
   .lnd-steps{grid-template-columns:repeat(2,1fr)}
   .lnd-play{padding:12px 24px 12px 16px;font-size:16px}
 }
+
+/* ============================================================
+   Plantillas de proyecto (plan 03 · R6)
+   ------------------------------------------------------------
+   El ítem del menú es un <button> y no un <a>, así que hay que
+   devolverle el aspecto: los botones traen borde, fondo y tipografía
+   del sistema. El resto son las tarjetas del selector.
+   ============================================================ */
+.lnd-item-tpl{
+  width:100%;font:inherit;color:inherit;text-align:left;
+  background:none;border:0;cursor:pointer;
+}
+.tpl-dlg{
+  border:1px solid var(--border-hi);border-radius:14px;
+  background:var(--glass-solid);color:var(--text);
+  width:min(920px,calc(100vw - 32px));max-height:calc(100vh - 64px);
+  padding:0;box-shadow:0 24px 64px var(--shadow);
+}
+.tpl-dlg::backdrop{background:rgba(0,0,0,.55);backdrop-filter:blur(3px)}
+.tpl-head{
+  display:flex;align-items:center;gap:12px;padding:16px 18px 0;
+}
+.tpl-head h2{margin:0;font-size:19px;font-weight:600;flex:1}
+.tpl-lead{margin:6px 18px 0;color:var(--text-dim);font-size:13px;line-height:1.55}
+.tpl-filter{display:flex;flex-wrap:wrap;gap:6px;padding:14px 18px 0}
+.tpl-filter button{
+  font:inherit;font-size:12px;color:var(--text-dim);cursor:pointer;
+  background:var(--glass-control);border:1px solid var(--border);
+  border-radius:999px;padding:5px 12px;
+}
+.tpl-filter button[aria-pressed="true"]{
+  color:var(--accent-ink);border-color:var(--accent);
+  background:rgba(var(--accent-rgb),.14);
+}
+.tpl-list{
+  display:grid;gap:12px;padding:14px 18px 18px;
+  grid-template-columns:repeat(auto-fill,minmax(230px,1fr));
+  overflow:auto;max-height:calc(100vh - 260px);
+}
+.tpl-card{
+  display:flex;flex-direction:column;gap:8px;
+  border:1px solid var(--border);border-radius:11px;
+  background:var(--glass-control);padding:13px 14px;
+}
+.tpl-top{display:flex;align-items:center;gap:8px}
+.tpl-lv{
+  font-size:10px;letter-spacing:.03em;text-transform:uppercase;
+  border-radius:999px;padding:2px 8px;border:1px solid var(--border-hi);
+  color:var(--text-dim);
+}
+.tpl-lv-beginner{color:var(--ok);border-color:rgba(var(--ok-rgb),.5)}
+.tpl-lv-intermediate{color:var(--warn);border-color:rgba(var(--warn-rgb),.5)}
+.tpl-lv-advanced{color:var(--err);border-color:rgba(var(--err-rgb),.5)}
+.tpl-min{margin-left:auto;font-family:var(--mono);font-size:10px;color:var(--text-mute)}
+.tpl-title{margin:0;font-size:14px;font-weight:600;line-height:1.3}
+.tpl-note{margin:0;font-size:12px;color:var(--text-dim);line-height:1.5;flex:1}
+.tpl-open{
+  font:inherit;font-size:12px;color:var(--accent-ink);cursor:pointer;
+  background:rgba(var(--accent-rgb),.14);border:1px solid var(--accent);
+  border-radius:8px;padding:6px 12px;align-self:flex-start;
+}
+.tpl-open:hover{background:rgba(var(--accent-rgb),.24)}
+.tpl-empty{margin:8px 0;color:var(--text-mute);font-size:13px}
+.tpl-msg{margin:0 18px 16px;font-size:12px;color:var(--err);min-height:1em}

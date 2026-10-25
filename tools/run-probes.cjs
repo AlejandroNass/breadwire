@@ -57,6 +57,7 @@ const PROBES = [
   { file: 't-wire-via.cjs' },
   { file: 't-scope.cjs' },
   { file: 't-gizmo.cjs' },
+  { file: 't-templates.cjs' },
   { file: 't-crumb3d.cjs' },
   { file: 't-3d.cjs' },
   { file: 't-3d-edit.cjs' },
