@@ -89,6 +89,62 @@ export const JA = {
   /* --- archivo --- */
   'Guardar': '保存',
   'Abrir': '開く',
+  'No se pudo cargar el editor de bloques.':
+    'ブロックエディタを読み込めませんでした。',
+  'HIGH (1)':
+    'HIGH (1)',
+  'LOW (0)':
+    'LOW (0)',
+  'setup':
+    'setup',
+  'loop':
+    'loop',
+  'pin %1 como %2':
+    'ピン %1 を %2 に',
+  'poner %1 en %2':
+    '%1 を %2 に',
+  'poner %1 a %2 (0–255)':
+    '%1 を %2 に (0–255)',
+  'leer %1':
+    '%1 を読む',
+  'leer analógico %1':
+    'アナログ %1 を読む',
+  'esperar %1 ms':
+    '%1 ms 待つ',
+  'milisegundos desde el arranque':
+    '起動からのミリ秒',
+  'abrir el monitor serie a %1 baudios':
+    'シリアルモニタを %1 bps で開く',
+  'escribir en el monitor %1':
+    'モニタに %1 を出力',
+  'hacer sonar %1 a %2 Hz':
+    '%1 を %2 Hz で鳴らす',
+  'entrada con pull-up':
+    'プルアップ入力',
+  'Se ejecuta una vez al arrancar.':
+    '起動時に一度だけ実行します。',
+  'Se repite sin parar mientras el Arduino esté encendido.':
+    'Arduino の電源が入っている間、繰り返します。',
+  'Patas':
+    'ピン',
+  'Tiempo':
+    '時間',
+  'Serie':
+    'シリアル',
+  'Sonido':
+    '音',
+  'Lógica':
+    '論理',
+  'Bucles':
+    'ループ',
+  'Matemáticas':
+    '計算',
+  'Bloques':
+    'ブロック',
+  'El taller de bloques genera el código.':
+    'ブロックの作業台がコードを生成します。',
+  'De texto a bloques no se puede: Blockly no adivina la estructura.':
+    'テキストからブロックへは変換できません。Blockly は構造を推測できません。',
   'Plantillas':
     'テンプレート',
   'Proyectos listos por nivel, de un clic':

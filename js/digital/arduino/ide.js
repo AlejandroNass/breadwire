@@ -17,6 +17,9 @@
    ============================================================ */
 
 import { compile, fill } from './compiler.js';
+/* Plan 03 · T2: el taller de bloques. El generador es puro y vive en
+   `blocks.js`; aquí sólo se le enchufa Blockly como editor. */
+import { blockDefs, toolbox, toCpp, starterWorkspace } from './blocks.js';
 import { createPlotter } from './plotter.js';
 import { T } from '../../design/i18n.js';
 import { attachMcu } from './attach.js';
@@ -112,7 +115,12 @@ export function createIde(env) {
       </div>
       <div class="ide-work">
         <div class="ide-edit">
-          <div class="ide-tabs"><span class="ide-file">sketch.ino</span><span class="ide-state" data-ide="state"></span></div>
+          <div class="ide-tabs"><span class="ide-file">sketch.ino</span><span class="ide-state" data-ide="state"></span>
+            <span class="ide-seg" role="group" aria-label="${T('Vista del sketch')}">
+              <button class="sim-tool on" type="button" data-ide="vcode" aria-pressed="true">${T('Texto')}</button>
+              <button class="sim-tool" type="button" data-ide="vblocks" aria-pressed="false">${T('Bloques')}</button>
+            </span>
+          </div>
           <div class="ide-editor">
             <pre class="ide-gutter" aria-hidden="true"></pre>
             <div class="ide-code">
@@ -121,6 +129,7 @@ export function createIde(env) {
                 aria-label="${t('Código del sketch')}" wrap="off"></textarea>
             </div>
           </div>
+          <div class="ide-blocks" data-ide="blocks" hidden></div>
           <div class="ide-console" role="log" aria-live="polite"></div>
         </div>
         <div class="ide-serial">
@@ -151,6 +160,78 @@ export function createIde(env) {
 
   const q = sel => root.querySelector(sel);
   const ta = q('.ide-ta');
+
+  /* ---------- taller de bloques (plan 03 · T2) ----------
+     El textarea sigue siendo la única fuente de verdad para compilar: en
+     modo bloques se rellena con el C++ generado y se pone de sólo
+     lectura. Así el compilador, el resaltado, el numerador de líneas y el
+     mapeo de errores no se tocan: no hay dos caminos que se puedan
+     desincronizar. */
+  const blocksEl = q('[data-ide="blocks"]');
+  const editorEl = q('.ide-editor');
+  let bws = null;
+
+  function ensureBlockly() {
+    if (!window.Blockly) return false;
+    if (!window.__bwBlocksDefined) {
+      window.Blockly.defineBlocksWithJsonArray(blockDefs());
+      window.__bwBlocksDefined = true;
+    }
+    if (bws) return true;
+    blocksEl.hidden = false;
+    bws = window.Blockly.inject(blocksEl, {
+      toolbox: toolbox(),
+      grid: { spacing: 24, length: 3, colour: '#3a3935', snap: true },
+      zoom: { controls: true, wheel: true, startScale: 0.85 },
+      trashcan: true
+    });
+    let saved = null;
+    try { saved = comp() && comp().blocks; } catch (_) { saved = null; }
+    try {
+      window.Blockly.serialization.workspaces.load(saved || starterWorkspace(), bws);
+    } catch (_) {
+      /* Un taller guardado por otra versión de Blockly puede no cargar.
+         Antes que dejar la pestaña en blanco, se empieza de cero. */
+      window.Blockly.serialization.workspaces.load(starterWorkspace(), bws);
+    }
+    bws.addChangeListener(ev => { if (!ev || !ev.isUiEvent) syncFromBlocks(); });
+    return true;
+  }
+
+  function syncFromBlocks() {
+    if (!bws) return;
+    const json = window.Blockly.serialization.workspaces.save(bws);
+    const c = comp();
+    if (c) c.blocks = json;
+    ta.value = toCpp(json);
+    /* El mismo evento que escribe una persona: guarda y recompila. */
+    ta.dispatchEvent(new Event('input'));
+  }
+
+  function setBlocksMode(on) {
+    if (on && !ensureBlockly()) {
+      stateEl.textContent = t('No se pudo cargar el editor de bloques.');
+      return;
+    }
+    blocksEl.hidden = !on;
+    if (editorEl) editorEl.hidden = on;
+    ta.readOnly = on;
+    const vb = q('[data-ide="vcode"]');
+    const bb = q('[data-ide="vblocks"]');
+    if (vb) { vb.classList.toggle('on', !on); vb.setAttribute('aria-pressed', String(!on)); }
+    if (bb) { bb.classList.toggle('on', on); bb.setAttribute('aria-pressed', String(on)); }
+    if (on) {
+      syncFromBlocks();
+      /* Blockly mide su contenedor al inyectarse; si estaba oculto, mide
+         cero. Se le pide que vuelva a medir al hacerse visible. */
+      if (bws && window.Blockly.svgResize) window.Blockly.svgResize(bws);
+    }
+  }
+
+  const vcodeBtn = q('[data-ide="vcode"]');
+  const vblocksBtn = q('[data-ide="vblocks"]');
+  if (vcodeBtn) vcodeBtn.addEventListener('click', () => setBlocksMode(false));
+  if (vblocksBtn) vblocksBtn.addEventListener('click', () => setBlocksMode(true));
   const hl = q('.ide-hl');
   const gutter = q('.ide-gutter');
   const con = q('.ide-console');

@@ -226,6 +226,8 @@ export const JA = {
   'Tiempo (s)': '時間(s)',
   'Vista del monitor': 'モニタの表示',
   'Texto': 'テキスト',
+  'Bloques': 'ブロック',
+  'Vista del sketch': 'スケッチの表示',
   'Gráfico': 'グラフ',
 
   /* ---------- アシスタント(plan 04) ---------- */

@@ -127,6 +127,62 @@ export const DICT = {
     /* Guardar y abrir (el «Almacenar / Recuperar» del 097). */
     'Guardar': 'Save',
     'Abrir': 'Open',
+    'No se pudo cargar el editor de bloques.':
+      'The block editor could not be loaded.',
+    'HIGH (1)':
+      'HIGH (1)',
+    'LOW (0)':
+      'LOW (0)',
+    'setup':
+      'setup',
+    'loop':
+      'loop',
+    'pin %1 como %2':
+      'pin %1 as %2',
+    'poner %1 en %2':
+      'set %1 to %2',
+    'poner %1 a %2 (0–255)':
+      'set %1 to %2 (0–255)',
+    'leer %1':
+      'read %1',
+    'leer analógico %1':
+      'read analog %1',
+    'esperar %1 ms':
+      'wait %1 ms',
+    'milisegundos desde el arranque':
+      'milliseconds since boot',
+    'abrir el monitor serie a %1 baudios':
+      'open the serial monitor at %1 baud',
+    'escribir en el monitor %1':
+      'print to the monitor %1',
+    'hacer sonar %1 a %2 Hz':
+      'play %1 at %2 Hz',
+    'entrada con pull-up':
+      'input with pull-up',
+    'Se ejecuta una vez al arrancar.':
+      'Runs once at boot.',
+    'Se repite sin parar mientras el Arduino esté encendido.':
+      'Repeats forever while the Arduino is on.',
+    'Patas':
+      'Pins',
+    'Tiempo':
+      'Time',
+    'Serie':
+      'Serial',
+    'Sonido':
+      'Sound',
+    'Lógica':
+      'Logic',
+    'Bucles':
+      'Loops',
+    'Matemáticas':
+      'Math',
+    'Bloques':
+      'Blocks',
+    'El taller de bloques genera el código.':
+      'The block workspace generates the code.',
+    'De texto a bloques no se puede: Blockly no adivina la estructura.':
+      'Text to blocks is not supported: Blockly cannot guess the structure.',
     'Plantillas':
       'Templates',
     'Proyectos listos por nivel, de un clic':

@@ -51,6 +51,7 @@ const SUITES = [
   { file: 'scope.test.js' },
   { file: 'strips.test.js' },
   { file: 'templates.test.js' },
+  { file: 'blocks.test.js' },
   { file: 'sim.test.js', vm: true },
   { file: 'mute-parts.test.js', vm: true },
   { file: 'export.test.js' },

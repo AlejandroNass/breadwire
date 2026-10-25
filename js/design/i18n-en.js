@@ -229,6 +229,8 @@ export const EN = {
   'Tiempo (s)': 'Time (s)',
   'Vista del monitor': 'Monitor view',
   'Texto': 'Text',
+  'Bloques': 'Blocks',
+  'Vista del sketch': 'Sketch view',
   'Gráfico': 'Plot',
 
   /* ---------- asistente (plan 04) ---------- */

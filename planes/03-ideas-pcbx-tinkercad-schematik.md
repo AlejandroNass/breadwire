@@ -159,7 +159,7 @@ Estado de breadwire relevante (verificado en el código):
   tarjeta con miniatura, autor, nivel; abrir en solo lectura; «Copiar y editar»
   (`remix_of`). Moderación: botón «Denunciar» → tabla `reports`.
 
-#### T2 · Programación por bloques (Blockly) para el Arduino
+#### T2 · Programación por bloques (Blockly) para el Arduino ✅
 - **Librería**: Blockly (Google, Apache-2.0), versión fijada en `vendor/blockly/`.
 - **Bloques**: `setup`/`loop`, `pinMode`, `digitalWrite`, `digitalRead`,
   `analogRead`, `analogWrite`, `delay`, `millis`, `Serial.begin/println`,
@@ -169,6 +169,22 @@ Estado de breadwire relevante (verificado en el código):
   lectura generado). Pasar de texto a bloques **no** se soporta (avisar).
 - Guardar el XML/JSON de Blockly dentro del componente (como hoy el sketch).
 - **Aceptación**: los 9 ejemplos de `examples.js` se pueden rehacer en bloques y compilan.
+- **Hecho (25 oct, noche)**: Blockly **11.2.1** en `vendor/blockly/blockly.min.js`
+  (1,07 MB, Apache-2.0, servido desde el propio sitio: nada de CDN).
+  `js/digital/arduino/blocks.js` tiene los bloques del Arduino (setup, loop,
+  pinMode, digital/analogWrite, digital/analogRead, delay, millis, Serial,
+  tone) y **el generador de C++**, que es una **función pura** sobre el JSON
+  que serializa Blockly: así se prueba en Node, sin navegador.
+  El IDE gana la pestaña **Texto | Bloques**: en modo bloques el textarea se
+  rellena con el C++ generado y queda de sólo lectura, de modo que el
+  compilador, el resaltado, el numerador de líneas y el mapeo de errores
+  **no se tocan** — no hay dos caminos que se desincronicen. El taller se
+  guarda dentro de la pieza (`comp.blocks`), como el sketch.
+  **De texto a bloques no se puede**, y se dice: Blockly no adivina la
+  estructura de un sketch escrito a mano.
+  Lo que **no** está traducido: los textos propios de Blockly (menús de sus
+  bloques, «Crear variable»…) salen en inglés. Los bloques de breadwire y sus
+  categorías sí van por `t()` en los tres idiomas.
 
 #### T3 · Trazador serie
 - En el monitor serie del IDE: si las líneas son números separados por comas o

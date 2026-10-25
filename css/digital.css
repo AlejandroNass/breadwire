@@ -1845,3 +1845,21 @@ html[data-theme="light"] .ide-q,html[data-theme="sepia"] .ide-q,html[data-theme=
   position:absolute;right:0;bottom:0;width:16px;height:16px;cursor:nwse-resize;
   background:linear-gradient(135deg,transparent 50%,var(--border-hi) 50%,var(--border-hi) 60%,transparent 60%,transparent 70%,var(--border-hi) 70%,var(--border-hi) 80%,transparent 80%);
 }
+
+/* ============================================================
+   Taller de bloques del Arduino (plan 03 · T2)
+   ------------------------------------------------------------
+   Blockly inyecta su propio SVG dentro de este hueco y mide el
+   contenedor: si no tiene altura, dibuja a cero y no se ve nada. De ahí
+   el `height` explícito y el `min-height: 0` para que quepa en el panel.
+   ============================================================ */
+.ide-blocks{
+  height:340px;min-height:0;overflow:hidden;
+  border:1px solid var(--border);border-radius:8px;
+  background:var(--bg2);
+}
+.ide-blocks[hidden]{display:none}
+.ide-blocks .injectionDiv{border-radius:8px}
+/* El resaltado del código generado no se toca, pero en modo bloques el
+   textarea está de sólo lectura: que se note. */
+.ide-ta[readonly]{opacity:.92;cursor:default}
