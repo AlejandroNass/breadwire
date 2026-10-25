@@ -332,9 +332,28 @@ es leer el plan: es comprobar cada ✅ contra el disco y contra la app.
 5. **Los recuentos de la cabecera del CI estaban viejos** (48/50/46). Ahora
    57/59/55, con la orden de cómo volver a contarlos.
 
+**Y un rojo que no es de este plan, pero que deja el CI en rojo igual.**
+`translator.js` y `tests/translator.test.js` estaban **sin commitear** con el
+salto **v9.5 → v10** (rieles por placa, distancia física, densidad por placa,
+op-amp en su DIP-8 de verdad). Ese trabajo **no lo ha hecho esta sesión** y
+llegó a medias: **3 de sus 36 pruebas fallan**, de forma reproducible.
+
+| Prueba | Qué pasa |
+| --- | --- |
+| `M1: pata flotante + LED en tablero de 5 cols` | coloca 1 pieza donde la prueba espera 2 |
+| `bus de rieles: el 5 V derivado del regulador` | 2 puentes al mismo riel donde debe haber 1 |
+| `optimizador global: mantiene verify()…` | el optimizador empeora el objetivo o rompe `verify()` |
+
+**No se han tocado a propósito.** Arreglarlos exige entender la intención de v10
+dentro de un algoritmo de 120 KB con 36 pruebas de regresión, y un parche a
+ciegas ahí puede romper más de lo que arregla. Lo que sí se ha hecho es **no
+perderlos**: entran en el commit `7414b5a` con los tres rojos escritos en el
+mensaje, para que nadie los descubra por sorpresa y para que la insignia en
+rojo diga la verdad. **Queda como trabajo pendiente real**, con nombre y apellidos.
+
 **Lo que sigue abierto, y no es código:** el remoto de P0-01 (crear el
-repositorio privado y `git push`) y P1-01 (el 7477, bloqueado por falta de
-datasheet). Todo lo demás del plan está cerrado y **verificado**.
+repositorio privado y `git push`), P1-01 (el 7477, bloqueado por falta de
+datasheet) y los tres rojos de `translator.test.js` de arriba.
 
 **Cierre medido**: `node tools/test.js --fast` **57 suites · 1462
 comprobaciones · 0 fallos**; las dos lentas en verde; `run-probes --dist`
