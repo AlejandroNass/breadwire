@@ -19,7 +19,11 @@ import { applyProject, isProject, migrateProject } from './project-model.js';
 /* A qué página se va con cada tipo de proyecto. */
 const HOME = {
   digital: 'digital.html',
-  analog: 'simulador.html'
+  /* El proyecto analógico lleva `editor` (la clave `wireboard.v1`), que es
+     lo que lee el editor de esquemas: `index.html`. El Simulador
+     (`simulador.html`) tiene su propio formato y no es el destino de un
+     archivo de proyecto. */
+  analog: 'index.html'
 };
 
 /* Dónde mira `applyProject` si hay algo que perder. Son las claves de

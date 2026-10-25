@@ -64,8 +64,19 @@ async function run() {
     }
   });
 
-  test('cada tabla tiene las filas y columnas que dice su cabecera', () => {
-    for (const it of index.items) {
+  /* Las plantillas analógicas NO están: el circuito del Simulador
+     (`js/sim/model.js`) y el del editor de esquemas (`js/editor/components.js`)
+     son dos modelos distintos, y una plantilla hecha con el primero revienta
+     el segundo al leer `.pins` de una pieza que no existe allí. Hacerlas pide
+     un generador que corra DENTRO de `index.html`, no en node. Lo destapó
+     `tools/t-templates.cjs`. */
+  test('no hay plantillas analógicas a medias', () => {
+    assert.equal(index.items.filter(it => it.kind === 'analog').length, 0,
+      'una plantilla analógica hecha con el modelo del Simulador rompe el editor');
+  });
+
+  test('cada tabla digital tiene las filas y columnas que dice su cabecera', () => {
+    for (const it of index.items.filter(x => x.kind === 'digital')) {
       const t = read(it.file).digital.table;
       assert.equal(t.v, 1, 'la tabla lleva v:1');
       assert.equal(t.cells.length, 2 ** t.nVars, 'filas de ' + it.file);

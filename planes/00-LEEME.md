@@ -75,3 +75,73 @@ Reglas para quien ejecute:
    (enlaces en cada plan) en el momento de implementar; los límites gratuitos
    cambian a menudo.
 4. Nunca subir claves secretas al repositorio.
+
+---
+
+## Estado de los tres planes (25 oct 2026, noche)
+
+Resumen para no volver a leerlos enteros: **lo que falta no es código, son
+cuentas y semanas de trabajo.** Verificado contra el disco, no contra los
+propios planes.
+
+### Plan 01 · Login con Google y nube
+
+**Código: completo.** No queda ni una tarea de código. Lo que falta no se puede
+hacer desde aquí:
+
+| Qué | Por qué no está |
+| --- | --- |
+| L-01 · Proyecto en Google Cloud | Necesita tu cuenta de Google (Client ID y secreto) |
+| L-02 · Proyecto en Supabase | Necesita tu cuenta de Supabase: dos valores en `js/auth/config.js` y correr `supabase/migrations/0001_init.sql` |
+| L-16 · Revisión legal | La hacen abogados, no un programa |
+| L-18 · Dominio, consentimiento y copias | Necesita el dominio y tu decisión |
+
+Con `config.js` vacío la app **no descarga nada** y funciona sin cuenta: está
+probado (`t-account`, 35 ok). En cuanto pegues los dos valores, el login y «Mis
+proyectos» se encienden solos.
+
+### Plan 02 · Pendientes y prioridades
+
+**Código: completo.** Quedan dos cosas y ninguna es programar:
+
+- **P0-01 paso 5**: crear el repositorio **privado** en GitHub y `git push`.
+  Los pasos 1–4 están hechos (`git status` limpio, 200 ficheros commiteados).
+  Necesita tu cuenta.
+- **P1-01 (el 7477)**: bloqueado por falta de datasheet público. Inventar el
+  pinout sería peor que dejarlo sin verificar.
+
+Los tres rojos del traductor v10 los cerró Claude Code el mismo día.
+
+### Plan 03 · Ideas de PCBX, Tinkercad y Schematik
+
+Aquí sí queda trabajo, y es el único sitio donde queda:
+
+| Qué falta | Por qué | Tamaño |
+| --- | --- | --- |
+| **T2 · Blockly** | Nadie lo ha empezado | 1–2 semanas |
+| **T4 · Clases** | Necesita el backend del plan 01 | 1–2 semanas |
+| **T5 · Embed** | Su forma útil (`&p=<id>`) necesita la nube | 1–2 días |
+| **R5 · PCB** | El propio plan lo pone a largo plazo, tras R4 | semanas |
+| **AC / Bode (R3.5)** | Marcado «opcional» en el plan | 3–5 días |
+| **S3 · Catálogo con fichas** | Media pieza: falta el catálogo y las piezas nuevas con su modelo | días |
+| **T1 · Galería pública** | Media pieza: falta moderación y depende del plan 01 | 2–3 días |
+
+**Lo demás está hecho y verificado**: R1 ERC, R2 BOM, R3 instrumentos
+(polímetro, generador, transitorio, osciloscopio, analizador lógico), R4
+SPICE+KiCad, R6 plantillas, S1 bot, S2 guía, S4 `llms.txt`, T3 trazador.
+
+**Las plantillas son digitales a propósito.** El circuito del Simulador
+(`js/sim/model.js`) y el del editor de esquemas (`js/editor/components.js`) son
+**dos modelos distintos**: una plantilla hecha con el primero revienta el
+segundo al leer `.pins` de una pieza que allí no existe. Lo destapó la sonda
+`t-templates` y se retiraron las tres analógicas que había. Hacerlas bien pide
+un generador que corra **dentro** de `index.html`, no en Node.
+
+### Orden que yo seguiría
+
+1. **T2 Blockly** — es lo único grande, desbloqueado y de valor para enseñar.
+   El motor ya está: los bloques sólo tienen que generar el C++ que ya compila
+   `js/digital/arduino/compiler.js`.
+2. **T5 Embed** y **S3 fichas** — cortos, y se lucen en cuanto haya nube.
+3. **T4 Clases** — cuando el plan 01 tenga las claves.
+4. **R5 PCB** y **AC** — al final, y el AC sólo si alguien lo pide.
