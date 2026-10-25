@@ -1211,24 +1211,26 @@ const area = bboxArea(holes);
 /* Densidad (v10): cada placa tiene un ancho objetivo y se castiga
    quedarse corto Y pasarse. Antes era de un solo lado y sólo por encima
    del 60 %: de 10 % a 60 % el mando no hacía nada y al cruzar el 60 % el
-   ancho saltaba de golpe. El ancho de una placa es el de sus piezas
-   desde su primera columna (las fuentes no cuentan). */
+   ancho saltaba de golpe. El ancho de una placa es lo que va de su pieza
+   más a la izquierda a la más a la derecha (las fuentes no cuentan). Se
+   mide así, y no desde la columna 1, porque si no correr el circuito
+   entero hacia la derecha «cumplía» la densidad sin separar nada. */
 let spread = 0;
 if (spreadTargets && geom) {
-const hi = new Map();
+const span = new Map();
 result.placements.forEach(pl => {
 if (isSourceType(pl.type) || pl.external) return;
 Object.values(pl.pins).forEach(h => {
 if (!h || h.rail || h.col == null) return;
 const m = geom.moduleOfCol(h.col);
-const md = geom.modules.find(x => x.index === m);
-const w = md ? h.col - md.first + 1 : h.col;
-if (!(hi.get(m) >= w)) hi.set(m, w);
+const s = span.get(m);
+if (!s) span.set(m, { lo: h.col, hi: h.col });
+else { if (h.col < s.lo) s.lo = h.col; if (h.col > s.hi) s.hi = h.col; }
 });
 });
-hi.forEach((w, m) => {
+span.forEach((s, m) => {
 const t = spreadTargets[m];
-if (t > 0) spread += Math.abs(t - w) * (W.spread || 0);
+if (t > 0) spread += Math.abs(t - (s.hi - s.lo + 1)) * (W.spread || 0);
 });
 }
 /* Cada puente es una operación de montaje (cortar, pelar, clavar dos
