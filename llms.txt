@@ -1,0 +1,23 @@
+# breadwire
+
+> breadwire is a free, browser-based electronics workbench: draw a schematic and get the real breadboard assembly (2D and 3D, wired and verified), design digital logic from a truth table down to real 74xx chips, program a simulated Arduino Uno, and simulate analog circuits with an oscilloscope and a multimeter. It runs entirely in the browser, works offline and needs no account. Interface in Spanish, English and Japanese.
+
+breadwire checks what it builds: assemblies are verified net by net, logic is minimized exactly (Quine–McCluskey + Petrick), chip pinouts follow the datasheets, and a design-rule checker flags shorts, LEDs without resistors, reversed electrolytics, unpowered ICs, floating TTL inputs and more.
+
+## Pages
+
+- [Home](/home.html): entry point and menu.
+- [Schematic translator](/index.html): draw an analog schematic; review, bill of materials, project sheet and SPICE/KiCad export in the "Design" panel.
+- [Breadboard 2D](/protoboard.html) and [Breadboard 3D](/protoboard3d.html): the automatic assembly of that schematic, with a step-by-step assembly guide.
+- [Digital environment](/digital.html): truth table → minimal expression → gate schematic → 74xx chips on a breadboard (2D/3D), plus an Arduino Uno IDE with serial monitor and serial plotter.
+- [Circuit simulator](/simulador.html): DC operating point and transient analysis (capacitors, inductors, function generator), two-channel oscilloscope and multimeter (V, A, Ω).
+- [My projects](/projects.html): optional cloud projects for signed-in users.
+
+## Formats
+
+- [Project file format](/ai-info.md#project-format): `.breadwire.json`, the same envelope used by the cloud and the assistant.
+- Exports: SPICE netlist (`.cir`, opens in ngspice/LTspice), KiCad netlist (`.net`, S-expression version "E"), bill of materials as CSV (generic and assembly-service columns), printable project sheet (HTML/PDF), PNG/SVG/PDF of the assembly.
+
+## Details
+
+- [About breadwire for AI assistants](/ai-info.md)

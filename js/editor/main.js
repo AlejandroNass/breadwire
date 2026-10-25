@@ -40,3 +40,7 @@ syncHistoryUI();
    de esquemático. Se abre al final del arranque, cuando la interfaz ya
    está montada, para poder señalar los elementos reales. */
 maybeStartTutorial('schematic');
+
+/* Revisión del diseño, materiales y exportar (plan 03). Se carga aparte:
+   si fallara, el editor sigue entero. */
+import('../design/mount-editor.js').catch(e => console.warn('[breadwire] panel de diseño:', e && e.message));

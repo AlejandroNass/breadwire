@@ -1,0 +1,531 @@
+/* ============================================================
+   Arduino · el IDE
+   ------------------------------------------------------------
+   La pestaña «Arduino» del entorno digital: el editor del sketch, los
+   botones del IDE de Arduino (Verificar, Subir, Detener, Reiniciar),
+   la consola de compilación y el monitor serie.
+
+   No dibuja la placa: el Uno se ve y se cablea en el 2D y en el 3D como
+   cualquier otra pieza. Aquí se escribe lo que va DENTRO. El sketch se
+   guarda en la propia pieza (`comp.code`), así que viaja con el montaje
+   al guardar el archivo, igual que en CRUMB.
+
+   Y es el que hace correr los micros: un bucle con
+   `requestAnimationFrame` que avanza cada Arduino en marcha lo que ha
+   pasado de tiempo real (por la velocidad elegida) y avisa a la
+   aplicación para repintar cuando una pata cambia.
+   ============================================================ */
+
+import { compile, fill } from './compiler.js';
+import { createPlotter } from './plotter.js';
+import { T } from '../../design/i18n.js';
+import { attachMcu } from './attach.js';
+import { SKETCHES, DEFAULT_SKETCH } from './examples.js';
+import { t } from '../../i18n.js';
+
+const KW_TYPES = /^(void|bool|boolean|char|byte|int|short|long|unsigned|signed|float|double|word|String|const|static|volatile|uint8_t|int8_t|uint16_t|int16_t|uint32_t|int32_t|size_t|enum)$/;
+const KW_CTRL = /^(if|else|for|while|do|switch|case|default|break|continue|return|sizeof|true|false)$/;
+const KW_FN = /^(setup|loop|pinMode|digitalWrite|digitalRead|analogRead|analogWrite|delay|delayMicroseconds|millis|micros|tone|noTone|shiftOut|shiftIn|pulseIn|attachInterrupt|detachInterrupt|digitalPinToInterrupt|random|randomSeed|map|constrain|min|max|abs|sq|sqrt|pow|sin|cos|tan|bitRead|bitWrite|bitSet|bitClear|bit|lowByte|highByte|Serial|print|println|begin|available|read|write|parseInt|interrupts|noInterrupts)$/;
+const KW_CONST = /^(HIGH|LOW|INPUT|OUTPUT|INPUT_PULLUP|LED_BUILTIN|A[0-5]|MSBFIRST|LSBFIRST|CHANGE|RISING|FALLING|DEC|HEX|OCT|BIN|PI|NOTE_[A-G]S?\d)$/;
+
+function esc(s) {
+  return String(s).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+}
+
+/* Coloreado de sintaxis con los colores del IDE 2 de Arduino. Se hace
+   con una sola expresión que va reconociendo trozos en orden: un
+   comentario se come todo lo que lleva dentro, una cadena también. */
+export function highlight(src) {
+  const re = /(\/\/[^\n]*|\/\*[\s\S]*?\*\/)|("(?:\\.|[^"\\\n])*"?|'(?:\\.|[^'\\\n])*'?)|(^[ \t]*#[^\n]*)|(\b0[xX][0-9a-fA-F]+[uUlL]*\b|\b0[bB][01]+\b|\b\d+\.?\d*(?:[eE][+-]?\d+)?[fFuUlL]*\b)|([A-Za-z_]\w*)/gm;
+  let out = '';
+  let last = 0;
+  let m;
+  while ((m = re.exec(src))) {
+    out += esc(src.slice(last, m.index));
+    const tok = m[0];
+    let cls = '';
+    if (m[1]) cls = 'c';
+    else if (m[2]) cls = 's';
+    else if (m[3]) cls = 'p';
+    else if (m[4]) cls = 'n';
+    else if (KW_TYPES.test(tok)) cls = 'k';
+    else if (KW_CTRL.test(tok)) cls = 'k2';
+    else if (KW_FN.test(tok)) cls = 'f';
+    else if (KW_CONST.test(tok)) cls = 'q';
+    out += cls ? `<span class="ide-${cls}">${esc(tok)}</span>` : esc(tok);
+    last = m.index + tok.length;
+  }
+  out += esc(src.slice(last));
+  return out;
+}
+
+/* Texto de un error o aviso del compilador en el idioma de la página. */
+function msgOf(e) {
+  if (!e) return '';
+  if (e.key) {
+    const params = {};
+    /* Los huecos pueden llevar un trozo de frase («al final de la
+       instrucción»), que también se traduce; el espacio de delante es
+       del molde y se conserva. */
+    for (const [k, v] of Object.entries(e.params || {})) {
+      if (typeof v !== 'string') { params[k] = v; continue; }
+      const lead = (/^\s*/.exec(v) || [''])[0];
+      params[k] = lead + t(v.trim());
+    }
+    return t(e.key, params);
+  }
+  return e.msg || '';
+}
+
+const SPEEDS = [1, 0.5, 0.25, 0.1];
+
+/* `env` = {
+     root, bar        el <section> de la vista y su barra de herramientas
+     getLab()         el laboratorio que está puesto
+     addUno(code)     la aplicación añade un Uno a la placa y lo devuelve
+     onCode(comp)     el sketch ha cambiado (para guardar)
+     refresh()        repintar el montaje (una pata ha cambiado)
+     setStatus(msg, isErr)
+     onSelect(compId) se eligió otro Arduino (para resaltarlo en la placa)
+   } */
+export function createIde(env) {
+  const runs = new Map();                 /* id de la pieza → micro */
+  let sel = null;                         /* id del Arduino elegido */
+  let serialText = '';
+  let autoscroll = true;
+  let raf = 0;
+  let lastT = 0;
+  let dirty = false;
+  let lastPaint = 0;
+  let speedIx = 0;
+  let errLine = 0;
+  let saveTimer = 0;
+  let consoleHtml = '';
+
+  const root = env.root;
+  root.innerHTML = `
+    <div class="ide">
+      <div class="ide-empty" hidden>
+        <p>${t('No hay ningún Arduino en la placa.')}</p>
+        <button class="sim-tool accent" type="button" data-ide="add">${t('Añadir un Arduino Uno a la placa')}</button>
+        <p class="ide-hint">${t('Después, cablea sus patas en el 2D o en el 3D como las de cualquier integrado.')}</p>
+      </div>
+      <div class="ide-work">
+        <div class="ide-edit">
+          <div class="ide-tabs"><span class="ide-file">sketch.ino</span><span class="ide-state" data-ide="state"></span></div>
+          <div class="ide-editor">
+            <pre class="ide-gutter" aria-hidden="true"></pre>
+            <div class="ide-code">
+              <pre class="ide-hl" aria-hidden="true"></pre>
+              <textarea class="ide-ta" spellcheck="false" autocapitalize="off" autocomplete="off"
+                aria-label="${t('Código del sketch')}" wrap="off"></textarea>
+            </div>
+          </div>
+          <div class="ide-console" role="log" aria-live="polite"></div>
+        </div>
+        <div class="ide-serial">
+          <div class="ide-serial-head">
+            <span class="ide-serial-title">${t('Monitor serie')}</span>
+            <span class="ide-baud" data-ide="baud"></span>
+            <span class="ide-seg" role="group" aria-label="${T('Vista del monitor')}">
+              <button class="sim-tool on" type="button" data-ide="vtext" aria-pressed="true">${T('Texto')}</button>
+              <button class="sim-tool" type="button" data-ide="vplot" aria-pressed="false">${T('Gráfico')}</button>
+            </span>
+            <label class="ide-chk"><input type="checkbox" data-ide="auto" checked> ${t('Autodesplazar')}</label>
+            <button class="sim-tool" type="button" data-ide="clear">${t('Limpiar')}</button>
+          </div>
+          <pre class="ide-out" data-ide="out"></pre>
+          <div class="ide-plot" data-ide="plot" hidden></div>
+          <form class="ide-send" data-ide="form">
+            <input type="text" data-ide="in" placeholder="${t('Mensaje para el Arduino')}" aria-label="${t('Mensaje para el Arduino')}">
+            <select data-ide="eol" aria-label="${t('Fin de línea')}">
+              <option value="">${t('Sin fin de línea')}</option>
+              <option value="\n" selected>${t('Nueva línea')}</option>
+              <option value="\r\n">CR + LF</option>
+            </select>
+            <button class="sim-tool" type="submit">${t('Enviar')}</button>
+          </form>
+        </div>
+      </div>
+    </div>`;
+
+  const q = sel => root.querySelector(sel);
+  const ta = q('.ide-ta');
+  const hl = q('.ide-hl');
+  const gutter = q('.ide-gutter');
+  const con = q('.ide-console');
+  const out = q('[data-ide="out"]');
+  const stateEl = q('[data-ide="state"]');
+  const baudEl = q('[data-ide="baud"]');
+  /* Trazador serie (plan 03 §T3): los mismos datos del monitor, en gráfica. */
+  const plotEl = q('[data-ide="plot"]');
+  const plotter = createPlotter(plotEl);
+  function setSerialView(plot) {
+    out.hidden = plot;
+    plotEl.hidden = !plot;
+    for (const [k, on] of [['vtext', !plot], ['vplot', plot]]) {
+      const b = q(`[data-ide="${k}"]`);
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+    if (plot) plotter.show();
+  }
+
+  /* --- barra --- */
+  const bar = env.bar;
+  const btn = name => bar.querySelector(`[data-ide="${name}"]`);
+  const boardSel = bar.querySelector('#ideBoard');
+  const exSel = bar.querySelector('#ideExample');
+  const speedSel = bar.querySelector('#ideSpeed');
+  exSel.innerHTML = `<option value="">${t('Ejemplos…')}</option>` +
+    SKETCHES.map(s => `<option value="${s.id}">${esc(t(s.name))}</option>`).join('');
+  speedSel.innerHTML = SPEEDS.map((v, i) => `<option value="${i}">${v === 1 ? t('Tiempo real') : '×' + String(v).replace('.', ',')}</option>`).join('');
+
+  const lab = () => env.getLab();
+  const mcuComps = () => (lab() ? lab().comps.filter(c => c.kind === 'mcu') : []);
+  const comp = () => mcuComps().find(c => c.id === sel) || null;
+
+  function paintCode() {
+    const src = ta.value;
+    hl.innerHTML = highlight(src) + '\n';
+    const n = src.split('\n').length;
+    let g = '';
+    for (let i = 1; i <= n; i++) g += (i === errLine ? `<span class="ide-errln">${i}</span>` : i) + '\n';
+    gutter.innerHTML = g;
+    if (errLine) {
+      /* La línea del error se marca por debajo del texto. */
+      const lines = hl.innerHTML.split('\n');
+      if (lines[errLine - 1] !== undefined) {
+        lines[errLine - 1] = `<span class="ide-errbg">${lines[errLine - 1] || ' '}</span>`;
+        hl.innerHTML = lines.join('\n');
+      }
+    }
+    syncScroll();
+  }
+  function syncScroll() {
+    hl.scrollTop = ta.scrollTop;
+    hl.scrollLeft = ta.scrollLeft;
+    gutter.scrollTop = ta.scrollTop;
+  }
+
+  function log(html, kind = '') {
+    consoleHtml += `<div class="ide-msg ${kind}">${html}</div>`;
+    con.innerHTML = consoleHtml;
+    con.scrollTop = con.scrollHeight;
+  }
+  function clearLog() { consoleHtml = ''; con.innerHTML = ''; }
+
+  /* --- elegir Arduino --- */
+  function syncBoards() {
+    const list = mcuComps();
+    if (sel && !list.some(c => c.id === sel)) sel = null;
+    if (!sel && list.length) sel = list[0].id;
+    boardSel.innerHTML = list.map(c => `<option value="${c.id}"${c.id === sel ? ' selected' : ''}>${esc(c.name || c.id)} · Arduino Uno</option>`).join('');
+    boardSel.disabled = list.length < 2;
+    q('.ide-empty').hidden = !!list.length;
+    q('.ide-work').hidden = !list.length;
+    for (const name of ['verify', 'upload', 'stop', 'reset']) {
+      const b = btn(name);
+      if (b) b.disabled = !list.length;
+    }
+    exSel.disabled = !list.length;
+  }
+
+  function loadCode() {
+    const c = comp();
+    const code = c ? (c.code || '') : '';
+    if (ta.value !== code) ta.value = code;
+    errLine = 0;
+    paintCode();
+    paintState();
+  }
+
+  function select(id) {
+    sel = id;
+    syncBoards();
+    loadCode();
+    if (env.onSelect) env.onSelect(id);
+  }
+
+  /* --- compilar y subir --- */
+  function verify(quiet) {
+    const c = comp();
+    if (!c) return null;
+    const res = compile(ta.value);
+    clearLog();
+    errLine = 0;
+    if (!res.ok) {
+      const e = res.errors[0];
+      errLine = e.line || 0;
+      log(`<b>${t('Error de compilación')}</b> · ${t('línea {l}, columna {c}', { l: e.line, c: e.col })}: ${esc(msgOf(e))}`, 'err');
+      log(esc(t('Corrige el error y vuelve a pulsar Verificar.')), 'dim');
+      paintCode();
+      jumpTo(e.line, e.col);
+      env.setStatus(t('El sketch tiene un error en la línea {l}.', { l: e.line }), true);
+      return null;
+    }
+    for (const w of res.warnings) log(`${t('Aviso')} · ${t('línea {l}', { l: w.line })}: ${esc(msgOf(w))}`, 'warn');
+    log(esc(t('Compilado sin errores. Las variables globales usan {n} bytes de RAM (de 2048).', { n: res.ram })), 'ok');
+    paintCode();
+    if (!quiet) env.setStatus(t('Sketch verificado: sin errores.'));
+    return res;
+  }
+
+  function upload() {
+    const c = comp();
+    if (!c) return;
+    if (!verify(true)) return;
+    stopOne(c.id, true);
+    const m = attachMcu(() => env.getLab(), c, {
+      onSettle: () => { dirty = true; },
+      onSerial: text => { appendSerial(text); plotter.push(text, (m.vt || 0) / 1e6); },
+      onWarn: msg => log(`${t('Aviso')}: ${esc(msgOf(msg))}`, 'warn')
+    });
+    m.speed = SPEEDS[speedIx];
+    runs.set(c.id, m);
+    m.reset();
+    serialText = '';
+    out.textContent = '';
+    plotter.clear();
+    log(esc(t('Subido. El Arduino ejecuta el sketch.')), 'ok');
+    env.setStatus(t('Sketch subido a {name}.', { name: c.name || c.id }));
+    dirty = true;
+    start();
+  }
+
+  function stopOne(id, silent) {
+    const m = runs.get(id);
+    if (!m) return;
+    m.stop();
+    runs.delete(id);
+    const c = mcuComps().find(x => x.id === id);
+    if (c) c._mcu = null;
+    dirty = true;
+    if (!silent) {
+      log(esc(t('Detenido.')), 'dim');
+      env.setStatus(t('Arduino detenido.'));
+    }
+  }
+
+  function resetOne() {
+    const c = comp();
+    const m = c && runs.get(c.id);
+    if (!m) { upload(); return; }
+    m.reset();
+    serialText = '';
+    out.textContent = '';
+    log(esc(t('Reiniciado: el sketch vuelve a empezar por setup().')), 'dim');
+    dirty = true;
+    start();
+  }
+
+  function jumpTo(line, col) {
+    const lines = ta.value.split('\n');
+    let pos = 0;
+    for (let i = 0; i < Math.max(0, line - 1) && i < lines.length; i++) pos += lines[i].length + 1;
+    pos += Math.max(0, (col || 1) - 1);
+    try { ta.focus({ preventScroll: true }); ta.setSelectionRange(pos, pos); } catch (_) { /* nada */ }
+    const lh = parseFloat(getComputedStyle(ta).lineHeight) || 18;
+    ta.scrollTop = Math.max(0, (line - 4) * lh);
+    syncScroll();
+  }
+
+  /* --- monitor serie --- */
+  function appendSerial(text) {
+    serialText += text;
+    if (serialText.length > 20000) serialText = serialText.slice(-16000);
+    out.textContent = serialText;
+    if (autoscroll) out.scrollTop = out.scrollHeight;
+  }
+
+  /* --- bucle de los micros --- */
+  function start() {
+    if (raf) return;
+    lastT = performance.now();
+    raf = requestAnimationFrame(frame);
+  }
+
+  function frame(now) {
+    raf = 0;
+    const dt = Math.min(100, Math.max(0, now - lastT));
+    lastT = now;
+    relink();
+    let alive = 0;
+    let txWas = false;
+    for (const [id, m] of runs) {
+      if (m.state !== 'running') continue;
+      txWas = txWas || m.txBlink > m.vt;
+      m.run(dt);
+      if (m.state === 'error') {
+        log(`<b>${t('Error al ejecutar')}</b>${m.error.line ? ' · ' + t('línea {l}', { l: m.error.line }) : ''}: ${esc(msgOf(m.error))}`, 'err');
+        env.setStatus(t('El sketch se ha parado por un error.'), true);
+        errLine = m.error.line || 0;
+        paintCode();
+        dirty = true;
+      }
+      if (m.state === 'running') alive++;
+      if (txWas !== (m.txBlink > m.vt)) dirty = true;
+      void id;
+    }
+    /* Repintar como mucho a ~16 Hz: el 3D se reconstruye entero en cada
+       repintado y un sketch que conmuta cada milisegundo no se vería mejor
+       a 60 Hz, sólo iría peor. */
+    if (dirty && now - lastPaint > 60) {
+      dirty = false;
+      lastPaint = now;
+      env.refresh();
+    }
+    paintState();
+    if (alive || dirty) raf = requestAnimationFrame(frame);
+  }
+
+  /* Si la aplicación cambió el laboratorio (deshacer, abrir), los micros
+     se vuelven a enganchar a sus piezas o se paran si la pieza ya no
+     existe. */
+  function relink() {
+    const L = lab();
+    if (!L) return;
+    for (const [id, m] of runs) {
+      const c = L.comps.find(x => x.id === id && x.kind === 'mcu');
+      if (!c) { m.stop(); runs.delete(id); dirty = true; continue; }
+      if (c._mcu !== m) c._mcu = m;
+    }
+  }
+
+  let lastStateText = '';
+  function paintState() {
+    const c = comp();
+    const m = c && runs.get(c.id);
+    let txt;
+    let cls = '';
+    if (!m) txt = t('Sin cargar');
+    else if (m.state === 'running') {
+      const secs = (m.vt / 1e6).toFixed(1).replace('.', ',');
+      const pct = Math.round(m.lag * 100);
+      txt = t('Ejecutando · {s} s', { s: secs }) + (pct < 97 ? ' · ' + t('{p} % del tiempo real', { p: pct }) : '');
+      cls = 'run';
+    } else if (m.state === 'error') { txt = t('Parado por un error'); cls = 'err'; }
+    else if (m.state === 'done') txt = t('Terminado');
+    else txt = t('Detenido');
+    const key = txt + cls;
+    if (key !== lastStateText) {
+      lastStateText = key;
+      stateEl.textContent = txt;
+      stateEl.className = 'ide-state ' + cls;
+    }
+    baudEl.textContent = m && m.serialOn ? t('{b} baudios', { b: m.baud || 9600 }) : '';
+    const up = btn('stop');
+    if (up) up.disabled = !m || m.state !== 'running';
+  }
+
+  /* --- eventos --- */
+  ta.addEventListener('input', () => {
+    const c = comp();
+    if (c) {
+      c.code = ta.value;
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(() => env.onCode && env.onCode(c), 400);
+    }
+    if (errLine) errLine = 0;
+    paintCode();
+  });
+  ta.addEventListener('scroll', syncScroll);
+  ta.addEventListener('keydown', ev => {
+    if (ev.key === 'Tab' && !ev.ctrlKey && !ev.altKey) {
+      ev.preventDefault();
+      const a = ta.selectionStart, b = ta.selectionEnd;
+      ta.setRangeText('  ', a, b, 'end');
+      ta.dispatchEvent(new Event('input'));
+      return;
+    }
+    if (ev.key === 'Enter' && !ev.ctrlKey && !ev.altKey && !ev.shiftKey) {
+      /* Mantener la sangría de la línea anterior, y sumar un nivel tras «{». */
+      const a = ta.selectionStart;
+      const before = ta.value.slice(0, a);
+      const line = before.slice(before.lastIndexOf('\n') + 1);
+      let ind = (/^[ \t]*/.exec(line) || [''])[0];
+      if (/\{\s*$/.test(line)) ind += '  ';
+      ev.preventDefault();
+      ta.setRangeText('\n' + ind, a, ta.selectionEnd, 'end');
+      ta.dispatchEvent(new Event('input'));
+      return;
+    }
+    /* Los atajos del IDE de Arduino: Ctrl+R verifica, Ctrl+U sube. */
+    if ((ev.ctrlKey || ev.metaKey) && (ev.key === 'r' || ev.key === 'R')) { ev.preventDefault(); verify(); }
+    if ((ev.ctrlKey || ev.metaKey) && (ev.key === 'u' || ev.key === 'U')) { ev.preventDefault(); upload(); }
+  });
+
+  bar.addEventListener('click', ev => {
+    const b = ev.target.closest('[data-ide]');
+    if (!b || b.disabled) return;
+    const what = b.getAttribute('data-ide');
+    if (what === 'verify') verify();
+    else if (what === 'upload') upload();
+    else if (what === 'stop') { const c = comp(); if (c) stopOne(c.id); }
+    else if (what === 'reset') resetOne();
+  });
+  boardSel.addEventListener('change', () => select(boardSel.value));
+  exSel.addEventListener('change', () => {
+    const ex = SKETCHES.find(s => s.id === exSel.value);
+    exSel.value = '';
+    const c = comp();
+    if (!ex || !c) return;
+    ta.value = ex.code;
+    ta.dispatchEvent(new Event('input'));
+    clearLog();
+    log(esc(t('Ejemplo cargado: {name}. Lee la cabecera para ver cómo se cablea y pulsa Subir.', { name: t(ex.name) })), 'dim');
+  });
+  speedSel.addEventListener('change', () => {
+    speedIx = Number(speedSel.value) || 0;
+    for (const m of runs.values()) m.speed = SPEEDS[speedIx];
+  });
+  root.addEventListener('click', ev => {
+    const b = ev.target.closest('[data-ide]');
+    if (!b) return;
+    const what = b.getAttribute('data-ide');
+    if (what === 'add') {
+      const c = env.addUno(DEFAULT_SKETCH);
+      if (c) select(c.id);
+    } else if (what === 'clear') {
+      serialText = '';
+      out.textContent = '';
+      plotter.clear();
+    } else if (what === 'vtext') setSerialView(false);
+    else if (what === 'vplot') setSerialView(true);
+  });
+  q('[data-ide="auto"]').addEventListener('change', ev => { autoscroll = ev.target.checked; });
+  q('[data-ide="form"]').addEventListener('submit', ev => {
+    ev.preventDefault();
+    const inp = q('[data-ide="in"]');
+    const c = comp();
+    const m = c && runs.get(c.id);
+    if (!m || m.state !== 'running') {
+      env.setStatus(t('Sube el sketch antes de mandarle nada.'), true);
+      return;
+    }
+    m.sendSerial(inp.value + q('[data-ide="eol"]').value);
+    inp.value = '';
+  });
+
+  syncBoards();
+  loadCode();
+
+  return {
+    /* La placa ha cambiado (se añadió o se quitó un Arduino). */
+    sync() { syncBoards(); if (comp() && ta.value !== (comp().code || '')) loadCode(); else paintState(); },
+    select,
+    relink,
+    running: () => [...runs.values()].some(m => m.state === 'running'),
+    /* Para las sondas: el micro del Arduino elegido. */
+    mcu: id => runs.get(id || sel) || null,
+    serial: () => serialText,
+    plot: () => plotter.series(),
+    verify, upload,
+    stopAll() { for (const id of [...runs.keys()]) stopOne(id, true); },
+    /* La aplicación movió una pata por su cuenta (pulsador, interruptor):
+       las interrupciones tienen que enterarse. */
+    sense() { for (const m of runs.values()) m.sense(); if (runs.size) start(); }
+  };
+}
+
+export { DEFAULT_SKETCH, fill };

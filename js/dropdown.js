@@ -40,6 +40,28 @@ export function initDropdown(opts) {
 
   const isOpen = () => !pop.hidden;
 
+  /* Items del menú que se pueden enfocar ahora mismo. Los de la segunda
+     página del menú de tamaño («Personalizada») viven bajo `[hidden]` y no
+     cuentan hasta que se despliegan. */
+  function itemsMenu() {
+    if (typeof pop.querySelectorAll !== 'function') return [];
+    return Array.prototype.slice.call(pop.querySelectorAll('[role^="menuitem"]'))
+      .filter(e => !e.closest('[hidden]'));
+  }
+
+  /* Al abrir, el foco entra en el menú: en la opción marcada si hay una, y
+     si no en la primera. Sin esto el botón se queda con el foco y quien usa
+     el teclado tiene que tabular a ciegas por dentro de un panel que
+     acaba de aparecer. Se llama **después** de `onOpen` porque ese gancho
+     es el que construye o repinta los items. */
+  function enfocarDentro() {
+    const lista = itemsMenu();
+    if (!lista.length) return;
+    const marcado = lista.filter(e => e.getAttribute('aria-checked') === 'true')[0];
+    const destino = marcado || lista[0];
+    if (destino && typeof destino.focus === 'function') destino.focus();
+  }
+
   function setOpen(on) {
     const next = !!on;
     pop.hidden = !next;
@@ -54,6 +76,7 @@ export function initDropdown(opts) {
     }
     if (typeof btn.setAttribute === 'function') btn.setAttribute('aria-expanded', String(next));
     if (next && typeof o.onOpen === 'function') o.onOpen();
+    if (next) enfocarDentro();
   }
 
   btn.addEventListener('click', e => {
@@ -63,9 +86,39 @@ export function initDropdown(opts) {
   /* Un clic dentro del panel no debe cerrarlo ni llegar al documento. */
   pop.addEventListener('click', e => { if (e && e.stopPropagation) e.stopPropagation(); });
 
+  /* Teclado del patrón «menú» (WAI-ARIA). Los tres desplegables declaran
+     `aria-haspopup` y sus opciones son `menuitem`/`menuitemradio`, así que
+     las flechas tienen que recorrerlas. Ojo: si el foco está en un control
+     que **no** es una opción (las columnas, −, +, «‹» del submenú), las
+     flechas no se tocan, porque ahí ↑/↓ son del propio control. */
+  pop.addEventListener('keydown', e => {
+    if (!e || !e.key) return;
+    if (e.key === 'Tab') { setOpen(false); if (typeof btn.focus === 'function') btn.focus(); return; }
+    const lista = itemsMenu();
+    if (!lista.length) return;
+    const i = lista.indexOf(document.activeElement);
+    if (i < 0) return;
+    let destino = null;
+    if (e.key === 'ArrowDown') destino = lista[(i + 1) % lista.length];
+    else if (e.key === 'ArrowUp') destino = lista[(i - 1 + lista.length) % lista.length];
+    else if (e.key === 'Home') destino = lista[0];
+    else if (e.key === 'End') destino = lista[lista.length - 1];
+    if (!destino) return;
+    if (e.preventDefault) e.preventDefault();
+    destino.focus();
+  });
+
   if (document.addEventListener) {
     document.addEventListener('click', () => setOpen(false));
-    document.addEventListener('keydown', e => { if (e && e.key === 'Escape') setOpen(false); });
+    /* Escape cierra **y devuelve el foco al botón**. Si no, al cerrarse el
+       panel el foco se queda en un nodo que acaba de desaparecer y el
+       siguiente Tab vuelve al principio del documento. */
+    document.addEventListener('keydown', e => {
+      if (e && e.key === 'Escape' && isOpen()) {
+        setOpen(false);
+        if (typeof btn.focus === 'function') btn.focus();
+      }
+    });
   }
 
   setOpen(false);

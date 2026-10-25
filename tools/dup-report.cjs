@@ -37,7 +37,8 @@ const ACEPTADAS = {
   updateGuideUI: 'la guía del módulo vive en `state`; la de la 3D, en globales',
   buildGuideSteps: 'la guía del módulo vive en `state`; la de la 3D, en globales',
   loadBoardConfig: 'el módulo guarda en `state`; la 3D, en sus globales',
-  saveBoardConfig: 'el módulo guarda en `state`; la 3D, en sus globales'
+  saveBoardConfig: 'el módulo guarda en `state`; la 3D, en sus globales',
+  dipIdleHoles: 'la 3D cuenta los huecos libres del DIP sobre sus globales; el módulo, sobre `state`'
 };
 
 function declaradas(src, sangriaMax) {

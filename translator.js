@@ -1,17 +1,16 @@
 (function () {
 'use strict';
 /* ============================================================
-breadwire · Motor Traductor v9.5 (Encapsulado DIP-8 para LM358/LM311)
+breadwire · Motor Traductor v10 (rieles por placa · distancia física · densidad por placa)
 ============================================================ */
 const ROWS_AE = ['a', 'b', 'c', 'd', 'e'];
 const ROWS_FJ = ['f', 'g', 'h', 'i', 'j'];
 const ALL_ROWS = ROWS_AE.concat(ROWS_FJ);
+/* Fila ('a'…'j') → índice. Se usa en los bucles que van por pata y
+   candidato: `ALL_ROWS.indexOf` costaba una búsqueda lineal por pata. */
+const ROW_IX = new Map(ALL_ROWS.map((r, i) => [r, i]));
 const MAX_PER_STRIP = 4;
-const POS_RAILS = ['rail-top+', 'rail-bot+'];
-const NEG_RAILS = ['rail-bot-', 'rail-top-'];
-const RAIL_TOP_IDS = ['rail-top+', 'rail-top-'];
-const RAIL_BOT_IDS = ['rail-bot-', 'rail-bot+'];
-const ALL_RAIL_IDS = ['rail-top+', 'rail-top-', 'rail-bot-', 'rail-bot+'];
+/* Los rieles se leen del tablero: uno por tipo y placa (ver boardGeom). */
 const LED_RAIL_SPAN = 4;
 const RES_BAND_COLORS = [
 { key: 'negro',    name: 'Negro',     hex: '#262626', digit: 0, mult: 1 },
@@ -120,7 +119,10 @@ pnp:        { pinNames: ['B', 'C', 'E'], special: 'transistor' },
 transistor: { pinNames: ['B', 'C', 'E'], special: 'transistor' },
 lm311: { pinNames: ['GND', 'IN+', 'IN-', 'VCC-', 'BAL', 'STRB', 'OUT', 'VCC+'], special: 'dip' },
 lm358: { pinNames: ['OUT1', 'IN1-', 'IN1+', 'GND', 'IN2+', 'IN2-', 'OUT2', 'VCC'], special: 'dip' },
-opamp: { pinNames: ['IN+', 'IN-', 'OUT', 'VCC+', 'VCC-'], special: 'dip' },
+/* Op-amp sencillo en su DIP-8 de verdad (TL081 / LM741): 1 y 5 son el
+   ajuste de offset, 8 libre. Antes era un «DIP» de 5 patas (3 + 2), que
+   no existe: en la protoboard no se podía montar tal cual. */
+opamp: { pinNames: ['NULL1', 'IN-', 'IN+', 'VCC-', 'NULL2', 'OUT', 'VCC+', 'NC'], special: 'dip' },
 acs712: { pinNames: ['IP+', 'IP-', 'VCC', 'GND', 'OUT'], special: 'acs712', internalPairs: [['IP+', 'IP-']] },
 transformer: { pinNames: ['P1', 'P2', 'S1', 'S2'], special: 'dip' },
 bridge: { pinNames: ['AC1', 'AC2', '+', '-'], special: 'dip' },
@@ -213,22 +215,6 @@ const SCORE_PROXIMITY      =  15;
 const PROXIMITY_CAP        =  20;
 const SCORE_VERT_LED       =  -8;
 const DEFAULT_BALANCE = 0.6;
-/* Punto de anclaje del mando «Densidad». Por encima de él el mando se
-   interpreta igual que siempre (fracción del ancho del tablero); por
-   debajo, el hueco que queda entre el ancho COMPACTO y este anclaje se
-   reparte linealmente. */
-const BALANCE_ANCHOR = DEFAULT_BALANCE;
-function balanceTargetWidth(ratio, cols, compactMax) {
-const anchorWidth = BALANCE_ANCHOR * cols;
-if (ratio >= BALANCE_ANCHOR) return ratio * cols;
-/* `compact()` ya ha dejado el circuito en su mínima expresión, así que
-   pedir «10 % de 63 columnas» (6 columnas) era inalcanzable: el bucle
-   de balance salía a la primera y toda la mitad baja del mando quedaba
-   muerta (10, 20 y 40 % daban exactamente el mismo tablero). Midiendo
-   desde el ancho compacto, 0 % es «lo más junto posible» y cada paso
-   hace algo, sin tocar lo que ya hacía de 60 % para arriba. */
-return compactMax + (ratio / BALANCE_ANCHOR) * Math.max(0, anchorWidth - compactMax);
-}
 /* ---------- Placas (módulos) ----------
    Con más de una placa la rejilla lógica es una «serpiente» sobre la placa
    física: dos columnas contiguas pueden caer en placas distintas y quedar
@@ -279,7 +265,115 @@ return true;
 }
 /* ---------- M11: Margen de seguridad para encapsulados ---------- */
 const BODY_MARGIN = 1;
+/* ============================================================
+   GEOMETRÍA DE LA PLACA (v10)
+   ------------------------------------------------------------
+   Dos cosas que el traductor necesitaba saber y no sabía:
+
+   1. **Cada placa tiene sus propios rieles.** En una protoboard real el
+      riel + de la placa 1 y el de la placa 2 no se tocan: hace falta un
+      cable. Antes el tablero tenía UN nodo `rail-top+` con huecos en todas
+      las placas, y el traductor daba por unidos rieles que en la mesa
+      están separados: la pila iba al riel de la placa 1, el LED al de la
+      placa 2, `verify()` decía «bien» y el circuito real no encendía.
+      Ahora el tablero trae un nodo por riel y placa (`rail-top+` en la
+      placa 0, `rail-top+@1` en la 1…) y aquí se leen todos.
+
+   2. **La distancia real entre dos huecos.** La columna lógica es una
+      tira continua de placa en placa: dos placas apiladas quedan a 63
+      columnas «lógicas» y a 0 en la mesa. Para medir cables se usa la
+      posición física (placa en su sitio, columna y fila locales), igual
+      que el router geométrico. Con una sola placa es la misma cuenta de
+      siempre: x = columna, y = fila.
+
+   Se calcula una vez por tablero y se guarda (`WeakMap`). */
+const RAIL_ID_RE = /^rail-(top|bot)([+-])(?:@(\d+))?$/;
+const POS_KINDS = ['top+', 'bot+'];
+const NEG_KINDS = ['bot-', 'top-'];
+const GEOM_CACHE = typeof WeakMap === 'function' ? new WeakMap() : null;
+function boardGeom(board) {
+if (GEOM_CACHE && GEOM_CACHE.has(board)) return GEOM_CACHE.get(board);
+const holes = board.holes || [];
+let phys = true, cpm = 0, rpm = 0, maxGr = 0;
+for (const h of holes) {
+if (h.gc == null || h.gr == null || h.lx == null || h.ly == null) { phys = false; break; }
+if (h.lx > cpm) cpm = h.lx;
+if (h.ly > rpm) rpm = h.ly;
+if (h.gr > maxGr) maxGr = h.gr;
+}
+rpm += 1;
+const GR = maxGr + 1;
+const physOf = phys
+? h => ({ x: h.gc * cpm + h.lx, y: (GR - 1 - h.gr) * rpm + h.ly })
+: h => ({ x: h.x, y: h.y });
+/* Columna lógica → placa y columna local. Sale de los huecos de tira. */
+const colInfo = new Map();
+const modules = new Map();
+for (const h of holes) {
+if (h.rail || h.col == null) continue;
+const m = h.module != null ? h.module : 0;
+if (!colInfo.has(h.col)) colInfo.set(h.col, { module: m, gc: h.gc, gr: h.gr, lx: h.lx != null ? h.lx : h.col });
+let md = modules.get(m);
+if (!md) modules.set(m, md = { index: m, first: h.col, last: h.col });
+if (h.col < md.first) md.first = h.col;
+if (h.col > md.last) md.last = h.col;
+}
+const moduleList = [...modules.values()].sort((a, b) => a.index - b.index);
+moduleList.forEach(md => { md.cols = md.last - md.first + 1; });
+/* Rieles: uno por (tipo, placa). */
+const rails = [];
+const railById = new Map();
+if (board.rails && board.nodes) {
+board.nodes.forEach((node, id) => {
+const m = RAIL_ID_RE.exec(id);
+if (!m || !node || !node.holes || !node.holes.length) return;
+const h0 = node.holes[0];
+const info = {
+id, kind: m[1] + m[2], side: m[1], pol: m[2],
+module: m[3] != null ? +m[3] : (h0.module != null ? h0.module : 0),
+ly: h0.ly != null ? h0.ly : h0.y,
+xs: new Set(node.holes.map(h => h.x))
+};
+rails.push(info);
+railById.set(id, info);
+});
+}
+rails.sort((a, b) => a.module - b.module);
+const railsOfKind = kind => rails.filter(r => r.kind === kind).map(r => r.id);
+/* Posición física del centro de una columna lógica (para puntuar). */
+const colPhys = col => {
+const c = colInfo.get(col);
+if (!c || !phys) return { x: col, y: 0 };
+return { x: c.gc * cpm + c.lx, y: (GR - 1 - c.gr) * rpm };
+};
+const g = { phys, cpm, rpm, GR, physOf, colInfo, colPhys, modules: moduleList, rails, railById, railsOfKind,
+moduleOfCol: col => { const c = colInfo.get(col); return c ? c.module : 0; },
+moduleOfHole: h => (h && h.module != null ? h.module : 0) };
+if (GEOM_CACHE) GEOM_CACHE.set(board, g);
+return g;
+}
+/* Distancia física (pasos de rejilla) entre dos huecos. */
+function physDist(geom, a, b) {
+const p = geom.physOf(a), q = geom.physOf(b);
+return Math.abs(p.x - q.x) + Math.abs(p.y - q.y);
+}
+/* Densidad → ancho objetivo (en columnas de UNA placa).
+   El mando va de 10 % a 95 %: 10 % es «lo más junto posible» (el ancho
+   compacto) y 95 % es «toda la placa». En medio, recta. Así cada paso del
+   mando hace algo, nunca hay tramo muerto y nunca se reparte un circuito
+   por varias placas sólo porque haya más placas: la densidad se mide
+   dentro de cada una. */
+const DENSITY_MIN = 0.1, DENSITY_MAX = 0.95;
+function densityTarget(ratio, compactWidth, boardCols) {
+const r = Math.max(DENSITY_MIN, Math.min(DENSITY_MAX, +ratio || 0));
+const s = (r - DENSITY_MIN) / (DENSITY_MAX - DENSITY_MIN);
+const full = Math.max(compactWidth, boardCols);
+return Math.round(compactWidth + s * (full - compactWidth));
+}
 function translateCircuit(netlist, board, options) {
+/* «El montaje más fácil»: búsqueda multi-arranque por encima de este
+   mismo algoritmo (ver translateEasiest). Sin la opción, nada cambia. */
+if (options && options.easiest) return translateEasiest(netlist, board, options);
 const opts = Object.assign({ balanceDensity: DEFAULT_BALANCE, weights: {} }, options || {});
 const W = Object.assign({
 maxPerStrip: MAX_PER_STRIP,
@@ -300,11 +394,10 @@ const problems = [];
 if (!netlist || !netlist.components || !netlist.nets) {
 return { placements, jumpers, problems: ['Netlist vacío o malformado.'] };
 }
-const RAIL_NAMES = [];
-if (board.rails) {
-ALL_RAIL_IDS.forEach(rn => { if (board.nodes.has(rn)) RAIL_NAMES.push(rn); });
-}
-const isRailRow = row => typeof row === 'string' && RAIL_NAMES.indexOf(row) >= 0;
+const geom = boardGeom(board);
+const multiBoard = geom.modules.length > 1;
+const RAIL_SET = new Set(geom.rails.map(r => r.id));
+const isRailRow = row => typeof row === 'string' && RAIL_SET.has(row);
 const comps = netlist.components.filter(c => !isSourceType(c.type) && !isExternalType(c.type));
 const batteries = netlist.components.filter(c => isSourceType(c.type));
 const externals = netlist.components.filter(c => isExternalType(c.type));
@@ -344,52 +437,48 @@ netlist.components.forEach(c => {
 if (!c || !isSourceType(c.type) || /_ac$/.test(c.type)) return;
 Object.keys(c.pins || {}).forEach(pn => { if (c.pins[pn]) dcSourceNets.add(c.pins[pn]); });
 });
+/* Se reparte por TIPO de riel (superior +, inferior −…): una red de
+   alimentación se queda con ese tipo en TODAS las placas, y cada placa
+   aporta su propio nodo. Que dos placas compartan red no las une: lo
+   hace un cable de riel a riel que tiende el cableado sólo si la red se
+   usa de verdad en las dos (ver `routeAssembly`). */
 const hubOverride = {};
+const railKindOf = {};
 if (board.rails) {
-const posRails = POS_RAILS.filter(id => board.nodes.has(id));
-const negRails = NEG_RAILS.filter(id => board.nodes.has(id));
+const posKinds = POS_KINDS.filter(k => geom.railsOfKind(k).length);
+const negKinds = NEG_KINDS.filter(k => geom.railsOfKind(k).length);
 const sourceNets = role => Object.keys(netlist.nets)
 .filter(n => netRoles[n] === role && dcSourceNets.has(n))
 .sort((a, b) => (netSize[b] || 0) - (netSize[a] || 0));
-sourceNets('power+').slice(0, posRails.length).forEach((net, i) => { hubOverride[net] = [posRails[i]]; });
-sourceNets('power-').slice(0, negRails.length).forEach((net, i) => { hubOverride[net] = [negRails[i]]; });
+sourceNets('power+').slice(0, posKinds.length).forEach((net, i) => { railKindOf[net] = posKinds[i]; hubOverride[net] = geom.railsOfKind(posKinds[i]); });
+sourceNets('power-').slice(0, negKinds.length).forEach((net, i) => { railKindOf[net] = negKinds[i]; hubOverride[net] = geom.railsOfKind(negKinds[i]); });
 }
 const railBus = {};
 Object.keys(hubOverride).forEach(net => { railBus[net] = hubOverride[net].slice(); });
 if (board.rails) {
-const taken = new Set();
-Object.keys(railBus).forEach(net => railBus[net].forEach(rn => taken.add(rn)));
-const freePos = POS_RAILS.filter(id => board.nodes.has(id) && !taken.has(id));
-const freeNeg = NEG_RAILS.filter(id => board.nodes.has(id) && !taken.has(id));
+const taken = new Set(Object.values(railKindOf));
+const freePos = POS_KINDS.filter(k => geom.railsOfKind(k).length && !taken.has(k));
+const freeNeg = NEG_KINDS.filter(k => geom.railsOfKind(k).length && !taken.has(k));
 const pending = role => Object.keys(netlist.nets)
 .filter(n => netRoles[n] === role && !railBus[n])
 .sort((a, b) => (netSize[b] || 0) - (netSize[a] || 0));
-pending('power+').slice(0, freePos.length).forEach((net, i) => { railBus[net] = [freePos[i]]; });
-pending('power-').slice(0, freeNeg.length).forEach((net, i) => { railBus[net] = [freeNeg[i]]; });
+pending('power+').slice(0, freePos.length).forEach((net, i) => { railKindOf[net] = freePos[i]; railBus[net] = geom.railsOfKind(freePos[i]); });
+pending('power-').slice(0, freeNeg.length).forEach((net, i) => { railKindOf[net] = freeNeg[i]; railBus[net] = geom.railsOfKind(freeNeg[i]); });
 }
-const railColumns = new Map();
-Object.keys(hubOverride).forEach(net => {
-hubOverride[net].forEach(rn => {
-if (railColumns.has(rn)) return;
-const node = board.nodes.get(rn);
-if (!node) return;
-const s = new Set();
-node.holes.forEach(h => s.add(h.x));
-railColumns.set(rn, s);
-});
-});
 function railHasHoleAt(rn, col) {
-const cols = railColumns.get(rn);
-return cols && cols.has(col);
+const r = geom.railById.get(rn);
+return !!(r && r.xs.has(col));
 }
+/* Filas desde las que una pata de LED llega al riel. Se mide con la fila
+   LOCAL de la placa: con placas apiladas la `y` global del riel de la
+   placa de arriba está a 17 filas de cualquier `board.layout[r]` y antes
+   no salía ningún candidato (el LED nunca iba al riel en esa placa). */
 function rowsForRail(rn, maxSpan) {
-const node = board.nodes.get(rn);
-if (!node || !node.holes.length) return [];
-const railY = node.holes[0].y;
-const isTop = RAIL_TOP_IDS.indexOf(rn) >= 0;
-const candidates = isTop ? ROWS_FJ : ROWS_AE;
+const r = geom.railById.get(rn);
+if (!r) return [];
+const candidates = r.side === 'top' ? ROWS_FJ : ROWS_AE;
 return candidates
-.map(r => ({ row: r, dist: Math.abs(board.layout[r] - railY) }))
+.map(row => ({ row, dist: Math.abs(board.layout[row] - r.ly) }))
 .filter(x => x.dist <= maxSpan)
 .sort((a, b) => a.dist - b.dist)
 .map(x => x.row);
@@ -415,6 +504,26 @@ return `col${col}-${halfOfRow(row)}`;
 function parseNodeCol(id) {
 if (isRailRow(id)) return -1;
 return parseInt(id.slice(3, id.indexOf('-')), 10);
+}
+/* Distancia física entre dos columnas lógicas: con una placa es |Δcol|;
+   con varias suma el salto real entre placas (apiladas, una al lado). */
+function colDist(c1, c2) {
+if (!geom.phys) return Math.abs(c1 - c2);
+const a = geom.colPhys(c1), b = geom.colPhys(c2);
+return Math.abs(a.x - b.x) + Math.abs(a.y - b.y);
+}
+/* Distancia de una tira (o un riel) a una columna. Un riel está «a 0» de
+   las columnas de SU placa; el de otra placa está tan lejos como la otra
+   placa. Antes cualquier riel valía 0 aunque estuviese en otra placa. */
+function nodeToColDist(nid, col) {
+if (isRailRow(nid)) {
+const r = geom.railById.get(nid);
+if (!r || r.module === geom.moduleOfCol(col)) return 0;
+let best = Infinity;
+r.xs.forEach(x => { const d = colDist(x, col); if (d < best) best = d; });
+return best;
+}
+return colDist(parseNodeCol(nid), col);
 }
 function pinLimitForNet(net) {
 if (net == null) return 1;
@@ -459,25 +568,28 @@ if (s) { s.delete(node); if (s.size === 0) netToStrips.delete(net); }
 }
 }
 /* ---------- M11 (CORREGIDA): Colisión 2D Real (Bounding Box) ---------- */
+/* Caja del cuerpo de una pieza: la columna y la fila extremas de sus patas.
+   Se recorre en UNA pasada y sin arrays intermedios. La versión anterior
+   creaba dos arrays por llamada (`cols`, `rows`), hacía un `indexOf` por
+   pata y cerraba con `Math.min(...cols)`; esta función se llama una vez por
+   pieza y candidato, y con el perfil en la mano (`node --cpu-prof
+   tests/modules.test.js`) era el 32 % del tiempo de todo el traductor. */
 function getBodyFromObj(obj) {
-let cols = [], rows = [];
-if (Array.isArray(obj.pins)) {
-obj.pins.forEach(p => { if(p && p.col !== undefined && p.row !== undefined) { cols.push(p.col); rows.push(ALL_ROWS.indexOf(p.row)); } });
-} else {
-Object.values(obj.pins).forEach(p => {
-if (p && p.col !== undefined && p.row !== undefined) {
-cols.push(p.col);
-rows.push(ALL_ROWS.indexOf(p.row));
-}
-});
-}
-if (cols.length === 0) return null;
-const validRows = rows.filter(r => r >= 0);
-if (validRows.length === 0) return null; 
-const minC = Math.min(...cols);
-const maxC = Math.max(...cols);
-const minR = Math.min(...validRows);
-const maxR = Math.max(...validRows);
+if (!obj || !obj.pins) return null;
+let minC = Infinity, maxC = -Infinity, minR = Infinity, maxR = -Infinity, any = false;
+const ver = p => {
+if (!p || p.col === undefined || p.row === undefined) return;
+any = true;
+if (p.col < minC) minC = p.col;
+if (p.col > maxC) maxC = p.col;
+const r = ROW_IX.get(p.row);
+if (r === undefined) return;
+if (r < minR) minR = r;
+if (r > maxR) maxR = r;
+};
+if (Array.isArray(obj.pins)) { for (const p of obj.pins) ver(p); }
+else { for (const k in obj.pins) ver(obj.pins[k]); }
+if (!any || minR === Infinity) return null;
 return { minC, maxC, minR, maxR };
 }
 function bodiesCollide(b1, b2) {
@@ -552,7 +664,8 @@ if (spec.special === 'pushbutton') {
  }
  if (spec.special === 'acs712') {
    const topN = ['IP+', 'IP-'];
-   const botN = ['VCC', 'GND', 'OUT'];
+   /* El módulo de protoboard trae la cabecera en este orden: VCC · OUT · GND. */
+   const botN = ['VCC', 'OUT', 'GND'];
    const make = (rowTop, rowBot, mirror) => {
      const tc = i => mirror ? col + (1 - i) : col + i;
      const bc = i => mirror ? col + (2 - i) : col + i;
@@ -635,17 +748,30 @@ return true;
 }
 function proximityPenalty(config) {
 if (placements.length === 0) return 0;
-const myNets = config.pins.map(p => p.net);
-const cols = config.pins.map(p => p.col);
-const myMid = (Math.min(...cols) + Math.max(...cols)) / 2;
+/* Sin arrays intermedios: la versión anterior hacía tres arrays por
+   llamada (`myNets`, `cols` y el `plNets` de cada pieza) y buscaba con
+   `indexOf`, y esto se ejecuta una vez por pieza colocada y candidato. */
+let minC = Infinity, maxC = -Infinity;
+for (const p of config.pins) { if (p.col < minC) minC = p.col; if (p.col > maxC) maxC = p.col; }
 let penalty = 0;
 for (const pl of placements) {
-const plNets = Object.values(pl.pins).map(p => p.net);
 let shares = false;
-for (const n of plNets) { if (myNets.indexOf(n) >= 0) { shares = true; break; } }
+const pins = pl.pins;
+if (pins) {
+for (const pn in pins) {
+const q = pins[pn];
+if (!q) continue;
+for (const p of config.pins) if (p.net === q.net) { shares = true; break; }
+if (shares) break;
+}
+}
 if (!shares) continue;
-const plMid = (pl._minCol + pl._maxCol) / 2;
-penalty += Math.min(Math.abs(plMid - myMid), W.proximityCap);
+/* Media de las distancias entre extremos = distancia entre centros con
+   una placa; con varias placas cuenta el salto físico entre ellas. */
+const dMid = multiBoard
+? (colDist(minC, pl._minCol) + colDist(maxC, pl._maxCol)) / 2
+: Math.abs((pl._minCol + pl._maxCol) / 2 - (minC + maxC) / 2);
+penalty += Math.min(dMid, W.proximityCap);
 }
 return penalty * W.proximity;
 }
@@ -668,9 +794,7 @@ cost += W.firstStrip;
 cost += W.newStrip;
 let minD = Infinity;
 for (const otherNode of existing) {
-const oc = parseNodeCol(otherNode);
-if (oc < 0) { minD = Math.min(minD, 0); continue; }
-const d = Math.abs(oc - p.col);
+const d = nodeToColDist(otherNode, p.col);
 if (d < minD) minD = d;
 }
 if (Number.isFinite(minD)) cost += Math.min(minD, W.jumperLengthCap) * W.jumperLength;
@@ -841,42 +965,68 @@ for (const c of clusters) while (shiftCluster(c, -1)) changed = true;
 }
 }
 compact();
-const balanceInfo = { applied: false, densityBefore: 1, densityAfter: 1, passes: 0, vMoved: 0 };
+/* ---------- Densidad (v10) ----------
+   Se mide y se aplica DENTRO de cada placa. Antes el objetivo era una
+   fracción del ancho de TODAS las placas juntas: con 2 placas el 60 %
+   empujaba medio circuito a la segunda (y con eso nacían cables entre
+   placas y, con los rieles compartidos, circuitos abiertos); y como los
+   bloques se escalaban desde la columna 1, el ancho no crecía con el
+   mando (15, 17, 16, 25, 10 columnas al subirlo en 2 × 2).
+
+   Ahora, por placa:
+     · ancho compacto  = lo que ocupan sus bloques tras `compact()`;
+     · ancho objetivo  = `densityTarget()` (10 % compacto … 95 % placa);
+     · los bloques (piezas que comparten tira) se reparten dejando el
+       hueco que sobra en partes iguales entre ellos, moviendo primero el
+       de la derecha. Es una cuenta directa, no iterativa: el mismo mando
+       da siempre el mismo ancho y subirlo nunca lo estrecha.
+   Un bloque solo no se puede abrir sin poner cables; eso lo hace el
+   optimizador global, que recibe el ancho objetivo de cada placa
+   (`opts.spreadTargets`) y lo persigue por los dos lados. */
+const balanceInfo = { applied: false, densityBefore: 1, densityAfter: 1, passes: 0, vMoved: 0, targets: {} };
+const clusterModule = cluster => geom.moduleOfCol(cluster[0]._minCol);
+const moduleSpan = m => {
+let lo = Infinity, hi = -Infinity;
+placements.forEach(p => {
+if (isSourceType(p.type) || p._minCol == null || geom.moduleOfCol(p._minCol) !== m.index) return;
+if (p._minCol < lo) lo = p._minCol;
+if (p._maxCol > hi) hi = p._maxCol;
+});
+return isFinite(lo) ? { lo, hi, w: hi - lo + 1 } : null;
+};
 if (placements.length > 0 && opts.balanceDensity > 0) {
-const nonSources = placements.filter(p => !isSourceType(p.type));
-if (nonSources.length > 0) {
-const compactMax = Math.max(...nonSources.map(p => p._maxCol));
-balanceInfo.densityBefore = compactMax / board.cols;
-const targetWidth = balanceTargetWidth(opts.balanceDensity, board.cols, compactMax);
-/* Por encima del anclaje (61 % y más) el reparto deja de ser solo cosa
-   del balance y pasa a ser una condición que el optimizador global debe
-   respetar: sin esto, su objetivo de área volvía a juntar los
-   componentes y el mando no se notaba en circuitos pequeños. En el 60 %
-   de siempre, y por debajo, no se fija objetivo y el montaje es idéntico
-   al de antes. */
-if (opts.balanceDensity > BALANCE_ANCHOR) opts.spreadTarget = targetWidth;
-let pass = 0, improved = true;
-while (improved && pass < 30) {
-improved = false; pass++;
-const clusters = buildClusters();
-if (clusters.length === 0) break;
-const curMax = Math.max(...clusters.flat().map(p => p._maxCol));
-if (curMax >= targetWidth - 1) break;
-const scale = targetWidth / curMax;
-clusters.sort((a, b) => Math.max(...b.map(p => p._minCol)) - Math.max(...a.map(p => p._minCol)));
-for (const cluster of clusters) {
-const cMin = Math.min(...cluster.map(p => p._minCol));
-const targetMin = Math.round(cMin * scale);
-let delta = targetMin - cMin;
-if (delta <= 0) continue;
-while (delta > 0) { if (shiftCluster(cluster, delta)) { improved = true; break; } delta--; }
+const spreadTargets = {};
+let before = 0, after = 0, cpmRef = 0;
+for (const m of geom.modules) {
+const span0 = moduleSpan(m);
+if (!span0) continue;
+const target = densityTarget(opts.balanceDensity, span0.w, m.cols);
+spreadTargets[m.index] = target;
+balanceInfo.targets[m.index] = target;
+if (span0.w / m.cols > before) { before = span0.w / m.cols; cpmRef = m.cols; }
+const clusters = buildClusters().filter(c => clusterModule(c) === m.index)
+.map(c => ({ c, lo: Math.min(...c.map(p => p._minCol)), hi: Math.max(...c.map(p => p._maxCol)) }))
+.sort((a, b) => a.lo - b.lo);
+const extra = target - span0.w;
+if (clusters.length >= 2 && extra > 0) {
+balanceInfo.passes = 1;
+const gap = extra / (clusters.length - 1);
+/* De derecha a izquierda: así el sitio al que va cada bloque ya está
+   libre. Si no cabe exacto, se prueba con un paso menos. */
+for (let i = clusters.length - 1; i >= 1; i--) {
+let delta = Math.round(gap * i);
+const room = m.last - clusters[i].hi;
+if (delta > room) delta = room;
+while (delta > 0 && !shiftCluster(clusters[i].c, delta)) delta--;
 }
 }
-balanceInfo.passes = pass;
-const finalMax = Math.max(...placements.filter(p => !isSourceType(p.type)).map(p => p._maxCol));
-balanceInfo.densityAfter = finalMax / board.cols;
-balanceInfo.applied = finalMax > compactMax;
 }
+opts.spreadTargets = spreadTargets;
+for (const m of geom.modules) { const s = moduleSpan(m); if (s && s.w / m.cols > after) after = s.w / m.cols; }
+balanceInfo.densityBefore = before;
+balanceInfo.densityAfter = after;
+balanceInfo.applied = after > before + 1e-9;
+balanceInfo._cpm = cpmRef;
 }
 function shiftComponentVertical(comp, deltaRows, rows) {
 if (deltaRows === 0) return true;
@@ -963,199 +1113,15 @@ remaining = still;
 }
 remaining.forEach(comp => problems.push(`${comp.ref}: sin sitio libre.`));
 if (placedInRetry > 0) {
-const nonSources = placements.filter(p => !isSourceType(p.type));
-if (nonSources.length > 0) {
-balanceInfo.densityAfter = Math.max(...nonSources.map(p => p._maxCol)) / board.cols;
+let after = 0;
+for (const m of geom.modules) { const s = moduleSpan(m); if (s && s.w / m.cols > after) after = s.w / m.cols; }
+balanceInfo.densityAfter = after;
 }
 }
-}
-const stripParent = new Map();
-function stripFind(s) { if (!stripParent.has(s)) stripParent.set(s, s); let r = s; while (stripParent.get(r) !== r) r = stripParent.get(r); while (stripParent.get(s) !== r) { const n = stripParent.get(s); stripParent.set(s, r); s = n; } return r; }
-function stripUnion(a, b) { const ra = stripFind(a), rb = stripFind(b); if (ra !== rb) stripParent.set(ra, rb); }
-placements.forEach(pl => {
-const pairs = internalPairsOf(pl.type); if (!pairs) return;
-pairs.forEach(([a, b]) => {
-const hA = pl.pins[a], hB = pl.pins[b];
-if (hA && hA.node && hB && hB.node) stripUnion(hA.node, hB.node);
-});
-});
-const netStrips = {};
-placements.forEach(pl => {
-Object.values(pl.pins).forEach(h => {
-if (!h || !h.node || !h.net) return;
-(netStrips[h.net] || (netStrips[h.net] = new Set())).add(h.node);
-});
-});
-function pickFreeHoleNear(nid, targetX, targetY) {
-const node = board.nodes.get(nid); if (!node) return null;
-let best = null, bestD = Infinity;
-for (const h of node.holes) {
-if (occupancy.has(h.id)) continue;
-const d = Math.abs(h.x - targetX) + Math.abs(h.y - targetY);
-if (d < bestD) { bestD = d; best = h; }
-}
-return best;
-}
-function pickLeftmostFreeHole(nid) {
-const node = board.nodes.get(nid); if (!node) return null;
-for (const h of node.holes) if (!occupancy.has(h.id)) return h;
-return null;
-}
-function nodeCenter(nid) {
-const node = board.nodes.get(nid); if (!node || !node.holes.length) return { x: 0, y: 0 };
-let sx = 0, sy = 0; for (const h of node.holes) { sx += h.x; sy += h.y; }
-return { x: sx / node.holes.length, y: sy / node.holes.length };
-}
-/* Huecos ya elegidos como extremo de un cable: el router no deja que
-   otro cable pase por ellos (sería una unión en T), así que conviene
-   repartirlos y no dejar extremos sellados. */
-const jumperTerminals = new Set();
-const holeByPos = new Map();
-board.holes.forEach(h => holeByPos.set(h.x + '|' + h.y, h));
-/* Salidas libres de un hueco: vecinos que no son pata, cable ni extremo
-   de otro cable. 0 = hueco sellado (el cable no tendría por dónde salir). */
-const SIDES = [[1, 0], [-1, 0], [0, 1], [0, -1]];
-function holeFree(h) {
-return !occupancy.has(h.id) && !jumperTerminals.has(h.id);
-}
-function holeExits(h, ignoreId) {
-let n = 0;
-SIDES.forEach(dir => {
-const nb = holeByPos.get((h.x + dir[0]) + '|' + (h.y + dir[1]));
-if (!nb || nb.id === ignoreId) return;
-if (!holeFree(nb)) return;
-n++;
-});
-return n;
-}
-/* ¿Elegir este hueco dejaría a otro extremo sin ninguna salida? */
-function sealedBy(h) {
-let n = 0;
-SIDES.forEach(dir => {
-const nb = holeByPos.get((h.x + dir[0]) + '|' + (h.y + dir[1]));
-if (!nb || !jumperTerminals.has(nb.id)) return;
-if (holeExits(nb, h.id) === 0) n++;
-});
-return n;
-}
-/* Hondo penalizado: sin salidas propias o que sella a un extremo vecino;
-   un extremo sellado obligaría al router a pasar por encima de otro cable. */
-function holeScore(h) {
-const exits = holeExits(h);
-return (exits === 0 ? 500 : exits === 1 ? 25 : 0) + sealedBy(h) * 300;
-}
-/* Elige el par de huecos (uno en cada tira) que menos cable pide sin
-   sellar los extremos. Antes se cogía el más cercano al centro del otro
-   nodo, lo que amontonaba terminales pegados y dejaba huecos sin salida. */
-function bestHolePair(nodeA, nodeB) {
-const nA = board.nodes.get(nodeA), nB = board.nodes.get(nodeB);
-if (!nA || !nB) return null;
-const cA = nodeCenter(nodeA), cB = nodeCenter(nodeB);
-const near = (node, tx, ty) => node.holes
-.filter(h => !occupancy.has(h.id))
-.map(h => ({ h, d: Math.abs(h.x - tx) + Math.abs(h.y - ty) }))
-.sort((a, b) => a.d - b.d)
-.slice(0, 8);
-const candA = near(nA, cB.x, cB.y), candB = near(nB, cA.x, cA.y);
-let best = null;
-for (const ca of candA) for (const cb of candB) {
-const d = Math.abs(ca.h.x - cb.h.x) + Math.abs(ca.h.y - cb.h.y);
-const score = d + holeScore(ca.h) + holeScore(cb.h);
-if (!best || score < best.score) best = { hA: ca.h, hB: cb.h, score };
-}
-return best;
-}
-function connect(nodeA, nodeB, net) {
-if (stripFind(nodeA) === stripFind(nodeB)) return true;
-const pair = bestHolePair(nodeA, nodeB);
-if (!pair) return false;
-const hA = pair.hA, hB = pair.hB;
-occupancy.set(hA.id, '_jumper'); occupancy.set(hB.id, '_jumper');
-jumperTerminals.add(hA.id); jumperTerminals.add(hB.id);
-jumpers.push({ net, a: { node: nodeA, hole: hA }, b: { node: nodeB, hole: hB } });
-return true;
-}
-function mstEdges(nodes) {
-if (nodes.length <= 1) return [];
-const visited = new Set([nodes[0]]); const edges = [];
-while (visited.size < nodes.length) {
-let best = null, bestD = Infinity;
-for (const u of visited) for (const v of nodes) if (!visited.has(v)) {
-const cu = nodeCenter(u), cv = nodeCenter(v);
-const d = Math.abs(cu.x - cv.x) + Math.abs(cu.y - cv.y);
-if (d < bestD) { bestD = d; best = [u, v]; }
-}
-if (!best) break;
-visited.add(best[1]); edges.push(best);
-}
-return edges;
-}
-Object.keys(netStrips).forEach(net => {
-const strips = [...netStrips[net]];
-strips.sort((a, b) => nodeCenter(a).x - nodeCenter(b).x);
-const edges = mstEdges(strips);
-for (const [a, b] of edges) if (!connect(a, b, net)) problems.push(`Sin huecos para el jumper de ${net} entre ${a} y ${b}.`);
-if (railBus[net]) {
-let done = false;
-for (const railNode of railBus[net]) {
-const railCenter = nodeCenter(railNode);
-let closest = null, bestD = Infinity;
-for (const s of strips) {
-const h = pickFreeHoleNear(s, railCenter.x, railCenter.y); if (!h) continue;
-const d = Math.abs(h.x - railCenter.x) + Math.abs(h.y - railCenter.y);
-if (d < bestD) { bestD = d; closest = s; }
-}
-if (closest && connect(closest, railNode, net)) { done = true; break; }
-}
-if (!done) problems.push(`Sin huecos para el jumper de ${net} al riel.`);
-}
-});
-function pickHoleInNet(net) {
-const strips = netStrips[net]; if (!strips) return null;
-for (const s of strips) { const c = nodeCenter(s); const h = pickFreeHoleNear(s, c.x, c.y); if (h) return h; }
-return null;
-}
-const placeOnRail = net => {
-const rails = hubOverride[net];
-if (!rails) return null;
-for (const rn of rails) { const h = pickLeftmostFreeHole(rn); if (h) return h; }
-return null;
-};
-batteries.forEach(bat => {
-const posNet = bat.pins['+'], negNet = bat.pins['-'];
-let hPos = placeOnRail(posNet);
-if (!hPos) hPos = pickHoleInNet(posNet);
-if (hPos) occupancy.set(hPos.id, bat.ref);
-let hNeg = placeOnRail(negNet);
-if (!hNeg) hNeg = pickHoleInNet(negNet);
-if (hNeg) occupancy.set(hNeg.id, bat.ref);
-if (!hPos) problems.push(`${bat.ref}: sin hueco para + (${posNet}).`);
-if (!hNeg) problems.push(`${bat.ref}: sin hueco para − (${negNet}).`);
-placements.push({
-ref: bat.ref, type: bat.type,
-pins: {
-'+': hPos ? Object.assign({}, hPos, { net: posNet }) : null,
-'-': hNeg ? Object.assign({}, hNeg, { net: negNet }) : null
-}
-});
-});
-externals.forEach(ext => {
-const pins = {};
-Object.keys(ext.pins).forEach(pn => {
-const net = ext.pins[pn];
-let hole = null;
-if (net) {
-hole = placeOnRail(net) || pickHoleInNet(net);
-if (hole) occupancy.set(hole.id, ext.ref);
-else problems.push(`${ext.ref}: sin hueco para ${pn} (${net}).`);
-}
-pins[pn] = hole ? Object.assign({}, hole, { net }) : null;
-});
-placements.push({ ref: ext.ref, type: ext.type, pins, external: true });
-});
-let totalLength = 0;
-jumpers.forEach(j => { if (j.a.hole && j.b.hole) totalLength += Math.abs(j.a.hole.x - j.b.hole.x) + Math.abs(j.a.hole.y - j.b.hole.y); });
-const result = { placements, jumpers, problems, totalLength, balance: balanceInfo, netRoles, netRails: railBus };
+/* Cableado: la misma rutina que usa el optimizador (ver routeAssembly). */
+const assembly = routeAssembly(board, netlist, placements, hubOverride, railBus);
+assembly.problems.forEach(p => problems.push(p));
+const result = { placements: assembly.placements, jumpers: assembly.jumpers, problems, totalLength: assembly.totalLength, balance: balanceInfo, netRoles, netRails: railBus };
 result.verify = verify(netlist, result);
 /* ---------- OPTIMIZACIÓN GLOBAL (opt-in) ---------- */
 let final = result;
@@ -1228,35 +1194,49 @@ function bboxArea(holes) {
 const s = bboxSpan(holes);
 return s.w * s.h;
 }
-function realAssess(result, W, spreadTarget) {
+function realAssess(result, W, spreadTargets, geom) {
 const segs = [];
 let length = 0;
+const P = h => (geom ? geom.physOf(h) : h);
 result.jumpers.forEach(j => {
 if (!j || !j.a || !j.b || !j.a.hole || !j.b.hole) return;
-const a = j.a.hole, b = j.b.hole;
+const a = P(j.a.hole), b = P(j.b.hole);
 length += Math.abs(a.x - b.x) + Math.abs(a.y - b.y);
 segs.push({ x1: a.x, y1: a.y, x2: b.x, y2: b.y });
 });
 const crossings = countCrossings(segs);
 const holes = [];
-result.placements.forEach(pl => Object.values(pl.pins).forEach(h => { if (h) holes.push(h); }));
+result.placements.forEach(pl => Object.values(pl.pins).forEach(h => { if (h) holes.push(P(h)); }));
 const area = bboxArea(holes);
-/* El mando «Densidad» pide un ancho mínimo ocupado por los componentes
-   (las fuentes no cuentan, igual que en el balance). Sin este término el
-   optimizador volvía a juntar lo que el balance acababa de repartir y el
-   mando no se notaba en circuitos pequeños. La penalización es de UN solo
-   lado: nunca empuja a compactar por debajo de lo pedido, así que no
-   puede estrechar el montaje que el usuario sí quiere repartido, y con
-   Densidad 60 % (el valor de siempre) no hay objetivo y el resultado no
-   cambia ni un bit. */
+/* Densidad (v10): cada placa tiene un ancho objetivo y se castiga
+   quedarse corto Y pasarse. Antes era de un solo lado y sólo por encima
+   del 60 %: de 10 % a 60 % el mando no hacía nada y al cruzar el 60 % el
+   ancho saltaba de golpe. El ancho de una placa es el de sus piezas
+   desde su primera columna (las fuentes no cuentan). */
 let spread = 0;
-if (spreadTarget > 0) {
-const body = [];
-result.placements.forEach(pl => { if (isSourceType(pl.type)) return; Object.values(pl.pins).forEach(h => { if (h) body.push(h); }); });
-const w = bboxSpan(body).w;
-if (w > 0) spread = Math.max(0, spreadTarget - w) * (W.spread || 0);
+if (spreadTargets && geom) {
+const hi = new Map();
+result.placements.forEach(pl => {
+if (isSourceType(pl.type) || pl.external) return;
+Object.values(pl.pins).forEach(h => {
+if (!h || h.rail || h.col == null) return;
+const m = geom.moduleOfCol(h.col);
+const md = geom.modules.find(x => x.index === m);
+const w = md ? h.col - md.first + 1 : h.col;
+if (!(hi.get(m) >= w)) hi.set(m, w);
+});
+});
+hi.forEach((w, m) => {
+const t = spreadTargets[m];
+if (t > 0) spread += Math.abs(t - w) * (W.spread || 0);
+});
 }
-return { length, crossings, area, spread, cost: length * W.wire + crossings * W.crossing + area * W.area + spread };
+/* Cada puente es una operación de montaje (cortar, pelar, clavar dos
+   veces). Con `W.jumper` el recocido busca también tender MENOS cables,
+   no sólo más cortos. Por defecto vale 0 y el objetivo es el de siempre. */
+const jumperCount = result.jumpers.filter(j => j && j.a && j.b).length;
+return { length, crossings, area, spread, jumpers: jumperCount,
+cost: length * W.wire + crossings * W.crossing + area * W.area + spread + jumperCount * (W.jumper || 0) };
 }
 function optClonePlan(plan) {
 return plan.map(pl => {
@@ -1267,10 +1247,11 @@ return { ref: pl.ref, type: pl.type, orientation: pl.orientation, row: pl.row, c
 }
 function optimizeAssembly(netlist, board, baseResult, hubOverride, railBus, opts) {
 const W = Object.assign({}, OPT_DEFAULT_WEIGHTS, opts.optimizeWeights || {});
-const spreadTarget = opts.spreadTarget > 0 ? opts.spreadTarget : 0;
+const spreadTargets = opts.spreadTargets || null;
+const geomOpt = boardGeom(board);
 const nodes = board.nodes;
-const railNames = board.rails ? ALL_RAIL_IDS.filter(rn => nodes.has(rn)) : [];
-const isRail = row => typeof row === 'string' && railNames.indexOf(row) >= 0;
+const railNames = new Set(geomOpt.rails.map(r => r.id));
+const isRail = row => typeof row === 'string' && railNames.has(row);
 const halfOf = row => (ROWS_AE.indexOf(row) >= 0 ? 'ae' : 'fj');
 const rowsOf = half => (half === 'ae' ? ROWS_AE : ROWS_FJ);
 const nid = (col, row) => (isRail(row) ? row : `col${col}-${halfOf(row)}`);
@@ -1408,7 +1389,7 @@ const assembly = routeAssembly(board, netlist, rebuildPlan(plan), hubOverride, r
 const full = { placements: assembly.placements, jumpers: assembly.jumpers, problems: baseResult.problems.concat(assembly.problems), totalLength: assembly.totalLength, balance: baseResult.balance };
 full.verify = verify(netlist, full, railBus);
 const errs = full.verify.ok ? 0 : ((full.verify.errors && full.verify.errors.length) || 1);
-const assess = realAssess(full, W, spreadTarget);
+const assess = realAssess(full, W, spreadTargets, geomOpt);
 return { full, assess, errors: errs, cost: assess.cost + errs * ERROR_PENALTY };
 }
 const rand = optRng(opts.optimizeSeed || 1337);
@@ -1449,12 +1430,33 @@ if (bestEval.cost >= baseCost - 1e-9) return null;
 if (!bestEval.full.verify.ok) return null;
 return bestEval.full;
 }
+/* ============================================================
+   CABLEADO (v10) — una sola implementación
+   ------------------------------------------------------------
+   Antes había dos copias casi iguales de esto (el montaje base y el
+   optimizador). Ahora las dos llaman aquí.
+
+   Para cada red:
+     1. Sus nodos: las tiras donde tiene patas y, si la red va por riel,
+        el riel de CADA placa donde tiene alguna pata (cada placa trae
+        sus propios rieles: no están unidos entre sí).
+     2. Árbol de expansión mínimo (Kruskal) sobre esos nodos con la
+        distancia FÍSICA más corta entre sus huecos. El riel es un nodo
+        más: una tira cuelga del riel si le queda más cerca que la tira
+        vecina, y dos placas se unen riel con riel sólo si la red las
+        necesita a las dos. Con un solo riel es el árbol de siempre más
+        el riel, así que nunca sale más cable que antes (el árbol de
+        antes es uno de los que el mínimo considera).
+     3. Cada arista es un puente entre los dos huecos libres que menos
+        cable piden sin sellar la salida de otro extremo.
+   Después, la pila y el Arduino se clavan en un hueco de su red que ya
+   esté conectado (el riel, si la red va por riel). */
 function routeAssembly(board, netlist, compPlacements, hubOverride, railBus) {
 const problems = [];
 const jumpers = [];
-const RAIL_NAMES = [];
-if (board.rails) ALL_RAIL_IDS.forEach(rn => { if (board.nodes.has(rn)) RAIL_NAMES.push(rn); });
-const isRailRow = row => typeof row === 'string' && RAIL_NAMES.indexOf(row) >= 0;
+const geom = boardGeom(board);
+const RAIL_SET = new Set(geom.rails.map(r => r.id));
+const isRailRow = row => typeof row === 'string' && RAIL_SET.has(row);
 function findHole(col, row) {
 if (isRailRow(row)) {
 const node = board.nodes.get(row);
@@ -1491,14 +1493,28 @@ if (!h || !h.node || !h.net) return;
 (netStrips[h.net] || (netStrips[h.net] = new Set())).add(h.node);
 });
 });
-function pickFreeHoleNear(nidv, targetX, targetY) {
-const node = board.nodes.get(nidv); if (!node) return null;
-let best = null, bestD = Infinity;
-for (const h of node.holes) {
-if (occupancy.has(h.id)) continue;
-const d = Math.abs(h.x - targetX) + Math.abs(h.y - targetY);
-if (d < bestD) { bestD = d; best = h; }
+const nodeModule = nid => {
+const r = geom.railById.get(nid);
+if (r) return r.module;
+const n = board.nodes.get(nid);
+return n && n.holes.length ? geom.moduleOfHole(n.holes[0]) : 0;
+};
+/* Distancia física mínima entre dos nodos (hueco a hueco). */
+const distCache = new Map();
+function nodeDist(a, b) {
+const k = a < b ? a + '|' + b : b + '|' + a;
+if (distCache.has(k)) return distCache.get(k);
+const na = board.nodes.get(a), nb = board.nodes.get(b);
+let best = Infinity;
+if (na && nb) for (const ha of na.holes) {
+const p = geom.physOf(ha);
+for (const hb of nb.holes) {
+const q = geom.physOf(hb);
+const d = Math.abs(p.x - q.x) + Math.abs(p.y - q.y);
+if (d < best) best = d;
 }
+}
+distCache.set(k, best);
 return best;
 }
 function pickLeftmostFreeHole(nidv) {
@@ -1506,13 +1522,8 @@ const node = board.nodes.get(nidv); if (!node) return null;
 for (const h of node.holes) if (!occupancy.has(h.id)) return h;
 return null;
 }
-function nodeCenter(nidv) {
-const node = board.nodes.get(nidv); if (!node || !node.holes.length) return { x: 0, y: 0 };
-let sx = 0, sy = 0; for (const h of node.holes) { sx += h.x; sy += h.y; }
-return { x: sx / node.holes.length, y: sy / node.holes.length };
-}
-/* Igual que en el montaje base: extremos de cable repartidos y sin
-   sellar, para que ningún cable tenga que pisar el extremo de otro. */
+/* Extremos de cable repartidos y sin sellar, para que ningún cable tenga
+   que pisar el extremo de otro (el router no deja pasar por ellos). */
 const jumperTerminals = new Set();
 const holeByPos = new Map();
 board.holes.forEach(h => holeByPos.set(h.x + '|' + h.y, h));
@@ -1546,19 +1557,27 @@ function holeScore(h) {
 const exits = holeExits(h);
 return (exits === 0 ? 500 : exits === 1 ? 25 : 0) + sealedBy(h) * 300;
 }
+/* Par de huecos libres (uno en cada nodo). Los candidatos de cada lado
+   son los más cercanos a los huecos del OTRO nodo, no a su centro: el
+   centro de un riel es el centro de la placa, y antes el cable a riel
+   acababa yendo a media placa en vez de bajar recto. */
 function bestHolePair(nodeA, nodeB) {
 const nA = board.nodes.get(nodeA), nB = board.nodes.get(nodeB);
 if (!nA || !nB) return null;
-const cA = nodeCenter(nodeA), cB = nodeCenter(nodeB);
-const near = (node, tx, ty) => node.holes
+const near = (node, other) => node.holes
 .filter(h => !occupancy.has(h.id))
-.map(h => ({ h, d: Math.abs(h.x - tx) + Math.abs(h.y - ty) }))
+.map(h => {
+const p = geom.physOf(h);
+let d = Infinity;
+for (const o of other.holes) { const q = geom.physOf(o); const dd = Math.abs(p.x - q.x) + Math.abs(p.y - q.y); if (dd < d) d = dd; }
+return { h, d };
+})
 .sort((a, b) => a.d - b.d)
 .slice(0, 8);
-const candA = near(nA, cB.x, cB.y), candB = near(nB, cA.x, cA.y);
+const candA = near(nA, nB), candB = near(nB, nA);
 let best = null;
 for (const ca of candA) for (const cb of candB) {
-const d = Math.abs(ca.h.x - cb.h.x) + Math.abs(ca.h.y - cb.h.y);
+const d = physDist(geom, ca.h, cb.h);
 const score = d + holeScore(ca.h) + holeScore(cb.h);
 if (!best || score < best.score) best = { hA: ca.h, hB: cb.h, score };
 }
@@ -1571,64 +1590,110 @@ if (!pair) return false;
 const hA = pair.hA, hB = pair.hB;
 occupancy.set(hA.id, '_jumper'); occupancy.set(hB.id, '_jumper');
 jumperTerminals.add(hA.id); jumperTerminals.add(hB.id);
-jumpers.push({ net, a: { node: nodeA, hole: hA }, b: { node: nodeB, hole: hB } });
+stripUnion(nodeA, nodeB);
+jumpers.push({ net, a: { node: hA.node || nodeA, hole: hA }, b: { node: hB.node || nodeB, hole: hB } });
 return true;
 }
-function mstEdges(nodes2) {
-if (nodes2.length <= 1) return [];
-const visited = new Set([nodes2[0]]); const edges = [];
-while (visited.size < nodes2.length) {
-let best = null, bestD = Infinity;
-for (const u of visited) for (const v of nodes2) if (!visited.has(v)) {
-const cu = nodeCenter(u), cv = nodeCenter(v);
-const d = Math.abs(cu.x - cv.x) + Math.abs(cu.y - cv.y);
-if (d < bestD) { bestD = d; best = [u, v]; }
+/* Kruskal: todas las parejas, de la más corta a la más larga; a igual
+   distancia, en orden de nodo (determinista). Las parejas ya unidas por
+   dentro (pulsador, ACS712) no gastan cable.
+   Con CAPACIDAD: cada cable gasta un hueco libre en cada extremo, y una
+   tira de 5 con tres patas sólo admite dos cables. Un árbol que le pida
+   un tercero deja la red abierta («sin huecos para el jumper»). Primero
+   se arma el árbol respetando los huecos libres de cada nodo; sólo si así
+   no se puede cerrar la red se completa sin ese límite. */
+function freeHoles(nid) {
+const node = board.nodes.get(nid);
+if (!node) return 0;
+let n = 0;
+for (const h of node.holes) if (!occupancy.has(h.id)) n++;
+return n;
 }
-if (!best) break;
-visited.add(best[1]); edges.push(best);
+function mstEdges(nodes) {
+if (nodes.length <= 1) return [];
+const pairs = [];
+for (let i = 0; i < nodes.length; i++) for (let k = i + 1; k < nodes.length; k++) {
+pairs.push({ a: nodes[i], b: nodes[k], d: nodeDist(nodes[i], nodes[k]), i, k });
+}
+pairs.sort((p, q) => (p.d - q.d) || (p.i - q.i) || (p.k - q.k));
+const up = new Map();
+const f = x => { const s0 = stripFind(x); if (!up.has(s0)) up.set(s0, s0); let r = s0; while (up.get(r) !== r) r = up.get(r); up.set(s0, r); return r; };
+const cap = new Map(nodes.map(n => [n, freeHoles(n)]));
+const edges = [];
+for (const strict of [true, false]) {
+for (const p of pairs) {
+const ra = f(p.a), rb = f(p.b);
+if (ra === rb) continue;
+if (strict && (cap.get(p.a) < 1 || cap.get(p.b) < 1)) continue;
+up.set(ra, rb);
+cap.set(p.a, cap.get(p.a) - 1); cap.set(p.b, cap.get(p.b) - 1);
+edges.push([p.a, p.b]);
+}
 }
 return edges;
 }
+/* Nodo «ancla» de cada red: dónde se clava la pila o el Arduino. */
+const anchors = {};
 Object.keys(netStrips).forEach(net => {
 const strips = [...netStrips[net]];
-strips.sort((a, b) => nodeCenter(a).x - nodeCenter(b).x);
-const edges = mstEdges(strips);
-for (const [a, b] of edges) if (!connect(a, b, net)) problems.push(`Sin huecos para el jumper de ${net} entre ${a} y ${b}.`);
-if (railBus[net]) {
-let done = false;
-for (const railNode of railBus[net]) {
-const railCenter = nodeCenter(railNode);
-let closest = null, bestD = Infinity;
-for (const s of strips) {
-const h = pickFreeHoleNear(s, railCenter.x, railCenter.y); if (!h) continue;
-const d = Math.abs(h.x - railCenter.x) + Math.abs(h.y - railCenter.y);
-if (d < bestD) { bestD = d; closest = s; }
-}
-if (closest && connect(closest, railNode, net)) { done = true; break; }
-}
-if (!done) problems.push(`Sin huecos para el jumper de ${net} al riel.`);
-}
+const nodes = strips.slice();
+const bus = railBus[net];
+if (bus && bus.length) {
+const used = new Set(strips.map(nodeModule));
+bus.forEach(rn => {
+if (nodes.indexOf(rn) >= 0) return;
+if (used.has(nodeModule(rn))) nodes.push(rn);
 });
-function pickHoleInNet(net) {
-const strips = netStrips[net]; if (!strips) return null;
-for (const s of strips) { const c = nodeCenter(s); const h = pickFreeHoleNear(s, c.x, c.y); if (h) return h; }
+}
+let edges = mstEdges(nodes);
+/* Un riel sin patas que queda colgando de una sola arista no lleva
+   corriente a nadie: se quita (y su cable). Se repite hasta que no
+   quede ninguno, pero la red conserva al menos un riel: es donde se
+   clava la pila y lo que el usuario espera ver alimentado. */
+const optional = new Set(nodes.filter(n => isRailRow(n) && strips.indexOf(n) < 0));
+let kept = nodes.slice();
+for (let guard = 0; guard < nodes.length; guard++) {
+const deg = new Map(kept.map(n => [n, 0]));
+edges.forEach(([a, b]) => { deg.set(a, deg.get(a) + 1); deg.set(b, deg.get(b) + 1); });
+const railsLeft = kept.filter(n => isRailRow(n)).length;
+const leaf = kept.find(n => optional.has(n) && deg.get(n) <= 1);
+if (!leaf || railsLeft <= 1) break;
+kept = kept.filter(n => n !== leaf);
+edges = edges.filter(([a, b]) => a !== leaf && b !== leaf);
+}
+for (const [a, b] of edges) if (!connect(a, b, net)) problems.push(`Sin huecos para el jumper de ${net} entre ${a} y ${b}.`);
+anchors[net] = kept;
+});
+/* Hueco libre ya conectado a la red: primero un riel de la red (de la
+   placa más baja), después cualquier tira suya. */
+function anchorHole(net, preferRail) {
+const nodes = anchors[net] || [];
+const rails = nodes.filter(n => isRailRow(n)).sort((a, b) => nodeModule(a) - nodeModule(b));
+if (preferRail) for (const rn of rails) { const h = pickLeftmostFreeHole(rn); if (h) return h; }
+for (const s of nodes) {
+if (isRailRow(s)) continue;
+const node = board.nodes.get(s); if (!node) continue;
+const h = node.holes.find(x => !occupancy.has(x.id));
+if (h) return h;
+}
+for (const rn of rails) { const h = pickLeftmostFreeHole(rn); if (h) return h; }
+/* Red sin ninguna pata en la placa (p. ej. la pila sola): su riel de la
+   primera placa hace de punto de encuentro. */
+const bus = railBus[net];
+if (bus && bus.length) {
+const rn = bus[0];
+const h = pickLeftmostFreeHole(rn);
+if (h) { anchors[net] = [rn]; return h; }
+}
 return null;
 }
-const placeOnRail = net => {
-const rails = hubOverride[net];
-if (!rails) return null;
-for (const rn of rails) { const h = pickLeftmostFreeHole(rn); if (h) return h; }
-return null;
-};
 const batteries = netlist.components.filter(c => isSourceType(c.type));
 const externals = netlist.components.filter(c => isExternalType(c.type));
 batteries.forEach(bat => {
 const posNet = bat.pins['+'], negNet = bat.pins['-'];
-let hPos = placeOnRail(posNet);
-if (!hPos) hPos = pickHoleInNet(posNet);
+const hPos = posNet ? anchorHole(posNet, !!hubOverride[posNet] || !!railBus[posNet]) : null;
 if (hPos) occupancy.set(hPos.id, bat.ref);
-let hNeg = placeOnRail(negNet);
-if (!hNeg) hNeg = pickHoleInNet(negNet);
+const hNeg = negNet ? anchorHole(negNet, !!hubOverride[negNet] || !!railBus[negNet]) : null;
 if (hNeg) occupancy.set(hNeg.id, bat.ref);
 if (!hPos) problems.push(`${bat.ref}: sin hueco para + (${posNet}).`);
 if (!hNeg) problems.push(`${bat.ref}: sin hueco para − (${negNet}).`);
@@ -1646,7 +1711,7 @@ Object.keys(ext.pins).forEach(pn => {
 const net = ext.pins[pn];
 let hole = null;
 if (net) {
-hole = placeOnRail(net) || pickHoleInNet(net);
+hole = anchorHole(net, !!hubOverride[net]);
 if (hole) occupancy.set(hole.id, ext.ref);
 else problems.push(`${ext.ref}: sin hueco para ${pn} (${net}).`);
 }
@@ -1655,7 +1720,7 @@ pins[pn] = hole ? Object.assign({}, hole, { net }) : null;
 placements.push({ ref: ext.ref, type: ext.type, pins, external: true });
 });
 let totalLength = 0;
-jumpers.forEach(j => { if (j.a.hole && j.b.hole) totalLength += Math.abs(j.a.hole.x - j.b.hole.x) + Math.abs(j.a.hole.y - j.b.hole.y); });
+jumpers.forEach(j => { if (j.a.hole && j.b.hole) totalLength += physDist(geom, j.a.hole, j.b.hole); });
 return { placements, jumpers, problems, totalLength };
 }
 /* ============================================================
@@ -2569,7 +2634,108 @@ colorsForAssembly,
 extraColor: extraCableColor,
 separation: colorSeparation
 };
+/* ============================================================
+   EL MONTAJE MÁS FÁCIL (búsqueda multi-arranque)
+   ------------------------------------------------------------
+   Lo que cuesta montar un circuito en una protoboard real, por orden:
+
+     · cada cable es una operación (cortar, pelar, clavar dos veces);
+     · cada hueco de cable cuenta (un cable largo se dobla y estorba);
+     · un cruce o dos cables por el mismo sitio obligan a montar en orden
+       y hacen el montaje difícil de revisar;
+     · un cable de más de 12 huecos ya no va pegado a la placa;
+     · un montaje muy ancho obliga a ir y venir por la placa.
+
+   `easeOf()` pone esos números en una sola cifra (menor = más fácil). Y
+   `translateEasiest()` prueba varias formas de llegar al montaje —el
+   algoritmo de siempre, el recocido con otras semillas y contando los
+   cables, y el colocador con pesos que prefieren compartir tira— y se
+   queda con la más fácil. El candidato 0 es SIEMPRE el resultado de
+   siempre: otro sólo gana si verifica, no deja piezas sin colocar y es
+   estrictamente más fácil. Así no puede empeorar nada, y con las mismas
+   entradas da siempre lo mismo (semillas fijas). */
+const EASE_WEIGHTS = { jumper: 10, length: 1, crossing: 12, overlap: 4, width: 0.5, long: 6 };
+const EASE_LONG = 12;
+function easeOf(result) {
+const W = EASE_WEIGHTS;
+const jumpers = (result.jumpers || []).filter(j => j && j.a && j.b);
+let minX = Infinity, maxX = -Infinity;
+(result.placements || []).forEach(p => Object.values(p.pins || {}).forEach(h => {
+if (h && h.x != null) { if (h.x < minX) minX = h.x; if (h.x > maxX) maxX = h.x; }
+}));
+const width = isFinite(minX) ? maxX - minX + 1 : 0;
+const length = result.totalLength || 0;
+const crossings = result.crossings || 0;
+const overlaps = result.overlaps || 0;
+const long = jumpers.filter(j => (j.length || 0) > EASE_LONG).length;
+const cost = jumpers.length * W.jumper + length * W.length + crossings * W.crossing +
+overlaps * W.overlap + width * W.width + long * W.long;
+return { jumpers: jumpers.length, length, crossings, overlaps, width, long, cost };
+}
+/* Variantes que se prueban, en este orden. La 0 es la del usuario. */
+function easeVariants(base) {
+const iters = Math.max(1200, base.optimizeIterations || 0);
+const sa = (seed, extra) => Object.assign({}, base, {
+optimize: true, optimizeIterations: iters, optimizeSeed: seed,
+optimizeWeights: Object.assign({ jumper: 10 }, base.optimizeWeights || {})
+}, extra || {});
+const shareStrips = Object.assign({}, base.weights || {}, { reuseStrip: -9, newStrip: 16 });
+const compact = Object.assign({}, base.weights || {}, { proximity: 24, jumperLength: 14 });
+return [
+{ name: 'base', opts: Object.assign({}, base) },
+{ name: 'cables-1337', opts: sa(1337) },
+{ name: 'cables-7', opts: sa(7) },
+{ name: 'cables-4242', opts: sa(4242) },
+{ name: 'tiras', opts: sa(1337, { weights: shareStrips }) },
+{ name: 'compacto', opts: sa(1337, { weights: compact }) }
+];
+}
+/* El rodeo más largo de un montaje: recorrido del cable menos la distancia
+   en línea recta (en pasos de la rejilla) entre sus dos huecos. */
+function worstDetour(r) {
+let worst = 0;
+(r.jumpers || []).forEach(j => {
+if (!j || !j.path || !j.a || !j.b || !j.a.hole || !j.b.hole) return;
+let len = 0;
+for (let k = 1; k < j.path.length; k++) len += Math.abs(j.path[k].x - j.path[k - 1].x) + Math.abs(j.path[k].y - j.path[k - 1].y);
+worst = Math.max(worst, len - Math.abs(j.a.hole.x - j.b.hole.x) - Math.abs(j.a.hole.y - j.b.hole.y));
+});
+return worst;
+}
+function translateEasiest(netlist, board, options) {
+const base = Object.assign({}, options || {});
+delete base.easiest;
+const variants = easeVariants(base);
+let best = null, bestEase = null, bestName = null, firstEase = null, baseProblems = 0, baseDetour = Infinity;
+const tried = [];
+for (let i = 0; i < variants.length; i++) {
+let r;
+try { r = translateCircuit(netlist, board, variants[i].opts); } catch (e) { continue; }
+if (!r) continue;
+const e = easeOf(r);
+tried.push({ name: variants[i].name, cost: e.cost, ok: !!(r.verify && r.verify.ok) });
+if (i === 0) {
+best = r; bestEase = e; bestName = variants[i].name; firstEase = e;
+baseProblems = (r.problems || []).length;
+baseDetour = worstDetour(r);
+continue;
+}
+if (!r.verify || !r.verify.ok) continue;
+if ((r.problems || []).length > baseProblems) continue;
+/* Menos cables no vale si alguno da más rodeo que el peor de la base. */
+if (worstDetour(r) > baseDetour) continue;
+if (e.cost < bestEase.cost - 1e-9) { best = r; bestEase = e; bestName = variants[i].name; }
+}
+if (!best) return translateCircuit(netlist, board, base);
+best.ease = bestEase;
+best.easiest = { chosen: bestName, before: firstEase, after: bestEase, tried };
+return best;
+}
 window.translateCircuit = translateCircuit;
+window.WIREBOARD_EASE = { easeOf, weights: EASE_WEIGHTS };
+/* Orden de patas (datasheet) de los DIP de una pieza: el 2D y el 3D lo usan
+   para pintar también las patas que quedan libres. */
+window.WIREBOARD_DIP_PINS = { lm311: COMPONENT_SPECS.lm311.pinNames, lm358: COMPONENT_SPECS.lm358.pinNames, opamp: COMPONENT_SPECS.opamp.pinNames };
 window.verifyTranslation = verify;
 window.WIREBOARD_NET_ROLES = {
 classify: classifyNets,

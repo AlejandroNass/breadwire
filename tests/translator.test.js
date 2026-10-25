@@ -729,5 +729,63 @@ test('colores de cable: dos tonos del mismo color no cuentan como distintos', ()
 });
 
 
+/* ---------- Modo «más fácil» y patillaje real ---------- */
+test('más fácil: verifica, no empeora la facilidad y es determinista', () => {
+  const E = global.WIREBOARD_EASE;
+  const base = t(OPT_CIRCUIT, 30, true, { optimize: true });
+  const a = t(OPT_CIRCUIT, 30, true, { optimize: true, easiest: true });
+  const b = t(OPT_CIRCUIT, 30, true, { optimize: true, easiest: true });
+  assert.strictEqual(a.verify.ok, true, JSON.stringify(a.verify.errors));
+  assert.ok(E.easeOf(a).cost <= E.easeOf(base).cost + 1e-9, 'más fácil ' + E.easeOf(a).cost + ' > base ' + E.easeOf(base).cost);
+  assert.deepStrictEqual(b.placements, a.placements);
+  assert.deepStrictEqual(b.jumpers, a.jumpers);
+});
+
+test('más fácil apagado: la traducción es la de siempre', () => {
+  const a = t(OPT_CIRCUIT, 30, true, { optimize: true });
+  const b = t(OPT_CIRCUIT, 30, true, { optimize: true, easiest: false });
+  assert.deepStrictEqual(b.placements, a.placements);
+  assert.deepStrictEqual(b.jumpers, a.jumpers);
+});
+
+test('op-amp: DIP-8 real (TL081/741), cada pata en la posición del datasheet', () => {
+  const r = t({
+    components: [
+      { ref: 'BT1', type: 'battery', pins: { '+': 'VCC', '-': 'GND' } },
+      { ref: 'U1', type: 'opamp', pins: { 'IN+': 'NI', 'IN-': 'INV', OUT: 'O', 'VCC+': 'VCC', 'VCC-': 'GND' } },
+      { ref: 'R1', type: 'resistor', pins: { 1: 'O', 2: 'INV' } },
+      { ref: 'R2', type: 'resistor', pins: { 1: 'INV', 2: 'GND' } },
+      { ref: 'R3', type: 'resistor', pins: { 1: 'VCC', 2: 'NI' } }
+    ],
+    nets: { VCC: ['BT1.+', 'U1.VCC+', 'R3.1'], GND: ['BT1.-', 'U1.VCC-', 'R2.2'], NI: ['U1.IN+', 'R3.2'], INV: ['U1.IN-', 'R1.2', 'R2.1'], O: ['U1.OUT', 'R1.1'] }
+  }, 30, true);
+  assert.strictEqual(r.verify.ok, true, JSON.stringify(r.verify.errors));
+  const p = r.placements.find(x => x.ref === 'U1').pins;
+  /* Patas 2·3·4 en una fila y 6·7 enfrente: 3 frente a 6, 2 frente a 7. */
+  assert.strictEqual(p['IN-'].row, p['IN+'].row);
+  assert.strictEqual(p['IN+'].row, p['VCC-'].row);
+  assert.strictEqual(p.OUT.row, p['VCC+'].row);
+  assert.notStrictEqual(p.OUT.row, p['IN+'].row);
+  assert.strictEqual(p.OUT.col, p['IN+'].col, 'OUT (6) frente a IN+ (3)');
+  assert.strictEqual(p['VCC+'].col, p['IN-'].col, 'VCC+ (7) frente a IN- (2)');
+  assert.strictEqual(Math.abs(p['IN-'].col - p['VCC-'].col), 2, 'IN- (2) a dos columnas de VCC- (4)');
+});
+
+test('ACS712: la cabecera del módulo va VCC · OUT · GND', () => {
+  const r = t({
+    components: [
+      { ref: 'BT1', type: 'battery', pins: { '+': 'VCC', '-': 'GND' } },
+      { ref: 'U1', type: 'acs712', pins: { 'IP+': 'VCC', 'IP-': 'L', VCC: 'VCC', GND: 'GND', OUT: 'S' } },
+      { ref: 'R1', type: 'resistor', pins: { 1: 'L', 2: 'GND' } },
+      { ref: 'R2', type: 'resistor', pins: { 1: 'S', 2: 'GND' } }
+    ],
+    nets: { VCC: ['BT1.+', 'U1.VCC', 'U1.IP+'], GND: ['BT1.-', 'U1.GND', 'R1.2', 'R2.2'], L: ['U1.IP-', 'R1.1'], S: ['U1.OUT', 'R2.1'] }
+  }, 30, true);
+  assert.strictEqual(r.verify.ok, true, JSON.stringify(r.verify.errors));
+  const p = r.placements.find(x => x.ref === 'U1').pins;
+  const cols = [p.VCC.col, p.OUT.col, p.GND.col];
+  assert.ok((cols[0] < cols[1] && cols[1] < cols[2]) || (cols[0] > cols[1] && cols[1] > cols[2]), 'orden ' + cols);
+});
+
 console.log('\nResultado: ' + passed + ' ok, ' + failed + ' fallidos');
 process.exit(failed ? 1 : 0);

@@ -58,7 +58,7 @@ body{
 
 .lnd-mark{
   width:min(180px,38vw);height:min(180px,38vw);
-  filter:drop-shadow(0 0 26px rgba(var(--accent-rgb),.45));
+  filter:drop-shadow(0 0 26px rgba(var(--accent-rgb),calc(.45 * var(--glow,1))));
 }
 .lnd-name{
   margin:2px 0 0;font-size:clamp(38px,7vw,64px);font-weight:600;letter-spacing:.02em;
@@ -301,7 +301,7 @@ body{
 .lnd-role{margin:0 0 4px;font-size:13.5px;color:var(--text-dim)}
 .lnd-mail{display:inline-block;font-family:var(--mono);font-size:13px;margin:2px 0}
 .lnd-brandline{display:flex;align-items:center;gap:10px;margin-bottom:4px}
-.lnd-brandline svg{width:34px;height:34px;flex:none;filter:drop-shadow(0 0 10px rgba(var(--accent-rgb),.5))}
+.lnd-brandline svg{width:34px;height:34px;flex:none;filter:drop-shadow(0 0 10px rgba(var(--accent-rgb),calc(.5 * var(--glow,1))))}
 .lnd-brandline strong{font-size:16px;font-weight:600;letter-spacing:.02em}
 
 /* ---------- Modal «¿Qué es breadwire?»: recorrido por pasos ---------- */
@@ -358,6 +358,16 @@ kbd{
 .lnd-dev-name{font-size:14px;font-weight:500;color:var(--text)}
 .lnd-devs .lnd-mail{margin:0;border-bottom:0}
 .lnd-uni{font-size:13.5px;color:var(--text-dim)}
+/* Enlaces legales del modal de información: mismo sitio donde se busca
+   «quién hizo esto», que es donde se buscan también las condiciones. */
+.lnd-legal-links{
+  display:flex;gap:7px;flex-wrap:wrap;align-items:center;
+  margin:18px 0 0;padding-top:13px;
+  border-top:1px solid var(--glass-border);
+  font-size:11.5px;color:var(--text-mute);
+}
+.lnd-legal-links a{color:var(--text-dim);text-decoration:none;border-bottom:1px solid transparent}
+.lnd-legal-links a:hover{color:var(--accent);border-bottom-color:rgba(var(--accent-rgb),.5)}
 
 @media (max-width:520px){
   .lnd-head{padding:10px 12px}

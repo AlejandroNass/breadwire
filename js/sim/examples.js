@@ -89,10 +89,66 @@ function seriesParallelCircuit() {
   return c;
 }
 
+/* ---------- plan 03 §R3: en el tiempo ---------- */
+
+/* Carga de un condensador: τ = R·C = 0,1 s. El polímetro lee la tensión
+   final y el osciloscopio enseña la curva V(1 − e^(−t/τ)). */
+function rcChargeCircuit() {
+  const c = newCircuit();
+  const g = addComp(c, 'ground', 200, 600);
+  const v = addComp(c, 'vsource', 200, 420, { value: 5 });
+  const r = addComp(c, 'resistor', 420, 240, { value: 1000 });
+  const k = addComp(c, 'capacitor', 640, 420, { value: 100e-6, rot: 90 });
+  const m = addComp(c, 'meter', 860, 420, { mode: 'V', rot: 90 });
+  link(c, v, 0, r, 0);
+  link(c, r, 1, k, 0);
+  link(c, k, 1, g, 0);
+  link(c, m, 0, k, 0);
+  link(c, m, 1, g, 0);
+  link(c, v, 1, g, 0);
+  return c;
+}
+
+/* Filtro RC paso bajo en su frecuencia de corte (159 Hz): la salida es
+   1/√2 de la entrada y va 45° por detrás. Se ve con los dos canales. */
+function lowPassCircuit() {
+  const c = newCircuit();
+  const g = addComp(c, 'ground', 200, 600);
+  const f = addComp(c, 'fgen', 200, 420, { wave: 'sine', freq: 159, amp: 1, offset: 0, rot: 90 });
+  const r = addComp(c, 'resistor', 420, 240, { value: 1000 });
+  const k = addComp(c, 'capacitor', 640, 420, { value: 1e-6, rot: 90 });
+  link(c, f, 0, r, 0);
+  link(c, r, 1, k, 0);
+  link(c, k, 1, g, 0);
+  link(c, f, 1, g, 0);
+  return c;
+}
+
+/* Rectificador de media onda con condensador de filtro: el diodo deja
+   pasar los semiciclos positivos y el condensador los alisa (rizado). */
+function rectifierCircuit() {
+  const c = newCircuit();
+  const g = addComp(c, 'ground', 200, 620);
+  const f = addComp(c, 'fgen', 200, 420, { wave: 'sine', freq: 50, amp: 10, offset: 0, rot: 90 });
+  const d = addComp(c, 'diode', 420, 240, { value: 0.7 });
+  const k = addComp(c, 'capacitor', 640, 420, { value: 100e-6, rot: 90 });
+  const r = addComp(c, 'resistor', 860, 420, { value: 1000, rot: 90 });
+  link(c, f, 0, d, 0);
+  link(c, d, 1, k, 0);
+  link(c, d, 1, r, 0);
+  link(c, k, 1, g, 0);
+  link(c, r, 1, g, 0);
+  link(c, f, 1, g, 0);
+  return c;
+}
+
 export const EXAMPLES = [
   { id: 'led', name: 'LED con resistencia', build: ledCircuit },
   { id: 'divider', name: 'Divisor de tensión', build: dividerCircuit },
   { id: 'parallel', name: 'Dos LED en paralelo', build: parallelCircuit },
   { id: 'diode', name: 'Diodo en directa', build: diodeCircuit },
-  { id: 'seriesParallel', name: 'Serie y paralelo', build: seriesParallelCircuit }
+  { id: 'seriesParallel', name: 'Serie y paralelo', build: seriesParallelCircuit },
+  { id: 'rcCharge', name: 'Carga de un condensador (RC)', build: rcChargeCircuit },
+  { id: 'lowPass', name: 'Filtro RC paso bajo', build: lowPassCircuit },
+  { id: 'rectifier', name: 'Rectificador de media onda', build: rectifierCircuit }
 ];

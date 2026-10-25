@@ -15,7 +15,7 @@
 
 import {
   BOARD, boardSize, holeXY, railXY, pinHole, netPalette,
-  DISPLAY, displayXY, SEG_LINES, stripBottom
+  DISPLAY, displayXY, SEG_LINES, stripBottom, UNO, unoXY, unoPinXY, unoBottom
 } from './board.js';
 import { chipPinout } from './gates.js';
 import { chipDef } from './lab/engine.js';
@@ -51,8 +51,49 @@ function jumperD(a, b, k, dir = 1) {
 }
 
 function jumper(a, b, color, k, dir = 1, width = 2.6, opacity = 1, attrs = '') {
-  return `<path${attrs} class="d2-wire" d="${jumperD(a, b, k, dir)}" ` +
+  return jumperWithD(jumperD(a, b, k, dir), color, width, opacity, attrs);
+}
+
+/* El mismo trazo, pero con el `d` ya hecho. Lo necesita el cable de
+   varios tramos, que no sale de `jumperD` sino de sus pliegues. */
+function jumperWithD(d, color, width = 2.6, opacity = 1, attrs = '') {
+  return `<path${attrs} class="d2-wire" d="${d}" ` +
     `fill="none" stroke="${color}" stroke-width="${width}" stroke-linecap="round" opacity="${opacity}"/>`;
+}
+
+/* Cable con pliegues: el `wirePoints` del constructor de CRUMB. Pasa por
+   los puntos de paso que ha puesto el usuario y se arquea sobre la placa
+   —los dos extremos en el agujero, el centro levantado—, igual que el
+   tubo del 3D, para que las dos vistas enseñen el MISMO recorrido.
+
+   El trazo se suaviza con Catmull-Rom pasado a cúbicas: con segmentos
+   rectos el cable parecía una varilla doblada a martillazos. */
+function wireD(points) {
+  if (!points || points.length < 2) return '';
+  const n = points.length;
+  let len = 0;
+  for (let i = 1; i < n; i++) {
+    len += Math.hypot(points[i].x - points[i - 1].x, points[i].y - points[i - 1].y);
+  }
+  const arch = Math.min(74, 16 + len * 0.09);
+  const pts = points.map((p, i) => {
+    const t = n === 1 ? 0 : i / (n - 1);
+    return { x: p.x, y: p.y - arch * Math.sin(Math.PI * t) };
+  });
+  const f = v => v.toFixed(1);
+  let d = `M${f(pts[0].x)} ${f(pts[0].y)}`;
+  for (let i = 0; i < n - 1; i++) {
+    const p0 = pts[i - 1] || pts[i];
+    const p1 = pts[i];
+    const p2 = pts[i + 1];
+    const p3 = pts[i + 2] || p2;
+    const c1x = p1.x + (p2.x - p0.x) / 6;
+    const c1y = p1.y + (p2.y - p0.y) / 6;
+    const c2x = p2.x - (p3.x - p1.x) / 6;
+    const c2y = p2.y - (p3.y - p1.y) / 6;
+    d += ` C${f(c1x)} ${f(c1y)}, ${f(c2x)} ${f(c2y)}, ${f(p2.x)} ${f(p2.y)}`;
+  }
+  return d;
 }
 
 /* Escapado mínimo para un atributo. Los nombres de red salen del
@@ -262,6 +303,77 @@ function drawDisplay(d) {
   </g>`;
 }
 
+/* ---------- Arduino Uno ----------
+   La placa del micro con sus piezas a escala (cabeceras, USB, jack, el
+   ATmega328P, el botón de reset y los cuatro LED). Las patas son círculos
+   `.d2-pin` como las de cualquier pieza: se cablean igual. `item.dx/dy`
+   es la esquina ya con el margen de la vista. */
+function drawUno(item, hlNet, netOfPin) {
+  const x0 = item.dx, y0 = item.dy;
+  const r = (o, cls, extra = '') => `<rect class="${cls}" x="${(x0 + o.x).toFixed(1)}" y="${(y0 + o.y).toFixed(1)}" ` +
+    `width="${o.w.toFixed(1)}" height="${o.h.toFixed(1)}" ${extra}/>`;
+  let s = `<path class="d2-uno-pcb" d="${unoOutline(x0, y0)}"/>`;
+  /* taladros de montaje */
+  for (const [hx, hy] of [[14, 2000], [550, 100], [2600, 300], [2600, 1400]]) {
+    s += `<circle class="d2-uno-hole" cx="${(x0 + hx * 0.15).toFixed(1)}" cy="${(y0 + hy * 0.15).toFixed(1)}" r="4.8"/>`;
+  }
+  s += r(UNO.usb, 'd2-uno-usb', 'rx="2"');
+  s += r(UNO.jack, 'd2-uno-jack', 'rx="3"');
+  s += r(UNO.mcu, 'd2-uno-mcu', 'rx="2.5"');
+  s += `<circle class="d2-uno-notch" cx="${(x0 + UNO.mcu.x + 6).toFixed(1)}" cy="${(y0 + UNO.mcu.y + UNO.mcu.h / 2).toFixed(1)}" r="4"/>`;
+  s += `<text class="d2-uno-chip" x="${(x0 + UNO.mcu.x + UNO.mcu.w / 2).toFixed(1)}" y="${(y0 + UNO.mcu.y + UNO.mcu.h / 2 + 3).toFixed(1)}" text-anchor="middle">ATMEGA328P</text>`;
+  /* botón de reset */
+  s += `<rect class="d2-uno-rst" x="${(x0 + 30).toFixed(1)}" y="${(y0 + 90).toFixed(1)}" width="20" height="20" rx="3"/>` +
+    `<circle class="d2-uno-rstcap" cx="${(x0 + 40).toFixed(1)}" cy="${(y0 + 100).toFixed(1)}" r="6"/>`;
+  /* rótulos de la placa */
+  s += `<text class="d2-uno-logo" x="${(x0 + 255).toFixed(1)}" y="${(y0 + 132).toFixed(1)}" text-anchor="middle">UNO</text>`;
+  s += `<text class="d2-uno-name" x="${(x0 + 255).toFixed(1)}" y="${(y0 + 150).toFixed(1)}" text-anchor="middle">${escapeXml(item.name)}</text>`;
+  /* LED de la placa */
+  const led = (k, on, cls, label) => {
+    const o = UNO.leds[k];
+    return `<rect class="d2-uno-led ${cls}${on ? ' on' : ''}" x="${(x0 + o.x - 5).toFixed(1)}" y="${(y0 + o.y - 3).toFixed(1)}" width="10" height="6" rx="1"/>` +
+      `<text class="d2-uno-ledlbl" x="${(x0 + o.x - 9).toFixed(1)}" y="${(y0 + o.y + 3).toFixed(1)}" text-anchor="end">${label}</text>`;
+  };
+  s += led('L', item.ledL, 'amber', 'L') + led('TX', item.ledTx, 'amber', 'TX') + led('RX', false, 'amber', 'RX') + led('ON', item.ledOn, 'green', 'ON');
+  /* cabeceras: un bloque negro por tira y un zócalo por pata */
+  const strips = [[840, 1740, 100], [1900, 2600, 100], [1040, 1740, 2000], [1900, 2400, 2000]];
+  for (const [a, b, y] of strips) {
+    s += `<rect class="d2-uno-hdr" x="${(x0 + a * 0.15 - 7).toFixed(1)}" y="${(y0 + y * 0.15 - 7).toFixed(1)}" ` +
+      `width="${((b - a) * 0.15 + 14).toFixed(1)}" height="14" rx="1.5"/>`;
+  }
+  let pins = '';
+  for (const p of UNO.pins) {
+    const px = x0 + p.x, py = y0 + p.y;
+    const lvl = !p.deco && item.level && item.level[p.pin];
+    const hl = !p.deco && hlNet && netOfPin && netOfPin(p.pin) === hlNet;
+    s += `<rect class="d2-uno-sock${lvl ? ' on' : ''}" x="${(px - 3).toFixed(1)}" y="${(py - 3).toFixed(1)}" width="6" height="6" rx="1"/>`;
+    const ly = p.top ? py + 16 : py - 11;
+    s += `<text class="d2-uno-pin${p.deco ? ' deco' : ''}" x="${px.toFixed(1)}" y="${ly.toFixed(1)}" ` +
+      `text-anchor="end" transform="rotate(-90 ${px.toFixed(1)} ${ly.toFixed(1)})">${p.name.replace(/^D/, '')}</text>`;
+    if (p.deco) continue;
+    if (hl) pins += `<circle class="d2-nethl" cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="8"/>`;
+    pins += `<circle class="d2-pin d2-partpin" data-chip="${item.comp}" data-pin="${p.pin}" ` +
+      `cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="5" fill="transparent"><title>${p.name}</title></circle>`;
+  }
+  s += `<text class="d2-uno-hdrlbl" x="${(x0 + 1990 * 0.15).toFixed(1)}" y="${(y0 + 52).toFixed(1)}">DIGITAL (PWM~)</text>` +
+    `<text class="d2-uno-hdrlbl" x="${(x0 + 2000 * 0.15).toFixed(1)}" y="${(y0 + 268).toFixed(1)}">ANALOG IN</text>` +
+    `<text class="d2-uno-hdrlbl" x="${(x0 + 1140 * 0.15).toFixed(1)}" y="${(y0 + 268).toFixed(1)}">POWER</text>`;
+  return `<g class="d2-uno${item.state === 'running' ? ' run' : ''}" data-comp="${item.comp}">${s}${pins}</g>`;
+}
+
+/* Contorno del Uno: el rectángulo con la esquina recortada del lado de
+   las analógicas, como el de verdad. */
+function unoOutline(x0, y0) {
+  const w = UNO.w, h = UNO.h, c = 14;
+  return `M${x0 + 4},${y0} H${x0 + w - c} L${x0 + w},${y0 + c} V${y0 + h - 40} L${x0 + w - 16},${y0 + h - 22} ` +
+    `V${y0 + h - 4} Q${x0 + w - 16},${y0 + h} ${x0 + w - 20},${y0 + h} H${x0 + 4} Q${x0},${y0 + h} ${x0},${y0 + h - 4} ` +
+    `V${y0 + 4} Q${x0},${y0} ${x0 + 4},${y0} Z`;
+}
+
+function escapeXml(s) {
+  return String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+}
+
 /* ---------- vista ---------- */
 /* La placa se dibuja ENTERA, como en el paso 2 del traductor: 63 columnas
    siempre, con la misma serigrafía. Antes se recortaba a las columnas que
@@ -282,6 +394,10 @@ export function createView2d(svg, opts = {}) {
   let lastW = 0;           /* tamaño del dibujo completo, para encuadrar */
   let lastH = 0;
   let cableFrom = null;
+  /* Pliegues del cable que se está tendiendo, en coordenadas de placa.
+     La goma arranca del último: si no, al poner el segundo pliegue el
+     hilo elástico volvería al agujero de salida. */
+  let cableVia = [];
   let cableMode = false;
   let zoneMode = false;
   let zone = null;         /* {x0, y0, el} mientras se arrastra el recuadro */
@@ -342,9 +458,14 @@ export function createView2d(svg, opts = {}) {
       `cy="${(hover.y + OY).toFixed(1)}" r="8.5"/>`;
     const a = anchorPoint(cableFrom);
     if (a) {
-      out += `<path class="d2-rubber" d="${jumperD(
-        { x: a.x + OX, y: a.y + OY },
-        { x: hover.x + OX, y: hover.y + OY }, 0, -1)}"/>`;
+      const A = { x: a.x + OX, y: a.y + OY };
+      const T = { x: hover.x + OX, y: hover.y + OY };
+      /* Con pliegues la goma es el cable entero hasta el puntero: así se
+         ve el recorrido que va a quedar, no sólo el último tramo. */
+      const d = cableVia.length
+        ? wireD([A, ...cableVia.map(v => ({ x: v.x + OX, y: v.y + OY })), T])
+        : jumperD(A, T, 0, -1);
+      out += `<path class="d2-rubber" d="${d}"/>`;
     }
     hoverLayer.innerHTML = out;
   }
@@ -491,9 +612,11 @@ export function createView2d(svg, opts = {}) {
     /* El lienzo tiene que dar cabida a la tira entera: con ocho
        interruptores y ocho LED la columna pasa de la placa y antes se
        cortaba por abajo. */
+    const mcus = board.mcus || [];
     const H = Math.max(bs.h + 24,
       stripBottom((board.switches || []).length, bs.h) + 16,
-      stripBottom((board.leds || []).length, bs.h) + 16);
+      stripBottom((board.leds || []).length, bs.h) + 16,
+      unoBottom(mcus.length, bands) + 12);
     OX = STRIP_L;
     OY = 12;
     geom = { cols, boardW };
@@ -514,6 +637,12 @@ export function createView2d(svg, opts = {}) {
       const o = displayXY(i);
       d.x = OX + o.x;
       d.y = OY + o.y;
+    });
+    /* El Uno, debajo de la placa. */
+    mcus.forEach((m, i) => {
+      const o = unoXY(i, bands);
+      m.dx = OX + o.x;
+      m.dy = OY + o.y;
     });
 
     /* --- placa --- */
@@ -590,7 +719,13 @@ export function createView2d(svg, opts = {}) {
     let hitsW = '';
     let k = 0;
     const selectedWire = options.selectedWire || null;
+    /* Los cables de un bus no se dibujan uno a uno: se dibuja el bus.
+       Si se pintaran los dos, el resultado sería el de antes —ocho
+       cables— con una línea gruesa encima. */
+    const bused = new Set();
+    for (const b of (board.buses || [])) for (const id of (b.wires || [])) bused.add(id);
     for (const w of board.wires) {
+      if (w.id && bused.has(w.id)) continue;
       const a = pointXY(w.a, OX, OY);
       const b = pointXY(w.b, OX, OY);
       if (!a || !b) continue;
@@ -603,15 +738,60 @@ export function createView2d(svg, opts = {}) {
       const hl = !!(highlight && w.net === highlight);
       const attrs = (w.id ? ` data-wire="${w.id}"` : '') +
         (w.net != null ? ` data-net="${escAttr(w.net)}"` : '');
-      wires += jumper(a, b, sel ? '#f4a261' : hl ? HL : color, kk, -1,
+      /* Cable doblado: los pliegues van en coordenadas de placa, así que
+         aquí sólo hay que sumarles el margen del lienzo. */
+      const via = w.via && w.via.length
+        ? w.via.map(v => ({ x: v.x + OX, y: v.y + OY }))
+        : null;
+      const dPath = via ? wireD([a, ...via, b]) : jumperD(a, b, kk, -1);
+      wires += jumperWithD(dPath, sel ? '#f4a261' : hl ? HL : color,
         sel ? 3.6 : hl ? 3.4 : on ? 2.8 : 2.2, sel || hl ? 1 : on ? 1 : 0.55, attrs);
       /* El cable es fino; el dedo no. Zona sensible invisible para poder
          seleccionarlo (y borrarlo) sin acertar al píxel. */
       if (w.id) {
         hitsW += `<path class="d2-wirehit" data-wire="${w.id}" ` +
-          `data-net="${escAttr(w.net)}" d="${jumperD(a, b, kk, -1)}" ` +
+          `data-net="${escAttr(w.net)}" d="${dPath}" ` +
           `fill="none" stroke="transparent" stroke-width="11" stroke-linecap="round"/>`;
       }
+    }
+
+    /* --- buses --- */
+    /* Un bus se dibuja como se dibuja en Logisim: una línea gruesa del
+       centro de un puerto al centro del otro y una derivación corta a
+       cada pata, con el ancho en un rótulo. Los cables siguen ahí (y
+       siguen siendo redes distintas): lo que cambia es que se ven como
+       lo que son, un cable plano de N hilos. */
+    let ribbons = '';
+    const selectedBus = options.selectedBus || null;
+    for (const b of (board.buses || [])) {
+      const fs = (b.from || []).map(p => pointXY(p, OX, OY)).filter(Boolean);
+      const ts = (b.to || []).map(p => pointXY(p, OX, OY)).filter(Boolean);
+      if (fs.length < 2 || ts.length < 2) continue;
+      const centro = list => ({
+        x: list.reduce((s, p) => s + p.x, 0) / list.length,
+        y: list.reduce((s, p) => s + p.y, 0) / list.length
+      });
+      const ma = centro(fs);
+      const mb = centro(ts);
+      const selB = b.id === selectedBus;
+      const hlB = !!(highlight && (b.nets || []).some(n => n === highlight));
+      const vivo = (b.nets || []).some(n => val(n) === 1);
+      const color = selB ? '#f4a261' : hlB ? HL : (colors.get((b.nets || [])[0]) || '#9a8f84');
+      const d = jumperD(ma, mb, 0, -1);
+      const wdt = 4.2 + Math.min(8, b.bits) * 0.7;
+      const fan = (from, to) => `<path class="d2-busfan" d="M${from.x.toFixed(1)} ${from.y.toFixed(1)} ` +
+        `Q${to.x.toFixed(1)} ${((from.y + to.y) / 2).toFixed(1)} ${to.x.toFixed(1)} ${to.y.toFixed(1)}" ` +
+        `fill="none" stroke="${color}" stroke-width="1.5" opacity=".8"/>`;
+      let fans = '';
+      for (const p of fs) fans += fan(p, ma);
+      for (const p of ts) fans += fan(mb, p);
+      ribbons += `<g class="d2-bus${selB ? ' sel' : ''}" data-bus="${b.id}">${fans}` +
+        `<path class="d2-bustrunk${vivo ? ' on' : ''}" d="${d}" fill="none" stroke="${color}" ` +
+        `stroke-width="${wdt}" stroke-linecap="round" opacity="${selB || hlB ? 1 : 0.9}"/>` +
+        `<text class="d2-buslabel" x="${((ma.x + mb.x) / 2).toFixed(1)}" ` +
+        `y="${((ma.y + mb.y) / 2 - wdt * 0.5 - 4).toFixed(1)}" text-anchor="middle">×${b.bits}</text>` +
+        `<path class="d2-bushit" d="${d}" fill="none" stroke="transparent" ` +
+        `stroke-width="${wdt + 12}" stroke-linecap="round"/></g>`;
     }
 
     /* --- cables puestos a mano --- */
@@ -733,11 +913,13 @@ export function createView2d(svg, opts = {}) {
       ${holes}
       ${marks}
       <g class="d2-power">${power}</g>
-      <g class="d2-wires">${wires}${hitsW}</g>
+      <g class="d2-wires">${wires}${ribbons}${hitsW}</g>
       <g class="d2-chips" transform="translate(${OX} ${OY})">${chips}</g>
       <g class="d2-switches">${sws}</g>
       <g class="d2-leds">${leds}</g>
       <g class="d2-displays">${displays.map(drawDisplay).join('')}</g>
+      <g class="d2-unos">${mcus.map(m => drawUno(m, options.highlightNet || null,
+        pin => { const t = board.terms && board.terms.get(m.comp + ':' + pin); return t ? netOfTerm(board, t) : null; })).join('')}</g>
       ${mark}
       <g class="d2-hover"></g>`;
     /* La capa de ayuda se recrea con el resto del dibujo, así que hay que
@@ -751,6 +933,39 @@ export function createView2d(svg, opts = {}) {
        la vuelva a marcar. */
     wireHoverNet = null;
     paintHover();
+    markChanges(options.selectedChip || null);
+  }
+
+  /* ---------- animación de lo que cambia ----------
+     El dibujo se rehace entero en cada paso de la simulación, así que una
+     animación de CSS puesta sin más volvería a empezar en cada fotograma.
+     Aquí se compara con la pasada anterior y solo se marca (`flip`) lo que
+     de verdad cambió: la palanca que se movió, el LED que se encendió o
+     apagó; y (`pop`) el integrado que se acaba de elegir. */
+  let prevSw = new Map(), prevLed = new Map(), prevSel = null;
+  function markChanges(selectedChip) {
+    const nowSw = new Map(), nowLed = new Map();
+    for (const g of svg.querySelectorAll('.d2-sw')) {
+      const lev = g.querySelector('.d2-lever');
+      if (!lev) continue;
+      const key = g.getAttribute('data-comp') || g.getAttribute('data-var');
+      const on = lev.classList.contains('on');
+      nowSw.set(key, on);
+      if (prevSw.has(key) && prevSw.get(key) !== on) lev.classList.add('flip');
+    }
+    for (const g of svg.querySelectorAll('.d2-led')) {
+      const lamp = g.querySelector('.d2-lamp');
+      if (!lamp) continue;
+      const key = g.getAttribute('data-out');
+      const on = lamp.classList.contains('on');
+      nowLed.set(key, on);
+      if (prevLed.has(key) && prevLed.get(key) !== on) lamp.classList.add('flip');
+    }
+    if (selectedChip && selectedChip !== prevSel) {
+      const g = svg.querySelector(`.d2-chip[data-chip="${selectedChip}"]`);
+      if (g) g.classList.add('pop');
+    }
+    prevSw = nowSw; prevLed = nowLed; prevSel = selectedChip;
   }
 
   /* ---------- interacción ---------- */
@@ -800,6 +1015,14 @@ export function createView2d(svg, opts = {}) {
          reloj). `data-var` sólo se usa en el montaje traducido. */
       if (comp && opts.onPart) { opts.onPart(comp); return; }
       if (opts.onToggle) opts.onToggle(swEl.getAttribute('data-var'));
+      return;
+    }
+
+    /* Bus: se elige entero. Un bus no es un cable, así que no pasa por
+       `onWire`: la aplicación decide si lo deshace o lo borra. */
+    const busEl = target.closest && target.closest('[data-bus]');
+    if (busEl && opts.onBus) {
+      opts.onBus(busEl.getAttribute('data-bus'));
       return;
     }
 
@@ -932,6 +1155,39 @@ export function createView2d(svg, opts = {}) {
   }
 
   svg.addEventListener('pointerdown', onDown);
+
+  /* Menú contextual: lo que en CRUMB se hace con el botón derecho. La
+     vista sólo dice QUÉ se ha pulsado y dónde; qué se puede hacer con
+     ello lo decide la aplicación, que es la que sabe si hay un bus o no. */
+  svg.addEventListener('contextmenu', ev => {
+    if (!opts.onContext) return;
+    const target = ev.target;
+    const bus = target.closest && target.closest('[data-bus]');
+    const wire = target.closest && target.closest('[data-wire]');
+    const part = target.closest && target.closest('[data-comp]');
+    const chip = target.closest && target.closest('.d2-chip');
+    let hit = null;
+    if (bus) hit = { kind: 'bus', id: bus.getAttribute('data-bus') };
+    else if (wire) hit = { kind: 'wire', id: wire.getAttribute('data-wire') };
+    else if (part) hit = { kind: 'part', id: part.getAttribute('data-comp') };
+    else if (chip) hit = { kind: 'chip', id: chip.getAttribute('data-chip') };
+    if (!hit) return;
+    ev.preventDefault();
+    opts.onContext({ ...hit, clientX: ev.clientX, clientY: ev.clientY });
+  });
+  /* Doble clic en un agujero con el cable a medias: el cable TERMINA ahí
+     (empalme). Un clic solo pone un pliegue; el doble clic, la punta. Sin
+     esta salida, todo cable tendría que ir de pata a pata y no se podría
+     dejar una punta en un hueco libre. */
+  svg.addEventListener('dblclick', ev => {
+    if (!cableMode || !opts.onHoleEnd) return;
+    const p = toBoard(ev);
+    const hole = holeAt(p.x, p.y);
+    if (!hole) return;
+    ev.preventDefault();
+    opts.onHoleEnd(hole);
+  });
+
   window.addEventListener('pointermove', onMove);
   window.addEventListener('pointerup', onUp);
   svg.addEventListener('wheel', onWheel, { passive: false });
@@ -950,16 +1206,47 @@ export function createView2d(svg, opts = {}) {
        sólo necesita saberlo para mandar los clics de agujero. */
     setCableMode(on) {
       cableMode = !!on;
-      if (!cableMode) cableFrom = null;
+      if (!cableMode) { cableFrom = null; cableVia = []; }
       svg.style.cursor = cableMode ? 'crosshair' : '';
       paintHover();
     },
     setCableFrom(hole) {
       cableFrom = hole;
+      if (!cableFrom) cableVia = [];
       if (lastBoard) render(lastBoard, lastValues, lastOptions);
       else paintHover();
     },
-    clearCable() { cableFrom = null; paintHover(); },
+    /* Pliegues ya puestos del cable que se tiende. La aplicación los
+       manda en cuanto cambian; la goma arranca del último. */
+    setCableVia(via) {
+      cableVia = Array.isArray(via) ? via.slice() : [];
+      paintHover();
+    },
+    clearCable() { cableFrom = null; cableVia = []; paintHover(); },
+    /* Dónde caería una pieza soltada en este punto de la pantalla: la
+       columna y la banda del agujero más cercano. Es lo que necesita
+       arrastrar-y-soltar desde la paleta; sin esto, soltar en el 2D
+       sólo se puede hacer a ciegas y la pieza salta al primer hueco. */
+    dropAt(clientX, clientY) {
+      const p = toSvg({ clientX, clientY });
+      const bx = p.x - OX;
+      const by = p.y - OY;
+      const h = holeAt(bx, by);
+      if (h) return { col: h.col, band: h.band || 0, row: h.row };
+      const col = Math.round((bx - BOARD.marginX - P / 2) / P) + 1;
+      if (!geom || col < 1 || col > geom.cols) return null;
+      /* Fuera de un agujero pero dentro de la placa: se elige la banda
+         cuya fila e queda más cerca, que es la matriz en la que se está
+         soltando de verdad. */
+      const bands = Math.max(1, (lastBoard && lastBoard.bands) || 1);
+      let band = 0;
+      let best = Infinity;
+      for (let b = 0; b < bands; b++) {
+        const d = Math.abs(holeXY(col, 'e', b).y - by);
+        if (d < best) { best = d; band = b; }
+      }
+      return { col, band, row: null };
+    },
     /* Lo que se está señalando ahora mismo. Lo usan las sondas: el aro y
        la goma son SVG normal, pero saber CUÁL es el agujero bajo el
        puntero no se puede deducir del dibujo. */
@@ -991,9 +1278,28 @@ function pointXY(p, ox, oy) {
   if (p.kind === 'part') {
     if (p.part === 'led') return { x: p.item.x - 14, y: p.item.y };
     if (p.part === 'display') return displayPinXY(p.item, p.pin || 1);
+    if (p.part === 'mcu') return unoPinXY({ x: p.item.dx, y: p.item.dy }, p.pin || 1);
     return { x: STRIP_L - 6, y: p.item.y };
   }
   if (p.kind === 'switch') return { x: STRIP_L - 6, y: p.sw.y };
   if (p.kind === 'led') return { x: p.led.x - 14, y: p.led.y };
+  /* Un cable puede terminar en un agujero libre o en un riel (empalme),
+     no sólo en una pata. */
+  if (p.kind === 'hole') {
+    const q = holeXY(p.col, p.row, p.band || 0);
+    return { x: q.x + ox, y: q.y + oy };
+  }
+  if (p.kind === 'rail') {
+    const q = railXY(p.rail, p.row === '+' ? '+' : '−', p.col, p.band || 0);
+    return { x: q.x + ox, y: q.y + oy };
+  }
+  return null;
+}
+
+/* Red de un terminal de pieza, buscada en los puntos del montaje. */
+function netOfTerm(board, t) {
+  for (const [net, list] of board.points || []) {
+    if (list.some(q => q.kind === 'part' && q.comp === t.comp && (q.pin || 1) === (t.pin || 1))) return net;
+  }
   return null;
 }

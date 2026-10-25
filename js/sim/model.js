@@ -25,8 +25,36 @@ export const DEVICES = {
   diode: { pins: 2, prefix: 'D', unit: 'V', def: 0.7, label: 'Diodo' },
   led: { pins: 2, prefix: 'D', unit: 'V', def: 2.0, label: 'LED' },
   switch: { pins: 2, prefix: 'S', unit: '', def: 0, label: 'Interruptor' },
-  ground: { pins: 1, prefix: 'GND', unit: '', def: 0, label: 'Tierra' }
+  ground: { pins: 1, prefix: 'GND', unit: '', def: 0, label: 'Tierra' },
+  /* Plan 03 §R3: piezas que almacenan energía (necesitan el análisis
+     transitorio, `transient.js`), el generador de funciones y el
+     polímetro. En continua el condensador es un circuito abierto y la
+     bobina un cable; el generador vale su nivel medio. */
+  capacitor: { pins: 2, prefix: 'C', unit: 'F', def: 100e-6, label: 'Condensador' },
+  inductor: { pins: 2, prefix: 'L', unit: 'H', def: 10e-3, label: 'Bobina' },
+  fgen: { pins: 2, prefix: 'G', unit: 'V', def: 5, label: 'Generador de funciones' },
+  meter: { pins: 2, prefix: 'XMM', unit: '', def: 0, label: 'Polímetro' }
 };
+
+/* Formas de onda del generador. */
+export const WAVES = ['sine', 'square', 'triangle'];
+/* Modos del polímetro: voltímetro, amperímetro, óhmetro. */
+export const METER_MODES = ['V', 'A', 'Ω'];
+
+/* Valor del generador en el instante `t` (segundos). `amp` es la
+   amplitud de pico; `offset`, el nivel medio. */
+export function fgenValue(c, t) {
+  const amp = Number(c.amp != null ? c.amp : c.value) || 0;
+  const f = Math.max(0, Number(c.freq) || 0);
+  const off = Number(c.offset) || 0;
+  if (!f) return off;
+  const ph = (t * f) % 1;
+  switch (c.wave) {
+    case 'square': return off + (ph < 0.5 ? amp : -amp);
+    case 'triangle': return off + amp * (ph < 0.25 ? 4 * ph : ph < 0.75 ? 2 - 4 * ph : 4 * ph - 4);
+    default: return off + amp * Math.sin(2 * Math.PI * f * t);
+  }
+}
 
 /* Colores de LED: tensión directa nominal y color de la luz. */
 export const LED_COLORS = {
@@ -64,6 +92,13 @@ export function addComp(circuit, type, x, y, extra = {}) {
   if (type === 'led') c.color = c.color || 'red';
   if (type === 'switch') c.closed = c.closed !== false;
   if (type === 'ground') c.ref = 'GND';
+  if (type === 'fgen') {
+    c.wave = WAVES.includes(c.wave) ? c.wave : 'sine';
+    c.freq = Number(c.freq) > 0 ? Number(c.freq) : 50;
+    c.amp = Number.isFinite(Number(c.amp)) ? Number(c.amp) : c.value;
+    c.offset = Number(c.offset) || 0;
+  }
+  if (type === 'meter') c.mode = METER_MODES.includes(c.mode) ? c.mode : 'V';
   circuit.comps.push(c);
   return c;
 }

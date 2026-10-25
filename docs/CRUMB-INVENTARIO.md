@@ -76,14 +76,28 @@ Lo que **no**: copiar sus texturas, sus mallas o su audio al producto.
 | | CRUMB | breadwire |
 | --- | --- | --- |
 | Integrados | **24** (`74HC00, 02, 04, 08, 32, 73, 86, 107, 138, 139, 157, 161, 173, 245, 273, 283, 595`) | **105**, y con la simulación cotejada contra el datasheet |
-| Microcontrolador | Arduino (subconjunto de C: `pinMode`, `digitalWrite`, `shiftOut`, `Serial`, `SPI`, `TFT`) | no (fuera de alcance: aquí no hay SoC) |
-| `74HC595` | **sí** | **no** — es el hueco más visible |
-| Rotulación del chip | textura por integrado | nombre pintado |
+| Microcontrolador | Arduino (subconjunto de C: `pinMode`, `digitalWrite`, `shiftOut`, `Serial`, `SPI`, `TFT`) | **sí desde el 24 oct** (`js/digital/arduino/`, §4.30): compilador con los tipos del ATmega328P, reloj virtual, interrupciones con la polaridad de la hoja de datos (CRUMB las tiene invertidas), IDE con monitor serie. Sin `SPI`/`TFT` |
+| `74HC595` | **sí** | **sí** desde el 24 oct (registro y latch separados, 13 comprobaciones) |
+| Montaje con el ratón | arrastrar piezas y menú contextual | **igual desde el 24 oct** (§4.28): arrastrar y soltar en 2D/3D y botón derecho con girar, duplicar, borrar y agrupar |
+| Rotulación del chip | textura por integrado | nombre pintado (las texturas son del juego) |
 | Sonido | generado en código | zumbador con voz (`audio.js`) |
 
-El `74HC595` es el que sí conviene añadir: es un registro de desplazamiento con
-salida en paralelo y latch, lo usa el `shiftOut` de Arduino y es la pieza con la
-que se enseña a multiplicar salidas.
+El `74HC595` **entró** el 24 oct, con registro y latch separados y el
+encadenado probado. Lo que queda de CRUMB ya no es catálogo ni interacción:
+es Arduino (un subconjunto de C que necesita un intérprete), la rotulación por
+textura de cada cara y el audio generado en código. Ninguna de las tres se puede
+copiar del juego, y las tres están apuntadas abajo.
+
+## 6 bis. Lo que se aprendió de cómo construye los modelos (24 oct)
+
+Leído de sus montajes guardados (`assets/textassets/*.txt` son `SaveData` en
+XML): cada pieza es `toolID` + GUID + posición en **milímetros** sobre el paso
+de 2,54 mm + cuaternión; cada `JumperWire` son **cuatro puntos** (sube del
+agujero a 2 mm, cruza a 9,7 mm y baja) más los dos `TiePointID` de sus extremos
+y su color; y el Arduino guarda **el texto del sketch dentro de la pieza**.
+De ahí salen, sin copiar ningún fichero: el LOD de dos niveles de los
+integrados, las patas en mallas instanciadas, el LED de 5 mm, los cables en
+«grapa» y el sketch en `comp.code` (`docs/PROYECTO.md` §4.30).
 
 ## 7. Conclusión
 
@@ -92,4 +106,5 @@ que se enseña a multiplicar salidas.
   conseguir lo mismo que ya hace.
 - De CRUMB se aprovecha el **catálogo de referencia** (qué piezas, cómo se
   rotulan, qué ejemplos) y el **listón de acabado**, no los ficheros.
-- El hueco concreto y barato de cerrar: **`74HC595`**.
+- Los tres huecos que había —el `74HC595`, el arrastre de piezas y el menú
+  contextual— están cerrados (`docs/PROYECTO.md` §4.26 y §4.28).

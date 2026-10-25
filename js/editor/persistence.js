@@ -5,6 +5,7 @@ import { buildNetlist } from './netlist.js';
 import { state } from './state.js';
 import { ZOOM_PCT_STEP, resetView, zoomByPercent } from './viewport.js';
 import { clamp } from './wiring.js';
+import { announceChange } from '../project-events.js';
 
 /* Preferencia de interfaz: la ayuda de la barra de estado se puede
    quitar con su × y se recuerda entre recargas. */
@@ -185,6 +186,9 @@ export function save() {
     localStorage.setItem(LS, JSON.stringify({ comps: state.comps, wires: state.wires, uid: state.uid }));
     localStorage.setItem(LS_NET, JSON.stringify(buildNetlist()));
   } catch (_) {}
+  /* Avisa a la capa de cuenta de que hay algo nuevo que subir (si hay
+     sesión; si no, no hay nadie escuchando). */
+  announceChange('analog');
 }
 
 export function load() {

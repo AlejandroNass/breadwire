@@ -9,7 +9,8 @@
 <script>
 /* Aplica el tema guardado antes del primer pintado (evita el parpadeo).
    Mismo comportamiento que las tres vistas: la portada hereda el tema. */
-(function(){try{var B=['default','dark','midnight','neon','light','sepia'];var t=JSON.parse(localStorage.getItem('wireboard.theme.v1')||'null')||{};var base=B.indexOf(t.base)>=0?t.base:'default';var accent=base==='default'?'#00e0ff':(t.accent||'#00e0ff');var hex=String(accent).replace('#','');if(hex.length===3)hex=hex[0]+hex[0]+hex[1]+hex[1]+hex[2]+hex[2];var n=parseInt(hex,16);if(isNaN(n))n=0x00e0ff;var d=document.documentElement;d.setAttribute('data-theme',base);d.style.setProperty('--accent',accent);d.style.setProperty('--accent-rgb',((n>>16)&255)+', '+((n>>8)&255)+', '+(n&255));}catch(_){}})();
+(function(){function q(e){var v=e&&e.viewTransition;if(v){v.ready.catch(function(){});v.finished.catch(function(){});v.updateCallbackDone&&v.updateCallbackDone.catch(function(){});}}try{addEventListener('pagereveal',q);addEventListener('pageswap',q);}catch(_){}})();
+(function(){try{var B=['default','toast','dark','midnight','neon','ivory','light','sepia'];var t=JSON.parse(localStorage.getItem('wireboard.theme.v1')||'null')||{};var base=B.indexOf(t.base)>=0?t.base:'default';var accent=(base==='default'||base==='ivory')?'#d97757':base==='toast'?'#00e0ff':(t.accent||'#00e0ff');var hex=String(accent).replace('#','');if(hex.length===3)hex=hex[0]+hex[0]+hex[1]+hex[1]+hex[2]+hex[2];var n=parseInt(hex,16);if(isNaN(n))n=0x00e0ff;var d=document.documentElement;d.setAttribute('data-theme',base);d.style.setProperty('--accent',accent);d.style.setProperty('--accent-rgb',((n>>16)&255)+', '+((n>>8)&255)+', '+(n&255));}catch(_){}})();
 </script>
 <script>
 /* Idioma guardado, antes del primer pintado: fija <html lang> y, si no es
@@ -45,7 +46,7 @@
 
   <button class="lnd-play" id="btnPlay" type="button" aria-label="Empezar a construir" aria-expanded="false" aria-controls="lndMenu">
     <span class="lnd-play-ico" aria-hidden="true">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v8.5"/><path d="M8.6 8.1 12 11.5l3.4-3.4"/><rect x="4.6" y="14" width="14.8" height="6.4" rx="1.8"/><path d="M8 17.2h.01M11 17.2h.01"/></svg>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13"/><path d="M12.5 6 18.5 12l-6 6"/></svg>
     </span>
     <span class="lnd-play-txt">Empezar</span>
   </button>
@@ -200,6 +201,12 @@
 
     <h3>Universidad</h3>
     <p class="lnd-uni">Universidad Pedagógica y Tecnológica de Colombia (UPTC)</p>
+
+    <p class="lnd-legal-links">
+      <a href="privacidad.html">Privacidad</a>
+      <span aria-hidden="true">·</span>
+      <a href="condiciones.html">Condiciones de uso</a>
+    </p>
   </div>
 </div>
 

@@ -479,10 +479,13 @@ function buildGroups(def, dirs, family) {
    entre familias (CLR del 74174 a 0, CLR del 74192 a 1). */
 export const ACTIVE_LOW = {
   /* Decodificadores: habilitadores a 0 y salidas a 0. */
-  '74137': ['G2A', 'G2B', 'Y0', 'Y1', 'Y2', 'Y3', 'Y4', 'Y5', 'Y6', 'Y7'],
+  /* 74137: GL̄ es el latch de dirección (transparente a 0) y G2̄ el
+     habilitador; el G1 es activo a 1. */
+  '74137': ['GL', 'G2', 'Y0', 'Y1', 'Y2', 'Y3', 'Y4', 'Y5', 'Y6', 'Y7'],
   '74138': ['G2A', 'G2B', 'Y0', 'Y1', 'Y2', 'Y3', 'Y4', 'Y5', 'Y6', 'Y7'],
   '74139': ['1G', '2G', '1Y0', '1Y1', '1Y2', '1Y3', '2Y0', '2Y1', '2Y2', '2Y3'],
-  '74155': ['1G', '2G', '1Y0', '1Y1', '1Y2', '1Y3', '2Y0', '2Y1', '2Y2', '2Y3'],
+  /* 74155: 2C también es activo a 0 (1C es activo a 1). */
+  '74155': ['1G', '2G', '2C', '1Y0', '1Y1', '1Y2', '1Y3', '2Y0', '2Y1', '2Y2', '2Y3'],
   '7442': ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'],
   /* Codificadores de prioridad: entradas y salidas a 0. */
   '74147': ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'A0', 'A1', 'A2', 'A3'],
@@ -496,22 +499,24 @@ export const ACTIVE_LOW = {
   /* Búferes de tres estados. */
   '74125': ['1G', '2G', '3G', '4G'],
   '74240': ['n1G', 'n2G'],
-  '74241': ['n1G', 'n2G'],
+  /* El 2G del 74241 es activo a 1: sólo el 1G lleva burbuja. */
+  '74241': ['n1G'],
   '74244': ['n1G', 'n2G'],
   '74541': ['nOE1', 'nOE2'],
   '74245': ['nOE'],
   /* Decodificador a siete segmentos: control y segmentos a 0. */
   '7447': ['LT', 'BI', 'RBI', 'a', 'b', 'c', 'd', 'e', 'f', 'g'],
   '74247': ['LT', 'BI', 'RBI', 'a', 'b', 'c', 'd', 'e', 'f', 'g'],
-  /* Contadores y registros: CLR y LOAD a 0. El 74168/74169/74669 llevan
-     además ENP y ENT, que son activos a 1 y por eso no salen aquí. */
+  /* Contadores y registros: CLR y LOAD a 0. En el 74168/74169/74669
+     ENP̄, ENT̄ y RCŌ también son activos a 0 (datasheet TI; en el 74160
+     y familia, no). */
   '74160': ['CLR', 'LOAD'],
   '74161': ['CLR', 'LOAD'],
   '74162': ['CLR', 'LOAD'],
   '74163': ['CLR', 'LOAD'],
-  '74168': ['LOAD'],
-  '74169': ['LOAD'],
-  '74669': ['LOAD'],
+  '74168': ['LOAD', 'ENP', 'ENT', 'RCO'],
+  '74169': ['LOAD', 'ENP', 'ENT', 'RCO'],
+  '74669': ['LOAD', 'ENP', 'ENT', 'RCO'],
   '74164': ['CLR'],
   '74165': ['SH/LD'],
   '74166': ['CLR', 'SH/LD'],
@@ -526,15 +531,28 @@ export const ACTIVE_LOW = {
   '74195': ['CLR', 'SH/LD'],
   '74196': ['CLR', 'LOAD'],
   '74197': ['CLR', 'LOAD'],
-  '74190': ['CTEN', 'LOAD'],
-  '74191': ['CTEN', 'LOAD'],
+  '74190': ['CTEN', 'LOAD', 'RCO'],
+  '74191': ['CTEN', 'LOAD', 'RCO'],
   /* El CLR del 74192 y del 74193 se activa a 1: sólo el LOAD lleva
      burbuja. Es justo el caso que una regla por nombre dibujaría mal. */
   '74192': ['LOAD'],
   '74193': ['LOAD'],
   /* Latches direccionables. */
   '74256': ['E', 'CLR'],
-  '74259': ['E', 'CLR']
+  '74259': ['E', 'CLR'],
+  /* Biestables: CLR̄ y PRË asíncronos a 0 (el 74109 lleva además la K
+     negada). */
+  '7473': ['1CLR', '2CLR'],
+  '7474': ['1CLR', '2CLR', '1PRE', '2PRE'],
+  '7476A': ['1CLR', '2CLR', '1PRE', '2PRE'],
+  '74107': ['1CLR', '2CLR'],
+  '74109': ['1CLR', '2CLR', '1PRE', '2PRE', '1Kb', '2Kb'],
+  '74112': ['1CLR', '2CLR', '1PRE', '2PRE'],
+  '74113': ['1PRE', '2PRE'],
+  '74114': ['CLR', '1PRE', '2PRE'],
+  /* Latches S̄-R̄ del 74279 y fichero de registros 74170. */
+  '74279': ['1R', '1S1', '1S2', '2R', '2S', '3R', '3S1', '3S2', '4R', '4S'],
+  '74170': ['GR', 'GW']
 };
 
 /* ---------- construcción de la geometría ---------- */

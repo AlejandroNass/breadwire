@@ -183,7 +183,9 @@ async function main() {
   /* ---------- 7487 ---------- */
 
   test('7487: B a 1 fuerza todo a uno o todo a cero según C', () => {
-    const d = LAB_CHIPS['7487'];
+    /* Lógica de Logisim con sus números de pata; las patas del datasheet
+       las comprueba `tests/datasheet.test.js`. */
+    const d = LAB_CHIPS['7487'].legacy || LAB_CHIPS['7487'];
     const uno = d.eval({ 6: 1, 1: 0 });
     const cero = d.eval({ 6: 1, 1: 1 });
     for (const p of [3, 5, 8, 10]) {
@@ -193,7 +195,9 @@ async function main() {
   });
 
   test('7487: con B a 0 pasa la entrada o su negada', () => {
-    const d = LAB_CHIPS['7487'];
+    /* Lógica de Logisim con sus números de pata; las patas del datasheet
+       las comprueba `tests/datasheet.test.js`. */
+    const d = LAB_CHIPS['7487'].legacy || LAB_CHIPS['7487'];
     const v = { 6: 0, 1: 1, 2: 1, 4: 0, 9: 1, 11: 0 };
     const igual = d.eval(v);
     assert.equal(igual[3], 1, 'C=1: Y1 copia A1');
@@ -208,7 +212,7 @@ async function main() {
   /* ---------- 7476 ---------- */
 
   test('7476: el flanco de bajada conmuta y J=K invierte', () => {
-    const d = LAB_CHIPS['7476'];
+    const d = LAB_CHIPS['7476'].legacy || LAB_CHIPS['7476'];
     const { out } = run(d, [
       { 1: 1, 2: 1, 3: 1, 4: 1, 15: 1 },
       { 1: 0, 2: 1, 3: 1, 4: 1, 15: 1 },
@@ -219,7 +223,7 @@ async function main() {
   });
 
   test('7476: PRE y CLR mandan sobre el reloj', () => {
-    const d = LAB_CHIPS['7476'];
+    const d = LAB_CHIPS['7476'].legacy || LAB_CHIPS['7476'];
     const pre = run(d, [{ 1: 1, 2: 0, 3: 1 }]).out;
     assert.equal(pre[14], 1, 'nPRE a 0 pone Q a 1');
     const clr = run(d, [{ 1: 1, 2: 1, 3: 0 }]).out;
@@ -273,12 +277,13 @@ async function main() {
     const cargado = run(d, [{ ...base, 19: 1, 1: 1, 12: 0 }, { ...base, 19: 1, 1: 1, 12: 1 }]);
     assert.equal(cargado.state.q, 0b10100101);
     const s = cargado.state;
-    /* Izquierda: S1 S0 = 10, SL = 1, y el flanco de subida. */
+    /* Tabla de función del SN74LS299 (y los vectores de un chip real):
+       S1 S0 = 10 desplaza hacia QA y el dato entra por SL en QH; 01
+       desplaza hacia QH y entra por SR en QA. Logisim lo tenía al revés. */
     d.update({ ...base, 19: 1, 1: 0, 18: 1, 12: 1 }, s, { tick: 0, prev: { 12: 0 } });
-    assert.equal(s.q, 0b01001011, 'desplazar a la izquierda entra por QA');
-    /* Derecha: S1 S0 = 01, SR = 1. */
+    assert.equal(s.q, 0b11010010, 'S1 S0 = 10: hacia QA, entra SL por QH');
     d.update({ ...base, 19: 0, 1: 1, 11: 1, 12: 1 }, s, { tick: 0, prev: { 12: 0 } });
-    assert.equal(s.q, 0b10100101, 'desplazar a la derecha entra por QH');
+    assert.equal(s.q, 0b10100101, 'S1 S0 = 01: hacia QH, entra SR por QA');
   });
 
   test('74299: nCLR borra y las IO se sueltan sin habilitación', () => {

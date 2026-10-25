@@ -246,7 +246,14 @@ async function centre(page, sel) {
   /* Desde arriba, la placa se ve como un plano: mucho más ancha que alta.
      Se mide la caja de lo dibujado (píxeles con alfa) y se compara su
      proporción con la de la placa, que es de 5 a 1. Desde la diagonal esa
-     proporción baja a menos de 2. */
+     proporción baja a menos de 2.
+
+     La rejilla del suelo y los ejes de la esquina se apagan para medir:
+     los dos se dibujan por fuera del montaje (la rejilla, alrededor de la
+     placa; los ejes, en una esquina del lienzo) y agrandarían la caja sin
+     que el encuadre tenga nada que ver. */
+  await page.evaluate(() => { window.__bw3d.setGrid(false); window.__bw3d.setAxis(false); });
+  await page.waitForTimeout(500);
   const caja = await page.evaluate(() => {
     const c = document.getElementById('threeD');
     const cv2 = document.createElement('canvas');
@@ -273,6 +280,10 @@ async function centre(page, sel) {
     caja.w / Math.max(1, caja.h) > 2.5, caja);
   await page.screenshot({ path: path.join(SHOT, 'bw-crumb-3d-top.png') });
 
+  /* Se devuelven la rejilla y los ejes: la captura final tiene que
+     enseñar la vista como la ve el usuario, no la versión desnuda que
+     hizo falta para medir. */
+  await page.evaluate(() => { window.__bw3d.setGrid(true); window.__bw3d.setAxis(true); });
   await page.selectOption('#view3Sel', 'iso');
   await page.waitForTimeout(900);
   await page.screenshot({ path: path.join(SHOT, 'bw-crumb-3d.png') });

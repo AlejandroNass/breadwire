@@ -5,7 +5,7 @@
    No hace falta `npm` ni `package.json` —el proyecto no tiene dependencias de
    ejecución a propósito—, así que el «npm test» es este script.
 
-     node tools/test.js           las 25 suites (las dos lentas incluidas)
+     node tools/test.js           las 39 suites (las dos lentas incluidas)
      node tools/test.js --fast    sin `modules` ni `multiboard` (~4 min menos)
      node tools/test.js sim lab   sólo las que contengan «sim» o «lab»
      node tools/test.js --list    qué hay, sin ejecutar nada
@@ -41,10 +41,14 @@ const SUITES = [
   { file: 'lab-to-table.test.js', vm: true },
   { file: 'board-views.test.js' },
   { file: 'guide.test.js' },
+  { file: 'analysis.test.js' },
   { file: 'table-to-board.test.js' },
   { file: 'rows.test.js' },
   { file: 'clock.test.js' },
   { file: 'cable-surface.test.js' },
+  { file: 'wire-via.test.js' },
+  { file: 'scope.test.js' },
+  { file: 'strips.test.js' },
   { file: 'sim.test.js', vm: true },
   { file: 'mute-parts.test.js', vm: true },
   { file: 'export.test.js' },
@@ -59,7 +63,24 @@ const SUITES = [
   { file: 'chip-595.test.js' },
   { file: 'vhdl.test.js' },
   { file: 'sim-store.test.js' },
+  { file: 'project-model.test.js', vm: true },
+  { file: 'auth-session.test.js', vm: true },
+  { file: 'cloud.test.js', vm: true },
+  { file: 'thumb.test.js' },
+  { file: 'import-local.test.js', vm: true },
+  { file: 'account-data.test.js', vm: true },
   { file: 'logisim-menus.test.js' },
+  { file: 'bus.test.js' },
+  { file: 'arduino.test.js' },
+  { file: 'logic-proof.test.js' },
+  { file: 'datasheet.test.js' },
+  { file: 'symbology.test.js' },
+  { file: 'design.test.js' },
+  { file: 'design-i18n.test.js' },
+  { file: 'transient.test.js' },
+  { file: 'plotter.test.js' },
+  { file: 'bot.test.js' },
+  { file: 'bot-eval.test.js' },
   { file: 'modules.test.js', vm: true, slow: true },
   { file: 'multiboard.test.js', vm: true, slow: true }
 ];

@@ -86,6 +86,54 @@ export const SYM = {
       <path class="body-line" d="M-14 0h28"/>
       <path class="body-line" d="M-9 5h18"/>
       <path class="body-line" d="M-4 10h8"/>`
+  },
+
+  /* ---------- plan 03 §R3 ---------- */
+  capacitor: {
+    pins: [[-30, 0], [30, 0]],
+    box: { x: -18, y: -15, w: 36, h: 30 },
+    body: () => `
+      <path class="lead" d="M-30 0h25M5 0h25"/>
+      <path class="body-line" d="M-5-13v26"/>
+      <path class="body-line" d="M5-13v26"/>`
+  },
+
+  inductor: {
+    pins: [[-30, 0], [30, 0]],
+    box: { x: -24, y: -12, w: 48, h: 20 },
+    body: () => `
+      <path class="lead" d="M-30 0h8M22 0h8"/>
+      <path class="body-line thin" d="M-22 0a5.5 5.5 0 0 1 11 0a5.5 5.5 0 0 1 11 0a5.5 5.5 0 0 1 11 0a5.5 5.5 0 0 1 11 0"/>`
+  },
+
+  /* Generador: círculo con su forma de onda dentro; la pata 0 es el +. */
+  fgen: {
+    pins: [[-30, 0], [30, 0]],
+    box: { x: -22, y: -18, w: 44, h: 36 },
+    body: (comp) => {
+      const wave = comp.wave === 'square'
+        ? 'M-9 4v-8h6v8h6v-8h6v8'
+        : comp.wave === 'triangle'
+          ? 'M-10 3 -5-5 0 3 5-5 10 3'
+          : 'M-10 0c3-9 7-9 10 0s7 9 10 0';
+      return `
+      <path class="lead" d="M-30 0h15M15 0h15"/>
+      <circle class="body" cx="0" cy="0" r="15"/>
+      <path class="sym-mark thin" d="${wave}"/>
+      <path class="sym-mark" d="M-24-10h6M-21-13v6"/>`;
+    }
+  },
+
+  /* Polímetro: círculo con la magnitud que mide; punta roja (+) y negra. */
+  meter: {
+    pins: [[-30, 0], [30, 0]],
+    box: { x: -22, y: -18, w: 44, h: 36 },
+    body: (comp) => `
+      <path class="lead" d="M-30 0h14M16 0h14"/>
+      <circle class="body" cx="0" cy="0" r="16"/>
+      <g transform="rotate(${-(comp.rot || 0)})"><text class="sym-letter" x="0" y="5.5" text-anchor="middle">${comp.mode === 'A' ? 'A' : comp.mode === 'Ω' ? 'Ω' : 'V'}</text></g>
+      <circle cx="-25" cy="0" r="3.2" fill="#e5484d"/>
+      <circle cx="25" cy="0" r="3.2" fill="#2b2b2b" stroke="#888" stroke-width=".8"/>`
   }
 };
 

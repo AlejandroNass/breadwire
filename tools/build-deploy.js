@@ -55,11 +55,16 @@ const dist = path.join(root, 'dist');
 /* `vercel.json` viaja con el sitio porque es quien hace que la raíz `/`
    sea la portada y no el editor: sin él, arrastrar `dist/` a Vercel deja
    `index.html` como página de inicio. */
-/* `vendor/` es three.js servido desde el propio sitio: las tres vistas 3D
-   lo pedían a `cdn.jsdelivr.net` y sin red se quedaban en negro, sin
-   error visible. Va tal cual, sin ofuscar: es una dependencia externa. */
-const FILES = ['start.html','home.html','index.html','protoboard.html','protoboard3d.html','simulador.html','digital.html','breadwire-logo.svg','vercel.json'];
-const DIRS = ['css', 'js', 'vendor'];
+/* `vendor/` es three.js y el cliente de cuenta servidos desde el propio
+   sitio: las tres vistas 3D lo pedían a `cdn.jsdelivr.net` y sin red se
+   quedaban en negro, sin error visible. Va tal cual, sin ofuscar: es una
+   dependencia externa. */
+/* `login.html` viaja porque el engranaje enlaza a ella desde las siete
+   páginas; sin el archivo, «Iniciar sesión» daría 404 en producción.
+   `projects.html` y las dos legales, por lo mismo: son destinos enlazados
+   desde la cuenta y desde la pantalla de entrada. */
+const FILES = ['start.html','home.html','index.html','protoboard.html','protoboard3d.html','simulador.html','digital.html','login.html','projects.html','privacidad.html','condiciones.html','breadwire-logo.svg','vercel.json','llms.txt','ai-info.md'];
+const DIRS = ['css', 'js', 'vendor', 'api'];
 
 function copyDir(from, to) {
   fs.mkdirSync(to, { recursive: true });

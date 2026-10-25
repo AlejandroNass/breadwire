@@ -1,0 +1,85 @@
+# Integración continua de breadwire (plan 02 · P0-02)
+#
+# Tres trabajos, de menos a más caro:
+#
+#   1. `rapido`   · en cada push y en cada PR: las 57 suites de `--fast` (~25 s).
+#   2. `completo` · de noche (06:00 UTC) o a mano: las 59 suites (~8 min, las dos
+#                   lentas incluidas). Si se rompe de noche, se ve por la mañana.
+#   3. `sondas`   · sólo a mano: las 55 sondas de Chrome contra un servidor
+#                   levantado por el propio lanzador.
+#
+# Los recuentos se comprueban con `node tools/test.js --list` (suites) y
+# `node tools/run-probes.cjs --list` (sondas). Si cambian, se cambian aquí:
+# un número viejo en un comentario hace dudar de todo el fichero.
+#
+# El proyecto no tiene `package.json` ni dependencias en ejecución, así que
+# aquí no hay `npm ci` ni caché que mantener: se instala Node y se llama al
+# mismo `node tools/test.js` que se corre en local.
+name: Pruebas
+
+on:
+  push:
+  pull_request:
+  schedule:
+    # 06:00 UTC = 01:00 en Colombia (UTC-5). La hora es aburrida a propósito.
+    - cron: '0 6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  # Un push nuevo cancela la ejecución anterior de la misma rama: el
+  # resultado viejo ya no le importa a nadie.
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  rapido:
+    name: Suites rápidas
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: node tools/test.js --fast
+        run: node tools/test.js --fast
+
+  completo:
+    name: Suites completas (nocturno)
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: node tools/test.js
+        run: node tools/test.js
+
+  sondas:
+    name: Sondas de Chrome (a mano)
+    # Las sondas necesitan Chrome de verdad y WebGL. En un runner eso va con
+    # SwiftShader y puede ser frágil, así que este trabajo es informativo: no
+    # bloquea un push ni tumba la insignia. Se lanza desde «Run workflow».
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      # Playwright no vive en el repositorio (cero dependencias en ejecución):
+      # se instala sólo para este trabajo. `--no-save` para no escribir
+      # `package.json` ni tocar el árbol versionado.
+      - name: Instalar Playwright y Chrome
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chrome
+      - name: node tools/run-probes.cjs
+        run: node tools/run-probes.cjs

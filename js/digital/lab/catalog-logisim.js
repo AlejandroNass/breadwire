@@ -78,6 +78,27 @@ const QUAD2 = (fn) => ({
   }
 });
 
+/* La disposición del 74386: salidas en 3, 4, 10 y 11. Es la del 74LS266 y
+   la del 74HC7266 según su datasheet. Logisim-evolution (`Ttl74266.java`,
+   `outputPorts = {3, 6, 8, 11}`) los dibuja como un 7486, y eso se había
+   heredado: montado en una placa de verdad, la «salida» de la pata 6 es
+   una entrada. */
+const QUAD2_386 = (fn) => ({
+  pins: 14, vcc: 14, gnd: 7,
+  pinNames: names({
+    1: '1A', 2: '1B', 3: '1Y', 4: '2Y', 5: '2A', 6: '2B',
+    8: '3A', 9: '3B', 10: '3Y', 11: '4Y', 12: '4A', 13: '4B'
+  }, 14, 14, 7),
+  units: [
+    { ins: [1, 2], out: 3 }, { ins: [5, 6], out: 4 },
+    { ins: [8, 9], out: 10 }, { ins: [12, 13], out: 11 }
+  ],
+  eval(v) {
+    const f = (a, c) => fn(b(v, a), b(v, c));
+    return { 3: f(1, 2), 4: f(5, 6), 10: f(8, 9), 11: f(12, 13) };
+  }
+});
+
 /* NOR: la salida va delante de las entradas (patas 1, 4, 10, 13). */
 const QUAD_NOR = {
   pins: 14, vcc: 14, gnd: 7,
@@ -217,8 +238,8 @@ export const LOGISIM_CHIPS = {
   '7438': { name: '74LS38', title: 'Cuádruple NAND de 2 entradas (colector abierto)', ...QUAD2((a, c) => (a && c ? 0 : 1)) },
   '7436': { name: '74LS36', title: 'Cuádruple NOR de 2 entradas', ...QUAD_NOR },
   '7434': { name: '74LS34', title: 'Hex búfer', ...HEX_BUF },
-  '74266': { name: '74LS266', title: 'Cuádruple XNOR (colector abierto)', ...QUAD2((a, c) => (a ^ c ? 0 : 1)) },
-  '747266': { name: '74LS7266', title: 'Cuádruple XNOR', ...QUAD2((a, c) => (a ^ c ? 0 : 1)) },
+  '74266': { name: '74LS266', title: 'Cuádruple XNOR (colector abierto)', ...QUAD2_386((a, c) => (a ^ c ? 0 : 1)) },
+  '747266': { name: '74LS7266', title: 'Cuádruple XNOR', ...QUAD2_386((a, c) => (a ^ c ? 0 : 1)) },
   '74240': { name: '74LS240', title: 'Búfer octal inversor de 3 estados', ...OCTAL_BUF(true) },
   '74241': { name: '74LS241', title: 'Búfer octal de 3 estados', ...OCTAL_BUF(false) },
   '74244': { name: '74LS244', title: 'Búfer octal de 3 estados', ...OCTAL_BUF(false) },

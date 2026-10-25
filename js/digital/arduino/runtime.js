@@ -1,0 +1,528 @@
+/* ============================================================
+   Arduino · el microcontrolador que ejecuta el sketch
+   ------------------------------------------------------------
+   Toma lo que sale de `compiler.js` y lo hace correr sobre las patas
+   de un Arduino Uno. El tiempo es VIRTUAL y lo lleva el propio
+   micro (`vt`, en microsegundos): `delay(500)` avanza medio segundo de
+   ese reloj y `millis()` lo lee. Así un sketch hace siempre lo mismo,
+   vaya rápido o lento la pestaña.
+
+   Lo que se tomó de CRUMB (`MicroController`, `MCElement`) y lo que se
+   cambió a propósito:
+
+     · Igual: el sketch es una corrutina con un presupuesto de pasos por
+       fotograma (`frameSteps`), para que un `while(1)` no congele la
+       página; los pines de salida mandan sobre su red y los de entrada
+       la leen; D2 y D3 son las dos interrupciones externas.
+     · Distinto: CRUMB cuenta `millis()` con un cronómetro de pared y su
+       `micros()` es `ms·1000` (resolución de 1 ms); aquí los dos salen
+       del reloj del micro (`micros()` de 4 en 4 µs, como el Uno). CRUMB
+       trunca `delay()` a `short` (más de 32,7 s se vuelve negativo);
+       aquí no. Y sus modos FALLING/RISING están invertidos y LOW
+       dispara en alto (`CheckInterrupts`); aquí son los de la hoja de
+       datos y se despachan solos, sin llamar a nada desde el sketch.
+
+   El micro no sabe de redes: pide a quien lo monta (`io`) que escriba o
+   lea una pata. El laboratorio resuelve el circuito en cada escritura,
+   así que un `shiftOut()` produce los flancos de reloj de verdad y el
+   74HC595 los ve uno a uno.
+   ============================================================ */
+
+/* Patas del Uno con el número que usa el núcleo de Arduino: D0–D13 son
+   0–13 y A0–A5 son 14–19 (A0 = 14, igual que en `pins_arduino.h`). */
+export const PWM_PINS = new Set([3, 5, 6, 9, 10, 11]);
+export const N_IO = 20;
+
+/* Coste en microsegundos de cada punto de control (vuelta de bucle o
+   llamada). Un Uno hace unas 16 instrucciones por µs; una vuelta de un
+   `for` sencillo son unas cuantas, así que 1 µs por vuelta es la cuenta
+   redonda y honrada. */
+const STEP_US = 1;
+/* Pasos que se dejan correr por fotograma: si el sketch no duerme nunca,
+   la simulación va más lenta que el tiempo real (y se dice). */
+const FRAME_STEPS = 60000;
+
+/* Mensajes como CLAVE con huecos, igual que los del compilador: el IDE
+   los traduce con `t(clave, huecos)`. */
+const fillMsg = (key, params) => String(key).replace(/\{(\w+)\}/g, (m, k) => (params && params[k] !== undefined ? String(params[k]) : m));
+const msgOf = (key, params) => ({ key, params: params || null, msg: fillMsg(key, params) });
+
+export class SketchError extends Error {
+  constructor(key, line, params) {
+    super(fillMsg(key, params));
+    this.key = key;
+    this.params = params || null;
+    this.line = line || 0;
+  }
+}
+
+/* Typed array por tipo base: el almacenamiento ya envuelve como C. */
+const ARRAY_OF = {
+  bool: Uint8Array, char: Int8Array, uchar: Uint8Array, int: Int16Array, uint: Uint16Array,
+  long: Int32Array, ulong: Uint32Array, float: Float32Array
+};
+
+function makeArray(base, dims, init) {
+  const build = (d, data) => {
+    const n = dims[d];
+    if (d === dims.length - 1) {
+      if (base === 'String') {
+        const a = new Array(n).fill('');
+        if (data) data.forEach((v, i) => { a[i] = String(v); });
+        return a;
+      }
+      const a = new (ARRAY_OF[base] || Int16Array)(n);
+      if (data) data.forEach((v, i) => { a[i] = base === 'bool' ? (v ? 1 : 0) : v; });
+      return a;
+    }
+    const out = [];
+    for (let i = 0; i < n; i++) out.push(build(d + 1, data ? data[i] : null));
+    return out;
+  };
+  return build(0, init);
+}
+
+/* Formato de número de `Print.cpp`: print(x, BIN/OCT/DEC/HEX) en enteros
+   (negativos en base ≠ 10 como su complemento a dos de 32 bits) y
+   print(x, n) con n decimales en los float (2 por defecto). */
+function fmtNum(v, kind, fmt) {
+  if (kind === 'float') {
+    if (Number.isNaN(v)) return 'nan';
+    if (!Number.isFinite(v)) return 'inf';
+    const d = fmt === undefined ? 2 : Math.max(0, fmt | 0);
+    return v.toFixed(d);
+  }
+  const base = fmt === undefined ? 10 : fmt | 0;
+  if (base === 10) return String(v);
+  if (base < 2) return String(v);
+  const u = kind === 'char' || kind === 'int' || kind === 'long' ? (v >>> 0) : v;
+  return u.toString(base).toUpperCase();
+}
+
+function cString(arr) {
+  let s = '';
+  for (let i = 0; i < arr.length && arr[i] !== 0; i++) s += String.fromCharCode(arr[i] & 255);
+  return s;
+}
+
+/* ---------- el micro ---------- */
+/* `io` = {
+     write(pin, level)      el micro saca 0/1 por una pata de salida
+     read(pin) → 0|1        nivel de la red de esa pata (ya resuelta)
+     mode(pin, mode)        cambio de modo (la red cambia de dueño)
+     tone(pin, hz | 0)      empieza o calla un tono
+     serial(text)           bytes que salen por el puerto serie
+   } */
+export function createMcu(compiled, io = {}) {
+  const mcu = {
+    vt: 0,                      /* reloj del micro, µs */
+    target: 0,
+    steps: 0,
+    budget: FRAME_STEPS,
+    mode: new Array(N_IO).fill(0),       /* INPUT por defecto */
+    out: new Array(N_IO).fill(0),        /* nivel que saca (PORTx) */
+    pwm: new Array(N_IO).fill(-1),       /* ciclo 0–255, o -1 si no hay PWM */
+    tones: new Map(),                    /* pata → { hz, until } */
+    irq: [null, null],                   /* { fn, mode } por D2/D3 */
+    irqPrev: [null, null],
+    irqPending: [false, false],
+    irqOn: true,
+    inIsr: false,
+    serialIn: '',
+    serialOut: '',
+    serialOn: false,
+    txBlink: 0,
+    rnd: 1,
+    state: 'stopped',                    /* stopped | running | error | done */
+    error: null,
+    gen: null,
+    prog: null,
+    speed: 1,                            /* tiempo virtual / tiempo real */
+    lag: 1,                              /* fracción de tiempo real que se consigue */
+    io
+  };
+
+  const wr = (pin, level) => { if (io.write) io.write(pin, level ? 1 : 0); };
+  const rd = pin => (io.read ? (io.read(pin) ? 1 : 0) : 0);
+
+  const pinOk = (p, what) => {
+    if (!(p >= 0 && p < N_IO)) {
+      /* En el Uno real se ignora en silencio; aquí se avisa, que es
+         justo lo que uno quiere saber cuando el LED no se enciende. */
+      warn('{a}({b}): el Uno no tiene esa pata', { a: what, b: p });
+      return false;
+    }
+    return true;
+  };
+  const warned = new Set();
+  function warn(key, params) {
+    const m = msgOf(key, params);
+    if (warned.has(m.msg)) return;
+    warned.add(m.msg);
+    if (io.warn) io.warn(m);
+  }
+
+  function setOut(p, level) {
+    level = level ? 1 : 0;
+    if (mcu.out[p] === level && mcu.pwm[p] < 0) return;
+    mcu.out[p] = level;
+    mcu.pwm[p] = -1;
+    if (mcu.mode[p] === 1) wr(p, level);
+  }
+
+  /* --- lo que usa el código generado --- */
+  const rt = {
+    $fr: Math.fround,
+    $str(v, kind, base) {
+      if (typeof v === 'string') return v;
+      if (v && typeof v.length === 'number') return cString(v);
+      if (kind === 'char') return String.fromCharCode(v & 255);
+      if (kind === 'float') return fmtNum(v, 'float', base === undefined ? 2 : base);
+      return fmtNum(v, kind || 'long', base);
+    },
+    $chr: v => String.fromCharCode(v & 255),
+    $ix(i, n, line) {
+      if (!(i >= 0 && i < n)) throw new SketchError('índice {a} fuera del array (tamaño {b})', line, { a: i, b: n });
+      return i;
+    },
+    $idiv(a, b, line) {
+      if (b === 0) throw new SketchError('división entera entre cero', line);
+      return Math.trunc(a / b);
+    },
+    $imod(a, b, line) {
+      if (b === 0) throw new SketchError('resto (%) de una división entre cero', line);
+      return a % b;
+    },
+    /* Punto de control: cuenta tiempo y dice si hay que ceder el turno. */
+    $tk() {
+      mcu.vt += STEP_US;
+      mcu.steps++;
+      return mcu.vt >= mcu.target || mcu.steps >= mcu.budget || (!mcu.inIsr && pending());
+    },
+    $arr: makeArray,
+
+    pinMode(p, m) {
+      if (!pinOk(p, 'pinMode')) return;
+      if (m > 2) warn('pinMode({a}, {b}): modo desconocido', { a: p, b: m });
+      mcu.mode[p] = m === 1 ? 1 : m === 2 ? 2 : 0;
+      mcu.pwm[p] = -1;
+      if (io.mode) io.mode(p, mcu.mode[p]);
+      if (mcu.mode[p] === 1) wr(p, mcu.out[p]);
+    },
+    digitalWrite(p, v) {
+      if (!pinOk(p, 'digitalWrite')) return;
+      if (mcu.tones.has(p)) stopTone(p);
+      if (mcu.mode[p] !== 1) {
+        /* En un pin de entrada, digitalWrite enciende o apaga el pull-up
+           (es lo que hace el ATmega: escribe PORTx con DDRx a 0). */
+        mcu.out[p] = v ? 1 : 0;
+        const m = v ? 2 : 0;
+        if (mcu.mode[p] !== m) { mcu.mode[p] = m; if (io.mode) io.mode(p, m); }
+        return;
+      }
+      setOut(p, v);
+    },
+    digitalRead(p) {
+      if (!pinOk(p, 'digitalRead')) return 0;
+      if (mcu.mode[p] === 1) return mcu.out[p];
+      return rd(p);
+    },
+    /* El motor es lógico: no hay tensiones intermedias. Una red a 1 son
+       5 V (1023) y a 0 son 0 V (0). Se dice en la ayuda. */
+    analogRead(p) {
+      if (p >= 0 && p <= 5) p += 14;
+      if (!(p >= 14 && p <= 19)) { warn('analogRead({a}): sólo A0–A5 son analógicas', { a: p }); return 0; }
+      return rd(p) ? 1023 : 0;
+    },
+    analogWrite(p, v) {
+      if (!pinOk(p, 'analogWrite')) return;
+      if (mcu.mode[p] !== 1) {
+        mcu.mode[p] = 1;
+        if (io.mode) io.mode(p, 1);
+      }
+      v = Math.max(0, Math.min(255, v | 0));
+      /* `wiring_analog.c`: 0 y 255 son digitalWrite; en una pata sin PWM,
+         por debajo de 128 es LOW y desde 128 HIGH. */
+      if (v === 0 || v === 255 || !PWM_PINS.has(p)) { setOut(p, v >= 128 ? 1 : 0); return; }
+      mcu.pwm[p] = v;
+      const level = v >= 128 ? 1 : 0;
+      mcu.out[p] = level;
+      wr(p, level);
+    },
+    analogReference() { /* sin efecto en un motor lógico */ },
+    *delay(ms) {
+      yield* sleepUntil(mcu.vt + Math.max(0, ms) * 1000);
+    },
+    *delayMicroseconds(us) {
+      yield* sleepUntil(mcu.vt + Math.max(0, us));
+    },
+    millis: () => Math.floor(mcu.vt / 1000) >>> 0,
+    micros: () => (Math.floor(mcu.vt / 4) * 4) >>> 0,
+    tone(p, hz, ms) {
+      if (!pinOk(p, 'tone')) return;
+      if (mcu.mode[p] !== 1) { mcu.mode[p] = 1; if (io.mode) io.mode(p, 1); }
+      const until = ms ? mcu.vt + ms * 1000 : Infinity;
+      mcu.tones.set(p, { hz, until });
+      mcu.out[p] = 1;
+      wr(p, 1);
+      if (io.tone) io.tone(p, hz);
+    },
+    noTone(p) { if (mcu.tones.has(p)) stopTone(p); },
+    /* `wiring_shift.c`, línea por línea: dato y flanco de subida. */
+    shiftOut(dataPin, clockPin, order, val) {
+      for (let i = 0; i < 8; i++) {
+        const bit = order === 0 ? (val >> i) & 1 : (val >> (7 - i)) & 1;
+        rt.digitalWrite(dataPin, bit);
+        rt.digitalWrite(clockPin, 1);
+        rt.digitalWrite(clockPin, 0);
+        mcu.vt += 8;
+      }
+    },
+    shiftIn(dataPin, clockPin, order) {
+      let v = 0;
+      for (let i = 0; i < 8; i++) {
+        rt.digitalWrite(clockPin, 1);
+        const bit = rt.digitalRead(dataPin);
+        if (order === 0) v |= bit << i; else v |= bit << (7 - i);
+        rt.digitalWrite(clockPin, 0);
+        mcu.vt += 8;
+      }
+      return v;
+    },
+    *pulseIn(p, level, timeout) {
+      const limit = mcu.vt + (timeout || 1000000);
+      const waitFor = function* (want) {
+        while (rt.digitalRead(p) !== want) {
+          if (mcu.vt >= limit) return false;
+          yield* sleepUntil(mcu.vt + 50);
+        }
+        return true;
+      };
+      if (!(yield* waitFor(level ? 0 : 1))) return 0;
+      if (!(yield* waitFor(level ? 1 : 0))) return 0;
+      const t0 = mcu.vt;
+      if (!(yield* waitFor(level ? 0 : 1))) return 0;
+      return Math.round(mcu.vt - t0) >>> 0;
+    },
+    digitalPinToInterrupt: p => (p === 2 ? 0 : p === 3 ? 1 : -1),
+    attachInterrupt(n, fn, mode) {
+      if (n !== 0 && n !== 1) { warn('attachInterrupt: el Uno sólo tiene las interrupciones 0 (D2) y 1 (D3)'); return; }
+      mcu.irq[n] = { fn, mode };
+      mcu.irqPrev[n] = rd(n + 2);
+      mcu.irqPending[n] = false;
+    },
+    detachInterrupt(n) { if (n === 0 || n === 1) { mcu.irq[n] = null; mcu.irqPending[n] = false; } },
+    interrupts() { mcu.irqOn = true; },
+    noInterrupts() { mcu.irqOn = false; },
+    /* random() de avr-libc es un generador de Park–Miller; con la misma
+       semilla da la misma serie, que es lo que se espera de randomSeed. */
+    random(a, b) {
+      let lo = 0, hi = a;
+      if (b !== undefined) { lo = a; hi = b; }
+      if (hi <= lo) return lo;
+      mcu.rnd = (Math.imul(mcu.rnd, 16807) >>> 0) % 2147483647 || 1;
+      return lo + (mcu.rnd % (hi - lo));
+    },
+    randomSeed(s) { mcu.rnd = (s >>> 0) % 2147483647 || 1; },
+    /* `map()` de Arduino: aritmética entera de 32 bits, sin redondeo. */
+    map(x, a, b, c, d) {
+      if (b === a) return c;
+      return (Math.trunc(Math.imul(x - a, d - c) / (b - a)) + c) | 0;
+    },
+    sqrt: x => Math.fround(Math.sqrt(x)), pow: (a, b) => Math.fround(Math.pow(a, b)),
+    sin: x => Math.fround(Math.sin(x)), cos: x => Math.fround(Math.cos(x)), tan: x => Math.fround(Math.tan(x)),
+    floor: x => Math.fround(Math.floor(x)), ceil: x => Math.fround(Math.ceil(x)),
+    round: x => Math.round(x) | 0, fabs: x => Math.fround(Math.abs(x)),
+    bitRead: (x, n) => (x >>> n) & 1,
+    bit: n => (1 << n) >>> 0,
+    lowByte: x => x & 255, highByte: x => (x >>> 8) & 255,
+    isDigit: c => (c >= 48 && c <= 57 ? 1 : 0),
+    isAlpha: c => ((c | 32) >= 97 && (c | 32) <= 122 ? 1 : 0),
+    isSpace: c => (c === 32 || (c >= 9 && c <= 13) ? 1 : 0),
+    isUpperCase: c => (c >= 65 && c <= 90 ? 1 : 0),
+    isLowerCase: c => (c >= 97 && c <= 122 ? 1 : 0),
+    isAlphaNumeric: c => (rt.isDigit(c) || rt.isAlpha(c) ? 1 : 0),
+
+    Serial_begin(baud) { mcu.serialOn = true; mcu.baud = baud; },
+    Serial_end() { mcu.serialOn = false; },
+    serialPrint(v, kind, fmt, ln) {
+      let s;
+      if (kind === 'str' || kind === 'String') s = String(v);
+      else if (kind === 'chararr') s = cString(v);
+      else if (kind === 'char' && fmt === undefined) s = String.fromCharCode(v & 255);
+      else if (kind === 'bool') s = String(v);
+      else s = fmtNum(v, kind, fmt);
+      if (ln) s += '\r\n';
+      return sendSerial(s);
+    },
+    serialWrite(v, kind) {
+      if (kind === 'chararr') return sendSerial(cString(v));
+      if (kind === 'str') return sendSerial(String(v));
+      return sendSerial(String.fromCharCode(v & 255));
+    },
+    Serial_available: () => mcu.serialIn.length,
+    Serial_read() {
+      if (!mcu.serialIn.length) return -1;
+      const c = mcu.serialIn.charCodeAt(0);
+      mcu.serialIn = mcu.serialIn.slice(1);
+      return c;
+    },
+    Serial_peek: () => (mcu.serialIn.length ? mcu.serialIn.charCodeAt(0) : -1),
+    Serial_flush() {},
+    Serial_parseInt() {
+      const m = /^\D*?(-?\d+)/.exec(mcu.serialIn);
+      if (!m) { mcu.serialIn = ''; return 0; }
+      mcu.serialIn = mcu.serialIn.slice(m.index + m[0].length);
+      return parseInt(m[1], 10) | 0;
+    }
+  };
+
+  function sendSerial(s) {
+    if (!mcu.serialOn) { warn('Serial.print sin Serial.begin(): no sale nada'); return 0; }
+    mcu.serialOut += s;
+    mcu.txBlink = mcu.vt + 30000;
+    if (io.serial) io.serial(s);
+    return s.length;
+  }
+
+  function stopTone(p) {
+    mcu.tones.delete(p);
+    mcu.out[p] = 0;
+    wr(p, 0);
+    if (io.tone) io.tone(p, 0);
+  }
+
+  /* Dormir: avanza el reloj hasta `until` cediendo el turno cada vez que
+     se agota el tiempo del fotograma. Las interrupciones se atienden
+     mientras se duerme, como en el chip. */
+  function* sleepUntil(until) {
+    while (mcu.vt < until) {
+      if (until <= mcu.target) {
+        mcu.vt = until;
+        expireTones();
+        break;
+      }
+      mcu.vt = Math.max(mcu.vt, mcu.target);
+      expireTones();
+      yield 0;
+    }
+  }
+
+  function expireTones() {
+    for (const [p, tn] of mcu.tones) if (mcu.vt >= tn.until) stopTone(p);
+  }
+
+  /* --- interrupciones externas --- */
+  /* Se miran después de cada cambio en las patas D2/D3 (lo llama el
+     laboratorio al resolver) y se despachan en el siguiente punto de
+     control. Modos de `Arduino.h`: CHANGE = 1, FALLING = 2, RISING = 3;
+     LOW = 0 dispara mientras la pata siga a 0. */
+  function sense() {
+    for (let n = 0; n < 2; n++) {
+      const h = mcu.irq[n];
+      if (!h) continue;
+      const v = rd(n + 2);
+      const prev = mcu.irqPrev[n];
+      if (h.mode === 0 ? v === 0
+        : h.mode === 1 ? prev !== null && v !== prev
+          : h.mode === 2 ? prev === 1 && v === 0
+            : h.mode === 3 ? prev === 0 && v === 1 : false) {
+        mcu.irqPending[n] = true;
+      }
+      mcu.irqPrev[n] = v;
+    }
+  }
+  function pending() {
+    return mcu.irqOn && (mcu.irqPending[0] || mcu.irqPending[1]);
+  }
+  function runIsrs() {
+    if (!pending()) return;
+    for (let n = 0; n < 2; n++) {
+      if (!mcu.irqPending[n] || !mcu.irq[n]) continue;
+      /* En modo LOW, `sense()` la vuelve a marcar si la pata sigue a 0. */
+      mcu.irqPending[n] = false;
+      mcu.inIsr = true;
+      try {
+        /* Una ISR no puede dormir: se corre entera, con su propio tope
+           para que una ISR con un bucle infinito no cuelgue la página. */
+        const g = mcu.irq[n].fn();
+        let guard = 0;
+        for (let r = g.next(); !r.done; r = g.next()) {
+          if (++guard > 100000) throw new SketchError('la rutina de interrupción no termina');
+        }
+      } finally {
+        mcu.inIsr = false;
+      }
+    }
+  }
+
+  /* --- ciclo de vida --- */
+  function build() {
+    const factory = new Function('rt', compiled.js);
+    return factory(rt);
+  }
+
+  mcu.reset = function reset() {
+    mcu.vt = 0; mcu.target = 0; mcu.steps = 0;
+    mcu.mode.fill(0); mcu.out.fill(0); mcu.pwm.fill(-1);
+    for (const p of [...mcu.tones.keys()]) stopTone(p);
+    mcu.irq = [null, null]; mcu.irqPrev = [null, null]; mcu.irqPending = [false, false];
+    mcu.irqOn = true; mcu.inIsr = false;
+    mcu.serialOn = false; mcu.serialIn = ''; mcu.serialOut = ''; mcu.txBlink = 0;
+    mcu.rnd = 1;
+    mcu.error = null;
+    warned.clear();
+    if (io.mode) for (let p = 0; p < N_IO; p++) io.mode(p, 0);
+    if (!compiled || !compiled.ok) { mcu.state = 'stopped'; mcu.gen = null; return mcu; }
+    mcu.prog = build();
+    const prog = mcu.prog;
+    mcu.gen = (function* main() {
+      yield* prog.init();
+      yield* prog.setup();
+      for (;;) {
+        yield* prog.loop();
+        if (rt.$tk()) yield 0;
+      }
+    })();
+    mcu.state = 'running';
+    return mcu;
+  };
+
+  /* Avanza `dtMs` de tiempo real. Devuelve el estado. */
+  mcu.run = function run(dtMs) {
+    if (mcu.state !== 'running' || !mcu.gen) return mcu.state;
+    const want = Math.max(0, dtMs) * 1000 * mcu.speed;
+    const start = mcu.vt;
+    mcu.target = mcu.vt + want;
+    mcu.steps = 0;
+    mcu.budget = FRAME_STEPS;
+    try {
+      while (mcu.vt < mcu.target && mcu.steps < mcu.budget) {
+        runIsrs();
+        const r = mcu.gen.next();
+        if (r.done) { mcu.state = 'done'; break; }
+      }
+      runIsrs();
+    } catch (e) {
+      mcu.state = 'error';
+      mcu.error = e instanceof SketchError
+        ? { ...msgOf(e.key, e.params), line: e.line }
+        : { ...msgOf('error interno: {a}', { a: e && e.message }), line: 0 };
+    }
+    expireTones();
+    mcu.lag = want > 0 ? Math.min(1, (mcu.vt - start) / want) : 1;
+    return mcu.state;
+  };
+
+  mcu.stop = function stop() {
+    for (const p of [...mcu.tones.keys()]) stopTone(p);
+    mcu.state = 'stopped';
+    mcu.gen = null;
+  };
+
+  /* El laboratorio avisa de que las patas pueden haber cambiado. */
+  mcu.sense = sense;
+  mcu.sendSerial = text => { mcu.serialIn += text; };
+  mcu.rt = rt;
+  return mcu;
+}

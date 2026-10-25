@@ -158,7 +158,8 @@ export const CHIPS = {
     name: '74LS30',
     title: 'NAND de 8 entradas',
     gate: 'nand8',
-    units: [{ ins: [1, 2, 3, 4, 5, 6, 12, 13], out: 8 }]
+    /* G y H van en 11 y 12 (9, 10 y 13 son NC), datasheet SN74LS30. */
+    units: [{ ins: [1, 2, 3, 4, 5, 6, 11, 12], out: 8 }]
   }
 };
 

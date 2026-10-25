@@ -19,7 +19,11 @@
 export const CLAVE = 'wireboard.sim.v1';
 export const VERSION = 1;
 
-const TIPOS = new Set(['vsource', 'isource', 'resistor', 'diode', 'led', 'switch', 'ground']);
+const TIPOS = new Set(['vsource', 'isource', 'resistor', 'diode', 'led', 'switch', 'ground',
+  'capacitor', 'inductor', 'fgen', 'meter']);
+const ONDAS = new Set(['sine', 'square', 'triangle']);
+const MODOS = new Set(['V', 'A', 'Ω']);
+const num = (v, def) => (Number.isFinite(Number(v)) ? Number(v) : def);
 
 function almacen() {
   try {
@@ -56,7 +60,14 @@ export function sane(circuito) {
       ref: typeof c.ref === 'string' ? c.ref : '',
       value: Number.isFinite(Number(c.value)) ? Number(c.value) : undefined,
       ...(c.type === 'led' ? { color: typeof c.color === 'string' ? c.color : 'red' } : {}),
-      ...(c.type === 'switch' ? { closed: c.closed !== false } : {})
+      ...(c.type === 'switch' ? { closed: c.closed !== false } : {}),
+      ...(c.type === 'fgen' ? {
+        wave: ONDAS.has(c.wave) ? c.wave : 'sine',
+        freq: num(c.freq, 50) > 0 ? num(c.freq, 50) : 50,
+        amp: num(c.amp, 5),
+        offset: num(c.offset, 0)
+      } : {}),
+      ...(c.type === 'meter' ? { mode: MODOS.has(c.mode) ? c.mode : 'V' } : {})
     });
   }
   const cables = [];

@@ -11,6 +11,11 @@
      node tools/serve.js            → http://localhost:3000
      node tools/serve.js 8080       → otro puerto
      PORT=8080 node tools/serve.js  → el puerto por variable
+     node tools/serve.js 3110 --root=dist   → sirve otra carpeta (el paquete)
+
+   `--root=` existe para las sondas del paquete publicado (`t-dist-lab` y
+   `t-dist-extra`), que miran `dist/` y antes necesitaban un
+   `python -m http.server` a mano dentro de esa carpeta.
 
    No es un servidor de producción: es el atajo para abrir el editor,
    las vistas y el visor de diagramas en local sin instalar nada.
@@ -19,8 +24,12 @@ const http = require('node:http');
 const { readFile } = require('node:fs/promises');
 const path = require('node:path');
 
-const root = path.resolve(__dirname, '..');
-const port = Number(process.argv[2] || process.env.PORT || 3000);
+const argv = process.argv.slice(2);
+const rootFlag = argv.find(a => a.startsWith('--root='));
+const posicional = argv.filter(a => !a.startsWith('--'));
+
+const root = path.resolve(__dirname, '..', rootFlag ? rootFlag.slice('--root='.length) : '.');
+const port = Number(posicional[0] || process.env.PORT || 3000);
 
 const TYPES = {
   '.html': 'text/html; charset=utf-8',
@@ -56,6 +65,19 @@ const server = http.createServer(async (req, res) => {
     return;
   }
   if (pathname.endsWith('/')) pathname += 'index.html';
+
+  /* El asistente (plan 04): la misma función que en Vercel. Las claves
+     se pasan por variables de entorno al arrancar este servidor:
+       GEMINI_API_KEY=… node tools/serve.js
+     Sin ellas, la ruta contesta 503 «not_configured» y el panel lo dice. */
+  if (pathname === '/api/bot' && !rootFlag) {
+    try {
+      await require('../api/bot.js')(req, res);
+    } catch (e) {
+      reply(res, 500, 'application/json; charset=utf-8', JSON.stringify({ error: 'server_error' }));
+    }
+    return;
+  }
 
   const file = path.normalize(path.join(root, pathname));
   if (!file.startsWith(root + path.sep) && file !== root) {

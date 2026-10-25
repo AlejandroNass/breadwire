@@ -226,6 +226,52 @@ async function run() {
     assert.ok(Date.now() - t0 < 2000, 'la evaluación no se fue de las manos');
   });
 
+  /* Tres niveles de anidamiento de verdad: INV dentro de DOBLE dentro de
+     TOP. Hasta el 24 oct la documentación decía que un subcircuito no
+     podía contener otro; esto demuestra lo contrario y lo deja clavado.
+     Se prueba también la ida y vuelta por JSON, que es como se guarda en
+     `localStorage` y como viajan los subcircuitos en el archivo. */
+  test('subcircuito dentro de subcircuito: tres niveles y JSON de ida y vuelta', () => {
+    /* Nivel 1: Y = NOT A */
+    const inv = C.newCircuit();
+    const ia = C.addInput(inv, 'A', 0, 0);
+    const g = C.addGate(inv, 'not', 1, 70, 0);
+    const iy = C.addOutput(inv, 'Y', 150, 0);
+    C.addWire(inv, { comp: ia.id, pin: 0 }, { comp: g.id, pin: 0 });
+    C.addWire(inv, { comp: g.id, pin: 1 }, { comp: iy.id, pin: 0 });
+    const defInv = { name: 'INV', inputs: [{ name: 'A', bits: 1 }], outputs: [{ name: 'Y', bits: 1 }], circuit: inv };
+
+    /* Nivel 2: dos INV en serie = A (contiene un subcircuito) */
+    const doble = C.newCircuit();
+    const da = C.addInput(doble, 'A', 0, 0);
+    const d1 = C.addSub(doble, defInv, 70, 0);
+    const d2 = C.addSub(doble, defInv, 170, 0);
+    const dy = C.addOutput(doble, 'Y', 280, 0);
+    C.addWire(doble, { comp: da.id, pin: 0 }, { comp: d1.id, pin: 0 });
+    C.addWire(doble, { comp: d1.id, pin: 1 }, { comp: d2.id, pin: 0 });
+    C.addWire(doble, { comp: d2.id, pin: 1 }, { comp: dy.id, pin: 0 });
+    const defDoble = { name: 'DOBLE', inputs: [{ name: 'A', bits: 1 }], outputs: [{ name: 'Y', bits: 1 }], circuit: doble };
+
+    /* Nivel 3: TOP usa DOBLE, que a su vez usa INV dos veces. */
+    const top = C.newCircuit();
+    const ta = C.addInput(top, 'A', 0, 0);
+    const t1 = C.addSub(top, defDoble, 70, 0);
+    const ty = C.addOutput(top, 'Y', 190, 0);
+    C.addWire(top, { comp: ta.id, pin: 0 }, { comp: t1.id, pin: 0 });
+    C.addWire(top, { comp: t1.id, pin: 1 }, { comp: ty.id, pin: 0 });
+
+    for (const v of [0, 1]) {
+      assert.equal(C.outputsOf(top, { A: v }).outputs.Y, v, 'DOBLE(DOBLE(INV)) no da la identidad con A=' + v);
+    }
+
+    /* Lo mismo después de guardar y cargar: el `sub` de la instancia
+       anidada tiene que sobrevivir al JSON. */
+    const copia = JSON.parse(JSON.stringify(top));
+    for (const v of [0, 1]) {
+      assert.equal(C.outputsOf(copia, { A: v }).outputs.Y, v, 'el anidamiento no sobrevivió al JSON con A=' + v);
+    }
+  });
+
   /* ============================================================
      5 · Nueve variables: 512 filas de verdad
      ============================================================ */

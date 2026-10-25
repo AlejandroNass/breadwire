@@ -8,7 +8,8 @@
 <link rel="stylesheet" href="css/fonts.css">
 <script>
 /* Aplica el tema guardado antes del primer pintado (evita el parpadeo). */
-(function(){try{var B=['default','dark','midnight','neon','light','sepia'];var t=JSON.parse(localStorage.getItem('wireboard.theme.v1')||'null')||{};var base=B.indexOf(t.base)>=0?t.base:'default';var accent=base==='default'?'#00e0ff':(t.accent||'#00e0ff');var hex=String(accent).replace('#','');if(hex.length===3)hex=hex[0]+hex[0]+hex[1]+hex[1]+hex[2]+hex[2];var n=parseInt(hex,16);if(isNaN(n))n=0x00e0ff;var d=document.documentElement;d.setAttribute('data-theme',base);d.style.setProperty('--accent',accent);d.style.setProperty('--accent-rgb',((n>>16)&255)+', '+((n>>8)&255)+', '+(n&255));}catch(_){}})();
+(function(){function q(e){var v=e&&e.viewTransition;if(v){v.ready.catch(function(){});v.finished.catch(function(){});v.updateCallbackDone&&v.updateCallbackDone.catch(function(){});}}try{addEventListener('pagereveal',q);addEventListener('pageswap',q);}catch(_){}})();
+(function(){try{var B=['default','toast','dark','midnight','neon','ivory','light','sepia'];var t=JSON.parse(localStorage.getItem('wireboard.theme.v1')||'null')||{};var base=B.indexOf(t.base)>=0?t.base:'default';var accent=(base==='default'||base==='ivory')?'#d97757':base==='toast'?'#00e0ff':(t.accent||'#00e0ff');var hex=String(accent).replace('#','');if(hex.length===3)hex=hex[0]+hex[0]+hex[1]+hex[1]+hex[2]+hex[2];var n=parseInt(hex,16);if(isNaN(n))n=0x00e0ff;var d=document.documentElement;d.setAttribute('data-theme',base);d.style.setProperty('--accent',accent);d.style.setProperty('--accent-rgb',((n>>16)&255)+', '+((n>>8)&255)+', '+(n&255));}catch(_){}})();
 </script>
 <script>
 /* Idioma guardado, antes del primer pintado: fija <html lang> y, si no es
@@ -40,7 +41,7 @@
      navegador lo ignoraría y three.js no se resolvería. -->
 <script type="module" src="js/i18n-boot.js"></script>
 </head>
-<body>
+<body data-project-kind="analog">
 <header>
   <a class="brand" href="home.html" title="Ir a la pantalla de inicio">
   <svg class="mark" viewBox="0 0 48 48" fill="none" aria-hidden="true"><defs><linearGradient id="bwWire" x1="44" y1="36" x2="24" y2="22" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="var(--metal-copper)"/><stop offset=".5" stop-color="var(--metal-solder)"/><stop offset="1" stop-color="var(--accent)"/></linearGradient><filter id="bwSoft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2"/></filter><filter id="bwLed" x="-250%" y="-250%" width="600%" height="600%"><feGaussianBlur stdDeviation="2.4" result="g"/><feMerge><feMergeNode in="g"/><feMergeNode in="g"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><path d="M8,41.5 L8,19 C8,12.4 12.6,7.8 18.2,7.8 C21.6,7.8 23.3,9.9 24,11.6 C24.7,9.9 26.4,7.8 29.8,7.8 C35.4,7.8 40,12.4 40,19 L40,41.5 Z" fill="var(--bread-crumb)" fill-opacity=".12" stroke="var(--bread-crust)" stroke-width="2.4" stroke-linejoin="round"/><g fill="var(--bread-crumb)" fill-opacity=".32"><circle cx="15" cy="17" r="1.15"/><circle cx="24" cy="17" r="1.15"/><circle cx="33" cy="17" r="1.15"/><circle cx="15" cy="34" r="1.15"/><circle cx="24" cy="34" r="1.15"/><circle cx="33" cy="34" r="1.15"/></g><path d="M44,36 L33,36 L33,28 L24,28 L24,22" stroke="var(--accent)" stroke-opacity=".5" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" filter="url(#bwSoft)"/><path d="M44,36 L33,36 L33,28 L24,28 L24,22" stroke="url(#bwWire)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="22" r="3.2" fill="var(--accent)" filter="url(#bwLed)"/><circle cx="24" cy="22" r="1.5" fill="#f2fbff"/></svg>
@@ -48,15 +49,10 @@
   </a>
 </header>
 
-<nav class="step-box step-box--bar" aria-label="Pasos">
-  <a href="index.html"><span class="sb-n">1</span><span class="sb-t">Esquema</span></a>
-  <a href="protoboard.html"><span class="sb-n">2</span><span class="sb-t">Protoboard</span></a>
-  <a href="protoboard3d.html" aria-current="page"><span class="sb-n">3</span><span class="sb-t">Protoboard 3D</span></a>
-</nav>
 
 <div id="toolbar">
   <div class="dd" id="sizePick">
-    <button class="tool dd-btn" id="sizeBtn" type="button" data-dd-btn aria-haspopup="true" aria-expanded="false" title="Elegir el tamaño de la protoboard (puntos disponibles). «Personalizada» te deja escribir las columnas a mano.">
+    <button class="tool dd-btn" id="sizeBtn" type="button" data-dd-btn aria-haspopup="menu" aria-expanded="false" title="Elegir el tamaño de la protoboard (puntos disponibles). «Personalizada» te deja escribir las columnas a mano.">
       <span class="lab">Tamaño</span>
       <span class="dd-val" data-dd-val>Estándar</span>
       <span class="dd-chev" aria-hidden="true">▾</span>
@@ -82,14 +78,14 @@
   </div>
   <span class="sep"></span>
   <div class="dd" id="modPick">
-    <button class="tool dd-btn" id="modBtn" type="button" data-dd-btn aria-haspopup="true" aria-expanded="false" title="Elegir cuántas protoboards hay (filas × columnas, máx. 3 × 3). El origen es la casilla inferior izquierda.">
+    <button class="tool dd-btn" id="modBtn" type="button" data-dd-btn aria-haspopup="menu" aria-expanded="false" title="Elegir cuántas protoboards hay (filas × columnas, máx. 3 × 3). El origen es la casilla inferior izquierda.">
       <span class="lab">Módulos</span>
       <span class="dd-val" data-dd-val>1 × 1</span>
       <span class="dd-chev" aria-hidden="true">▾</span>
     </button>
     <div class="dd-pop" data-dd-pop hidden>
       <div class="dd-head"><span class="dd-head-val" data-dd-head-val>1 × 1</span><span class="dd-head-unit">protoboards</span></div>
-      <div class="modgrid" data-mod-grid role="grid" aria-label="Tamaño de la matriz de protoboards"></div>
+      <div class="modgrid" data-mod-grid role="menu" aria-label="Tamaño de la matriz de protoboards"></div>
     </div>
   </div>
   <span class="sep"></span>
@@ -97,8 +93,9 @@
   <label class="check"><input type="checkbox" id="cables3d"> Cables</label>
   <span class="sep"></span>
   <span class="lab">Densidad</span>
-  <input type="range" id="balance" min="10" max="95" value="60" step="5">
+  <input type="range" id="balance" min="10" max="95" value="60" step="5" aria-label="Densidad">
   <span id="balanceVal">60%</span>
+  <label class="check" title="Montaje más fácil: prueba varias formas de colocar las piezas y se queda con la de menos cables, más cortos y sin solapes. Desmarcado, el montaje clásico."><input type="checkbox" id="easiest" checked> Más fácil</label>
   <span class="sep"></span>
   <button class="tool" id="btnGuide" title="Ver el montaje paso a paso">Guía de montaje</button>
   <button class="tool" id="resetBats" title="Volver a la posición automática de las fuentes">Reset fuentes</button>
@@ -108,9 +105,16 @@
     <svg class="dd-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.6" y="10.4" width="14.8" height="9.6" rx="2.2"/><path d="M8.2 10.4V7.6a3.8 3.8 0 0 1 7.6 0v2.8"/></svg>
     <span class="lock-txt">Fijar</span>
   </button>
+  <!-- Pasos del traductor: las mismas pestañas que el entorno digital,
+       fijas al extremo derecho de la barra de herramientas. -->
+  <nav class="step-box step-tabs" aria-label="Pasos">
+    <a class="step-tab" href="index.html" title="Esquema" aria-label="Esquema"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h6M15 6h6"/><rect x="9" y="3.6" width="6" height="4.8" rx="1"/><path d="M3 18h3"/><path d="M18 18h3"/><path d="M6 15.5 10.5 20.5M6 20.5 10.5 15.5"/><path d="M10.5 18h7.5"/></svg><span class="sb-t">Esquema</span></a>
+    <a class="step-tab" href="protoboard.html" title="Protoboard" aria-label="Protoboard"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="2"/><path d="M2.5 9.5h19M2.5 14.5h19"/><circle cx="6" cy="7.2" r=".8"/><circle cx="6" cy="12" r=".8"/><circle cx="6" cy="17" r=".8"/></svg><span class="sb-t">2D</span></a>
+    <a class="step-tab" href="protoboard3d.html" title="Protoboard 3D" aria-label="Protoboard 3D" aria-current="page"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.8 21 7.4v9.2L12 21.2 3 16.6V7.4z"/><path d="M3 7.4 12 12l9-4.6M12 12v9.2"/></svg><span class="sb-t">3D</span></a>
+  </nav>
 </div>
 
-<div id="stage">
+<div id="stage" role="main">
   <div id="view3d"></div>
   <div id="holeTip"></div>
   <div id="emptyNotice" class="notice" role="status">
@@ -266,10 +270,13 @@ function makeBoard({cols=30,rails=true,step:stepOverride}={}){
       ['e','d','c','b','a'].forEach(rw=>addHole(`${x}${rw}`,x,r*rows+L[rw],bot,{col:x,row:rw,gc:c,gr:r,lx:col,ly:L[rw],module:i}));
     }
   });
+  /* Un nodo por riel Y por placa: los rieles de dos placas no se tocan
+     (mismo criterio que js/protoboard/board.js). La placa 0 conserva el
+     id de siempre; las demás llevan `@n`. */
   if(rails) RAIL_DEFS.forEach(d=>{
-    const n=addNode('rail-'+d.id,`Riel ${d.side} ${d.pol==='+'?'+':'−'}`,'rail',{polarity:d.pol});
     placements.forEach(bp=>{
       const i=bp.index, r=bp.gridRow, c=bp.gridCol;
+      const n=addNode(i?`rail-${d.id}@${i}`:'rail-'+d.id,`Riel ${d.side} ${d.pol==='+'?'+':'−'}`,'rail',{polarity:d.pol,rail:d.id,module:i,gc:c,gr:r});
       for(let g=0;6*g+5<=step;g++) for(let j=0;j<5;j++){
         const k=g*5+j, lx=1+k+g;
         addHole(`${i}-${d.id}:${k+1}`,i*step+lx,r*rows+L[d.rowKey],n,{rail:d.id,k:k+1,gc:c,gr:r,lx,ly:L[d.rowKey],module:i});
@@ -357,10 +364,13 @@ function makeCanvasTexture(size,draw){
 }
 function speck(ctx,s,n,a){for(let i=0;i<n;i++){ctx.fillStyle=`rgba(0,0,0,${Math.random()*a})`;ctx.fillRect(Math.random()*s,Math.random()*s,1.6,1.6);}}
 const TEX={
+  /* Veta NEUTRA (casi blanca): el color de la mesa lo pone el tema con
+     `table.material.color`. Antes era pizarra fija (#1d222b) y salía azul
+     en «Arcilla» y, peor, un fondo oscuro en los temas claros. */
   table: makeCanvasTexture(256,(ctx,s)=>{
-    ctx.fillStyle='#1d222b';ctx.fillRect(0,0,s,s);
-    for(let i=0;i<70;i++){ctx.strokeStyle=`rgba(255,255,255,${Math.random()*0.035})`;ctx.lineWidth=1+Math.random()*2;const y=Math.random()*s;ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(s,y+(Math.random()*10-5));ctx.stroke();}
-    speck(ctx,s,900,0.07);}),
+    ctx.fillStyle='#f2f2f2';ctx.fillRect(0,0,s,s);
+    for(let i=0;i<70;i++){ctx.strokeStyle=`rgba(255,255,255,${0.25+Math.random()*0.35})`;ctx.lineWidth=1+Math.random()*2;const y=Math.random()*s;ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(s,y+(Math.random()*10-5));ctx.stroke();}
+    speck(ctx,s,900,0.05);}),
   ceramic: makeCanvasTexture(128,(ctx,s)=>{ctx.fillStyle='#e9d5af';ctx.fillRect(0,0,s,s);speck(ctx,s,700,0.07);})
 };
 function disposeObject(obj){
@@ -371,6 +381,11 @@ function disposeObject(obj){
 
 /* ---------- Estado global ---------- */
 let moduleCols = 63, rails = true, balanceDensity = 0.6;
+/* «Más fácil»: el mismo ajuste que el paso 2 (se guardan juntos). */
+let easiest = true;
+/* La búsqueda del montaje más fácil tarda un segundo: el resultado se
+   guarda y sólo se rehace si cambia el circuito o la placa. */
+let trKey3 = null, trValue3 = null;
 let layoutRows = 1, layoutCols = 1;
 let modPicker = null, sizePicker = null;
 let boardPlacements = [];
@@ -521,12 +536,16 @@ function makeStageTexture(bg, light){
    azulado, el azul de medianoche, el negro puro del neón y los dos
    claros— en vez de repartirse entre «claro» y «oscuro». */
 const SCENE_THEME = {
-  default : { bg:0x0c0a09, light:false, exposure:0.78, ambient:0.42, key:1.15, fill:0.28 },
-  dark    : { bg:0x070809, light:false, exposure:0.74, ambient:0.38, key:1.12, fill:0.26 },
-  midnight: { bg:0x080b1a, light:false, exposure:0.78, ambient:0.42, key:1.15, fill:0.30 },
-  neon    : { bg:0x040406, light:false, exposure:0.70, ambient:0.34, key:1.10, fill:0.24 },
-  light   : { bg:0xefe9df, light:true,  exposure:1.02, ambient:0.90, key:1.15, fill:0.30 },
-  sepia   : { bg:0xf4ead6, light:true,  exposure:1.00, ambient:0.88, key:1.15, fill:0.30 },
+  /* `table` = color de la mesa; `sky` = cielo de la luz ambiente (cálido
+     en los temas cálidos: un cielo azul enfría la placa blanca). */
+  default : { bg:0x1f1e1d, table:0x2a2826, sky:0xf3e6d8, light:false, exposure:0.84, ambient:0.48, key:1.15, fill:0.28 },
+  toast   : { bg:0x0c0a09, table:0x1a1614, sky:0xf0dcc4, light:false, exposure:0.78, ambient:0.42, key:1.15, fill:0.28 },
+  ivory   : { bg:0xf5f4ef, table:0xe4e1d8, sky:0xfff8ee, light:true,  exposure:1.00, ambient:0.92, key:1.12, fill:0.30 },
+  dark    : { bg:0x070809, table:0x15181d, sky:0xbfd4ff, light:false, exposure:0.74, ambient:0.38, key:1.12, fill:0.26 },
+  midnight: { bg:0x080b1a, table:0x12172a, sky:0xbfd4ff, light:false, exposure:0.78, ambient:0.42, key:1.15, fill:0.30 },
+  neon    : { bg:0x040406, table:0x101014, sky:0xc8b8ff, light:false, exposure:0.70, ambient:0.34, key:1.10, fill:0.24 },
+  light   : { bg:0xefe9df, table:0xdcd5c9, sky:0xfff6ea, light:true,  exposure:1.00, ambient:0.90, key:1.12, fill:0.30 },
+  sepia   : { bg:0xf4ead6, table:0xe2d5bb, sky:0xfff1d8, light:true,  exposure:0.98, ambient:0.88, key:1.12, fill:0.30 },
 };
 function applySceneTheme(theme){
   const s = SCENE_THEME[theme && theme.base] || SCENE_THEME.default;
@@ -539,10 +558,16 @@ function applySceneTheme(theme){
   keyLight.intensity = s.key;
   fillLight.intensity = s.fill;
   rimLight.intensity = s.light ? 0.12 : 0.18;
+  ambientLight.color.setHex(s.sky);
+  table.material.color.setHex(s.table);
+  /* Mesa clara = sombra suave; en oscuro la sombra apenas se ve y no
+     hace falta tocarla. */
+  keyLight.shadow.radius = s.light ? 6 : 3;
 }
 
+TEX.table.repeat.set(36,36);
 const table = new THREE.Mesh(new THREE.PlaneGeometry(9000,9000),
-  new THREE.MeshStandardMaterial({map:TEX.table,roughness:0.9,metalness:0.05}));
+  new THREE.MeshStandardMaterial({map:TEX.table,color:0x2a2826,roughness:0.92,metalness:0.0}));
 table.rotation.x = -Math.PI/2;
 table.position.y = TABLE_TOP;
 table.receiveShadow = true;
@@ -601,7 +626,7 @@ class Breadboard3D {
            de hueco mínimo a hueco máximo del módulo, no de borde a borde. */
         const moduleIndex = i;
         RAIL_DEFS.forEach(d=>{
-          const node = this.board.nodes.get('rail-'+d.id);
+          const node = this.board.nodes.get(moduleIndex?`rail-${d.id}@${moduleIndex}`:'rail-'+d.id);
           let x0 = 1, x1 = moduleCols;
           if(node){
             const locals = [];
@@ -1331,10 +1356,14 @@ class Transistor3D extends Component3D {
 class BoxPart3D extends Component3D {
   build(){
     if(this.pl.type==='switch'){ this.buildSwitch(); return; }
-    const hs = this.holes.map(h=>this.holePos(h));
+    const DIP_TYPES = ['lm311','lm358','opamp'];
+    /* Un DIP tiene todas sus patas aunque alguna quede libre (el offset y
+       el NC de un op-amp): se pintan también, y el cuerpo se centra en el
+       encapsulado entero, no solo en las patas conectadas. */
+    const idle = DIP_TYPES.indexOf(this.pl.type)>=0 ? dipIdleHoles(this.pl) : [];
+    const hs = this.holes.concat(idle).map(h=>this.holePos(h));
     const mid = new THREE.Vector3(); hs.forEach(p=>mid.add(p));
     mid.divideScalar(Math.max(1,hs.length));
-    const DIP_TYPES = ['lm311','lm358','opamp'];
     const DEFAULTS = {pushbutton:{w:6.0,h:4.5,d:6.0},potentiometer:{w:9.5,h:7.0,d:9.5},acs712:{w:30,h:8.0,d:20},transformer:{w:25,h:20,d:21},bridge:{w:20,h:6.5,d:20},display:{w:80,h:12,d:36}};
     let conf;
     if(DIP_TYPES.indexOf(this.pl.type)>=0){
@@ -1347,7 +1376,7 @@ class BoxPart3D extends Component3D {
     mid.y = bodyY;
     const body = new THREE.Mesh(new RoundedBoxGeometry(conf.w,conf.h,conf.d,3,0.6),this.ownMat(MAT.plastic));
     body.position.copy(mid); body.castShadow=body.receiveShadow=true; this.add(body);
-    this.holes.forEach(h=>{
+    this.holes.concat(idle).forEach(h=>{
       const p = this.holePos(h);
       const from = new THREE.Vector3(p.x,BOARD_TOP+0.2,p.z);
       this.straightLead(from,this.holePoint(h));
@@ -1356,6 +1385,21 @@ class BoxPart3D extends Component3D {
       const notch = new THREE.Mesh(new THREE.CylinderGeometry(0.9,0.9,conf.h+0.2,12,1,false,0,Math.PI),bandMaterial('#0a0a0a'));
       notch.rotation.z = Math.PI/2; notch.rotation.y = Math.PI/2;
       notch.position.set(mid.x-conf.w/2+0.5,bodyY,mid.z-conf.d/2+0.3);
+      /* Con el orden de patas del datasheet, la muesca va en el lado corto
+         de la pata 1 y un punto la señala, como en el integrado real (y
+         girando con él cuando el traductor lo pone al revés). */
+      const names = (window.WIREBOARD_DIP_PINS||{})[this.pl.type];
+      const h1 = names && ((this.pl.pins[names[0]]&&this.pl.pins[names[0]].row) ? this.pl.pins[names[0]] : idle.find(e=>e.pinName===names[0]));
+      if(h1){
+        const p1 = this.holePos(h1), sx = Math.sign(p1.x-mid.x)||-1, top = bodyY+conf.h/2;
+        notch.geometry.dispose();
+        notch.geometry = new THREE.CylinderGeometry(1.1,1.1,0.12,16,1,false,sx>0?Math.PI:0,Math.PI);
+        notch.rotation.set(0,0,0);
+        notch.position.set(mid.x+sx*conf.w/2,top+0.01,mid.z);
+        const dot = new THREE.Mesh(new THREE.CylinderGeometry(0.45,0.45,0.12,14),bandMaterial('#0a0a0a'));
+        dot.position.set(p1.x-sx*1.0,top+0.01,mid.z+Math.sign(p1.z-mid.z)*conf.d*0.3);
+        this.add(dot);
+      }
       this.add(notch);
       const lbl = makeTextSprite(this.pl.ref+' '+(this.pl.subtype||''),{size:30,scale:conf.w*0.85});
       lbl.position.set(mid.x,bodyY+conf.h/2+3,mid.z); this.add(lbl);
@@ -2128,6 +2172,31 @@ function resolveComponentCollisions(){
   return found;
 }
 
+/* Agujeros de las patas libres de un DIP (offset y NC de un op-amp): se
+   colocan a partir de las conectadas y del orden de patas del datasheet. */
+function dipIdleHoles(pl){
+  const names = (typeof window !== 'undefined' && window.WIREBOARD_DIP_PINS || {})[pl.type];
+  const used = names ? names.map((n, k) => ({ k, h: pl.pins[n] })).filter(e => e.h && e.h.row) : [];
+  if (!used.length) return [];
+  const half = names.length / 2;
+  const off = k => k < half ? k : names.length - 1 - k;
+  const a = used[0];
+  const b = used.find(e => off(e.k) !== off(a.k));
+  const dir = b ? Math.sign((b.h.col - a.h.col) / (off(b.k) - off(a.k))) || 1 : 1;
+  const other = a.h.row === 'e' ? 'f' : 'e';
+  const rowOf = k => (k < half) === (a.k < half) ? a.h.row : other;
+  const out = [];
+  names.forEach((n, k) => {
+    if (pl.pins[n] && pl.pins[n].row) return;
+    const row = rowOf(k);
+    const sample = used.find(e => e.h.row === row);
+    if (!sample) return;
+    const col = a.h.col + dir * (off(k) - off(a.k));
+    out.push(Object.assign({}, sample.h, { id: col + row, x: sample.h.x + (col - sample.h.col), col, net: null, pinName: n }));
+  });
+  return out;
+}
+
 function createComponent3D(pl){
   switch(pl.type){
     case 'resistor': return new Resistor3D(pl);
@@ -2400,7 +2469,11 @@ function rebuildAll(){
     translation = {placements:[],jumpers:[],problems:[],totalLength:0,verify:{ok:true,errors:[]}};
     colors = {};
   } else {
-    try { translation = window.translateCircuit(netlist,board,{balanceDensity,optimize:true,optimizeIterations:1200}); }
+    const key3 = JSON.stringify(netlist)+'|'+totalCols+'|'+moduleCols+'|'+rails+'|'+balanceDensity+'|'+easiest;
+    try {
+      if(key3===trKey3 && trValue3) translation = trValue3;
+      else { translation = window.translateCircuit(netlist,board,{balanceDensity,optimize:true,optimizeIterations:1200,easiest}); trKey3 = key3; trValue3 = translation; }
+    }
     catch(err){ translation = {placements:[],jumpers:[],problems:[String(err&&err.message||err)],totalLength:0,verify:{ok:false,errors:[String(err&&err.message||err)]}}; }
     colors = colorsFor(netlist, translation.jumpers);
   }
@@ -2410,6 +2483,17 @@ function rebuildAll(){
     else if(guideStep >= guideSteps.length) guideStep = guideSteps.length - 1;
   }
   buildComponents();
+  /* Entrada del montaje: cuando el circuito es otro (no al mover un
+     mando), las piezas caen en la placa una tras otra y los cables
+     aparecen después, como si se montara. */
+  const netKey = JSON.stringify(netlist);
+  if(netKey !== _lastNetKey){
+    _lastNetKey = netKey;
+    if(!window.matchMedia || !window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+      comps3d.forEach((c,i)=>{ c.group.userData.drop = { t: -i*0.045 }; c.group.position.y = 34; });
+      jumpers3d.forEach((j,i)=>{ j.group.userData.drop = { t: -0.25 - comps3d.length*0.045 - i*0.02, wire:true }; j.group.scale.y = 0.001; });
+    }
+  }
   netEngine.rebuild(translation,board);
   _straightCables = $('cables3d').checked;
   jumperGroup.visible = true;
@@ -2652,7 +2736,7 @@ window.addEventListener('keydown',e=>{if(e.key==='Escape') clearSelection();});
    ============================================================ */
 function saveBoardConfig(){
   try{localStorage.setItem('wireboard.boardConfig.v1',JSON.stringify({
-    cols:moduleCols, rails, cables:$('cables3d').checked, balanceDensity,
+    cols:moduleCols, rails, cables:$('cables3d').checked, balanceDensity, easiest,
     layoutRows, layoutCols
   }));}catch(_){}
 }
@@ -2663,6 +2747,8 @@ function loadBoardConfig(){
     if(typeof o.cols==='number') moduleCols = Math.max(5,Math.min(150,Math.round(+o.cols)||63));
     if(typeof o.rails==='boolean') rails = o.rails;
     if(typeof o.balanceDensity==='number') balanceDensity = o.balanceDensity;
+    if(typeof o.easiest==='boolean') easiest = o.easiest;
+    if($('easiest')) $('easiest').checked = easiest;
     if(typeof o.layoutRows==='number') layoutRows = Math.max(1,Math.min(3,Math.round(+o.layoutRows)||1));
     if(typeof o.layoutCols==='number') layoutCols = Math.max(1,Math.min(3,Math.round(+o.layoutCols)||1));
     $('rails').checked = rails;
@@ -2791,6 +2877,7 @@ if(emptyNoticeClose) emptyNoticeClose.addEventListener('click',()=>{
 const $bal = $('balance'), $balVal = $('balanceVal');
 $bal.addEventListener('input',()=>{ balanceDensity = $bal.value / 100; $balVal.textContent = $bal.value + '%'; });
 $bal.addEventListener('change',()=>{ balanceDensity = $bal.value / 100; $balVal.textContent = $bal.value + '%'; rebuildAll(); saveBoardConfig(); });
+if($('easiest')) $('easiest').addEventListener('change',()=>{ easiest = $('easiest').checked; rebuildAll(); saveBoardConfig(); });
 
 window.addEventListener('storage',e=>{
   if(e.key==='wireboard.netlist.v1'||e.key==='wireboard.v1'){
@@ -2971,6 +3058,24 @@ function updateSelHalo(dt){
   HALO_MAT.opacity = 0.55*(1-cyc)*(1-cyc);
 }
 let _elapsed = 0;
+let _lastNetKey = '';
+const _outBack = t => { const c1 = 1.5, c3 = c1 + 1; return 1 + c3*Math.pow(t-1,3) + c1*Math.pow(t-1,2); };
+function tickDrops(dt){
+  for(const c of comps3d){
+    const d = c.group.userData.drop; if(!d) continue;
+    d.t += dt / 0.42;
+    const k = d.t <= 0 ? 0 : d.t >= 1 ? 1 : _outBack(d.t);
+    c.group.position.y = (1-k)*34;
+    if(d.t >= 1){ c.group.position.y = 0; delete c.group.userData.drop; }
+  }
+  for(const j of jumpers3d){
+    const d = j.group.userData.drop; if(!d) continue;
+    d.t += dt / 0.35;
+    const k = d.t <= 0 ? 0.001 : d.t >= 1 ? 1 : _outBack(d.t);
+    j.group.scale.y = Math.max(0.001, k);
+    if(d.t >= 1){ j.group.scale.y = 1; delete j.group.userData.drop; }
+  }
+}
 renderer.setAnimationLoop(()=>{
   if(_paused){ return; }
   /* getDelta() reinicia el reloj interno, así que el tiempo transcurrido
@@ -2986,6 +3091,7 @@ renderer.setAnimationLoop(()=>{
   const flowHot = jumpers3d.some(j=>j.hot);
   DASH_TEX.offset.x -= (flowHot?0.032:0.012) * dt * 60;
   updateSelHalo(dt);
+  tickDrops(dt);
   renderer.render(scene,camera);
 });
 

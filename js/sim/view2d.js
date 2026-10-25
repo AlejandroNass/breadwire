@@ -12,7 +12,7 @@
    ============================================================ */
 
 import { LED_COLORS } from './model.js';
-import { compValue, compMeasure, resistorBands, fmtV } from './format.js';
+import { compValue, compMeasure, resistorBands, fmtV, meterText } from './format.js';
 import { netColor } from './schematic.js';
 
 const BOARD_BG = '#0d4a38';
@@ -27,7 +27,7 @@ function pointsToPath(pts) {
 }
 
 /* Cuerpo de cada pieza, en coordenadas locales (centro en 0,0). */
-function body2d(comp, lead) {
+function body2d(comp, lead, reading) {
   const L = lead;
   const out = [];
 
@@ -89,6 +89,48 @@ function body2d(comp, lead) {
       out.push('<path d="M-5 6h10" stroke="#cbd5e1" stroke-width="3.5" stroke-linecap="round"/>');
       break;
     }
+    case 'capacitor': {
+      /* Electrolítico tumbado: lata azul con la franja del − y su valor. */
+      out.push(`<path class="ld" d="M${-L} 0h${L - 30}M30 0h${L - 30}"/>`);
+      out.push('<rect x="-30" y="-15" width="60" height="30" rx="7" fill="#1e3a8a" stroke="#0f1f4d" stroke-width="1.4"/>');
+      out.push('<rect x="16" y="-15" width="9" height="30" fill="#c7d2fe" opacity=".85"/>');
+      out.push('<path d="M18.5-6h4M18.5 0h4M18.5 6h4" stroke="#1e3a8a" stroke-width="1.6"/>');
+      out.push('<rect x="-30" y="-15" width="6" height="30" rx="3" fill="#94a3b8"/>');
+      break;
+    }
+    case 'inductor': {
+      /* Bobina de núcleo de ferrita con las espiras de cobre. */
+      out.push(`<path class="ld" d="M${-L} 0h${L - 30}M30 0h${L - 30}"/>`);
+      out.push('<rect x="-30" y="-13" width="60" height="26" rx="5" fill="#3f3f46" stroke="#18181b" stroke-width="1.4"/>');
+      for (let k = -22; k <= 22; k += 5.5) out.push(`<rect x="${k - 1.6}" y="-14" width="3.2" height="28" rx="1.4" fill="#c2773a"/>`);
+      break;
+    }
+    case 'fgen': {
+      /* Generador de banco: caja con pantalla, la forma de onda y su frecuencia. */
+      const wave = comp.wave === 'square' ? 'M-20 6v-12h10v12h10v-12h10v12h10'
+        : comp.wave === 'triangle' ? 'M-20 6 -10-6 0 6 10-6 20 6'
+          : 'M-20 0c5-14 10-14 15 0s10 14 15 0 10-14 15 0';
+      out.push(`<path class="ld" d="M${-L} 0h${L - 34}M34 0h${L - 34}"/>`);
+      out.push('<rect x="-34" y="-30" width="68" height="60" rx="7" fill="#1f2937" stroke="#4b5563" stroke-width="1.6"/>');
+      out.push('<rect x="-26" y="-22" width="52" height="28" rx="3" fill="#0b1a14" stroke="#14532d" stroke-width="1"/>');
+      out.push(`<path d="${wave}" fill="none" stroke="#4ade80" stroke-width="2" stroke-linejoin="round" transform="translate(0 -8) scale(.95)"/>`);
+      out.push('<circle cx="-18" cy="18" r="4.5" fill="#d1d5db"/><circle cx="18" cy="18" r="4.5" fill="#d1d5db"/>');
+      out.push('<circle cx="-18" cy="18" r="2" fill="#e5484d"/><circle cx="18" cy="18" r="2" fill="#111"/>');
+      break;
+    }
+    case 'meter': {
+      /* Polímetro de bolsillo: cuerpo amarillo, pantalla con la lectura,
+         selector y las dos puntas (roja = +). */
+      out.push(`<path d="M${-L} 0h${L - 30}" stroke="#e5484d" stroke-width="3" fill="none"/>`);
+      out.push(`<path d="M30 0h${L - 30}" stroke="#222" stroke-width="3" fill="none"/>`);
+      out.push('<rect x="-30" y="-40" width="60" height="80" rx="9" fill="#f5c518" stroke="#a58300" stroke-width="1.6"/>');
+      out.push('<rect x="-24" y="-34" width="48" height="68" rx="6" fill="#262626"/>');
+      out.push('<rect x="-19" y="-29" width="38" height="18" rx="2" fill="#b7c9a8"/>');
+      out.push(`<text x="0" y="-16" text-anchor="middle" fill="#1c2717" style="font:700 10px var(--mono)">${reading || '—'}</text>`);
+      out.push('<circle cx="0" cy="10" r="10" fill="#3f3f46" stroke="#71717a" stroke-width="1.2"/>');
+      out.push(`<path d="M0 10l${comp.mode === 'A' ? '7-7' : comp.mode === 'Ω' ? '-7-7' : '0-9'}" stroke="#f5c518" stroke-width="2.4" stroke-linecap="round"/>`);
+      break;
+    }
     default:
       break;
   }
@@ -135,14 +177,14 @@ export function createView2d(svgEl) {
       const glow = led ? Math.min(1, led.glow) : 0;
 
       const isGnd = c.type === 'ground';
-      const refY = isGnd ? 32 : (c.type === 'vsource' ? -46 : -26);
+      const refY = isGnd ? 32 : (c.type === 'vsource' || c.type === 'fgen' ? -40 : c.type === 'meter' ? -48 : -26);
       /* En la pila el valor ya va escrito en el cuerpo: no se repite. */
-      const showVal = !isGnd && c.type !== 'vsource';
-      const meas = !isGnd && res && el && !el.ideal && !el.floating ? compMeasure(el, c) : '';
+      const showVal = !isGnd && c.type !== 'vsource' && c.type !== 'meter';
+      const meas = !isGnd && c.type !== 'meter' && res && el && !el.ideal && !el.floating ? compMeasure(el, c) : '';
 
       bodies += `<g class="item2d" transform="translate(${it.x} ${it.y})">
         ${glow > 0.03 ? `<circle cx="0" cy="0" r="${26 + 26 * glow}" fill="${(LED_COLORS[c.color] || LED_COLORS.red).rgb}" opacity="${Math.min(0.7, 0.1 + glow * 0.55)}" filter="url(#v2dGlow)"/>` : ''}
-        ${body2d(c, lay.lead)}
+        ${body2d(c, lay.lead, c.type === 'meter' && el ? meterText(el) : '')}
         <text class="t2d-ref" x="0" y="${refY}">${c.ref}</text>
         ${showVal ? `<text class="t2d-val" x="0" y="34">${compValue(c)}</text>` : ''}
         ${meas ? `<text class="t2d-meas" x="0" y="46">${meas}</text>` : ''}

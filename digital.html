@@ -9,7 +9,8 @@
 <script>
 /* Tema guardado antes del primer pintado (este entorno hereda el tema
    y el acento del resto del programa). */
-(function(){try{var B=['default','dark','midnight','neon','light','sepia'];var t=JSON.parse(localStorage.getItem('wireboard.theme.v1')||'null')||{};var base=B.indexOf(t.base)>=0?t.base:'default';var accent=base==='default'?'#00e0ff':(t.accent||'#00e0ff');var hex=String(accent).replace('#','');if(hex.length===3)hex=hex[0]+hex[0]+hex[1]+hex[1]+hex[2]+hex[2];var n=parseInt(hex,16);if(isNaN(n))n=0x00e0ff;var d=document.documentElement;d.setAttribute('data-theme',base);d.style.setProperty('--accent',accent);d.style.setProperty('--accent-rgb',((n>>16)&255)+', '+((n>>8)&255)+', '+(n&255));}catch(_){}})();
+(function(){function q(e){var v=e&&e.viewTransition;if(v){v.ready.catch(function(){});v.finished.catch(function(){});v.updateCallbackDone&&v.updateCallbackDone.catch(function(){});}}try{addEventListener('pagereveal',q);addEventListener('pageswap',q);}catch(_){}})();
+(function(){try{var B=['default','toast','dark','midnight','neon','ivory','light','sepia'];var t=JSON.parse(localStorage.getItem('wireboard.theme.v1')||'null')||{};var base=B.indexOf(t.base)>=0?t.base:'default';var accent=(base==='default'||base==='ivory')?'#d97757':base==='toast'?'#00e0ff':(t.accent||'#00e0ff');var hex=String(accent).replace('#','');if(hex.length===3)hex=hex[0]+hex[0]+hex[1]+hex[1]+hex[2]+hex[2];var n=parseInt(hex,16);if(isNaN(n))n=0x00e0ff;var d=document.documentElement;d.setAttribute('data-theme',base);d.style.setProperty('--accent',accent);d.style.setProperty('--accent-rgb',((n>>16)&255)+', '+((n>>8)&255)+', '+(n&255));}catch(_){}})();
 </script>
 <script>
 /* Idioma guardado antes del primer pintado: si no es español se oculta
@@ -33,7 +34,7 @@
 <link rel="stylesheet" href="css/digital.css">
 <link rel="stylesheet" href="css/shell.css">
 </head>
-<body data-help="1">
+<body data-help="1" data-project-kind="digital">
 
 <header class="sim-head">
   <a class="sim-brand" href="home.html" title="Ir a la pantalla de inicio">
@@ -66,6 +67,10 @@
     <button class="sim-tab" id="tab3d" type="button" data-view="3d" role="tab" aria-selected="false" aria-controls="view-3d">
       <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.8 21 7.4v9.2L12 21.2 3 16.6V7.4z"/><path d="M3 7.4 12 12l9-4.6M12 12v9.2"/></svg>
       3D
+    </button>
+    <button class="sim-tab" id="tabIde" type="button" data-view="ide" role="tab" aria-selected="false" aria-controls="view-ide">
+      <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.5" cy="12" r="4.2"/><circle cx="16.5" cy="12" r="4.2"/><path d="M5.6 12h3.8M14.6 12h3.8M16.5 10.1v3.8"/></svg>
+      Arduino
     </button>
   </div>
 
@@ -180,6 +185,7 @@
     <button class="sim-tool" id="btnAddSwBank" type="button" title="Añadir ocho interruptores de una vez (el banco de un contador de 4 bits)">×8</button>
     <button class="sim-tool" id="btnAddLed" type="button">LED</button>
     <button class="sim-tool" id="btnAddLedBank" type="button" title="Añadir ocho LED de una vez">×8</button>
+    <button class="sim-tool" id="btnAddUno" type="button" title="Añadir un Arduino Uno debajo de la protoboard">Arduino</button>
     <button class="sim-tool" id="btnZoom2d" type="button" title="Zoom a una zona: pulsa y arrastra un recuadro sobre la protoboard">Zoom</button>
     <button class="sim-tool" id="btnLabDrives" type="button" aria-pressed="false"
       title="La placa manda: cada cable que tiendas aquí se dibuja en el esquemático y rehace la tabla de verdad">La placa manda</button>
@@ -218,6 +224,7 @@
     <button class="sim-tool" id="btnAddSwBank3" type="button" title="Añadir ocho interruptores de una vez (el banco de un contador de 4 bits)">×8</button>
     <button class="sim-tool" id="btnAddLed3" type="button">LED</button>
     <button class="sim-tool" id="btnAddLedBank3" type="button" title="Añadir ocho LED de una vez">×8</button>
+    <button class="sim-tool" id="btnAddUno3" type="button" title="Añadir un Arduino Uno debajo de la protoboard">Arduino</button>
     <button class="sim-tool" id="btnZoom3d" type="button" title="Zoom a una zona: pulsa y arrastra un recuadro sobre la protoboard">Zoom</button>
     <button class="sim-tool" id="btnLabDrives3" type="button" aria-pressed="false"
       title="La placa manda: cada cable que tiendas aquí se dibuja en el esquemático y rehace la tabla de verdad">La placa manda</button>
@@ -250,7 +257,51 @@
         <option value="side">Lado</option>
       </select>
     </label>
-    <span class="dig-hint">Pulsa una pata y luego otra para cablear · arrastra un integrado para moverlo</span>
+    <label class="sim-pick sim-speed"><span>Análisis</span>
+      <select id="viewMode3Sel" aria-label="Qué se pinta sobre el montaje 3D">
+        <option value="std" selected>Normal</option>
+        <option value="volt">Voltaje</option>
+        <option value="curr">Corriente</option>
+      </select>
+    </label>
+    <label class="sim-pick sim-speed"><span>Cables</span>
+      <select id="cable3Sel" aria-label="Forma de los cables en el 3D">
+        <option value="arc" selected>Arco</option>
+        <option value="staple">Grapa</option>
+      </select>
+    </label>
+    <button class="sim-tool" id="btnProj3" type="button" aria-pressed="false"
+      title="Alternar perspectiva y proyección ortogonal (sin escorzo, para contar columnas)">Ortogonal</button>
+    <button class="sim-tool" id="btnGrid3" type="button" aria-pressed="true"
+      title="Rejilla del suelo: línea fina cada paso, gruesa cada cinco">Rejilla</button>
+    <span class="dig-hint">Pulsa una pata y luego otra para cablear · arrastra un integrado para moverlo · flechas mueven la vista</span>
+  </div>
+
+  <!-- Arduino: los botones del IDE de Arduino, en el mismo orden. -->
+  <div class="dig-ctx ide-bar" id="ctxIde" hidden>
+    <button class="ide-btn" type="button" data-ide="verify" title="Verificar: compila el sketch y dice si tiene errores (Ctrl+R)" aria-label="Verificar">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+    </button>
+    <button class="ide-btn" type="button" data-ide="upload" title="Subir: compila y carga el sketch en el Arduino (Ctrl+U)" aria-label="Subir">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg>
+    </button>
+    <button class="ide-btn" type="button" data-ide="stop" title="Detener el Arduino" aria-label="Detener">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6.5" y="6.5" width="11" height="11" rx="1.5"/></svg>
+    </button>
+    <button class="ide-btn" type="button" data-ide="reset" title="Reiniciar: el sketch vuelve a empezar por setup()" aria-label="Reiniciar">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3M4.5 4.5v4h4"/></svg>
+    </button>
+    <span class="sim-sep"></span>
+    <label class="sim-pick"><span>Placa</span>
+      <select id="ideBoard" aria-label="Arduino que se programa"></select>
+    </label>
+    <label class="sim-pick"><span>Ejemplos</span>
+      <select id="ideExample" aria-label="Sketch de ejemplo"></select>
+    </label>
+    <label class="sim-pick"><span>Velocidad</span>
+      <select id="ideSpeed" aria-label="Velocidad del reloj del Arduino"></select>
+    </label>
+    <span class="dig-hint">El sketch va dentro de la pieza: se guarda con el montaje · Ctrl+R verifica, Ctrl+U sube</span>
   </div>
 </div>
 
@@ -321,11 +372,20 @@
     <!-- 4 · Protoboard 3D + espejo del esquemático -->
     <section class="dig-view" id="view-3d">
       <canvas id="threeD"></canvas>
+      <div class="d3-legend" id="view3Legend" hidden>
+        <div class="d3-legend-cap" id="view3Cap">Tensión</div>
+        <div class="d3-legend-bar"></div>
+        <div class="d3-legend-ends"><span id="view3Lo">0 V</span><span id="view3Hi">5 V</span></div>
+        <div class="d3-legend-note" id="view3Note"></div>
+      </div>
       <div class="dig-mirror float" id="mirror3d">
         <div class="dig-mirror-head">Esquemático sincronizado</div>
         <svg id="svgMirror3d" role="img" aria-label="Esquemático del circuito, sincronizado"></svg>
       </div>
     </section>
+
+    <!-- 5 · Arduino: editor del sketch, consola y monitor serie -->
+    <section class="dig-view" id="view-ide" aria-label="IDE de Arduino"></section>
   </div>
 
   <aside class="dig-side" id="side" aria-label="Panel del circuito" hidden></aside>
@@ -352,6 +412,7 @@
 </div>
 
 <script type="module" src="js/digital/app.js"></script>
+<script type="module" src="js/design/mount-digital.js"></script>
 <script type="module" src="js/shell.js"></script>
 </body>
 </html>

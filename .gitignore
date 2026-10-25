@@ -10,8 +10,10 @@ backup/
 # Capturas y artefactos de las sondas de Chrome.
 shots/
 tmp-*.png
+tmp-*.json
 tmp-*.cjs
 tmp-*.mjs
+tmp-*/
 *.log
 
 # Memoria de trabajo del agente.
@@ -38,3 +40,6 @@ package-lock.json
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# Vectores de chips reales de minipro (GPL-3): se bajan con tools/fetch-vectors.mjs
+tests/fixtures/

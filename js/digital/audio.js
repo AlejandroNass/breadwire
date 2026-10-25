@@ -118,11 +118,23 @@ export function updateBuzzers(circuit, nets, values) {
 export function updateBuzzersLab(lab) {
   const alive = new Set();
   const comps = lab && Array.isArray(lab.comps) ? lab.comps : [];
+  /* Un Arduino con `tone()` en marcha no deja la pata quieta a 1: la hace
+     oscilar a esa frecuencia. El motor es lógico y la ve a 1, así que la
+     frecuencia viaja aparte: el zumbador de esa red suena a la del
+     sketch y no a la suya. */
+  const toneHz = new Map();
+  if (typeof lab.netOf === 'function') {
+    for (const c of comps) {
+      if (c.kind !== 'mcu' || !c._mcu) continue;
+      for (const [p, tn] of c._mcu.tones) toneHz.set(lab.netOf(c.id, p + 1), tn.hz);
+    }
+  }
   for (const comp of comps) {
     if (comp.kind !== 'module' || comp.lib !== 'buzzer') continue;
     alive.add(comp.id);
     const net = typeof lab.netOf === 'function' ? lab.netOf(comp.id, 1) : null;
-    drive(comp.id, comp.hz, !!net && !!netValue(lab.values, net));
+    const hz = net && toneHz.has(net) ? toneHz.get(net) : comp.hz;
+    drive(comp.id, hz, !!net && !!netValue(lab.values, net));
   }
   sweep(alive);
 }

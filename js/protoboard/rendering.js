@@ -1,7 +1,7 @@
 import { buildGuideSteps, highlightGuideStep, updateGuideUI } from './assembly-guide.js';
-import { boardPad, makeBoard } from './board.js';
+import { boardPad, makeBoard, railNodeId } from './board.js';
 import { BOTTOM_SPACE, HS, P, RAIL_DEFS, RIGHT_SPACE, TOP_SPACE } from './config.js';
-import { $summary, svg, splitBodyLayers } from './dom.js';
+import { $statusText, $summary, svg, splitBodyLayers } from './dom.js';
 import { renderBatteryLayer } from './external-components.js';
 import { X, Y, boardBounds, moduleOrigin } from './geometry.js';
 import { applySelection, refreshView } from './highlighting.js';
@@ -11,6 +11,7 @@ import { renderJumpers } from './jumper-rendering.js';
 import { getStoredNetlist } from './persistence.js';
 import { renderPlacements } from './placements.js';
 import { assignOffsets, componentBBoxes } from './routing.js';
+import { hayWorker, pedirFacil } from './easiest.js';
 import { state } from './state.js';
 
 /* El reparto de colores vive en translator.js (tope de 3 cables por
@@ -41,12 +42,47 @@ export function colorsFor(netlist, jumpers) {
    sin reconstruir; la 2D pasa a hacer lo mismo. */
 let trKey = null, trValue = null, trColors = null;
 
-function translationKey(netlist) {
-  return JSON.stringify(netlist) + '|' + state.cols + '|' + state.rails + '|'
-    + state.layoutRows + '|' + state.layoutCols + '|' + state.balanceDensity;
+/* Un aviso en la barra de estado. `highlighting.js` no exporta su
+   `setStatus`, y aquí sólo hacen falta tres frases cortas: el siguiente
+   paso del puntero por un hueco las sustituye por la ayuda, que es lo que
+   el usuario espera. */
+function avisoFacil(clave) {
+  if ($statusText) $statusText.innerHTML = t(clave);
 }
 
-export function build() {
+/* Traducción pedida al Worker, sin bloquear. Se usa cuando quien llama
+   dice que no puede esperar (`build({ async: true })`, que es lo que hacen
+   el mando de densidad y la casilla «Más fácil»): el dibujo no se toca
+   hasta que llega el resultado, y entonces se repinta. */
+function pedirTraduccion(netlist, key) {
+  const opciones = {
+    balanceDensity: state.balanceDensity, optimize: true, optimizeIterations: 1200,
+    easiest: !!state.easiest
+  };
+  const placa = { cols: state.cols, rails: state.rails, modules: state.modules };
+  avisoFacil(state.easiest ? 'Calculando el montaje más fácil…' : 'Calculando el montaje…');
+  pedirFacil(netlist, placa, opciones, (etapa, resultado) => {
+    /* Si mientras se calculaba el usuario cambió el circuito, el mando o
+       la placa, este resultado ya no vale. */
+    if (translationKey(getStoredNetlist()) !== key) return;
+    trKey = key; trValue = resultado; trColors = colorsFor(netlist, resultado.jumpers);
+    build();
+    if (etapa === 'facil') avisoFacil('Montaje más fácil calculado.');
+  });
+}
+
+function translationKey(netlist) {
+  return JSON.stringify(netlist) + '|' + state.cols + '|' + state.rails + '|'
+    + state.layoutRows + '|' + state.layoutCols + '|' + state.balanceDensity + '|' + state.easiest;
+}
+
+/* `opts.async` = no traducir aquí. Lo piden el mando de densidad y la
+   casilla «Más fácil»: en vez de congelar la página 2,8 s (o 22 s con la
+   búsqueda de la más fácil), se le pide al Worker y se repinta al llegar.
+   El resto de llamadas siguen siendo síncronas, que es lo que necesitan la
+   primera pintura, la guía y las suites. */
+export function build(opts) {
+  const sinBloquear = !!(opts && opts.async) && hayWorker();
   state.board = makeBoard({ cols: state.cols, rails: state.rails, modules: state.modules });
   const b = state.board;
   const pad = boardPad(state.rails);
@@ -73,7 +109,7 @@ export function build() {
     s += `<rect class="trench" x="${left + 0.3 * P}" y="${o.y + (b.layout.trench - 0.3) * P}" width="${(colsPerModule + 0.4) * P}" height="${0.6 * P}" rx="2"/>`;
 
     if (state.rails) RAIL_DEFS.forEach(d => {
-      const n = b.nodes.get('rail-' + d.id);
+      const n = b.nodes.get(railNodeId(d.id, mi));
       if (!n) return;
       const modHoles = n.holes.filter(h => h.module === mi);
       if (!modHoles.length) return;
@@ -117,14 +153,46 @@ export function build() {
     const key = translationKey(netlist);
     if (key === trKey && trValue) {
       translation = trValue;
+    } else if (sinBloquear) {
+      /* El mando de densidad: se pide al Worker y se repinta al llegar. No
+         se toca el dibujo, así que el montaje anterior sigue en pantalla
+         hasta que hay uno nuevo (con el % ya actualizado en su etiqueta). */
+      pedirTraduccion(netlist, key);
+      return;
     } else {
-      translation = translateCircuit(netlist, state.board, { balanceDensity: state.balanceDensity, optimize: true, optimizeIterations: 1200 });
+      /* El montaje «más fácil» (seis traducciones completas) se pide al
+         Worker y llega después: 22 s en el medidor de desfase, y con eso
+         la página se congelaba al mover el mando (plan 02 · P1-05). Lo que
+         se pinta AHORA es la traducción de siempre —2,8 s— y en cuanto el
+         Worker contesta se repinta con la fácil. Sin Worker (el DOM
+         simulado de las suites) se pide en línea, como antes. */
+      const opciones = { balanceDensity: state.balanceDensity, optimize: true, optimizeIterations: 1200 };
+      const enWorker = state.easiest && hayWorker();
+      translation = translateCircuit(netlist, state.board,
+        Object.assign({}, opciones, { easiest: state.easiest && !enWorker }));
       trKey = key; trValue = translation;
       /* Los colores solo dependen del netlist y de los puentes, así que
          viajan en la misma caché. `colorsFor` deja además el color de
          cada puente en `j.color`, que es lo que leen los subconjuntos de
          la guía. */
       trColors = colorsFor(netlist, translation.jumpers);
+      if (enWorker) {
+        avisoFacil('Calculando el montaje más fácil…');
+        /* La placa no se puede mandar entera (lleva funciones): viajan sus
+           tres datos y el Worker la reconstruye con el mismo `board.js`. */
+        const placa = { cols: state.cols, rails: state.rails, modules: state.modules };
+        pedirFacil(netlist, placa, Object.assign({}, opciones, { easiest: true }), (etapa, resultado) => {
+          /* Si mientras se calculaba el usuario cambió el circuito, el
+             mando o la placa, este resultado ya no vale: lo dirá la clave
+             del siguiente `build()`. */
+          if (translationKey(getStoredNetlist()) !== key) return;
+          if (etapa === 'base') return; /* ya está pintada, es la de siempre */
+          trValue = resultado;
+          trColors = colorsFor(netlist, resultado.jumpers);
+          build();
+          avisoFacil('Montaje más fácil calculado.');
+        });
+      }
     }
   }
   state.lastTranslation = translation;

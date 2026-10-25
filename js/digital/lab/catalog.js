@@ -34,6 +34,13 @@ import { MORE_CHIPS } from './catalog-more.js';
 import { LOGISIM_CHIPS } from './catalog-logisim.js';
 /* La segunda tanda de Logisim: los doce que faltaban de verdad. */
 import { LOGISIM2_CHIPS } from './catalog-logisim2.js';
+/* El patillaje del fabricante, por encima de todo lo anterior (ver
+   `datasheet.js`): la lógica no cambia, las patas van donde dice el
+   datasheet. */
+import { applyDatasheet } from './datasheet.js';
+/* Los modelos que el chip real desmentía, reescritos (ver el archivo). */
+import { FIXED_CHIPS } from './catalog-fixes.js';
+import { buildPinMigration } from './pinmap.js';
 
 const b = (v, p) => (v[p] ? 1 : 0);
 /* ---------- familias básicas ---------- */
@@ -1037,6 +1044,16 @@ export const CHIP_GROUPS = [
 
 /* Los 88 modelos del 097 se reparten entre las dos tandas del catálogo.
    Se mezclan aquí para que el resto del programa sólo conozca una tabla. */
-export const LAB_CHIPS = {
-  ...BASE_CHIPS, ...MORE_CHIPS, ...LOGISIM_CHIPS, ...LOGISIM2_CHIPS, PLA: PLA4
-};
+/* El catálogo como estaba antes de cotejarlo con los chips reales: sólo
+   sirve para saber a qué pata nueva va cada cable de un montaje viejo.
+   Se exporta para que la sonda de la migración (`tools/t-migrate.cjs`)
+   pueda comprobar el resultado por NOMBRE de pata y no por el número que
+   le devuelve la propia migración, que sería comprobarse a sí misma. */
+export const BEFORE_DATASHEET = { ...BASE_CHIPS, ...MORE_CHIPS, ...LOGISIM_CHIPS, ...LOGISIM2_CHIPS };
+
+export const LAB_CHIPS = applyDatasheet({
+  ...BASE_CHIPS, ...MORE_CHIPS, ...LOGISIM_CHIPS, ...LOGISIM2_CHIPS, PLA: PLA4, ...FIXED_CHIPS
+});
+
+/* integrado → { pata vieja: pata nueva | null } */
+export const PIN_MIGRATION = buildPinMigration(BEFORE_DATASHEET, LAB_CHIPS);

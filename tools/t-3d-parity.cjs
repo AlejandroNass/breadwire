@@ -1,10 +1,22 @@
 /* Comprobación en Chrome de lo que el 3D no tenía y el 2D sí:
    el resaltado de red, girar, duplicar, ordenar y una foto del montaje.
 
-   El resaltado se mide contando píxeles cian en el lienzo WebGL. Se copia
-   el lienzo a un canvas 2D y se busca el color exacto del aro
-   (`#00b8d4`): un `MeshBasicMaterial` no recibe luz, así que el interior
-   del aro sale de ese color y no de una aproximación.
+   El resaltado se mide contando píxeles CIAN EN UNA CAJA alrededor de la
+   pata señalada (se pregunta dónde cae en pantalla con
+   `__bw3d.pinScreen`). Dos trampas que costaron dos diagnósticos:
+
+   1. **No se puede buscar el color exacto `#00b8d4`.** Desde que las tres
+      escenas comparten estudio (`js/three-look.js`), el renderer aplica
+      tono ACES y ningún material sale con su hex literal: el cian puro se
+      pinta en (76,195,209). Buscando el hex exacto salían 0 píxeles con
+      el aro perfectamente dibujado, y así estuvo esta sonda en «REVISAR».
+   2. **La caja, y no el lienzo entero.** Los rieles azules de la placa
+      (98,147,222) entran en cualquier filtro de «cian» flojo; mirando sólo
+      los 60 px alrededor de la pata no hay rieles que confundir.
+
+   El aro, además, se dibuja sin `depthTest`: a ras de placa lo tapaba el
+   cuerpo del DIP, que mide 16 unidades de alto. Antes de eso estaba en la
+   escena y no se veía (lo cazó esta misma sonda).
 
    La foto se comprueba con la descarga de verdad: nombre, tamaño y los
    ocho primeros bytes, que en un PNG son la firma. */
@@ -33,8 +45,14 @@ const BASE = (process.env.BW_URL || 'http://127.0.0.1:3000').replace(/\/+$/, '')
   await page.goto(BASE + '/digital.html', { waitUntil: 'load' });
   await page.waitForTimeout(800);
 
-  /* Píxeles del color del resaltado en el lienzo 3D. */
-  const cian = () => page.evaluate(() => {
+  /* Píxeles de la familia del cian en una caja de 60 px alrededor de una
+     pata del 3D. El cian del estudio sale en (76,195,209): rojo bajo y
+     verde/azul muy por encima del rojo. Los rieles azules de la placa
+     (98,147,222) sólo suben 49 sobre el rojo, así que el corte en 80 los
+     deja fuera. */
+  const cian = (comp, pin) => page.evaluate(({ comp, pin }) => {
+    const p = window.__bw3d && window.__bw3d.pinScreen(comp, pin);
+    if (!p) return -1;
     const cv = document.getElementById('threeD');
     if (!cv || !cv.width) return -1;
     const c = document.createElement('canvas');
@@ -42,14 +60,18 @@ const BASE = (process.env.BW_URL || 'http://127.0.0.1:3000').replace(/\/+$/, '')
     c.height = cv.height;
     const g = c.getContext('2d');
     g.drawImage(cv, 0, 0);
-    const d = g.getImageData(0, 0, c.width, c.height).data;
+    const r = cv.getBoundingClientRect();
+    const sx = Math.round((p.x - r.left) * (c.width / r.width));
+    const sy = Math.round((p.y - r.top) * (c.height / r.height));
+    const lado = 60;
+    const d = g.getImageData(Math.max(0, sx - lado), Math.max(0, sy - lado), lado * 2, lado * 2).data;
     let n = 0;
     for (let i = 0; i < d.length; i += 4) {
-      if (d[i + 3] > 200 && Math.abs(d[i]) < 12 &&
-        Math.abs(d[i + 1] - 184) < 14 && Math.abs(d[i + 2] - 212) < 14) n++;
+      if (d[i + 3] < 200) continue;
+      if (d[i + 1] - d[i] > 80 && d[i + 2] - d[i] > 80 && d[i + 1] > 150) n++;
     }
     return n;
-  });
+  }, { comp, pin });
 
   const estado = () => page.evaluate(() => ({
     chips2d: document.querySelectorAll('#svgBoard2d .d2-chip').length,
@@ -64,16 +86,23 @@ const BASE = (process.env.BW_URL || 'http://127.0.0.1:3000').replace(/\/+$/, '')
   await page.waitForTimeout(500);
   const trasAnadir = await estado();
 
+  /* La pata que se va a señalar: la primera con `data-pin="1"`, que es la
+     que se pulsa en el paso 3. Se apunta su integrado ahora para medir la
+     MISMA caja antes y después de señalarla. */
+  const pata = page.locator('#svgBoard2d .d2-pin[data-pin="1"]').first();
+  const hayPata = await pata.count();
+  const pataDe = hayPata
+    ? { comp: await pata.getAttribute('data-chip'), pin: Number(await pata.getAttribute('data-pin')) }
+    : { comp: 'U1', pin: 1 };
+
   /* ---------- 2 · el 3D, sin nada señalado ---------- */
   await page.click('#tab3d');
   await page.waitForTimeout(900);
-  const cianBase = await cian();
+  const cianBase = await cian(pataDe.comp, pataDe.pin);
 
-  /* ---------- 3 · se señala una pata en el 2D y se vuelve al 3D ---------- */
+  /* ---------- 3 · se señala esa pata en el 2D y se vuelve al 3D ---------- */
   await page.click('#tab2d');
   await page.waitForTimeout(300);
-  const pata = page.locator('#svgBoard2d .d2-pin[data-pin="1"]').first();
-  const hayPata = await pata.count();
   if (hayPata) {
     const b = await pata.boundingBox();
     await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2);
@@ -81,7 +110,7 @@ const BASE = (process.env.BW_URL || 'http://127.0.0.1:3000').replace(/\/+$/, '')
   }
   await page.click('#tab3d');
   await page.waitForTimeout(900);
-  const cianPata = await cian();
+  const cianPata = await cian(pataDe.comp, pataDe.pin);
 
   /* ---------- 4 · girar, duplicar, ordenar desde la barra del 3D ---------- */
   const botones = await page.evaluate(() => ['btnRot3', 'btnDup3', 'btnTidy3', 'btnBoard3Png']
@@ -118,7 +147,8 @@ const BASE = (process.env.BW_URL || 'http://127.0.0.1:3000').replace(/\/+$/, '')
   const trasFoto = await estado();
 
   console.log('integrados     ', `${trasAnadir.chips2d} en el 2D, ${trasAnadir.pines2d} patas · «${trasAnadir.estado.trim()}»`);
-  console.log('resaltado 3D   ', `sin señalar ${cianBase} px cian · con la pata 1 señalada ${cianPata} px`);
+  console.log('resaltado 3D   ', `alrededor de ${pataDe.comp}.${pataDe.pin}: ` +
+    `sin señalar ${cianBase} px cian · señalada ${cianPata} px`);
   console.log('botones 3D     ', botones.join(' · '));
   console.log('girar          ', `«${trasGirar.estado.trim()}»`);
   console.log('duplicar       ', `${trasGirar.chips2d} → ${trasDuplicar.chips2d} integrados · «${trasDuplicar.estado.trim()}»`);
@@ -128,6 +158,9 @@ const BASE = (process.env.BW_URL || 'http://127.0.0.1:3000').replace(/\/+$/, '')
     : 'NO SE DESCARGA');
   console.log('consola        ', errs.length ? errs.slice(0, 4).join(' | ') : 'sin errores');
 
+  /* El aro cian tiene que estar ahí y no antes: el mismo umbral que antes
+     (10 px) con la caja nueva, que da ~170 px cuando se ve y 0 cuando no
+     (los rieles quedan fuera por el corte de 80 sobre el rojo). */
   const ok = hayPata > 0 && cianBase === 0 && cianPata > 10 &&
     !botones.some(b => /FALTA/.test(b)) &&
     /girado 180/i.test(trasGirar.estado) &&

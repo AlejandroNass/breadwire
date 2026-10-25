@@ -28,6 +28,8 @@ export const ACCENT_PALETTE = [
 ];
 
 export const DEFAULT_ACCENT = '#00e0ff';
+/* Acento fijo de los temas estilo Claude («Arcilla» y «Marfil»). */
+export const CLAY = '#D97757';
 /* Temas base. Tres oscuros cálidos/fríos y dos claros:
    · default  — charcoal cálido (la «miga»), ignora el acento.
    · dark     — negro azulado, vidrio frío.
@@ -35,7 +37,7 @@ export const DEFAULT_ACCENT = '#00e0ff';
    · neon     — negro puro, alto contraste.
    · light    — papel blanco.
    · sepia    — papel cálido. */
-export const BASE_THEMES = ['default', 'dark', 'midnight', 'neon', 'light', 'sepia'];
+export const BASE_THEMES = ['default', 'toast', 'dark', 'midnight', 'neon', 'ivory', 'light', 'sepia'];
 /* Los seis temas base se agrupan por APARIENCIA. El usuario eligió el
    programa por un interruptor claro/oscuro, así que el panel empieza por
    esa decisión gruesa (Claro · Oscuro · Predeterminado) y deja los seis
@@ -43,13 +45,13 @@ export const BASE_THEMES = ['default', 'dark', 'midnight', 'neon', 'light', 'sep
    pertenece cada base; `SET_OF[apariencia]` es el tema base que se
    aplica al pulsarla (el primero de la lista). */
 export const APPEARANCE = {
-  default: 'default', dark: 'dark', midnight: 'dark', neon: 'dark',
-  light: 'light', sepia: 'light'
+  default: 'default', toast: 'dark', dark: 'dark', midnight: 'dark', neon: 'dark',
+  ivory: 'light', light: 'light', sepia: 'light'
 };
 /* Tema base que se aplica al elegir una apariencia. Claro → `light`
    (papel blanco), Oscuro → `dark` (negro azulado), Predeterminado →
    `default` (charcoal cálido, que además ignora el acento). */
-export const APPEARANCE_DEFAULT = { light: 'light', dark: 'dark', default: 'default' };
+export const APPEARANCE_DEFAULT = { light: 'ivory', dark: 'dark', default: 'default' };
 export const APPEARANCES = ['default', 'light', 'dark'];
 export function appearanceOf(base) { return APPEARANCE[base] || 'default'; }
 
@@ -60,8 +62,8 @@ export function appearanceOf(base) { return APPEARANCE[base] || 'default'; }
    un nombre propio que describe su carácter, sin invadir el
    vocabulario de la apariencia. */
 const LABELS = {
-  default: 'Tostado', dark: 'Noche azul', midnight: 'Medianoche',
-  neon: 'Neón', light: 'Papel', sepia: 'Sepia'
+  default: 'Arcilla', toast: 'Tostado', dark: 'Noche azul', midnight: 'Medianoche',
+  neon: 'Neón', ivory: 'Marfil', light: 'Papel', sepia: 'Sepia'
 };
 const APPEARANCE_LABELS = { default: 'Predeterminado', light: 'Claro', dark: 'Oscuro' };
 /* Iconos del interruptor de apariencia: sol, luna y chispa. Trazo fino,
@@ -73,12 +75,14 @@ const AP_Icons = {
 };
 /* Los temas claros necesitan el acento oscurecido para leerse como texto
    (ver `accentInk`). */
-const LIGHT_BASES = new Set(['light', 'sepia']);
+const LIGHT_BASES = new Set(['ivory', 'light', 'sepia']);
 export function isLightBase(base) { return LIGHT_BASES.has(base); }
 /* Vista previa del selector: [fondo, superficie, metal]. Es solo la
    muestra de color de la tarjeta; los valores reales viven en theme.css. */
 const PREVIEW = {
-  default: ['#0c0a09', '#1a1614', '#c08a4e'],
+  default: ['#1f1e1d', '#2b2a27', '#d97757'],
+  toast: ['#0c0a09', '#1a1614', '#c08a4e'],
+  ivory: ['#f5f4ef', '#ffffff', '#d97757'],
   dark: ['#070809', '#131619', '#5b8cff'],
   midnight: ['#080b1a', '#111838', '#7aa2ff'],
   neon: ['#040406', '#0e0e16', '#2ffcb4'],
@@ -164,7 +168,9 @@ export function accentInk(theme = current) {
 
 /* El tema "Predeterminado" ignora el acento y mantiene el color original. */
 export function effectiveAccent(theme = current) {
-  return theme.base === 'default' ? DEFAULT_ACCENT : theme.accent;
+  if (theme.base === 'default' || theme.base === 'ivory') return CLAY;
+  if (theme.base === 'toast') return DEFAULT_ACCENT;
+  return theme.accent;
 }
 
 function setRootVar(name, value) {
@@ -261,7 +267,7 @@ function buildUI(opts) {
       `<button type="button" data-appearance="${a}" role="radio" aria-checked="false">` +
       AP_Icons[a] + `<span>${APPEARANCE_LABELS[a]}</span></button>`).join('') +
     '</div>' +
-    '<p class="sp-hint">Claro u oscuro de un toque; abajo están los seis temas.</p></div>' +
+    '<p class="sp-hint">Claro u oscuro de un toque; abajo están todos los temas.</p></div>' +
     '<div class="sp-sec"><label>Tema base</label>' +
     '<div class="sp-themes" role="radiogroup" aria-label="Tema base">' +
     BASE_THEMES.map(b => {
@@ -274,7 +280,7 @@ function buildUI(opts) {
     '</div></div>' +
     '<div class="sp-sec sp-accents" id="spAccents"><label>Color de acento</label>' +
     '<div class="sp-swatches"></div>' +
-    '<p class="sp-hint">El acento no se aplica al tema Predeterminado.</p></div>' +
+    '<p class="sp-hint">El acento no se aplica a Arcilla, Marfil ni Tostado: llevan el suyo.</p></div>' +
     '</div></div>';
 
   /* El grupo de idioma lo aporta i18n: así su lista y sus manejadores
@@ -295,6 +301,13 @@ function buildUI(opts) {
   }
 
   wrap.appendChild(pop);
+
+  /* A partir de aquí el panel admite grupos de fuera (la Cuenta, que
+     aporta `js/auth/account-menu.js`). Se vacía la cola de los que se
+     registraron antes de que existiera el panel —que es lo normal, porque
+     la sesión se resuelve de forma asíncrona—. */
+  sectionsHost = pop;
+  flushSections();
 
   /* Acordeón: cada cabecera abre y cierra su grupo. El clic no debe
      llegar al `window` o el propio panel se cerraría al plegar. */
@@ -356,6 +369,32 @@ function buildUI(opts) {
   return { gear, pop, segBtns, appBtns, swBtns, accents: typeof pop.querySelector === 'function' ? pop.querySelector('.sp-accents') : null };
 }
 
+/* ---------- grupos de fuera ----------
+   El panel nace con Tema, Idioma y Ayuda, que viven aquí mismo o en sus
+   módulos. Cualquier otro grupo (hoy, la Cuenta) se cuelga con
+   `registerSettingsSection(fn)`: `fn` devuelve el nodo y este módulo lo
+   coloca al final del panel. Si el panel todavía no existe —lo normal,
+   porque la sesión se resuelve después—, el grupo espera en la cola. */
+let sectionsHost = null;
+const pendingSections = [];
+
+function attachSection(build) {
+  if (!sectionsHost || typeof sectionsHost.appendChild !== 'function') return false;
+  let node = null;
+  try { node = build(); } catch (_) { node = null; }
+  if (node) sectionsHost.appendChild(node);
+  return true;
+}
+
+function flushSections() {
+  while (pendingSections.length) attachSection(pendingSections.shift());
+}
+
+export function registerSettingsSection(build) {
+  if (typeof build !== 'function') return;
+  if (!attachSection(build)) pendingSections.push(build);
+}
+
 function togglePop(open) {
   if (!ui || !ui.pop) return;
   ui.pop.hidden = !open;
@@ -383,7 +422,52 @@ function syncUI() {
   });
   ui.swBtns.forEach(btn => btn.classList.toggle('on',
     (btn.getAttribute('data-accent') || '').toUpperCase() === current.accent.toUpperCase()));
-  if (ui.accents) ui.accents.classList.toggle('off', current.base === 'default');
+  if (ui.accents) ui.accents.classList.toggle('off', ['default', 'ivory', 'toast'].indexOf(current.base) >= 0);
+}
+
+/* ---------- la cuenta, si está configurada ----------
+   `initTheme()` es la única llamada que hacen las siete páginas, así que
+   es el sitio donde arrancar el bloque «Cuenta» sin tocar siete
+   archivos. Va con `import()` porque `js/auth/account-menu.js` importa
+   este módulo para colgarse del panel: un `import` estático sería un
+   ciclo. Con la nube sin configurar, el módulo carga y no hace nada (ni
+   una petición). En la pantalla de entrada no se arranca: allí el botón
+   de entrar es la propia página. */
+function maybeStartAccount() {
+  if (typeof document === 'undefined') return;
+  if (!document.body) {
+    document.addEventListener('DOMContentLoaded', maybeStartAccount, { once: true });
+    return;
+  }
+  /* El DOM de las pruebas (`tests/helpers/browser-stub.js`) no implementa
+     `hasAttribute`: se pregunta solo si existe, en vez de darlo por hecho. */
+  if (document.body && typeof document.body.hasAttribute === 'function'
+      && document.body.hasAttribute('data-no-account')) return;
+  import('./auth/account-menu.js')
+    .then(m => { try { m.initAccountMenu({ projectsPage: true }); } catch (_) {} })
+    .catch(() => { /* sin capa de cuenta: la app sigue en local */ });
+}
+
+/* ---------- el proyecto, si esta página tiene uno ----------
+   «Guardar / Abrir un archivo» vive en el mismo panel y se arranca desde
+   aquí por el mismo motivo que la cuenta: `initTheme()` es la única
+   llamada que hacen las once páginas. Va con `import()` porque
+   `js/project-file.js` importa este módulo para colgarse del panel: un
+   `import` estático sería un ciclo. Se cuelga solo donde el `<body>`
+   declara su entorno (`data-project-kind`), así que en la portada, en
+   `home`, en `login`, en `projects` y en las legales no aparece. */
+function maybeStartProjectFile() {
+  if (typeof document === 'undefined') return;
+  if (!document.body) {
+    document.addEventListener('DOMContentLoaded', maybeStartProjectFile, { once: true });
+    return;
+  }
+  if (typeof document.body.getAttribute !== 'function') return;
+  const kind = document.body.getAttribute('data-project-kind');
+  if (kind !== 'analog' && kind !== 'digital') return;
+  import('./project-file.js')
+    .then(m => { try { m.initProjectFile({ kind }); } catch (_) {} })
+    .catch(() => { /* sin bloque de archivo: el resto del panel sigue */ });
 }
 
 export function initTheme(opts) {
@@ -391,6 +475,8 @@ export function initTheme(opts) {
   applyThemeVars();
   try { ui = buildUI(opts); } catch (_) { ui = null; }
   syncUI();
+  maybeStartAccount();
+  maybeStartProjectFile();
   window.addEventListener('storage', e => {
     if (e && e.key === THEME_KEY) {
       current = readStored();

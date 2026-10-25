@@ -134,7 +134,16 @@ function gauss(Ain, bin, n) {
      { ok, error, warnings, iterations, v: Float64Array,
        el: Map(id → {v, i, p}), leds: Map(id → {i, glow}) }
    ------------------------------------------------------------ */
-export function simulate(circuit) {
+/* Conductancia mínima en paralelo con cada condensador en continua (la
+   «gmin» de SPICE): sin ella, un nodo que solo cuelga de un condensador
+   deja la matriz singular. 1 pS no mueve ninguna tensión medible. */
+const GMIN = 1e-12;
+
+/* Corriente de prueba del óhmetro: la de un polímetro de bolsillo en la
+   escala de 2 kΩ. Con un diodo en directa lee ~600 Ω, como uno real. */
+const OHM_TEST_I = 1e-3;
+
+export function simulate(circuit, opts = {}) {
   const warnings = [];
   const nets = buildNets(circuit);
 
@@ -161,10 +170,11 @@ export function simulate(circuit) {
     adj.get(a).push(b);
     adj.get(b).push(a);
   };
-  const CONDUCTS = { resistor: 1, vsource: 1, isource: 1, diode: 1, led: 1 };
+  const CONDUCTS = { resistor: 1, vsource: 1, isource: 1, diode: 1, led: 1, capacitor: 1, inductor: 1, fgen: 1 };
+  const conducts = c => CONDUCTS[c.type] || (c.type === 'meter' && c.mode === 'A');
   for (const c of circuit.comps) {
     const n = nodeOf(c.id);
-    if (CONDUCTS[c.type] && n[0] !== n[1]) edge(n[0], n[1]);
+    if (conducts(c) && n[0] !== n[1]) edge(n[0], n[1]);
   }
 
   const live = new Set([0]);
@@ -178,6 +188,8 @@ export function simulate(circuit) {
   const isLive = nd => live.has(nd);
 
   const resistors = [];
+  const caps = [];
+  const meters = [];
   const vsources = [];
   const isources = [];
   const diodes = [];
@@ -196,8 +208,38 @@ export function simulate(circuit) {
         if (n[0] === n[1]) {
           if (on) return fail('sourceShort', warnings);
           floating.push(c);
-        } else if (on) vsources.push({ c, p: n[0], n: n[1] });
+        } else if (on) vsources.push({ c, p: n[0], n: n[1], val: Number(c.value) || 0 });
         else floating.push(c);
+        break;
+      case 'fgen':
+        /* En continua, su nivel medio. */
+        if (n[0] === n[1]) {
+          if (on) return fail('sourceShort', warnings);
+          floating.push(c);
+        } else if (on) vsources.push({ c, p: n[0], n: n[1], val: Number(c.offset) || 0 });
+        else floating.push(c);
+        break;
+      case 'inductor':
+        /* En continua una bobina ideal es un cable: una fuente de 0 V, que
+           además da su corriente. */
+        if (n[0] !== n[1]) {
+          if (on) vsources.push({ c, p: n[0], n: n[1], val: 0 });
+          else floating.push(c);
+        }
+        break;
+      case 'capacitor':
+        if (n[0] !== n[1]) {
+          if (on) caps.push({ c, a: n[0], b: n[1] });
+          else floating.push(c);
+        }
+        break;
+      case 'meter':
+        if (c.mode === 'A') {
+          /* Amperímetro ideal: 0 V entre sus puntas. */
+          if (n[0] !== n[1] && on) vsources.push({ c, p: n[0], n: n[1], val: 0 });
+          else if (n[0] !== n[1]) floating.push(c);
+        }
+        meters.push({ c, a: n[0], b: n[1] });
         break;
       case 'isource':
         if (n[0] !== n[1]) {
@@ -221,7 +263,7 @@ export function simulate(circuit) {
   /* Sin ninguna fuente conectada no hay nada que resolver: todas las
      tensiones serían cero. Es más honesto decirlo que enseñar un
      «resuelto» con todo a 0 V. */
-  if (!vsources.length && !isources.length) {
+  if (!vsources.some(s => s.c.type === 'vsource' || s.c.type === 'fgen') && !isources.length) {
     return fail('nothingToSolve', warnings);
   }
 
@@ -266,6 +308,11 @@ export function simulate(circuit) {
       add(a, a, g); add(a, b, -g); add(b, a, -g); add(b, b, g);
     }
 
+    for (const k of caps) {
+      const a = row(k.a), b = row(k.b);
+      add(a, a, GMIN); add(a, b, -GMIN); add(b, a, -GMIN); add(b, b, GMIN);
+    }
+
     for (const s of isources) {
       const I = Number(s.c.value) || 0;
       addZ(row(s.p), I);
@@ -279,7 +326,7 @@ export function simulate(circuit) {
       add(r, row(s.n), -1);
       add(row(s.p), r, 1);
       add(row(s.n), r, -1);
-      addZ(r, Number(s.c.value) || 0);
+      addZ(r, s.val);
     }
 
     for (let i = 0; i < diodes.length; i++) {
@@ -367,6 +414,28 @@ export function simulate(circuit) {
     }
   }
 
+  for (const k of caps) {
+    el.set(k.c.id, { v: v[k.a] - v[k.b], i: 0, p: 0 });
+  }
+
+  /* Polímetro: la lectura según el modo. El óhmetro no mide el circuito
+     encendido (un polímetro real tampoco): repite el cálculo con las
+     fuentes apagadas y una corriente de prueba entre sus puntas. */
+  for (const m of meters) {
+    const mode = m.c.mode || 'V';
+    if (mode === 'A') {
+      const k = vsources.findIndex(s => s.c === m.c);
+      const cur = k >= 0 ? x[vRow(k)] : 0;
+      el.set(m.c.id, { v: 0, i: cur, p: 0, reading: k >= 0 ? cur : null, mode, meter: true });
+    } else if (mode === 'Ω') {
+      const ohms = opts.noOhm ? null : ohmmeter(circuit, m.c);
+      el.set(m.c.id, { v: 0, i: 0, p: 0, reading: ohms, mode, meter: true });
+    } else {
+      const ok = live.has(m.a) && live.has(m.b);
+      el.set(m.c.id, { v: ok ? v[m.a] - v[m.b] : 0, i: 0, p: 0, reading: ok ? v[m.a] - v[m.b] : null, mode, meter: true });
+    }
+  }
+
   for (const c of circuit.comps) {
     if (c.type === 'switch') el.set(c.id, { v: 0, i: 0, p: 0, ideal: true });
     if (c.type === 'ground') el.set(c.id, { v: 0, i: 0, p: 0, ideal: true });
@@ -401,6 +470,45 @@ export function simulate(circuit) {
     liveCount
   };
 }
+
+/* ------------------------------------------------------------
+   ohmmeter(circuit, meter) → ohmios | Infinity (abierto)
+   ------------------------------------------------------------
+   Copia del circuito con las fuentes de tensión a 0 V (un cable), las
+   de corriente fuera, los demás polímetros fuera, la punta negra como
+   referencia y 1 mA de prueba metido por la punta roja: R = V / I.
+   Las tierras del circuito siguen unidas entre sí (por un nodo propio),
+   pero ya no son la referencia. */
+export function ohmmeter(circuit, meter) {
+  const grounds = new Set(circuit.comps.filter(c => c.type === 'ground').map(c => c.id));
+  const comps = [];
+  for (const c of circuit.comps) {
+    if (c.id === meter.id || grounds.has(c.id)) continue;
+    if (c.type === 'meter' || c.type === 'isource') continue;
+    if (c.type === 'vsource') comps.push({ ...c, value: 0 });
+    else if (c.type === 'fgen') comps.push({ ...c, offset: 0, amp: 0, value: 0 });
+    else comps.push({ ...c });
+  }
+  const PROBE = '__ohm_i', REF = '__ohm_g', JOIN = '__ohm_join';
+  comps.push({ id: PROBE, type: 'isource', value: OHM_TEST_I, ref: 'Iohm', x: 0, y: 0 });
+  comps.push({ id: REF, type: 'ground', ref: 'GND', x: 0, y: 0 });
+  if (grounds.size) comps.push({ id: JOIN, type: 'switch', closed: true, ref: 'J', x: 0, y: 0 });
+  /* Las patas del polímetro pasan a ser las de la fuente de prueba
+     (pata 0 = roja, por donde entra la corriente; pata 1 = negra). */
+  const remap = e => (e.comp === meter.id ? { comp: PROBE, pin: e.pin }
+    : grounds.has(e.comp) ? { comp: JOIN, pin: 0 } : { ...e });
+  const wires = circuit.wires.map(w => ({ id: w.id, a: remap(w.a), b: remap(w.b) }));
+  wires.push({ id: '__ohm_w', a: { comp: PROBE, pin: 1 }, b: { comp: REF, pin: 0 } });
+  const r = simulate({ comps, wires, seq: {} }, { noOhm: true });
+  if (!r.ok) return Infinity;
+  const red = r.nets.of.get(PROBE + ':0');
+  if (red == null) return Infinity;
+  const R = (r.v[red] || 0) / OHM_TEST_I;
+  return R > 1e8 ? Infinity : Math.max(0, R);
+}
+
+/* Lo que comparte el análisis transitorio (`transient.js`). */
+export { diodeParams, diodeI, diodeG, limitJunction, gauss, GMIN };
 
 function fail(code, warnings) {
   return { ok: false, error: code, warnings: warnings || [], el: new Map(), leds: new Map(), v: new Float64Array(1) };

@@ -1,10 +1,11 @@
-/* Comprobación de `dist/` en Chrome real: las 7 páginas responden, no hay
-   errores de consola y el laboratorio del entorno digital funciona. */
+/* Comprobación de `dist/` en Chrome real: las 11 páginas responden, no
+   hay errores de consola y el laboratorio del entorno digital funciona. */
 const { chromium } = require('./_pw.cjs');
 
 const BASE = (process.env.BW_URL || 'http://127.0.0.1:3110').replace(/\/+$/, '');
 const PAGES = ['start.html', 'home.html', 'index.html', 'protoboard.html',
-  'protoboard3d.html', 'simulador.html', 'digital.html'];
+  'protoboard3d.html', 'simulador.html', 'digital.html', 'login.html', 'projects.html',
+  'privacidad.html', 'condiciones.html'];
 
 (async () => {
   const browser = await chromium.launch({ channel: 'chrome' });

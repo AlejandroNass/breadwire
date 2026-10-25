@@ -646,6 +646,21 @@ async function run() {
   pasoA('mando de densidad');
   const dens = await loadPage('protoboard', phase);
   dens.module('configuration').setBoardSize(126);
+  /* Con «Más fácil» (de serie) cada posición del mando busca el montaje más
+     fácil a esa densidad: el reparto tiene que seguir creciendo con el mando.
+     Se prueban TRES posiciones y no seis porque cada una lanza el recocido
+     completo seis veces (base + cinco variantes con 1200 iteraciones): con
+     las seis, esta suite se iba a 4 minutos y medio. El paso fino del mando
+     lo comprueba el bloque de abajo, que recorre las seis posiciones con el
+     algoritmo de siempre y cuesta una décima parte. */
+  {
+    const at = v => { dens.get('balance').value = String(v); dens.get('balance').fire('change'); return dens.state.lastTranslation.balance; };
+    const easy = [10, 40, 95].map(v => Math.round(at(v).densityAfter * 100));
+    assert.ok(easy.every((d, i) => !i || d > easy[i - 1]), 'más fácil: el reparto crece con el mando: ' + easy.join(' → '));
+    assert.ok(easy[2] >= 90, 'más fácil: el 95 % sigue repartiendo por todo el tablero: ' + easy.join(' → '));
+  }
+  /* Las cifras exactas son las del algoritmo de siempre (sin «Más fácil»). */
+  dens.state.easiest = false;
   const atBalance = v => {
     dens.get('balance').value = String(v);
     dens.get('balance').fire('change');

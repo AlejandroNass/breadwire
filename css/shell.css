@@ -23,119 +23,73 @@ html header .hdr-settings{margin-left:auto;flex:none}
 html header .sim-brand + .dig-beta ~ .hdr-settings{margin-left:auto}
 
 /* ============================================================
-   Caja de pasos del traductor
+   Pasos del traductor (Esquema · 2D · 3D)
    ------------------------------------------------------------
-   Tres pasos numerados dentro de un marco con el color de acento, para
-   que se distingan de un vistazo. Dos colocaciones:
+   Las mismas pestañas que el entorno digital (`.sim-tabs` de sim.css,
+   copiadas aquí porque el traductor no carga sim.css): un grupo con
+   icono y nombre corto, la activa encendida en el color de acento.
 
-     .step-box            vertical  → encima de la paleta de componentes
-     .step-box--bar       horizontal → bajo la cabecera (protoboard y 3D)
+   Van FIJAS en el extremo derecho de la barra de herramientas, en el
+   mismo sitio en las tres pantallas, y la barra les reserva su hueco
+   (`padding-right`) para que ninguna herramienta pase por debajo. Así
+   no ocupan una franja propia ni se comen el lienzo. En pantallas
+   estrechas dejan de flotar y se ponen al final de la barra.
    ============================================================ */
-.step-box{
-  display:flex;
-  flex-direction:column;
-  gap:3px;
+.step-tabs{
+  display:inline-flex;
+  padding:2px;
+  gap:2px;
+  border-radius:9px;
+  background:var(--glass-control);
+  border:1px solid var(--glass-border);
   flex:none;
-  padding:6px;
-  border-radius:12px;
-  background:linear-gradient(180deg,rgba(var(--accent-rgb),.11),rgba(var(--accent-rgb),.03));
-  border:1px solid rgba(var(--accent-rgb),.30);
-  box-shadow:0 0 18px rgba(var(--accent-rgb),.09), inset 0 1px 0 rgba(var(--hair-rgb),.06);
 }
-
-.step-box a{
-  display:flex;
+.step-tabs .step-tab{
+  display:inline-flex;
   align-items:center;
-  gap:9px;
-  padding:7px 9px;
-  border-radius:8px;
-  border:1px solid transparent;
+  gap:7px;
+  padding:5px 13px;
+  border-radius:7px;
   color:var(--text-dim);
   text-decoration:none;
   font:500 13px var(--sans);
   line-height:1.2;
   white-space:nowrap;
-  transition:color .18s ease,background .18s ease,border-color .18s ease,box-shadow .18s ease;
-}
-.step-box a:hover{
-  color:var(--text);
-  background:rgba(var(--accent-rgb),.08);
-  border-color:rgba(var(--accent-rgb),.20);
-}
-.step-box a[aria-current="page"]{
-  color:var(--accent);
-  background:linear-gradient(180deg,rgba(var(--accent-rgb),.22),rgba(var(--accent-rgb),.07));
-  border-color:rgba(var(--accent-rgb),.42);
-  box-shadow:inset 0 0 0 1px rgba(var(--accent-rgb),.18), 0 0 14px rgba(var(--accent-rgb),.14);
-}
-
-/* El número del paso: un disco que se enciende en el paso actual. */
-.step-box .sb-n{
-  width:22px;height:22px;flex:none;
-  display:grid;place-items:center;
-  border-radius:50%;
-  font:700 11px var(--mono);
-  color:var(--text-mute);
-  background:var(--glass-control);
-  border:1px solid var(--glass-border);
   transition:all .18s ease;
 }
-.step-box a[aria-current="page"] .sb-n{
-  color:var(--accent-ink,#04150f);
-  background:var(--accent);
-  border-color:var(--accent);
-  box-shadow:0 0 10px rgba(var(--accent-rgb),.55);
+.step-tabs .step-tab:hover{color:var(--text)}
+.step-tabs .step-tab[aria-current="page"]{
+  background:linear-gradient(180deg,rgba(var(--accent-rgb),.2),rgba(var(--accent-rgb),.07));
+  color:var(--accent);
+  box-shadow:inset 0 0 0 1px rgba(var(--accent-rgb),calc(.3 * var(--glow,1)));
 }
-.step-box .sb-t{
-  min-width:0;
-  overflow:hidden;
-  text-overflow:ellipsis;
+.step-tabs .step-tab:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.step-tabs .ico{width:15px;height:15px;flex:none}
+
+/* Las inactivas, sólo el icono (el nombre va en el tooltip): la activa
+   dice dónde estás y el grupo ocupa la mitad, así cabe sin empujar las
+   herramientas a una segunda fila. */
+.step-tabs .step-tab:not([aria-current="page"]){padding:5px 10px}
+.step-tabs .step-tab:not([aria-current="page"]) .sb-t{display:none}
+
+/* 2D y 3D: fijas en el extremo derecho de la barra de herramientas,
+   alineadas con su primera fila. La barra les guarda el hueco. */
+html #toolbar{padding-right:176px}
+html #toolbar > .step-tabs{position:absolute;right:12px;top:9px}
+/* Esquema: arriba de la columna de la derecha (la paleta), en el mismo
+   rincón que en las otras dos pantallas. */
+#palette > .step-tabs{
+  position:sticky;top:0;z-index:3;
+  display:flex;width:max-content;
+  margin:12px 12px 2px auto;
+  backdrop-filter:blur(var(--blur-1));-webkit-backdrop-filter:blur(var(--blur-1));
 }
 
-/* ---------- colocación 1 · encima de la paleta de componentes ---------- */
-/* Se queda pegada arriba mientras se recorre la paleta. */
-#palette > .step-box{
-  position:sticky;
-  top:0;
-  z-index:3;
-  margin:12px 12px 2px;
-  background:linear-gradient(180deg,rgba(var(--accent-rgb),.13),rgba(var(--accent-rgb),.04)),var(--glass-1);
-  backdrop-filter:blur(var(--blur-1));
-  -webkit-backdrop-filter:blur(var(--blur-1));
+/* Estrecho: dejan de flotar y van al final de la barra, a la derecha. */
+@media (max-width:1100px){
+  html #toolbar{padding-right:12px}
+  html #toolbar > .step-tabs{position:static;margin-left:auto}
 }
-
-/* ---------- colocación 2 · bajo la cabecera (protoboard y 3D) ---------- */
-.step-box--bar{
-  flex-direction:row;
-  align-self:center;
-  margin:10px 12px 0;
-}
-.step-box--bar a{padding:6px 14px 6px 8px}
-.step-box--bar .sb-t{overflow:visible}
-
-/* ---------- pantallas estrechas ---------- */
-/* Por debajo de 980 px la paleta deja de ser una columna y pasa a ser una
-   banda inferior a todo el ancho (ver `css/editor.css`). La caja de pasos
-   se pone entonces en fila: tres botones horizontales ocupan 40 px en vez
-   de 134 y no se comen el lienzo. */
 @media (max-width:980px){
-  #palette > .step-box{
-    flex-direction:row;
-    flex-wrap:wrap;
-    justify-content:center;
-    position:static;
-  }
-  #palette > .step-box a{flex:1 1 auto;justify-content:center;min-width:120px}
-}
-
-@media (max-width:900px){
-  .step-box--bar{flex-wrap:wrap;justify-content:center}
-  .step-box--bar .sb-t{display:none}
-  .step-box--bar a{padding:7px}
-}
-
-/* Con muy poco ancho se queda sólo el número, que sigue diciendo el paso. */
-@media (max-width:520px){
-  .step-box .sb-t{display:none}
-  .step-box a{padding:7px}
+  #palette > .step-tabs{position:static;margin:10px auto 2px}
 }

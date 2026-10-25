@@ -98,6 +98,13 @@ const outPins = def => {
 
 async function run() {
   const { LAB_CHIPS, CHIP_GROUPS, plaTable } = await import(mod('catalog.js'));
+  /* Los integrados que el 24 oct se pasaron al patillaje del datasheet
+     conservan su lógica: estas pruebas, escritas con los números de pata
+     del 097, la siguen comprobando sobre la definición original. Las de
+     los chips cuya LÓGICA desmentía el chip real (74109, 74168, 7495,
+     74298, 74279, 74137, 74170, 74196) se retiraron de aquí: las cubre
+     `tests/datasheet.test.js` con los vectores del integrado real. */
+  const LEG = id => LAB_CHIPS[id].legacy || LAB_CHIPS[id];
   const L = await import(mod('engine.js'));
   const pines = JSON.parse(fs.readFileSync(
     path.resolve(__dirname, '..', 'SimuladorDigital_097', 'desencriptado', 'pines-097.json'), 'utf8'));
@@ -150,27 +157,8 @@ async function run() {
   });
 
   /* ---------- 2 · flip-flops JK ---------- */
-  test('74109: flanco de subida, CLR y PRE asíncronos', () => {
-    const t = bench(LAB_CHIPS['74109']);
-    t.v = { 1: 1, 2: 1, 3: 0, 4: 1, 5: 0, 15: 1, 14: 0, 13: 1, 12: 1, 11: 0 };
-    t.rise(5);
-    assert.equal(t.v[5] === 1 && t.def.outputs(t.v, t.s)[6], 1, 'J=1, K=0 → Q=1');
-    t.v[2] = 0; t.v[3] = 1; t.rise(5);
-    assert.equal(t.def.outputs(t.v, t.s)[6], 0, 'J=0, K=1 → Q=0');
-    t.v[2] = 1; t.v[3] = 1; t.rise(5);
-    assert.equal(t.def.outputs(t.v, t.s)[6], 1, 'J=K=1 → conmuta a 1');
-    t.rise(5);
-    assert.equal(t.def.outputs(t.v, t.s)[6], 0, 'J=K=1 → conmuta a 0');
-    t.v[1] = 0;
-    t.run();
-    assert.equal(t.def.outputs(t.v, t.s)[6], 0, 'CLR a 0 borra sin reloj');
-    t.v[1] = 1; t.v[4] = 0;
-    t.run();
-    assert.equal(t.def.outputs(t.v, t.s)[6], 1, 'PRE a 0 pone a 1 sin reloj');
-  });
-
   test('74112: flanco de bajada', () => {
-    const t = bench(LAB_CHIPS['74112']);
+    const t = bench(LEG('74112'));
     t.v = { 15: 1, 3: 1, 2: 0, 4: 1, 1: 1, 14: 1, 10: 0, 11: 1, 13: 1, 12: 1 };
     t.rise(1);
     assert.equal(t.def.outputs(t.v, t.s)[5], 0, 'con el flanco de subida no pasa nada');
@@ -179,7 +167,7 @@ async function run() {
   });
 
   test('7473: CLR activo a 0 y flanco de bajada', () => {
-    const t = bench(LAB_CHIPS['7473']);
+    const t = bench(LEG('7473'));
     t.v = { 2: 1, 3: 1, 4: 0, 1: 1, 13: 1, 11: 0, 10: 0, 12: 1 };
     t.fall(1);
     assert.equal(t.def.outputs(t.v, t.s)[5], 1, 'J=1, K=0 → Q=1');
@@ -225,24 +213,8 @@ async function run() {
     assert.equal(t.bits([14, 13, 12, 11]), 1);
   });
 
-  test('74168: cuenta arriba y abajo (U/D alto = arriba)', () => {
-    const t = bench(LAB_CHIPS['74168']);
-    t.v = { 1: 1, 2: 0, 7: 1, 9: 1, 10: 1 };
-    t.rise(2); t.v[2] = 0;
-    t.rise(2); t.v[2] = 0;
-    assert.equal(t.bits([14, 13, 12, 11]), 2, 'arriba: 2');
-    t.v[1] = 0;
-    t.rise(2); t.v[2] = 0;
-    assert.equal(t.bits([14, 13, 12, 11]), 1, 'abajo: 1');
-    t.v[1] = 1;
-    t.v[9] = 0;                        /* LOAD */
-    t.v[3] = 1; t.v[4] = 1;            /* A=B=1 → carga 3 */
-    t.rise(2); t.v[2] = 0;
-    assert.equal(t.bits([14, 13, 12, 11]), 3, 'carga en paralelo');
-  });
-
   test('74190: arriba/abajo con carga y habilitación', () => {
-    const t = bench(LAB_CHIPS['74190']);
+    const t = bench(LEG('74190'));
     t.v = { 1: 0, 4: 0, 5: 0, 9: 1, 10: 1, 11: 1, 14: 1, 15: 1 };
     t.rise(1); t.v[1] = 0;
     assert.equal(t.bits([2, 3, 6, 7]), 1, 'D/U bajo cuenta arriba');
@@ -302,7 +274,7 @@ async function run() {
 
   /* ---------- 5 · registros de desplazamiento ---------- */
   test('74165: carga en paralelo y desplaza hacia QH', () => {
-    const t = bench(LAB_CHIPS['74165']);
+    const t = bench(LEG('74165'));
     t.v = { 1: 0, 2: 0, 3: 0, 4: 1, 5: 0, 6: 0, 7: 0, 9: 0, 10: 0, 11: 0, 12: 0, 15: 0 };
     t.run();
     assert.equal(t.def.outputs(t.v, t.s)[13], 0, 'carga A=1 en el bit bajo');
@@ -312,7 +284,7 @@ async function run() {
   });
 
   test('74166: SH/LD a 0 carga, a 1 desplaza', () => {
-    const t = bench(LAB_CHIPS['74166']);
+    const t = bench(LEG('74166'));
     t.v = { 1: 1, 2: 0, 3: 0, 15: 0, 5: 1, 6: 0, 7: 0, 9: 0, 10: 0, 11: 0, 12: 0, 14: 0 };
     t.rise(2); t.v[2] = 0;
     assert.equal(t.def.outputs(t.v, t.s)[13], 0, 'carga H=0 en QH');
@@ -324,20 +296,9 @@ async function run() {
     assert.equal(t.def.outputs(t.v, t.s)[13], 1, 'a los 8 pulsos sale el SER');
   });
 
-  test('7495: MODE a 0 desplaza, a 1 carga', () => {
-    const t = bench(LAB_CHIPS['7495']);
-    t.v = { 9: 1, 8: 0, 3: 1, 4: 0, 5: 1, 6: 0 };
-    t.rise(8); t.v[8] = 0;
-    assert.equal(t.bits([10, 11, 12, 13]), 5, 'carga 0101');
-    t.v[9] = 0;
-    t.v[1] = 1;
-    t.rise(2); t.v[2] = 0;
-    assert.equal(t.bits([10, 11, 12, 13]), 10, 'desplaza y entra el 1');
-  });
-
   /* ---------- 6 · latches y registros D ---------- */
   test('7475: el latch sigue a D sólo con su habilitación', () => {
-    const t = bench(LAB_CHIPS['7475']);
+    const t = bench(LEG('7475'));
     t.v = { 4: 1, 3: 1 };
     t.run();
     assert.equal(t.def.outputs(t.v, t.s)[1], 1, 'G a 1 carga D=1');
@@ -377,31 +338,6 @@ async function run() {
     t.v[1] = 0;
     t.run();
     assert.equal(t.def.outputs(t.v, t.s)[5], 1, 'con E a 1 no escribe');
-  });
-
-  test('74298: multiplexor 2 a 1 con registro', () => {
-    const t = bench(LAB_CHIPS['74298']);
-    t.v = { 1: 0, 2: 0, 3: 1, 4: 0 };
-    t.rise(2); t.v[2] = 0;
-    assert.equal(t.def.outputs(t.v, t.s)[12], 1, 'S=0 elige D0');
-    t.v[1] = 1;
-    t.v[4] = 1;
-    t.rise(2); t.v[2] = 0;
-    assert.equal(t.def.outputs(t.v, t.s)[12], 1, 'S=1 elige D1');
-  });
-
-  test('74279: latch S-R con entradas activas a 0', () => {
-    const t = bench(LAB_CHIPS['74279']);
-    t.v = { 1: 1, 2: 1, 3: 1, 5: 1, 6: 1, 10: 1, 11: 1, 12: 1 };
-    t.v[1] = 0;
-    t.run();
-    assert.equal(t.def.outputs(t.v, t.s)[4], 1, 'S pone a 1');
-    t.v[1] = 1; t.v[2] = 0;
-    t.run();
-    assert.equal(t.def.outputs(t.v, t.s)[4], 0, 'R pone a 0');
-    t.v[2] = 1;
-    t.run();
-    assert.equal(t.def.outputs(t.v, t.s)[4], 0, 'sin S ni R conserva');
   });
 
   /* ---------- 7 · combinacionales ---------- */
@@ -445,49 +381,6 @@ async function run() {
     const f = o[9] | (o[10] << 1) | (o[11] << 2) | (o[13] << 3);
     assert.equal(f, 8, '3 + 5 = 8');
     assert.equal(o[16], 1, 'sin acarreo de salida (activo a 0)');
-  });
-
-  test('74137: la dirección se queda latcheada', () => {
-    const t = bench(LAB_CHIPS['74137']);
-    t.v = { 4: 0, 5: 0, 6: 0, 1: 1, 2: 0, 3: 0 };
-    t.rise(6);
-    assert.equal(t.def.outputs(t.v, t.s)[14], 0, 'Y1 con A=1');
-    t.v[1] = 0;
-    assert.equal(t.def.outputs(t.v, t.s)[14], 0, 'cambiar A no mueve la salida');
-    t.fall(6); t.rise(6);
-    assert.equal(t.def.outputs(t.v, t.s)[15], 0, 'con un flanco nuevo, Y0');
-  });
-
-  test('74170: escribe y lee palabras de 4 bits', () => {
-    const t = bench(LAB_CHIPS['74170']);
-    t.v = { 1: 0, 4: 1, 5: 0, 11: 1, 12: 0, 13: 1, 14: 0 };
-    t.rise(1);                        /* escribe 0101 en la palabra 1 */
-    t.v[2] = 1; t.v[3] = 0;           /* lee la palabra 1 */
-    const o = t.def.outputs(t.v, t.s);
-    assert.equal(o[6] | (o[7] << 1) | (o[9] << 2) | (o[10] << 3), 5, 'lee lo escrito');
-    t.v[2] = 0;
-    assert.equal(t.def.outputs(t.v, t.s)[6], 0, 'la palabra 0 sigue a 0');
-  });
-
-  test('74196: cuenta de décadas, carga y borrado (DIP-14)', () => {
-    /* Patas del 74196 de verdad: CLR 1, QA..QD 2..5, A 6, LOAD 8, B..D 9..11,
-       CP 12, CEP 13. Sale del binario del 097 (0xe patas) y del datasheet. */
-    const def = LAB_CHIPS['74196'];
-    assert.equal(def.pins, 14, 'DIP-14, no 16');
-    assert.equal(def.pinNames[7], 'GND');
-    assert.equal(def.pinNames[14], 'VCC');
-    const t = bench(def);
-    t.v = { 1: 1, 8: 1, 12: 0, 13: 1, 14: 1 };
-    for (let i = 0; i < 10; i++) { t.rise(12); t.v[12] = 0; }
-    assert.equal(t.bits([2, 3, 4, 5]), 0, 'diez pulsos → 0');
-    t.v[8] = 0;
-    t.v[6] = 1; t.v[9] = 0; t.v[10] = 0; t.v[11] = 0;
-    t.rise(12); t.v[12] = 0;
-    assert.equal(t.bits([2, 3, 4, 5]), 1, 'carga A=1');
-    t.v[8] = 1;
-    t.v[1] = 0;
-    t.run();
-    assert.equal(t.bits([2, 3, 4, 5]), 0, 'CLR borra');
   });
 
   test('los 88 integrados del 097 tienen las patas que dice el binario', () => {

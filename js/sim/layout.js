@@ -23,7 +23,8 @@ const MARGIN = 50;
 const LEAD = 54;          /* media longitud de la pieza, en unidades del tablero */
 
 const ORDER = {
-  vsource: 0, isource: 1, ground: 2, resistor: 3, diode: 4, led: 5, switch: 6
+  vsource: 0, fgen: 0.5, isource: 1, ground: 2, resistor: 3, capacitor: 3.4, inductor: 3.6,
+  diode: 4, led: 5, switch: 6, meter: 7
 };
 
 export function layout(circuit) {

@@ -1,0 +1,408 @@
+{
+ "version": 1,
+ "types": {
+  "battery": {
+   "name": "Batería",
+   "prefix": "BT",
+   "pins": [
+    "+",
+    "-"
+   ],
+   "note": "Pila de 9 V. + = positivo, - = negativo (GND).",
+   "value": "9V"
+  },
+  "vsource": {
+   "name": "Fuente V",
+   "prefix": "V",
+   "pins": [
+    "+",
+    "-"
+   ],
+   "note": "Fuente de tensión continua de laboratorio. + y -.",
+   "value": "5V"
+  },
+  "isource": {
+   "name": "Fuente A",
+   "prefix": "I",
+   "pins": [
+    "+",
+    "-"
+   ],
+   "note": "Fuente de corriente continua. La corriente sale por +.",
+   "value": "10mA"
+  },
+  "vsource_ac": {
+   "name": "Fuente V senoidal",
+   "prefix": "VAC",
+   "pins": [
+    "+",
+    "-"
+   ],
+   "note": "Fuente de tensión alterna senoidal de baja tensión (máx. 24 V). + y -.",
+   "value": "12V"
+  },
+  "isource_ac": {
+   "name": "Fuente A senoidal",
+   "prefix": "IAC",
+   "pins": [
+    "+",
+    "-"
+   ],
+   "note": "Fuente de corriente alterna senoidal. + y -.",
+   "value": "10mA"
+  },
+  "diode": {
+   "name": "Diodo",
+   "prefix": "DD",
+   "pins": [
+    "A",
+    "K"
+   ],
+   "note": "Diodo rectificador 1N4007. A = ánodo, K = cátodo (franja).",
+   "value": ""
+  },
+  "led": {
+   "name": "LED",
+   "prefix": "D",
+   "pins": [
+    "A",
+    "K"
+   ],
+   "note": "LED de 5 mm. A = ánodo (pata larga), K = cátodo. SIEMPRE con resistencia en serie. color: rojo, verde, amarillo, naranja, azul o blanco.",
+   "value": ""
+  },
+  "resistor": {
+   "name": "Resistencia",
+   "prefix": "R",
+   "pins": [
+    "1",
+    "2"
+   ],
+   "note": "Resistencia. value en ohmios: 220, 4.7k, 1M.",
+   "value": "1k"
+  },
+  "potentiometer": {
+   "name": "Potenciómetro",
+   "prefix": "P",
+   "pins": [
+    "A",
+    "W",
+    "B"
+   ],
+   "note": "Potenciómetro. A y B los extremos, W el cursor.",
+   "value": "10k"
+  },
+  "pushbutton": {
+   "name": "Pulsador",
+   "prefix": "SW",
+   "pins": [
+    "1a",
+    "1b",
+    "2a",
+    "2b"
+   ],
+   "note": "Pulsador de 4 patas: 1a-1b unidas por dentro, 2a-2b unidas por dentro; al pulsar une el lado 1 con el 2. Basta con usar 1a y 2a.",
+   "value": ""
+  },
+  "switch": {
+   "name": "Interruptor",
+   "prefix": "INT",
+   "pins": [
+    "1",
+    "2"
+   ],
+   "note": "Interruptor de dos patas.",
+   "value": ""
+  },
+  "npn": {
+   "name": "Transistor NPN",
+   "prefix": "Q",
+   "pins": [
+    "B",
+    "C",
+    "E"
+   ],
+   "note": "Transistor NPN 2N3904 / BC547. B base (siempre con resistencia), C colector, E emisor.",
+   "value": ""
+  },
+  "pnp": {
+   "name": "Transistor PNP",
+   "prefix": "Q",
+   "pins": [
+    "B",
+    "C",
+    "E"
+   ],
+   "note": "Transistor PNP 2N3906 / BC557. B base, C colector, E emisor.",
+   "value": ""
+  },
+  "transistor": {
+   "name": "Transistor configurable",
+   "prefix": "Q",
+   "pins": [
+    "B",
+    "C",
+    "E"
+   ],
+   "note": "Transistor configurable (NPN o PNP). B, C, E.",
+   "value": ""
+  },
+  "capacitor": {
+   "name": "Capacitor",
+   "prefix": "C",
+   "pins": [
+    "1",
+    "2"
+   ],
+   "note": "Condensador cerámico sin polaridad. value: 100n, 1u.",
+   "value": "100n"
+  },
+  "capacitor_el": {
+   "name": "Cap. electrolítico",
+   "prefix": "C",
+   "pins": [
+    "+",
+    "-"
+   ],
+   "note": "Condensador electrolítico CON polaridad: + al lado de más tensión. value: 10u, 100u.",
+   "value": "10u"
+  },
+  "inductor": {
+   "name": "Inductor",
+   "prefix": "L",
+   "pins": [
+    "1",
+    "2"
+   ],
+   "note": "Bobina. value: 10m (henrios).",
+   "value": "10m"
+  },
+  "fuse": {
+   "name": "Fusible",
+   "prefix": "F",
+   "pins": [
+    "1",
+    "2"
+   ],
+   "note": "Fusible.",
+   "value": ""
+  },
+  "thermistor": {
+   "name": "Termistor",
+   "prefix": "TH",
+   "pins": [
+    "1",
+    "2"
+   ],
+   "note": "Termistor NTC (resistencia que baja con la temperatura).",
+   "value": "10k"
+  },
+  "photodiode": {
+   "name": "Fotodiodo",
+   "prefix": "PD",
+   "pins": [
+    "A",
+    "K"
+   ],
+   "note": "Fotodiodo. A ánodo, K cátodo; en inversa conduce con la luz.",
+   "value": ""
+  },
+  "zener": {
+   "name": "Diodo zener",
+   "prefix": "DZ",
+   "pins": [
+    "A",
+    "K"
+   ],
+   "note": "Diodo zener. A ánodo, K cátodo; en inversa fija su tensión.",
+   "value": "5.1V"
+  },
+  "buzzer": {
+   "name": "Buzzer",
+   "prefix": "BZ",
+   "pins": [
+    "1",
+    "2"
+   ],
+   "note": "Zumbador. 1 = +, 2 = -.",
+   "value": ""
+  },
+  "ldr": {
+   "name": "Fotorresistencia (LDR)",
+   "prefix": "LD",
+   "pins": [
+    "1",
+    "2"
+   ],
+   "note": "Fotorresistencia (LDR): baja su resistencia con la luz. Para detectar oscuridad, en divisor con una resistencia.",
+   "value": ""
+  },
+  "motor": {
+   "name": "Motor DC",
+   "prefix": "M",
+   "pins": [
+    "+",
+    "-"
+   ],
+   "note": "Motor de continua pequeño. Para manejarlo desde Arduino, con transistor y diodo de rueda libre.",
+   "value": ""
+  },
+  "regulator": {
+   "name": "Regulador 7805",
+   "prefix": "U",
+   "pins": [
+    "IN",
+    "GND",
+    "OUT"
+   ],
+   "note": "Regulador 7805: IN entrada (7-25 V), GND, OUT = 5 V. Con 330 nF de IN a GND y 100 nF de OUT a GND.",
+   "value": ""
+  },
+  "lm311": {
+   "name": "Comparador LM311",
+   "prefix": "U",
+   "pins": [
+    "GND",
+    "IN+",
+    "IN-",
+    "VCC-",
+    "BAL",
+    "STRB",
+    "OUT",
+    "VCC+"
+   ],
+   "note": "Comparador LM311 (DIP-8). VCC+ al +, GND y VCC- a masa; salida en colector abierto: OUT necesita resistencia a VCC+. BAL y STRB se pueden dejar sin conectar.",
+   "value": ""
+  },
+  "lm358": {
+   "name": "Op-amp doble LM358",
+   "prefix": "U",
+   "pins": [
+    "OUT1",
+    "IN1-",
+    "IN1+",
+    "GND",
+    "IN2+",
+    "IN2-",
+    "OUT2",
+    "VCC"
+   ],
+   "note": "Doble amplificador operacional LM358 (DIP-8). VCC al +, GND a masa. Si la segunda mitad no se usa, IN2+ a GND y OUT2 a IN2-.",
+   "value": ""
+  },
+  "opamp": {
+   "name": "Amplificador operacional",
+   "prefix": "U",
+   "pins": [
+    "IN+",
+    "IN-",
+    "OUT",
+    "VCC+",
+    "VCC-"
+   ],
+   "note": "Amplificador operacional genérico. IN+, IN-, OUT, VCC+ y VCC-.",
+   "value": ""
+  },
+  "acs712": {
+   "name": "Sensor de corriente ACS712",
+   "prefix": "U",
+   "pins": [
+    "IP+",
+    "IP-",
+    "VCC",
+    "GND",
+    "OUT"
+   ],
+   "note": "Sensor de corriente ACS712: la corriente a medir entra por IP+ y sale por IP-; VCC a 5 V, GND, OUT la medida.",
+   "value": ""
+  },
+  "transformer": {
+   "name": "Transformador",
+   "prefix": "TR",
+   "pins": [
+    "P1",
+    "P2",
+    "S1",
+    "S2"
+   ],
+   "note": "Transformador: P1-P2 primario, S1-S2 secundario. NUNCA conectar el primario a la red de 230 V en una protoboard.",
+   "value": ""
+  },
+  "bridge": {
+   "name": "Puente rectificador",
+   "prefix": "BR",
+   "pins": [
+    "AC1",
+    "AC2",
+    "+",
+    "-"
+   ],
+   "note": "Puente rectificador: AC1 y AC2 la entrada alterna, + y - la salida.",
+   "value": ""
+  },
+  "mcu": {
+   "name": "Arduino UNO",
+   "prefix": "A",
+   "pins": [
+    "SCL",
+    "SDA",
+    "AREF",
+    "GND",
+    "D13",
+    "D12",
+    "D11",
+    "D10",
+    "D9",
+    "D8",
+    "D7",
+    "D6",
+    "D5",
+    "D4",
+    "D3",
+    "D2",
+    "D1",
+    "D0",
+    "ICSP-MISO",
+    "ICSP-SCK",
+    "ICSP-RESET",
+    "ICSP-VCC",
+    "ICSP-MOSI",
+    "ICSP-GND",
+    "IOREF",
+    "RESET",
+    "3V3",
+    "5V",
+    "GND1",
+    "GND2",
+    "VIN",
+    "A0",
+    "A1",
+    "A2",
+    "A3",
+    "A4",
+    "A5"
+   ],
+   "note": "Arduino UNO. Pines digitales D0-D13 (D0 y D1 son el puerto serie: no usarlos), analógicos A0-A5, 5V, 3V3, VIN, GND (o GND1/GND2). Solo se escriben en pins los que se usan.",
+   "value": ""
+  },
+  "display": {
+   "name": "Display LCD 16×2",
+   "prefix": "LCD",
+   "pins": [
+    "VSS",
+    "VDD",
+    "V0",
+    "RS",
+    "E",
+    "D4",
+    "D5",
+    "D6",
+    "D7",
+    "A",
+    "K"
+   ],
+   "note": "LCD 16x2 en modo de 4 bits: VSS a GND, VDD a 5 V, V0 al cursor de un potenciómetro, RS, E, D4-D7 a pines del Arduino, A (luz) con resistencia a 5 V, K a GND.",
+   "value": ""
+  }
+ }
+}

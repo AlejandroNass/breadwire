@@ -63,7 +63,7 @@ export function initModulePicker(opts) {
       b.dataset.vr = String(vr);
       b.dataset.vc = String(vc);
       b.title = sizeLabel(s.rows, s.cols);
-      b.setAttribute('role', 'gridcell');
+      b.setAttribute('role', 'menuitemradio');
       b.setAttribute('aria-label', sizeLabel(s.rows, s.cols) + ' protoboards');
       grid.appendChild(b);
       cells.push(b);
@@ -78,7 +78,11 @@ export function initModulePicker(opts) {
     };
   }
 
-  /* Estado confirmado + previsualización en vivo mientras se pasa el ratón. */
+  /* Estado confirmado + previsualización en vivo mientras se pasa el ratón.
+     El «marcado» (`aria-checked`) es **una sola** casilla: la esquina de la
+     matriz confirmada, que es justo la que se pulsa para pedir ese tamaño.
+     La previsualización del ratón no lo mueve: si lo moviera, un lector de
+     pantalla anunciaría nueve opciones marcadas a la vez. */
   function paint(rows, cols, live) {
     const com = committed();
     cells.forEach(c => {
@@ -86,7 +90,7 @@ export function initModulePicker(opts) {
       const inLive = cellInRect(vr, vc, rows, cols);
       c.classList.toggle('on', cellInRect(vr, vc, com.rows, com.cols));
       c.classList.toggle('live', !!live && inLive);
-      c.setAttribute('aria-selected', String(inLive));
+      c.setAttribute('aria-checked', String(vr === com.rows - 1 && vc === com.cols - 1));
     });
     const txt = sizeLabel(rows, cols);
     if (labEl) labEl.textContent = txt;

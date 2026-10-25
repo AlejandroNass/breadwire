@@ -21,7 +21,7 @@
 
 import { LAB_CHIPS } from './catalog.js';
 import { CHIPS, chipForGate } from '../gates.js';
-import { buildBoard, pinHole, MAX_BANDS, BOARD, boardSize, stripSlots } from '../board.js';
+import { buildBoard, pinHole, MAX_BANDS, BOARD, boardSize, stripSlots, UNO_PIN_COUNT, unoXY } from '../board.js';
 import {
   LIB_DEFS, libPins, libState, resetLibState, evalLib, nextLib, isSequential, edgeOf,
   isAstable, toggleTimer, defaultParams, clockTiming, clockPhaseStart
@@ -44,6 +44,11 @@ export function createLab() {
        ticks, igual que la «tick frequency» de Logisim. */
     tickHz: 1,
     lastPins: new Map(),
+    /* Buses de la placa: un grupo de cables que van juntos y se dibujan
+       como una sola línea gruesa con derivaciones, que es lo que hace
+       un bus de 8 en Logisim. Eléctricamente no cambia nada: cada bit
+       sigue siendo su cable y su red. */
+    buses: [],
     errors: []
   };
 }
@@ -403,6 +408,41 @@ export function addDisplay(lab, name, activeLow = true) {
   return comp;
 }
 
+/* ---------- Arduino Uno ----------
+   El micro es una pieza más de la placa: tiene sus 26 patas (D0–D13 son
+   1–14, A0–A5 son 15–20; 21 = 5V, 22/23/26 = GND, 24 = 3V3, 25 = VIN) y
+   su sketch viaja en `code`, como en CRUMB, donde el texto del programa
+   va dentro de la pieza al guardar el montaje. Lo que se ejecuta —el
+   micro con su reloj— vive en `_mcu` y no se guarda (el guion bajo lo
+   deja fuera del archivo). */
+export const MCU_PWR = { 21: 'VCC', 24: 'VCC', 22: 'GND', 23: 'GND', 26: 'GND' };
+
+export function addMcu(lab, code = '', name = null) {
+  const comp = { id: nextId(lab, 'ARD'), kind: 'mcu', board: 'uno', code, name: name || null };
+  lab.comps.push(comp);
+  return comp;
+}
+
+/* Patilla del núcleo de Arduino (0–19) ↔ pata del laboratorio (1–20). */
+export const mcuLabPin = ioPin => ioPin + 1;
+
+/* Nivel que LEE el micro en una pata de entrada: el de la red si alguien
+   la mueve; al aire, 1 con INPUT_PULLUP y 0 con INPUT (una entrada CMOS
+   al aire no vale nada fijo; 0 es lo que suele leerse y lo que lee CRUMB,
+   que muestrea 0 V en un nodo sin fuente). */
+export function mcuReadPin(lab, comp, ioPin) {
+  const mcu = comp._mcu;
+  const net = lab.netOf ? lab.netOf(comp.id, mcuLabPin(ioPin)) : null;
+  if (net === 'VCC') return 1;
+  if (net === 'GND') return 0;
+  if (net && lab.values && lab.values.has(net)) {
+    /* Si la red sólo la mueve ESTE micro como entrada, no hay valor ajeno. */
+    const own = lab.drivers && lab.drivers.get(net) === comp.id + ':' + mcuLabPin(ioPin);
+    if (!own) return lab.values.get(net) ? 1 : 0;
+  }
+  return mcu && mcu.mode[ioPin] === 2 ? 1 : 0;
+}
+
 export function removeComp(lab, id) {
   lab.comps = lab.comps.filter(c => c.id !== id);
   lab.wires = lab.wires.filter(w => w.a.comp !== id && w.b.comp !== id);
@@ -426,20 +466,165 @@ export function clearLab(lab) {
   return lab;
 }
 
-export function addWire(lab, a, b) {
+/* Un cable puede llevar puntos de paso (`via`), que es el `wirePoints`
+   del `WiringTool` de CRUMB: el hilo no va recto del primer agujero al
+   último, sino que se dobla donde el que monta lo ha doblado.
+
+   Son puntos de PLIEGUE, no conexiones: el cable pasa POR ENCIMA de la
+   placa y sólo une sus dos extremos. Un cable que atraviesa un agujero
+   sin terminar en él no toca nada, igual que en una protoboard de
+   verdad — por eso no entran en la unión de redes de `settle()`.
+
+   Se guardan en coordenadas de placa (las mismas de `holeXY`), que es
+   lo único que entienden las dos vistas por igual. */
+export function addWire(lab, a, b, via) {
   if (!a || !b) return null;
-  if (a.comp === b.comp && a.pin === b.pin) return null;
-  const dup = lab.wires.some(w =>
-    (w.a.comp === a.comp && w.a.pin === a.pin && w.b.comp === b.comp && w.b.pin === b.pin) ||
-    (w.b.comp === a.comp && w.b.pin === a.pin && w.a.comp === b.comp && w.a.pin === b.pin));
+  /* Se compara por `endKey` y no por comp/pin: un extremo puede ser un
+     agujero libre, que no tiene ni comp ni pin. */
+  const ka = endKey(a), kb = endKey(b);
+  if (ka === kb) return null;
+  const dup = lab.wires.some(w => {
+    const wa = endKey(w.a), wb = endKey(w.b);
+    return (wa === ka && wb === kb) || (wa === kb && wb === ka);
+  });
   if (dup) return null;
-  const w = { id: nextId(lab, 'w'), a: { comp: a.comp, pin: a.pin }, b: { comp: b.comp, pin: b.pin } };
+  const w = { id: nextId(lab, 'w'), a: snapEnd(a), b: snapEnd(b) };
+  const pts = cleanVia(via);
+  if (pts.length) w.via = pts;
   lab.wires.push(w);
   return w;
 }
 
+/* Un extremo saneado: sólo los campos que significan algo. Una pata es
+   `{comp, pin}`; un agujero, `{col, row, band}`; un riel, además `rail`. */
+function snapEnd(e) {
+  if (e.comp != null) return { comp: e.comp, pin: e.pin };
+  if (e.rail) {
+    return { rail: e.rail, row: e.row === '+' ? '+' : '−', col: e.col, band: e.band || 0 };
+  }
+  return { col: e.col, row: e.row, band: e.band || 0 };
+}
+
+/* Puntos de paso saneados: sólo números finitos y sin repetir el
+   anterior (dos pliegues en el mismo sitio no doblan nada y dejan un
+   tramo de longitud cero, que revienta la curva de tres.js).
+
+   Se guarda además de qué AGUJERO sale el pliegue cuando se sabe: eso es
+   lo que lo hace eléctrico (`buildNets` cuelga la cadena del cable de
+   cada uno). Un pliegue sin agujero es sólo un doblez en el aire. */
+export function cleanVia(via) {
+  const out = [];
+  for (const p of (via || [])) {
+    if (!p || !Number.isFinite(p.x) || !Number.isFinite(p.y)) continue;
+    const last = out[out.length - 1];
+    if (last && Math.abs(last.x - p.x) < 0.5 && Math.abs(last.y - p.y) < 0.5) continue;
+    const q = { x: Math.round(p.x * 100) / 100, y: Math.round(p.y * 100) / 100 };
+    if (Number.isFinite(p.col) && p.row) {
+      q.col = p.col;
+      q.row = p.row;
+      q.band = p.band || 0;
+      if (p.rail) q.rail = p.rail;
+    }
+    out.push(q);
+  }
+  return out;
+}
+
 export function removeWire(lab, id) {
   lab.wires = lab.wires.filter(w => w.id !== id);
+  /* Un bus sin cables no es un bus: al quitar un cable se encoge, y si
+     le quedan menos de dos se deshace solo. Si no, el dibujo enseñaría
+     una línea con derivaciones que no van a ninguna parte. */
+  if (!lab.buses) lab.buses = [];
+  for (const b of lab.buses) b.wires = b.wires.filter(x => x !== id);
+  lab.buses = lab.buses.filter(b => b.wires.length >= 2);
+}
+
+/* ---------- buses ---------- */
+/* El bus al que pertenece un cable, o null. */
+export function busOfWire(lab, wireId) {
+  for (const b of (lab.buses || [])) {
+    if (b.wires.includes(wireId)) return b;
+  }
+  return null;
+}
+
+/* Los cables que forman el bus de un cable, sin agrupar todavía.
+   La regla es la de un puerto de verdad: cables entre **los mismos dos
+   componentes** que se mueven en paralelo (el mismo desplazamiento de
+   pata en los dos extremos) y que forman una racha contigua. Así, de un
+   integrado a otro, las ocho patas 3..10 se agrupan y una pata suelta
+   que va a otro sitio no entra en el bus por error. */
+export function busRun(lab, wireId, maxBits = 8) {
+  const start = lab.wires.find(w => w.id === wireId);
+  if (!start) return [];
+  const A = start.a.comp, B = start.b.comp;
+  /* Un cable de un componente consigo mismo no es un bus paralelo. */
+  if (A === B) return [start];
+
+  const offsets = new Map([[0, start]]);
+  for (const w of lab.wires) {
+    if (w.id === start.id) continue;
+    let oa, ob;
+    if (w.a.comp === A && w.b.comp === B) { oa = w.a.pin; ob = w.b.pin; }
+    else if (w.a.comp === B && w.b.comp === A) { oa = w.b.pin; ob = w.a.pin; }
+    else continue;
+    const d = oa - start.a.pin;
+    if (ob - start.b.pin !== d) continue;
+    if (!offsets.has(d)) offsets.set(d, w);
+  }
+
+  let lo = 0, hi = 0;
+  while (offsets.has(lo - 1)) lo--;
+  while (offsets.has(hi + 1)) hi++;
+  /* Tope de anchura: se recorta el lado que más pase, para no perder el
+     cable que el usuario acaba de pulsar. */
+  while (hi - lo + 1 > maxBits) {
+    if (-lo >= hi) lo++; else hi--;
+  }
+
+  const run = [];
+  for (let d = lo; d <= hi; d++) run.push(offsets.get(d));
+  return run;
+}
+
+/* Crea el bus. Devuelve null si los cables no lo permiten (menos de dos,
+   de sitios distintos, o alguno ya metido en otro bus). */
+export function addBus(lab, wireIds) {
+  const ids = [...new Set(wireIds || [])];
+  const ws = ids.map(id => lab.wires.find(w => w.id === id)).filter(Boolean);
+  if (ws.length < 2) return null;
+  if (ws.some(w => busOfWire(lab, w.id))) return null;
+
+  const a0 = ws[0].a.comp, b0 = ws[0].b.comp;
+  for (const w of ws) {
+    const directo = w.a.comp === a0 && w.b.comp === b0;
+    const cruzado = w.a.comp === b0 && w.b.comp === a0;
+    if (!directo && !cruzado) return null;
+  }
+  if (a0 === b0) return null;
+
+  if (!lab.buses) lab.buses = [];
+  const bus = { id: nextId(lab, 'B'), wires: ws.map(w => w.id) };
+  lab.buses.push(bus);
+  return bus;
+}
+
+/* Deshace el grupo y deja los cables como estaban: sueltos. */
+export function ungroupBus(lab, id) {
+  const n = (lab.buses || []).length;
+  lab.buses = (lab.buses || []).filter(b => b.id !== id);
+  return lab.buses.length !== n;
+}
+
+/* Borra el bus **y sus cables**: es lo que hace Supr sobre un bus. */
+export function removeBus(lab, id) {
+  const bus = (lab.buses || []).find(b => b.id === id);
+  if (!bus) return false;
+  const ids = [...bus.wires];
+  ungroupBus(lab, id);
+  for (const w of ids) lab.wires = lab.wires.filter(x => x.id !== w);
+  return true;
 }
 
 /* Patas de una pieza. Los integrados tienen las suyas; las piezas
@@ -450,12 +635,52 @@ export function pinsOf(comp) {
     return def ? Array.from({ length: def.pins }, (_, i) => i + 1) : [];
   }
   if (comp.kind === 'module') return boardPins(comp).map((_, i) => i + 1);
+  if (comp.kind === 'mcu') return Array.from({ length: UNO_PIN_COUNT }, (_, i) => i + 1);
   return [1];
 }
 
 /* ---------- nets ---------- */
 function endpoint(comp, pin) {
   return comp + ':' + pin;
+}
+
+/* ---------- las tiras de la protoboard ----------
+   Una protoboard no une PATAS: une AGUJEROS. Cada columna tiene dos
+   tiras de cinco —filas a–e arriba, f–j abajo, separadas por el canal— y
+   cada riel es una tira corrida de punta a punta.
+
+   Hasta el 25 oct el motor unía sólo los dos extremos de cada cable, así
+   que dos puentes metidos en la misma columna no se enteraban el uno del
+   otro y una pata no veía el puente que entraba en su tira. Eso no es una
+   protoboard: es un montaje con cables explícitos. */
+export function holeKey(col, row, band = 0) {
+  /* `BOARD.rows` va de la a a la j y el canal cae entre la e y la f, así
+     que media tabla es la fila 5. */
+  const ri = BOARD.rows.indexOf(row);
+  return 'H:' + col + ':' + (ri >= 5 ? 'B' : 'T') + ':' + (band || 0);
+}
+
+export function railKey(side, sign, band = 0) {
+  return 'R:' + side + ':' + (sign === '+' ? '+' : '−') + ':' + (band || 0);
+}
+
+/* Clave de un extremo de cable: una pata, un agujero libre o un agujero
+   de riel. Es lo que permite que un cable termine en un agujero en vez
+   de tener que ir de pata a pata. */
+export function endKey(e) {
+  if (!e) return '?';
+  if (e.comp != null) return 'p:' + e.comp + ':' + e.pin;
+  if (e.rail) return 'r:' + e.rail + ':' + (e.row === '+' ? '+' : '−') + ':' + (e.band || 0);
+  return 'h:' + e.col + ':' + e.row + ':' + (e.band || 0);
+}
+
+/* Nodo eléctrico de un extremo de cable. */
+function nodeOf(e) {
+  if (!e) return null;
+  if (e.comp != null) return endpoint(e.comp, e.pin);
+  if (e.rail) return railKey(e.rail, e.row === '+' ? '+' : '−', e.band || 0);
+  if (Number.isFinite(e.col) && e.row) return holeKey(e.col, e.row, e.band || 0);
+  return null;
 }
 
 export function buildNets(lab) {
@@ -476,7 +701,47 @@ export function buildNets(lab) {
     for (const p of pinsOf(c)) find(endpoint(c.id, p));
   }
 
-  for (const w of lab.wires) union(endpoint(w.a.comp, w.a.pin), endpoint(w.b.comp, w.b.pin));
+  /* Cada pata que cae en un agujero se cuelga de la tira de ese agujero.
+     Un DIP va a caballo del canal, así que sus patas caen en columnas
+     distintas y ninguna comparte tira con otra: no hay cortocircuitos
+     nuevos. Lo que sí cambia —y es lo que faltaba— es que un puente
+     metido en esa misma columna ahora sí cuenta.
+
+     Sólo los integrados y los módulos de biblioteca se montan en
+     agujeros. Interruptores, LED y displays viven en las tiras laterales
+     y su pata es un terminal, no un agujero: ésos no se cuelgan de nada. */
+  for (const c of lab.comps) {
+    if (c.kind !== 'chip' && c.kind !== 'module') continue;
+    const def = chipDef(c.type);
+    if (!def) continue;
+    /* `pinHole` busca la definición en `chip.chip`/`chip.def`, y una
+       pieza del laboratorio la tiene en `type`: se le pasa ya resuelta o
+       revienta leyendo `pins` de un nulo. */
+    const geom = { col: c.col, band: c.band, rot: c.rot, def };
+    for (const p of pinsOf(c)) {
+      const h = pinHole(geom, p);
+      if (h) union(endpoint(c.id, p), holeKey(h.col, h.row, h.band || 0));
+    }
+  }
+
+  /* Cables: cada extremo puede ser una pata, un agujero libre o un
+     agujero de riel, y los PLIEGUES también cuentan. Un puente que pasa
+     por un agujero está enchufado en él —eso es lo que hace un jumper de
+     verdad—, así que un cable es una cadena de nodos, no dos. */
+  for (const w of lab.wires) {
+    const chain = [nodeOf(w.a)];
+    for (const v of (w.via || [])) {
+      /* Un pliegue puede estar en un agujero de la matriz o en un riel, y
+         son dos tiras distintas: el riel es corrido y el agujero sólo une
+         su columna. Confundirlos metía el riel dentro de una columna. */
+      if (v.rail) chain.push(railKey(v.rail, v.row === '+' ? '+' : '−', v.band || 0));
+      else if (Number.isFinite(v.col) && v.row) chain.push(holeKey(v.col, v.row, v.band || 0));
+    }
+    chain.push(nodeOf(w.b));
+    for (let i = 1; i < chain.length; i++) {
+      if (chain[i - 1] && chain[i]) union(chain[i - 1], chain[i]);
+    }
+  }
 
   /* Los interruptores cerrados son un cable más. */
   for (const c of lab.comps) {
@@ -491,17 +756,28 @@ export function buildNets(lab) {
         union(endpoint(c.id, def.vcc), 'VCC');
         union(endpoint(c.id, def.gnd), 'GND');
       }
+    } else if (c.kind === 'mcu') {
+      for (const [p, rail] of Object.entries(MCU_PWR)) union(endpoint(c.id, Number(p)), rail);
     } else if (c.kind === 'vcc') union(endpoint(c.id, 1), 'VCC');
     else if (c.kind === 'gnd') union(endpoint(c.id, 1), 'GND');
   }
 
   const netOfRoot = new Map();
   let n = 0;
-  const netOf = (comp, pin) => {
-    const root = find(endpoint(comp, pin));
+  /* Nombre de red de un NODO cualquiera (pata, agujero o riel). `netOf`
+     es el atajo de una pata, que es lo que preguntan casi todos. */
+  const netOfNode = key => {
+    const root = find(key);
     if (root === 'VCC' || root === 'GND') return root;
     if (!netOfRoot.has(root)) netOfRoot.set(root, 'N' + (++n));
     return netOfRoot.get(root);
+  };
+  const netOf = (comp, pin) => netOfNode(endpoint(comp, pin));
+  /* Y el de un EXTREMO DE CABLE, que puede no ser una pata: desde las
+     tiras un cable puede terminar en un agujero libre o en un riel. */
+  const netOfEnd = e => {
+    const k = nodeOf(e);
+    return k ? netOfNode(k) : null;
   };
 
   const nets = new Map();
@@ -512,7 +788,7 @@ export function buildNets(lab) {
       nets.get(net).push({ comp: c.id, pin: p });
     }
   }
-  return { netOf, nets, find };
+  return { netOf, netOfNode, netOfEnd, nets, find };
 }
 
 /* ---------- simulación ---------- */
@@ -607,7 +883,7 @@ function prevOf(lab, comp) {
 
 /* Resuelve el circuito. Devuelve valores por net y por pata. */
 export function settle(lab) {
-  const { netOf, nets } = buildNets(lab);
+  const { netOf, netOfEnd, nets } = buildNets(lab);
   const values = new Map([['VCC', 1], ['GND', 0]]);
   const errors = [];
   const drivers = new Map([['VCC', 'VCC'], ['GND', 'GND']]);
@@ -623,6 +899,18 @@ export function settle(lab) {
         : (c.value ? 1 : 0);
     values.set(net, val);
     if (!drivers.has(net)) drivers.set(net, c.id);
+  }
+
+  /* Las patas de salida del micro mandan sobre su red como lo haría un
+     integrado: con el mismo control de conflictos (una salida a 1 contra
+     otra a 0 es un cortocircuito, y se dice). Van antes que los
+     integrados porque no dependen de nada: el sketch ya las ha escrito. */
+  for (const c of lab.comps) {
+    if (c.kind !== 'mcu' || !c._mcu) continue;
+    const m = c._mcu;
+    const out = {};
+    for (let p = 0; p < m.mode.length; p++) if (m.mode[p] === 1) out[p + 1] = m.out[p];
+    writeOutputs(c, out, netOf, values, errors, drivers);
   }
 
   const tickNo = ++lab.tick;
@@ -702,10 +990,10 @@ export function settle(lab) {
       }
       continue;
     }
-    if (c.kind === 'module') {
+    if (c.kind === 'module' || c.kind === 'mcu') {
       for (const p of pinsOf(c)) {
         const net = netOf(c.id, p);
-        pinValues.set(c.id + ':' + p, net && values.has(net) ? (values.get(net) ? 1 : 0) : 0);
+        pinValues.set(c.id + ':' + p, net === 'VCC' ? 1 : net && values.has(net) ? (values.get(net) ? 1 : 0) : 0);
       }
       continue;
     }
@@ -723,7 +1011,11 @@ export function settle(lab) {
   lab.lastPins = pinValues;
   lab.errors = errors;
   lab.netOf = netOf;
+  /* El de un extremo suelto: lo usa `labToBoard` para colorear un cable
+     que termina en un agujero o en un riel, que no tiene pata. */
+  lab.netOfEnd = netOfEnd;
   lab.values = values;
+  lab.drivers = drivers;
 
   /* ---------- estado de cada red: 0, 1, E o Z ----------
      Un cable no siempre lleva un nivel. Si dos salidas lo empujan a la
@@ -1000,7 +1292,51 @@ export function labToBoard(lab, values) {
     }
   }
 
+  /* Arduinos: debajo de la última banda, uno al lado del otro. */
+  const mcus = [];
+  const bandsNow = Math.max(1, ...lab.comps
+    .filter(c => c.kind === 'chip' || c.kind === 'module')
+    .map(c => (c.band || 0) + 1));
+  for (const c of lab.comps) {
+    if (c.kind !== 'mcu') continue;
+    const o = unoXY(mcus.length, bandsNow);
+    const m = c._mcu || null;
+    const level = {};
+    for (let p = 1; p <= UNO_PIN_COUNT; p++) {
+      const net = lab.netOf ? lab.netOf(c.id, p) : null;
+      level[p] = net === 'VCC' ? 1 : net && values && values.has(net) ? (values.get(net) ? 1 : 0) : 0;
+    }
+    const item = {
+      comp: c.id, name: c.name || c.id, index: mcus.length, x: o.x, y: o.y,
+      level,
+      /* LED de la placa. L está en D13 a través de un búfer: se enciende
+         con el nivel de la pata, sea quien sea el que la mueva. */
+      ledL: !!level[14],
+      ledTx: !!(m && m.txBlink > m.vt),
+      ledOn: true,
+      state: m ? m.state : 'stopped',
+      pwm: m ? m.pwm.slice() : null
+    };
+    for (let p = 1; p <= UNO_PIN_COUNT; p++) {
+      terms.set(c.id + ':' + p, { kind: 'part', part: 'mcu', comp: c.id, item, pin: p });
+    }
+    mcus.push(item);
+  }
+
   const point = e => {
+    if (!e) return null;
+    /* Un extremo que no es una pata: agujero libre o agujero de riel.
+       Desde las tiras (§4.42) un cable puede terminar ahí, así que la
+       vista tiene que saber dibujarlo. */
+    if (e.comp == null) {
+      if (e.rail) {
+        return { kind: 'rail', rail: e.rail, row: e.row === '+' ? '+' : '−', col: e.col, band: e.band || 0 };
+      }
+      if (Number.isFinite(e.col) && e.row) {
+        return { kind: 'hole', col: e.col, row: e.row, band: e.band || 0 };
+      }
+      return null;
+    }
     const comp = lab.comps.find(c => c.id === e.comp);
     if (!comp) return null;
     if (comp.kind === 'chip' || comp.kind === 'module') {
@@ -1017,10 +1353,33 @@ export function labToBoard(lab, values) {
     const a = point(w.a);
     const b = point(w.b);
     if (!a || !b) continue;
-    const net = lab.netOf ? lab.netOf(w.a.comp, w.a.pin) : 'N0';
-    wires.push({ id: w.id, net, a, b });
+    /* La red del cable: si el extremo es una pata, la de la pata; si es
+       un agujero o un riel, la de esa tira. */
+    const net = !lab.netOf ? 'N0'
+      : (w.a.comp != null ? lab.netOf(w.a.comp, w.a.pin)
+        : (lab.netOfEnd ? lab.netOfEnd(w.a) : 'N0'));
+    /* Los pliegues viajan a la vista tal cual: son coordenadas de placa,
+       así que el 2D y el 3D dibujan el mismo recorrido sin traducir nada. */
+    wires.push({ id: w.id, net, a, b, via: w.via || null });
     if (!points.has(net)) points.set(net, []);
     points.get(net).push(a, b);
+  }
+
+  /* Buses: se pasan con los puntos ya resueltos, que es lo que
+     necesitan las vistas para dibujar la línea gruesa y sus
+     derivaciones. Las redes van en el mismo orden que los bits. */
+  const buses = [];
+  for (const b of (lab.buses || [])) {
+    const list = b.wires.map(id => wires.find(x => x.id === id)).filter(Boolean);
+    if (list.length < 2) continue;
+    buses.push({
+      id: b.id,
+      bits: list.length,
+      nets: list.map(w => w.net),
+      from: list.map(w => w.a),
+      to: list.map(w => w.b),
+      wires: list.map(w => w.id)
+    });
   }
 
   const power = [];
@@ -1041,7 +1400,9 @@ export function labToBoard(lab, values) {
     switches,
     leds,
     displays,
+    mcus,
     wires,
+    buses,
     power,
     points,
     terms,

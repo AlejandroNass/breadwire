@@ -336,7 +336,7 @@ html[lang="ja"] .pal-grid{grid-template-columns:minmax(0,1fr)}
   border-radius:7px;padding:7px 9px;outline:none;
 }
 .dt-exprinput::placeholder{color:var(--text-mute)}
-.dt-exprinput:focus{border-color:rgba(var(--accent-rgb),.5);box-shadow:0 0 0 3px rgba(var(--accent-rgb),.12)}
+.dt-exprinput:focus{border-color:rgba(var(--accent-rgb),.5);box-shadow:0 0 0 3px rgba(var(--accent-rgb),calc(.12 * var(--glow,1)))}
 .dt-exprhint{
   flex:none;max-width:38%;
   font:500 11.5px var(--mono);color:var(--text-mute);
@@ -435,7 +435,7 @@ html[lang="ja"] .pal-grid{grid-template-columns:minmax(0,1fr)}
    simulación sobre el dibujo. */
 .dg-wire.on{
   stroke:var(--accent);stroke-opacity:1;stroke-width:2.2;
-  filter:drop-shadow(0 0 3px rgba(var(--accent-rgb),.55));
+  filter:drop-shadow(0 0 3px rgba(var(--accent-rgb),calc(.55 * var(--glow,1))));
 }
 .dg-wire.sel{stroke:var(--warn);stroke-opacity:1;stroke-width:2.6}
 /* Dos salidas en la misma red: el cable va en rojo y con una «E», el
@@ -522,7 +522,7 @@ html[lang="ja"] .pal-grid{grid-template-columns:minmax(0,1fr)}
 .dg-pin.out:hover{fill:var(--accent);stroke:var(--accent)}
 .dg-pin.hot{
   fill:var(--accent);stroke:var(--accent);
-  filter:drop-shadow(0 0 6px rgba(var(--accent-rgb),.8));
+  filter:drop-shadow(0 0 6px rgba(var(--accent-rgb),calc(.8 * var(--glow,1))));
 }
 
 /* ============================================================
@@ -571,6 +571,18 @@ html[lang="ja"] .pal-grid{grid-template-columns:minmax(0,1fr)}
 .d2-chip:hover .d2-pin{fill:rgba(var(--warn-rgb),.16)}
 /* Zona sensible del cable, para poder seleccionarlo. */
 .d2-wirehit{cursor:pointer}
+
+/* Bus de la placa: una línea gruesa con una derivación corta a cada
+   pata. Es lo que en Logisim es un cable de 8 bits; aquí no cambia la
+   electricidad, cambia que se ve el cable plano en vez de ocho cables. */
+.d2-bus{cursor:pointer}
+.d2-bustrunk{stroke-linecap:round;transition:stroke-width .12s ease, opacity .12s ease}
+.d2-bus:hover .d2-bustrunk{opacity:1;filter:brightness(1.12)}
+.d2-bus.sel .d2-bustrunk{stroke:#f4a261}
+.d2-bustrunk.on{filter:drop-shadow(0 0 3px rgba(0,184,212,.55))}
+.d2-busfan{pointer-events:none}
+.d2-buslabel{font:700 9px var(--mono);fill:#e9e3d5;paint-order:stroke;
+  stroke:#1b1917;stroke-width:2.6px;stroke-linejoin:round;pointer-events:none}
 
 /* Interruptores de entrada (tira izquierda). */
 .d2-sw{cursor:pointer}
@@ -637,11 +649,13 @@ html[lang="ja"] .pal-grid{grid-template-columns:minmax(0,1fr)}
 #threeD{
   width:100%;height:100%;display:block;
   border:1px solid var(--border);border-radius:10px;
-  background:radial-gradient(ellipse at 50% 0%, #16202c 0%, #070a0e 70%);
+  /* El fondo de escena del tema (antes un azul fijo que no casaba con
+     los temas cálidos). */
+  background:var(--stage-bg,radial-gradient(ellipse at 50% 0%, #16202c 0%, #070a0e 70%));
   touch-action:none;cursor:grab;
 }
 #threeD:active{cursor:grabbing}
-[data-theme="light"] #threeD,[data-theme="sepia"] #threeD{
+[data-theme="light"] #threeD,[data-theme="sepia"] #threeD,[data-theme="ivory"] #threeD{
   background:radial-gradient(ellipse at 50% 0%, #f4f0e6 0%, #d8d2c4 75%);
 }
 
@@ -1263,7 +1277,7 @@ html[lang="ja"] .pal-grid{grid-template-columns:minmax(0,1fr)}
    está mirando. El punto va DENTRO del agujero y no recibe clics: la
    zona que cablea sigue siendo `.d2-pin`, que va por encima. */
 .d2-pinlv{fill:rgba(255,255,255,.22);stroke:none;pointer-events:none}
-.d2-pinlv.on{fill:var(--accent);filter:drop-shadow(0 0 4px rgba(var(--accent-rgb),.65))}
+.d2-pinlv.on{fill:var(--accent);filter:drop-shadow(0 0 4px rgba(var(--accent-rgb),calc(.65 * var(--glow,1))))}
 .d2-pinlv.hl{stroke:#00b8d4;stroke-width:1.8;fill:#00b8d4}
 /* Los dos estados que no son un nivel: E (dos salidas peleando) y Z (red
    que nadie mueve). El rojo y el hueco son los mismos que usa el plano
@@ -1303,7 +1317,7 @@ html[lang="ja"] .pal-grid{grid-template-columns:minmax(0,1fr)}
   border-radius:7px;padding:5px 9px;width:104px;outline:none;
 }
 .chip-filter:hover{border-color:var(--glass-border-hi)}
-.chip-filter:focus{border-color:rgba(var(--accent-rgb),.5);box-shadow:0 0 0 3px rgba(var(--accent-rgb),.12)}
+.chip-filter:focus{border-color:rgba(var(--accent-rgb),.5);box-shadow:0 0 0 3px rgba(var(--accent-rgb),calc(.12 * var(--glow,1)))}
 .chip-filter::placeholder{color:var(--text-mute)}
 
 /* ---------- Zoom del esquemático ----------
@@ -1362,6 +1376,41 @@ html[lang="ja"] .pal-grid{grid-template-columns:minmax(0,1fr)}
   position:fixed;display:none;pointer-events:none;z-index:60;border-radius:4px;
   border:1.5px dashed #00b8d4;background:rgba(0,184,212,.12);
   box-shadow:0 0 0 9999px rgba(0,0,0,.10);
+}
+
+/* Los desplegables del 3D no pueden encogerse: sin un mínimo, el de
+   «Vista» se queda en «Diago…» en cuanto la barra se llena, y un
+   desplegable truncado no dice qué hay elegido. */
+#view3Sel, #viewMode3Sel{min-width:104px}
+
+/* Leyenda del modo de análisis (Voltaje / Corriente). Va sobre el lienzo,
+   en la esquina superior izquierda, porque el 3D no tiene DOM donde
+   colgarla: es lo único que explica qué significa el color de un cable. */
+.d3-legend{
+  position:absolute;left:14px;top:14px;z-index:6;pointer-events:none;
+  width:186px;padding:9px 11px 8px;border-radius:9px;
+  background:color-mix(in srgb, var(--canvas-paper) 88%, transparent);
+  border:1px solid var(--line);box-shadow:0 6px 18px rgba(20,24,30,.14);
+  backdrop-filter:blur(6px);
+}
+.d3-legend-cap{
+  font-size:10.5px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;
+  color:var(--canvas-ink);margin-bottom:6px;
+}
+.d3-legend-bar{
+  height:9px;border-radius:5px;
+  background:linear-gradient(90deg,#2f6bd6 0%,#9aa0a6 50%,#d64545 100%);
+  border:1px solid rgba(0,0,0,.10);
+}
+.d3-legend[data-mode="curr"] .d3-legend-bar{
+  background:linear-gradient(90deg,#2f6bd6 0%,#f4a261 50%,#d64545 100%);
+}
+.d3-legend-ends{
+  display:flex;justify-content:space-between;margin-top:4px;
+  font-family:var(--mono);font-size:10px;color:var(--canvas-ink-soft);
+}
+.d3-legend-note{
+  margin-top:6px;font-size:10px;line-height:1.35;color:var(--canvas-ink-soft);
 }
 
 /* ============================================================
@@ -1493,3 +1542,306 @@ html[lang="ja"] .pal-grid{grid-template-columns:minmax(0,1fr)}
 .mb-result:hover{background:rgba(var(--accent-rgb),.12);color:var(--accent)}
 .mb-result .mb-where{font:500 10px var(--mono);color:var(--text-mute);text-transform:uppercase;letter-spacing:.06em}
 .mb-result[disabled]{opacity:.55;cursor:default}
+
+/* ---------- Menú contextual de la placa (botón derecho) ---------- */
+/* Lo que en CRUMB se hace con el botón derecho: girar, duplicar, borrar,
+   agrupar cables. Va en `position:fixed` porque se coloca con las
+   coordenadas del puntero y no debe moverse al desplazar la página. */
+.ctx-menu{
+  position:fixed;z-index:90;min-width:172px;padding:5px;border-radius:9px;
+  background:var(--panel-2,#221f1c);border:1px solid rgba(255,255,255,.14);
+  box-shadow:0 14px 34px rgba(0,0,0,.5);
+}
+.ctx-menu[hidden]{display:none}
+.ctx-item{
+  display:block;width:100%;text-align:left;padding:7px 10px;border-radius:6px;
+  background:none;border:0;color:var(--text,#e9e3d5);cursor:pointer;
+  font:500 12.5px var(--sans);
+}
+.ctx-item:hover,.ctx-item:focus-visible{background:rgba(var(--accent-rgb),.16);outline:none}
+.ctx-item.danger{color:var(--warn)}
+.ctx-sep{height:1px;margin:5px 6px;background:rgba(255,255,255,.12)}
+
+/* La zona de la placa se marca mientras se arrastra una pieza encima:
+   sin eso no se sabe si el navegador va a aceptar el soltado. */
+#view-2d.drop-ok,#view-3d.drop-ok{outline:2px dashed var(--warn);outline-offset:-6px}
+
+/* ---------- Arduino Uno en la protoboard 2D ---------- */
+.d2-uno-pcb{fill:#00878f;stroke:#006468;stroke-width:1.4}
+.d2-uno-hole{fill:#f1eee7;stroke:#c9c1a8;stroke-width:1.6}
+.d2-uno-usb{fill:#b7bcc2;stroke:#7d848c;stroke-width:1.2}
+.d2-uno-jack{fill:#191919;stroke:#000;stroke-width:1}
+.d2-uno-mcu{fill:#1b1b1b;stroke:#000;stroke-width:1}
+.d2-uno-notch{fill:#0b0b0b}
+.d2-uno-chip{fill:#cfc9bd;font:600 8px "JetBrains Mono",ui-monospace,monospace;letter-spacing:.06em}
+.d2-uno-rst{fill:#d8d8d8;stroke:#8a8a8a;stroke-width:.8}
+.d2-uno-rstcap{fill:#c0392b}
+.d2-uno-logo{fill:#fff;font:800 26px system-ui,sans-serif;letter-spacing:.08em;opacity:.92}
+.d2-uno-name{fill:#e6fbfb;font:600 9px "JetBrains Mono",ui-monospace,monospace;opacity:.8}
+.d2-uno-led{fill:#5a4a2a;stroke:#2c2414;stroke-width:.6}
+.d2-uno-led.green{fill:#2c4a2c}
+.d2-uno-led.amber.on{fill:#ffb020;filter:drop-shadow(0 0 4px rgba(255,176,32,.95))}
+.d2-uno-led.green.on{fill:#3ddc6a;filter:drop-shadow(0 0 4px rgba(61,220,106,.9))}
+.d2-uno-ledlbl{fill:#e6fbfb;font:600 6.5px "JetBrains Mono",ui-monospace,monospace}
+.d2-uno-hdr{fill:#151515}
+.d2-uno-sock{fill:#3a3a3a;stroke:#000;stroke-width:.6}
+.d2-uno-sock.on{fill:#ff6b5b}
+.d2-uno-pin{fill:#fff;font:600 7px "JetBrains Mono",ui-monospace,monospace}
+.d2-uno-pin.deco{opacity:.6}
+.d2-uno-hdrlbl{fill:#e6fbfb;font:700 7px system-ui,sans-serif;letter-spacing:.08em;opacity:.85}
+.d2-uno.run .d2-uno-pcb{stroke:#00e0ff;stroke-width:2.2}
+
+/* ---------- Arduino: la pestaña del IDE ----------
+   Los colores del IDE 2 de Arduino: el verde azulado (#00979d) en los
+   botones y en las palabras clave, el naranja en las funciones del
+   núcleo y el azul en las constantes. El fondo sigue al tema. */
+.ide-bar .ide-btn{
+  width:34px;height:34px;border-radius:50%;border:0;cursor:pointer;
+  display:inline-grid;place-items:center;
+  background:#00979d;color:#fff;
+  box-shadow:0 1px 0 rgba(0,0,0,.25), inset 0 1px 0 rgba(255,255,255,.2);
+  transition:filter .12s, transform .12s;
+}
+.ide-bar .ide-btn svg{width:18px;height:18px}
+.ide-bar .ide-btn:hover{filter:brightness(1.12)}
+.ide-bar .ide-btn:active{transform:translateY(1px)}
+.ide-bar .ide-btn:disabled{opacity:.35;cursor:default;filter:none}
+.ide-bar .ide-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.ide-bar select{min-width:9em}
+
+#view-ide.on{display:flex;min-height:0}
+.ide{flex:1;display:flex;min-height:0;padding:10px;gap:10px}
+.ide-empty{margin:auto;text-align:center;max-width:34em;color:var(--text-dim)}
+.ide-empty p{margin:.6em 0}
+.ide-hint{font-size:.9em;color:var(--text-mute)}
+.ide-work{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,34%);gap:10px;min-height:0}
+.ide-work[hidden]{display:none}
+.ide-edit,.ide-serial{
+  display:flex;flex-direction:column;min-height:0;
+  border:1px solid var(--glass-border);border-radius:10px;overflow:hidden;
+  background:var(--code-bg, var(--surface));
+}
+.ide-tabs{display:flex;align-items:center;gap:10px;padding:6px 10px;border-bottom:1px solid var(--glass-border);background:var(--glass-1)}
+.ide-file{font:600 12px var(--mono);color:var(--text);padding:3px 9px;border-radius:6px;background:var(--glass-2)}
+.ide-state{margin-left:auto;font:500 12px var(--mono);color:var(--text-mute)}
+.ide-state.run{color:var(--ok)}
+.ide-state.err{color:var(--err)}
+
+.ide-editor{flex:1;display:flex;min-height:0;position:relative}
+.ide-gutter{
+  margin:0;padding:10px 8px 10px 6px;min-width:3.2em;text-align:right;overflow:hidden;
+  font:13px/1.5 var(--mono);color:var(--text-mute);user-select:none;
+  border-right:1px solid var(--glass-border);background:var(--glass-1);
+}
+.ide-errln{color:#fff;background:var(--err);border-radius:3px;padding:0 3px}
+.ide-code{flex:1;position:relative;min-width:0}
+.ide-hl,.ide-ta{
+  position:absolute;inset:0;margin:0;padding:10px 12px;border:0;
+  font:13px/1.5 var(--mono);tab-size:2;white-space:pre;overflow:auto;
+  letter-spacing:0;word-spacing:0;
+}
+.ide-hl{color:var(--code-fg, var(--text));pointer-events:none;overflow:hidden}
+.ide-ta{
+  background:transparent;color:transparent;caret-color:var(--text);
+  resize:none;outline:none;
+}
+.ide-ta::selection{background:rgba(0,151,157,.28);color:transparent}
+.ide-errbg{background:rgba(var(--err-rgb),.16);border-radius:2px}
+/* Colores para fondo oscuro (el tema por defecto, medianoche y neón);
+   los temas claros (claro y sepia) usan los del IDE 2 tal cual. */
+.ide-c{color:#8a9a9b;font-style:italic}
+.ide-s{color:#7fcbcd}
+.ide-p{color:#b4cf3a}
+.ide-n{color:#c792ea}
+.ide-k{color:#2cc4cb;font-weight:600}
+.ide-k2{color:#b4cf3a;font-weight:600}
+.ide-f{color:#f39c4b}
+.ide-q{color:#4fd6dc}
+html[data-theme="light"] .ide-c,html[data-theme="sepia"] .ide-c,html[data-theme="ivory"] .ide-c{color:#95a5a6}
+html[data-theme="light"] .ide-s,html[data-theme="sepia"] .ide-s,html[data-theme="ivory"] .ide-s{color:#005c5f}
+html[data-theme="light"] .ide-p,html[data-theme="sepia"] .ide-p,html[data-theme="ivory"] .ide-p,
+html[data-theme="light"] .ide-k2,html[data-theme="sepia"] .ide-k2,html[data-theme="ivory"] .ide-k2{color:#728e00}
+html[data-theme="light"] .ide-n,html[data-theme="sepia"] .ide-n,html[data-theme="ivory"] .ide-n{color:#8a3aa6}
+html[data-theme="light"] .ide-k,html[data-theme="sepia"] .ide-k,html[data-theme="ivory"] .ide-k{color:#00979d}
+html[data-theme="light"] .ide-f,html[data-theme="sepia"] .ide-f,html[data-theme="ivory"] .ide-f{color:#d35400}
+html[data-theme="light"] .ide-q,html[data-theme="sepia"] .ide-q,html[data-theme="ivory"] .ide-q{color:#0ca1a6}
+/* Sin ligaduras: «==» tiene que verse como dos signos, no como uno. */
+.ide-hl,.ide-ta{font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
+
+.ide-console{
+  height:7.5em;overflow:auto;padding:6px 10px;border-top:1px solid var(--glass-border);
+  font:12px/1.5 var(--mono);background:var(--glass-1);color:var(--text-dim)
+}
+.ide-msg.err{color:var(--err)}
+.ide-msg.warn{color:var(--warn)}
+.ide-msg.ok{color:var(--ok)}
+.ide-msg.dim{color:var(--text-mute)}
+
+.ide-serial-head{display:flex;align-items:center;gap:8px;padding:6px 10px;border-bottom:1px solid var(--glass-border);background:var(--glass-1);flex-wrap:wrap}
+.ide-serial-title{font-weight:600}
+.ide-baud{font:12px var(--mono);color:var(--text-mute)}
+.ide-chk{margin-left:auto;font-size:12px;color:var(--text-dim);display:flex;align-items:center;gap:4px}
+.ide-out{flex:1;margin:0;padding:8px 10px;overflow:auto;font:12.5px/1.45 var(--mono);white-space:pre-wrap;word-break:break-word;color:var(--text)}
+.ide-send{display:flex;gap:6px;padding:8px;border-top:1px solid var(--glass-border)}
+.ide-send input{flex:1;min-width:0;font:13px var(--mono);padding:5px 8px;border-radius:6px;border:1px solid var(--glass-border);background:var(--surface);color:var(--text)}
+.ide-send select{font-size:12px}
+
+@media (max-width:900px){
+  .ide-work{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(320px,1fr) minmax(220px,auto)}
+  .ide{min-height:70vh}
+}
+
+/* ============================================================
+   Foco del esquemático sincronizado (25 oct 2026)
+   ------------------------------------------------------------
+   Al tocar un integrado en la placa 2D o 3D, el esquemático de al lado
+   lo señala como hace el traductor con una pieza: lo demás se apaga,
+   las compuertas de ese integrado se encienden con un destello, la red
+   completa de cada pata lleva un flujo que corre por el cable, y cada
+   pata del símbolo lleva el número de pata del integrado («U1·3»).
+   Las animaciones llevan un retraso negativo desde JS para no volver a
+   empezar cada vez que el SVG se repinta.
+   ============================================================ */
+.dg-has-focus .dg-fc:not(.on){opacity:.16;transition:opacity .35s ease}
+.dg-has-focus .dg-wire:not(.focus){stroke-opacity:.14}
+.dg-has-focus .dg-wire.focus{
+  stroke:var(--accent);stroke-opacity:1;stroke-width:2.6;
+  filter:drop-shadow(0 0 4px rgba(var(--accent-rgb),calc(.6 * var(--glow,1))));
+}
+.dg-fc.on{
+  animation:dgFocusIn .6s cubic-bezier(.2,.9,.3,1.25) both, dgFocusGlow 2.4s ease-in-out .6s infinite;
+}
+@keyframes dgFocusIn{
+  0%{opacity:.2;filter:drop-shadow(0 0 0 rgba(var(--accent-rgb),0))}
+  45%{opacity:1;filter:drop-shadow(0 0 14px rgba(var(--accent-rgb),calc(.95 * var(--glow,1))))}
+  100%{opacity:1;filter:drop-shadow(0 0 5px rgba(var(--accent-rgb),calc(.55 * var(--glow,1))))}
+}
+@keyframes dgFocusGlow{
+  0%,100%{filter:drop-shadow(0 0 4px rgba(var(--accent-rgb),calc(.45 * var(--glow,1))))}
+  50%{filter:drop-shadow(0 0 10px rgba(var(--accent-rgb),calc(.85 * var(--glow,1))))}
+}
+.dg-flow{
+  fill:none;stroke:#fff;stroke-opacity:.9;stroke-width:1.6;
+  stroke-linecap:round;stroke-dasharray:3 13;
+  pointer-events:none;
+  animation:dgFlow .9s linear infinite;
+}
+@keyframes dgFlow{to{stroke-dashoffset:-32}}
+.dg-fpin{pointer-events:none;animation:dgPinIn .5s ease-out both}
+.dg-fpin-ring{
+  fill:rgba(var(--accent-rgb),.18);stroke:var(--accent);stroke-width:1.6;
+  transform-box:fill-box;transform-origin:center;
+  animation:dgPinPulse 1.6s ease-in-out infinite;
+}
+.dg-fpin-lbl{
+  font:700 9.5px/1 var(--font-mono,monospace);fill:var(--accent);
+  paint-order:stroke;stroke:var(--canvas-bg,#111);stroke-width:3px;
+}
+@keyframes dgPinIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@keyframes dgPinPulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.35);opacity:.65}}
+@media (prefers-reduced-motion:reduce){
+  .dg-fc.on,.dg-flow,.dg-fpin,.dg-fpin-ring{animation:none}
+}
+
+/* ---------- 2D digital: lo que cambia se anima una vez ----------
+   `view2d.js` marca con `flip` la palanca o el LED que acaban de cambiar
+   y con `pop` el integrado recién elegido (ver `markChanges`). */
+.d2-lever circle{transition:cx .18s ease}
+.d2-lever.flip rect{animation:d2LeverFlash .45s ease-out}
+.d2-lever.flip circle{animation:d2KnobPop .3s cubic-bezier(.2,.9,.3,1.4)}
+@keyframes d2LeverFlash{0%{filter:drop-shadow(0 0 8px rgba(var(--accent-rgb),calc(.95 * var(--glow,1))))}100%{filter:none}}
+@keyframes d2KnobPop{0%{transform:scale(.6)}100%{transform:scale(1)}}
+.d2-lever circle{transform-box:fill-box;transform-origin:center}
+.d2-lamp.on{filter:drop-shadow(0 0 6px rgba(74,222,128,.75))}
+.d2-lamp.on.flip{animation:d2LampOn .55s ease-out}
+.d2-lamp.flip:not(.on){animation:d2LampOff .45s ease-out}
+.d2-lamp{transform-box:fill-box;transform-origin:center}
+@keyframes d2LampOn{
+  0%{transform:scale(.82);filter:drop-shadow(0 0 0 rgba(74,222,128,0))}
+  40%{transform:scale(1.14);filter:drop-shadow(0 0 16px rgba(74,222,128,1))}
+  100%{transform:scale(1);filter:drop-shadow(0 0 6px rgba(74,222,128,.75))}
+}
+@keyframes d2LampOff{0%{fill:var(--ok);filter:drop-shadow(0 0 8px rgba(74,222,128,.6))}100%{}}
+.d2-chip{transform-box:fill-box;transform-origin:center}
+.d2-chip.pop{animation:d2ChipPop .42s cubic-bezier(.2,.9,.3,1.3)}
+.d2-chip.sel .d2-body{filter:drop-shadow(0 0 6px rgba(244,162,97,.55))}
+@keyframes d2ChipPop{0%{transform:scale(1)}35%{transform:scale(1.06)}100%{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){
+  .d2-lever.flip rect,.d2-lever.flip circle,.d2-lamp.flip,.d2-chip.pop{animation:none}
+}
+
+/* ============================================================
+   Osciloscopio de señales digitales (la ventana flotante)
+   ------------------------------------------------------------
+   El `ScopeBox` de CRUMB: se arrastra por la cabecera, se encoge y se
+   estira por la esquina. Flota sobre la vista que esté abierta, así que
+   va con `position:fixed` y por encima de los paneles.
+   ============================================================ */
+.dg-scope-win{
+  position:fixed;z-index:70;display:flex;flex-direction:column;
+  min-width:320px;min-height:180px;
+  background:var(--glass-solid);backdrop-filter:blur(14px);
+  border:1px solid var(--border-hi);border-radius:12px;
+  box-shadow:0 18px 48px var(--shadow);
+  color:var(--text);font-family:var(--sans);overflow:hidden;
+}
+.dg-scope-win[hidden]{display:none}
+.dg-scope-win.dragging{cursor:grabbing;user-select:none}
+.dg-sc-head{
+  display:flex;align-items:center;gap:8px;padding:8px 10px;
+  background:linear-gradient(180deg,rgba(var(--hair-rgb),.06),transparent);
+  border-bottom:1px solid var(--border);cursor:grab;flex:0 0 auto;
+}
+.dg-scope-win.folded .dg-sc-head{border-bottom:0}
+.dg-sc-title{font-weight:600;font-size:13px;letter-spacing:.01em}
+.dg-sc-badge{
+  font-family:var(--mono);font-size:10px;color:var(--text-mute);
+  border:1px solid var(--border);border-radius:999px;padding:1px 7px;
+}
+.dg-sc-btn{
+  font:inherit;font-size:11px;color:var(--text-dim);cursor:pointer;
+  background:var(--glass-control);border:1px solid var(--border);
+  border-radius:6px;padding:3px 8px;line-height:1.5;
+}
+.dg-sc-btn:hover{background:var(--glass-control-hi);color:var(--text)}
+.dg-sc-head .dg-sc-btn:first-of-type{margin-left:auto}
+.dg-sc-x{font-size:14px;padding:1px 8px}
+.dg-sc-body{
+  flex:1 1 auto;overflow:auto;padding:8px 10px;display:flex;
+  flex-direction:column;gap:6px;min-height:0;
+}
+.dg-scope-win.folded .dg-sc-body,
+.dg-scope-win.folded .dg-sc-axis,
+.dg-scope-win.folded .dg-sc-grip{display:none}
+.dg-sc-empty{margin:14px 6px;color:var(--text-mute);font-size:12px;line-height:1.6}
+.dg-sc-lane{display:flex;flex-direction:column;gap:2px}
+.dg-sc-legend{display:flex;align-items:center;gap:7px;font-size:11px}
+.dg-sc-dot{width:8px;height:8px;border-radius:2px;flex:0 0 auto}
+.dg-sc-name{font-family:var(--mono);color:var(--text);max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dg-sc-val{
+  font-family:var(--mono);font-size:10px;min-width:14px;text-align:center;
+  border-radius:4px;padding:0 4px;color:var(--text-mute);
+  border:1px solid var(--border);
+}
+.dg-sc-val.on{color:#0c0a09;background:var(--ok);border-color:var(--ok)}
+.dg-sc-stats{color:var(--text-mute);font-size:10px;margin-left:auto;white-space:nowrap}
+.dg-sc-del{padding:0 5px;line-height:1.2;font-size:12px}
+.dg-sc-wave{
+  width:100%;height:40px;display:block;
+  background:linear-gradient(180deg,rgba(var(--hair-rgb),.03),transparent);
+  border-radius:4px;
+}
+.dg-sc-mid{stroke:var(--border);stroke-width:.6;stroke-dasharray:2 4}
+.dg-sc-trace{stroke-width:1.6;stroke-linejoin:miter;vector-effect:non-scaling-stroke}
+.dg-sc-axis{
+  position:relative;flex:0 0 auto;height:16px;margin:0 10px 8px;
+  border-top:1px solid var(--border);
+}
+.dg-sc-tick{
+  position:absolute;top:2px;transform:translateX(-50%);
+  font-family:var(--mono);font-size:9px;color:var(--text-mute);
+}
+.dg-sc-grip{
+  position:absolute;right:0;bottom:0;width:16px;height:16px;cursor:nwse-resize;
+  background:linear-gradient(135deg,transparent 50%,var(--border-hi) 50%,var(--border-hi) 60%,transparent 60%,transparent 70%,var(--border-hi) 70%,var(--border-hi) 80%,transparent 80%);
+}

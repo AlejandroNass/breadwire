@@ -27,7 +27,84 @@
    destello blanco. */
 html.i18n-pending body > *{visibility:hidden}
 
+/* `overflow-x:clip` en la raíz: la app es una herramienta de pantalla
+   completa y nunca necesita desplazamiento horizontal de página, pero
+   mientras carga (antes de que el CSS y las fuentes se asienten) algún
+   elemento es más ancho que la pantalla un instante. Chrome entonces
+   **ensancha el viewport de maquetación** y ya no lo vuelve a estrechar:
+   en un móvil de 390 px la página se quedaba en 402 para siempre, con
+   scroll horizontal, aunque a los 100 ms no sobrara nada. `clip` (y no
+   `hidden`) no crea contenedor de desplazamiento, así que `position:sticky`
+   sigue funcionando igual. */
+html{overflow-x:clip}
+
 :root{
+  /* «Arcilla» (predeterminado, 25 oct 2026): el lenguaje de Claude —
+     carbón cálido, texto marfil, un único acento arcilla y superficies
+     planas con bordes finos— en lugar del vidrio con resplandor cian.
+     Los nombres de las variables no cambian: solo sus valores. */
+  --bg:#1f1e1d; --bg2:#262624; --surface:#2b2a27;
+  --border:#3a3935; --border-hi:#4b4945;
+  --text:#f5f4ef; --text-dim:#c2bfb5; --text-mute:#97948b;
+  --accent:#d97757; --accent-rgb:217,119,87; --accent-2-rgb:184,115,51;
+  --ok:#6fbf8b; --ok-rgb:111,191,139;
+  --warn:#e5b45f; --warn-rgb:229,180,95;
+  --err:#e5675c; --err-rgb:229,103,92;
+  --info:#7f9cf5; --float:#4f4c47;
+  --canvas-bg:#1a1917; --canvas-grid:#2e2d2a;
+  --canvas-ink:#f0eee6; --canvas-ink2:#a9a69c; --canvas-paper:#1a1917;
+  --wire-ink:#a39f95;
+  --panel-rgb:31,30,29;
+  --panel2-rgb:38,38,36;
+  --hair-rgb:255,255,255;
+  --stage-bg:radial-gradient(ellipse at center, #262624 0%, #171615 100%);
+  --body-glow:radial-gradient(ellipse 70% 50% at 50% -20%, rgba(var(--accent-rgb),.05), transparent 60%);
+  --code-bg:#181716; --code-fg:#e9c5b3;
+  --head-grad-a:#f5f4ef; --head-grad-b:var(--accent);
+  --shadow:rgba(0,0,0,.45);
+  --accent-ink:var(--accent);
+  --sans:'Familjen Grotesk','Segoe UI',system-ui,-apple-system,sans-serif;
+  --mono:'JetBrains Mono','DM Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  /* Títulos con serifa, como Claude. Pila del sistema: no se descarga
+     nada (Iowan/Palatino en Mac y Windows, Georgia como red). */
+  --glow:.28;
+  --serif:'Iowan Old Style','Palatino Linotype',Palatino,'Book Antiqua',Georgia,'Times New Roman',serif;
+
+  /* ---------- Escala de superficies ----------
+     Tres alturas: panel, barra y flotante. En «Arcilla» son casi
+     opacas: el vidrio translúcido es bonito pero resta legibilidad. */
+  --glass-1:rgba(38,38,36,.92);
+  --glass-2:rgba(43,42,39,.94);
+  --glass-3:rgba(48,47,44,.97);
+  --glass-border:rgba(255,255,255,.08);
+  --glass-border-hi:rgba(255,255,255,.14);
+  --glass-specular:inset 0 1px 0 rgba(255,255,255,.04);
+  --glass-shadow:0 10px 30px rgba(0,0,0,.35);
+  --blur-1:8px; --blur-2:14px; --blur-3:24px;
+  --glass-control:rgba(255,255,255,.045);
+  --glass-control-hi:rgba(255,255,255,.085);
+  --glass-solid:rgba(43,42,39,.98);
+  /* Alias de la altura «barra». login/projects/legal lo pedían y no
+     existía: sus tarjetas salían sin fondo. Se resuelve contra el
+     `--glass-2` de cada tema. */
+  --glass:var(--glass-2);
+
+  /* ---------- Metales y pan ---------- */
+  --metal-copper:#b87333;
+  --metal-solder:#d4af37;
+  --bread-crumb:#f2e8d5;
+  --bread-crust:#c08a4e;
+  --mask-green:#0f6e56;
+
+  --notice-hi:#f0c27a;
+  --notice-sub:#d4a35a;
+}
+
+/* ---------- «Tostado»: el predeterminado de antes ----------
+   Se conserva como tema propio para quien lo prefiera. */
+html[data-theme="toast"]
+{
+  --glow:1;
   --bg:#0c0a09; --bg2:#141110; --surface:#1a1614;
   --border:#2b2421; --border-hi:#3d342e;
   --text:#efe9e0; --text-dim:#a79c90; --text-mute:#8a8078;
@@ -90,8 +167,10 @@ html.i18n-pending body > *{visibility:hidden}
   --notice-sub:#d9a44d;
 }
 
+
 /* ---------- Tema claro ---------- */
 html[data-theme="light"]{
+  --glow:1;
   --bg:#efe9df; --bg2:#e7e0d4; --surface:#ffffff;
   --border:#d9d0c2; --border-hi:#c2b6a4;
   --text:#1c1713; --text-dim:#57504a; --text-mute:#776d64;
@@ -130,12 +209,52 @@ html[data-theme="light"]{
   --notice-sub:#7a4f05;
 }
 
+
+/* ---------- «Marfil»: el claro estilo Claude ----------
+   Papel marfil, tinta casi negra, bordes finos oscuros (no blancos: en
+   claro un canto blanco no se ve) y sombras muy suaves. */
+html[data-theme="ivory"]{
+  --glow:.22;
+  --bg:#f5f4ef; --bg2:#ecebe4; --surface:#ffffff;
+  --border:#e1ded4; --border-hi:#cdc9bc;
+  --text:#1f1e1d; --text-dim:#5d5a53; --text-mute:#77746c;
+  --ok:#2f7d4f; --ok-rgb:47,125,79;
+  --warn:#93600a; --warn-rgb:147,96,10;
+  --err:#b8322b; --err-rgb:184,50,43;
+  --info:#3b62c4; --float:#a8a49a;
+  --canvas-bg:#fdfcf9; --canvas-grid:#e8e5dc;
+  --canvas-ink:#1f1e1d; --canvas-ink2:#5d5a53; --canvas-paper:#fdfcf9;
+  --wire-ink:#6e6a62;
+  --panel-rgb:255,255,255;
+  --panel2-rgb:250,249,245;
+  --hair-rgb:31,30,29;
+  --stage-bg:radial-gradient(ellipse at center, #fdfcf9 0%, #ebe9e1 100%);
+  --body-glow:none;
+  --code-bg:#f0eee6; --code-fg:#5b3a29;
+  --head-grad-a:#1f1e1d; --head-grad-b:var(--accent);
+  --shadow:rgba(60,50,40,.12);
+  --accent-ink:#a9502f;
+  --glass-1:rgba(255,255,255,.94);
+  --glass-2:rgba(255,255,255,.96);
+  --glass-3:rgba(255,255,255,.98);
+  --glass-border:rgba(31,30,29,.09);
+  --glass-border-hi:rgba(31,30,29,.16);
+  --glass-specular:inset 0 1px 0 rgba(255,255,255,.7);
+  --glass-shadow:0 8px 24px rgba(60,50,40,.09);
+  --glass-control:rgba(31,30,29,.035);
+  --glass-control-hi:rgba(31,30,29,.07);
+  --glass-solid:rgba(255,255,255,.98);
+  --notice-hi:#93600a;
+  --notice-sub:#7a4f05;
+}
+
 /* ---------- Tema oscuro (profundo y frío) ----------
    «Predeterminado» es un charcoal CÁLIDO (la miga tostada); «Oscuro» es
    su opuesto: negro azulado, vidrio frío y algo más de contraste. Antes
    los dos compartían la misma paleta y solo se distinguían por el
    acento; ahora cada uno tiene la suya. */
 html[data-theme="dark"]{
+  --glow:1;
   --bg:#070809; --bg2:#0e1012; --surface:#131619;
   --border:#23272c; --border-hi:#343a41;
   --text:#eef2f6; --text-dim:#9aa4b0; --text-mute:#7c8794;
@@ -169,6 +288,7 @@ html[data-theme="dark"]{
 
 /* ---------- Tema medianoche (azul profundo) ---------- */
 html[data-theme="midnight"]{
+  --glow:1;
   --bg:#080b1a; --bg2:#0d1230; --surface:#111838;
   --border:#232c56; --border-hi:#35407a;
   --text:#e6ebff; --text-dim:#98a3d0; --text-mute:#7a86b8;
@@ -202,6 +322,7 @@ html[data-theme="midnight"]{
 
 /* ---------- Tema neón (negro puro, alto contraste) ---------- */
 html[data-theme="neon"]{
+  --glow:1;
   --bg:#040406; --bg2:#0a0a10; --surface:#0e0e16;
   --border:#26263a; --border-hi:#3f3f5e;
   --text:#f4f4ff; --text-dim:#a4a4c4; --text-mute:#8484a2;
@@ -238,6 +359,7 @@ html[data-theme="neon"]{
    papel viejo: más amarillo, menos deslumbramiento, pensado para sesiones
    largas de montaje. */
 html[data-theme="sepia"]{
+  --glow:1;
   --bg:#f4ead6; --bg2:#eee0c6; --surface:#fbf5e9;
   --border:#dccdb0; --border-hi:#c6b291;
   --text:#2a2114; --text-dim:#6b5c44; --text-mute:#8a7a5f;
@@ -282,9 +404,9 @@ html[data-theme="sepia"]{
    ============================================================ */
 @supports not ((backdrop-filter:blur(2px)) or (-webkit-backdrop-filter:blur(2px))){
   :root{
-    --glass-1:rgba(14,12,10,.96);
-    --glass-2:rgba(20,17,15,.96);
-    --glass-3:rgba(28,23,20,.97);
+    --glass-1:rgba(38,38,36,.98);
+    --glass-2:rgba(43,42,39,.98);
+    --glass-3:rgba(48,47,44,.99);
   }
   html[data-theme="dark"]{
     --glass-1:rgba(9,10,12,.96);
@@ -311,12 +433,17 @@ html[data-theme="sepia"]{
     --glass-2:rgba(251,245,233,.97);
     --glass-3:rgba(252,247,236,.98);
   }
+  html[data-theme="ivory"]{
+    --glass-1:rgba(255,255,255,.98);
+    --glass-2:rgba(255,255,255,.98);
+    --glass-3:rgba(255,255,255,.99);
+  }
 }
 @media (prefers-reduced-transparency:reduce){
   :root{
-    --glass-1:rgba(14,12,10,.96);
-    --glass-2:rgba(20,17,15,.96);
-    --glass-3:rgba(28,23,20,.97);
+    --glass-1:rgba(38,38,36,.98);
+    --glass-2:rgba(43,42,39,.98);
+    --glass-3:rgba(48,47,44,.99);
     --glass-specular:none;
   }
   html[data-theme="dark"]{
@@ -344,6 +471,11 @@ html[data-theme="sepia"]{
     --glass-2:rgba(251,245,233,.97);
     --glass-3:rgba(252,247,236,.98);
   }
+  html[data-theme="ivory"]{
+    --glass-1:rgba(255,255,255,.98);
+    --glass-2:rgba(255,255,255,.98);
+    --glass-3:rgba(255,255,255,.99);
+  }
 }
 
 /* ============================================================
@@ -367,13 +499,13 @@ html .tool:hover{
   background:var(--glass-control-hi);
   border-color:var(--glass-border-hi);
   color:var(--text);
-  box-shadow:var(--glass-specular), 0 0 14px rgba(var(--accent-rgb),.12);
+  box-shadow:var(--glass-specular), 0 0 14px rgba(var(--accent-rgb),calc(.12 * var(--glow,1)));
 }
 html .tool.on{
   background:linear-gradient(180deg,rgba(var(--accent-rgb),.24),rgba(var(--accent-rgb),.10));
   border-color:rgba(var(--accent-rgb),.5);
   color:var(--accent);
-  box-shadow:var(--glass-specular), 0 0 16px rgba(var(--accent-rgb),.22);
+  box-shadow:var(--glass-specular), 0 0 16px rgba(var(--accent-rgb),calc(.22 * var(--glow,1)));
 }
 html .tool.warn-armed{
   background:linear-gradient(180deg,rgba(var(--err-rgb),.28),rgba(var(--err-rgb),.12));
@@ -407,7 +539,7 @@ html .dd-pop{
   backdrop-filter:blur(var(--blur-3));
   -webkit-backdrop-filter:blur(var(--blur-3));
   border:1px solid var(--glass-border-hi);border-radius:12px;
-  box-shadow:var(--glass-shadow), var(--glass-specular), 0 0 18px rgba(var(--accent-rgb),.12);
+  box-shadow:var(--glass-shadow), var(--glass-specular), 0 0 18px rgba(var(--accent-rgb),calc(.12 * var(--glow,1)));
   user-select:none;
 }
 html .dd-pop[hidden]{display:none}
@@ -463,7 +595,7 @@ html .modcell.on{
 html .modcell.live{
   background:linear-gradient(180deg,rgba(var(--accent-rgb),.55),rgba(var(--accent-rgb),.26));
   border-color:var(--accent);
-  box-shadow:var(--glass-specular), 0 0 10px rgba(var(--accent-rgb),.35);
+  box-shadow:var(--glass-specular), 0 0 10px rgba(var(--accent-rgb),calc(.35 * var(--glow,1)));
 }
 
 /* ---------- Lista del selector de tamaño de protoboard ----------
@@ -541,7 +673,7 @@ html #zoomWidget{
   backdrop-filter:blur(var(--blur-2));-webkit-backdrop-filter:blur(var(--blur-2));
   border:1px solid var(--glass-border-hi);
   border-radius:9px;
-  box-shadow:var(--glass-shadow), var(--glass-specular), 0 0 14px rgba(var(--accent-rgb),.05);
+  box-shadow:var(--glass-shadow), var(--glass-specular), 0 0 14px rgba(var(--accent-rgb),calc(.05 * var(--glow,1)));
   z-index:10;user-select:none;
 }
 html #zoomWidget button{
@@ -552,14 +684,14 @@ html #zoomWidget button{
   font:500 13px var(--mono);line-height:1;
   transition:all .15s ease;
 }
-html #zoomWidget button:hover{background:rgba(var(--accent-rgb),.08);color:var(--accent);border-color:rgba(var(--accent-rgb),.25);box-shadow:0 0 8px rgba(var(--accent-rgb),.15)}
+html #zoomWidget button:hover{background:rgba(var(--accent-rgb),.08);color:var(--accent);border-color:rgba(var(--accent-rgb),.25);box-shadow:0 0 8px rgba(var(--accent-rgb),calc(.15 * var(--glow,1)))}
 html #zoomWidget button:active{transform:scale(.94)}
 html #zoomWidget button.on{
   background:linear-gradient(180deg,rgba(var(--accent-rgb),.22),rgba(var(--accent-rgb),.08));
   color:var(--accent);border-color:rgba(var(--accent-rgb),.45);
 }
 html #zoomWidget .zi{width:15px;height:15px;display:block;pointer-events:none}
-html #zoomWidget .zoom-level{display:inline-flex;align-items:center;justify-content:center;padding:0 6px;height:26px;min-width:40px;font:500 10.5px var(--mono);color:var(--accent);text-shadow:0 0 5px rgba(var(--accent-rgb),.5);letter-spacing:.02em}
+html #zoomWidget .zoom-level{display:inline-flex;align-items:center;justify-content:center;padding:0 6px;height:26px;min-width:40px;font:500 10.5px var(--mono);color:var(--accent);text-shadow:0 0 5px rgba(var(--accent-rgb),calc(.5 * var(--glow,1)));letter-spacing:.02em}
 html #zoomWidget .divider{width:1px;height:16px;background:var(--border);margin:0 2px}
 /* Recuadro que se arrastra para el zoom por zona (protoboards: es un
    div sobre el lienzo; el esquema lo dibuja dentro del SVG). */
@@ -567,7 +699,7 @@ html .zoom-area{
   position:absolute;display:none;pointer-events:none;z-index:14;
   border:1.5px dashed var(--accent);border-radius:6px;
   background:rgba(var(--accent-rgb),.10);
-  box-shadow:0 0 14px rgba(var(--accent-rgb),.35);
+  box-shadow:0 0 14px rgba(var(--accent-rgb),calc(.35 * var(--glow,1)));
 }
 html .zoom-area.on{display:block}
 /* Mientras se elige la zona el cursor es una cruz en todo el lienzo. */
@@ -584,7 +716,7 @@ html header nav a[aria-current]{
   background:linear-gradient(180deg,rgba(var(--accent-rgb),.22),rgba(var(--accent-rgb),.08));
   border-color:rgba(var(--accent-rgb),.45);
   color:var(--accent);
-  box-shadow:var(--glass-specular), 0 0 20px rgba(var(--accent-rgb),.16);
+  box-shadow:var(--glass-specular), 0 0 20px rgba(var(--accent-rgb),calc(.16 * var(--glow,1)));
 }
 /* La marca (miga + «breadwire») es un enlace a la pantalla de inicio.
    Se envuelve el icono y el título en un <a class="brand">: el layout de
@@ -634,7 +766,7 @@ html select:hover,html input[type=text]:hover,html input[type=number]:hover{back
 html select:focus,html input[type=text]:focus,html input[type=number]:focus,html input[type=search]:focus{
   outline:none;
   border-color:var(--accent);
-  box-shadow:var(--glass-specular), 0 0 0 3px rgba(var(--accent-rgb),.18);
+  box-shadow:var(--glass-specular), 0 0 0 3px rgba(var(--accent-rgb),calc(.18 * var(--glow,1)));
 }
 /* La lista desplegable la pinta el sistema: necesita fondo opaco. */
 html select option{background:var(--surface);color:var(--text)}
@@ -652,7 +784,7 @@ html input[type=checkbox]:hover{background:var(--glass-control-hi)}
 html input[type=checkbox]:checked{
   background:linear-gradient(180deg,rgba(var(--accent-rgb),.36),rgba(var(--accent-rgb),.16));
   border-color:var(--accent);
-  box-shadow:var(--glass-specular), 0 0 12px rgba(var(--accent-rgb),.3);
+  box-shadow:var(--glass-specular), 0 0 12px rgba(var(--accent-rgb),calc(.3 * var(--glow,1)));
 }
 html input[type=checkbox]:checked::after{
   content:'';position:absolute;left:5px;top:1.5px;width:5px;height:10px;
@@ -669,12 +801,12 @@ html input[type=range]{
 html input[type=range]::-webkit-slider-thumb{
   -webkit-appearance:none;width:16px;height:16px;border-radius:50%;
   background:var(--accent);border:1px solid rgba(0,0,0,.4);
-  box-shadow:0 0 10px rgba(var(--accent-rgb),.5);cursor:pointer;
+  box-shadow:0 0 10px rgba(var(--accent-rgb),calc(.5 * var(--glow,1)));cursor:pointer;
 }
 html input[type=range]::-moz-range-thumb{
   width:15px;height:15px;border-radius:50%;
   background:var(--accent);border:1px solid rgba(0,0,0,.4);
-  box-shadow:0 0 10px rgba(var(--accent-rgb),.5);cursor:pointer;
+  box-shadow:0 0 10px rgba(var(--accent-rgb),calc(.5 * var(--glow,1)));cursor:pointer;
 }
 
 /* ---------- Botones secundarios y de las barras flotantes ---------- */
@@ -688,7 +820,7 @@ html .copy:hover{background:var(--glass-control-hi);border-color:var(--accent);c
 html #guideBar button,html #zoomWidget button{border-radius:7px}
 html #guideBar button:hover:not(:disabled),html #zoomWidget button:hover{
   background:var(--glass-control-hi);
-  box-shadow:var(--glass-specular), 0 0 10px rgba(var(--accent-rgb),.15);
+  box-shadow:var(--glass-specular), 0 0 10px rgba(var(--accent-rgb),calc(.15 * var(--glow,1)));
 }
 
 /* ---------- Aviso flotante ---------- */
@@ -697,7 +829,7 @@ html .toast{
   backdrop-filter:blur(var(--blur-2));
   -webkit-backdrop-filter:blur(var(--blur-2));
   border:1px solid rgba(var(--accent-rgb),.4);
-  box-shadow:var(--glass-shadow), var(--glass-specular), 0 0 24px rgba(var(--accent-rgb),.2);
+  box-shadow:var(--glass-shadow), var(--glass-specular), 0 0 24px rgba(var(--accent-rgb),calc(.2 * var(--glow,1)));
 }
 
 /* ---------- Barras de desplazamiento ---------- */
@@ -792,7 +924,7 @@ html.bw-moving .notice{
 html :focus-visible{
   outline:2px solid var(--accent-ink);
   outline-offset:2px;
-  box-shadow:0 0 0 4px rgba(var(--accent-rgb),.22);
+  box-shadow:0 0 0 4px rgba(var(--accent-rgb),calc(.22 * var(--glow,1)));
 }
 /* Sin animaciones si el sistema lo pide: la guía, el flujo de los
    cables y las transiciones dejan de moverse. */
@@ -829,16 +961,16 @@ html #themeGear{
   box-shadow:inset 0 1px 0 rgba(255,255,255,.12), 0 2px 10px rgba(0,0,0,.3);
   transition:color .18s ease,border-color .18s ease,background .18s ease,box-shadow .18s ease;
 }
-html #themeGear svg{width:16px;height:16px;display:block;filter:drop-shadow(0 0 6px rgba(var(--accent-rgb),.45))}
+html #themeGear svg{width:16px;height:16px;display:block;filter:drop-shadow(0 0 6px rgba(var(--accent-rgb),calc(.45 * var(--glow,1))))}
 html #themeGear:hover{
   border-color:rgba(var(--accent-rgb),.5);
   background:rgba(12,10,9,.92);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.12), 0 2px 12px rgba(0,0,0,.34), 0 0 16px rgba(var(--accent-rgb),.28);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.12), 0 2px 12px rgba(0,0,0,.34), 0 0 16px rgba(var(--accent-rgb),calc(.28 * var(--glow,1)));
 }
 html #themeGear[aria-expanded="true"]{
   border-color:var(--accent);
   background:rgba(12,10,9,.95);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.12), 0 2px 12px rgba(0,0,0,.34), 0 0 18px rgba(var(--accent-rgb),.34);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.12), 0 2px 12px rgba(0,0,0,.34), 0 0 18px rgba(var(--accent-rgb),calc(.34 * var(--glow,1)));
 }
 .settings-pop{
   position:absolute;left:14px;bottom:52px;z-index:45;
@@ -850,7 +982,7 @@ html #themeGear[aria-expanded="true"]{
   -webkit-backdrop-filter:blur(var(--blur-3));
   border:1px solid var(--glass-border-hi);
   border-radius:12px;
-  box-shadow:var(--glass-shadow), var(--glass-specular), 0 0 18px rgba(var(--accent-rgb),.12);
+  box-shadow:var(--glass-shadow), var(--glass-specular), 0 0 18px rgba(var(--accent-rgb),calc(.12 * var(--glow,1)));
   color:var(--text);font-size:13px;user-select:none;
 }
 /* En la cabecera el panel cuelga de la tuerca: se abre debajo, alineado
@@ -920,7 +1052,7 @@ html header .settings-pop{
 .sp-theme.on{
   background:linear-gradient(180deg,rgba(var(--accent-rgb),.22),rgba(var(--accent-rgb),.08));
   color:var(--accent);border-color:var(--accent);
-  box-shadow:var(--glass-specular), 0 0 12px rgba(var(--accent-rgb),.22);
+  box-shadow:var(--glass-specular), 0 0 12px rgba(var(--accent-rgb),calc(.22 * var(--glow,1)));
 }
 .sp-theme-dots{display:inline-flex;flex:0 0 auto;align-items:center}
 .sp-theme-dots i{display:block;width:10px;height:10px;border-radius:50%;margin-left:-4px;box-shadow:0 0 0 1px rgba(0,0,0,.4)}
@@ -937,7 +1069,7 @@ html header .settings-pop{
 .sp-seg button.on{
   background:linear-gradient(180deg,rgba(var(--accent-rgb),.22),rgba(var(--accent-rgb),.08));
   color:var(--accent);border-color:var(--accent);
-  box-shadow:var(--glass-specular), 0 0 12px rgba(var(--accent-rgb),.22);
+  box-shadow:var(--glass-specular), 0 0 12px rgba(var(--accent-rgb),calc(.22 * var(--glow,1)));
 }
 .sp-swatches{display:grid;grid-template-columns:repeat(8,1fr);gap:6px}
 .sp-swatch{
@@ -945,10 +1077,114 @@ html header .settings-pop{
   border:1px solid var(--border-hi);border-radius:6px;cursor:pointer;
   transition:transform .12s ease,box-shadow .12s ease;
 }
-.sp-swatch:hover{transform:scale(1.14);box-shadow:0 0 8px rgba(var(--accent-rgb),.3)}
+.sp-swatch:hover{transform:scale(1.14);box-shadow:0 0 8px rgba(var(--accent-rgb),calc(.3 * var(--glow,1)))}
 .sp-swatch.on{outline:2px solid var(--text);outline-offset:2px}
 .sp-accents.off{opacity:.4;pointer-events:none}
 .sp-hint{margin:9px 0 0;font-size:11px;line-height:1.4;color:var(--text-mute)}
+
+/* ---------- Cuenta (js/auth/account-menu.js) ----------
+   Vive dentro del engranaje, no en la cabecera. Cuando hay sesión se
+   enseña la identidad con la foto de Google (sin referrer, que esa URL
+   es de googleusercontent) y dos acciones; sin sesión, una frase y el
+   botón de entrar. */
+.sp-acc-id{display:flex;align-items:center;gap:9px;padding:2px 0 10px}
+.sp-acc-av{
+  width:34px;height:34px;flex:none;border-radius:50%;object-fit:cover;
+  border:1px solid var(--glass-border-hi);background:var(--glass-control);
+}
+.sp-acc-av-txt{
+  display:flex;align-items:center;justify-content:center;
+  font:700 14px var(--sans);color:var(--accent);
+}
+.sp-acc-txt{display:flex;flex-direction:column;min-width:0;line-height:1.25}
+.sp-acc-txt b{font:600 12.5px var(--sans);color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sp-acc-txt i{
+  font:400 11px var(--mono);font-style:normal;color:var(--text-mute);
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.sp-acc-hint{margin:0 0 9px}
+/* Los botones del panel se usan en dos sitios: el bloque de la cuenta y
+   el del proyecto. Las clases `sp-act`/`sp-note` son los nombres
+   genéricos; los `sp-acc-*` se quedan porque ya están en el HTML que
+   pinta `js/auth/account-menu.js`. Mismo estilo, una sola definición. */
+.sp-acc-acts,.sp-acts{display:flex;flex-direction:column;gap:6px}
+.sp-acc-btn,.sp-act{
+  padding:8px 10px;text-align:left;
+  background:var(--glass-control);border:1px solid var(--glass-border);border-radius:8px;
+  color:var(--text-dim);cursor:pointer;font:500 12px var(--sans);
+  box-shadow:var(--glass-specular);transition:all .16s ease;
+}
+.sp-acc-btn:hover,.sp-act:hover{color:var(--text);border-color:var(--glass-border-hi);background:var(--glass-control-hi)}
+.sp-acc-btn.on,.sp-act.on{
+  background:linear-gradient(180deg,rgba(var(--accent-rgb),.22),rgba(var(--accent-rgb),.08));
+  color:var(--accent);border-color:var(--accent);
+}
+.sp-acc-btn:disabled,.sp-act:disabled{opacity:.5;cursor:progress}
+/* Borrar la cuenta es irreversible: no puede tener el mismo color que
+   «Cerrar sesión», que está justo encima. */
+.sp-acc-btn.danger{margin-top:4px;color:var(--err);border-color:rgba(var(--err-rgb),.28)}
+.sp-acc-btn.danger:hover{color:var(--err);border-color:rgba(var(--err-rgb),.55);background:rgba(var(--err-rgb),.1)}
+.sp-acc-note,.sp-note{
+  margin:8px 0 0;font-size:11px;line-height:1.45;color:var(--text-mute);
+}
+.sp-acc-note[hidden],.sp-note[hidden]{display:none}
+.sp-acc-note.ok,.sp-note.ok{color:var(--ok)}
+.sp-acc-note.err,.sp-note.err{color:var(--err)}
+/* El selector de archivo no se ve nunca: lo pulsa el botón «Abrir». */
+.sp-file{display:none}
+.bw-cloud-acts button.primary.danger{
+  color:var(--err);border-color:rgba(var(--err-rgb),.5);
+  background:rgba(var(--err-rgb),.12);
+}
+.bw-cloud-acts button.primary.danger:hover{background:rgba(var(--err-rgb),.2);border-color:var(--err)}
+
+/* ---------- aviso de guardado en la cuenta ----------
+   Pastilla flotante (js/auth/cloud-status.js). Va abajo a la derecha
+   porque cada página tiene su propia barra de estado y no todas dicen lo
+   mismo; así hay un solo sitio donde mirar en las ocho. */
+.bw-cloud{
+  position:fixed;right:14px;bottom:14px;z-index:130;
+  display:flex;align-items:center;gap:7px;max-width:min(340px,80vw);
+  padding:7px 12px;border-radius:999px;
+  background:var(--glass-3);border:1px solid var(--glass-border);
+  color:var(--text-dim);font:500 11.5px var(--sans);
+  box-shadow:0 6px 20px rgba(0,0,0,.28);
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+}
+.bw-cloud[hidden]{display:none}
+.bw-cloud span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bw-cloud svg{width:13px;height:13px;flex:none}
+.bw-cloud.saved{color:var(--ok);border-color:rgba(var(--ok-rgb),.42)}
+.bw-cloud.saving{color:var(--accent);border-color:rgba(var(--accent-rgb),.45)}
+.bw-cloud.offline{color:var(--warn);border-color:rgba(var(--warn-rgb),.42)}
+.bw-cloud.error,.bw-cloud.conflict{color:var(--err);border-color:rgba(var(--err-rgb),.45)}
+.bw-cloud.spin svg{animation:bw-cloud-spin 1s linear infinite}
+@keyframes bw-cloud-spin{to{transform:rotate(360deg)}}
+
+/* Diálogo de conflicto: dos salidas y ninguna que borre trabajo. */
+.bw-cloud-dlg{
+  position:fixed;inset:0;z-index:210;display:grid;place-items:center;
+  padding:16px;background:rgba(0,0,0,.5);backdrop-filter:blur(2px);
+}
+.bw-cloud-card{
+  width:min(430px,94vw);padding:22px 22px 18px;
+  background:var(--glass-3);border:1px solid var(--glass-border);border-radius:16px;
+  box-shadow:0 24px 60px rgba(0,0,0,.4);
+}
+.bw-cloud-card h2{margin:0 0 8px;font:600 16px var(--sans)}
+.bw-cloud-card p{margin:0 0 16px;font-size:12.5px;line-height:1.5;color:var(--text-dim)}
+.bw-cloud-acts{display:flex;flex-direction:column;gap:7px}
+.bw-cloud-acts button{
+  padding:9px 12px;text-align:left;
+  background:var(--glass-control);border:1px solid var(--glass-border);border-radius:9px;
+  color:var(--text-dim);cursor:pointer;font:500 12.5px var(--sans);
+  transition:all .15s ease;
+}
+.bw-cloud-acts button:hover{color:var(--text);border-color:var(--glass-border-hi);background:var(--glass-control-hi)}
+.bw-cloud-acts button.primary{
+  color:var(--accent);border-color:var(--accent);
+  background:linear-gradient(180deg,rgba(var(--accent-rgb),.2),rgba(var(--accent-rgb),.07));
+}
 
 /* ---------- Avisos del montaje y bloqueo («Fijar») ----------
    El panel lateral que explicaba el montaje está oculto, así que los
@@ -973,3 +1209,191 @@ html .dd.locked{opacity:.6}
 html input[type=range]:disabled{opacity:.42;cursor:not-allowed}
 html .check input:disabled{cursor:not-allowed}
 html body.locked #canvasWrap{cursor:not-allowed}
+
+/* ============================================================
+   Estilo Claude («Arcilla» y «Marfil»)
+   ------------------------------------------------------------
+   Lo que distingue a una interfaz profesional tranquila de una
+   «neón»: títulos con serifa y en caja normal, botón principal plano
+   del color de acento, sin halos de colores, y movimiento corto.
+   Solo se aplica a los dos temas de esta familia; los demás temas no
+   cambian (su `--glow` vale 1).
+   ============================================================ */
+:is(html[data-theme="default"],html[data-theme="ivory"]) :is(.lnd-name,.lnd-card h2,.ptitle h2,.bw-tour-title,.dt-head h2,.sp-head h2,.lgn-title,.pj-gate h2,.pj-titles h2,.pj-public h2,.lgl-title){
+  font-family:var(--serif);font-weight:500;letter-spacing:-.005em;text-transform:none;
+}
+:is(html[data-theme="default"],html[data-theme="ivory"]) .lnd-name{
+  font-size:clamp(42px,7.4vw,70px);letter-spacing:-.015em;
+  background:none;color:var(--text);-webkit-text-fill-color:currentColor;
+}
+:is(html[data-theme="default"],html[data-theme="ivory"]) .lnd-mark{filter:none}
+:is(html[data-theme="default"],html[data-theme="ivory"]) .lnd-play{
+  background:var(--accent);color:#fff;border:0;
+  box-shadow:0 1px 2px rgba(0,0,0,.18),0 6px 18px rgba(var(--accent-rgb),.22);
+  padding:13px 16px 13px 28px;
+}
+/* La flecha va detrás del texto («Empezar →») y se adelanta un poco
+   al pasar por encima; la coletilla «Pulsa para empezar» repetía el
+   botón y sobra. */
+:is(html[data-theme="default"],html[data-theme="ivory"]) .lnd-play-ico{
+  order:2;background:rgba(255,255,255,.16);
+  transition:transform var(--dur-2,.2s) var(--ease-out,ease);
+}
+:is(html[data-theme="default"],html[data-theme="ivory"]) .lnd-play:hover .lnd-play-ico{transform:translateX(3px)}
+:is(html[data-theme="default"],html[data-theme="ivory"]) .lnd-hint{visibility:hidden}
+:is(html[data-theme="default"],html[data-theme="ivory"]) .lnd-play:hover{
+  transform:translateY(-1px);filter:brightness(1.05);
+  box-shadow:0 2px 4px rgba(0,0,0,.2),0 10px 26px rgba(var(--accent-rgb),.28);
+}
+:is(html[data-theme="default"],html[data-theme="ivory"]) .lnd-play-ico{background:rgba(255,255,255,.2)}
+:is(html[data-theme="default"],html[data-theme="ivory"]) .ptitle h2{font-size:19px}
+:is(html[data-theme="default"],html[data-theme="ivory"]) .bw-tour-title{font-size:19px;line-height:1.3}
+:is(html[data-theme="default"],html[data-theme="ivory"]) .bw-tour-kicker{font-family:var(--sans);letter-spacing:.04em}
+:is(html[data-theme="default"],html[data-theme="ivory"]) .bw-tour-btn.primary{color:#fff;background:var(--accent)}
+:is(html[data-theme="default"],html[data-theme="ivory"]) .bw-tour-fill{background:var(--accent)}
+/* En claro, el acento de relleno se oscurece un punto para que el texto
+   blanco encima pase AA (el arcilla de Claude en claro es #c96442). */
+html[data-theme="ivory"] :is(.lnd-play,.bw-tour-btn.primary){background:#c96442}
+/* Selección de texto y barra de desplazamiento a juego. */
+:is(html[data-theme="default"],html[data-theme="ivory"]) ::selection{background:rgba(var(--accent-rgb),.28)}
+:is(html[data-theme="default"],html[data-theme="ivory"]) *{scrollbar-color:rgba(var(--hair-rgb),.18) transparent}
+/* El engranaje: la pastilla oscura existía para que el cian se leyera
+   sobre la cabecera blanca; con el arcilla basta un botón plano más. */
+:is(html[data-theme="default"],html[data-theme="ivory"]) #themeGear{
+  background:var(--glass-control);border-color:var(--glass-border);
+  color:var(--text-dim);box-shadow:none;
+}
+:is(html[data-theme="default"],html[data-theme="ivory"]) #themeGear:hover,
+:is(html[data-theme="default"],html[data-theme="ivory"]) #themeGear[aria-expanded="true"]{
+  background:var(--glass-control-hi);border-color:rgba(var(--accent-rgb),.45);color:var(--accent-ink);box-shadow:none;
+}
+:is(html[data-theme="default"],html[data-theme="ivory"]) #themeGear svg{filter:none}
+
+/* ============================================================
+   Movimiento (25 oct 2026)
+   ------------------------------------------------------------
+   Una sola gramática para todo el programa: tres duraciones, dos
+   curvas, y siempre «sale rápido, frena suave». Nada rebota ni gira
+   por gusto: el movimiento solo dice de dónde viene algo o que una
+   acción se ha registrado. `prefers-reduced-motion` (más arriba) lo
+   apaga todo.
+   ============================================================ */
+:root{
+  --ease-out:cubic-bezier(.2,.8,.2,1);
+  --ease-in-out:cubic-bezier(.65,0,.35,1);
+  --dur-1:.12s; --dur-2:.2s; --dur-3:.32s;
+}
+
+/* ---------- Entre páginas ----------
+   Esquema · 2D · 3D del traductor son páginas distintas: sin esto, cada
+   pestaña era un parpadeo en blanco. Con View Transitions entre
+   documentos se funden en 200 ms y la cabecera y las pestañas se quedan
+   quietas, como si fuera una sola aplicación. Donde el navegador no lo
+   soporta, no pasa nada: se navega como siempre. */
+@view-transition{navigation:auto}
+::view-transition-old(root),::view-transition-new(root){
+  animation-duration:var(--dur-2);
+  animation-timing-function:var(--ease-out);
+}
+/* `view-transition-name` convierte la cabecera en **contexto de apilamiento**
+   (y en bloque contenedor). Con `z-index:auto` y `position:static` ese
+   contexto se pinta en el orden del flujo, o sea **antes** que `main`, así que
+   el panel de la tuerca —que cuelga de la cabecera con `z-index:45`— se
+   quedaba debajo de la rejilla de «Mis proyectos» y no se podía pulsar nada
+   de él. `t-projects.cjs` lo cazó: el clic sobre «Tu cuenta» lo interceptaba
+   la miniatura de una tarjeta. La cabecera sube por encima del contenido y
+   sigue por debajo de los avisos (`.toast`, 900). */
+html body > header:first-of-type{view-transition-name:bw-head;position:relative;z-index:60}
+html .step-tabs{view-transition-name:bw-steps}
+::view-transition-group(bw-head),::view-transition-group(bw-steps){animation-duration:var(--dur-2)}
+
+/* ---------- Pulsar ----------
+   Hundimiento de un píxel al pulsar: la mano nota que el botón ha
+   respondido aunque la acción tarde. Las transiciones se declaran por
+   propiedad (no `all`) para no animar el diseño. */
+html :is(.tool,.dd-btn,.dd-item,.step-tab,#themeGear){
+  transition:background-color var(--dur-1) ease,border-color var(--dur-1) ease,
+    color var(--dur-1) ease,box-shadow var(--dur-2) ease,transform var(--dur-1) var(--ease-out);
+}
+html :is(.tool,.dd-btn,.step-tab,#themeGear):not(:disabled):active{transform:translateY(1px) scale(.985)}
+
+/* ---------- Avisos ----------
+   El aviso sube 8 px mientras aparece, en vez de encenderse sin más. */
+html .toast{
+  transform:translate(-50%,8px);
+  transition:opacity var(--dur-2) ease,transform var(--dur-3) var(--ease-out);
+}
+html .toast.show{transform:translate(-50%,0)}
+
+/* ---------- Paneles ----------
+   El panel de la tuerca y los desplegables ya entran con `bwPopIn`; se
+   les da la curva común para que todos abran al mismo ritmo. */
+html .dd-pop.bw-pop-in,html .settings-pop.bw-pop-in{
+  animation-duration:var(--dur-2);
+  animation-timing-function:var(--ease-out);
+}
+
+@media (prefers-reduced-motion:reduce){
+  ::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none !important}
+  html .toast,html .toast.show{transform:translate(-50%,0)}
+}
+
+/* ============================================================
+   Objetivos táctiles (25 oct 2026)
+   ------------------------------------------------------------
+   Con el dedo, un botón de 26 px de alto se falla. El disparador es
+   `pointer: coarse`, que es la señal correcta: cubre móviles y tabletas
+   aunque la pantalla sea ancha, y **no cambia nada en un escritorio con
+   ratón** (por eso las capturas y las sondas de siempre no se mueven ni
+   un píxel).
+
+   Se sube con `min-height`/`min-width` y no con `height`, para no romper
+   los controles que se estiran a lo ancho (`.tool` con rótulo largo).
+   Los de cerrar un aviso (`.notice-close`, `.sp-close`, `.sb-close`) se
+   quedan pequeños a propósito: están en una esquina y hacen falta.
+   ============================================================ */
+@media (pointer: coarse){
+  html .tool,
+  html .sim-tool,
+  html .mb-top,
+  html .step-tab,
+  html .sim-tab,
+  html .dd-btn,
+  html .dd-item,
+  html .chip,
+  html .pitem,
+  html .pal-item,
+  html .lnd-ic,
+  html .modcell,
+  html .dt-y,
+  html .dz-chip,
+  html .bw-tour-btn,
+  html .bw-tour-skip,
+  html .snd,
+  html .sp-seg button,
+  html .sp-theme,
+  html .sp-group-head,
+  html .sp-act,
+  html #zoomWidget button,
+  html input[type="range"]{
+    min-height:40px;
+  }
+  html .step-tab,
+  html .modcell,
+  html .dt-y,
+  html .snd,
+  html .lnd-ic,
+  html #zoomWidget button{min-width:40px}
+  html #themeGear{width:40px;height:40px}
+  html .lnd-ic{width:40px;height:40px}
+  /* Los hijos de `body` son ítems de un flex en columna y, por defecto, no
+     bajan de su ancho `min-content` (`min-width:auto`). La barra del Esquema
+     no cabe en 390 px y ensanchaba la página entera 12 px —scroll horizontal
+     en un móvil— aunque su caja midiera 390. Con `min-width:0` se recorta el
+     contenido de dentro, que es lo que debe pasar. */
+  html body > header,
+  html body > main{min-width:0}
+  /* El carril del mando de densidad se queda igual; lo que crece es la
+     zona que responde al dedo. */
+  html input[type="range"]{height:40px}
+}

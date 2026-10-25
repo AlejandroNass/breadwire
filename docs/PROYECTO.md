@@ -1541,6 +1541,1187 @@ verdad en `tools/t-menu-all.cjs` (41 ok), incluida la nueva de VHDL, que
 comprueba la descarga, el sufijo `.vhd`, `entity … is`, `architecture rtl of`,
 las dos bibliotecas `ieee` y el mensaje de estado.
 
+### 4.27 El bus de la placa: ocho cables que se ven como un cable (24 oct 2026)
+
+Quedaba una sola cosa de fondo entre breadwire y Logisim: en el 2D un bus de 8
+era **ocho cables**. Ya no: un grupo de cables en paralelo se dibuja como una
+línea gruesa con una derivación corta a cada pata y un rótulo `×N`, igual que un
+cable de varios bits en Logisim.
+
+**Qué es y qué no es.** El bus **no cambia la electricidad**: son los mismos
+cables, con las mismas redes, y `buildNets()` no sabe que existe. Lo único que
+cambia es cómo se pintan. Eso se comprueba en la suite comparando el reparto
+pata → red antes y después de agrupar: tiene que ser idéntico, pata por pata
+(`tests/bus.test.js`). Si algún día alguien convierte el bus en «una conexión»
+que une ocho patas, esa prueba se pone roja, que es exactamente lo que hay que
+evitar: un bus de 8 no es un cortocircuito de 8.
+
+**Qué cables forman un bus.** Los que van entre **los mismos dos componentes**
+con el **mismo desplazamiento de pata** en los dos extremos y forman una racha
+contigua (`busRun()`). Así, de un integrado a otro, las patas 3..10 se agrupan
+y una pata suelta que va a otro sitio no entra por error; un hueco en medio corta
+el bus en dos. El tope son **8** cables, que es el ancho de un puerto de datos
+razonable en una placa (recortando el lado que más sobre para no perder el cable
+pulsado).
+
+**Cómo se usa.** Se elige un cable en el 2D o en el 3D y el panel ofrece
+*Agrupar N cables en bus*, con el número delante para que nadie se lleve la
+sorpresa después. El bus se elige entero (una pulsación sobre la línea gruesa),
+*Supr* lo borra con sus cables y *Deshacer bus* los deja sueltos. Sobrevive al
+guardado (`buses` dentro de `wireboard.digital.lab.v1`) y, si se borra un cable
+suelto del grupo, el bus **se encoge**; con menos de dos deja de ser un bus y
+desaparece.
+
+**Las tres trampas que costaron el rato.**
+
+1. **`recalc()` o no hay nada.** Agrupar tocaba el modelo pero no volvía a
+   pasarlo a las vistas ni a `localStorage`: el mensaje decía «6 cables
+   agrupados» y en pantalla no había ningún bus. Es el fallo más tonto y más
+   difícil de ver de todos, y lo cazó la sonda del navegador, no la de Node.
+2. **Los integrados se pintan encima de los cables.** Un clic «en el centro del
+   cable» puede caer sobre el cuerpo de un integrado y seleccionar el integrado.
+   La sonda tiene que pulsar sobre el trazado, no sobre la caja; y el mismo
+   aviso sirve para quien depure a mano.
+3. **El 3D es WebGL.** Ahí no hay DOM que consultar, así que el recuento de
+   buses se publica en `stats()` (`__bw3d.stats().buses`), que es lo que ya se
+   hacía con cables, patas y segmentos.
+4. **El historial también había que tocarlo.** `labForHistory()` copiaba
+   comps, cables, contadores y `seq`, y de los buses no sabía nada: deshacer
+   cualquier cosa devolvía los cables y **deshacía el grupo de paso** (o lo
+   dejaba huérfano al rehacer). Ahora viajan con el paso, y se descartan los
+   buses del historial cuyos cables ya no estén, con la misma regla que al
+   cargar del disco. Lo comprueba la sonda: `Ctrl+Z` quita el bus y deja los 17
+   cables; `Ctrl+Y` lo devuelve.
+
+Cierre medido: **39 suites · 1128 comprobaciones · 0 fallos · 85 s**;
+`--fast`, **37 · 1120**. La suite nueva es `tests/bus.test.js` (13
+comprobaciones) y la sonda nueva es `tools/t-bus.cjs` (**20**, contra el árbol y
+contra `dist/`): agrupar, redes intactas, deshacer/rehacer, encogerse, borrarse,
+recargar, 2D y 3D, sin un solo error de consola.
+
+### 4.28 El 3D como entorno de montaje: arrastrar y soltar y menú contextual (24 oct 2026)
+
+CRUMB es la referencia de cómo se siente montar en 3D, pero **no se puede
+portar**: es Unity IL2CPP (43 MB de nativo), su C# no se recupera y sus mallas y
+texturas son de un juego de Steam (ver `docs/CRUMB-INVENTARIO.md` §4–5). Lo que
+sí se puede —y es lo que se hizo— es igualar **lo que se hace con el ratón**.
+Faltaban dos gestos que en CRUMB son la mitad del trabajo:
+
+**Arrastrar una pieza de la paleta y soltarla en la placa.** Antes el único
+camino era pulsar la pieza y que cayera en el primer hueco libre, que está bien
+cuando da igual dónde, y es un estorbo cuando no. Ahora cada pieza de la paleta
+es `draggable` y lleva `data-drag-kind` / `data-drag-id`; las vistas saben decir
+**dónde cae** un punto de la pantalla (`dropAt()`): en el 2D por el agujero más
+cercano —columna y banda— y en el 3D con el mismo rayo contra el plano del
+banco que ya usa el resto de la vista. Si ahí no cabe, la pieza va al primer
+hueco libre **y el estado lo dice**: colocarla encima de otra sería conectar
+patas que nadie ha cableado.
+
+**Menú contextual con el botón derecho.** Girar 180°, duplicar, seleccionar y
+borrar en un integrado; agrupar en bus, deshacer el bus y borrar en un cable;
+deshacer o borrar en un bus; cambiar el valor y borrar en una pieza. La vista
+sólo dice **qué** se ha pulsado y **dónde**; la lista de acciones se arma en la
+aplicación, que es la única que sabe si ese cable tiene un bus al lado. En el 2D
+se resuelve con `closest()`; en el 3D, con el rayo y el mismo orden de
+prioridad que el clic normal.
+
+**Las tres trampas, que costaron más que el código.**
+
+1. **El esquemático sincronizado es un recuadro flotante encima del lienzo** y
+   se come los clics de la esquina inferior derecha del 3D. Para el usuario es
+   lo correcto (es un panel), pero una sonda que pulse «en el 3D» ahí está
+   pulsando el panel: hay que elegir un punto fuera del recuadro.
+2. **La pata está fuera del cuerpo.** Con el botón derecho sobre el pin 1 el
+   rayo no tocaba `chipMeshes` y no salía menú, como si el 3D no tuviera
+   ninguno. Ahora `pinMeshes` se comprueba también y devuelve su integrado.
+3. **Los elementos se van con cada repintado.** Seleccionar un cable vuelve a
+   pintar el SVG, así que el elemento que se acaba de pulsar ya no está en el
+   documento: el `contextmenu` que se lanza después sobre él no llega a nadie.
+   La sonda tiene que volver a buscarlo (y a buscar un punto del trazado donde
+   de verdad haya cable debajo: los integrados se pintan encima).
+
+Cierre medido: **39 suites · 1128 comprobaciones · 0 fallos** (la suite de Node
+no cambia: esto es interacción de navegador) y la sonda nueva
+`tools/t-3d-edit.cjs`, **19 comprobaciones** contra el árbol y contra `dist/`:
+soltar en la columna 30 del 2D y en la 55 del 3D, menú del integrado en las dos
+vistas, duplicar, girar, menú del cable con «Agrupar 6 cables en bus», Escape y
+cero errores de consola.
+
+Lo que **sigue quedando fuera**, para no vender humo: arrastrar una pieza a la
+tira lateral no tiene sentido (las piezas no viven en la matriz, su posición es
+la tira), la selección múltiple con recuadro sigue siendo cosa del esquemático, y
+no hay equivalente de Arduino, ni texturas de cara por integrado, ni audio de
+CRUMB (son de Unity o de un juego).
+
+### 4.29 El 3D con las funciones de CRUMB: proyección, análisis, rejilla y ejes (24 oct 2026)
+
+CRUMB no se puede portar —Unity IL2CPP, sin cuerpos de C#, mallas y texturas de
+un juego de Steam—, pero **sí se puede inventariar lo que hace** y reproducir su
+comportamiento. El inventario sale del decompilado que ya está en el repo
+(`crumb-desencriptado/codigo/Assembly-CSharp/`, 188 clases en la raíz y 117 en
+`Simulation/`): los cuerpos están vacíos, pero los **nombres de clase, de método
+y de campo** se conservan y son los que dicen qué hace cada pieza del motor.
+
+Las clases que se usaron como referencia, una por una:
+
+| Clase de CRUMB | Qué dice | Qué se hizo |
+| --- | --- | --- |
+| `CameraControlMobile` | `BeginPivotDrag`, `BeginOrbitDrag`, `BeginZoomDrag`, `ScrollZoom`, `ClickHomeView`, `KeyboardMovePivot`, `SetProjection` | órbita y zoom ya estaban; **faltaban pivote por teclado y proyección** |
+| `ViewType` | `Standard` · `Voltage` · `Current` | **modo de análisis de tres estados** |
+| `AnalysisTool` | `floorXrayMat`, `voltageGradient`, `currentGradient`, `materialOverride` | suelo en rayos X + rampa de color por red |
+| `JumperWire` | `wireRend` **y** `sheathRend`, `wireRadius`, `sheathRadius`, `IRating` | **funda translúcida** sobre el conductor |
+| `WireRenderer` | `crossSegments`, `prevCrossPoints` | el tubo ya se generaba; la funda es el segundo tubo |
+| `TiePointHighlight` | `outline` (`QuickOutline`), `SetPoint`, `Hide` | el aro ya estaba; **faltaba el contorno del integrado** |
+| `GridLines` | `majorColor`, `minorColor`, `majorSpacing = 5`, `drawDistance` | **rejilla del suelo** con línea gruesa cada cinco |
+| `AxisDisplay` | tres ejes que giran con la cámara | **ejes X/Y/Z** en una esquina del lienzo |
+| `SnapGuide` | guía de enganche al colocar | **huella** de la pieza mientras se arrastra |
+| `BaseComponent` | `outlines[]`, `tiePoints`, `snapGuide` | contorno y enganche, como arriba |
+| `Screenshot` | captura | ya estaba (`PNG`) |
+| `UndoRedo` / `UniClipboard` | pila de `Memento` | ya estaban en la aplicación |
+
+**Proyección ortográfica.** El botón «Ortogonal» cambia entre
+`PerspectiveCamera` y `OrthographicCamera` conservando ángulo y pivote. No es un
+capricho: sin escorzo, dos columnas separadas se ven separadas en **toda** la
+placa, y es la forma de comprobar de un vistazo que un integrado está donde toca.
+El encuadre (`frame()`) se escribió para las dos: en perspectiva escala la
+distancia, en ortogonal **abre o cierra el frustum**, que es lo que cambia el
+tamaño aparente. El bucle de centrado es el mismo; sólo cambia qué se multiplica.
+
+**Modos de análisis.** «Voltaje» y «Corriente» pintan cada cable con una rampa y
+apagan la placa a rayos X para que el color se lea, con una leyenda que dice qué
+mide y con qué escala.
+
+- *Voltaje*: 0 V azul → 2,5 V gris → 5 V rojo. En un motor de niveles lógicos
+  sólo hay dos valores, y el alto es el **VOH típico de la serie 74LS**.
+- *Corriente*: la rampa va de azul a naranja a rojo sobre la **carga estimada**
+  de cada red. El laboratorio digital **no resuelve MNA**, así que no hay
+  amperios medidos: lo que se calcula es `nº de entradas × IIH/IIL` con los
+  valores del datasheet 74LS de TI (20 µA en alta, 0,4 mA en baja). La leyenda lo
+  rotula como *estimación*; prometer amperios medidos con un motor que no los
+  mide sería mentir en la pantalla.
+
+**El resto de la lista.** Funda del cable (el segundo tubo de `JumperWire`),
+contorno del integrado bajo el puntero (caja de caras traseras algo mayor que el
+cuerpo: sólo asoma el filo, que es el efecto de `QuickOutline`), rejilla del
+suelo con línea gruesa cada cinco pasos, ejes X/Y/Z pintados en un recuadro con
+`setViewport` sobre el mismo lienzo, huella translúcida de la pieza que se
+arrastra y flechas del teclado para mover el pivote.
+
+**Las cuatro trampas.**
+
+1. **`boardPins()` no sirve para un integrado.** Es la función de los módulos de
+   biblioteca: para un chip del catálogo devuelve **dos patas «nc»**, así que la
+   primera versión del cálculo de carga daba cero entradas en todas las redes y
+   el modo corriente se quedaba en azul. La dirección de cada pata está en
+   `chipMeta().dirs`, que es el dato con el que se dibuja el símbolo. Lo cazó
+   `tests/analysis.test.js` contando las ocho entradas de un 7408.
+2. **`maxMA` empezaba en 1.** Con un máximo real de 0,4 mA, la red más cargada
+   se quedaba a media escala y la rampa no decía nada. Hay que buscar el máximo
+   de verdad y sólo caer a 1 si no hay ninguna carga (para no dividir por cero).
+3. **`setGrid(false)` no apagaba nada.** Cambiaba la bandera, pero el grupo de la
+   rejilla ya estaba en la escena: el botón parecía muerto. Hay que guardar la
+   referencia del grupo y tocar su `visible`.
+4. **La rejilla y los ejes estropean cualquier medida del encuadre.** Se dibujan
+   por fuera del montaje (alrededor de la placa y en una esquina del lienzo), así
+   que la caja de «píxeles con algo dibujado» crece y la comprobación de «desde
+   arriba se ve como un plano» pasó de 2,5:1 a 2,09:1 **sin que el encuadre
+   hubiera cambiado**. La sonda apaga los dos antes de medir y los vuelve a
+   encender para la captura.
+5. **`camera.fov` y `camera.aspect` no existen en la cámara ortográfica.** Al
+   pasar a ortogonal y elegir una vista de la barra, `frame()` leía `camera.fov`
+   (`undefined`) y `camera.aspect` (`undefined`): el frustum y el objetivo se
+   llenaban de `NaN` y **el lienzo se quedaba en negro**. El campo de visión hay
+   que pedírselo siempre a la cámara en perspectiva, y la relación de aspecto de
+   una ortogonal se saca de su propio frustum
+   (`(right−left)/(top−bottom)`). Costó dos pasadas porque la primera sonda
+   cambiaba de proyección **sin** cambiar de vista, y el fallo sólo aparece al
+   hacer las dos cosas. La sonda ahora hace las dos y comprueba que el frustum
+   sigue siendo un número finito.
+
+Cierre medido: **40 suites · 1140 comprobaciones · 0 fallos** (94 s), con
+`tests/analysis.test.js` (**12**) nuevo y `tools/t-crumb3d.cjs` (**29**) nuevo;
+`t-crumb` sube a **25** y siguen verdes `t-guide` (17), `t-board-views` (16),
+`t-note` (12), `t-display` (9), `t-audit-features` (31) y `t-menu` (30).
+
+**Lo que NO se ha portado, y por qué** — para no vender humo:
+
+- **Corrientes de verdad.** CRUMB resuelve MNA en C++ nativo; aquí se estima la
+  carga de entrada. Un análisis nodal es la única pieza que exigiría un núcleo
+  aparte (está en la deuda de §8).
+- ~~**El IDE y el compilador de Arduino.**~~ **Hecho en §4.30**: compilador
+  propio del subconjunto de C++ de un sketch, micro con reloj virtual, IDE con
+  monitor serie y el Uno en el 2D y en el 3D.
+- **Bloom, oclusión ambiental, sombras por calidad y escala de render.** Son
+  ajustes de post-proceso de Unity. `setShadows()` existe en la API, pero la
+  barra no los ofrece porque en WebGL el coste no compensa.
+- **El gizmo de transformar** (`TransformHandle`: tiradores de mover, escalar y
+  girar). Aquí se arrastra la pieza y se gira con el menú; un gizmo de tres ejes
+  sobre una placa de agujeros sería más estorbo que ayuda.
+- ~~**El osciloscopio y el analizador dentro del 3D**~~ **Hecho en §4.40**: la
+  ventana flotante del osciloscopio (`ScopeBox`), con canales por red, leyendas
+  y medidas, en 1 y 0. Sigue fuera de esto: el texto libre en 3D y las texturas
+  de cara por integrado.
+- **Steam, logros y el `.jar`**: no aplica.
+
+### 4.30 Arduino en la placa, el IDE, los modelos de CRUMB y la verdad de la lógica (24 oct 2026)
+
+Encargo: «revisa todo; usa lo que tenemos de CRUMB para mejorar el 3D digital
+—su lógica, cómo construye sus modelos, su Arduino y el IDE—, y confírmame que
+el 2D, la tabla y el esquemático dicen la verdad según sus inspiraciones».
+
+**1 · La lógica, comprobada sin el código que se prueba**
+(`tests/logic-proof.test.js`, nuevo). La respuesta se calcula por fuerza bruta
+y se compara con la de la aplicación:
+
+- **QM contra un buscador exhaustivo propio**: las 13 302 combinaciones de
+  1–3 variables con 0/1/X y las **65 536 funciones de 4**, en SOP y en POS. Se
+  exige forma correcta **y mínima** (términos, y a igualdad, literales).
+- **Cadena entera**: tabla → `fromTable` (4 modos) → `buildBoard` (lo que pintan
+  el 2D y el 3D) → `labFromBoard` → `settle` **pata a pata** con el pinout del
+  catálogo → tabla. En la sesión se pasaron 480 circuitos (hasta 6 variables y
+  4 salidas, con X) y 600 funciones de 4–6 variables con X; la suite deja una
+  muestra de 40 tablas × 4 modos para que tarde 2,5 s.
+- **Pinouts contra el datasheet**, escritos a mano en la prueba (13 integrados).
+
+Lo que destapó, y se arregló:
+
+| Defecto | Dónde | Efecto |
+| --- | --- | --- |
+| La reducción de filas borraba el primo de índice mayor entre dos que cubrían lo mismo, **sin mirar los literales** | `qm.js`, `chooseCover` | Unos {0} con X {1,2,3,4} daba `B'·C'` en vez de `A'`; 1 922 de las 65 536 funciones de 4 variables salían con un literal de más (nº de términos siempre mínimo, nunca una forma errónea) |
+| El **74266** tenía las salidas de un 7486 (3/6/8/11) | `catalog-logisim.js` | Su datasheet las pone en **3/4/10/11**, como el 74386. Venía heredado de Logisim (`Ttl74266.java`, `outputPorts = {3, 6, 8, 11}`); el 747266 igual |
+| La definición del **7430** en `gates.js` tenía G/H en 12/13 | `gates.js` | Muerta (el catálogo la sobrescribe con 11/12, que es lo bueno), pero mentía a quien la leyera |
+
+**2 · El Arduino** (`js/digital/arduino/`, nuevo, ~2 600 líneas):
+
+- `compiler.js` — el «Verificar» del IDE. Subconjunto de C++ de un sketch a
+  funciones generadoras de JS, **con los tipos del ATmega328P**: `int` de 16
+  bits (32767 + 1 = −32768, `300 * 200` = −5536), `byte` de 8, `long` de 32,
+  `float` = `double` de 32, división entera que trunca, promociones y
+  conversiones de C. Preprocesador (`#define` de objeto y de función,
+  `#if/#ifdef`), arrays 1D/2D con comprobación de límites, `String` básico,
+  `static` locales, `enum`, `switch` con caída, recursión y prototipos
+  implícitos (como el IDE). Los errores salen con **línea y columna** y como
+  clave traducible (97 mensajes en tres idiomas). No hay punteros, `struct` ni
+  clases: se dice, no se finge.
+- `runtime.js` — el micro. Reloj **virtual** en µs: `delay()` lo avanza y
+  `millis()`/`micros()` lo leen (`micros` de 4 en 4, como el Uno). Presupuesto
+  de pasos por fotograma (el `frameSteps` de CRUMB) para que un `while(1)` no
+  cuelgue la página, y se informa del % de tiempo real que se consigue.
+  `pinMode/digitalWrite/digitalRead/analogRead/analogWrite` (con la regla de
+  `wiring_analog.c` para patas sin PWM), `shiftOut/shiftIn` línea por línea de
+  `wiring_shift.c`, `pulseIn`, `tone/noTone`, `map/constrain/random`,
+  `bit*`, `Serial` (print con BIN/HEX/decimales, `available/read/parseInt`)
+  e **interrupciones en D2/D3**.
+- `attach.js` — lo engancha al laboratorio: cada escritura que cambia una pata
+  resuelve el circuito al momento, así los ocho flancos de un `shiftOut()`
+  llegan al 74HC595 uno a uno. En `engine.js` el Uno es la pieza `mcu` (26 patas;
+  5V/3V3 a VCC y los tres GND a GND) y sus salidas mandan sobre su red con el
+  mismo control de conflictos que un integrado.
+- `ide.js` + pestaña **Arduino** — editor con números de línea y coloreado del
+  IDE 2, Verificar/Subir/Detener/Reiniciar (Ctrl+R / Ctrl+U), consola, monitor
+  serie con fin de línea y baudios, nueve ejemplos propios (Blink, pulsador,
+  semáforo, contador, **74HC595 con shiftOut**, melodía con `tone()`,
+  interrupción, órdenes por serie y **el Arduino que prueba un 74LS08**) y
+  velocidad (tiempo real, ×0,5, ×0,25, ×0,1). El sketch va en `comp.code`: se
+  guarda con el montaje, como el `CODE` del `ArduinoElm` de CRUMB.
+- `tone()` hace sonar el **zumbador** de la red a la frecuencia del sketch
+  (`audio.js`).
+
+Lo que se tomó de CRUMB y lo que se hizo distinto **a propósito**, leído del
+decompilado (`crumb-desencriptado/informes/INFORME-modelo-circuito-y-protocolo-arduino.md`):
+
+| CRUMB | breadwire |
+| --- | --- |
+| `millis()` de un cronómetro de pared; `micros()` = `ms·1000` | reloj del micro; `micros()` de 4 µs |
+| `delay()` trunca a `short`: más de 32,7 s se vuelve negativo | sin truncar (hay prueba) |
+| `FALLING` dispara en subida, `RISING` en bajada y `LOW` en alto | los de la hoja de datos (2/2/4 disparos en la prueba) |
+| `CheckInterrupts` lo tiene que llamar el sketch | se despachan solos |
+| sin comprobación de tipos ni de aridad | errores con línea, como `avr-gcc` |
+| `analogRead` sobre MNA (tensiones de verdad) | motor lógico: 0 o 1023, y se dice |
+
+**3 · Los modelos del 3D, como los construye CRUMB.** De sus `.assets`
+(55 mallas para todo) y de sus montajes guardados (`SaveData`: posiciones en mm
+sobre paso de 2,54, y cada `JumperWire` como **cuatro puntos**: sube, cruza a
+9,7 mm y baja). Sin copiar ninguna malla ni textura:
+
+- **LOD de dos niveles** en los integrados (`Chip_LOD0/LOD1`): cuerpo con
+  aristas redondeadas de cerca, caja de lejos.
+- **Todas las patas en dos `InstancedMesh`** (su malla `Pins`): una placa con
+  diez integrados pasa de 140 mallas a 2 llamadas de dibujo.
+- **LED de 5 mm** con patas, reborde con el lado plano del cátodo, epoxi
+  translúcido, cúpula y dado.
+- **Cables en «grapa»** (selector «Cables» del 3D) y **puntas metálicas** en
+  cada extremo.
+- **El Uno** modelado pieza a pieza a escala (placa extruida con sus taladros,
+  cabeceras hembra de 8,5 mm, USB-B, jack, regulador, condensadores, el
+  ATmega328P en DIP-28 con su cara rotulada, cristal, reset y los LED L/TX/RX/ON;
+  el L sigue a D13 como en CRUMB). En el 2D, con las cotas del R3 en milésimas
+  —incluido el desfase de 160 mil entre D7 y D8—, compartidas por las dos vistas
+  (`UNO` en `board.js`).
+
+**Verificación**: `tests/arduino.test.js` (**27**), `tests/logic-proof.test.js`
+(**5**, con 144 000+ funciones dentro) y la sonda `tools/t-arduino.cjs` (**21**
+en Chrome: añadir el Uno, cablear D13, subir el Blink y ver parpadear el LED de
+la protoboard y el L de la placa, el Uno en el 3D, cables en grapa, error con
+su línea marcada, monitor serie de ida y vuelta, el sketch tras recargar y 0
+errores de consola).
+
+### 4.31 Datasheets, el montaje «más fácil», los pasos del traductor y la simbología (25 oct 2026)
+
+Encargo: «que cada integrado sea verídico en 2D, 3D, esquemático y tabla según
+los datasheets; que el traductor me dé la forma más fácil de montar sin
+destruir nada; las pestañas Esquema · 2D · 3D del traductor como las del
+entorno digital, fijas a la derecha; y confírmame la simbología».
+
+**1 · Los integrados contra el datasheet.** El catálogo heredaba del 097 y de
+Logisim varios pinouts y comportamientos que no son los del chip real.
+
+- `js/digital/lab/datasheet.js` (nuevo): capa de **reasignación de patas** que
+  deja la lógica intacta y traduce números de pata (7473, 7475, 7476, 74107,
+  74112, 74153, 74165, 74190–74193, 74290, 74293…, 29 en total).
+- `js/digital/lab/catalog-fixes.js` (nuevo): lógica reescrita donde el
+  comportamiento era otro (74109 J‑K̄, 74113, 74114, 74137, 74148, 74155,
+  74168/169/669, 74195, 74241, 74259, 74279, 74299, 7447/74247, 7485, 74490,
+  7492, 7495, 7451, 74298, 74196/197, 74170).
+- **Montajes guardados**: `pinmap.js` (`PINMAP_VERSION = 2`) migra al cargar los
+  cables del laboratorio y del esquemático a la pata nueva, y la barra de estado
+  lo avisa.
+- **Cotejo con vectores reales** (`tests/datasheet.test.js`): si existe
+  `tests/fixtures/minipro-vectors.json` (se baja con `node tools/fetch-vectors.mjs`;
+  es GPL y **no** va al repositorio) se pasan los vectores del programador
+  TL866 a 101 integrados. De 44/87 que coincidían se pasó a todos menos 7451
+  (la base trae el estándar, el catálogo el AOI del SN74LS51). 7477 sigue sin
+  fuente legible.
+
+**2 · Simbología, la misma en todas las vistas**
+(`tests/symbology.test.js`, nuevo): para los 119 integrados, el plano marca como
+alimentación exactamente VCC/GND del datasheet, el 2D rotula cada pata con su
+nombre del catálogo, en la placa cada pata cae en su agujero (la 1 junto a la
+muesca) y los cables de alimentación salen de las patas del datasheet.
+
+En el **traductor** se corrigieron tres mentiras:
+
+| Pieza | Antes | Ahora |
+| --- | --- | --- |
+| Op-amp genérico | «DIP» de 5 patas (3 + 2) que no existe | DIP‑8 del TL081/741: 1 offset, 2 IN−, 3 IN+, 4 VCC−, 5 offset, 6 OUT, 7 VCC+, 8 NC |
+| ACS712 | cabecera VCC · GND · OUT | VCC · OUT · GND, como el módulo |
+| DIP en 2D/3D | solo las patas conectadas; punto de la pata 1 siempre arriba a la izquierda y muesca en el lado largo | todas las patas (las libres sin red), muesca en el lado corto de la pata 1 y punto junto a ella, girando con el integrado |
+
+El orden de patas se publica como `window.WIREBOARD_DIP_PINS` (LM311, LM358,
+op-amp) para que el 2D y el 3D pinten las libres. Captura de comprobación:
+`node tools/shots-simbolos.cjs`.
+
+**3 · «Más fácil» en el traductor** (casilla en 2D y 3D, encendida de serie).
+`translateCircuit(…, { easiest: true })` prueba seis variantes (la de siempre,
+tres semillas del optimizador con peso a los cables, «tiras» y «compacto»), y
+se queda con la de menor **coste de montaje** (`WIREBOARD_EASE.easeOf`: cables,
+longitud, cruces, solapes, ancho y cables largos) solo si verifica, no trae más
+avisos y **ningún cable da más rodeo** que el peor de la de siempre. Sin la
+casilla, la salida es byte a byte la de antes. Banco de 30 circuitos al azar:
+cables 15,6 → 13,1 (−16 %), longitud 102,8 → 79,9 (−22 %), solapes 9,7 → 5,8.
+
+Se probó elegir la variante sin el reparto del mando de densidad (para que el
+ancho compacto no dependiera del mando), pero baja el beneficio a 14,6 cables:
+la mejor colocación depende de la densidad pedida. Así que con «Más fácil» cada
+posición del mando busca el montaje más fácil a esa densidad;
+`modules.test.js` comprueba que el reparto sigue creciendo paso a paso, y las
+cifras exactas del mando (60 %, 96 %, ancho compacto fijo) con la casilla
+apagada.
+
+**4 · Del traductor al entorno digital.** El digital ya tenía «Fijar» y la
+guía de montaje. Faltaba la idea de **proximidad**: `assignChips`
+(`js/digital/board.js`) colocaba los integrados por número de compuertas, sin
+mirar cuáles se cablean entre sí. Ahora `orderByNets` los reordena para que los
+que comparten redes queden juntos (intercambio de parejas mientras baje la
+suma de separaciones por red). No toca las compuertas de cada integrado ni sus
+nombres U1…Un, respeta las columnas puestas a mano y se queda con el orden de
+siempre si no gana. En 300 tablas al azar de 4–6 variables: cable entre
+integrados 793,6 → 613,1 (−23 %).
+
+**5 · Pestañas de pasos.** En `index.html`, `protoboard.html` y
+`protoboard3d.html` la caja de pasos es ahora `<nav class="step-box step-tabs">`
+con los mismos iconos y estilo que `.sim-tabs` del digital: la activa con
+nombre y color de acento, las otras solo icono. Van fijas en el extremo derecho
+de la barra (la barra les reserva el hueco con `padding-right`) y por debajo de
+1100 px pasan al final de la barra. Captura: `node tools/shots-traductor.cjs`.
+
+### 4.32 Aspecto 3D común, animaciones y foco del esquemático sincronizado (25 oct 2026)
+
+Encargo: «modelos 3D más bonitos, consistentes y reales en todos los entornos,
+mejores animaciones (también en el digital) y que al tocar un integrado el
+esquemático de arriba enseñe sus conexiones, como la animación del traductor».
+
+**1 · Estudio común (`js/three-look.js`, nuevo).** El traductor tenía tono ACES,
+entorno (RoomEnvironment) y sombras suaves; el digital y el simulador, luz plana.
+Ahora las tres escenas usan `setupRenderer` + `addStudio` (entorno, luz principal
+con sombra que sigue al montaje con `aimKey`, relleno cálido y contraluz), la
+tabla de colores `LOOK`, un animador por clave (`createAnimator`: el valor vive
+fuera de la malla, así sobrevive a las reconstrucciones), `cameraFlight` y
+`haloTexture` (halo del LED por color, compartido y nunca liberado).
+
+**2 · Simulador 3D (`js/sim/view3d.js`, reescrito).** PCB de FR-4 con máscara
+brillante, cantos redondeados, serigrafía y pads de cobre; piezas apoyadas
+sobre la placa (antes medio hundidas) con patas dobladas que entran en su pad;
+resistencia con perfil real y **las bandas de su valor** (`resistorBands`); pila
+de 9 V con broches; LED de 5 mm; interruptor de palanca. Arreglos: los cables
+salían todos blancos porque `netColor` da `hsl(190 62% 58%)` y `THREE.Color` no
+entiende esa sintaxis (`cssColor`); y la cámara se reencuadraba de golpe con
+cada cambio (ahora solo cuando cambia el tamaño de la placa). Sonda:
+`window.__bwsim3d`.
+
+**3 · Animaciones.**
+- Digital 3D: el LED se enciende y se apaga con fundido (material, halo y luz);
+  la palanca y el pulsador se mueven; un cable destella cuando su red cambia de
+  valor; el halo de selección y los anillos de red laten; la escena sube al aparecer.
+- Simulador 3D: brillo del LED y palanca animados, subida de entrada, vuelo de cámara.
+- Traductor 3D: al cambiar el circuito las piezas caen en la placa una tras otra
+  y los cables crecen después (`tickDrops`). No se dispara con los mandos.
+- Digital 2D: `markChanges` (view2d.js) compara con la pasada anterior y marca solo
+  lo que cambió: palanca (`flip`), LED (`flip`, destello al encender) e integrado
+  recién elegido (`pop`). Respeta `prefers-reduced-motion`.
+
+**4 · Foco del esquemático sincronizado.** `schematic-editor.js` expone
+`setFocus({ comps, pins })`. `app.js` (`syncMirrorFocus`) lo alimenta con el
+integrado elegido en la placa 2D/3D, usando `_cpin` de `lab/links.js` (pata de la
+placa → compuerta y pata del plano). En el espejo: lo demás se atenúa, las
+compuertas del integrado se encienden con destello, la red completa de cada pata
+se ilumina con flujo animado, cada pata lleva el número físico («U1·3») y la
+vista viaja hasta encuadrarlo (`animateView`). Las animaciones CSS llevan un
+retraso negativo para no reiniciarse en cada repintado.
+
+Capturas de comparación: `node tools/shots-3d.cjs <sufijo>` (digital 2D con y
+sin foco, espejo ampliado, digital 3D, simulador 3D, traductor 3D). Copia previa:
+`backup/2026-10-25-pre-3d-look/`.
+
+### 4.33 Estética estilo Claude: temas «Arcilla» y «Marfil» (25 oct 2026)
+
+Encargo: «mejora la estética de las interfaces y los temas, todo breadwire a
+modo Claude profesional, y optimiza lo que veas».
+
+- **«Arcilla» es el nuevo Predeterminado** (`:root` de `css/theme.css`): carbón
+  cálido `#1f1e1d`, texto marfil, acento fijo arcilla `#D97757`, superficies casi
+  opacas con bordes finos y sombras discretas. El predeterminado anterior sigue
+  como tema **«Tostado»** (`data-theme="toast"`, con su cian).
+- **«Marfil»** (`ivory`), tema claro nuevo y el que aplica el botón «Claro»:
+  papel `#f5f4ef`, tinta `#1f1e1d`, bordes oscuros finos, arcilla `#c96442` en
+  los rellenos con texto blanco.
+- **Resplandores con `--glow`**: los 97 halos `0 0 Npx rgba(var(--accent-rgb),A)`
+  de todos los CSS llevan ahora `calc(A * var(--glow,1))`. Vale 1 en los temas de
+  siempre (sin cambios) y .28/.22 en Arcilla/Marfil.
+- **Bloque «Estilo Claude»** al final de `theme.css`: títulos con serifa del
+  sistema (`--serif`: Iowan/Palatino/Georgia, sin descargar fuentes) en la
+  portada, paneles y tutorial; botón principal plano; engranaje plano; selección
+  y barras de desplazamiento a juego.
+- `js/theme.js`: `BASE_THEMES` con `toast` e `ivory`, `CLAY`, `effectiveAccent`
+  fija el acento en Arcilla/Marfil (cian en Tostado). El script de arranque en
+  línea de las seis páginas conoce los temas nuevos (sin destello al cargar).
+  `SCENE_THEME` del traductor 3D tiene los tres. Textos y nombres en ES/EN/JA.
+- Los lienzos 3D del digital y del simulador usan `--stage-bg` del tema en vez de
+  un azul fijo.
+- **Optimización**: el 3D digital y el del simulador repintaban a 60 fps aunque
+  no se moviera nada; ahora, en reposo, a 10 fps como mucho, y a velocidad
+  completa con cámara, animación, puntero o cambio (`fastUntil`).
+
+Capturas: `node tools/shots-ui.cjs <sufijo> default,ivory` (las seis páginas por
+tema). Copia previa: `backup/2026-10-25-pre-tema-claude/`.
+
+### 4.34 Cuenta con Google: cimientos, sin tocar el modo local (25 oct 2026)
+
+Plan 01, **fases 1 y 2** y la base que faltaba. El plan pide que la app siga
+funcionando entera sin cuenta, y eso manda sobre todo lo demás: con
+`js/auth/config.js` vacío no se descarga el SDK, no se hace ni una petición y el
+engranaje es exactamente el de antes.
+
+**Lo que había antes y no se podía saltar.** El plan 01 da por hecho un «modelo
+de proyecto» (tarea `02/P1-08`) que no existía: un proyecto eran catorce claves
+sueltas de `localStorage`. Sin él no hay nada que subir a una cuenta ni que
+meter en un archivo. Así que se hizo primero:
+
+- **`js/project-model.js`** — `collectProject(kind)` / `applyProject(p)` con
+  `format: 1`, más `migrateProject()`, `isProject()`, `projectFromJson()` y
+  `projectFileName()`. Documentado en **`docs/FORMATO-PROYECTO.md`** (qué clave
+  escribe quién, qué viaja y qué no, y las dos numeraciones de versión).
+  - Dos decisiones que valen la pena: **abrir un proyecto no toca el otro
+    entorno** (un esquema analógico no puede borrar el montaje digital a medias)
+    y **`sim` se escribe pero no se borra** si el proyecto no lo trae.
+  - `tests/project-model.test.js` (**13**): la ida y vuelta deja `localStorage`
+    idéntico, un proyecto del mismo tipo borra lo que no trae, el otro entorno
+    sobrevive, las preferencias no viajan y un archivo que no es un proyecto se
+    rechaza sin tocar nada.
+
+**El SDK, vendorizado y perezoso.** `vendor/supabase-js/supabase.mjs` (217,5 KB,
+sha256 `a6eb850d…`) es `@supabase/supabase-js@2.118.0` empaquetado con esbuild
+(`--platform=browser --format=esm --minify`), así que **no tiene ni un import
+externo**. `js/auth/client.js` lo pide con `import()` la primera vez que alguien
+pulsa «Iniciar sesión»: las siete páginas no cargan 217 KB que la mayoría no usa.
+
+**`js/auth/session.js`** — `signInWithGoogle`, `signInWithEmail`, `signOut`,
+`currentUser`, `onAuth`, `ready`. Tres cosas que hace y no el SDK: nunca lanza
+(devuelve `{ok, error}` con la clave de traducción ya puesta), limpia el `?code=`
+de la URL al volver (si se queda, recargar canjea un código gastado) y no toca
+`wireboard.*` al cerrar sesión. Usa **redirección, no ventana emergente**, porque
+los bloqueadores y Safari iOS cierran las emergentes. `createSession(resolveClient)`
+permite probarlo con un cliente falso: `tests/auth-session.test.js` (**15**).
+
+**`login.html`** (`css/login.css`) — botón oficial de Google (logo «G» de cuatro
+colores, texto oficial en los tres idiomas, fondo `#fff`/`#131314` según el tema
+claro u oscuro), enlace mágico por correo, «Seguir sin cuenta» y un aviso claro
+cuando no hay proyecto de Supabase configurado, en vez de un botón que no hace
+nada. Sin scroll horizontal a 360 px. La guía de marca pide Roboto Medium; se usa
+la tipografía de la casa para no volver a depender de un CDN.
+
+**El bloque «Cuenta»** (`js/auth/account-menu.js`) — se cuelga del engranaje con
+un **`registerSettingsSection(fn)`** nuevo en `js/theme.js`, que encola el grupo
+si el panel aún no existe (lo normal: la sesión se resuelve después). La cabecera
+**no gana ni un botón**. El grupo se llama «Tu cuenta» porque **«Cuenta» ya era la
+clave de «Count»** de los contadores; el test de i18n lo cazó.
+
+**`supabase/migrations/0001_init.sql`** — `profiles`, `projects`, índices,
+`touch()`, alta de perfil al registrarse, RLS y políticas (cada uno lo suyo, los
+públicos solo lectura) y el bucket privado `thumbs` con cuatro políticas por
+carpeta. Es lo que el dueño pega en el SQL Editor.
+
+**Verificación.** `tools/t-account.cjs` (**35 ok**): sin configuración no aparece
+el grupo, **no se descarga el SDK** (0 peticiones) y 0 errores de consola; con una
+configuración de mentira el grupo aparece, se abre, lleva a `login.html?next=…` y
+**el cliente del SDK se construye de verdad**; `login.html` en es/en/ja con el
+texto oficial, 0 px de scroll a 360 px y los colores de marca en tema claro y
+oscuro. `t-i18n-scan` en `en` y `ja`: **0**. `t-menu-all`: 41 ok. Suites:
+**46 · 1220** (44 rápidas · 1212) al cerrar las fases 1–2; **50 · 1283**
+(48 rápidas · 1275) al cerrar el plan entero (§4.35).
+
+**Lo que quedaba del plan 01** (fases 3–5) se cerró el mismo día: ver §4.35.
+Las fases manuales **L-01/L-02** (Google Cloud y Supabase) siguen pendientes de
+quien tiene las cuentas; el código está listo para que solo haya que pegar dos
+valores en `js/auth/config.js` y correr el SQL.
+
+### 4.35 Cuenta con Google: sincronizar, compartir y cumplir (25 oct 2026)
+
+Plan 01, **fases 3, 4 y 5**. Ya está todo lo que se puede hacer desde el código:
+subir y bajar proyectos, autoguardado, «Mis proyectos», miniaturas, subir lo
+local la primera vez, exportar los datos, borrar la cuenta, textos legales y CSP.
+Quedan fuera solo **L-01** (cliente OAuth de Google) y **L-02** (proyecto de
+Supabase), que necesitan las cuentas del dueño, y **L-18** (dominio y copias),
+que es despliegue.
+
+**`js/auth/cloud.js` (L-09)** — el CRUD de proyectos con las tres reglas que
+importan: **sin sesión no se ejecuta nada** (la copia primaria sigue siendo
+`localStorage`), **sin red no se pierde nada** (cola en
+`wireboard.cloud.queue.v1`, tope de 20, y un guardado del mismo proyecto
+sustituye al anterior porque subir cinco versiones intermedias no sirve de nada)
+y **no se pisa trabajo ajeno** (el `update` se pide con el `updated_at` que se
+recordaba; si PostgREST no encuentra la fila devuelve `null`, y eso es un
+conflicto, no un error). `duplicateProject`, `restoreProject` —volver a meter una
+fila con su mismo id, que es lo que hace posible el «Deshacer»— y `setPublic`.
+`js/auth/db-supabase.js` traduce a llamadas del SDK y **no decide nada**: toda la
+lógica que se puede romper en silencio vive en `cloud.js`, que sí tiene pruebas.
+`tests/cloud.test.js` (**17**): alta y edición, sin sesión, conflicto (se devuelve
+la remota, no se sobrescribe), cola y vaciado, fallo parcial, colapso de
+operaciones, tope de 20, sesión caducada que no se apila, listar con filtros,
+duplicar, borrar, renombrar, miniatura que falla sin tumbar el guardado y el
+origen de una copia.
+
+**Autoguardado (L-10)** — `js/auth/autosave.js`: 2,5 s de calma tras el último
+cambio, `Ctrl+S`, `online`/`offline`, reintento cada 30 s, miniatura como mucho
+una vez por minuto y **diálogo de conflicto** con dos salidas que no borran
+trabajo («Cargar la de mi cuenta» / «Guardar la mía como copia»). No crea un
+proyecto por su cuenta ni guarda sin sesión. Las páginas avisan con un evento
+(`js/project-events.js`, `bw:project-changed`) en vez de que el editor arrastre
+toda la capa de cuenta: lo lanzan `editor/persistence.js` y los cuatro `save*`
+de `digital/app.js`, y el `<body>` dice de qué entorno es con
+`data-project-kind`. El aviso vive en una **pastilla flotante**
+(`js/auth/cloud-status.js`) porque cada página ya tiene su barra de estado y no
+todas dicen lo mismo.
+
+**«Mis proyectos» (L-11)** — `projects.html` + `css/projects.css` +
+`js/auth/projects-page.js`. Rejilla de tarjetas 16:10 con tipo, «editado hace
+2 h», marca de público, buscador (250 ms de espera), filtro por tipo, orden por
+fecha o nombre, carpetas como filtros, «Ver más» por páginas de 60 y menú por
+tarjeta con Abrir, Renombrar, Duplicar, Mover a carpeta, Compartir y Borrar con
+seis segundos de «Deshacer». Sin sesión no hay rejilla: hay **puerta**, con el
+botón que toca según el caso (entrar o volver). Los cuadros de texto son propios
+(`askText`), no `prompt()`: el del navegador se puede bloquear y no sigue el tema.
+
+**Miniaturas (L-12)** — `js/auth/thumb.js`. **No es una captura**: es un dibujo
+del proyecto sobre `canvas` (placas, integrados, cables) porque una captura del
+SVG saldría sin estilos —se pinta con clases de CSS— y porque hay que poder
+hacerla también desde «Mis proyectos», donde no hay montaje dibujado. 480×300,
+WebP 0.8 con PNG de reserva. `thumbShapes()` es puro y se prueba en node
+(`tests/thumb.test.js`, **10**), que es donde salieron dos defectos reales: el
+laboratorio digital solo dibujaba los integrados (los LED no aparecían) y una
+coordenada `NaN`/`Infinity` de un proyecto importado sacaba el resto del dibujo
+fuera del lienzo.
+
+**Subir lo local (L-13)** — `js/auth/import-local.js`. La primera vez que hay
+sesión, si quedaban circuitos en este equipo, se ofrece subirlos. Se pregunta
+**una sola vez**: «subido» y «ahora no» se apuntan igual en
+`wireboard.cloud.imported.v1`, porque un diálogo que sale en cada entrada es la
+forma más rápida de que alguien lo odie. Cada entorno se sube por su lado (juntar
+el esquema y el montaje daría un proyecto que se abre mal) y lo de este equipo no
+se borra. `tests/import-local.test.js` (**19**).
+
+**Mis datos (L-14)** — `js/auth/account-data.js`. Idioma y tema se guardan
+también en `profiles`, con una regla que evita sorpresas: **lo local manda**; lo
+de la cuenta solo se adopta donde este equipo no había elegido nada (la clave no
+está, que es el caso de un navegador nuevo), y solo se sube lo que difiere.
+«Exportar mis datos» descarga un JSON con la cuenta, el perfil y todos los
+proyectos con su contenido, de cien en cien hasta que una página venga corta.
+«Eliminar mi cuenta» pide **escribir el correo** y llama a la Edge Function.
+`tests/account-data.test.js` (**17**).
+
+**La Edge Function (L-15)** — `supabase/functions/delete-account/index.ts`. Es la
+**única** pieza que usa `service_role`, y por eso vive en el servidor. Saca el
+`uid` del **token**, nunca del cuerpo (si se aceptara un id del cliente,
+cualquiera borraría a cualquiera), borra `thumbs/<uid>/` y luego
+`auth.admin.deleteUser()`. Las filas de `projects` y `profiles` no se tocan a
+mano: las dos tienen `on delete cascade`. Si falla el borrado de ficheros se
+sigue: dejar cuatro WebP huérfanos es molesto, no borrar la cuenta cuando se ha
+pedido sería peor.
+
+**Legal (L-16)** — `privacidad.html` y `condiciones.html` con `css/legal.css`,
+enlazadas desde `login.html` y desde el modal de información de la portada. Los
+dos textos están traducidos a los tres idiomas como el resto de la app. **Falta
+que los revise alguien de derecho antes de publicar en producción.**
+
+**Cabeceras (L-17)** — `vercel.json` sirve CSP, `Referrer-Policy`,
+`X-Content-Type-Options`, `X-Frame-Options` y `Permissions-Policy`. La CSP se
+midió contra el código, no se copió: `'unsafe-eval'` porque el compilador de
+Arduino usa `new Function` (`runtime.js`), `'unsafe-inline'` porque los arranques
+de tema e idioma van en línea en las once páginas, `blob:` en `img-src` porque
+exportar a PNG pasa por ahí, y `googleusercontent` para las fotos de Google.
+`tools/t-csp.cjs` (**52 ok**) inyecta la cabecera real en cada respuesta y
+comprueba las once páginas: **ni un «Refused to»**, cero errores y la página
+pinta; además compila un sketch de Arduino bajo CSP, que es lo primero que se
+rompería en silencio.
+
+**Compartir (L-19)** — `setPublic(id, true)` da un enlace
+`projects.html?p=<id>` que se abre **sin cuenta** (la política
+`projects_public_read` lo permite) en solo lectura, con «Copiar en mi cuenta»
+—que guarda una copia con `remix_of` apuntando al original— y «Solo ver». Si el
+proyecto ya no es público, la vista lo dice con sus palabras: «no está en tu
+cuenta» no significa nada para quien mira y puede que ni tenga cuenta.
+
+**Verificación.** Suites: **50 · 1283** (48 rápidas · 1275). Sondas nuevas:
+`t-projects.cjs` (**79 ok** en su día, **81** hoy, con sesión falsa y
+REST/Storage simulados por
+`page.route`: rejilla, filtros, carpetas, menú, renombrar, borrar y deshacer,
+vista pública, miniaturas y los tres idiomas) y `t-csp.cjs` (**52 ok**).
+`t-account` 35 ok, `t-dist-lab` 11 páginas sin errores ni desborde,
+`t-i18n-scan` **0** en `en` y en `ja` en las once páginas.
+`dist/` regenerado y comprobado.
+
+### 4.36 Revisión del plan 01 y pulido de interfaz, modelos y movimiento (25 oct 2026)
+
+**Fallos del plan 01 encontrados al revisarlo** (todos con prueba que los caza):
+
+- **El login con Google se habría quedado a medias.** `cleanAuthUrl(href,
+  history, location)` tenía parámetros con el nombre de los globales: llamada
+  sin argumentos no limpiaba nada. Y si se hubiera arreglado así, `ready()` la
+  llamaba **antes** de crear el cliente, que es cuando el SDK lee el `?code=` de
+  PKCE: lo habría borrado antes del canje. Ahora se limpia **después** de
+  `getSession()`. Prueba: `auth-session.test.js` (la que había era `async`
+  dentro de un `test` síncrono y pasaba sin mirar).
+- **«Mis proyectos» y «Exportar mis datos» mezclaban proyectos ajenos.** La RLS
+  deja leer los públicos de cualquiera (`projects_public_read`) y los listados no
+  filtraban por dueño. `db-supabase.js` añade `owner=eq.<uid>`. La nube de
+  mentira de `t-projects.cjs` imita ahora la RLS y lleva un proyecto público de
+  otra persona (**81 ok**).
+- **Conflicto con uno mismo.** Apuntar la miniatura (y compartir) mueve
+  `updated_at` por el trigger `touch`, pero se recordaba el sello anterior: el
+  siguiente guardado decía «Hay una versión más reciente en tu cuenta».
+- **La cola sin red era del navegador, no de la persona.** Cada operación
+  apilada lleva su `uid`; la de otra cuenta espera a su dueña y un proyecto que
+  ya no existe (404) sale de la cola en vez de reintentarse para siempre.
+  `cloud.test.js` **21 ok** (4 nuevas).
+- SQL: `touch()` con `search_path` fijo (lo pide el linter de Supabase) y
+  política `thumbs_public_read` para que la vista compartida tenga miniatura.
+  La Edge Function borra miniaturas por páginas (antes, como mucho 1000).
+- **`--glass` no existía**: login, «Mis proyectos» y las páginas legales tenían
+  la tarjeta sin fondo. Es ahora alias de `--glass-2` en `:root`.
+
+**Interfaz.** Login: título con serifa, aro de carga (el logo «G» no se toca),
+etiqueta para lectores de pantalla (el `hidden` se la quitaba), flecha que se
+vuelve botón principal al escribir el correo, `aria-invalid` y mensajes con los
+colores del tema. Portada: «Empezar →» con la flecha detrás y sin la coletilla
+repetida. Protoboard 2D: el encuadre inicial incluye las fuentes (la pila salía
+cortada por el borde).
+
+**Modelos 3D.** Traductor: la mesa era pizarra fija (`#1d222b`), azul en
+«Arcilla» y oscura en los temas claros; ahora la veta es neutra y el color y el
+cielo de la luz ambiente vienen de `SCENE_THEME`. Simulador: la máscara de la
+placa deja de deslumbrar (clearcoat 0,8 → 0,42), la pila lleva la tensión
+impresa y la tierra es un punto de prueba de verdad (base negra y anilla).
+
+**Movimiento** (bloque al final de `theme.css`): tres duraciones y dos curvas
+comunes; transición entre documentos (`@view-transition`) con cabecera y
+pestañas quietas, así que Esquema · 2D · 3D ya no parpadean; hundimiento de 1 px
+al pulsar; avisos que suben al aparecer. Todo se apaga con
+`prefers-reduced-motion`.
+
+**No tocado a propósito**: `js/three-look.js` y `js/digital/view3d.js` (la sonda
+`t-3d-parity` mide colores después del tono ACES del estudio común), ni
+`translator.js`.
+
+### 4.37 Plan 02: accesibilidad y móvil (25 oct 2026)
+
+**Accesibilidad** (`tools/t-a11y.cjs`, 13 comprobaciones sobre las once páginas):
+
+- El **mando de densidad** (`#balance`) era un `<input type="range">` suelto,
+  sin `label` ni `aria-label`: un lector anunciaba «control deslizante» y nada
+  más. Lleva `aria-label="Densidad"` en las dos vistas de placa.
+- Los **menús declaraban el patrón WAI-ARIA y no lo cumplían**: `aria-haspopup`
+  decía «menú» y las opciones eran `menuitem`/`menuitemradio`, pero al abrir el
+  foco se quedaba en el botón y Escape cerraba dejando el foco en un nodo que
+  acababa de desaparecer (el Tab siguiente volvía al principio del documento).
+  `js/dropdown.js` mete el foco en la opción marcada al abrir, mueve con
+  ↑/↓/Inicio/Fin **sólo entre opciones** (en las columnas, − y + del submenú,
+  las flechas siguen siendo del control) y Escape cierra devolviendo el foco al
+  botón. El mismo código sirve a `#fileMenu`, `#sizePick` y `#modPick`.
+- La **matriz de protoboards** era `role="grid"` con `gridcell` sueltos, sin
+  `role="row"` en medio: estructura inválida. Es un selector de una sola
+  opción, así que pasa a `role="menu"` con `menuitemradio` y `aria-checked` en
+  **una** casilla (la esquina de la matriz confirmada); antes marcaba
+  `aria-selected` en las nueve de la previsualización del ratón.
+- Las **pestañas de pasos** cambiaban de nombre según la página (la activa se
+  anunciaba «2D», las otras «Protoboard», «Protoboard 3D»): las tres llevan
+  `aria-label` con el destino. `protoboard3d.html` no tenía hito `main` y se le
+  puso `role="main"` al `#stage`.
+- Verificado además: 0 controles sin nombre en las once páginas (contando los
+  del panel de ajustes, que está cerrado), anillo de foco en todas las paradas
+  del tabulador, las cuatro barras de estado con `aria-live`, AA de texto
+  (4,5:1) e iconos (3:1) en `light`, `ivory` y `sepia`, y el árbol de
+  accesibilidad de Chrome con `main`/`banner` en todas.
+
+**Móvil** (`tools/t-mobile.cjs`, 390×844 con táctil):
+
+- La **placa 2D no tenía gestos** (`initViewport` sólo escuchaba eventos de
+  ratón). Ahora un dedo mueve, dos dedos acercan, al levantar un dedo el que
+  queda sigue moviendo, y el lienzo lleva `touch-action:none`. El toque sin
+  arrastrar **no** se intercepta: sigue seleccionando cables y fuentes. La 3D
+  ya iba bien porque usa `OrbitControls`.
+- **Objetivos táctiles**: bloque nuevo en `css/theme.css` bajo
+  `@media (pointer: coarse)`. Se elige esa señal y no el ancho porque cubre
+  tabletas aunque la pantalla sea grande y **no cambia nada en un escritorio con
+  ratón**, así que las capturas y las sondas de siempre no se mueven ni un
+  píxel. De 14 a 0 controles por debajo de 40 px en la placa, de 22 a 0 en el
+  Esquema y de 28 a 0 en Digitales. Se sube con `min-height`/`min-width` y no
+  con `height`, para no romper los botones que se estiran.
+- **Desbordamiento horizontal**, tres causas distintas: `.sim-tabs` medía 430 px
+  y ahora envuelve por debajo de 700 px; los hijos de `body` son ítems de un
+  flex en columna y no bajaban de su `min-content` (`min-width:auto`), así que
+  la barra del Esquema ensanchaba la página 12 px aunque su caja midiera 390
+  (arreglado con `min-width:0`); y la página se quedaba con el viewport de
+  maquetación ensanchado para siempre por un desbordamiento de un instante
+  durante la carga, guardado con `overflow-x:clip` en `html` (a diferencia de
+  `hidden` no crea contenedor de desplazamiento y no rompe `position:sticky`).
+- El **aro de la guía de montaje** se salía de la pantalla al señalar una barra
+  que ocupa todo el ancho: se recorta a la ventana, se mide con
+  `visualViewport` —medir con `innerWidth` era medir contra el propio
+  desbordamiento— y la guía es una capa que recorta a sus hijos.
+
+**Fallo de apilamiento encontrado de paso** (lo destapó `t-projects.cjs` al
+volver a pasar la batería completa): `view-transition-name` en la cabecera la
+convierte en contexto de apilamiento y, con `z-index:auto`, ese contexto se
+pinta **antes** que `main`. El panel de la tuerca cuelga de la cabecera con
+`z-index:45`, así que en «Mis proyectos» quedaba **debajo de la rejilla** y el
+clic sobre «Tu cuenta» lo interceptaba la miniatura de una tarjeta: el bloque de
+cuenta era inalcanzable con el ratón. La cabecera pasa a
+`position:relative;z-index:60` (por encima del contenido, por debajo de los
+avisos). Venía de §4.36 y ninguna sonda lo había vuelto a mirar.
+
+### 4.38 El proyecto, en un archivo (25 oct 2026)
+
+Cierra la mitad que faltaba de P1-08. El formato unificado
+(`js/project-model.js`, `format: 1`) existía desde el plan 01, pero **solo lo
+usaba la nube**: sin cuenta no había ninguna puerta para sacar un proyecto del
+navegador en ese formato. Ahora hay un grupo **«Proyecto»** en el engranaje con
+dos botones, «Guardar en un archivo» y «Abrir un archivo»
+(`js/project-file.js`). Aparece **solo** en las páginas que declaran su entorno
+con `<body data-project-kind>` —portada, placa 2D, 3D y digitales—; en `home`,
+`login`, `projects` y las legales no hay proyecto que guardar.
+
+**Un solo lector para los tres archivos.** `projectFromJson()` acepta el
+unificado, el que exporta el esquema analógico (Archivo → Exportar) y el que
+guarda el entorno digital (Guardar / Abrir), así que el usuario no tiene que
+saber de qué tipo es el archivo que tiene en la mano. Al probarlo aparecieron
+dos fallos de verdad, los dos por el mismo motivo —campos que se llaman igual y
+significan cosas distintas—:
+
+- **`format`.** En el proyecto unificado es la **versión**, un número. En el
+  archivo del esquema analógico es una **etiqueta de texto**
+  (`'wireboard-project'`). `migrateProject()` solo miraba
+  `format === undefined` para reconocer un volcado plano, así que **un archivo
+  exportado por la propia aplicación se rechazaba** con «esto no es un proyecto
+  de breadwire». Ahora una cadena también cuenta como volcado plano.
+- **`pinmap` y `v`.** La clave del almacén guarda el montaje con `v: 1` y la
+  versión del patillaje **dentro** (`saveLab()`); el archivo la lleva **arriba**
+  y no pone `v`. `applyProject()` escribe el valor tal cual, así que al abrir un
+  archivo digital el montaje se descartaba en silencio al recargar
+  (`readSavedLab()` exige `v === 1`) y el patillaje se perdía. Se normaliza al
+  migrar (`labParaLaClave`, `tablaParaLaClave`).
+
+**La tabla de verdad no se guardaba en ninguna parte.** Es el hallazgo del día:
+en el entorno digital, al recargar, volvía siempre el ejemplo «mayoría»
+(3 entradas, 1 salida) porque `saveCircuit()`/`saveLab()` **borran** sus claves
+mientras el circuito y el montaje son la traducción automática de la tabla. O
+sea que quien cambiaba la tabla y refrescaba —o abría su proyecto en otro
+equipo— perdía justo lo que define el circuito; la nube subía proyectos
+digitales sin tabla. Se añade la clave `wireboard.digital.table.v1`
+(`saveTable`/`readSavedTable`/`applySavedTable`, escrita en `recalc()`), y al
+arrancar se aplica **después** de montar el ejemplo y **antes** del circuito
+guardado. Con dos guardas: un circuito o un montaje con `custom: false` son
+estado **derivado** y no se restauran (aplicarlos pondría `S.custom = true`,
+congelaría el montaje y `syncTableFromCircuit()` se llevaría por delante la
+tabla recién restaurada); los archivos que escribe la propia página no llevan
+`custom`, así que para ellos nada cambia.
+
+**Lo que el entorno tiene solo en memoria.** Con la tabla ya persistida quedaba
+el otro lado: `collectProject()` leía únicamente `localStorage`, y el circuito y
+el montaje automáticos no están allí. `js/project-events.js` gana un registro
+(`registerProjectSnapshot` / `liveProject`): cada entorno deja una función que
+devuelve su proyecto con la forma del archivo, y `collectProject()` la usa para
+rellenar lo que falte —lo escrito manda—. El entorno digital registra
+`projectSnapshot()`. Esto arregla de paso el autoguardado de la nube, que
+subía proyectos digitales vacíos.
+
+**Detalles de interfaz.** `hasContent()` decide si hay algo que guardar o que
+avisar antes de pisar: `empty` no sirve, porque el editor escribe
+`{comps: [], wires: []}` en cuanto arranca. Abrir pregunta con un `confirm`
+—como «Importar» del menú Archivo— solo si hay contenido, y después recarga: el
+estado vive en memoria y en `localStorage`, y el historial de deshacer debe
+empezar en blanco. Los botones reutilizan el estilo del bloque de cuenta
+(`.sp-act`/`.sp-note` son los nombres genéricos, con `.sp-acc-*` en la misma
+regla) y suben a 40 px en pantalla táctil como el resto.
+
+**Verificación.** `tools/t-project-file.cjs` (27 comprobaciones): el grupo
+aparece donde toca y no donde no, «Guardar» descarga un JSON que se abre y se
+mira (`format: 1`, `kind`, piezas, tabla), «Abrir» devuelve el proyecto tras
+**borrarlo** del almacén —con la recarga incluida—, avisa antes de pisar y no
+avisa con el almacén vacío; la tabla sobrevive a la recarga. En node,
+`tests/project-model.test.js` pasa de 13 a 17 comprobaciones con los tres
+archivos de la aplicación y la ida y vuelta de la tabla. Batería completa: 51
+sondas, 785 s.
+
+**De paso, `t-easiest` estaba en rojo por la sonda.** El Worker del «más fácil»
+sí contesta (`base`, `facil`), pero al abrir la placa `main.js` ya pide el
+montaje fácil, así que atiende **dos cálculos completos en serie** y el del
+mando llegaba a los 34–45 s cuando la sonda solo esperaba 25. Se comprobó con
+trazas temporales en `rendering.js`/`easiest.js` que no era una regresión
+—desactivar el grupo nuevo no cambiaba nada, y el primer resultado se descarta
+a propósito porque `translationKey` cambió con el mando— y la espera sube a
+60 s. `t-account` volvió a fallar una vez (34 ok · 1 mal) y pasa sola: tercer
+avistamiento del mismo intermitente, aún sin reproducir.
+
+### 4.39 El cable de varios tramos: el `WiringTool` de CRUMB (25 oct 2026)
+
+Encargo: «CRUMB no está del todo implementado teniendo todo el material;
+impleméntalo en el entorno digital, en el 3D, quiero que nuestro constructor
+funcione así».
+
+**Lo que se ha hecho en esta tanda: el cable de varios tramos**, que es el gesto
+central del constructor de CRUMB. Allí `WiringTool` guarda `wirePoints:
+List<Vector3>` y `GenerateWire(bool finish)` rehace el tubo en cada clic: el hilo
+no va del primer agujero al último, se dobla donde el que monta lo ha doblado.
+Aquí el cable iba de pata a pata con un arco fijo (`cableCurve` / `jumperD`).
+
+Cómo queda:
+
+| Dónde | Qué |
+| --- | --- |
+| `lab/engine.js` | `addWire(lab, a, b, via)` guarda `w.via`; `cleanVia()` sanea. `labToBoard` lo pasa a la vista (`via: w.via \|\| null`) |
+| `view2d.js` | `wireD()` dibuja el recorrido con Catmull-Rom pasado a cúbicas, arqueado sobre la placa. `setCableMode` / `onHole` —que ya existían y **nadie llamaba**— se encienden |
+| `view3d.js` | `wireCurve()` levanta un tubo por los mismos puntos. `setCableVia()` y la goma que arranca del **último** pliegue |
+| `app.js` | `S.wireVia`, `addWireVia(hole)`, `pickPin` cierra con los pliegues, Escape cancela el cable entero |
+| guardado | los **cinco** sitios que escriben `lab.wires` llevan `via` |
+
+**El pliegue era un doblez, y desde §4.42 es también una conexión.** Cuando se
+escribió esto, el pliegue se guardaba sólo en coordenadas de placa y el cable
+pasaba por encima del agujero sin tocar nada; meterlo en la unión de redes
+habría exigido modelar la topología de tiras de la protoboard, que entonces no
+existía. Ya existe: **§4.42**. Hoy el pliegue guarda además de qué agujero sale
+y `buildNets` cuelga de él la cadena del cable, que es lo que hace un jumper de
+verdad al meterlo en un hueco.
+
+**Tres cosas que costaron.**
+
+1. **`cableMode` y `opts.onHole` estaban muertos.** `view2d.js` los tenía desde
+   siempre y `app.js` no llamaba a `setCableMode` ni pasaba `onHole`: los
+   agujeros no se podían pulsar (`.d2-hole` lleva `pointer-events:none` y el
+   `holeAt()` geométrico sólo corre en modo cable). El cable de varios tramos
+   sólo necesitaba encender lo que ya estaba escrito.
+2. **Un agujero ocupado por un DIP no admite un puente.** La primera sonda
+   doblaba por el punto medio entre la pata 1 y la 3… que es la pata 2, y ahí
+   manda el `.d2-pin`. No es un fallo: es lo que pasa en una protoboard de
+   verdad. La sonda ahora dobla por una columna libre y saca la escala de la
+   separación entre dos patas conocidas.
+3. **`addInitScript` se ejecuta en cada navegación.** La comprobación de
+   «recargar y que el pliegue siga» fallaba porque la propia sonda resembraba el
+   almacén al recargar y borraba el cable. Con la guarda
+   (`if (localStorage.getItem(KEY)) return`) pasa. Y ojo al leer el trazo: los
+   cables de **alimentación** también son `.d2-wire` y salen antes en el DOM, así
+   que hay que filtrar por `[data-wire]` o se mide el del VCC al riel.
+
+**Verificación**: `tests/wire-via.test.js` (**9**: sin pliegues no hay clave,
+orden y copia, NaN/Infinity fuera, dos pliegues iguales colapsan, redondeo a dos
+decimales, basura, duplicado rechazado, `labToBoard` pasa `via` y `null`) y
+`tools/t-wire-via.cjs` (**13** en Chrome: pata → agujero libre → pata, el modelo
+con un pliegue, el 2D con dos cúbicas y no una, Escape sin residuos, el 3D
+pintando, 0 errores de consola y el pliegue tras recargar). Total: **55 suites ·
+1429 comprobaciones · 0 fallos** (`--fast`, 25 s).
+
+**Lo que queda de los cuatro frentes que se pidieron** (apuntado en §8):
+gizmo de transformación, herramientas modales y análisis MNA.
+
+### 4.40 El asistente que construye circuitos (plan 04, 25 oct 2026)
+
+Un panel de chat dentro de breadwire: se escribe «un semáforo con Arduino»,
+«un sumador de 2 bits» o «un LED que se enciende de noche» y devuelve un
+circuito **ya comprobado**, con su tabla, su esquema, la lista de piezas y el
+sketch si hay micro. Se abre desde el engranaje («Asistente», `Ctrl+K`) y vive
+en las tres páginas de trabajo (`index.html`, `digital.html` y
+`simulador.html`): lo monta `js/bot/mount.js`, que los paneles del plan 03
+importan en dinámico. En móvil es una hoja inferior; en escritorio, un panel de
+390 px a la derecha.
+
+**La IA propone; breadwire comprueba.** El modelo no dibuja ni calcula: devuelve
+un JSON pequeño con su intención (`digital_table`, `digital_expr`, `analog`,
+`arduino`, `edit`, `explain`, `refuse`). `js/bot/validate.js` comprueba el
+esquema, las piezas contra el catálogo, las patas de cada tipo, las redes, los
+valores y los límites de seguridad; `js/bot/build.js` construye con lo que ya
+estaba probado —Quine–McCluskey y `fromTable` para lógica, ERC y el traductor
+para el analógico, el compilador propio para el sketch—. Si algo falla, los
+errores concretos vuelven al modelo y se reintenta hasta tres veces
+(`js/bot/run.js`). `js/bot/apply.js` dibuja el netlist con `layout.js`,
+**verifica con el `analyze()` del editor** que el dibujo da exactamente esas
+redes y aplica con `commit()`: `Ctrl+Z` revierte la aplicación entera. En el
+entorno digital guarda el circuito de puertas y la placa se monta sola.
+
+**El catálogo no se escribe a mano.** `tools/bot-catalog.mjs` lo genera desde
+`COMPONENT_SPECS` del editor y las notas de `js/bot/catalog-notes.json`; una
+prueba falla si `js/bot/catalog.json` se queda desfasado. Cabe en unos 2 000
+tokens, así que el prompt de sistema (`api/_lib/prompt.js`) lleva rol, reglas
+eléctricas, catálogo, ejemplos y el circuito actual sin dispararse.
+
+**La clave no está en el navegador.** `api/bot.js` es una función de Vercel
+(la sirve también `tools/serve.js`) que añade el prompt de sistema, elige
+proveedor —Gemini Flash, Groq de reserva y un endpoint compatible con OpenAI
+para Ollama/LM Studio—, limita a 20 KB por petición, 12 mensajes y
+`BOT_DAILY_LIMIT` (30) al día por IP con hash, cachea 24 h por petición y
+responde 503 si no hay ninguna clave configurada. El navegador solo habla con
+`/api/bot`; el panel pinta el texto del modelo con `textContent` y lo que se
+aplica es lo que construyó breadwire, nunca HTML del modelo.
+
+**Explicar con datos, no con inventos (B-09).** El botón **«Explícame este
+circuito»** aparece cuando hay algo en el lienzo y manda al modelo los datos que
+breadwire ya calculó (`js/bot/facts.js`): en digital, la tabla guardada
+(`wireboard.digital.table.v1`), sus expresiones mínimas y los unos de cada
+salida; en analógico, las piezas, la alimentación y los avisos del ERC. El
+prompt prohíbe dar cifras que no estén en ese contexto. No se envían tensiones
+de nodo inventadas: el solver analógico trabaja con otro formato de circuito y
+solo se añadirán cuando haya una conversión probada.
+
+**Banco de evaluación (B-02).** `tests/bot/cases.json` tiene **60 peticiones**
+(20 digitales, 25 analógicas y 15 de Arduino) con criterios verificables —unos
+de la tabla, piezas, recuentos, redes, sketch—, no prosa. `tools/bot-eval.mjs`
+las pasa por el mismo camino que la aplicación:
+
+```bash
+node tools/bot-eval.mjs                      # proveedor de mentira, sin red
+node tools/bot-eval.mjs --provider gemini    # con GEMINI_API_KEY en el entorno
+node tools/bot-eval.mjs --provider groq
+node tools/bot-eval.mjs --provider proxy --url http://127.0.0.1:3000
+```
+
+Con el proveedor de mentira salen **50/60 válidas a la primera y 60/60 tras
+correcciones**: diez casos traen a propósito una primera respuesta mala (filas
+de menos, patas cambiadas, 90 V, un sketch que no compila) para medir el bucle.
+Las cifras de un modelo de verdad necesitan su clave y se miden con el mismo
+comando; el umbral de aceptación es 90 % tras correcciones y el comando sale
+con 1 si no se llega.
+
+**Verificación de hoy.** `tests/bot.test.js` **68 ok** (validador, 300 netlists
+al azar, ida y vuelta por el editor, traductor, compilador, bucle, proxy,
+caché, límites y los datos de «explicar»); `tests/bot-eval.test.js` **8 ok**
+(banco completo, criterios que sí detectan fallos); `tools/t-bot.cjs` **28 ok**
+(panel en las páginas, corrección, aplicar y deshacer, tabla, explicar en
+analógico y digital, textos como texto y los tres idiomas). El barrido de i18n
+sigue en **0** en inglés y en japonés: los textos nuevos están en
+`js/design/i18n-en.js` y `js/design/i18n-ja.js`.
+
+**Para ponerlo en marcha** hacen falta claves, que **no** van al repositorio:
+`GEMINI_API_KEY` y/o `GROQ_API_KEY` en las variables de entorno del proyecto de
+Vercel (y `BOT_DAILY_LIMIT` si se quiere otro tope). En local:
+`GEMINI_API_KEY=… node tools/serve.js`. Sin clave el panel lo dice en vez de
+fallar en silencio. Quedan como mejoras del plan (fase 3): límite diario por
+usuario con Supabase y el modo sin conexión con WebLLM.
+
+### 4.40 El osciloscopio de señales digitales: el `ScopeBox` de CRUMB (25 oct 2026)
+
+Encargo: «implementa lo del osciloscopio de señales digitales, los modelos y la
+lógica; que CRUMB lo tengamos cubierto al 100 %. Dejemos lo de voltajes a un
+lado, trabajemos con 1 y 0».
+
+**Lo que había no era el osciloscopio de CRUMB.** Había una ventanita de 268 × 96
+dentro del panel de una pieza `oscilloscope`, con 96 muestras por canal y ocho
+carriles de 12 px. Eso es un vistazo, no una traza: un flanco se adivina.
+
+CRUMB tiene tres clases para esto, y se han portado las tres:
+
+| Clase de CRUMB | Qué hace | Aquí |
+| --- | --- | --- |
+| `ScopeBox` | ventana flotante: `Drag`, `ResizeDrag`, `Expand`, `Collapse`, `Clamp` | `js/digital/scope.js`, se arrastra por la cabecera, se estira por la esquina, se encoge y se mete en pantalla |
+| `ScopeTool.AddComponentToScope` | añadir un canal pulsando una pieza | botón derecho sobre un **cable** de la placa → «Añadir al osciloscopio»; y el botón «Abrir en el osciloscopio» del panel de la pieza |
+| `ScopeLegend` | una leyenda por canal, con su color y sus medidas | carril por canal: punto de color, nombre de la red, el 1/0 de ahora y flancos · pulsos · periodo · % alto |
+
+**En 1 y 0, y se dice en la ventana.** El motor es de niveles lógicos, así que
+cada canal es una onda cuadrada muestreada en cada paso: es un **analizador
+lógico**, no un osciloscopio de verdad. La ventana lleva la chapa «1 y 0 · sin
+tensiones» para que nadie lea voltios donde hay niveles. El eje del tiempo va en
+**muestras**, no en segundos: el paso lo pone quien simula y la ventana no tiene
+por qué saberlo.
+
+**El canal es la RED, no el cable.** Dos cables de la misma red son el mismo
+nodo; dibujarlos dos veces serían dos ondas idénticas engañando. `addChannel`
+deduplica por red.
+
+**Profundidad 512, no 96.** 96 muestras son nueve pantallas de un reloj: no dan
+para ver un contador contando. 512 se lee y sigue siendo barato.
+
+**Lo que NO se ha reescrito.** El trazo escalonado y la paleta son los de
+`lib.js` (`scopePath`, `SCOPE_COLORS`), no una segunda copia: `squarePath` es
+`scopePath` con `max` = lo que hay, para que una serie corta ocupe el ancho en
+vez de quedarse pegada a la derecha. Dos copias del mismo dibujo acaban
+separándose y `tools/dup-report.cjs --check` las caza.
+
+**Tres cosas que costaron.**
+
+1. **El CSV se alinea por el final, no por el principio.** Un canal añadido
+   después tiene menos historia; las filas que le faltan van **vacías**, no con
+   un 0 que no se ha medido. Rellenar con 0 sería inventar flancos.
+2. **`scopePath` emite un canto también cuando el nivel no cambia** (dos `L` a
+   la misma altura, un punto de más que no se ve). Al contar flancos en la prueba
+   hay que filtrar los de altura igual, o salen tres donde hay dos.
+3. **El clic derecho hay que darlo sobre el trazo, no sobre su caja.** El cable
+   es un arco: el centro del `bounding box` cae en el hueco de debajo y no hay
+   nada que pulsar. La sonda saca el punto con `getPointAtLength(len/2)` y lo
+   pasa a pantalla con `getScreenCTM`.
+
+**Verificación**: `tests/scope.test.js` (**13**: tope de muestras, sólo 1 y 0
+aunque llegue basura, onda escalonada con cantos en la misma x, señal constante
+como línea recta, medidas de un canal a 1 / de un reloj alterno / de un pulso
+suelto / de un canal vacío, marcas del eje en orden y acabando en la última
+muestra, CSV con cabecera y alineado por el final, CSV vacío sin canales) y
+`tools/t-scope.cjs` (**16** en Chrome: el menú del cable ofrece añadirlo, la
+ventana abre con un carril, el canal es la red, la chapa dice 1 y 0, cada Paso
+guarda una muestra y sólo hay 0/1, la onda es escalonada, la leyenda da las
+medidas, se arrastra, se encoge, se estira, el CSV descarga y la cruz cierra,
+con 0 errores de consola). Total: **56 suites · 1445 comprobaciones · 0 fallos**
+(`--fast`, 27 s); `t-csp` 52/52 y `t-i18n-scan` 0 textos sin traducir.
+
+### 4.41 El gizmo de transformación: el `TransformHandle` de CRUMB (25 oct 2026)
+
+Con la pieza elegida en el 3D aparecen **cinco tiradores** sobre ella: mástil y
+cono de una flecha en X (rosa), mástil y cono de otra en Z (turquesa) y un pomo
+naranja en el anillo de girar. Es el `TransformHandle` de CRUMB, que tenía
+`DragX`, `DragY`, `DragXY`, `DragRot` y `RoundTo(vec, val)`.
+
+| CRUMB | Aquí |
+| --- | --- |
+| `DragX` / `DragY` con `RoundTo` | flechas X y Z; el desplazamiento es **relativo al punto donde se cogió** y se redondea a columna y banda enteras |
+| `DragRot` | el pomo del anillo: media vuelta (`rotateChip`) |
+| `Display` / `Refresh` / `Hide` | se construye en cada `build()` y sólo si `chip.id === selectedChip` |
+
+**Por qué se mueve a saltos de agujero.** En una protoboard una pata que cae
+entre dos columnas no está enchufada en ninguna parte: soltar la pieza en medio
+sería un montaje que no existe. Es el mismo motivo por el que el arrastre del
+cuerpo ya saltaba de columna.
+
+**Tres cosas que costaron.**
+
+1. **Los tiradores se prueban los primeros.** El anillo queda por encima del
+   cuerpo del integrado; si se rayara después que los integrados, el cuerpo se
+   comería el clic y no habría forma de girar.
+2. **El centro de un toro es un agujero.** Marcar el aro como tirador no
+   funciona: su centro proyectado cae en el hueco y el clic lo atraviesa. El aro
+   quedó de decoración y el tirador es un **pomo sólido** encima de él.
+3. **Tras mover la pieza, el gizmo se ha movido con ella.** La sonda pedía la
+   posición del anillo antes del arrastre y pulsaba donde ya no estaba: hay que
+   volver a preguntarla. Es el mismo error que el del `bounding box` del cable
+   en §4.40, con otra cara.
+
+**Verificación**: `tools/t-gizmo.cjs` (**8** en Chrome: sin pieza elegida no hay
+tiradores y con ella salen cinco, las tres asas tienen sitio en pantalla, la
+flecha X mueve de columna, la deja entera, el anillo sigue a la pieza, el pomo
+gira 180° y 0 errores de consola). `stats()` publica `gizmo` para poder
+comprobarlo, y `gizmoScreen(axis)` da la posición en pantalla de un tirador,
+igual que `pinScreen` en el 2D. Total: **56 suites · 1445 comprobaciones · 0
+fallos**; `t-3d-parity`, `t-crumb3d` (29), `t-board-views` (16) y `t-wire-via`
+(13) siguen verdes.
+
+### 4.42 Las tiras de la protoboard: el motor deja de unir sólo cables (25 oct 2026)
+
+Encargo: «la protoboard no tiene tiras; soluciónalo». Hasta aquí `buildNets`
+unía **los dos extremos de cada cable** y nada más:
+
+```js
+for (const w of lab.wires) union(endpoint(w.a.comp, w.a.pin), endpoint(w.b.comp, w.b.pin));
+```
+
+Así que dos puentes metidos en la misma columna no se enteraban el uno del otro,
+una pata no veía el puente que entraba en su tira y un cable no podía terminar
+en un agujero libre. Eso no es una protoboard: es un montaje con cables
+explícitos.
+
+**Lo que hay ahora.** Una protoboard no une patas, une **agujeros**:
+
+| Tira | Qué es | Clave |
+| --- | --- | --- |
+| Matriz arriba | filas **a–e** de una columna | `H:col:T:band` |
+| Matriz abajo | filas **f–j** de una columna (el canal las separa) | `H:col:B:band` |
+| Riel | corrido de punta a punta | `R:side:sign:band` |
+
+- **Cada pata se cuelga de su tira.** Un DIP va a caballo del canal, así que sus
+  catorce patas caen en catorce columnas distintas y ninguna comparte tira con
+  otra: no hay cortocircuitos nuevos. Lo que sí cambia es que un puente metido
+  en esa columna ahora sí cuenta.
+- **Los pliegues cuentan.** Un puente que pasa por un agujero está enchufado en
+  él, así que un cable es una **cadena** de nodos, no dos. `cleanVia` guarda
+  además de qué agujero sale cada pliegue.
+- **Un cable puede terminar en un agujero libre o en un riel**: `addWire` acepta
+  `{col, row, band}` y `{rail, row, col, band}` además de `{comp, pin}`, y el
+  deduplicado va por `endKey`, no por comp/pin. En el 2D y en el 3D, **doble
+  clic** en un agujero cierra el cable ahí (un clic solo dobla).
+
+**El test que destapó que el modelo era de juguete.** `design.test.js` montaba
+cuatro integrados con `addChip(lab, '7400')`, cuyo `col` por defecto es 2: los
+cuatro en los mismos agujeros. Con cables explícitos daba igual; con tiras se
+cortocircuitan, que es lo que pasaría en una placa de verdad. Se arregló el
+**montaje de la prueba**, no el motor: dos DIP no caben en el mismo agujero.
+
+**Riesgo y cómo se acotó.** El cambio toca `buildNets`, por donde pasan todas
+las redes. Se hizo con la suite entera delante: al primer intento cayeron **22
+comprobaciones en 9 suites** (todas por `pinHole` leyendo `pins` de un nulo,
+porque una pieza del laboratorio guarda la definición en `type` y no en `chip`);
+con eso corregido quedó **una**, la del montaje imposible. Después, verdes las
+56 suites, las dos lentas y las siete sondas que tocan el motor.
+
+**Lo que NO cambia, y es a propósito:** VCC y GND siguen siendo nets fijos por
+pata (`union(pin_vcc, 'VCC')`), no por riel. Un riel es una tira y sólo lleva
+VCC si algo se lo lleva; atarlo por defecto haría que media placa fuera VCC sin
+que el usuario lo pidiera.
+
+**Verificación**: `tests/strips.test.js` (**17**: las catorce patas de un DIP en
+catorce redes distintas, dos integrados que no se tocan, dos puentes que doblan
+por la misma columna y se unen, el canal que separa, las bandas que no se
+mezclan, un puente en la tira de una pata que la alcanza y uno en la columna de
+al lado que no, el riel corrido y los dos rieles separados, el empalme en un
+agujero libre, dos empalmes en la misma columna, el empalme en un riel, la vista
+recibiendo la punta como agujero, el pliegue sin agujero que no une, y las
+claves). Total: **57 suites · 1462 comprobaciones · 0 fallos** (`--fast`, 20 s),
+`modules` y `multiboard` en verde, `t-wire-via` (15, con el empalme por doble
+clic y la recarga), `t-board-views` (16), `t-crumb3d` (29), `t-gizmo` (8),
+`t-scope` (16), `t-3d-parity`, `t-ttl` (31), `t-csp` (52) y `t-i18n-scan` (0).
+
 ## 5. Capa compartida
 
 - **Tema** (`js/theme.js` + `css/theme.css`): claro/oscuro y color de acento; la
@@ -1582,9 +2763,13 @@ al recargar; mientras el montaje sea la traducción automática, la clave se bor
 ## 7. Calidad
 
 ```
-node tools/test.js                                    38 suites · 1114 ok
-node tools/test.js --fast                             36 suites · 1106 ok   (10 s)
+node tools/test.js                                    55 suites · 1420 ok   (312 s)
+node tools/test.js --fast                             53 suites · 1412 ok   (21 s)
 ```
+
+Las dos cifras son de la última pasada completa (§4.38 añade 4 comprobaciones a
+`project-model`, que van en las dos): el resto de la diferencia entre completa y
+rápida son `modules` y `multiboard`, las dos suites lentas.
 
 `tools/test.js` es el «npm test» del proyecto (no hay `package.json` a
 propósito): un proceso por suite, `--fast` deja fuera las dos lentas, `--list`
@@ -1618,6 +2803,7 @@ node tests/lab-to-circuit.test.js                        8 ok
 node --experimental-vm-modules tests/lab-to-table.test.js 537 ok
 node tests/board-views.test.js                          16 ok
 node tests/guide.test.js                                13 ok
+node tests/analysis.test.js                             12 ok
 node tests/table-to-board.test.js                        5 ok
 node tests/rows.test.js                                  6 ok
 node tests/board-layout.test.js                          8 ok
@@ -1626,6 +2812,8 @@ node tests/cable-surface.test.js                         5 ok
 node --experimental-vm-modules tests/sim.test.js        13 ok
 node --experimental-vm-modules tests/mute-parts.test.js 12 ok
 node tests/export.test.js                                6 ok
+node --experimental-vm-modules tests/project-model.test.js 13 ok
+node --experimental-vm-modules tests/auth-session.test.js 15 ok
 node --experimental-vm-modules tests/logisim-parity.test.js 26 ok
 node --experimental-vm-modules tests/vectors.test.js    10 ok
 node --experimental-vm-modules tests/modules.test.js     3 escenarios ok  (49 s)
@@ -1648,7 +2836,7 @@ nunca, así que cualquier trozo de la app que esperase un fotograma se quedaba
 esperando). `BW_STUB_TIMERS=0` recupera el comportamiento mudo.
 
 Los textos se comprueban por los dos lados: `tests/i18n.test.js` mira las claves
-que pide el código y `node tools/t-i18n-scan.cjs` abre las siete páginas en
+que pide el código y `node tools/t-i18n-scan.cjs` abre las once páginas en
 Chrome y busca en el DOM lo que siga en otro idioma (con `BW_LANG=ja` o `es`).
 Así aparecieron las 42 etiquetas de pieza que no tenían clave, los títulos de los
 integrados del desplegable (se concatenaban sin traducir) y el «Let's build» de
@@ -1667,6 +2855,14 @@ continuo, registro, quiebros y grupo BFH). Las trece piezas del menú Wiring, co
 `tools/t-lib-wiring.cjs` (paleta, símbolos y el POR en marcha). Los integrados,
 con `tools/t-chips.cjs`; el ida y vuelta plano ⇄ placa, con `tools/t-sync.cjs`
 (las dos aceptan `BW_URL`).
+
+El 3D tiene tres sondas propias: `tools/t-crumb.cjs` (**25**: aro en el agujero,
+cable de goma, resaltado de red al pasar por un cable, cuatro vistas y el plano
+cenital), `tools/t-crumb3d.cjs` (**29**: proyección ortogonal —también con vista
+de arriba, que es donde se rompía—, modos de voltaje y
+corriente con su leyenda, funda del cable, rejilla, ejes, contorno, huella al
+arrastrar y pivote por teclado) y `tools/t-board-views.cjs` (**16**: que cada
+integrado y el visualizador lleguen a las dos vistas con sus patas).
 
 `tests/chip-symbols.test.js` es el vigilante del símbolo de cada integrado
 (§4.6): las 119 con familia, sin patas solapadas, todas dentro de la caja, las
@@ -1687,6 +2883,24 @@ trabajo y contra `dist/`.
 siempre con tres piezas, que ocho quepan sin solaparse, que el paso no baje de
 28, que dieciséis hagan crecer el lienzo y que un banco no invente integrados ni
 cables.
+
+**Accesibilidad y móvil** (§4.37) tienen una sonda cada una.
+`node tools/t-a11y.cjs` (**13**) mide las once páginas: nombre accesible de cada
+control —contando los del panel de ajustes, que está cerrado—, barra de estado
+anunciada, contraste AA en `light`/`ivory`/`sepia` (4,5:1 el texto, 3:1 los
+iconos), anillo de foco al tabular de verdad, teclado del menú (el foco entra en
+la opción marcada, flechas, Escape que devuelve el foco al botón) y los hitos
+`main`/`banner` **leídos del árbol de accesibilidad de Chrome** por CDP, no del
+DOM. `node tools/t-mobile.cjs` (**6**) abre a 390×844 con `hasTouch`: ninguna
+página se desborda, ningún botón baja de 40 px en el lado corto, el pellizco de
+dos dedos hace zoom y un dedo arrastra la vista —los dos gestos se miden por lo
+que se ve (`#zoomLevel` y el `transform` del lienzo), no por un global—.
+
+Las 51 sondas de Chrome se lanzan de una vez con `node tools/run-probes.cjs`:
+cada una declara si quiere el **host** o la **página** en `BW_URL`, el lanzador
+levanta sólo los servidores que hacen falta (3000 y, con `--dist`, 3110 para
+`dist/`), pone 240 s por sonda, imprime tabla y sale con 1 si alguna falla. Es
+lo que corre el job `sondas` de la integración continua.
 
 `tests/lab.test.js` cubre el motor del laboratorio: unión de redes, VCC/GNDimplícitos, cable duplicado, borrado en cascada, conflicto de dos salidas,
 oscilación, flanco de subida del 7474 (y que **no** se cargue solo al ponerlo),
@@ -1813,7 +3027,7 @@ intermedia no tiene nada que dibujar en el plano, y la barra de estado lo dice.
 
 `tools/build-deploy.js` genera `dist/` con `translator.js` ofuscado
 (108,3 KB → 112,8 KB, perfil «ligero»). `dist/` se regeneró tras el último
-cambio: los 7 HTML y `css/` son idénticos a las fuentes, e incluye
+cambio: los 11 HTML y `css/` son idénticos a las fuentes, e incluye
 `js/digital/lab/{catalog,catalog-more,engine}.js`, `js/digital/chip-symbols.js`
 (los símbolos de los 117 integrados), **`js/digital/logisim-import.js`** y
 **`js/digital/appearance.js`** (§4.22), **`vendor/three/`** (three.js y sus tres
@@ -1829,17 +3043,34 @@ el host.
 
 | Qué | Por qué importa |
 | --- | --- |
-| Sin buses en la placa | Un bus de 8 en el 2D hoy son ocho cables; el 097 y Logisim los dibujan como una línea gruesa con sus derivaciones |
+| ~~Sin buses en la placa~~ | **Cerrado el 24 oct (§4.27).** Un grupo de cables en paralelo se dibuja como una línea gruesa con derivaciones y rótulo `×N`, en 2D y en 3D, sin tocar ni una red. Lo que **no** hay: bus **como pieza** que se pueda tender desde una pata de varios bits, porque en una protoboard cada pata es de un bit |
 | Quedan **13** nombres duplicados entre el 3D inline y `js/protoboard/` | Eran 18; los 5 que se podían unificar ya están (§4.14). Los 13 que quedan tienen su razón escrita en `node tools/dup-report.cjs --check`, que falla si aparece una copia nueva sin explicar |
 | Tres sondas muertas quedaron fuera de `tools/` el 24 oct | `t-digital`, `t-digital-full` y `t-digital-zoom` volcaban números de la página antigua y esperaban `#svgSchD`/`#tabTruth`, que ya no existen: salían como tres fallos que no eran del programa. Están en `backup/2026-10-24-sondas-muertas/` con el motivo. Lo que miraban lo cubren `t-audit-features`, `t-display*`, `t-board-views`, `t-circ` y `t-menu-all` |
-| Los subcircuitos no se anidan | Una hoja puede usar subcircuitos guardados y hojas importadas, pero un subcircuito no puede contener otro. El `.circ` sí se importa desde el 24 oct (§4.22) |
+| ~~Los subcircuitos no se anidan~~ | **Falso, y estaba en esta tabla por inercia.** Medido el 24 oct con `tests/truth-e2e.test.js` («tres niveles y JSON de ida y vuelta»): `INV` dentro de `DOBLE` dentro de `TOP` da la identidad en los dos valores, y el anidamiento sobrevive a `JSON.stringify`/`parse`, que es como se guarda en `localStorage` y como viajan las hojas en el archivo. `saveAsSub()` sólo impide el caso patológico —una hoja que contiene una instancia de sí misma—, y `evaluate()` no se cuelga con él. Lo que **no** hay es un despliegue recursivo de la jerarquía en el árbol de hojas: se ve la hoja, no sus hijas |
 | El **PLA de la placa** es fijo 4 × 8 × 4 | El del esquemático ya es 1–8 × 1–8 con términos ilimitados; el de la placa es un DIP-14 y no se redimensiona, que es lo correcto |
 | La biblioteca va **74/74** de categorías y **69/69** de TTL; los menús, **59/69** | Las 10 que faltan no son funciones del editor: son de Java, de la FPGA o del proceso de escritorio (cerrar la ventana, salir, cargar un `.jar`). El VHDL de salida sí se hace desde el 24 oct (§4.26). Inventario en `docs/FALTA-PARA-LOGISIM.md` §2 y §5 |
 | ~~Falta `git init`~~ | **Cerrado el 24 oct (§4.26).** Repositorio creado, primer commit `420077b`, 251 ficheros y 4,5 MB. Costó un susto: el primer `git add -A` metió `crumb-desencriptado/` (3,1 GB) porque no estaba en `.gitignore`, y hubo que rehacerlo con `git rm -r --cached .` + `git gc --prune=now` |
 | ~~El simulador analógico no guarda nada~~ | **Cerrado el 24 oct (§4.26).** `js/sim/store.js` guarda en `wireboard.sim.v1` con lista blanca de los siete tipos, tira los cables huérfanos y reconstruye `seq`; probado con 12 comprobaciones de unidad y 9 en Chrome real (recargar y seguir) |
 | ~~No hay `74HC595`~~ | **Cerrado el 24 oct (§4.26).** Modelo con registro y latch separados, familia `shift`, grupo «Registros y contadores», 13 comprobaciones contra el datasheet (incluido el encadenado de dos). El catálogo pasa a **119 piezas** |
+| ~~El pliegue de un cable **no une red**~~ | **Cerrado el 25 oct (§4.42).** La protoboard tiene tiras: cada columna son dos nodos (a–e y f–j) y cada riel es uno corrido. Las patas se cuelgan de su tira, los pliegues cuentan y un cable puede terminar en un agujero libre o en un riel |
+| ~~Falta el **gizmo de transformación** de CRUMB~~ | **Cerrado el 25 oct (§4.41).** `TransformHandle`: flechas X y Z con enganche a rejilla de agujeros y pomo de giro sobre la pieza elegida en el 3D |
+| Faltan las **herramientas modales** de CRUMB | `ToolBase` (`BeginCreate` → `UpdateCreateParams` → `CompleteCreate` / `CancelCreation`). Hoy se arrastra de la paleta, el cable se tiende con `pendingPin` y lo demás va por menú contextual; no hay barra de herramientas ni modo activo. **Es lo único que queda de CRUMB en el constructor**, y es discutible que haga falta: `ToolBase` existe en Unity porque no hay DOM donde colgar una paleta, y aquí la paleta ya está |
+| El análisis es **estimado**, no MNA | CRUMB resuelve MNA en C++ nativo (`MatrixMath.dll`, LU de KLU); aquí el motor es de niveles lógicos y los modos Voltaje/Corriente pintan 0/5 V y la carga `nº entradas × IIH/IIL` (§4.29). **Decisión del 25 oct: se deja así a propósito** — se trabaja en 1 y 0, y el osciloscopio de §4.40 lo dice en su chapa |
 
 ## 9. Siguiente paso razonable
+
+**El plan 02 está cerrado salvo un punto** (25 oct, §4.37 y §4.38). P0-02 (CI),
+P0-03, P0-04 (migración de patas verificada contra `dist/`), P1-02
+(`t-3d-parity`: era
+un fallo del producto, el anillo tapado por el DIP), P1-03 (un lanzador para las
+51 sondas), P1-04 (`modules.test.js` a la mitad), P1-05 («más fácil» en un
+Worker, la interfaz no se congela), P1-06 (accesibilidad), P1-07 (móvil) y P1-08
+(el proyecto en un archivo, con la tabla de verdad persistida) están
+hechos. **Lo que queda no es código**: P1-01 (el 7477, bloqueado porque no hay
+datasheet público ni vector de minipro) y lo que depende del dueño — L-01/L-02
+(Google Cloud y Supabase: dos valores en `js/auth/config.js` y correr el SQL) y
+L-18 (dominio, consentimiento y copias). El `git push` de P0-01 sigue sin
+remoto, así que la insignia de CI aún no se puede ver en rojo ni en verde.
 
 **Logisim está cerrado** (24 oct, octava tanda, §4.24 y §4.26): biblioteca
 **74/74** de categorías, **69/69** de TTL, **59/69** entradas de menú —las 10
@@ -1851,16 +3082,54 @@ dibuja. Cada una de las 53 entradas con acción se pulsa de verdad en
 §2 y §5.
 
 Los tres agujeros que quedaban **están tapados** (§4.26): `git init`, guardar el
-simulador analógico y el `74HC595`. Lo que queda de verdad son dos cosas de
-fondo, y ninguna es una función que falte del editor:
+simulador analógico y el `74HC595`. De las dos cosas de fondo que se apuntaron
+como pendientes, una **no era cierta**: los subcircuitos **sí** se anidan, y
+quedó clavado con una prueba de tres niveles más ida y vuelta por JSON
+(`tests/truth-e2e.test.js`). Y desde el 24 oct **el bus de la placa está hecho** (§4.27): un grupo de cables
+en paralelo se dibuja como una línea gruesa con derivaciones, en 2D y en 3D.
+Con eso, en lo que un navegador puede hacer **no queda ninguna función de
+Logisim sin equivalente**; lo que queda es de Java, de la FPGA, del proceso de
+escritorio o del 097 (`docs/FALTA-DEL-097.md`).
 
-- **Buses en la placa**: un bus de 8 en el 2D sigue siendo ocho cables.
-- **Subcircuitos anidados**: un subcircuito no puede contener otro.
+Del **entorno CRUMB** (§4.28) queda cerrado lo que se hace con el ratón:
+arrastrar piezas de la paleta y soltarlas en la placa —en 2D y en 3D— y el menú
+contextual con girar, duplicar, borrar y agrupar. Lo que no se puede hacer, y
+está medido en `docs/CRUMB-INVENTARIO.md`, es portar el juego: es Unity IL2CPP,
+el C# no se recupera y sus mallas, texturas y audio son de un juego de Steam.
+Desde §4.30 **el Arduino sí está** (compilador, micro, IDE y el Uno en las dos
+vistas), y el 3D construye sus piezas como CRUMB (LOD, patas instanciadas, LED de
+5 mm, cables en grapa). Quedan fuera la rotulación por textura de cada integrado
+(las texturas son del juego) y el MNA con tensiones de verdad.
 
 Cerrado el 24 oct (§4.14): las tres piezas mudas, las tipografías locales, la
 suite del analógico, los duplicados que se podían unificar, el aviso de
 minimización aproximada, `js/inspector.js`, el doble `i18n-boot` de `home.html`,
 `.gitignore` y el `node tools/test.js` único.
+
+**Ahora el trabajo va por los planes de `planes/`** (25 oct), que es donde está
+la lista priorizada y verificable. Estado al cerrar el plan 01:
+
+1. **Plan 01 · Cuenta con Google — hecho lo que se puede hacer desde el código**
+   (§4.34 y §4.35): modelo de proyecto, SDK vendorizado, pantalla de entrada,
+   bloque «Tu cuenta», CRUD con cola sin red y conflictos, autoguardado con
+   indicador, «Mis proyectos», miniaturas, subir lo local la primera vez,
+   exportar los datos, borrar la cuenta (con su Edge Function), textos legales,
+   CSP y enlace público. Lo que queda **no es código**:
+   - **L-01/L-02** (dueño): cliente OAuth en Google Cloud y proyecto de Supabase.
+     Solo hay que pegar dos valores en `js/auth/config.js` y correr
+     `supabase/migrations/0001_init.sql`.
+   - **L-18** (despliegue): dominio propio en Vercel, actualizar las URLs en
+     Google y Supabase, publicar la pantalla de consentimiento y la copia
+     semanal con `pg_dump`.
+   - **L-16**: que alguien de derecho revise los dos textos legales.
+2. **Plan 02** — lo que queda de P0 (CI en GitHub Actions) y de P1 (7477,
+   `t-3d-parity` en «REVISAR», lanzador único de sondas, perfilado de
+   `modules.test.js`, «Más fácil» sin congelar la interfaz, accesibilidad,
+   móvil). P1-08 y P1-09 ya están hechos con §4.34.
+3. **Plan 03** (ideas de PCBX/Tinkercad/Schematik) y **plan 04** (chatbot).
+   El chatbot ya está implementado (§4.40) sobre las reglas de `03 §R1`; le
+   faltan las claves de Gemini/Groq del dueño, el límite por usuario de B-11 y
+   el modo sin conexión de B-10.
 
 Cerrado el 24 oct, segunda tanda (§4.15): las dos piezas de BFH, el contador con
 valor máximo y acción, el reloj con ciclo y fase, el divisor con «Bit X in» y
@@ -1870,7 +3139,9 @@ con estadísticas y el buscador de la paleta.
 
 Orden si se sigue:
 
-1. Buses en la placa (una línea con derivaciones en vez de ocho cables).
-2. Subcircuitos anidados.
-3. Editor de apariencia del subcircuito.
+1. ~~Buses en la placa (una línea con derivaciones en vez de ocho cables)~~ →
+   hecho el 24 oct (§4.27).
+2. ~~Subcircuitos anidados~~ → ya funcionan, y ya tienen prueba.
+3. ~~Editor de apariencia del subcircuito~~ → hecho (`js/digital/appearance.js`,
+   entrada «Apariencia» del menú, 25 comprobaciones).
 4. Lo que falta del 097, por orden de uso (`docs/FALTA-DEL-097.md`).

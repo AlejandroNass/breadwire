@@ -30,7 +30,8 @@ const BASE = (process.env.BW_URL || 'http://127.0.0.1:3000').replace(/\/+$/, '')
 const LANG = process.env.BW_LANG || 'en';
 
 const PAGES = ['home.html', 'index.html', 'protoboard.html', 'protoboard3d.html',
-  'simulador.html', 'digital.html', 'start.html'];
+  'simulador.html', 'digital.html', 'login.html', 'projects.html',
+  'privacidad.html', 'condiciones.html', 'start.html'];
 
 /* Para las lenguas que no son inglés se mantiene la lista de palabras: al
    traducir al español lo que se busca es inglés, y ahí no hay clave que
@@ -48,6 +49,13 @@ const ENGLISH = /\b(the|your|with|of|build|click|drag|wire|wires|board|boards|st
   /* El botón de idioma se escribe en su idioma a propósito. */
   const INTOCABLES = new Set(['Español', 'English', '日本語', 'Español (España)']);
   const esIngles = LANG === 'en';
+
+  /* Nombres propios que llevan acento EN CUALQUIER IDIOMA. Sin esto, la
+     frase inglesa que cita la universidad se marca como «texto con
+     acentos» y el barrido da un falso positivo que tapa los de verdad:
+     el nombre de una institución no se traduce. Se quitan ANTES de mirar
+     los acentos, así que cualquier otro acento sigue saltando. */
+  const PROPIOS = /Universidad Pedagógica y Tecnológica de Colombia/g;
 
   const browser = await chromium.launch({ channel: 'chrome' });
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
@@ -101,10 +109,11 @@ const ENGLISH = /\b(the|your|with|of|build|click|drag|wire|wires|board|boards|st
       }
     }
 
-    const found = await page.evaluate(({ claves, reFuente, preciso, intocables, noCjk }) => {
+    const found = await page.evaluate(({ claves, reFuente, preciso, intocables, noCjk, propiosFuente }) => {
       const keySet = new Set(claves);
       const fijas = new Set(intocables);
       const re = new RegExp(reFuente, 'i');
+      const propios = new RegExp(propiosFuente, 'g');
       /* Acentos y signos de apertura: no aparecen en inglés ni por azar. */
       const acento = /[áéíóúüñÁÉÍÓÚÜÑ¿¡]/;
       /* En japonés, una frase con kanji está traducida aunque dentro cite
@@ -119,7 +128,7 @@ const ENGLISH = /\b(the|your|with|of|build|click|drag|wire|wires|board|boards|st
         let motivo = '';
         if (preciso) {
           if (keySet.has(s)) motivo = 'clave sin traducir';
-          else if (acento.test(s)) motivo = 'texto con acentos';
+          else if (acento.test(s.replace(propios, ''))) motivo = 'texto con acentos';
         } else if (re.test(s)) motivo = 'palabras inglesas';
         if (!motivo) return;
         out.push(where + ' · ' + s.slice(0, 110) + '   [' + motivo + ']');
@@ -140,7 +149,7 @@ const ENGLISH = /\b(the|your|with|of|build|click|drag|wire|wires|board|boards|st
       }
       return out;
     }, { claves: esIngles ? sinTraducir : [], reFuente: ENGLISH.source, preciso: esIngles,
-      intocables: [...INTOCABLES], noCjk: LANG === 'ja' });
+      intocables: [...INTOCABLES], noCjk: LANG === 'ja', propiosFuente: PROPIOS.source });
 
     console.log('== ' + name + ' · ' + found.length + ' en otro idioma · ' + errs.length + ' errores');
     for (const line of found.slice(0, Number(process.env.BW_MAX || 14))) console.log('   ' + line);

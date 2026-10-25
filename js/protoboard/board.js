@@ -44,6 +44,9 @@ export function normalizeModules(modules) {
 
 export function boardPad(rails) { return rails ? 0.9 : 1.7; }
 
+/* Id del nodo de un riel (`top+`, `bot-`…) en la placa `mi`. */
+export function railNodeId(rid, mi) { return mi ? `rail-${rid}@${mi}` : `rail-${rid}`; }
+
 export function makeBoard({ cols = 30, rails = true, modules } = {}) {
   const mods = normalizeModules(modules);
   const L = boardLayout(rails);
@@ -73,10 +76,14 @@ export function makeBoard({ cols = 30, rails = true, modules } = {}) {
     }
   });
 
+  /* Cada placa trae SUS cuatro rieles: el + de la placa 1 y el de la
+     placa 2 no se tocan, igual que en la mesa (hace falta un cable). La
+     placa 0 conserva el id de siempre (`rail-top+`) y las demás llevan su
+     número (`rail-top+@1`): con una sola placa no cambia nada. */
   if (rails) {
     RAIL_DEFS.forEach(d => {
-      const n = addNode(`rail-${d.id}`, `Riel ${d.side} ${d.pol === '+' ? '+' : '−'}`, 'rail', { polarity: d.pol });
       mods.forEach((m, mi) => {
+        const n = addNode(railNodeId(d.id, mi), `Riel ${d.side} ${d.pol === '+' ? '+' : '−'}`, 'rail', { polarity: d.pol, rail: d.id, module: mi, gc: m.gc, gr: m.gr });
         for (let g = 0; 6 * g + 5 <= cols; g++) {
           for (let j = 0; j < 5; j++) {
             const k = g * 5 + j;

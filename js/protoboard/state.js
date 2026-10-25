@@ -10,6 +10,9 @@ export const state = {
   modules: [{ gc: 0, gr: 0 }],
   rails: true,
   balanceDensity: 0.6,
+  /* «Más fácil»: el traductor prueba varias formas de montar y se queda
+     con la de menos cables (`translateCircuit(…, { easiest })`). */
+  easiest: true,
   /* «Fijar»: con esto encendido el montaje no se recalcula. */
   locked: false,
   jumperDir: 'auto',

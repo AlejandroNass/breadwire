@@ -110,6 +110,8 @@ async function run() {
     for (const [code, r] of Object.entries(ref)) {
       const def = LAB_CHIPS[code];
       if (!def || isSequential(def)) continue;   // el volcado se contamina
+      /* Corregidos contra el datasheet el 24 oct: el 097 se equivocaba. */
+      if (def.datasheet || def.fixed) continue;
       if (!r.pines || !r.alimentacion || !r.alimentacion.length) continue;
       if (def.pins !== r.pines) malos.push(`${code}: ${def.pins} patas vs ${r.pines}`);
       const pwr = new Set(r.alimentacion);
@@ -125,6 +127,7 @@ async function run() {
     for (const [code, r] of Object.entries(ref)) {
       const def = LAB_CHIPS[code];
       if (!def || !def.eval || isSequential(def)) continue;
+      if (def.datasheet || def.fixed) continue;
       if (RBO_CHIPS.has(code)) continue;
       const writes = writesOf(def);
       const extra = new Set(DUMP_INCOMPLETO[code] || []);

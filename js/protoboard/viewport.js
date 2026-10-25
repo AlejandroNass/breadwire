@@ -1,5 +1,5 @@
 import { MAX_ZOOM, MIN_ZOOM, P } from './config.js';
-import { canvasInner, canvasWrap } from './dom.js';
+import { canvasInner, canvasWrap, svg } from './dom.js';
 import { boardBounds } from './geometry.js';
 import { state } from './state.js';
 
@@ -51,7 +51,19 @@ export function centerView() {
   const cs = getComputedStyle(canvasInner);
   const padL = parseFloat(cs.paddingLeft) || 0;
   const padT = parseFloat(cs.paddingTop) || 0;
-  const bounds = boardBounds();
+  const bounds = { ...boardBounds() };
+  /* Las fuentes (pilas, fuentes de corriente) viven FUERA de la placa:
+     con solo la placa en el encuadre, la pila y sus cables quedaban
+     cortados por el borde al abrir la vista. Se suman a la caja. */
+  for (const g of svg.querySelectorAll('.battery-group')) {
+    let bb = null;
+    try { bb = g.getBBox(); } catch (_) {}
+    if (!bb || !bb.width) continue;
+    bounds.left = Math.min(bounds.left, bb.x);
+    bounds.right = Math.max(bounds.right, bb.x + bb.width);
+    bounds.top = Math.min(bounds.top, bb.y);
+    bounds.bottom = Math.max(bounds.bottom, bb.y + bb.height);
+  }
   const boardW = bounds.right - bounds.left;
   const boardH = bounds.bottom - bounds.top;
   const fit = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, Math.min((vw - 36) / boardW, (vh - 36) / boardH)));
@@ -176,4 +188,73 @@ export function initViewport() {
     canvasWrap.style.cursor = state.panMode ? 'grab' : '';
     setMoving(false);
   });
+
+  /* --- Gesto táctil: un dedo mueve, dos dedos acercan ---
+     En un ratón la vista se mueve con el botón central o el derecho, y en
+     una tableta no hay ninguno de los dos: sin esto la placa no se puede
+     recorrer con el dedo. Se usan eventos `touch` y no `pointer` porque
+     hace falta saber **cuántos dedos** hay a la vez, y `pointer` los
+     reparte en eventos sueltos.
+
+     El lienzo lleva `touch-action:none` en css/protoboard.css, así que el
+     navegador no se queda el gesto para hacer scroll ni zoom de página.
+     El toque **sin** arrastrar no se intercepta: sigue sirviendo para
+     seleccionar un cable o una fuente, porque los eventos de ratón
+     compatibles llegan igual. */
+  const UMBRAL_ARRASTRE = 6;   // px: por debajo de esto sigue siendo un toque
+
+  let gesto = null;
+
+  const separacion = (a, c) => Math.hypot(a.clientX - c.clientX, a.clientY - c.clientY);
+
+  canvasWrap.addEventListener('touchstart', e => {
+    if (!e.touches || !e.touches.length) return;
+    if (e.touches.length === 1) {
+      const t = e.touches[0];
+      gesto = { modo: 'mover', x: t.clientX, y: t.clientY,
+        ox: state.panOffset.x, oy: state.panOffset.y, movido: false };
+    } else if (e.touches.length >= 2) {
+      gesto = { modo: 'pellizco', d0: separacion(e.touches[0], e.touches[1]),
+        z0: state.zoomLevel };
+      setMoving(true);
+    }
+  }, { passive: true });
+
+  canvasWrap.addEventListener('touchmove', e => {
+    if (!gesto || !e.touches) return;
+    if (gesto.modo === 'mover' && e.touches.length === 1) {
+      const t = e.touches[0];
+      const dx = t.clientX - gesto.x;
+      const dy = t.clientY - gesto.y;
+      if (!gesto.movido && Math.hypot(dx, dy) < UMBRAL_ARRASTRE) return;
+      if (!gesto.movido) { gesto.movido = true; setMoving(true); }
+      if (e.cancelable) e.preventDefault();
+      state.panOffset.x = gesto.ox + dx;
+      state.panOffset.y = gesto.oy + dy;
+      applyTransform();
+    } else if (gesto.modo === 'pellizco' && e.touches.length >= 2) {
+      const d = separacion(e.touches[0], e.touches[1]);
+      if (!gesto.d0 || !d) return;
+      if (e.cancelable) e.preventDefault();
+      const mx = (e.touches[0].clientX + e.touches[1].clientX) / 2;
+      const my = (e.touches[0].clientY + e.touches[1].clientY) / 2;
+      setZoomAt(mx, my, gesto.z0 * (d / gesto.d0));
+    }
+  }, { passive: false });
+
+  /* Al levantar un dedo de los dos, el que queda sigue moviendo: si no, el
+     gesto se queda muerto a mitad y hay que volver a empezar. */
+  const finGesto = e => {
+    if (!gesto) return;
+    if (e.touches && e.touches.length === 1 && gesto.modo === 'pellizco') {
+      const t = e.touches[0];
+      gesto = { modo: 'mover', x: t.clientX, y: t.clientY,
+        ox: state.panOffset.x, oy: state.panOffset.y, movido: true };
+      return;
+    }
+    gesto = null;
+    setMoving(false);
+  };
+  canvasWrap.addEventListener('touchend', finGesto, { passive: true });
+  canvasWrap.addEventListener('touchcancel', finGesto, { passive: true });
 }

@@ -45,6 +45,7 @@ export function saveBoardConfig() {
     localStorage.setItem('wireboard.boardConfig.v1', JSON.stringify({
       cols: state.cols, rails: state.rails,
       balanceDensity: state.balanceDensity,
+      easiest: state.easiest,
       layoutRows: state.layoutRows, layoutCols: state.layoutCols
     }));
   } catch (_) {}
@@ -89,6 +90,7 @@ export function loadBoardConfig() {
     if (typeof o.cols === 'number') state.cols = clampCols(o.cols);
     if (typeof o.rails === 'boolean') state.rails = o.rails;
     if (typeof o.balanceDensity === 'number') state.balanceDensity = o.balanceDensity;
+    if (typeof o.easiest === 'boolean') state.easiest = o.easiest;
     if (typeof o.layoutRows === 'number' || typeof o.layoutCols === 'number') {
       state.layoutRows = Math.max(1, Math.min(MAX_MODULES, Math.round(+o.layoutRows) || 1));
       state.layoutCols = Math.max(1, Math.min(MAX_MODULES, Math.round(+o.layoutCols) || 1));
@@ -103,6 +105,8 @@ export function loadBoardConfig() {
     document.getElementById('rails').checked = state.rails;
     document.getElementById('balance').value = Math.round(state.balanceDensity * 100);
     document.getElementById('balanceVal').textContent = document.getElementById('balance').value + '%';
+    const $easy = document.getElementById('easiest');
+    if ($easy) $easy.checked = state.easiest;
     syncPickers();
   } catch (_) {}
 }
@@ -204,7 +208,17 @@ export function initConfiguration() {
     state.balanceDensity = $bal.value / 100;
     $balVal.textContent = $bal.value + '%';
     clearSelections();
-    build();
+    /* `async`: soltar el mando costaba 2,8 s de página congelada (y 22 s
+       con «Más fácil»). Se le pide al Worker y se repinta al llegar. */
+    build({ async: true });
+    saveBoardConfig();
+  });
+
+  const $easy = document.getElementById('easiest');
+  if ($easy) $easy.addEventListener('change', () => {
+    state.easiest = $easy.checked;
+    clearSelections();
+    build({ async: true });
     saveBoardConfig();
   });
 

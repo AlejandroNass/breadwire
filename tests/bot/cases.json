@@ -1,0 +1,4718 @@
+[
+ {
+  "id": "dig-majority3",
+  "kind": "digital",
+  "prompt": "una puerta de mayoría de tres votos",
+  "expect": {
+   "intent": "digital_table",
+   "nVars": 3,
+   "nOuts": 1,
+   "outputsOnes": [
+    [
+     3,
+     5,
+     6,
+     7
+    ]
+   ],
+   "truthOnes": [
+    3,
+    5,
+    6,
+    7
+   ]
+  },
+  "mock": {
+   "intent": "digital_table",
+   "title": "Mayoría de 3",
+   "explanation": "La salida vale 1 cuando al menos dos entradas están a 1.",
+   "table": {
+    "inputs": [
+     "A",
+     "B",
+     "C"
+    ],
+    "outputs": [
+     "Y"
+    ],
+    "rows": [
+     [
+      0
+     ],
+     [
+      0
+     ],
+     [
+      0
+     ],
+     [
+      1
+     ],
+     [
+      0
+     ],
+     [
+      1
+     ],
+     [
+      1
+     ],
+     [
+      1
+     ]
+    ]
+   },
+   "mode": "sop"
+  },
+  "first": {
+   "intent": "digital_table",
+   "title": "Mayoría",
+   "explanation": "x",
+   "table": {
+    "inputs": [
+     "A",
+     "B",
+     "C"
+    ],
+    "outputs": [
+     "Y"
+    ],
+    "rows": [
+     [
+      0
+     ],
+     [
+      0
+     ],
+     [
+      0
+     ],
+     [
+      1
+     ],
+     [
+      0
+     ],
+     [
+      1
+     ],
+     [
+      1
+     ]
+    ]
+   },
+   "mode": "sop"
+  }
+ },
+ {
+  "id": "dig-half-adder",
+  "kind": "digital",
+  "prompt": "medio sumador de 1 bit",
+  "expect": {
+   "intent": "digital_table",
+   "nVars": 2,
+   "nOuts": 2,
+   "outputsOnes": [
+    [
+     1,
+     2
+    ],
+    [
+     3
+    ]
+   ]
+  },
+  "mock": {
+   "intent": "digital_table",
+   "title": "Semisumador",
+   "explanation": "Suma dos bits: S es la suma y C el acarreo.",
+   "table": {
+    "inputs": [
+     "A",
+     "B"
+    ],
+    "outputs": [
+     "S",
+     "C"
+    ],
+    "rows": [
+     [
+      0,
+      0
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      0,
+      1
+     ]
+    ]
+   },
+   "mode": "sop"
+  }
+ },
+ {
+  "id": "dig-full-adder",
+  "kind": "digital",
+  "prompt": "sumador completo de 1 bit",
+  "expect": {
+   "intent": "digital_table",
+   "nVars": 3,
+   "nOuts": 2,
+   "outputsOnes": [
+    [
+     1,
+     2,
+     4,
+     7
+    ],
+    [
+     3,
+     5,
+     6,
+     7
+    ]
+   ]
+  },
+  "mock": {
+   "intent": "digital_table",
+   "title": "Sumador completo",
+   "explanation": "Suma A, B y el acarreo de entrada; da suma y acarreo de salida.",
+   "table": {
+    "inputs": [
+     "A",
+     "B",
+     "Cin"
+    ],
+    "outputs": [
+     "S",
+     "Cout"
+    ],
+    "rows": [
+     [
+      0,
+      0
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      1,
+      1
+     ]
+    ]
+   },
+   "mode": "sop"
+  },
+  "first": {
+   "intent": "digital_table",
+   "title": "Sumador completo",
+   "explanation": "x",
+   "table": {
+    "inputs": [
+     "A",
+     "B",
+     "Cin"
+    ],
+    "outputs": [
+     "S",
+     "Cout"
+    ],
+    "rows": [
+     [
+      0,
+      0
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      1
+     ]
+    ]
+   },
+   "mode": "sop"
+  }
+ },
+ {
+  "id": "dig-comparator1",
+  "kind": "digital",
+  "prompt": "comparador de 1 bit",
+  "expect": {
+   "intent": "digital_table",
+   "nVars": 2,
+   "nOuts": 3,
+   "outputsOnes": [
+    [
+     2
+    ],
+    [
+     0,
+     3
+    ],
+    [
+     1
+    ]
+   ]
+  },
+  "mock": {
+   "intent": "digital_table",
+   "title": "Comparador de 1 bit",
+   "explanation": "Dice si A es mayor, igual o menor que B.",
+   "table": {
+    "inputs": [
+     "A",
+     "B"
+    ],
+    "outputs": [
+     "GT",
+     "EQ",
+     "LT"
+    ],
+    "rows": [
+     [
+      0,
+      1,
+      0
+     ],
+     [
+      0,
+      0,
+      1
+     ],
+     [
+      1,
+      0,
+      0
+     ],
+     [
+      0,
+      1,
+      0
+     ]
+    ]
+   },
+   "mode": "sop"
+  }
+ },
+ {
+  "id": "dig-mux21",
+  "kind": "digital",
+  "prompt": "multiplexor de 2 a 1",
+  "expect": {
+   "intent": "digital_table",
+   "nVars": 3,
+   "nOuts": 1,
+   "outputsOnes": [
+    [
+     2,
+     3,
+     5,
+     7
+    ]
+   ],
+   "truthOnes": [
+    2,
+    3,
+    5,
+    7
+   ]
+  },
+  "mock": {
+   "intent": "digital_table",
+   "title": "Multiplexor 2:1",
+   "explanation": "Con S=0 pasa A; con S=1 pasa B.",
+   "table": {
+    "inputs": [
+     "S",
+     "A",
+     "B"
+    ],
+    "outputs": [
+     "Y"
+    ],
+    "rows": [
+     [
+      0
+     ],
+     [
+      0
+     ],
+     [
+      1
+     ],
+     [
+      1
+     ],
+     [
+      0
+     ],
+     [
+      1
+     ],
+     [
+      0
+     ],
+     [
+      1
+     ]
+    ]
+   },
+   "mode": "sop"
+  }
+ },
+ {
+  "id": "dig-and3",
+  "kind": "digital",
+  "prompt": "puerta AND de tres entradas",
+  "expect": {
+   "intent": "digital_table",
+   "nVars": 3,
+   "nOuts": 1,
+   "outputsOnes": [
+    [
+     7
+    ]
+   ],
+   "truthOnes": [
+    7
+   ]
+  },
+  "mock": {
+   "intent": "digital_table",
+   "title": "AND de 3",
+   "explanation": "La salida es 1 solo si las tres entradas valen 1.",
+   "table": {
+    "inputs": [
+     "A",
+     "B",
+     "C"
+    ],
+    "outputs": [
+     "Y"
+    ],
+    "rows": [
+     [
+      0
+     ],
+     [
+      0
+     ],
+     [
+      0
+     ],
+     [
+      0
+     ],
+     [
+      0
+     ],
+     [
+      0
+     ],
+     [
+      0
+     ],
+     [
+      1
+     ]
+    ]
+   },
+   "mode": "sop"
+  }
+ },
+ {
+  "id": "dig-or3",
+  "kind": "digital",
+  "prompt": "puerta OR de tres entradas",
+  "expect": {
+   "intent": "digital_table",
+   "nVars": 3,
+   "nOuts": 1,
+   "outputsOnes": [
+    [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ]
+   ],
+   "truthOnes": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ]
+  },
+  "mock": {
+   "intent": "digital_table",
+   "title": "OR de 3",
+   "explanation": "La salida es 1 si alguna entrada vale 1.",
+   "table": {
+    "inputs": [
+     "A",
+     "B",
+     "C"
+    ],
+    "outputs": [
+     "Y"
+    ],
+    "rows": [
+     [
+      0
+     ],
+     [
+      1
+     ],
+     [
+      1
+     ],
+     [
+      1
+     ],
+     [
+      1
+     ],
+     [
+      1
+     ],
+     [
+      1
+     ],
+     [
+      1
+     ]
+    ]
+   },
+   "mode": "sop"
+  }
+ },
+ {
+  "id": "dig-nand2",
+  "kind": "digital",
+  "prompt": "puerta NAND de dos entradas",
+  "expect": {
+   "intent": "digital_table",
+   "nVars": 2,
+   "nOuts": 1,
+   "outputsOnes": [
+    [
+     0,
+     1,
+     2
+    ]
+   ],
+   "truthOnes": [
+    0,
+    1,
+    2
+   ]
+  },
+  "mock": {
+   "intent": "digital_table",
+   "title": "NAND de 2",
+   "explanation": "Es una AND negada: solo da 0 cuando las dos entradas valen 1.",
+   "table": {
+    "inputs": [
+     "A",
+     "B"
+    ],
+    "outputs": [
+     "Y"
+    ],
+    "rows": [
+     [
+      1
+     ],
+     [
+      1
+     ],
+     [
+      1
+     ],
+     [
+      0
+     ]
+    ]
+   },
+   "mode": "sop"
+  }
+ },
+ {
+  "id": "dig-xor2",
+  "kind": "digital",
+  "prompt": "puerta XOR de dos entradas",
+  "expect": {
+   "intent": "digital_table",
+   "nVars": 2,
+   "nOuts": 1,
+   "outputsOnes": [
+    [
+     1,
+     2
+    ]
+   ],
+   "truthOnes": [
+    1,
+    2
+   ]
+  },
+  "mock": {
+   "intent": "digital_table",
+   "title": "XOR de 2",
+   "explanation": "Da 1 cuando las entradas son distintas.",
+   "table": {
+    "inputs": [
+     "A",
+     "B"
+    ],
+    "outputs": [
+     "Y"
+    ],
+    "rows": [
+     [
+      0
+     ],
+     [
+      1
+     ],
+     [
+      1
+     ],
+     [
+      0
+     ]
+    ]
+   },
+   "mode": "sop"
+  }
+ },
+ {
+  "id": "dig-xnor2",
+  "kind": "digital",
+  "prompt": "puerta XNOR de dos entradas",
+  "expect": {
+   "intent": "digital_table",
+   "nVars": 2,
+   "nOuts": 1,
+   "outputsOnes": [
+    [
+     0,
+     3
+    ]
+   ],
+   "truthOnes": [
+    0,
+    3
+   ]
+  },
+  "mock": {
+   "intent": "digital_table",
+   "title": "XNOR de 2",
+   "explanation": "Da 1 cuando las entradas son iguales.",
+   "table": {
+    "inputs": [
+     "A",
+     "B"
+    ],
+    "outputs": [
+     "Y"
+    ],
+    "rows": [
+     [
+      1
+     ],
+     [
+      0
+     ],
+     [
+      0
+     ],
+     [
+      1
+     ]
+    ]
+   },
+   "mode": "sop"
+  }
+ },
+ {
+  "id": "dig-parity-even3",
+  "kind": "digital",
+  "prompt": "detector de paridad par de 3 bits",
+  "expect": {
+   "intent": "digital_table",
+   "nVars": 3,
+   "nOuts": 1,
+   "outputsOnes": [
+    [
+     0,
+     3,
+     5,
+     6
+    ]
+   ],
+   "truthOnes": [
+    0,
+    3,
+    5,
+    6
+   ]
+  },
+  "mock": {
+   "intent": "digital_table",
+   "title": "Paridad par",
+   "explanation": "La salida vale 1 cuando el número de unos es par.",
+   "table": {
+    "inputs": [
+     "A",
+     "B",
+     "C"
+    ],
+    "outputs": [
+     "Y"
+    ],
+    "rows": [
+     [
+      1
+     ],
+     [
+      0
+     ],
+     [
+      0
+     ],
+     [
+      1
+     ],
+     [
+      0
+     ],
+     [
+      1
+     ],
+     [
+      1
+     ],
+     [
+      0
+     ]
+    ]
+   },
+   "mode": "sop"
+  }
+ },
+ {
+  "id": "dig-parity-odd4",
+  "kind": "digital",
+  "prompt": "detector de paridad impar de 4 bits",
+  "expect": {
+   "intent": "digital_table",
+   "nVars": 4,
+   "nOuts": 1,
+   "outputsOnes": [
+    [
+     1,
+     2,
+     4,
+     7,
+     8,
+     11,
+     13,
+     14
+    ]
+   ],
+   "truthOnes": [
+    1,
+    2,
+    4,
+    7,
+    8,
+    11,
+    13,
+    14
+   ]
+  },
+  "mock": {
+   "intent": "digital_table",
+   "title": "Paridad impar",
+   "explanation": "La salida vale 1 cuando el número de unos es impar.",
+   "table": {
+    "inputs": [
+     "A",
+     "B",
+     "C",
+     "D"
+    ],
+    "outputs": [
+     "Y"
+    ],
+    "rows": [
+     [
+      0
+     ],
+     [
+      1
+     ],
+     [
+      1
+     ],
+     [
+      0
+     ],
+     [
+      1
+     ],
+     [
+      0
+     ],
+     [
+      0
+     ],
+     [
+      1
+     ],
+     [
+      1
+     ],
+     [
+      0
+     ],
+     [
+      0
+     ],
+     [
+      1
+     ],
+     [
+      0
+     ],
+     [
+      1
+     ],
+     [
+      1
+     ],
+     [
+      0
+     ]
+    ]
+   },
+   "mode": "sop"
+  }
+ },
+ {
+  "id": "dig-majority4",
+  "kind": "digital",
+  "prompt": "mayoría de cuatro entradas",
+  "expect": {
+   "intent": "digital_table",
+   "nVars": 4,
+   "nOuts": 1,
+   "outputsOnes": [
+    [
+     7,
+     11,
+     13,
+     14,
+     15
+    ]
+   ],
+   "truthOnes": [
+    7,
+    11,
+    13,
+    14,
+    15
+   ]
+  },
+  "mock": {
+   "intent": "digital_table",
+   "title": "Mayoría de 4",
+   "explanation": "La salida vale 1 cuando tres o cuatro entradas están a 1.",
+   "table": {
+    "inputs": [
+     "A",
+     "B",
+     "C",
+     "D"
+    ],
+    "outputs": [
+     "Y"
+    ],
+    "rows": [
+     [
+      0
+     ],
+     [
+      0
+     ],
+     [
+      0
+     ],
+     [
+      0
+     ],
+     [
+      0
+     ],
+     [
+      0
+     ],
+     [
+      0
+     ],
+     [
+      1
+     ],
+     [
+      0
+     ],
+     [
+      0
+     ],
+     [
+      0
+     ],
+     [
+      1
+     ],
+     [
+      0
+     ],
+     [
+      1
+     ],
+     [
+      1
+     ],
+     [
+      1
+     ]
+    ]
+   },
+   "mode": "sop"
+  }
+ },
+ {
+  "id": "dig-prime4",
+  "kind": "digital",
+  "prompt": "detector de números primos con 4 bits",
+  "expect": {
+   "intent": "digital_table",
+   "nVars": 4,
+   "nOuts": 1,
+   "outputsOnes": [
+    [
+     2,
+     3,
+     5,
+     7,
+     11,
+     13
+    ]
+   ],
+   "truthOnes": [
+    2,
+    3,
+    5,
+    7,
+    11,
+    13
+   ]
+  },
+  "mock": {
+   "intent": "digital_table",
+   "title": "Detector de primos",
+   "explanation": "Con cuatro bits de entrada, la salida vale 1 para 2, 3, 5, 7, 11 y 13.",
+   "table": {
+    "inputs": [
+     "A",
+     "B",
+     "C",
+     "D"
+    ],
+    "outputs": [
+     "Y"
+    ],
+    "rows": [
+     [
+      0
+     ],
+     [
+      0
+     ],
+     [
+      1
+     ],
+     [
+      1
+     ],
+     [
+      0
+     ],
+     [
+      1
+     ],
+     [
+      0
+     ],
+     [
+      1
+     ],
+     [
+      0
+     ],
+     [
+      0
+     ],
+     [
+      0
+     ],
+     [
+      1
+     ],
+     [
+      0
+     ],
+     [
+      1
+     ],
+     [
+      0
+     ],
+     [
+      0
+     ]
+    ]
+   },
+   "mode": "sop"
+  }
+ },
+ {
+  "id": "dig-eq2bit",
+  "kind": "digital",
+  "prompt": "comparador de igualdad de dos números de 2 bits",
+  "expect": {
+   "intent": "digital_table",
+   "nVars": 4,
+   "nOuts": 1,
+   "outputsOnes": [
+    [
+     0,
+     5,
+     10,
+     15
+    ]
+   ],
+   "truthOnes": [
+    0,
+    5,
+    10,
+    15
+   ]
+  },
+  "mock": {
+   "intent": "digital_table",
+   "title": "Igualdad de 2 bits",
+   "explanation": "La salida vale 1 cuando A1A0 es igual a B1B0.",
+   "table": {
+    "inputs": [
+     "A1",
+     "A0",
+     "B1",
+     "B0"
+    ],
+    "outputs": [
+     "EQ"
+    ],
+    "rows": [
+     [
+      1
+     ],
+     [
+      0
+     ],
+     [
+      0
+     ],
+     [
+      0
+     ],
+     [
+      0
+     ],
+     [
+      1
+     ],
+     [
+      0
+     ],
+     [
+      0
+     ],
+     [
+      0
+     ],
+     [
+      0
+     ],
+     [
+      1
+     ],
+     [
+      0
+     ],
+     [
+      0
+     ],
+     [
+      0
+     ],
+     [
+      0
+     ],
+     [
+      1
+     ]
+    ]
+   },
+   "mode": "sop"
+  }
+ },
+ {
+  "id": "dig-gt2bit",
+  "kind": "digital",
+  "prompt": "comparador mayor que de dos números de 2 bits",
+  "expect": {
+   "intent": "digital_table",
+   "nVars": 4,
+   "nOuts": 1,
+   "outputsOnes": [
+    [
+     4,
+     8,
+     9,
+     12,
+     13,
+     14
+    ]
+   ],
+   "truthOnes": [
+    4,
+    8,
+    9,
+    12,
+    13,
+    14
+   ]
+  },
+  "mock": {
+   "intent": "digital_table",
+   "title": "A mayor que B",
+   "explanation": "La salida vale 1 cuando el número A1A0 es mayor que B1B0.",
+   "table": {
+    "inputs": [
+     "A1",
+     "A0",
+     "B1",
+     "B0"
+    ],
+    "outputs": [
+     "GT"
+    ],
+    "rows": [
+     [
+      0
+     ],
+     [
+      0
+     ],
+     [
+      0
+     ],
+     [
+      0
+     ],
+     [
+      1
+     ],
+     [
+      0
+     ],
+     [
+      0
+     ],
+     [
+      0
+     ],
+     [
+      1
+     ],
+     [
+      1
+     ],
+     [
+      0
+     ],
+     [
+      0
+     ],
+     [
+      1
+     ],
+     [
+      1
+     ],
+     [
+      1
+     ],
+     [
+      0
+     ]
+    ]
+   },
+   "mode": "sop"
+  }
+ },
+ {
+  "id": "dig-mux41",
+  "kind": "digital",
+  "prompt": "multiplexor de 4 a 1",
+  "expect": {
+   "intent": "digital_table",
+   "nVars": 6,
+   "nOuts": 1,
+   "outputsOnes": [
+    [
+     8,
+     9,
+     10,
+     11,
+     12,
+     13,
+     14,
+     15,
+     20,
+     21,
+     22,
+     23,
+     28,
+     29,
+     30,
+     31,
+     34,
+     35,
+     38,
+     39,
+     42,
+     43,
+     46,
+     47,
+     49,
+     51,
+     53,
+     55,
+     57,
+     59,
+     61,
+     63
+    ]
+   ],
+   "truthOnes": [
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    20,
+    21,
+    22,
+    23,
+    28,
+    29,
+    30,
+    31,
+    34,
+    35,
+    38,
+    39,
+    42,
+    43,
+    46,
+    47,
+    49,
+    51,
+    53,
+    55,
+    57,
+    59,
+    61,
+    63
+   ]
+  },
+  "mock": {
+   "intent": "digital_table",
+   "title": "Multiplexor 4:1",
+   "explanation": "S1S0 elige cuál de las cuatro entradas pasa a la salida.",
+   "table": {
+    "inputs": [
+     "S1",
+     "S0",
+     "D0",
+     "D1",
+     "D2",
+     "D3"
+    ],
+    "outputs": [
+     "Y"
+    ],
+    "rows": [
+     [
+      0
+     ],
+     [
+      0
+     ],
+     [
+      0
+     ],
+     [
+      0
+     ],
+     [
+      0
+     ],
+     [
+      0
+     ],
+     [
+      0
+     ],
+     [
+      0
+     ],
+     [
+      1
+     ],
+     [
+      1
+     ],
+     [
+      1
+     ],
+     [
+      1
+     ],
+     [
+      1
+     ],
+     [
+      1
+     ],
+     [
+      1
+     ],
+     [
+      1
+     ],
+     [
+      0
+     ],
+     [
+      0
+     ],
+     [
+      0
+     ],
+     [
+      0
+     ],
+     [
+      1
+     ],
+     [
+      1
+     ],
+     [
+      1
+     ],
+     [
+      1
+     ],
+     [
+      0
+     ],
+     [
+      0
+     ],
+     [
+      0
+     ],
+     [
+      0
+     ],
+     [
+      1
+     ],
+     [
+      1
+     ],
+     [
+      1
+     ],
+     [
+      1
+     ],
+     [
+      0
+     ],
+     [
+      0
+     ],
+     [
+      1
+     ],
+     [
+      1
+     ],
+     [
+      0
+     ],
+     [
+      0
+     ],
+     [
+      1
+     ],
+     [
+      1
+     ],
+     [
+      0
+     ],
+     [
+      0
+     ],
+     [
+      1
+     ],
+     [
+      1
+     ],
+     [
+      0
+     ],
+     [
+      0
+     ],
+     [
+      1
+     ],
+     [
+      1
+     ],
+     [
+      0
+     ],
+     [
+      1
+     ],
+     [
+      0
+     ],
+     [
+      1
+     ],
+     [
+      0
+     ],
+     [
+      1
+     ],
+     [
+      0
+     ],
+     [
+      1
+     ],
+     [
+      0
+     ],
+     [
+      1
+     ],
+     [
+      0
+     ],
+     [
+      1
+     ],
+     [
+      0
+     ],
+     [
+      1
+     ],
+     [
+      0
+     ],
+     [
+      1
+     ]
+    ]
+   },
+   "mode": "sop"
+  }
+ },
+ {
+  "id": "dig-decoder24",
+  "kind": "digital",
+  "prompt": "decodificador de 2 a 4 con enable",
+  "expect": {
+   "intent": "digital_table",
+   "nVars": 3,
+   "nOuts": 4,
+   "outputsOnes": [
+    [
+     4
+    ],
+    [
+     5
+    ],
+    [
+     6
+    ],
+    [
+     7
+    ]
+   ]
+  },
+  "mock": {
+   "intent": "digital_table",
+   "title": "Decodificador 2:4",
+   "explanation": "Con E=1 activa una sola salida según AB; con E=0 todas a 0.",
+   "table": {
+    "inputs": [
+     "E",
+     "A",
+     "B"
+    ],
+    "outputs": [
+     "Y0",
+     "Y1",
+     "Y2",
+     "Y3"
+    ],
+    "rows": [
+     [
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      1,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      1,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      1,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      1
+     ]
+    ]
+   },
+   "mode": "sop"
+  }
+ },
+ {
+  "id": "dig-bcd-invalid",
+  "kind": "digital",
+  "prompt": "detector de BCD inválido de 4 bits",
+  "expect": {
+   "intent": "digital_table",
+   "nVars": 4,
+   "nOuts": 1,
+   "outputsOnes": [
+    [
+     10,
+     11,
+     12,
+     13,
+     14,
+     15
+    ]
+   ],
+   "truthOnes": [
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ]
+  },
+  "mock": {
+   "intent": "digital_table",
+   "title": "BCD inválido",
+   "explanation": "La salida vale 1 cuando el código de entrada es 10 o mayor.",
+   "table": {
+    "inputs": [
+     "A",
+     "B",
+     "C",
+     "D"
+    ],
+    "outputs": [
+     "Y"
+    ],
+    "rows": [
+     [
+      0
+     ],
+     [
+      0
+     ],
+     [
+      0
+     ],
+     [
+      0
+     ],
+     [
+      0
+     ],
+     [
+      0
+     ],
+     [
+      0
+     ],
+     [
+      0
+     ],
+     [
+      0
+     ],
+     [
+      0
+     ],
+     [
+      1
+     ],
+     [
+      1
+     ],
+     [
+      1
+     ],
+     [
+      1
+     ],
+     [
+      1
+     ],
+     [
+      1
+     ]
+    ]
+   },
+   "mode": "sop"
+  }
+ },
+ {
+  "id": "dig-expr-xor",
+  "kind": "digital",
+  "prompt": "quiero la expresión A·B' + A'·B",
+  "expect": {
+   "intent": "digital_expr",
+   "nVars": 2,
+   "nOuts": 1,
+   "truthOnes": [
+    1,
+    2
+   ]
+  },
+  "mock": {
+   "intent": "digital_expr",
+   "title": "XOR desde la expresión",
+   "explanation": "Es la XOR: una suma de productos con las dos combinaciones en que las entradas difieren.",
+   "expression": "A·B' + A'·B",
+   "mode": "sop"
+  }
+ },
+ {
+  "id": "ana-led-9v",
+  "kind": "analog",
+  "prompt": "un LED rojo con una pila de 9 V",
+  "expect": {
+   "intent": "analog",
+   "types": [
+    "battery",
+    "resistor",
+    "led"
+   ],
+   "counts": {
+    "battery": 1,
+    "resistor": 1,
+    "led": 1
+   },
+   "minParts": 3,
+   "netCount": 3
+  },
+  "mock": {
+   "intent": "analog",
+   "title": "LED con resistencia",
+   "explanation": "La resistencia de 470 Ω limita la corriente a unos 15 mA.",
+   "components": [
+    {
+     "ref": "BT1",
+     "type": "battery",
+     "pins": {
+      "+": "VCC",
+      "-": "GND"
+     },
+     "value": "9V"
+    },
+    {
+     "ref": "R1",
+     "type": "resistor",
+     "pins": {
+      "1": "VCC",
+      "2": "N1"
+     },
+     "value": "470"
+    },
+    {
+     "ref": "D1",
+     "type": "led",
+     "pins": {
+      "A": "N1",
+      "K": "GND"
+     },
+     "color": "red"
+    }
+   ]
+  },
+  "first": {
+   "intent": "analog",
+   "title": "LED",
+   "explanation": "x",
+   "components": [
+    {
+     "ref": "BT1",
+     "type": "battery",
+     "pins": {
+      "+": "VCC",
+      "-": "GND"
+     },
+     "value": "9V"
+    },
+    {
+     "ref": "R1",
+     "type": "resistor",
+     "pins": {
+      "1": "VCC",
+      "2": "N1"
+     },
+     "value": "470"
+    },
+    {
+     "ref": "D1",
+     "type": "led",
+     "pins": {
+      "+": "N1",
+      "-": "GND"
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "ana-led-5v",
+  "kind": "analog",
+  "prompt": "un LED verde con una fuente de 5 V",
+  "expect": {
+   "intent": "analog",
+   "types": [
+    "vsource",
+    "resistor",
+    "led"
+   ],
+   "counts": {
+    "led": 1
+   },
+   "minParts": 3
+  },
+  "mock": {
+   "intent": "analog",
+   "title": "LED a 5 V",
+   "explanation": "Con 5 V, 220 Ω dejan pasar unos 14 mA por el LED verde.",
+   "components": [
+    {
+     "ref": "V1",
+     "type": "vsource",
+     "pins": {
+      "+": "VCC",
+      "-": "GND"
+     },
+     "value": "5V"
+    },
+    {
+     "ref": "R1",
+     "type": "resistor",
+     "pins": {
+      "1": "VCC",
+      "2": "N1"
+     },
+     "value": "220"
+    },
+    {
+     "ref": "D1",
+     "type": "led",
+     "pins": {
+      "A": "N1",
+      "K": "GND"
+     },
+     "color": "green"
+    }
+   ]
+  }
+ },
+ {
+  "id": "ana-led-x2",
+  "kind": "analog",
+  "prompt": "dos LED en paralelo, cada uno con su resistencia, con una pila de 9 V",
+  "expect": {
+   "intent": "analog",
+   "counts": {
+    "led": 2,
+    "resistor": 2
+   },
+   "minParts": 5
+  },
+  "mock": {
+   "intent": "analog",
+   "title": "Dos LED en paralelo",
+   "explanation": "Cada LED lleva su propia resistencia de 330 Ω: no comparten la limitación.",
+   "components": [
+    {
+     "ref": "BT1",
+     "type": "battery",
+     "pins": {
+      "+": "VCC",
+      "-": "GND"
+     },
+     "value": "9V"
+    },
+    {
+     "ref": "R1",
+     "type": "resistor",
+     "pins": {
+      "1": "VCC",
+      "2": "N1"
+     },
+     "value": "330"
+    },
+    {
+     "ref": "D1",
+     "type": "led",
+     "pins": {
+      "A": "N1",
+      "K": "GND"
+     },
+     "color": "red"
+    },
+    {
+     "ref": "R2",
+     "type": "resistor",
+     "pins": {
+      "1": "VCC",
+      "2": "N2"
+     },
+     "value": "330"
+    },
+    {
+     "ref": "D2",
+     "type": "led",
+     "pins": {
+      "A": "N2",
+      "K": "GND"
+     },
+     "color": "yellow"
+    }
+   ]
+  }
+ },
+ {
+  "id": "ana-switch",
+  "kind": "analog",
+  "prompt": "un LED que se enciende con un interruptor",
+  "expect": {
+   "intent": "analog",
+   "types": [
+    "switch",
+    "resistor",
+    "led"
+   ],
+   "counts": {
+    "switch": 1
+   },
+   "minParts": 4
+  },
+  "mock": {
+   "intent": "analog",
+   "title": "LED con interruptor",
+   "explanation": "El interruptor cierra el circuito; la resistencia de 470 Ω protege el LED.",
+   "components": [
+    {
+     "ref": "BT1",
+     "type": "battery",
+     "pins": {
+      "+": "VCC",
+      "-": "GND"
+     },
+     "value": "9V"
+    },
+    {
+     "ref": "SW1",
+     "type": "switch",
+     "pins": {
+      "1": "VCC",
+      "2": "N1"
+     }
+    },
+    {
+     "ref": "R1",
+     "type": "resistor",
+     "pins": {
+      "1": "N1",
+      "2": "N2"
+     },
+     "value": "470"
+    },
+    {
+     "ref": "D1",
+     "type": "led",
+     "pins": {
+      "A": "N2",
+      "K": "GND"
+     },
+     "color": "red"
+    }
+   ]
+  }
+ },
+ {
+  "id": "ana-button",
+  "kind": "analog",
+  "prompt": "un LED que se enciende al pulsar un botón",
+  "expect": {
+   "intent": "analog",
+   "types": [
+    "pushbutton",
+    "led"
+   ],
+   "counts": {
+    "pushbutton": 1
+   },
+   "minParts": 4
+  },
+  "mock": {
+   "intent": "analog",
+   "title": "LED con pulsador",
+   "explanation": "El pulsador lleva la alimentación a la resistencia y al LED.",
+   "components": [
+    {
+     "ref": "BT1",
+     "type": "battery",
+     "pins": {
+      "+": "VCC",
+      "-": "GND"
+     },
+     "value": "9V"
+    },
+    {
+     "ref": "SW1",
+     "type": "pushbutton",
+     "pins": {
+      "1a": "VCC",
+      "2a": "N1"
+     }
+    },
+    {
+     "ref": "R1",
+     "type": "resistor",
+     "pins": {
+      "1": "N1",
+      "2": "N2"
+     },
+     "value": "470"
+    },
+    {
+     "ref": "D1",
+     "type": "led",
+     "pins": {
+      "A": "N2",
+      "K": "GND"
+     },
+     "color": "green"
+    }
+   ]
+  }
+ },
+ {
+  "id": "ana-pot-led",
+  "kind": "analog",
+  "prompt": "un potenciómetro para regular el brillo de un LED",
+  "expect": {
+   "intent": "analog",
+   "types": [
+    "potentiometer"
+   ],
+   "counts": {
+    "potentiometer": 1
+   },
+   "minParts": 4
+  },
+  "mock": {
+   "intent": "analog",
+   "title": "Potencia LED",
+   "explanation": "El potenciómetro hace de resistencia variable; la fija de 470 Ω evita que la corriente se dispare al mínimo.",
+   "components": [
+    {
+     "ref": "BT1",
+     "type": "battery",
+     "pins": {
+      "+": "VCC",
+      "-": "GND"
+     },
+     "value": "9V"
+    },
+    {
+     "ref": "RP1",
+     "type": "potentiometer",
+     "pins": {
+      "A": "VCC",
+      "W": "N1",
+      "B": "GND"
+     },
+     "value": "10k"
+    },
+    {
+     "ref": "R1",
+     "type": "resistor",
+     "pins": {
+      "1": "N1",
+      "2": "N2"
+     },
+     "value": "470"
+    },
+    {
+     "ref": "D1",
+     "type": "led",
+     "pins": {
+      "A": "N2",
+      "K": "GND"
+     },
+     "color": "red"
+    }
+   ]
+  }
+ },
+ {
+  "id": "ana-divider",
+  "kind": "analog",
+  "prompt": "un divisor de tensión con dos resistencias de 10 k",
+  "expect": {
+   "intent": "analog",
+   "counts": {
+    "resistor": 2
+   },
+   "minParts": 3,
+   "netCount": 3
+  },
+  "mock": {
+   "intent": "analog",
+   "title": "Divisor de tensión",
+   "explanation": "La mitad de la tensión de la pila aparece en el punto medio.",
+   "components": [
+    {
+     "ref": "BT1",
+     "type": "battery",
+     "pins": {
+      "+": "VCC",
+      "-": "GND"
+     },
+     "value": "9V"
+    },
+    {
+     "ref": "R1",
+     "type": "resistor",
+     "pins": {
+      "1": "VCC",
+      "2": "N1"
+     },
+     "value": "10k"
+    },
+    {
+     "ref": "R2",
+     "type": "resistor",
+     "pins": {
+      "1": "N1",
+      "2": "GND"
+     },
+     "value": "10k"
+    }
+   ]
+  }
+ },
+ {
+  "id": "ana-fuse",
+  "kind": "analog",
+  "prompt": "un LED protegido con un fusible",
+  "expect": {
+   "intent": "analog",
+   "types": [
+    "fuse"
+   ],
+   "counts": {
+    "fuse": 1
+   },
+   "minParts": 4
+  },
+  "mock": {
+   "intent": "analog",
+   "title": "LED con fusible",
+   "explanation": "El fusible abre el circuito si la corriente se dispara; la resistencia sigue limitando el LED.",
+   "components": [
+    {
+     "ref": "BT1",
+     "type": "battery",
+     "pins": {
+      "+": "VCC",
+      "-": "GND"
+     },
+     "value": "9V"
+    },
+    {
+     "ref": "F1",
+     "type": "fuse",
+     "pins": {
+      "1": "VCC",
+      "2": "N1"
+     }
+    },
+    {
+     "ref": "R1",
+     "type": "resistor",
+     "pins": {
+      "1": "N1",
+      "2": "N2"
+     },
+     "value": "470"
+    },
+    {
+     "ref": "D1",
+     "type": "led",
+     "pins": {
+      "A": "N2",
+      "K": "GND"
+     },
+     "color": "red"
+    }
+   ]
+  }
+ },
+ {
+  "id": "ana-npn",
+  "kind": "analog",
+  "prompt": "un LED manejado por un transistor NPN como interruptor",
+  "expect": {
+   "intent": "analog",
+   "types": [
+    "npn"
+   ],
+   "counts": {
+    "npn": 1,
+    "led": 1
+   },
+   "minParts": 6
+  },
+  "mock": {
+   "intent": "analog",
+   "title": "Interruptor con NPN",
+   "explanation": "El pulsador lleva 10 kΩ a la base; el transistor enciende el LED del colector.",
+   "components": [
+    {
+     "ref": "BT1",
+     "type": "battery",
+     "pins": {
+      "+": "VCC",
+      "-": "GND"
+     },
+     "value": "9V"
+    },
+    {
+     "ref": "SW1",
+     "type": "switch",
+     "pins": {
+      "1": "VCC",
+      "2": "N0"
+     }
+    },
+    {
+     "ref": "R1",
+     "type": "resistor",
+     "pins": {
+      "1": "N0",
+      "2": "N1"
+     },
+     "value": "10k"
+    },
+    {
+     "ref": "Q1",
+     "type": "npn",
+     "pins": {
+      "B": "N1",
+      "C": "N2",
+      "E": "GND"
+     }
+    },
+    {
+     "ref": "R2",
+     "type": "resistor",
+     "pins": {
+      "1": "VCC",
+      "2": "N3"
+     },
+     "value": "330"
+    },
+    {
+     "ref": "D1",
+     "type": "led",
+     "pins": {
+      "A": "N3",
+      "K": "N2"
+     },
+     "color": "red"
+    }
+   ]
+  },
+  "first": {
+   "intent": "analog",
+   "title": "Sin emisor",
+   "explanation": "x",
+   "components": [
+    {
+     "ref": "BT1",
+     "type": "battery",
+     "pins": {
+      "+": "VCC",
+      "-": "GND"
+     },
+     "value": "9V"
+    },
+    {
+     "ref": "SW1",
+     "type": "switch",
+     "pins": {
+      "1": "VCC",
+      "2": "N1"
+     }
+    },
+    {
+     "ref": "R1",
+     "type": "resistor",
+     "pins": {
+      "1": "N1",
+      "2": "N0"
+     },
+     "value": "10k"
+    },
+    {
+     "ref": "Q1",
+     "type": "npn",
+     "pins": {
+      "B": "N0",
+      "C": "N2"
+     }
+    },
+    {
+     "ref": "R2",
+     "type": "resistor",
+     "pins": {
+      "1": "VCC",
+      "2": "N3"
+     },
+     "value": "330"
+    },
+    {
+     "ref": "D1",
+     "type": "led",
+     "pins": {
+      "A": "N3",
+      "K": "N2"
+     },
+     "color": "red"
+    }
+   ]
+  }
+ },
+ {
+  "id": "ana-pnp",
+  "kind": "analog",
+  "prompt": "un LED con un transistor PNP",
+  "expect": {
+   "intent": "analog",
+   "types": [
+    "pnp"
+   ],
+   "counts": {
+    "pnp": 1
+   },
+   "minParts": 6
+  },
+  "mock": {
+   "intent": "analog",
+   "title": "Interruptor con PNP",
+   "explanation": "El PNP conduce cuando su base baja de la alimentación; el LED va del colector a masa.",
+   "components": [
+    {
+     "ref": "BT1",
+     "type": "battery",
+     "pins": {
+      "+": "VCC",
+      "-": "GND"
+     },
+     "value": "9V"
+    },
+    {
+     "ref": "SW1",
+     "type": "switch",
+     "pins": {
+      "1": "VCC",
+      "2": "N0"
+     }
+    },
+    {
+     "ref": "R1",
+     "type": "resistor",
+     "pins": {
+      "1": "N0",
+      "2": "N1"
+     },
+     "value": "10k"
+    },
+    {
+     "ref": "Q1",
+     "type": "pnp",
+     "pins": {
+      "B": "N1",
+      "E": "VCC",
+      "C": "N2"
+     }
+    },
+    {
+     "ref": "R2",
+     "type": "resistor",
+     "pins": {
+      "1": "N2",
+      "2": "N3"
+     },
+     "value": "330"
+    },
+    {
+     "ref": "D1",
+     "type": "led",
+     "pins": {
+      "A": "N3",
+      "K": "GND"
+     },
+     "color": "green"
+    }
+   ]
+  }
+ },
+ {
+  "id": "ana-7805",
+  "kind": "analog",
+  "prompt": "una fuente de 9 V regulada a 5 V con un 7805 y un LED",
+  "expect": {
+   "intent": "analog",
+   "types": [
+    "regulator"
+   ],
+   "counts": {
+    "regulator": 1,
+    "capacitor": 1,
+    "capacitor_el": 1
+   },
+   "minParts": 6
+  },
+  "mock": {
+   "intent": "analog",
+   "title": "Regulador 7805",
+   "explanation": "El 7805 baja los 9 V a 5 V; los condensadores de entrada y salida evitan que oscile.",
+   "components": [
+    {
+     "ref": "BT1",
+     "type": "battery",
+     "pins": {
+      "+": "VCC",
+      "-": "GND"
+     },
+     "value": "9V"
+    },
+    {
+     "ref": "U1",
+     "type": "regulator",
+     "pins": {
+      "IN": "VCC",
+      "GND": "GND",
+      "OUT": "V5"
+     }
+    },
+    {
+     "ref": "C1",
+     "type": "capacitor",
+     "pins": {
+      "1": "VCC",
+      "2": "GND"
+     },
+     "value": "100n"
+    },
+    {
+     "ref": "C2",
+     "type": "capacitor_el",
+     "pins": {
+      "+": "V5",
+      "-": "GND"
+     },
+     "value": "10u"
+    },
+    {
+     "ref": "R1",
+     "type": "resistor",
+     "pins": {
+      "1": "V5",
+      "2": "N1"
+     },
+     "value": "470"
+    },
+    {
+     "ref": "D1",
+     "type": "led",
+     "pins": {
+      "A": "N1",
+      "K": "GND"
+     },
+     "color": "green"
+    }
+   ]
+  },
+  "first": {
+   "intent": "analog",
+   "title": "7805",
+   "explanation": "x",
+   "components": [
+    {
+     "ref": "BT1",
+     "type": "battery",
+     "pins": {
+      "+": "VCC",
+      "-": "GND"
+     },
+     "value": "90V"
+    },
+    {
+     "ref": "U1",
+     "type": "regulator",
+     "pins": {
+      "IN": "VCC",
+      "GND": "GND",
+      "OUT": "V5"
+     }
+    },
+    {
+     "ref": "R1",
+     "type": "resistor",
+     "pins": {
+      "1": "V5",
+      "2": "N1"
+     },
+     "value": "470"
+    },
+    {
+     "ref": "D1",
+     "type": "led",
+     "pins": {
+      "A": "N1",
+      "K": "GND"
+     },
+     "color": "green"
+    }
+   ]
+  }
+ },
+ {
+  "id": "ana-lm358-buffer",
+  "kind": "analog",
+  "prompt": "un seguidor de tensión con la mitad de un LM358",
+  "expect": {
+   "intent": "analog",
+   "types": [
+    "lm358"
+   ],
+   "counts": {
+    "lm358": 1,
+    "resistor": 3
+   },
+   "minParts": 5
+  },
+  "mock": {
+   "intent": "analog",
+   "title": "Seguidor con LM358",
+   "explanation": "El operacional copia en la salida la tensión del divisor de 4,5 V.",
+   "components": [
+    {
+     "ref": "BT1",
+     "type": "battery",
+     "pins": {
+      "+": "VCC",
+      "-": "GND"
+     },
+     "value": "9V"
+    },
+    {
+     "ref": "R1",
+     "type": "resistor",
+     "pins": {
+      "1": "VCC",
+      "2": "N1"
+     },
+     "value": "10k"
+    },
+    {
+     "ref": "R2",
+     "type": "resistor",
+     "pins": {
+      "1": "N1",
+      "2": "GND"
+     },
+     "value": "10k"
+    },
+    {
+     "ref": "U1",
+     "type": "lm358",
+     "pins": {
+      "IN1+": "N1",
+      "IN1-": "N2",
+      "OUT1": "N2",
+      "VCC": "VCC",
+      "GND": "GND"
+     }
+    },
+    {
+     "ref": "R3",
+     "type": "resistor",
+     "pins": {
+      "1": "N2",
+      "2": "GND"
+     },
+     "value": "1k"
+    }
+   ]
+  }
+ },
+ {
+  "id": "ana-lm358-amp",
+  "kind": "analog",
+  "prompt": "un amplificador no inversor de ganancia 2 con un LM358",
+  "expect": {
+   "intent": "analog",
+   "counts": {
+    "lm358": 1,
+    "resistor": 5
+   },
+   "minParts": 7
+  },
+  "mock": {
+   "intent": "analog",
+   "title": "Amplificador x2",
+   "explanation": "La realimentación de 10 kΩ y la de 10 kΩ a masa dan ganancia 2 sobre la tensión de entrada.",
+   "components": [
+    {
+     "ref": "BT1",
+     "type": "battery",
+     "pins": {
+      "+": "VCC",
+      "-": "GND"
+     },
+     "value": "9V"
+    },
+    {
+     "ref": "R1",
+     "type": "resistor",
+     "pins": {
+      "1": "VCC",
+      "2": "N1"
+     },
+     "value": "10k"
+    },
+    {
+     "ref": "R2",
+     "type": "resistor",
+     "pins": {
+      "1": "N1",
+      "2": "GND"
+     },
+     "value": "10k"
+    },
+    {
+     "ref": "U1",
+     "type": "lm358",
+     "pins": {
+      "IN1+": "N1",
+      "IN1-": "N2",
+      "OUT1": "N3",
+      "VCC": "VCC",
+      "GND": "GND"
+     }
+    },
+    {
+     "ref": "R3",
+     "type": "resistor",
+     "pins": {
+      "1": "N3",
+      "2": "N2"
+     },
+     "value": "10k"
+    },
+    {
+     "ref": "R4",
+     "type": "resistor",
+     "pins": {
+      "1": "N2",
+      "2": "GND"
+     },
+     "value": "10k"
+    },
+    {
+     "ref": "R5",
+     "type": "resistor",
+     "pins": {
+      "1": "N3",
+      "2": "GND"
+     },
+     "value": "1k"
+    }
+   ]
+  }
+ },
+ {
+  "id": "ana-lm311",
+  "kind": "analog",
+  "prompt": "un comparador LM311 que enciende un LED cuando una tensión supera a otra",
+  "expect": {
+   "intent": "analog",
+   "types": [
+    "lm311"
+   ],
+   "counts": {
+    "lm311": 1,
+    "resistor": 6
+   },
+   "minParts": 9
+  },
+  "mock": {
+   "intent": "analog",
+   "title": "Comparador LM311",
+   "explanation": "Compara la tensión del divisor de entrada con la de referencia; la salida en colector abierto lleva resistencia de pull-up.",
+   "components": [
+    {
+     "ref": "BT1",
+     "type": "battery",
+     "pins": {
+      "+": "VCC",
+      "-": "GND"
+     },
+     "value": "9V"
+    },
+    {
+     "ref": "R1",
+     "type": "resistor",
+     "pins": {
+      "1": "VCC",
+      "2": "NREF"
+     },
+     "value": "10k"
+    },
+    {
+     "ref": "R2",
+     "type": "resistor",
+     "pins": {
+      "1": "NREF",
+      "2": "GND"
+     },
+     "value": "10k"
+    },
+    {
+     "ref": "R3",
+     "type": "resistor",
+     "pins": {
+      "1": "VCC",
+      "2": "NIN"
+     },
+     "value": "10k"
+    },
+    {
+     "ref": "R4",
+     "type": "resistor",
+     "pins": {
+      "1": "NIN",
+      "2": "GND"
+     },
+     "value": "10k"
+    },
+    {
+     "ref": "U1",
+     "type": "lm311",
+     "pins": {
+      "IN+": "NIN",
+      "IN-": "NREF",
+      "OUT": "N3",
+      "VCC+": "VCC",
+      "VCC-": "GND",
+      "GND": "GND"
+     }
+    },
+    {
+     "ref": "R5",
+     "type": "resistor",
+     "pins": {
+      "1": "VCC",
+      "2": "N3"
+     },
+     "value": "1k"
+    },
+    {
+     "ref": "R6",
+     "type": "resistor",
+     "pins": {
+      "1": "N3",
+      "2": "N4"
+     },
+     "value": "470"
+    },
+    {
+     "ref": "D1",
+     "type": "led",
+     "pins": {
+      "A": "N4",
+      "K": "GND"
+     },
+     "color": "red"
+    }
+   ]
+  }
+ },
+ {
+  "id": "ana-zener",
+  "kind": "analog",
+  "prompt": "un regulador con diodo zener de 5,1 V",
+  "expect": {
+   "intent": "analog",
+   "types": [
+    "zener"
+   ],
+   "counts": {
+    "zener": 1
+   },
+   "minParts": 4
+  },
+  "mock": {
+   "intent": "analog",
+   "title": "Regulador con zener",
+   "explanation": "El zener trabaja en inversa y fija 5,1 V en la carga; la resistencia de 470 Ω limita la corriente.",
+   "components": [
+    {
+     "ref": "BT1",
+     "type": "battery",
+     "pins": {
+      "+": "VCC",
+      "-": "GND"
+     },
+     "value": "9V"
+    },
+    {
+     "ref": "R1",
+     "type": "resistor",
+     "pins": {
+      "1": "VCC",
+      "2": "N1"
+     },
+     "value": "470"
+    },
+    {
+     "ref": "DZ1",
+     "type": "zener",
+     "pins": {
+      "A": "GND",
+      "K": "N1"
+     },
+     "value": "5.1V"
+    },
+    {
+     "ref": "R2",
+     "type": "resistor",
+     "pins": {
+      "1": "N1",
+      "2": "GND"
+     },
+     "value": "1k"
+    }
+   ]
+  },
+  "first": {
+   "intent": "analog",
+   "title": "Zener",
+   "explanation": "x",
+   "components": [
+    {
+     "ref": "BT1",
+     "type": "battery",
+     "pins": {
+      "+": "VCC",
+      "-": "GND"
+     },
+     "value": "90V"
+    },
+    {
+     "ref": "R1",
+     "type": "resistor",
+     "pins": {
+      "1": "VCC",
+      "2": "N1"
+     },
+     "value": "470"
+    },
+    {
+     "ref": "DZ1",
+     "type": "zener",
+     "pins": {
+      "A": "GND",
+      "K": "N1"
+     }
+    },
+    {
+     "ref": "R2",
+     "type": "resistor",
+     "pins": {
+      "1": "N1",
+      "2": "GND"
+     },
+     "value": "1k"
+    }
+   ]
+  }
+ },
+ {
+  "id": "ana-diode",
+  "kind": "analog",
+  "prompt": "un diodo rectificador en serie con una resistencia",
+  "expect": {
+   "intent": "analog",
+   "types": [
+    "diode"
+   ],
+   "counts": {
+    "diode": 1
+   },
+   "minParts": 3
+  },
+  "mock": {
+   "intent": "analog",
+   "title": "Diodo en serie",
+   "explanation": "El diodo deja pasar la corriente en un solo sentido.",
+   "components": [
+    {
+     "ref": "BT1",
+     "type": "battery",
+     "pins": {
+      "+": "VCC",
+      "-": "GND"
+     },
+     "value": "9V"
+    },
+    {
+     "ref": "R1",
+     "type": "resistor",
+     "pins": {
+      "1": "VCC",
+      "2": "N1"
+     },
+     "value": "470"
+    },
+    {
+     "ref": "D1",
+     "type": "diode",
+     "pins": {
+      "A": "N1",
+      "K": "GND"
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "ana-buzzer",
+  "kind": "analog",
+  "prompt": "un zumbador con una resistencia de 100 Ω",
+  "expect": {
+   "intent": "analog",
+   "types": [
+    "buzzer"
+   ],
+   "counts": {
+    "buzzer": 1
+   },
+   "minParts": 3
+  },
+  "mock": {
+   "intent": "analog",
+   "title": "Zumbador",
+   "explanation": "El zumbador suena con la corriente que limita la resistencia.",
+   "components": [
+    {
+     "ref": "BT1",
+     "type": "battery",
+     "pins": {
+      "+": "VCC",
+      "-": "GND"
+     },
+     "value": "5V"
+    },
+    {
+     "ref": "R1",
+     "type": "resistor",
+     "pins": {
+      "1": "VCC",
+      "2": "N1"
+     },
+     "value": "100"
+    },
+    {
+     "ref": "BZ1",
+     "type": "buzzer",
+     "pins": {
+      "1": "N1",
+      "2": "GND"
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "ana-motor",
+  "kind": "analog",
+  "prompt": "un motor de continua con transistor y diodo de rueda libre",
+  "expect": {
+   "intent": "analog",
+   "types": [
+    "motor",
+    "diode",
+    "npn"
+   ],
+   "counts": {
+    "motor": 1,
+    "diode": 1
+   },
+   "minParts": 5
+  },
+  "mock": {
+   "intent": "analog",
+   "title": "Motor con transistor",
+   "explanation": "El transistor conmuta el motor; el diodo en paralelo con el motor absorbe el pico al apagarlo.",
+   "components": [
+    {
+     "ref": "BT1",
+     "type": "battery",
+     "pins": {
+      "+": "VCC",
+      "-": "GND"
+     },
+     "value": "9V"
+    },
+    {
+     "ref": "R1",
+     "type": "resistor",
+     "pins": {
+      "1": "VCC",
+      "2": "N1"
+     },
+     "value": "10k"
+    },
+    {
+     "ref": "Q1",
+     "type": "npn",
+     "pins": {
+      "B": "N1",
+      "C": "N2",
+      "E": "GND"
+     }
+    },
+    {
+     "ref": "M1",
+     "type": "motor",
+     "pins": {
+      "+": "VCC",
+      "-": "N2"
+     }
+    },
+    {
+     "ref": "D1",
+     "type": "diode",
+     "pins": {
+      "A": "N2",
+      "K": "VCC"
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "ana-ldr",
+  "kind": "analog",
+  "prompt": "un LED que se enciende de noche con una LDR",
+  "expect": {
+   "intent": "analog",
+   "types": [
+    "ldr"
+   ],
+   "counts": {
+    "ldr": 1,
+    "led": 1
+   },
+   "minParts": 5
+  },
+  "mock": {
+   "intent": "analog",
+   "title": "Luz nocturna con LDR",
+   "explanation": "La LDR y la resistencia de 10 kΩ forman un divisor: sin luz, la tensión sube y enciende el LED.",
+   "components": [
+    {
+     "ref": "BT1",
+     "type": "battery",
+     "pins": {
+      "+": "VCC",
+      "-": "GND"
+     },
+     "value": "9V"
+    },
+    {
+     "ref": "R1",
+     "type": "resistor",
+     "pins": {
+      "1": "VCC",
+      "2": "N1"
+     },
+     "value": "10k"
+    },
+    {
+     "ref": "LDR1",
+     "type": "ldr",
+     "pins": {
+      "1": "N1",
+      "2": "GND"
+     }
+    },
+    {
+     "ref": "R2",
+     "type": "resistor",
+     "pins": {
+      "1": "N1",
+      "2": "N2"
+     },
+     "value": "1k"
+    },
+    {
+     "ref": "D1",
+     "type": "led",
+     "pins": {
+      "A": "N2",
+      "K": "GND"
+     },
+     "color": "red"
+    }
+   ]
+  }
+ },
+ {
+  "id": "ana-thermistor",
+  "kind": "analog",
+  "prompt": "un termistor NTC que enciende un LED al subir la temperatura",
+  "expect": {
+   "intent": "analog",
+   "types": [
+    "thermistor"
+   ],
+   "counts": {
+    "thermistor": 1
+   },
+   "minParts": 5
+  },
+  "mock": {
+   "intent": "analog",
+   "title": "Termistor y LED",
+   "explanation": "El NTC baja su resistencia con el calor y cambia la tensión del divisor.",
+   "components": [
+    {
+     "ref": "BT1",
+     "type": "battery",
+     "pins": {
+      "+": "VCC",
+      "-": "GND"
+     },
+     "value": "9V"
+    },
+    {
+     "ref": "R1",
+     "type": "resistor",
+     "pins": {
+      "1": "VCC",
+      "2": "N1"
+     },
+     "value": "10k"
+    },
+    {
+     "ref": "TH1",
+     "type": "thermistor",
+     "pins": {
+      "1": "N1",
+      "2": "GND"
+     },
+     "value": "10k"
+    },
+    {
+     "ref": "R2",
+     "type": "resistor",
+     "pins": {
+      "1": "N1",
+      "2": "N2"
+     },
+     "value": "1k"
+    },
+    {
+     "ref": "D1",
+     "type": "led",
+     "pins": {
+      "A": "N2",
+      "K": "GND"
+     },
+     "color": "yellow"
+    }
+   ]
+  }
+ },
+ {
+  "id": "ana-rc",
+  "kind": "analog",
+  "prompt": "un circuito RC de carga con 10 k y 100 µF",
+  "expect": {
+   "intent": "analog",
+   "types": [
+    "capacitor_el",
+    "switch"
+   ],
+   "counts": {
+    "capacitor_el": 1
+   },
+   "minParts": 4
+  },
+  "mock": {
+   "intent": "analog",
+   "title": "Carga de un condensador",
+   "explanation": "Al cerrar el interruptor, el condensador se carga a través de la resistencia de 10 kΩ.",
+   "components": [
+    {
+     "ref": "BT1",
+     "type": "battery",
+     "pins": {
+      "+": "VCC",
+      "-": "GND"
+     },
+     "value": "9V"
+    },
+    {
+     "ref": "SW1",
+     "type": "switch",
+     "pins": {
+      "1": "VCC",
+      "2": "N1"
+     }
+    },
+    {
+     "ref": "R1",
+     "type": "resistor",
+     "pins": {
+      "1": "N1",
+      "2": "N2"
+     },
+     "value": "10k"
+    },
+    {
+     "ref": "C1",
+     "type": "capacitor_el",
+     "pins": {
+      "+": "N2",
+      "-": "GND"
+     },
+     "value": "100u"
+    }
+   ]
+  }
+ },
+ {
+  "id": "ana-bridge",
+  "kind": "analog",
+  "prompt": "una fuente alterna de 12 V con puente rectificador y filtro",
+  "expect": {
+   "intent": "analog",
+   "types": [
+    "vsource_ac",
+    "bridge",
+    "capacitor_el"
+   ],
+   "counts": {
+    "bridge": 1
+   },
+   "minParts": 4
+  },
+  "mock": {
+   "intent": "analog",
+   "title": "Puente rectificador",
+   "explanation": "El puente convierte la alterna en continua; el condensador electrolítico filtra y la resistencia hace de carga.",
+   "components": [
+    {
+     "ref": "VAC1",
+     "type": "vsource_ac",
+     "pins": {
+      "+": "VAC",
+      "-": "GND"
+     },
+     "value": "12V"
+    },
+    {
+     "ref": "BR1",
+     "type": "bridge",
+     "pins": {
+      "AC1": "VAC",
+      "AC2": "GND",
+      "+": "VPLUS",
+      "-": "GND"
+     }
+    },
+    {
+     "ref": "C1",
+     "type": "capacitor_el",
+     "pins": {
+      "+": "VPLUS",
+      "-": "GND"
+     },
+     "value": "100u"
+    },
+    {
+     "ref": "R1",
+     "type": "resistor",
+     "pins": {
+      "1": "VPLUS",
+      "2": "GND"
+     },
+     "value": "1k"
+    }
+   ]
+  }
+ },
+ {
+  "id": "ana-acs712",
+  "kind": "analog",
+  "prompt": "medir corriente con un ACS712",
+  "expect": {
+   "intent": "analog",
+   "types": [
+    "acs712"
+   ],
+   "counts": {
+    "acs712": 1,
+    "resistor": 2
+   },
+   "minParts": 4
+  },
+  "mock": {
+   "intent": "analog",
+   "title": "Sensor ACS712",
+   "explanation": "La corriente pasa por IP+ e IP-; la salida entrega una tensión proporcional.",
+   "components": [
+    {
+     "ref": "V1",
+     "type": "vsource",
+     "pins": {
+      "+": "VCC",
+      "-": "GND"
+     },
+     "value": "5V"
+    },
+    {
+     "ref": "U1",
+     "type": "acs712",
+     "pins": {
+      "IP+": "N1",
+      "VCC": "VCC",
+      "GND": "GND",
+      "OUT": "N2"
+     }
+    },
+    {
+     "ref": "R1",
+     "type": "resistor",
+     "pins": {
+      "1": "VCC",
+      "2": "N1"
+     },
+     "value": "10"
+    },
+    {
+     "ref": "R2",
+     "type": "resistor",
+     "pins": {
+      "1": "N2",
+      "2": "GND"
+     },
+     "value": "10k"
+    }
+   ]
+  }
+ },
+ {
+  "id": "ana-opamp-comp",
+  "kind": "analog",
+  "prompt": "un comparador con un amplificador operacional que enciende un LED",
+  "expect": {
+   "intent": "analog",
+   "types": [
+    "opamp"
+   ],
+   "counts": {
+    "opamp": 1,
+    "resistor": 6
+   },
+   "minParts": 9
+  },
+  "mock": {
+   "intent": "analog",
+   "title": "Comparador con operacional",
+   "explanation": "Compara las dos tensiones de los divisores; la salida mueve el LED a través de 470 Ω.",
+   "components": [
+    {
+     "ref": "BT1",
+     "type": "battery",
+     "pins": {
+      "+": "VCC",
+      "-": "GND"
+     },
+     "value": "9V"
+    },
+    {
+     "ref": "R1",
+     "type": "resistor",
+     "pins": {
+      "1": "VCC",
+      "2": "N1"
+     },
+     "value": "10k"
+    },
+    {
+     "ref": "R2",
+     "type": "resistor",
+     "pins": {
+      "1": "N1",
+      "2": "GND"
+     },
+     "value": "10k"
+    },
+    {
+     "ref": "R3",
+     "type": "resistor",
+     "pins": {
+      "1": "VCC",
+      "2": "N2"
+     },
+     "value": "10k"
+    },
+    {
+     "ref": "R4",
+     "type": "resistor",
+     "pins": {
+      "1": "N2",
+      "2": "GND"
+     },
+     "value": "10k"
+    },
+    {
+     "ref": "U1",
+     "type": "opamp",
+     "pins": {
+      "IN+": "N1",
+      "IN-": "N2",
+      "OUT": "N3",
+      "VCC+": "VCC",
+      "VCC-": "GND"
+     }
+    },
+    {
+     "ref": "R5",
+     "type": "resistor",
+     "pins": {
+      "1": "VCC",
+      "2": "N3"
+     },
+     "value": "1k"
+    },
+    {
+     "ref": "R6",
+     "type": "resistor",
+     "pins": {
+      "1": "N3",
+      "2": "N4"
+     },
+     "value": "470"
+    },
+    {
+     "ref": "D1",
+     "type": "led",
+     "pins": {
+      "A": "N4",
+      "K": "GND"
+     },
+     "color": "red"
+    }
+   ]
+  }
+ },
+ {
+  "id": "ana-edit-led",
+  "kind": "analog",
+  "prompt": "súbele el brillo al LED: cambia la resistencia a 220 Ω y añade otro LED verde en paralelo",
+  "context": {
+   "netlist": {
+    "components": [
+     {
+      "ref": "BT1",
+      "type": "battery",
+      "pins": {
+       "+": "VCC",
+       "-": "GND"
+      },
+      "value": "9V"
+     },
+     {
+      "ref": "R1",
+      "type": "resistor",
+      "pins": {
+       "1": "VCC",
+       "2": "N1"
+      },
+      "value": "470"
+     },
+     {
+      "ref": "D1",
+      "type": "led",
+      "pins": {
+       "A": "N1",
+       "K": "GND"
+      },
+      "color": "red"
+     }
+    ],
+    "nets": {
+     "VCC": [
+      "BT1.+",
+      "R1.1"
+     ],
+     "GND": [
+      "BT1.-",
+      "D1.K"
+     ],
+     "N1": [
+      "R1.2",
+      "D1.A"
+     ]
+    }
+   }
+  },
+  "expect": {
+   "intent": "edit",
+   "types": [
+    "led",
+    "resistor"
+   ],
+   "counts": {
+    "led": 2,
+    "resistor": 2
+   },
+   "minParts": 5
+  },
+  "mock": {
+   "intent": "edit",
+   "title": "LED más brillante y segundo LED",
+   "explanation": "Baja la resistencia a 220 Ω y añade un LED verde con su propia resistencia.",
+   "changes": [
+    {
+     "op": "set_value",
+     "ref": "R1",
+     "value": "220"
+    },
+    {
+     "op": "add",
+     "ref": "R2",
+     "type": "resistor",
+     "value": "220",
+     "pins": {
+      "1": "VCC",
+      "2": "N2"
+     }
+    },
+    {
+     "op": "add",
+     "ref": "D2",
+     "type": "led",
+     "color": "green",
+     "pins": {
+      "A": "N2",
+      "K": "GND"
+     }
+    }
+   ]
+  },
+  "first": {
+   "intent": "edit",
+   "title": "Cambio",
+   "explanation": "x",
+   "changes": [
+    {
+     "op": "set_value",
+     "ref": "R9",
+     "value": "220"
+    }
+   ]
+  }
+ },
+ {
+  "id": "ard-blink",
+  "kind": "arduino",
+  "prompt": "que el Arduino haga parpadear un LED",
+  "expect": {
+   "intent": "arduino",
+   "types": [
+    "mcu"
+   ],
+   "hasSketch": true,
+   "counts": {
+    "mcu": 1,
+    "led": 1,
+    "resistor": 1
+   }
+  },
+  "mock": {
+   "intent": "arduino",
+   "title": "Parpadeo",
+   "explanation": "El LED del pin 13 se enciende y se apaga cada medio segundo.",
+   "components": [
+    {
+     "ref": "A1",
+     "type": "mcu",
+     "pins": {
+      "D13": "P13",
+      "GND": "GND"
+     }
+    },
+    {
+     "ref": "R1",
+     "type": "resistor",
+     "pins": {
+      "1": "P13",
+      "2": "L1"
+     },
+     "value": "220"
+    },
+    {
+     "ref": "D1",
+     "type": "led",
+     "pins": {
+      "A": "L1",
+      "K": "GND"
+     },
+     "color": "red"
+    }
+   ],
+   "sketch": "void setup() {\n  pinMode(13, OUTPUT);\n}\n\nvoid loop() {\n  digitalWrite(13, HIGH);\n  delay(500);\n  digitalWrite(13, LOW);\n  delay(500);\n}\n"
+  }
+ },
+ {
+  "id": "ard-traffic",
+  "kind": "arduino",
+  "prompt": "un semáforo con Arduino y tres LED",
+  "expect": {
+   "intent": "arduino",
+   "types": [
+    "mcu"
+   ],
+   "hasSketch": true,
+   "counts": {
+    "led": 3,
+    "resistor": 3
+   }
+  },
+  "mock": {
+   "intent": "arduino",
+   "title": "Semáforo",
+   "explanation": "Tres LED en D12 (rojo), D11 (ámbar) y D10 (verde), cada uno con 220 Ω, se encienden por turnos.",
+   "components": [
+    {
+     "ref": "A1",
+     "type": "mcu",
+     "pins": {
+      "D12": "P12",
+      "D11": "P11",
+      "D10": "P10",
+      "GND": "GND"
+     }
+    },
+    {
+     "ref": "R1",
+     "type": "resistor",
+     "pins": {
+      "1": "P12",
+      "2": "L1"
+     },
+     "value": "220"
+    },
+    {
+     "ref": "D1",
+     "type": "led",
+     "pins": {
+      "A": "L1",
+      "K": "GND"
+     },
+     "color": "red"
+    },
+    {
+     "ref": "R2",
+     "type": "resistor",
+     "pins": {
+      "1": "P11",
+      "2": "L2"
+     },
+     "value": "220"
+    },
+    {
+     "ref": "D2",
+     "type": "led",
+     "pins": {
+      "A": "L2",
+      "K": "GND"
+     },
+     "color": "yellow"
+    },
+    {
+     "ref": "R3",
+     "type": "resistor",
+     "pins": {
+      "1": "P10",
+      "2": "L3"
+     },
+     "value": "220"
+    },
+    {
+     "ref": "D3",
+     "type": "led",
+     "pins": {
+      "A": "L3",
+      "K": "GND"
+     },
+     "color": "green"
+    }
+   ],
+   "sketch": "void setup() {\n  pinMode(12, OUTPUT);\n  pinMode(11, OUTPUT);\n  pinMode(10, OUTPUT);\n}\n\nvoid loop() {\n  digitalWrite(12, HIGH); delay(3000); digitalWrite(12, LOW);\n  digitalWrite(11, HIGH); delay(1000); digitalWrite(11, LOW);\n  digitalWrite(10, HIGH); delay(3000); digitalWrite(10, LOW);\n}\n"
+  }
+ },
+ {
+  "id": "ard-button",
+  "kind": "arduino",
+  "prompt": "un pulsador que enciende un LED con Arduino",
+  "expect": {
+   "intent": "arduino",
+   "types": [
+    "mcu"
+   ],
+   "hasSketch": true,
+   "counts": {
+    "pushbutton": 1,
+    "led": 1
+   }
+  },
+  "mock": {
+   "intent": "arduino",
+   "title": "Pulsador y LED",
+   "explanation": "El pulsador va de 5 V a D2; el LED de D13 se enciende mientras se aprieta.",
+   "components": [
+    {
+     "ref": "A1",
+     "type": "mcu",
+     "pins": {
+      "D2": "BTN",
+      "D13": "P13",
+      "5V": "V5",
+      "GND": "GND"
+     }
+    },
+    {
+     "ref": "SW1",
+     "type": "pushbutton",
+     "pins": {
+      "1a": "V5",
+      "2a": "BTN"
+     }
+    },
+    {
+     "ref": "R1",
+     "type": "resistor",
+     "pins": {
+      "1": "P13",
+      "2": "L1"
+     },
+     "value": "220"
+    },
+    {
+     "ref": "D1",
+     "type": "led",
+     "pins": {
+      "A": "L1",
+      "K": "GND"
+     },
+     "color": "red"
+    }
+   ],
+   "sketch": "void setup() {\n  pinMode(2, INPUT);\n  pinMode(13, OUTPUT);\n}\n\nvoid loop() {\n  int estado = digitalRead(2);\n  digitalWrite(13, estado);\n}\n"
+  },
+  "first": {
+   "intent": "arduino",
+   "title": "Pulsador",
+   "explanation": "x",
+   "components": [
+    {
+     "ref": "A1",
+     "type": "mcu",
+     "pins": {
+      "D2": "BTN",
+      "D13": "P13",
+      "5V": "V5",
+      "GND": "GND"
+     }
+    },
+    {
+     "ref": "SW1",
+     "type": "pushbutton",
+     "pins": {
+      "1a": "V5",
+      "2a": "BTN"
+     }
+    },
+    {
+     "ref": "R1",
+     "type": "resistor",
+     "pins": {
+      "1": "P1",
+      "2": "L1"
+     },
+     "value": "220"
+    },
+    {
+     "ref": "D1",
+     "type": "led",
+     "pins": {
+      "A": "L1",
+      "K": "GND"
+     },
+     "color": "red"
+    }
+   ]
+  }
+ },
+ {
+  "id": "ard-pot-bright",
+  "kind": "arduino",
+  "prompt": "regular el brillo de un LED con un potenciómetro y Arduino",
+  "expect": {
+   "intent": "arduino",
+   "types": [
+    "mcu"
+   ],
+   "hasSketch": true,
+   "counts": {
+    "potentiometer": 1,
+    "led": 1
+   }
+  },
+  "mock": {
+   "intent": "arduino",
+   "title": "Brillo con potenciómetro",
+   "explanation": "A0 lee el potenciómetro y D9 genera PWM para el LED.",
+   "components": [
+    {
+     "ref": "A1",
+     "type": "mcu",
+     "pins": {
+      "A0": "POT",
+      "D9": "P9",
+      "5V": "V5",
+      "GND": "GND"
+     }
+    },
+    {
+     "ref": "RP1",
+     "type": "potentiometer",
+     "pins": {
+      "A": "V5",
+      "W": "POT",
+      "B": "GND"
+     },
+     "value": "10k"
+    },
+    {
+     "ref": "R1",
+     "type": "resistor",
+     "pins": {
+      "1": "P9",
+      "2": "L1"
+     },
+     "value": "220"
+    },
+    {
+     "ref": "D1",
+     "type": "led",
+     "pins": {
+      "A": "L1",
+      "K": "GND"
+     },
+     "color": "red"
+    }
+   ],
+   "sketch": "void setup() {\n  pinMode(9, OUTPUT);\n}\n\nvoid loop() {\n  int nivel = analogRead(A0) / 4;\n  analogWrite(9, nivel);\n  delay(20);\n}\n"
+  }
+ },
+ {
+  "id": "ard-buzzer",
+  "kind": "arduino",
+  "prompt": "un zumbador que hace dos tonos con Arduino",
+  "expect": {
+   "intent": "arduino",
+   "types": [
+    "mcu"
+   ],
+   "hasSketch": true,
+   "counts": {
+    "buzzer": 1
+   }
+  },
+  "mock": {
+   "intent": "arduino",
+   "title": "Dos tonos",
+   "explanation": "El zumbador de D8 suena a 440 Hz y a 660 Hz alternativamente.",
+   "components": [
+    {
+     "ref": "A1",
+     "type": "mcu",
+     "pins": {
+      "D8": "BZ",
+      "GND": "GND"
+     }
+    },
+    {
+     "ref": "BZ1",
+     "type": "buzzer",
+     "pins": {
+      "1": "BZ",
+      "2": "GND"
+     }
+    }
+   ],
+   "sketch": "void setup() {\n  pinMode(8, OUTPUT);\n}\n\nvoid loop() {\n  tone(8, 440, 300);\n  delay(500);\n  tone(8, 660, 300);\n  delay(500);\n  noTone(8);\n  delay(500);\n}\n"
+  }
+ },
+ {
+  "id": "ard-ldr",
+  "kind": "arduino",
+  "prompt": "una luz de noche con LDR y Arduino",
+  "expect": {
+   "intent": "arduino",
+   "types": [
+    "mcu"
+   ],
+   "hasSketch": true,
+   "counts": {
+    "ldr": 1,
+    "led": 1
+   }
+  },
+  "mock": {
+   "intent": "arduino",
+   "title": "Luz nocturna",
+   "explanation": "A0 mide el divisor de la LDR; cuando hay poca luz, D13 enciende el LED.",
+   "components": [
+    {
+     "ref": "A1",
+     "type": "mcu",
+     "pins": {
+      "A0": "DIV",
+      "D13": "P13",
+      "5V": "V5",
+      "GND": "GND"
+     }
+    },
+    {
+     "ref": "LDR1",
+     "type": "ldr",
+     "pins": {
+      "1": "V5",
+      "2": "DIV"
+     }
+    },
+    {
+     "ref": "RD1",
+     "type": "resistor",
+     "pins": {
+      "1": "DIV",
+      "2": "GND"
+     },
+     "value": "10k"
+    },
+    {
+     "ref": "R1",
+     "type": "resistor",
+     "pins": {
+      "1": "P13",
+      "2": "L1"
+     },
+     "value": "220"
+    },
+    {
+     "ref": "D1",
+     "type": "led",
+     "pins": {
+      "A": "L1",
+      "K": "GND"
+     },
+     "color": "red"
+    }
+   ],
+   "sketch": "void setup() {\n  pinMode(13, OUTPUT);\n}\n\nvoid loop() {\n  int luz = analogRead(A0);\n  digitalWrite(13, luz < 300 ? HIGH : LOW);\n  delay(100);\n}\n"
+  }
+ },
+ {
+  "id": "ard-counter4",
+  "kind": "arduino",
+  "prompt": "un contador binario de 4 bits con LED y Arduino",
+  "expect": {
+   "intent": "arduino",
+   "types": [
+    "mcu"
+   ],
+   "hasSketch": true,
+   "counts": {
+    "led": 4,
+    "resistor": 4
+   }
+  },
+  "mock": {
+   "intent": "arduino",
+   "title": "Contador de 4 bits",
+   "explanation": "Cuenta de 0 a 15 y muestra el número en cuatro LED por D2 a D5.",
+   "components": [
+    {
+     "ref": "A1",
+     "type": "mcu",
+     "pins": {
+      "D2": "P2",
+      "D3": "P3",
+      "D4": "P4",
+      "D5": "P5",
+      "GND": "GND"
+     }
+    },
+    {
+     "ref": "R1",
+     "type": "resistor",
+     "pins": {
+      "1": "P2",
+      "2": "L1"
+     },
+     "value": "220"
+    },
+    {
+     "ref": "D1",
+     "type": "led",
+     "pins": {
+      "A": "L1",
+      "K": "GND"
+     },
+     "color": "red"
+    },
+    {
+     "ref": "R2",
+     "type": "resistor",
+     "pins": {
+      "1": "P3",
+      "2": "L2"
+     },
+     "value": "220"
+    },
+    {
+     "ref": "D2",
+     "type": "led",
+     "pins": {
+      "A": "L2",
+      "K": "GND"
+     },
+     "color": "red"
+    },
+    {
+     "ref": "R3",
+     "type": "resistor",
+     "pins": {
+      "1": "P4",
+      "2": "L3"
+     },
+     "value": "220"
+    },
+    {
+     "ref": "D3",
+     "type": "led",
+     "pins": {
+      "A": "L3",
+      "K": "GND"
+     },
+     "color": "red"
+    },
+    {
+     "ref": "R4",
+     "type": "resistor",
+     "pins": {
+      "1": "P5",
+      "2": "L4"
+     },
+     "value": "220"
+    },
+    {
+     "ref": "D4",
+     "type": "led",
+     "pins": {
+      "A": "L4",
+      "K": "GND"
+     },
+     "color": "red"
+    }
+   ],
+   "sketch": "byte n = 0;\n\nvoid setup() {\n  Serial.begin(9600);\n  for (int p = 2; p <= 5; p++) pinMode(p, OUTPUT);\n}\n\nvoid loop() {\n  for (int b = 0; b < 4; b++) {\n    digitalWrite(2 + b, bitRead(n, b));\n  }\n  Serial.print(n);\n  Serial.println(\" = binario\");\n  n = (n + 1) % 16;\n  delay(400);\n}\n"
+  }
+ },
+ {
+  "id": "ard-thermistor",
+  "kind": "arduino",
+  "prompt": "avisar con un LED cuando haga calor, con termistor y Arduino",
+  "expect": {
+   "intent": "arduino",
+   "types": [
+    "mcu"
+   ],
+   "hasSketch": true,
+   "counts": {
+    "thermistor": 1,
+    "led": 1
+   }
+  },
+  "mock": {
+   "intent": "arduino",
+   "title": "Aviso de temperatura",
+   "explanation": "El termistor forma un divisor con 10 kΩ en A0; por encima del umbral se enciende D13.",
+   "components": [
+    {
+     "ref": "A1",
+     "type": "mcu",
+     "pins": {
+      "A0": "DIV",
+      "D13": "P13",
+      "5V": "V5",
+      "GND": "GND"
+     }
+    },
+    {
+     "ref": "TH1",
+     "type": "thermistor",
+     "pins": {
+      "1": "V5",
+      "2": "DIV"
+     },
+     "value": "10k"
+    },
+    {
+     "ref": "RD1",
+     "type": "resistor",
+     "pins": {
+      "1": "DIV",
+      "2": "GND"
+     },
+     "value": "10k"
+    },
+    {
+     "ref": "R1",
+     "type": "resistor",
+     "pins": {
+      "1": "P13",
+      "2": "L1"
+     },
+     "value": "220"
+    },
+    {
+     "ref": "D1",
+     "type": "led",
+     "pins": {
+      "A": "L1",
+      "K": "GND"
+     },
+     "color": "red"
+    }
+   ],
+   "sketch": "void setup() {\n  pinMode(13, OUTPUT);\n}\n\nvoid loop() {\n  int t = analogRead(A0);\n  if (t > 600) digitalWrite(13, HIGH);\n  else digitalWrite(13, LOW);\n  delay(200);\n}\n"
+  }
+ },
+ {
+  "id": "ard-2buttons",
+  "kind": "arduino",
+  "prompt": "dos pulsadores que encienden dos LED con Arduino",
+  "expect": {
+   "intent": "arduino",
+   "types": [
+    "mcu"
+   ],
+   "hasSketch": true,
+   "counts": {
+    "pushbutton": 2,
+    "led": 2
+   }
+  },
+  "mock": {
+   "intent": "arduino",
+   "title": "Dos pulsadores y dos LED",
+   "explanation": "Cada pulsador va de 5 V a D2 y D3; cada LED tiene su resistencia en D12 y D13.",
+   "components": [
+    {
+     "ref": "A1",
+     "type": "mcu",
+     "pins": {
+      "D2": "B2",
+      "D3": "B3",
+      "D12": "P12",
+      "D13": "P13",
+      "5V": "V5",
+      "GND": "GND"
+     }
+    },
+    {
+     "ref": "SW1",
+     "type": "pushbutton",
+     "pins": {
+      "1a": "V5",
+      "2a": "B2"
+     }
+    },
+    {
+     "ref": "SW2",
+     "type": "pushbutton",
+     "pins": {
+      "1a": "V5",
+      "2a": "B3"
+     }
+    },
+    {
+     "ref": "R1",
+     "type": "resistor",
+     "pins": {
+      "1": "P12",
+      "2": "L1"
+     },
+     "value": "220"
+    },
+    {
+     "ref": "D1",
+     "type": "led",
+     "pins": {
+      "A": "L1",
+      "K": "GND"
+     },
+     "color": "red"
+    },
+    {
+     "ref": "R2",
+     "type": "resistor",
+     "pins": {
+      "1": "P13",
+      "2": "L2"
+     },
+     "value": "220"
+    },
+    {
+     "ref": "D2",
+     "type": "led",
+     "pins": {
+      "A": "L2",
+      "K": "GND"
+     },
+     "color": "green"
+    }
+   ],
+   "sketch": "void setup() {\n  pinMode(2, INPUT);\n  pinMode(3, INPUT);\n  pinMode(12, OUTPUT);\n  pinMode(13, OUTPUT);\n}\n\nvoid loop() {\n  digitalWrite(12, digitalRead(2));\n  digitalWrite(13, digitalRead(3));\n}\n"
+  }
+ },
+ {
+  "id": "ard-serial-pot",
+  "kind": "arduino",
+  "prompt": "leer un potenciómetro y mandar el valor por el monitor serie",
+  "expect": {
+   "intent": "arduino",
+   "types": [
+    "mcu"
+   ],
+   "hasSketch": true,
+   "counts": {
+    "potentiometer": 1
+   },
+   "minParts": 2
+  },
+  "mock": {
+   "intent": "arduino",
+   "title": "Potencial al serie",
+   "explanation": "A0 lee el potenciómetro y el valor sale por el monitor serie.",
+   "components": [
+    {
+     "ref": "A1",
+     "type": "mcu",
+     "pins": {
+      "A0": "POT",
+      "5V": "V5",
+      "GND": "GND"
+     }
+    },
+    {
+     "ref": "RP1",
+     "type": "potentiometer",
+     "pins": {
+      "A": "V5",
+      "W": "POT",
+      "B": "GND"
+     }
+    }
+   ],
+   "sketch": "void setup() {\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  Serial.print(\"Valor: \");\n  Serial.println(analogRead(A0));\n  delay(500);\n}\n"
+  }
+ },
+ {
+  "id": "ard-sos",
+  "kind": "arduino",
+  "prompt": "un LED que hace la señal SOS con Arduino",
+  "expect": {
+   "intent": "arduino",
+   "types": [
+    "mcu"
+   ],
+   "hasSketch": true,
+   "counts": {
+    "led": 1
+   }
+  },
+  "mock": {
+   "intent": "arduino",
+   "title": "SOS",
+   "explanation": "Tres destellos cortos, tres largos y tres cortos, con pausas.",
+   "components": [
+    {
+     "ref": "A1",
+     "type": "mcu",
+     "pins": {
+      "D13": "P13",
+      "GND": "GND"
+     }
+    },
+    {
+     "ref": "R1",
+     "type": "resistor",
+     "pins": {
+      "1": "P13",
+      "2": "L1"
+     },
+     "value": "220"
+    },
+    {
+     "ref": "D1",
+     "type": "led",
+     "pins": {
+      "A": "L1",
+      "K": "GND"
+     },
+     "color": "red"
+    }
+   ],
+   "sketch": "void setup() {\n  pinMode(13, OUTPUT);\n}\n\nvoid loop() {\n  for (int i = 0; i < 3; i++) { digitalWrite(13, HIGH); delay(200); digitalWrite(13, LOW); delay(200); }\n  delay(400);\n  for (int i = 0; i < 3; i++) { digitalWrite(13, HIGH); delay(600); digitalWrite(13, LOW); delay(200); }\n  delay(1200);\n}\n"
+  }
+ },
+ {
+  "id": "ard-chase3",
+  "kind": "arduino",
+  "prompt": "tres LED que se encienden en cadena con Arduino",
+  "expect": {
+   "intent": "arduino",
+   "types": [
+    "mcu"
+   ],
+   "hasSketch": true,
+   "counts": {
+    "led": 3
+   }
+  },
+  "mock": {
+   "intent": "arduino",
+   "title": "Luz que corre",
+   "explanation": "Los LED de D10, D11 y D12 se encienden uno detrás de otro.",
+   "components": [
+    {
+     "ref": "A1",
+     "type": "mcu",
+     "pins": {
+      "D10": "P10",
+      "D11": "P11",
+      "D12": "P12",
+      "GND": "GND"
+     }
+    },
+    {
+     "ref": "R1",
+     "type": "resistor",
+     "pins": {
+      "1": "P10",
+      "2": "L1"
+     },
+     "value": "220"
+    },
+    {
+     "ref": "D1",
+     "type": "led",
+     "pins": {
+      "A": "L1",
+      "K": "GND"
+     },
+     "color": "red"
+    },
+    {
+     "ref": "R2",
+     "type": "resistor",
+     "pins": {
+      "1": "P11",
+      "2": "L2"
+     },
+     "value": "220"
+    },
+    {
+     "ref": "D2",
+     "type": "led",
+     "pins": {
+      "A": "L2",
+      "K": "GND"
+     },
+     "color": "green"
+    },
+    {
+     "ref": "R3",
+     "type": "resistor",
+     "pins": {
+      "1": "P12",
+      "2": "L3"
+     },
+     "value": "220"
+    },
+    {
+     "ref": "D3",
+     "type": "led",
+     "pins": {
+      "A": "L3",
+      "K": "GND"
+     },
+     "color": "yellow"
+    }
+   ],
+   "sketch": "void setup() {\n  pinMode(10, OUTPUT);\n  pinMode(11, OUTPUT);\n  pinMode(12, OUTPUT);\n}\n\nvoid loop() {\n  for (int p = 10; p <= 12; p++) {\n    digitalWrite(p, HIGH);\n    delay(200);\n    digitalWrite(p, LOW);\n  }\n}\n"
+  }
+ },
+ {
+  "id": "ard-fade",
+  "kind": "arduino",
+  "prompt": "que un LED se encienda y apague suavemente con Arduino",
+  "expect": {
+   "intent": "arduino",
+   "types": [
+    "mcu"
+   ],
+   "hasSketch": true,
+   "counts": {
+    "led": 1
+   }
+  },
+  "mock": {
+   "intent": "arduino",
+   "title": "Fundido",
+   "explanation": "D9 usa PWM para subir y bajar el brillo poco a poco.",
+   "components": [
+    {
+     "ref": "A1",
+     "type": "mcu",
+     "pins": {
+      "D9": "P9",
+      "GND": "GND"
+     }
+    },
+    {
+     "ref": "R1",
+     "type": "resistor",
+     "pins": {
+      "1": "P9",
+      "2": "L1"
+     },
+     "value": "220"
+    },
+    {
+     "ref": "D1",
+     "type": "led",
+     "pins": {
+      "A": "L1",
+      "K": "GND"
+     },
+     "color": "red"
+    }
+   ],
+   "sketch": "void setup() {\n  pinMode(9, OUTPUT);\n}\n\nvoid loop() {\n  for (int v = 0; v <= 255; v += 5) { analogWrite(9, v); delay(20); }\n  for (int v = 255; v >= 0; v -= 5) { analogWrite(9, v); delay(20); }\n}\n"
+  },
+  "first": {
+   "intent": "arduino",
+   "title": "Fundido",
+   "explanation": "x",
+   "components": [
+    {
+     "ref": "A1",
+     "type": "mcu",
+     "pins": {
+      "D9": "P9",
+      "GND": "GND"
+     }
+    },
+    {
+     "ref": "R1",
+     "type": "resistor",
+     "pins": {
+      "1": "P1",
+      "2": "L1"
+     },
+     "value": "220"
+    },
+    {
+     "ref": "D1",
+     "type": "led",
+     "pins": {
+      "A": "L1",
+      "K": "GND"
+     },
+     "color": "red"
+    }
+   ],
+   "sketch": "void setup() { pinMode(9, OUTPUT) }\nvoid loop() { analogWrite(9, 128); }\n"
+  }
+ },
+ {
+  "id": "ard-police",
+  "kind": "arduino",
+  "prompt": "dos LED que parpadean alternativamente como una patrulla",
+  "expect": {
+   "intent": "arduino",
+   "types": [
+    "mcu"
+   ],
+   "hasSketch": true,
+   "counts": {
+    "led": 2
+   }
+  },
+  "mock": {
+   "intent": "arduino",
+   "title": "Luces alternas",
+   "explanation": "D12 y D13 se turnan cada 150 ms.",
+   "components": [
+    {
+     "ref": "A1",
+     "type": "mcu",
+     "pins": {
+      "D12": "P12",
+      "D13": "P13",
+      "GND": "GND"
+     }
+    },
+    {
+     "ref": "R1",
+     "type": "resistor",
+     "pins": {
+      "1": "P12",
+      "2": "L1"
+     },
+     "value": "220"
+    },
+    {
+     "ref": "D1",
+     "type": "led",
+     "pins": {
+      "A": "L1",
+      "K": "GND"
+     },
+     "color": "red"
+    },
+    {
+     "ref": "R2",
+     "type": "resistor",
+     "pins": {
+      "1": "P13",
+      "2": "L2"
+     },
+     "value": "220"
+    },
+    {
+     "ref": "D2",
+     "type": "led",
+     "pins": {
+      "A": "L2",
+      "K": "GND"
+     },
+     "color": "blue"
+    }
+   ],
+   "sketch": "void setup() {\n  pinMode(12, OUTPUT);\n  pinMode(13, OUTPUT);\n}\n\nvoid loop() {\n  digitalWrite(12, HIGH);\n  digitalWrite(13, LOW);\n  delay(150);\n  digitalWrite(12, LOW);\n  digitalWrite(13, HIGH);\n  delay(150);\n}\n"
+  },
+  "first": {
+   "intent": "arduino",
+   "title": "Luces",
+   "explanation": "x",
+   "components": [
+    {
+     "ref": "A1",
+     "type": "mcu",
+     "pins": {
+      "D12": "P12",
+      "D13": "P13",
+      "GND": "GND"
+     }
+    },
+    {
+     "ref": "R1",
+     "type": "resistor",
+     "pins": {
+      "1": "P1",
+      "2": "L1"
+     },
+     "value": "220"
+    },
+    {
+     "ref": "D1",
+     "type": "led",
+     "pins": {
+      "A": "L1",
+      "K": "GND"
+     },
+     "color": "red"
+    },
+    {
+     "ref": "R2",
+     "type": "resistor",
+     "pins": {
+      "1": "P2",
+      "2": "L2"
+     },
+     "value": "220"
+    },
+    {
+     "ref": "D2",
+     "type": "led",
+     "pins": {
+      "A": "L2",
+      "K": "GND"
+     },
+     "color": "blue"
+    }
+   ],
+   "sketch": "void setup() { pinMode(12, OUTPUT); pinMode(13, OUTPUT); }\nvoid loop() { digitalWrite(12, HIHG); delay(150); }\n"
+  }
+ },
+ {
+  "id": "ard-map-dimmer",
+  "kind": "arduino",
+  "prompt": "usar map() para convertir la lectura de un potenciómetro en PWM",
+  "expect": {
+   "intent": "arduino",
+   "types": [
+    "mcu"
+   ],
+   "hasSketch": true,
+   "counts": {
+    "potentiometer": 1,
+    "led": 1
+   }
+  },
+  "mock": {
+   "intent": "arduino",
+   "title": "Potenciómetro con map",
+   "explanation": "map() pasa de 0–1023 a 0–255 para analogWrite en D9.",
+   "components": [
+    {
+     "ref": "A1",
+     "type": "mcu",
+     "pins": {
+      "A0": "POT",
+      "D9": "P9",
+      "5V": "V5",
+      "GND": "GND"
+     }
+    },
+    {
+     "ref": "RP1",
+     "type": "potentiometer",
+     "pins": {
+      "A": "V5",
+      "W": "POT",
+      "B": "GND"
+     }
+    },
+    {
+     "ref": "R1",
+     "type": "resistor",
+     "pins": {
+      "1": "P9",
+      "2": "L1"
+     },
+     "value": "220"
+    },
+    {
+     "ref": "D1",
+     "type": "led",
+     "pins": {
+      "A": "L1",
+      "K": "GND"
+     },
+     "color": "red"
+    }
+   ],
+   "sketch": "void setup() {\n  pinMode(9, OUTPUT);\n}\n\nvoid loop() {\n  int n = analogRead(A0);\n  int v = map(n, 0, 1023, 0, 255);\n  analogWrite(9, v);\n}\n"
+  }
+ }
+]

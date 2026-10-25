@@ -33,8 +33,11 @@ export function si(value, unit = '') {
   return (out + unit).trim();
 }
 
-export const fmtV = v => si(v, 'V');
-export const fmtI = i => si(i, 'A');
+/* Por debajo de 1 µV o 1 nA es ruido numérico (la conductancia mínima
+   de los condensadores, el redondeo): se enseña como 0, que es lo que
+   marcaría un polímetro. */
+export const fmtV = v => si(Math.abs(v) < 1e-6 ? 0 : v, 'V');
+export const fmtI = i => si(Math.abs(i) < 1e-9 ? 0 : i, 'A');
 export const fmtP = p => si(p, 'W');
 export const fmtR = r => si(r, 'Ω');
 
@@ -50,6 +53,13 @@ export function compValue(comp) {
       return fmtV(comp.vf || c.vf);
     }
     case 'switch': return comp.closed ? 'cerrado' : 'abierto';
+    case 'capacitor': return si(comp.value, 'F');
+    case 'inductor': return si(comp.value, 'H');
+    case 'fgen': {
+      const amp = Number(comp.amp != null ? comp.amp : comp.value) || 0;
+      return si(amp, 'V') + ' · ' + si(Number(comp.freq) || 0, 'Hz');
+    }
+    case 'meter': return comp.mode === 'A' ? 'A' : comp.mode === 'Ω' ? 'Ω' : 'V';
     default: return '';
   }
 }
@@ -59,8 +69,20 @@ export function compValue(comp) {
    enseña la corriente (si no, «9 V» aparecía dos veces). */
 export function compMeasure(el, comp) {
   if (!el || el.ideal || el.floating) return '';
-  if (comp && comp.type === 'vsource') return fmtI(el.i);
+  if (comp && (comp.type === 'vsource' || comp.type === 'fgen')) return fmtI(el.i);
+  if (comp && comp.type === 'capacitor') return fmtV(el.v);
+  if (comp && comp.type === 'inductor') return fmtI(el.i);
+  if (comp && comp.type === 'meter') return meterText(el);
   return fmtV(el.v) + ' · ' + fmtI(el.i);
+}
+
+/* Pantalla del polímetro: «6.00 V», «3.00 mA», «667 Ω» u «OL» (fuera
+   de escala: circuito abierto), como un polímetro de verdad. */
+export function meterText(el) {
+  if (!el || el.reading == null) return '—';
+  if (el.mode === 'Ω') return el.reading === Infinity ? 'OL' : si(el.reading, 'Ω');
+  if (el.mode === 'A') return si(el.reading, 'A');
+  return si(el.reading, 'V');
 }
 
 /* ------------------------------------------------------------

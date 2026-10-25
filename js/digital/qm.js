@@ -229,7 +229,12 @@ function chooseCover(primes, ones, nVars = 0) {
   const pendingSet = new Set(pending);
 
   /* --- reducción de filas: primo dominado ---
-     Si lo que cubre A está contenido en lo que cubre B, A sobra. */
+     Si lo que cubre A está contenido en lo que cubre B Y B no cuesta más
+     literales que A, A sobra. Sin la condición del coste se borraba el de
+     índice mayor entre dos que cubren lo mismo, y a veces era el barato:
+     unos {0} con «no importa» {1,2,3,4} daba B'·C' en vez de A'. El nº de
+     términos seguía siendo mínimo, pero no el de literales (lo cazó un
+     cotejo exhaustivo contra fuerza bruta, 1–4 variables). */
   const alive = [];
   for (let i = 0; i < primes.length; i++) {
     if (chosen.has(i)) continue;
@@ -243,7 +248,10 @@ function chooseCover(primes, ones, nVars = 0) {
       if (a === b || !keep.has(a)) continue;
       const ca = coverOf[a].filter(m => pendingSet.has(m));
       const cb = coverOf[b].filter(m => pendingSet.has(m));
-      if (ca.every(m => cb.includes(m)) && (ca.length < cb.length || a > b)) keep.delete(a);
+      if (!ca.every(m => cb.includes(m))) continue;
+      const la = popcount(primes[a].mask), lb = popcount(primes[b].mask);
+      if (lb > la) continue;
+      if (ca.length < cb.length || lb < la || a > b) keep.delete(a);
     }
   }
 

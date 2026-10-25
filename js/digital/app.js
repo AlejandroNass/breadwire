@@ -61,6 +61,9 @@ import { createEditor } from './schematic-editor.js';
 import { importCirc } from './logisim-import.js';
 import { parseArt, artToSvg, ART_EJEMPLO, ART_W, ART_H, artFit, artControlShapes, artAddControl, artRemoveControl } from './appearance.js';
 import { createView2d } from './view2d.js';
+/* El osciloscopio de señales digitales: la ventana flotante del
+   `ScopeBox` de CRUMB, en 1 y 0. */
+import { createScope, csvOf as scopeCsvOf } from './scope.js';
 import { buildGuide, stepCounter } from './guide.js';
 import { createHistory } from './history.js';
 /* Los menús de Logisim: la tabla (`logisim-menu.js`) y la barra que la
@@ -70,9 +73,13 @@ import { createMenuBar } from './menubar.js';
 import { menuStats, searchActions, allItems as allMenuItems } from './logisim-menu.js';
 import { exportSvgFile, exportPngFile, exportPdfFile, tableCsv, scopeCsv, downloadText, downloadBlob } from './export-files.js';
 import { toVhdl, vhdlFileName } from './vhdl.js';
-import { buildBoard, BOARD, MAX_BANDS } from './board.js';
+import { buildBoard, BOARD, MAX_BANDS, holeXY, railXY } from './board.js';
 import { GATES, CHIPS, gateLabel } from './gates.js';
-import { CHIP_GROUPS, LAB_CHIPS, blankPla, plaTable } from './lab/catalog.js';
+import { CHIP_GROUPS, LAB_CHIPS, blankPla, plaTable, PIN_MIGRATION } from './lab/catalog.js';
+/* Los montajes guardados antes del patillaje del datasheet se pasan a él
+   al abrirlos (ver `lab/pinmap.js`). */
+import { PINMAP_VERSION, migrateLabData, migrateCircuitData } from './lab/pinmap.js';
+import { announceChange, registerProjectSnapshot } from '../project-events.js';
 /* La fórmula del ancho de pulso del 74123 vive con el modelo: aquí sólo se
    enseña. Dos copias de la misma cuenta acabarían diciendo cosas distintas. */
 import { widthTicks } from './lab/catalog-logisim2.js';
@@ -86,10 +93,18 @@ import {
   createLab, addChip, addSwitch, addButton, addLed, addClock, addVcc, addGnd,
   addDisplay, addModule, syncModules, syncChips, moduleDef, boardPins,
   removeComp, removeWire, addWire, settle, tick, tickClocks, labFromBoard, labToBoard,
-  compById, compByName, chipDef, chipFits, chipWidth, netState
+  compById, compByName, chipDef, chipFits, chipWidth, netState,
+  busRun, addBus, busOfWire, ungroupBus, removeBus, addMcu
 } from './lab/engine.js';
+/* El Arduino: la pestaña del IDE (editor, consola, monitor serie) y el
+   bucle que hace correr los micros. Vive en su carpeta para no engordar
+   este archivo, que ya es el más grande del proyecto. */
+import { createIde, DEFAULT_SKETCH } from './arduino/ide.js';
 /* El camino de vuelta: de la placa al esquemático. */
 import { linkLabToCircuit as linkLab, wireToCircuit, wireFromCircuit } from './lab/links.js';
+/* Carga estimada de cada red (modo «Corriente» del 3D). Vive aparte para
+   poder probarla sin navegador. */
+import { netLoad, maxLoad } from './lab/analysis.js';
 import { labToCircuit } from './lab/tocircuit.js';
 /* La voz del zumbador: `AudioContext`, una nota por pieza. */
 import { initAudio, updateBuzzers, updateBuzzersLab, soundEnabled, toggleSound } from './audio.js';
@@ -166,12 +181,24 @@ const S = {
   selCount: 0,            /* cuántas hay marcadas (selección múltiple) */
   selChip: null,
   selWire: null,
+  selBus: null,           /* bus de la placa elegido (ocho cables en uno) */
+  drag: null,             /* pieza de la paleta que se está arrastrando */
   pendingPin: null,       /* primer extremo del cable que se está tendiendo */
+  /* Puntos de paso del cable que se tiende, en coordenadas de placa: los
+     `wirePoints` del `WiringTool` de CRUMB. El cable se dobla donde se
+     pulsa un agujero y sigue hasta que se cierra en una pata. */
+  wireVia: [],
   /* Guía de montaje: la lista de pasos, por dónde va y la red que
      enciende el paso actual en las dos vistas de la placa. */
   guide: null,            /* { steps: [], i: 0 } */
   guideOpen: false,
   guideNet: null,
+  /* Modo de análisis del 3D («Normal / Voltaje / Corriente») y
+     proyección («persp / ortho»). Viven aquí y no en la vista porque el
+     panel los ofrece y hay que poder leerlos sin preguntar al lienzo. */
+  viewMode3d: 'std',
+  proj3d: 'persp',
+  grid3d: true,
   running: false,
   runTimer: null,
   /* Frecuencia del reloj de simulación («Simular → Frecuencia del
@@ -211,9 +238,9 @@ const S = {
 const $ = id => document.getElementById(id);
 const el = {
   body: $('digBody'),
-  tabs: [$('tabTable'), $('tabSch'), $('tab2d'), $('tab3d')],
-  views: { table: $('view-table'), sch: $('view-sch'), '2d': $('view-2d'), '3d': $('view-3d') },
-  ctx: { table: $('ctxTable'), sch: $('ctxSch'), '2d': $('ctx2d'), '3d': $('ctx3d') },
+  tabs: [$('tabTable'), $('tabSch'), $('tab2d'), $('tab3d'), $('tabIde')].filter(Boolean),
+  views: { table: $('view-table'), sch: $('view-sch'), '2d': $('view-2d'), '3d': $('view-3d'), ide: $('view-ide') },
+  ctx: { table: $('ctxTable'), sch: $('ctxSch'), '2d': $('ctx2d'), '3d': $('ctx3d'), ide: $('ctxIde') },
   varSel: $('varSel'), outSel: $('outSel'), exSel: $('exSel'),
   modeTable: $('modeTable'), modeExpr: $('modeExpr'),
   btnAll0: $('btnAll0'), btnAll1: $('btnAll1'), btnInvert: $('btnInvert'), btnGen: $('btnGen'),
@@ -229,6 +256,7 @@ const el = {
 let editor = null;
 let view2d = null;
 let view3d = null;
+let ide = null;
 /* Espejos de sólo lectura del esquemático: uno en 2D y otro en 3D. Se
    alimentan del MISMO circuito y de los MISMOS valores que el editor. */
 let mirror2d = null;
@@ -254,6 +282,7 @@ function regenerate(silent) {
   S.selComp = null;
   S.selChip = null;
   S.selWire = null;
+  S.selBus = null;
   S.pendingPin = null;
   stopRun();
   recalc();
@@ -418,6 +447,10 @@ function logicSig(c) {
    manda lo que hay sobre la placa, que es lo que se ve y lo que se
    simula. */
 function recalc() {
+  /* Si el laboratorio se cambió por otro (deshacer, abrir), los Arduino
+     que estaban corriendo se vuelven a colgar de sus piezas antes de
+     resolver: son ellos los que mandan sobre sus patas de salida. */
+  if (ide) ide.relink();
   if (!S.labCustom) {
     const board = buildBoard(toNetlist(S.circuit), { chipCols: S.chipCols });
     S.lab = labFromBoard(board);
@@ -464,6 +497,22 @@ function recalc() {
   S.check = compareWithTable(S.circuit, S.cells, S.nVars, S.nOuts, outNames);
   saveLab();
   saveCircuit();
+  saveTable();
+  if (ide) ide.sync();
+}
+
+/* Repintado ligero para el Arduino: el micro ya ha resuelto el circuito
+   (`settle`) en cada escritura, así que no hace falta el `recalc()`
+   entero —que rehace el esquemático y la comprobación contra la tabla—;
+   basta con recoger los valores y pintar la vista que se está mirando. */
+function refreshFromMcu() {
+  if (!S.lab || !S.lab.values) return;
+  S.values = S.lab.values;
+  S.pinValues = S.lab.lastPins;
+  S.labErrors = S.lab.errors;
+  S.board = labToBoard(S.lab, S.values);
+  updateBuzzersLab(S.lab);
+  if (S.view === '2d' || S.view === '3d') renderViews();
 }
 
 /* ---------- el montaje sobrevive a la recarga ---------- */
@@ -472,6 +521,63 @@ function recalc() {
    automática no hay nada que guardar y la clave se borra. */
 const LAB_KEY = 'wireboard.digital.lab.v1';
 const CIRCUIT_KEY = 'wireboard.digital.circuit.v1';
+const TABLE_KEY = 'wireboard.digital.table.v1';
+
+/* ---------- la tabla de verdad sobrevive a la recarga ----------
+   Hasta ahora NO lo hacía: al abrir la página se montaba siempre el
+   ejemplo «mayoria» (2 entradas, 1 salida) y lo único que se recuperaba
+   era el circuito dibujado a mano y el montaje tocado a mano. Quien
+   cambiaba la tabla y recargaba —o abría el proyecto en otro equipo—
+   perdía la tabla, que es justo lo que define el circuito. Se guarda
+   entera (tamaño, implementación, celdas y expresiones) porque es
+   pequeña y es la fuente de la que sale todo lo demás. */
+function saveTable() {
+  try {
+    localStorage.setItem(TABLE_KEY, JSON.stringify({
+      v: 1,
+      nVars: S.nVars,
+      nOuts: S.nOuts,
+      impl: S.impl,
+      cells: S.cells.map(r => r.slice()),
+      exprs: S.exprs.slice()
+    }));
+  } catch (_) { /* sin espacio o sin localStorage: se sigue sin guardar */ }
+}
+
+function readSavedTable() {
+  try {
+    const d = JSON.parse(localStorage.getItem(TABLE_KEY) || 'null');
+    if (!d || d.v !== 1) return null;
+    const nVars = Number(d.nVars);
+    const nOuts = Number(d.nOuts);
+    if (!(nVars >= 2 && nVars <= MAX_VARS) || !(nOuts >= 1 && nOuts <= MAX_OUTS)) return null;
+    return d;
+  } catch (_) { return null; }
+}
+
+/* Mete la tabla guardada en el estado. Se llama al arrancar, después de
+   montar el ejemplo y ANTES de aplicar un circuito dibujado a mano: si
+   el circuito es del usuario, su tabla manda (`syncTableFromCircuit`). */
+function applySavedTable(d) {
+  if (!d) return false;
+  const nVars = Number(d.nVars);
+  const nOuts = Number(d.nOuts);
+  S.nVars = nVars;
+  S.nOuts = nOuts;
+  S.cells = makeCells(nVars, nOuts);
+  if (Array.isArray(d.cells)) {
+    const rows = Math.min(S.cells.length, d.cells.length);
+    for (let i = 0; i < rows; i++) {
+      for (let o = 0; o < nOuts; o++) S.cells[i][o] = d.cells[i] && d.cells[i][o] ? 1 : 0;
+    }
+  }
+  S.exprs = new Array(nOuts).fill('');
+  if (Array.isArray(d.exprs)) {
+    for (let o = 0; o < nOuts && o < d.exprs.length; o++) S.exprs[o] = String(d.exprs[o] || '');
+  }
+  S.impl = IMPLS.includes(d.impl) ? d.impl : 'sop';
+  return true;
+}
 
 /* El esquemático dibujado a mano (con piezas de biblioteca, memorias y
    biestables) también sobrevive a la recarga. Mientras sea la
@@ -481,18 +587,23 @@ function saveCircuit() {
     if (!S.custom || !S.circuit) { localStorage.removeItem(CIRCUIT_KEY); return; }
     const data = {
       v: 1,
+      pinmap: PINMAP_VERSION,
       seq: S.circuit.seq || 0,
       comps: S.circuit.comps.map(c => JSON.parse(JSON.stringify(c))),
       wires: S.circuit.wires.map(w => ({ id: w.id, a: { ...w.a }, b: { ...w.b } }))
     };
     localStorage.setItem(CIRCUIT_KEY, JSON.stringify(data));
   } catch (_) { /* sin espacio o sin localStorage: se sigue sin guardar */ }
+  /* Avisa a la capa de cuenta: si hay sesión y el proyecto está
+     vinculado, esto se sube solo dentro de un par de segundos. */
+  announceChange('digital');
 }
 
 function readSavedCircuit() {
   try {
     const data = JSON.parse(localStorage.getItem(CIRCUIT_KEY) || 'null');
     if (!data || data.v !== 1 || !Array.isArray(data.comps) || !data.comps.length) return null;
+    if (data.pinmap !== PINMAP_VERSION) noteMigration(migrateCircuitData(data, PIN_MIGRATION));
     return data;
   } catch (_) { return null; }
 }
@@ -514,6 +625,7 @@ function saveLab() {
     if (!S.labCustom || !S.lab) { localStorage.removeItem(LAB_KEY); return; }
     const data = {
       v: 1,
+      pinmap: PINMAP_VERSION,
       /* Los módulos guardan cachés de dibujo (`_def`, `_pins`): se
          recalculan al cargar y no tienen por qué viajar al disco. */
       comps: S.lab.comps.map(c => {
@@ -521,29 +633,66 @@ function saveLab() {
         for (const k of Object.keys(c)) if (k.charAt(0) !== '_') o[k] = c[k];
         return o;
       }),
-      wires: S.lab.wires.map(w => ({ id: w.id, a: { ...w.a }, b: { ...w.b } })),
+      wires: S.lab.wires.map(w => ({ id: w.id, a: { ...w.a }, b: { ...w.b }, via: (w.via || []).map(p => ({ x: p.x, y: p.y })) })),
+      /* Los buses no son cables: viajan aparte y con sus ids, que son los
+         que los vuelven a unir al cargar. */
+      buses: (S.lab.buses || []).map(b => ({ id: b.id, wires: [...b.wires] })),
       counters: { ...S.lab.counters },
       seq: S.lab.seq
     };
     localStorage.setItem(LAB_KEY, JSON.stringify(data));
   } catch (_) { /* sin espacio o sin localStorage: se sigue sin guardar */ }
+  announceChange('digital');
 }
 
 function readSavedLab() {
   try {
     const data = JSON.parse(localStorage.getItem(LAB_KEY) || 'null');
     if (!data || data.v !== 1 || !Array.isArray(data.comps) || !data.comps.length) return null;
+    if (data.pinmap !== PINMAP_VERSION) noteMigration(migrateLabData(data, PIN_MIGRATION));
     return data;
   } catch (_) { return null; }
+}
+
+/* Una pieza sin sus campos privados (los que empiezan por `_`: cachés de
+   dibujo y el micro de un Arduino). Es lo que se guarda y lo que se carga. */
+/* Recuento de lo que se ha migrado, para decirlo una vez en la barra de
+   estado: un circuito que cambia de patas sin avisar sería peor que no
+   migrarlo. */
+const MIGRATED = { moved: 0, dropped: 0 };
+function noteMigration(r) {
+  if (!r) return;
+  MIGRATED.moved += r.moved;
+  MIGRATED.dropped += r.dropped;
+}
+function announceMigration() {
+  if (!MIGRATED.moved && !MIGRATED.dropped) return;
+  setStatus(MIGRATED.dropped
+    ? t('Montaje pasado al patillaje del datasheet: {m} cables movidos a su pata real y {d} quitados (su pata no existe en el chip real).', { m: MIGRATED.moved, d: MIGRATED.dropped })
+    : t('Montaje pasado al patillaje del datasheet: {m} cables movidos a su pata real.', { m: MIGRATED.moved }));
+  MIGRATED.moved = 0;
+  MIGRATED.dropped = 0;
+}
+
+function plainComp(c) {
+  const o = {};
+  for (const k of Object.keys(c)) if (k.charAt(0) !== '_') o[k] = c[k];
+  return o;
 }
 
 function applySavedLab(data) {
   const lab = createLab();
   lab.comps = data.comps.map(c => {
     const def = chipDef(c.type);
-    return { ...c, state: c.state || (def && def.init ? def.init() : null) };
+    return { ...plainComp(c), state: c.state || (def && def.init ? def.init() : null) };
   });
   lab.wires = (data.wires || []).filter(w => w && w.a && w.b);
+  /* Un bus guardado cuyos cables ya no estén no debe resucitar: se queda
+     sólo con los ids que existen de verdad. */
+  const wireIds = new Set(lab.wires.map(w => w.id));
+  lab.buses = (data.buses || [])
+    .map(b => ({ id: b.id, wires: (b.wires || []).filter(id => wireIds.has(id)) }))
+    .filter(b => b.wires.length >= 2);
   lab.counters = data.counters || {};
   lab.seq = data.seq || 0;
   /* Los contadores tienen que ir por delante de los ids que ya hay, o el
@@ -586,7 +735,7 @@ function checkLab() {
       ...c,
       state: c.state ? structuredClone(c.state) : null
     })),
-    wires: S.lab.wires.map(w => ({ id: w.id, a: { ...w.a }, b: { ...w.b } })),
+    wires: S.lab.wires.map(w => ({ id: w.id, a: { ...w.a }, b: { ...w.b }, via: (w.via || []).map(p => ({ x: p.x, y: p.y })) })),
     seq: S.lab.seq,
     tick: 0,
     lastPins: new Map(),
@@ -826,6 +975,7 @@ function libPalItem(key) {
      mismo aunque el idioma esté en inglés. */
   const search = (label + ' ' + def.label + ' ' + key).toLowerCase();
   return `<button class="pal-item pal-lib" type="button" data-lib="${key}" ` +
+    `draggable="true" data-drag-kind="lib" data-drag-id="${key}" ` +
     `data-search="${escapeAttr(search)}" title="${escapeAttr(label)}">${ico}` +
     `<span class="pal-name">${label}</span></button>`;
 }
@@ -850,8 +1000,8 @@ function applyPalFilter() {
 
 function renderPalette() {
   const view = S.view;
-  el.palette.hidden = view === 'table';
-  if (view === 'table') return;
+  el.palette.hidden = view === 'table' || view === 'ide';
+  if (view === 'table' || view === 'ide') return;
 
   if (view === 'sch') {
     let gates = '';
@@ -916,7 +1066,11 @@ function renderPalette() {
   for (const group of CHIP_GROUPS) {
     const items = group.chips.filter(id => chipDef(id)).map(id => {
       const def = chipDef(id);
+      /* `draggable` + `data-drag-*`: la pieza se puede arrastrar de la
+         paleta a la placa y caer donde se suelta, como en CRUMB. El clic
+         sigue funcionando y la deja en el primer hueco libre. */
       return `<button class="pal-item pal-chip" type="button" data-chip="${id}" ` +
+        `draggable="true" data-drag-kind="chip" data-drag-id="${id}" ` +
         `title="${escapeAttr(t(def.title))}">` +
         `<span class="pal-chipname">${def.name}</span>` +
         `<span class="pal-chiptitle">${t(def.title)}</span></button>`;
@@ -927,14 +1081,17 @@ function renderPalette() {
     }
   }
 
+  const part = (kind, label) => `<button class="pal-item" type="button" data-add="${kind}" ` +
+    `draggable="true" data-drag-kind="part" data-drag-id="${kind}">${label}</button>`;
   const parts =
-    `<button class="pal-item" type="button" data-add="sw">${t('Interruptor')}</button>` +
-    `<button class="pal-item" type="button" data-add="btn">${t('Pulsador')}</button>` +
-    `<button class="pal-item" type="button" data-add="clk">${t('Reloj')}</button>` +
-    `<button class="pal-item" type="button" data-add="led">${t('LED')}</button>` +
-    `<button class="pal-item" type="button" data-add="display">${t('7 segmentos')}</button>` +
-    `<button class="pal-item" type="button" data-add="vcc">VCC</button>` +
-    `<button class="pal-item" type="button" data-add="gnd">GND</button>`;
+    part('sw', t('Interruptor')) +
+    part('btn', t('Pulsador')) +
+    part('clk', t('Reloj')) +
+    part('led', t('LED')) +
+    part('display', t('7 segmentos')) +
+    part('uno', 'Arduino Uno') +
+    part('vcc', 'VCC') +
+    part('gnd', 'GND');
 
   /* La biblioteca del esquemático, también desde la placa. Al pulsar
      una pieza se añade al plano y baja montada aquí: es el mismo
@@ -1371,7 +1528,9 @@ function scopePanel(comp) {
     `<ul class="sd-list sd-pins">${list}</ul>` +
     `<p class="sd-note">${t('{n} de {max} muestras', { n: samples, max: SCOPE_SAMPLES })}. ` +
     `${t('Cada Paso guarda una muestra de los canales. Reiniciar la borra.')}</p>` +
-    `<div class="sd-row"><button class="sd-btn" type="button" data-scope-clear="${escapeAttr(comp.id)}">` +
+    `<div class="sd-row"><button class="sd-btn" type="button" data-scope-open="${escapeAttr(comp.id)}">` +
+    `${t('Abrir en el osciloscopio')}</button>` +
+    `<button class="sd-btn" type="button" data-scope-clear="${escapeAttr(comp.id)}">` +
     `${t('Borrar traza')}</button>` +
     `<button class="sd-btn" type="button" data-scope-csv="${escapeAttr(comp.id)}">` +
     `${t('Traza a CSV')}</button></div></section>`;
@@ -1420,8 +1579,8 @@ function renderSide() {
      se pone aquí y no en `setView()` porque es este el que decide si hay
      panel que enseñar; sin esta línea el atributo se queda como venga en
      el HTML y el panel no se ve nunca, aunque su contenido se dibuje. */
-  el.side.hidden = S.view === 'table';
-  if (S.view === 'table') return;
+  el.side.hidden = S.view === 'table' || S.view === 'ide';
+  if (S.view === 'table' || S.view === 'ide') return;
 
   /* La guía, arriba del todo del panel y en las dos vistas de la placa:
      es lo que se mira mientras se monta. */
@@ -1541,6 +1700,10 @@ function renderSide() {
   }
 
   /* 2D y 3D: el montaje del laboratorio. */
+  /* Un bus que ya no existe —sus cables se borraron por otro camino— no
+     puede seguir elegido: el panel diría «0 cables» y no habría forma de
+     soltarlo. */
+  if (S.selBus && !(S.lab.buses || []).some(b => b.id === S.selBus)) S.selBus = null;
   const schLibs = S.circuit.comps.filter(c => c.kind === 'lib').length;
   const chips = S.board ? S.board.chips : [];
   const sws = S.board ? S.board.switches : [];
@@ -1554,9 +1717,30 @@ function renderSide() {
           : t('Interruptor');
 
   let selHtml = '';
-  if (S.selWire) {
+  if (S.selBus) {
+    const b = (S.lab.buses || []).find(x => x.id === S.selBus);
+    const n = b ? b.wires.length : 0;
+    selHtml = `<section class="sd-sec"><div class="sd-h">${t('Bus')} · ${escapeHtml(S.selBus)}</div>` +
+      `<p class="sd-note">${t('{n} cables agrupados. Supr los borra.', { n })}</p>` +
+      `<div class="sd-row"><button class="sd-btn" type="button" data-ungroup-bus="${escapeHtml(S.selBus)}">` +
+      `${t('Deshacer bus')}</button></div></section>`;
+  } else if (S.selWire) {
+    /* Un cable suelto del montaje: si sus vecinos forman una racha de
+       puerto, el panel ofrece agruparlos. El botón dice cuántos, para
+       que nadie se lleve la sorpresa después. */
+    const run = busRun(S.lab, S.selWire);
+    const inBus = busOfWire(S.lab, S.selWire);
     selHtml = `<section class="sd-sec"><div class="sd-h">${t('Cable')}</div>` +
-      `<p class="sd-note">${t('Seleccionado. Pulsa Supr para quitarlo.')}</p></section>`;
+      `<p class="sd-note">${t('Seleccionado. Pulsa Supr para quitarlo.')}</p>` +
+      (inBus
+        ? `<p class="sd-note">${t('Va en el bus {id}, con {n} cables.', { id: inBus.id, n: inBus.wires.length })}</p>` +
+          `<div class="sd-row"><button class="sd-btn" type="button" data-ungroup-bus="${escapeHtml(inBus.id)}">` +
+          `${t('Deshacer bus')}</button></div>`
+        : run.length > 1
+          ? `<div class="sd-row"><button class="sd-btn" type="button" data-group-bus="1">` +
+            `${t('Agrupar {n} cables en bus', { n: run.length })}</button></div>`
+          : '') +
+      `</section>`;
   }
 
   const errs = [];
@@ -1815,6 +1999,33 @@ function renderRc(comp, def) {
    nombre que guarda `pinNet` viene de la primera, así que compararlo
    con el que pinta el 2D no encendía nada. Preguntando a `points` sale
    el nombre exacto que usa el dibujo, sin traducir nada. */
+/* Foco del esquemático sincronizado: el integrado elegido en la placa
+   → sus compuertas y patas en el plano. Cada integrado sabe a qué pata
+   del plano va cada una de las suyas (`_cpin`, de `lab/links.js`); uno
+   puesto a mano desde el plano (`link`) es la misma pieza, entera. El
+   rótulo de cada pata es «U1·3»: el integrado y SU número de pata. */
+function syncMirrorFocus() {
+  if (!mirror2d && !mirror3d) return;
+  let next = null;
+  const comp = S.selChip ? compById(S.lab, S.selChip) : null;
+  if (comp && comp.kind === 'chip') {
+    const name = comp.ref || comp.id;
+    const comps = new Set();
+    const pins = new Map();
+    if (comp._cpin) {
+      for (const [pin, at] of Object.entries(comp._cpin)) {
+        if (!at) continue;
+        comps.add(at.comp);
+        pins.set(at.comp + ':' + at.pin, name + '·' + pin);
+      }
+    }
+    if (comp.link) comps.add(comp.link);
+    if (comps.size) next = { comps, pins };
+  }
+  if (mirror2d) mirror2d.setFocus(next);
+  if (mirror3d) mirror3d.setFocus(next);
+}
+
 function highlightNet() {
   if (S.pendingPin && S.board && S.board.points) {
     for (const [net, list] of S.board.points) {
@@ -1829,12 +2040,23 @@ function highlightNet() {
      elegido (el paso manda) y después de `pendingPin`: si el usuario
      está cableando a mano, manda lo que está haciendo. */
   if (S.guideNet) return S.guideNet;
+  if (S.selBus && S.board) {
+    const b = (S.board.buses || []).find(x => x.id === S.selBus);
+    if (b && b.nets && b.nets.length) return b.nets[0];
+  }
   if (S.selWire && S.board) {
     const w = S.board.wires.find(x => x.id === S.selWire);
     if (w && w.net) return w.net;
   }
   return null;
 }
+
+/* ---------- carga de cada red (modo «Corriente» del 3D) ----------
+   El cálculo vive en `lab/analysis.js` para poder probarlo sin navegador:
+   lo que hace es multiplicar el número de entradas colgadas de una red
+   por lo que pide cada entrada TTL (IIH = 20 µA en alta, IIL = 0,4 mA en
+   baja, datasheet 74LS de TI). Es una ESTIMACIÓN y así se rotula en la
+   leyenda: el laboratorio digital no resuelve corrientes. */
 
 function renderViews() {
   /* `advance` y no `evaluate`: así un cambio de entrada que alimenta
@@ -1845,6 +2067,9 @@ function renderViews() {
   const nets = buildNets(S.circuit);
   const solved = advance(S.circuit, S.inputs, nets).values;
   S.schValues = solved;
+  /* La carga de cada red se calcula una vez y se guarda: la usan el 3D y
+     la leyenda, y así las dos dicen lo mismo. */
+  S.analysis = netLoad(S.lab, S.values);
   updateBuzzers(S.circuit, nets, solved);
   if (editor) {
     editor.setValues(solved);
@@ -1852,15 +2077,23 @@ function renderViews() {
   }
   if (mirror2d) mirror2d.setValues(solved);
   if (mirror3d) mirror3d.setValues(solved);
+  syncMirrorFocus();
 
   const opts = {
     selectedChip: S.selChip,
     selectedWire: S.selWire,
+    selectedBus: S.selBus,
     highlightNet: highlightNet(),
     /* Para que el 2D pinte el punto de cada pata como 0, 1, E o Z y no
        disfrace un conflicto de 1. La misma función que usan la sonda y
        el registro: una sola definición de «qué hay en esta red». */
-    netState: net => netState(S.lab, net)
+    netState: net => netState(S.lab, net),
+    /* Lo que necesitan los modos «Voltaje» y «Corriente» del 3D: la
+       carga estimada de cada red y en qué modo está la vista. Se calcula
+       siempre (es O(patas)) para que cambiar de modo no tenga que
+       rehacer nada más que el repintado. */
+    analysis: S.analysis,
+    viewMode: S.viewMode3d
   };
 
   if (view2d && S.board) view2d.render(S.board, S.values, opts);
@@ -1872,6 +2105,49 @@ function renderViews() {
     view3d.setCableFrom(S.pendingPin);
     view3d.render(S.board, S.values, opts);
   }
+  syncLegend();
+}
+
+/* Leyenda del modo de análisis. Dice qué significa el color y con qué
+   escala; en «Normal» se esconde. Se refresca desde `renderViews` porque
+   el fondo de escala de la corriente depende del montaje: al añadir una
+   pata que carga una red, el máximo cambia y la leyenda tiene que
+   decirlo. Se compara antes de escribir para no tocar el DOM en cada
+   tick de la simulación. */
+let legendKey = '';
+function syncLegend() {
+  const box = $('view3Legend');
+  if (!box) return;
+  const mode = S.viewMode3d;
+  box.hidden = mode === 'std';
+  if (mode === 'std') { legendKey = 'std'; return; }
+
+  let hiText;
+  let capText;
+  let noteText;
+  if (mode === 'volt') {
+    capText = t('Tensión de la red');
+    hiText = '5 V';
+    noteText = t('Nivel bajo y nivel alto (VOH típico de la serie 74LS).');
+  } else {
+    const max = maxLoad(S.analysis);
+    capText = t('Carga de la red');
+    hiText = (max > 1 ? max.toFixed(1) : String(max)).replace('.', ',') + ' mA';
+    noteText = t('Estimación: 20 µA por entrada en alta y 0,4 mA en baja (74LS).');
+  }
+  const key = mode + '|' + hiText;
+  if (key === legendKey) return;
+  legendKey = key;
+
+  box.setAttribute('data-mode', mode);
+  const cap = $('view3Cap');
+  const lo = $('view3Lo');
+  const hi = $('view3Hi');
+  const note = $('view3Note');
+  if (cap) cap.textContent = capText;
+  if (lo) lo.textContent = mode === 'volt' ? '0 V' : '0 mA';
+  if (hi) hi.textContent = hiText;
+  if (note) note.textContent = noteText;
 }
 
 /* El esquemático se reencuadra **sólo cuando cambia de tamaño**: al cambiar
@@ -1994,7 +2270,7 @@ function setView(name) {
   }
   if (name === '2d' && view2d && S.board) {
     view2d.render(S.board, S.values, {
-      selectedChip: S.selChip, selectedWire: S.selWire, highlightNet: highlightNet(),
+      selectedChip: S.selChip, selectedWire: S.selWire, selectedBus: S.selBus, highlightNet: highlightNet(),
       netState: net => netState(S.lab, net)
     });
   }
@@ -2003,20 +2279,30 @@ function setView(name) {
       import('./view3d.js').then(mod => {
         view3d = mod.createView3d(el.canvas3d, {
           onChipMove: moveChip,
+          onRotate: id => rotateChip(id),
           onToggle: toggleInput,
           onPin: pickPin,
+          onHole: addWireVia,
+          onHoleEnd: finishWireAtHole,
           onPart: togglePart,
           onWire: selectWire,
-          onSelectChip: id => { S.selChip = id; S.selWire = null; renderSide(); renderViews(); },
+          onBus: selectBus,
+          onContext: showBoardContext,
+          onMcu: id => {
+            if (ide) ide.select(id);
+            setStatus(t('Arduino elegido. Su sketch se edita en la pestaña Arduino.'));
+          },
+          onSelectChip: id => { S.selChip = id; S.selWire = null; S.selBus = null; renderSide(); renderViews(); },
           onZoneDone: aplicado => {
             syncZone3d(false);
             if (aplicado) setStatus(t('Vista acercada a la zona.'));
           }
         });
         view3d.render(S.board, S.values, {
-          selectedChip: S.selChip, selectedWire: S.selWire, highlightNet: highlightNet(),
+          selectedChip: S.selChip, selectedWire: S.selWire, selectedBus: S.selBus, highlightNet: highlightNet(),
       netState: net => netState(S.lab, net)
         });
+        if (S.cable3d === 'staple') view3d.setCableStyle('staple');
         /* Handle de sólo lectura para las sondas: el 3D es WebGL y no
            hay DOM que consultar para saber qué se dibujó. */
         window.__bw3d = view3d;
@@ -2026,7 +2312,7 @@ function setView(name) {
     } else {
       view3d.setActive(true);
       view3d.render(S.board, S.values, {
-        selectedChip: S.selChip, selectedWire: S.selWire, highlightNet: highlightNet(),
+        selectedChip: S.selChip, selectedWire: S.selWire, selectedBus: S.selBus, highlightNet: highlightNet(),
       netState: net => netState(S.lab, net)
       });
     }
@@ -2075,11 +2361,43 @@ function markCustom() {
 /* Añadir un integrado. Entra en los dos sitios a la vez: se monta en la
    placa (donde se cablea pata a pata) y se dibuja en el esquemático con
    su símbolo. Son la misma pieza: `link` es el hilo que los une. */
-function addLabChip(chipId) {
+/* ¿Caben `width` columnas a partir de `col` en esta banda? Es la regla
+   de `chipFits()`, pero para una pieza que todavía no existe: soltar en
+   el 3D y en el 2D necesita saberlo ANTES de crearla. */
+function freeSlotFor(width, col, band) {
+  const b = Math.max(0, Math.round(band || 0));
+  if (col < 1 || col + width - 1 > 62) return false;
+  for (const c of S.lab.comps) {
+    if ((c.band || 0) !== b) continue;
+    let cw = 0;
+    if (c.kind === 'chip') {
+      const def = chipDef(c.type);
+      cw = def ? Math.ceil(def.pins / 2) : 7;
+    } else if (c.kind === 'module') {
+      cw = Math.ceil((boardPins(c).length || 14) / 2);
+    } else continue;
+    if (col <= c.col + cw - 1 && col + cw - 1 >= c.col) return false;
+  }
+  return true;
+}
+
+function addLabChip(chipId, at = null) {
   if (lockedOut()) return;
   if (!chipId || !chipDef(chipId)) return;
   const def = chipDef(chipId);
-  const slot = nextFreeSlot(Math.ceil(def.pins / 2));
+  const half = Math.ceil(def.pins / 2);
+  /* Si viene de arrastrar y soltar, cae donde se suelta; si ahí no cabe,
+     al primer hueco libre. Colocarla encima de otra sería conectar patas
+     que nadie ha cableado. */
+  let slot = null;
+  let aviso = '';
+  if (at && Number.isFinite(at.col)) {
+    const want = Math.max(1, Math.min(BOARD.cols - half, Math.round(at.col)));
+    const band = Math.max(0, Math.round(at.band || 0));
+    if (freeSlotFor(half, want, band)) slot = { col: want, band };
+    else aviso = t('Ahí no cabe: otro integrado ocupa esos huecos. Se coloca en el primer hueco libre.');
+  }
+  if (!slot) slot = nextFreeSlot(half);
   const chip = addChip(S.lab, chipId, slot.col, true, slot.band);
   const comp = placeChipOnSchematic(chipId);
   if (comp) chip.link = comp.id;
@@ -2088,9 +2406,24 @@ function addLabChip(chipId) {
   recalc();
   renderAll();
   commit('add');
-  setStatus(t('Integrado {name} añadido al esquemático y a la placa, en la columna {col}.',
-    { name: chipDef(chipId).name, col: chip.col }));
+  setStatus(aviso || t('Integrado {name} añadido al esquemático y a la placa, en la columna {col}.',
+    { name: chipDef(chipId).name, col: chip.col }), !!aviso);
   afterBoardEdit();
+}
+
+/* Soltar algo de la paleta sobre la placa. La vista dice dónde cae; la
+   aplicación decide qué significa. Es el único camino para las dos
+   vistas: si mañana hay una tercera, sólo tiene que saber decir
+   `dropAt()`. */
+function dropOnBoard(name, ev) {
+  const item = S.drag;
+  S.drag = null;
+  if (!item) return;
+  const view = name === '2d' ? view2d : view3d;
+  const at = view && view.dropAt ? view.dropAt(ev.clientX, ev.clientY) : null;
+  if (item.kind === 'chip') addLabChip(item.id, at);
+  else if (item.kind === 'part') addPart(item.id);
+  else if (item.kind === 'lib') placeLibOnSchematic(item.id);
 }
 
 /* Coloca el símbolo de un integrado en el plano, a la derecha de lo que
@@ -2167,6 +2500,7 @@ function addPart(kind) {
   else if (kind === 'clk') comp = addClock(S.lab);
   else if (kind === 'led') comp = addLed(S.lab);
   else if (kind === 'display') comp = addDisplay(S.lab);
+  else if (kind === 'uno') comp = addMcu(S.lab, DEFAULT_SKETCH);
   else if (kind === 'vcc') comp = addVcc(S.lab);
   else if (kind === 'gnd') comp = addGnd(S.lab);
   if (!comp) return;
@@ -2175,10 +2509,14 @@ function addPart(kind) {
   commit('add');
   const names = {
     sw: 'Interruptor', btn: 'Pulsador', clk: 'Reloj', led: 'LED',
-    display: 'Visualizador de 7 segmentos', vcc: 'VCC', gnd: 'GND'
+    display: 'Visualizador de 7 segmentos', vcc: 'VCC', gnd: 'GND', uno: 'Arduino Uno'
   };
-  setStatus(t('{name} añadido.', { name: t(names[kind]) }));
+  setStatus(kind === 'uno'
+    ? t('Arduino Uno añadido debajo de la protoboard. Escribe su sketch en la pestaña Arduino.')
+    : t('{name} añadido.', { name: t(names[kind]) }));
+  if (kind === 'uno' && ide) ide.select(comp.id);
   afterBoardEdit();
+  return comp;
 }
 
 /* Banco de `n` piezas iguales en la tira. Un solo `commit` y un solo
@@ -2251,12 +2589,75 @@ function togglePart(compId) {
   afterInput();
 }
 
+/* ---------- osciloscopio de señales digitales ----------
+   La ventana se crea la primera vez que se pide y no antes: quien no la
+   abre no paga ni un nodo. `readNet` es lo único que la ventana sabe del
+   motor —de qué valor está una red ahora mismo—, y con eso dibuja. */
+let scopeWin = null;
+
+function ensureScope() {
+  if (scopeWin) return scopeWin;
+  scopeWin = createScope({
+    onCsv(texto) {
+      if (!texto) { setStatus(t('El osciloscopio no tiene muestras todavía.'), true); return; }
+      downloadText(texto, 'osciloscopio-digital.csv', 'text/csv;charset=utf-8');
+      setStatus(t('Trazas del osciloscopio descargadas.'));
+    }
+  });
+  /* Asa de sólo lectura para las sondas, como `__bwlab` o `__bw3d`: la
+     ventana vive en el DOM, pero sus canales y su caja no se pueden
+     preguntar sin esto. */
+  window.__bwscope = scopeWin;
+  return scopeWin;
+}
+
+/* Un canal por red, con el nombre de la red por rótulo. Si la red ya
+   está en la ventana no se duplica: se abre y se señala. */
+function addScopeChannel(net, label) {
+  if (!net) return null;
+  const sc = ensureScope();
+  const c = sc.addChannel({ net, label: label || net });
+  sc.open();
+  if (!c) { setStatus(t('El osciloscopio ya tiene {n} canales: quita uno para añadir otro.', { n: sc.channels().length }), true); return null; }
+  setStatus(t('{name} añadido al osciloscopio.', { name: c.label }));
+  return c;
+}
+
+/* Una muestra de cada canal, con los valores que acaba de resolver el
+   motor. Se llama donde se llamaba `sampleScopes()`: la ventana enseña
+   exactamente lo que el simulador acaba de dar, no una onda inventada. */
+function sampleScopeWin() {
+  if (!scopeWin || !scopeWin.isOpen() || !scopeWin.channels().length) return;
+  const vals = S.values;
+  scopeWin.sample(net => (vals && vals.get(net) ? 1 : 0));
+}
+
+/* La ventana abierta con los canales de un osciloscopio del plano: sus
+   entradas son las redes que ya está mirando. Es lo que hace el botón
+   «Abrir en el osciloscopio» del panel. */
+function openScopeFor(comp) {
+  if (!comp) return;
+  const nets = buildNets(S.circuit);
+  const n = Math.max(1, Math.min(8, comp.nIns || 4));
+  const sc = ensureScope();
+  for (let i = 0; i < n; i++) {
+    const net = netAt(S.circuit, nets, comp, i);
+    if (net) sc.addChannel({ net, label: t('Canal {n}', { n: i + 1 }) + ' · ' + net });
+  }
+  sc.open();
+  setStatus(t('Osciloscopio abierto con los canales de esta pieza.'));
+}
+
 /* ---------- osciloscopio ----------
    La traza no la calcula el motor: la MIDE la aplicación en cada paso,
    leyendo las redes que llegan a los canales. Así el osciloscopio
    enseña exactamente lo que el simulador acaba de resolver, y no una
    onda inventada al lado. */
 function sampleScopes() {
+  /* La ventana flotante se muestrea SIEMPRE, tenga o no un osciloscopio
+     del plano: sus canales son redes sueltas y no dependen de que haya
+     una pieza mirándolas. Va antes del `return` de abajo a propósito. */
+  sampleScopeWin();
   const c = S.circuit;
   if (!c) return;
   const scopes = c.comps.filter(x => x.kind === 'lib' && x.lib === 'oscilloscope');
@@ -2283,6 +2684,8 @@ function clearScopes() {
 
 function afterInput() {
   recalc();
+  /* Un pulsador o un interruptor puede ser la interrupción de un Arduino. */
+  if (ide) ide.sense();
   sampleScopes();
   renderViews();
   renderSide();
@@ -2339,7 +2742,34 @@ function stopRun() {
   }
 }
 
-/* Cablear: primer extremo, segundo extremo. */
+/* Punto de paso del cable que se está tendiendo: el agujero pulsado se
+   guarda como pliegue y el cable sigue. Es el gesto del `WiringTool` de
+   CRUMB, donde cada clic añade un punto a `wirePoints` en vez de cerrar
+   el cable.
+
+   Se guarda en coordenadas de PLACA y no como agujero: el pliegue es un
+   doblez del hilo, no una conexión. El cable pasa por encima del agujero
+   y sólo une sus dos extremos, igual que en una protoboard de verdad. */
+function addWireVia(hole) {
+  if (lockedOut()) return;
+  if (!S.pendingPin || !hole) return;
+  const p = hole.rail
+    ? railXY(hole.rail, hole.row === '+' ? '+' : '−', hole.col, hole.band || 0)
+    : holeXY(hole.col, hole.row, hole.band || 0);
+  /* Se guarda el agujero además de la coordenada: el pliegue es un doblez
+     Y una conexión. Un puente que pasa por un agujero está enchufado en
+     él, así que une su tira; sin el agujero sería un simple adorno. */
+  S.wireVia.push({
+    x: p.x, y: p.y,
+    col: hole.col, row: hole.row, band: hole.band || 0,
+    ...(hole.rail ? { rail: hole.rail } : {})
+  });
+  if (view2d) view2d.setCableVia(S.wireVia);
+  if (view3d) view3d.setCableVia(S.wireVia);
+  setStatus(t('Pliegue {n} puesto. Sigue cableando o cierra en una pata.', { n: S.wireVia.length }));
+}
+
+/* Cablear: primer extremo, pliegues opcionales y segundo extremo. */
 function pickPin(pin) {
   if (lockedOut()) return;
   if (!pin || !pin.comp) return;
@@ -2347,58 +2777,286 @@ function pickPin(pin) {
 
   if (!a) {
     S.pendingPin = { comp: pin.comp, pin: pin.pin };
-    if (view2d) view2d.setCableFrom(S.pendingPin);
+    S.wireVia = [];
+    /* El modo cable del 2D es lo que hace que los agujeros se puedan
+       pulsar: sin él, `.d2-hole` tiene `pointer-events:none` y no hay
+       forma de doblar el cable. */
+    if (view2d) {
+      view2d.setCableMode(true);
+      view2d.setCableFrom(S.pendingPin);
+      view2d.setCableVia([]);
+    }
     /* El 3D necesita el mismo primer extremo para dibujar su cable de
        goma hasta el agujero que hay debajo del puntero. */
-    if (view3d) view3d.setCableFrom(S.pendingPin);
+    if (view3d) {
+      view3d.setCableFrom(S.pendingPin);
+      view3d.setCableVia([]);
+    }
     /* Repintar aquí es lo que enciende la red del primer extremo: el
        resaltado sale de `pendingPin`, y sin este `renderViews` no se
        vería hasta el siguiente cambio. */
     renderViews();
-    setStatus(t('Primer extremo elegido. Pulsa otra pata.'));
+    setStatus(t('Primer extremo elegido. Pulsa otra pata; un agujero dobla el cable y un doble clic lo termina ahí.'));
     return;
   }
 
-  S.pendingPin = null;
-  if (view2d) view2d.clearCable();
-  if (view3d) view3d.setCableFrom(null);
-
   if (a.comp === pin.comp && a.pin === pin.pin) { renderViews(); return; }
+  closeCable(pin);
+}
 
-  const w = addWire(S.lab, a, pin);
+/* Cerrar el cable en `b`, que puede ser una pata o un agujero libre. Lo
+   usan las dos formas de terminar: pulsar una pata y hacer doble clic en
+   un agujero. */
+function closeCable(b) {
+  const a = S.pendingPin;
+  const via = S.wireVia.slice();
+  S.pendingPin = null;
+  S.wireVia = [];
+  if (view2d) { view2d.clearCable(); view2d.setCableMode(false); }
+  if (view3d) { view3d.setCableFrom(null); view3d.setCableVia([]); }
+  if (!a) { renderViews(); return; }
+
+  const w = addWire(S.lab, a, b, via);
   if (!w) {
     setStatus(t('Ese cable ya existe.'), true);
     renderViews();
     return;
   }
   markCustom();
-  /* El cable vuelve al esquemático si las dos puntas son patas del
-     circuito; si no, se queda en la placa y ya está. */
-  const alPlano = pushWireToCircuit(a, pin);
+  /* Al esquemático sólo vuelve lo que va de pata a pata: un cable que
+     termina en un agujero no tiene pata al otro lado que dibujar. */
+  const dosPatas = b.comp != null && a.comp != null;
+  const alPlano = dosPatas ? pushWireToCircuit(a, b) : false;
   recalc();
   if (alPlano && syncTableFromCircuit()) recalc();
   renderAll();
   commit('wire');
-  setStatus(alPlano
-    ? t('Cable añadido al esquemático y a la tabla.')
-    : t('Cable añadido a la placa. Esa pata no tiene equivalente en el esquemático, así que el plano no cambia.'));
+  if (!dosPatas) {
+    setStatus(t('Cable empalmado en un agujero libre: queda unido a su tira.'));
+  } else {
+    setStatus(alPlano
+      ? t('Cable añadido al esquemático y a la tabla.')
+      : t('Cable añadido a la placa. Esa pata no tiene equivalente en el esquemático, así que el plano no cambia.'));
+  }
   /* Con «La placa manda», además de empujar el cable se rehace el plano
      entero desde la placa: así el esquemático es SIEMPRE lo que hay montado. */
   afterBoardEdit();
 }
 
+/* Doble clic en un agujero: el cable termina AHÍ en vez de doblar. Es el
+   empalme: la punta queda enchufada en la tira de ese agujero, que es lo
+   que hace un jumper cuando se mete en un hueco libre. */
+function finishWireAtHole(hole) {
+  if (lockedOut() || !S.pendingPin || !hole) return;
+  const end = hole.rail
+    ? { rail: hole.rail, row: hole.row === '+' ? '+' : '\u2212', col: hole.col, band: hole.band || 0 }
+    : { col: hole.col, row: hole.row, band: hole.band || 0 };
+  /* El doble clic ya ha dejado un pliegue en ese agujero (el primer clic
+     lo puso): se quita, que si no el cable acaba con un codo de más. */
+  S.wireVia = S.wireVia.filter(v =>
+    !(v.col === end.col && v.row === end.row && (v.band || 0) === (end.band || 0)));
+  closeCable(end);
+}
+
 function selectWire(id) {
   S.selWire = id;
+  S.selBus = null;
   S.selChip = null;
   renderSide();
   renderViews();
+}
+
+/* Un bus se elige entero: no es un cable, es el grupo. */
+function selectBus(id) {
+  S.selBus = id;
+  S.selWire = null;
+  S.selChip = null;
+  renderSide();
+  renderViews();
+}
+
+/* «Agrupar en bus»: coge la racha de cables paralelos del cable elegido
+   —los que van entre los mismos dos sitios con el mismo desplazamiento
+   de pata— y los dibuja como una sola línea con derivaciones. No toca
+   ninguna red: el bus es cómo se ve el cable plano, no otra conexión. */
+function groupSelectedWire() {
+  if (lockedOut()) return;
+  if (!S.selWire) return;
+  const run = busRun(S.lab, S.selWire);
+  if (run.length < 2) {
+    setStatus(t('Para hacer un bus hacen falta al menos dos cables en paralelo entre los mismos dos puntos.'), true);
+    return;
+  }
+  const bus = addBus(S.lab, run.map(w => w.id));
+  if (!bus) {
+    setStatus(t('Esos cables no se pueden agrupar: alguno ya va en otro bus.'), true);
+    return;
+  }
+  S.selBus = bus.id;
+  S.selWire = null;
+  markCustom();
+  /* `recalc` es lo que vuelve a pasar el laboratorio a las vistas (y lo
+     que lo guarda). Sin él, el bus existiría en el modelo y no en la
+     pantalla: el fallo más tonto y más difícil de ver de todos. */
+  recalc();
+  renderAll();
+  commit('bus');
+  setStatus(t('{n} cables agrupados en un bus. Supr lo borra; «Deshacer bus» deja los cables sueltos.', { n: run.length }));
+}
+
+function ungroupSelectedBus(id = null) {
+  if (lockedOut()) return;
+  const busId = id || S.selBus || (S.selWire ? (busOfWire(S.lab, S.selWire) || {}).id : null);
+  if (!busId) return;
+  if (!ungroupBus(S.lab, busId)) return;
+  S.selBus = null;
+  markCustom();
+  recalc();
+  renderAll();
+  commit('bus');
+  setStatus(t('Bus deshecho: los cables vuelven a ir sueltos.'));
+}
+
+/* ---------- menú contextual de la placa ----------
+   Lo que en CRUMB se hace con el botón derecho: girar, duplicar, borrar,
+   agrupar. Se crea una sola vez y se rellena por uso; las acciones viven
+   en el elemento (`_items`) y no en el cierre del `click`, para no ir
+   acumulando oyentes cada vez que se abre. */
+let ctxMenu = null;
+function ctxClose() {
+  if (!ctxMenu) return;
+  ctxMenu.hidden = true;
+  ctxMenu.innerHTML = '';
+  ctxMenu._items = [];
+}
+function ctxOpen(ev, items) {
+  const list = items.filter(Boolean);
+  if (!list.length) { ctxClose(); return; }
+  if (!ctxMenu) {
+    ctxMenu = document.createElement('div');
+    ctxMenu.className = 'ctx-menu';
+    ctxMenu.hidden = true;
+    ctxMenu.setAttribute('role', 'menu');
+    document.body.appendChild(ctxMenu);
+    /* Se cierra al pulsar fuera (en captura, para que el clic no llegue
+       además al lienzo y seleccione otra cosa) y con Escape. */
+    document.addEventListener('pointerdown', e => {
+      if (!ctxMenu.hidden && !ctxMenu.contains(e.target)) ctxClose();
+    }, true);
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && !ctxMenu.hidden) { e.stopPropagation(); ctxClose(); }
+    }, true);
+    window.addEventListener('blur', ctxClose);
+    ctxMenu.addEventListener('click', e => {
+      const b = e.target.closest('[data-ctx]');
+      if (!b) return;
+      const item = (ctxMenu._items || [])[Number(b.getAttribute('data-ctx'))];
+      ctxClose();
+      if (item && item.run) item.run();
+    });
+  }
+  ctxMenu._items = list;
+  ctxMenu.innerHTML = list.map((it, i) => it.sep
+    ? '<div class="ctx-sep"></div>'
+    : `<button class="ctx-item${it.danger ? ' danger' : ''}" type="button" role="menuitem" data-ctx="${i}">` +
+      `${escapeHtml(it.label)}</button>`).join('');
+  ctxMenu.hidden = false;
+  ctxMenu.style.left = '0px';
+  ctxMenu.style.top = '0px';
+  const r = ctxMenu.getBoundingClientRect();
+  ctxMenu.style.left = Math.max(4, Math.min(ev.clientX, window.innerWidth - r.width - 8)) + 'px';
+  ctxMenu.style.top = Math.max(4, Math.min(ev.clientY, window.innerHeight - r.height - 8)) + 'px';
+}
+
+/* Quitar una pieza de la placa (interruptor, LED, display…). Si venía del
+   plano, se va de los dos sitios: dejarla en el esquemático sería un
+   fantasma que vuelve a montarse en el siguiente recálculo. */
+function deletePart(id) {
+  if (lockedOut()) return;
+  const comp = compById(S.lab, id);
+  if (!comp) return;
+  if (comp.link) removeCircuitComp(S.circuit, comp.link);
+  removeComp(S.lab, id);
+  markCustom();
+  recalc();
+  afterBoardEdit();
+  renderAll();
+  commit('delete');
+  setStatus(t('Pieza quitada de la placa.'));
+}
+
+/* Qué se puede hacer con lo que se ha pulsado con el botón derecho. La
+   vista sólo dice QUÉ y DÓNDE; la lista de acciones se arma aquí. */
+function showBoardContext(hit) {
+  if (!hit || lockedOut()) return;
+  const ev = { clientX: hit.clientX, clientY: hit.clientY };
+  if (hit.kind === 'chip') {
+    if (!compById(S.lab, hit.id)) return;
+    ctxOpen(ev, [
+      { label: t('Girar 180°'), run: () => rotateChip(hit.id) },
+      { label: t('Duplicar'), run: () => duplicateChip(hit.id) },
+      { sep: true },
+      { label: t('Seleccionar'), run: () => { S.selChip = hit.id; S.selWire = null; S.selBus = null; renderSide(); renderViews(); } },
+      { label: t('Borrar'), danger: true, run: () => { S.selChip = hit.id; S.selWire = null; S.selBus = null; deleteSelection(); } }
+    ]);
+    return;
+  }
+  if (hit.kind === 'wire') {
+    if (!S.lab.wires.some(w => w.id === hit.id)) return;
+    const bus = busOfWire(S.lab, hit.id);
+    const run = busRun(S.lab, hit.id);
+    /* El canal del osciloscopio es la RED del cable, no el cable: dos
+       cables de la misma red son el mismo nodo y dibujarlos dos veces
+       sería engañar con dos ondas iguales. */
+    const bw = S.board ? S.board.wires.find(x => x.id === hit.id) : null;
+    ctxOpen(ev, [
+      bus
+        ? { label: t('Deshacer bus'), run: () => ungroupSelectedBus(bus.id) }
+        : run.length > 1
+          ? { label: t('Agrupar {n} cables en bus', { n: run.length }), run: () => { selectWire(hit.id); groupSelectedWire(); } }
+          : null,
+      { label: t('Añadir al osciloscopio'), run: () => addScopeChannel(bw && bw.net, bw && bw.net) },
+      { sep: true },
+      { label: t('Borrar cable'), danger: true, run: () => { selectWire(hit.id); deleteSelection(); } }
+    ]);
+    return;
+  }
+  if (hit.kind === 'bus') {
+    if (!(S.lab.buses || []).some(b => b.id === hit.id)) return;
+    ctxOpen(ev, [
+      { label: t('Deshacer bus'), run: () => ungroupSelectedBus(hit.id) },
+      { label: t('Borrar bus'), danger: true, run: () => { S.selBus = hit.id; S.selWire = null; S.selChip = null; deleteSelection(); } }
+    ]);
+    return;
+  }
+  if (hit.kind === 'part') {
+    const comp = compById(S.lab, hit.id);
+    if (!comp) return;
+    const conmuta = comp.kind === 'switch' || comp.kind === 'button' || comp.kind === 'clock';
+    ctxOpen(ev, [
+      conmuta ? { label: t('Cambiar valor'), run: () => togglePart(hit.id) } : null,
+      { label: t('Borrar'), danger: true, run: () => deletePart(hit.id) }
+    ]);
+  }
 }
 
 /* Supr: quitar lo seleccionado (un cable o un integrado). */
 function deleteSelection() {
   if (lockedOut()) return;
   let alPlano = false;
-  if (S.selWire) {
+  if (S.selBus) {
+    /* Supr sobre un bus se lo lleva entero, cables incluidos: es lo que
+       espera quien dibujó un cable plano y quiere quitarlo de una vez. */
+    const bus = (S.lab.buses || []).find(b => b.id === S.selBus);
+    if (bus) {
+      for (const id of [...bus.wires]) {
+        const w = S.lab.wires.find(x => x.id === id);
+        if (w && pullWireFromCircuit(w.a, w.b)) alPlano = true;
+      }
+      removeBus(S.lab, S.selBus);
+    }
+    S.selBus = null;
+  } else if (S.selWire) {
     const w = S.lab.wires.find(x => x.id === S.selWire);
     if (w) alPlano = pullWireFromCircuit(w.a, w.b);
     removeWire(S.lab, S.selWire);
@@ -2430,6 +3088,7 @@ function resetLab() {
   S.chipCols = {};
   S.selChip = null;
   S.selWire = null;
+  S.selBus = null;
   S.pendingPin = null;
   stopRun();
   recalc();
@@ -2454,6 +3113,7 @@ const FILE_VERSION = 1;
 function digitalSnapshot() {
   return {
     app: FILE_APP, kind: FILE_KIND, v: FILE_VERSION,
+    pinmap: PINMAP_VERSION,
     savedAt: new Date().toISOString(),
     table: {
       nVars: S.nVars, nOuts: S.nOuts, impl: S.impl,
@@ -2468,8 +3128,10 @@ function digitalSnapshot() {
     },
     lab: {
       custom: !!S.labCustom,
-      comps: S.lab.comps.map(c => JSON.parse(JSON.stringify(c))),
-      wires: S.lab.wires.map(w => ({ id: w.id, a: { ...w.a }, b: { ...w.b } })),
+      /* Sin los campos privados (`_mcu`, `_def`…): el micro en marcha de
+         un Arduino no es parte del montaje y no puede viajar al archivo. */
+      comps: S.lab.comps.map(c => JSON.parse(JSON.stringify(plainComp(c)))),
+      wires: S.lab.wires.map(w => ({ id: w.id, a: { ...w.a }, b: { ...w.b }, via: (w.via || []).map(p => ({ x: p.x, y: p.y })) })),
       counters: { ...S.lab.counters },
       seq: S.lab.seq
     },
@@ -2521,6 +3183,13 @@ function projectSnapshot() {
     sheets
   };
 }
+
+/* El proyecto de esta página tal como está AHORA. `localStorage` no
+   sirve para eso: mientras el montaje y el circuito son la traducción
+   automática de la tabla, `saveLab()`/`saveCircuit()` borran sus claves
+   y el proyecto entero vive en memoria. Lo usa `collectProject()` (el
+   engranaje y la capa de cuenta) para no exportar un archivo vacío. */
+registerProjectSnapshot('digital', projectSnapshot);
 
 function exportProjectFile(name) {
   const base = String(name || 'proyecto-digital').trim() || 'proyecto-digital';
@@ -2577,6 +3246,16 @@ function exportVhdl() {
    circuito de breadwire, en vez de dejar el editor a medias. */
 function applySnapshot(data) {
   if (!data || data.app !== FILE_APP || data.kind !== FILE_KIND) return false;
+  /* Un archivo guardado antes del patillaje del datasheet: sus cables a
+     integrados se pasan a las patas nuevas (por nombre de pata). */
+  if (data.pinmap !== PINMAP_VERSION) {
+    data = JSON.parse(JSON.stringify(data));
+    if (data.lab) noteMigration(migrateLabData(data.lab, PIN_MIGRATION));
+    if (data.circuit) noteMigration(migrateCircuitData(data.circuit, PIN_MIGRATION));
+    for (const c of Object.values(data.sheets || {})) noteMigration(migrateCircuitData(c, PIN_MIGRATION));
+    for (const sub of Object.values(data.subs || {})) if (sub && sub.circuit) noteMigration(migrateCircuitData(sub.circuit, PIN_MIGRATION));
+    announceMigration();
+  }
   const tb = data.table || {};
   const nVars = Number(tb.nVars);
   const nOuts = Number(tb.nOuts);
@@ -2626,6 +3305,7 @@ function applySnapshot(data) {
   S.selComp = null;
   S.selChip = null;
   S.selWire = null;
+  S.selBus = null;
   S.pendingPin = null;
   stopRun();
 
@@ -2644,10 +3324,13 @@ function applySnapshot(data) {
     ? lab.comps.filter(c => c && (c.kind || chipDef(c.type)))
     : [];
   if (lab.custom && comps.length) {
+    /* Abrir otro montaje para los Arduino que estuvieran corriendo: su
+       sketch es el del montaje que se cierra. */
+    if (ide) ide.stopAll();
     const fresh = createLab();
     fresh.comps = comps.map(c => {
       const def = chipDef(c.type);
-      return { ...c, state: c.state || (def && def.init ? def.init() : null) };
+      return { ...plainComp(c), state: c.state || (def && def.init ? def.init() : null) };
     });
     fresh.wires = (lab.wires || []).filter(w => w && w.a && w.b);
     fresh.counters = lab.counters || {};
@@ -2695,7 +3378,10 @@ function labForHistory(lab) {
       for (const k of Object.keys(c)) if (k.charAt(0) !== '_') o[k] = clone(c[k]);
       return o;
     }),
-    wires: lab.wires.map(w => ({ id: w.id, a: { ...w.a }, b: { ...w.b } })),
+    wires: lab.wires.map(w => ({ id: w.id, a: { ...w.a }, b: { ...w.b }, via: (w.via || []).map(p => ({ x: p.x, y: p.y })) })),
+    /* Los buses también son un paso del historial: sin ellos, deshacer
+       cualquier cosa devolvía los cables pero deshacía el grupo. */
+    buses: (lab.buses || []).map(b => ({ id: b.id, wires: [...b.wires] })),
     counters: { ...lab.counters },
     seq: lab.seq
   };
@@ -2758,7 +3444,13 @@ function histApply(data) {
     const def = chipDef(c.type);
     return { ...clone(c), state: c.state ? clone(c.state) : (def && def.init ? def.init() : null) };
   });
-  lab.wires = data.lab.wires.map(w => ({ id: w.id, a: { ...w.a }, b: { ...w.b } }));
+  lab.wires = data.lab.wires.map(w => ({ id: w.id, a: { ...w.a }, b: { ...w.b }, via: (w.via || []).map(p => ({ x: p.x, y: p.y })) }));
+  /* Un bus del historial cuyos cables ya no estén se descarta: es la
+     misma regla que al cargar del disco. */
+  const histWireIds = new Set(lab.wires.map(w => w.id));
+  lab.buses = ((data.lab && data.lab.buses) || [])
+    .map(b => ({ id: b.id, wires: (b.wires || []).filter(id => histWireIds.has(id)) }))
+    .filter(b => b.wires.length >= 2);
   lab.counters = { ...data.lab.counters };
   lab.seq = data.lab.seq || 0;
   for (const c of lab.comps) {
@@ -2775,6 +3467,7 @@ function histApply(data) {
   S.selComp = null;
   S.selChip = null;
   S.selWire = null;
+  S.selBus = null;
   S.pendingPin = null;
   stopRun();
   recalc();
@@ -3089,13 +3782,24 @@ function toggleGuide(force) {
    contador no comparten la cuenta. */
 const SUBS_KEY = 'wireboard.digital.subs.v1';
 
+/* Los subcircuitos se guardan como un objeto suelto (sin campo de
+   versión), así que la marca del patillaje va en su propia clave. */
+const SUBS_PINMAP_KEY = SUBS_KEY + '.pinmap';
+
 function saveSubs() {
-  try { localStorage.setItem(SUBS_KEY, JSON.stringify(S.subs || {})); } catch (_) { /* sin sitio */ }
+  try {
+    localStorage.setItem(SUBS_KEY, JSON.stringify(S.subs || {}));
+    localStorage.setItem(SUBS_PINMAP_KEY, String(PINMAP_VERSION));
+  } catch (_) { /* sin sitio */ }
+  announceChange('digital');
 }
 
 function readSubs() {
   try {
     const data = JSON.parse(localStorage.getItem(SUBS_KEY) || '{}');
+    if (data && typeof data === 'object' && localStorage.getItem(SUBS_PINMAP_KEY) !== String(PINMAP_VERSION)) {
+      for (const sub of Object.values(data)) if (sub && sub.circuit) noteMigration(migrateCircuitData(sub.circuit, PIN_MIGRATION));
+    }
     return data && typeof data === 'object' ? data : {};
   } catch (_) { return {}; }
 }
@@ -3150,16 +3854,21 @@ const SHEETS_KEY = 'wireboard.digital.sheets.v1';
 function saveSheets() {
   try {
     localStorage.setItem(SHEETS_KEY, JSON.stringify({
+      pinmap: PINMAP_VERSION,
       sheets: S.sheets || {}, name: S.sheetName, main: S.mainSheet,
       order: S.sheetOrder || []
     }));
   } catch (_) { /* sin sitio */ }
+  announceChange('digital');
 }
 
 function readSheets() {
   try {
     const d = JSON.parse(localStorage.getItem(SHEETS_KEY) || '{}');
     if (!d || typeof d !== 'object') return null;
+    if (d.pinmap !== PINMAP_VERSION && d.sheets) {
+      for (const sh of Object.values(d.sheets)) if (sh && sh.circuit) noteMigration(migrateCircuitData(sh.circuit, PIN_MIGRATION));
+    }
     return {
       sheets: d.sheets && typeof d.sheets === 'object' ? d.sheets : {},
       name: typeof d.name === 'string' ? d.name : 'main',
@@ -3618,7 +4327,9 @@ function bind() {
   $('btnGen2').addEventListener('click', gen);
 
   /* Guardar y abrir: el archivo lleva tabla, montaje y estado. */
-  el.btnSaveFile.addEventListener('click', saveToFile);
+  /* Sin el evento: `saveToFile(name)` tomaba el clic por el nombre y el
+     archivo salía como «[object PointerEvent].json». */
+  el.btnSaveFile.addEventListener('click', () => saveToFile());
   el.btnOpenFile.addEventListener('click', () => el.fileOpen.click());
   el.fileOpen.addEventListener('change', () => {
     const file = el.fileOpen.files && el.fileOpen.files[0];
@@ -3866,6 +4577,20 @@ function bind() {
   for (const id of ['btnAddLedBank', 'btnAddLedBank3']) {
     const b = $(id); if (b) b.addEventListener('click', () => addPart('led8'));
   }
+  for (const id of ['btnAddUno', 'btnAddUno3']) {
+    const b = $(id); if (b) b.addEventListener('click', () => addPart('uno'));
+  }
+  /* Forma de los cables del 3D: arco (la de siempre) o grapa (la de CRUMB). */
+  const cab3 = $('cable3Sel');
+  if (cab3) {
+    cab3.addEventListener('change', () => {
+      S.cable3d = cab3.value === 'staple' ? 'staple' : 'arc';
+      if (view3d) view3d.setCableStyle(S.cable3d);
+      setStatus(S.cable3d === 'staple'
+        ? t('Cables en grapa: suben, cruzan a su altura y bajan, como los puentes de hilo rígido.')
+        : t('Cables en arco.'));
+    });
+  }
 
   /* Zoom por zona en la placa: el mismo gesto que la lupa del esquemático. */
   const z2 = $('btnZoom2d');
@@ -3989,6 +4714,44 @@ function bind() {
   if (v3) {
     v3.addEventListener('change', () => {
       if (view3d) view3d.setView(v3.value);
+    });
+  }
+
+  /* ---------- análisis del 3D (Voltaje / Corriente) ----------
+     CRUMB tiene un `AnalysisTool` que apaga el suelo y colorea por tensión
+     o por corriente. Aquí el dato lo pone `netLoad()` y la vista sólo
+     pinta; por eso el desplegable cambia el modo, repinta y actualiza la
+     leyenda, que es lo único que explica el color. */
+  const vm3 = $('viewMode3Sel');
+  if (vm3) {
+    vm3.addEventListener('change', () => {
+      S.viewMode3d = vm3.value === 'volt' || vm3.value === 'curr' ? vm3.value : 'std';
+      if (view3d) view3d.setViewMode(S.viewMode3d);
+      renderViews();
+      syncLegend();
+    });
+  }
+
+  const proj3 = $('btnProj3');
+  if (proj3) {
+    proj3.addEventListener('click', () => {
+      if (!view3d) return;
+      S.proj3d = S.proj3d === 'ortho' ? 'persp' : 'ortho';
+      view3d.setProjection(S.proj3d);
+      proj3.setAttribute('aria-pressed', S.proj3d === 'ortho' ? 'true' : 'false');
+      setStatus(S.proj3d === 'ortho'
+        ? t('Proyección ortogonal: sin escorzo, para contar columnas.')
+        : t('Proyección en perspectiva.'));
+    });
+  }
+
+  const grid3 = $('btnGrid3');
+  if (grid3) {
+    grid3.addEventListener('click', () => {
+      if (!view3d) return;
+      S.grid3d = !S.grid3d;
+      view3d.setGrid(S.grid3d);
+      grid3.setAttribute('aria-pressed', S.grid3d ? 'true' : 'false');
     });
   }
 
@@ -4173,8 +4936,14 @@ function bind() {
       return;
     }
 
+    /* Cable plano: agrupar los paralelos, o deshacerlo. */
+    const gb = ev.target.closest('[data-group-bus]');
+    if (gb) { groupSelectedWire(); return; }
+    const ub = ev.target.closest('[data-ungroup-bus]');
+    if (ub) { ungroupSelectedBus(ub.getAttribute('data-ungroup-bus')); return; }
+
     const li = ev.target.closest('[data-chip]');
-    if (li) { S.selChip = li.getAttribute('data-chip'); S.selWire = null; renderSide(); renderViews(); return; }
+    if (li) { S.selChip = li.getAttribute('data-chip'); S.selWire = null; S.selBus = null; renderSide(); renderViews(); return; }
 
     const part = ev.target.closest('[data-comp]');
     if (part && part.getAttribute('data-comp')) {
@@ -4191,6 +4960,16 @@ function bind() {
     if (sc) {
       const comp = circuitCompById(S.circuit, sc.getAttribute('data-scope-clear'));
       if (comp) { libState(comp).tr = []; renderAll(); commit('traza'); }
+      return;
+    }
+
+    /* Abrir la ventana grande con los canales de esta pieza. La traza del
+       panel se queda donde está: es el vistazo, y la ventana es el
+       detalle. */
+    const scOpen = ev.target.closest('[data-scope-open]');
+    if (scOpen) {
+      const comp = circuitCompById(S.circuit, scOpen.getAttribute('data-scope-open'));
+      if (comp) openScopeFor(comp);
       return;
     }
 
@@ -4405,9 +5184,15 @@ function bind() {
     const map = { 1: 'table', 2: 'sch', 3: '2d', 4: '3d' };
     if (map[ev.key]) { ev.preventDefault(); setView(map[ev.key]); return; }
     if (ev.key === 'Escape') {
+      /* Escape cancela el cable ENTERO, pliegues incluidos: es lo que
+         espera quien se ha equivocado de recorrido a mitad. */
+      const habia = S.pendingPin || (S.wireVia && S.wireVia.length);
       S.pendingPin = null;
-      if (view2d) view2d.clearCable();
+      S.wireVia = [];
+      if (view2d) { view2d.clearCable(); view2d.setCableMode(false); }
+      if (view3d) { view3d.setCableFrom(null); view3d.setCableVia([]); }
       renderViews();
+      if (habia) setStatus(t('Cable cancelado.'));
       return;
     }
     if (ev.key === 'Delete' || ev.key === 'Backspace') {
@@ -4424,6 +5209,30 @@ function bind() {
 }
 
 function initViews() {
+  const ideRoot = el.views.ide;
+  if (ideRoot && el.ctx.ide) {
+    ide = createIde({
+      root: ideRoot,
+      bar: el.ctx.ide,
+      getLab: () => S.lab,
+      addUno: code => {
+        if (lockedOut()) return null;
+        markCustom();
+        const c = addMcu(S.lab, code);
+        recalc();
+        renderAll();
+        commit('add');
+        setStatus(t('Arduino Uno añadido debajo de la protoboard. Cablea sus patas en el 2D o en el 3D.'));
+        return c;
+      },
+      /* El sketch es parte del montaje: se guarda con él. */
+      onCode: () => saveLab(),
+      refresh: refreshFromMcu,
+      setStatus
+    });
+    /* Sonda de sólo lectura para las pruebas de navegador. */
+    window.__bwide = ide;
+  }
   editor = createEditor(el.svgSch, {
     getCircuit: () => S.circuit,
     /* Supr en el plano sólo borra el plano. El editor escucha la misma
@@ -4484,18 +5293,62 @@ function initViews() {
     onChipMove: moveChip,
     onToggle: toggleInput,
     onPin: pickPin,
+    onHole: addWireVia,
+    onHoleEnd: finishWireAtHole,
     onPart: togglePart,
     onWire: selectWire,
-    onSelectChip: id => { S.selChip = id; S.selWire = null; renderSide(); renderViews(); },
+    onBus: selectBus,
+    onContext: showBoardContext,
+    onSelectChip: id => { S.selChip = id; S.selWire = null; S.selBus = null; renderSide(); renderViews(); },
     onZoneDone: aplicado => {
       syncZone2d(false);
       if (aplicado) setStatus(t('Vista acercada a la zona.'));
     }
   });
+  /* --- arrastrar y soltar: de la paleta a la placa --- */
+  /* En CRUMB se coge la pieza del estante y se suelta en la placa. Aquí
+     igual, en el 2D y en el 3D: la paleta dice QUÉ se arrastra y la
+     vista dice DÓNDE cae (`dropAt`). El clic sigue funcionando y la deja
+     en el primer hueco libre, que es más rápido cuando no importa dónde. */
+  if (el.palette) {
+    el.palette.addEventListener('dragstart', ev => {
+      const it = ev.target.closest && ev.target.closest('[data-drag-kind]');
+      if (!it) return;
+      S.drag = { kind: it.getAttribute('data-drag-kind'), id: it.getAttribute('data-drag-id') };
+      try {
+        ev.dataTransfer.effectAllowed = 'copy';
+        ev.dataTransfer.setData('text/plain', S.drag.id);
+      } catch (_) { /* sin dataTransfer: se usa S.drag */ }
+    });
+    el.palette.addEventListener('dragend', () => { S.drag = null; });
+  }
+  for (const name of ['2d', '3d']) {
+    const box = el.views[name];
+    if (!box) continue;
+    box.addEventListener('dragover', ev => {
+      if (!S.drag) return;
+      ev.preventDefault();
+      try { ev.dataTransfer.dropEffect = 'copy'; } catch (_) { /* nada */ }
+      box.classList.add('drop-ok');
+    });
+    box.addEventListener('dragleave', ev => {
+      if (!box.contains(ev.relatedTarget)) box.classList.remove('drop-ok');
+    });
+    box.addEventListener('drop', ev => {
+      ev.preventDefault();
+      box.classList.remove('drop-ok');
+      dropOnBoard(name, ev);
+    });
+  }
+
   /* Mismo handle de sólo lectura que el 3D, para las sondas: el aro del
      agujero y el cable de goma son SVG, pero saber CUÁL es el agujero
      bajo el puntero no se puede deducir del dibujo. */
   window.__bw2d = view2d;
+  /* El montaje vivo, de sólo lectura: lo lee la revisión del diseño
+     (`js/design/panel.js`), que también sirve al montaje automático,
+     el que no se guarda en localStorage. */
+  window.__bwlab = () => S.lab;
 }
 
 /* El botón «Zoom» del 2D y del 3D. Se enciende, se arrastra el recuadro y
@@ -5301,12 +6154,30 @@ function boot() {
      borraría la clave del montaje guardado. */
   const saved = readSavedLab();
   const savedCircuit = readSavedCircuit();
+  const savedTable = readSavedTable();
   loadExample('mayoria');
+  /* La tabla guardada va PRIMERO: es la fuente del circuito y de la
+     comprobación. Si además hay un circuito dibujado a mano, el
+     `syncTableFromCircuit()` de las dos líneas siguientes manda sobre
+     ella, que es la precedencia de siempre (lo dibujado gana). */
+  if (savedTable && applySavedTable(savedTable)) recalc();
   /* Un circuito guardado puede tener otra tabla que el ejemplo: si no se
      vuelve a dimensionar, la tabla se queda con las columnas del ejemplo
-     y las filas nuevas salen «undefined». */
-  if (savedCircuit && applyCircuitData(savedCircuit)) { syncTableFromCircuit(); recalc(); }
-  if (saved && applySavedLab(saved)) { syncTableFromCircuit(); recalc(); }
+     y las filas nuevas salen «undefined».
+
+     Pero solo manda si era DEL USUARIO. El que viene de la traducción
+     automática de la tabla es estado derivado y puede estar desfasado
+     (basta con tocar la tabla y no regenerar); aplicarlo congelaría el
+     montaje (`applyCircuitData` pone `S.custom = true`) y
+     `syncTableFromCircuit()` se llevaría por delante la tabla que se
+     acaba de restaurar. Lo mismo con el montaje: un laboratorio
+     automático se vuelve a deducir, no se restaura. Los archivos
+     guardados por la propia página no llevan `custom`, y para ellos
+     nada cambia. */
+  if (savedCircuit && savedCircuit.custom !== false && applyCircuitData(savedCircuit)) {
+    syncTableFromCircuit(); recalc();
+  }
+  if (saved && saved.custom !== false && applySavedLab(saved)) { syncTableFromCircuit(); recalc(); }
   setView('table');
   renderAll();
   /* El registro arranca con una línea de verdad —cuántas piezas y redes
@@ -5326,6 +6197,9 @@ function boot() {
      montar el ejemplo y el circuito guardado. Si se aplicara antes, el
      ejemplo no se cargaría y la página abriría vacía. */
   setLocked(readLock(), false);
+  /* Si al arrancar se pasó algún guardado al patillaje del datasheet, se
+     dice ahora, con la página ya montada. */
+  announceMigration();
 }
 
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);

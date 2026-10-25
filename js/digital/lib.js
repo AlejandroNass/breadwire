@@ -131,7 +131,7 @@ export function nextLib(comp, ins) {
 /* Componentes que guardan estado y sólo cambian con el flanco de reloj
    (RAM incluida; la ROM es combinacional). */
 export const SEQUENTIAL = new Set([
-  'dff', 'jkff', 'tff', 'srff', 'register', 'counter', 'shiftreg', 'ram', 'random',
+  'dff', 'jkff', 'tff', 'srff', 'register', 'counter', 'shiftreg', 'ram', 'eeprom', 'random',
   'matrix', 'keyboard', 'keypad', 'tty', 'terminal', 'rtc', 'ne555', 'programgen', 'ttl',
   'por'
 ]);
@@ -162,6 +162,11 @@ export function libState(comp) {
 
 export function resetLibState(comp) {
   const def = LIB_DEFS[comp.lib];
+  /* No volátil (p.ej. EEPROM): se conserva la memoria programada al
+     reiniciar; sólo se resetea si no había nada que conservar. */
+  if (def && def.nonVolatile && comp.state && typeof comp.state === 'object' && comp.state.mem) {
+    return;
+  }
   comp.state = def && def.init ? def.init(comp) : {};
 }
 
@@ -1201,6 +1206,45 @@ export const LIB_DEFS = {
         wrote = true;
       }
       return wrote;
+    }
+  },
+
+  /* EEPROM: RAM no volátil. Escribe en el flanco de CLK cuando WE y CE
+     están activos; la lectura es combinacional. La memoria SOBREVIVE al
+     botón «Reiniciar» porque `resetLibState` la respeta (`nonVolatile`).
+     Es la pieza que CRUMB programa con su «EEPROM Programmer» y que
+     breadwire no tenía. No copia nada del juego: es el mismo molde de la
+     RAM con un CE y la memoria persistente. */
+  eeprom: {
+    key: 'eeprom',
+    label: 'EEPROM',
+    cat: 'Memoria',
+    nonVolatile: true,
+    params: RAM_PARAMS,
+    pins: c => [IN('A', c.addrBits), IN('D', c.dataBits), IN('WE', 1), IN('CE', 1), IN('CLK', 1), OUT('Q', c.dataBits)],
+    init: () => ({ mem: [] }),
+    eval: (c, ins) => {
+      const st = libState(c);
+      const idx = ramIndex(c, ins[0] || 0);
+      const cur = idx < 0 ? 0 : (st.mem[idx] || 0);
+      /* Lectura antes de escribir: mientras WE y CE están activos se
+         enseña lo que había antes del flanco, no lo recién metido. */
+      if (c.transparente === false && st.holdSet && st.holdAt === idx &&
+          inputByName(c, ins, 'WE') && inputByName(c, ins, 'CE')) {
+        return [st.hold];
+      }
+      return [cur];
+    },
+    next: (c, ins) => {
+      const st = libState(c);
+      if (!inputByName(c, ins, 'WE') || !inputByName(c, ins, 'CE')) return false;
+      const idx = ramIndex(c, ins[0] || 0);
+      if (idx < 0) return false;
+      st.hold = st.mem[idx] || 0;
+      st.holdAt = idx;
+      st.holdSet = true;
+      st.mem[idx] = (inputByName(c, ins, 'D') || 0) & maskOf(c.dataBits);
+      return true;
     }
   },
 

@@ -87,21 +87,31 @@ function ensureStyles() {
   const st = document.createElement('style');
   st.id = CSS_ID;
   st.textContent = `
-  .bw-tour{position:fixed;inset:0;z-index:200;font-family:var(--sans)}
+  /* La guía es una capa fija que ocupa la pantalla y **recorta** lo que
+     lleva dentro. El aro y la tarjeta van en «absolute» (no en «fixed»)
+     justo por eso: un hijo fijo se sale del recorte y, si asoma un par
+     de píxeles —lo normal al señalar una barra que ocupa todo el ancho de
+     un móvil—, ensancha el viewport de maquetación y la página entera se
+     queda con scroll horizontal. En «absolute» su sistema de coordenadas
+     sigue siendo la capa, que mide exactamente la pantalla (inset:0), así
+     que las posiciones que calcula placePop valen igual. El velo oscuro
+     del aro (una sombra de 9999 px) se recorta al borde de la pantalla, que
+     es justo lo que se quiere ver. */
+  .bw-tour{position:fixed;inset:0;z-index:200;font-family:var(--sans);overflow:hidden}
   .bw-tour-spot{
-    position:fixed;z-index:201;pointer-events:none;
+    position:absolute;z-index:201;pointer-events:none;
     border-radius:12px;border:2px solid var(--accent);
-    box-shadow:0 0 0 9999px rgba(4,6,10,.62), 0 0 0 4px rgba(var(--accent-rgb),.18), 0 0 26px rgba(var(--accent-rgb),.5);
+    box-shadow:0 0 0 9999px rgba(4,6,10,.62), 0 0 0 4px rgba(var(--accent-rgb),calc(.18 * var(--glow,1))), 0 0 26px rgba(var(--accent-rgb),calc(.5 * var(--glow,1)));
     transition:top .38s cubic-bezier(.22,.61,.36,1),left .38s cubic-bezier(.22,.61,.36,1),
                width .38s cubic-bezier(.22,.61,.36,1),height .38s cubic-bezier(.22,.61,.36,1),
                opacity .28s ease;
   }
   .bw-tour-spot.bw-tour-noanim{transition:opacity .2s ease}
   .bw-tour-pop{
-    position:fixed;z-index:202;width:min(360px,calc(100vw - 32px));
+    position:absolute;z-index:202;width:min(360px,calc(100vw - 32px));
     padding:18px 18px 16px;border-radius:14px;
     background:var(--glass-solid);border:1px solid var(--glass-border-hi);
-    box-shadow:var(--glass-shadow),var(--glass-specular),0 0 24px rgba(var(--accent-rgb),.16);
+    box-shadow:var(--glass-shadow),var(--glass-specular),0 0 24px rgba(var(--accent-rgb),calc(.16 * var(--glow,1)));
     color:var(--text);
     transition:top .34s cubic-bezier(.22,.61,.36,1),left .34s cubic-bezier(.22,.61,.36,1),opacity .25s ease;
   }
@@ -134,7 +144,7 @@ function ensureStyles() {
   .bw-tour-btn:disabled{opacity:.4;cursor:default;transform:none}
   .bw-tour-btn.primary{
     color:#04121a;background:rgba(var(--accent-rgb),.94);border-color:transparent;
-    box-shadow:0 0 16px rgba(var(--accent-rgb),.3);
+    box-shadow:0 0 16px rgba(var(--accent-rgb),calc(.3 * var(--glow,1)));
   }
   .bw-tour-btn.primary:hover{background:var(--accent);color:#04121a}
   .bw-tour-skip{
@@ -187,9 +197,23 @@ function rectOf(el) {
 }
 
 /* Coloca el globo en el lado pedido, sin salirse de la ventana. */
+/* Tamaño visible real.
+   `innerWidth` es el viewport de MAQUETACIÓN: si algo no cabe, Chrome lo
+   ensancha para que quepa, y entonces medir contra `innerWidth` es medir
+   contra el propio desbordamiento (el aro se salía 2 px, ensanchaba la
+   página 2 px, y el recorte siguiente ya no lo veía). `visualViewport` da
+   el ancho de la pantalla de verdad y corta el bucle. */
+function viewportSize() {
+  const vv = (typeof window !== 'undefined') ? window.visualViewport : null;
+  return {
+    vw: (vv && vv.width) ? vv.width : window.innerWidth,
+    vh: (vv && vv.height) ? vv.height : window.innerHeight
+  };
+}
+
 function placePop(pop, spot, side) {
   const pad = 14;
-  const vw = window.innerWidth, vh = window.innerHeight;
+  const { vw, vh } = viewportSize();
   const pw = pop.offsetWidth || 360, ph = pop.offsetHeight || 200;
   let top, left;
 
@@ -288,10 +312,20 @@ export function openTutorial(opts) {
       el.scrollIntoView({ block: 'nearest', inline: 'nearest' });
       const r = rectOf(el);
       const pad = 4;
-      spot.style.top = (r.top - pad) + 'px';
-      spot.style.left = (r.left - pad) + 'px';
-      spot.style.width = (r.width + pad * 2) + 'px';
-      spot.style.height = (r.height + pad * 2) + 'px';
+      /* El foco se recorta a la ventana. El aro se infla unos píxeles por
+         fuera del elemento, y si éste toca un borde —lo normal en un móvil,
+         donde la barra ocupa todo el ancho— el aro se salía de la pantalla y
+         arrastraba consigo el ancho de la página entera (scroll horizontal en
+         un móvil). */
+      const vw = viewportSize().vw, vh = viewportSize().vh;
+      const izq = Math.max(0, r.left - pad);
+      const arr = Math.max(0, r.top - pad);
+      const der = Math.min(vw, r.left + r.width + pad);
+      const aba = Math.min(vh, r.top + r.height + pad);
+      spot.style.top = arr + 'px';
+      spot.style.left = izq + 'px';
+      spot.style.width = Math.max(0, der - izq) + 'px';
+      spot.style.height = Math.max(0, aba - arr) + 'px';
       spot.style.opacity = '1';
       requestAnimationFrame(() => {
         spot.classList.remove('bw-tour-noanim');

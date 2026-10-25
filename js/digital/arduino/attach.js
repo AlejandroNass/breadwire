@@ -1,0 +1,86 @@
+/* ============================================================
+   Arduino · enchufar el micro al laboratorio
+   ------------------------------------------------------------
+   Une las dos mitades: el micro (`runtime.js`) escribe y lee patas, y
+   el laboratorio (`lab/engine.js`) resuelve las redes. Cada escritura
+   que CAMBIA una pata vuelve a resolver el circuito al momento, así que
+   el sketch y los integrados ven lo mismo en el mismo instante: los
+   ocho flancos de un `shiftOut()` llegan al 74HC595 de uno en uno, y un
+   `digitalRead()` justo después lee lo que acaba de salir.
+
+   Lo usan igual la aplicación y las pruebas, para que lo probado sea lo
+   que corre en la página.
+   ============================================================ */
+
+import { compile } from './compiler.js';
+import { createMcu } from './runtime.js';
+import { settle, mcuReadPin, mcuLabPin } from '../lab/engine.js';
+
+/* `labOf` es el laboratorio o una función que lo devuelve: la
+   aplicación cambia `S.lab` entero al deshacer o al abrir un archivo, y
+   el micro tiene que seguir hablando con el que esté puesto, no con el
+   de cuando se cargó el sketch. La pieza se busca por id por lo mismo.
+
+   `hooks` = { onSettle(res), onSerial(text), onTone(ioPin, hz), onWarn(msg) } */
+export function attachMcu(labOf, comp0, hooks = {}) {
+  const getLab = typeof labOf === 'function' ? labOf : () => labOf;
+  const id = comp0.id;
+  /* La pieza actual lleva siempre este micro colgado: si el
+     laboratorio se ha cambiado por otro, se le vuelve a enganchar. */
+  const compOf = () => {
+    const c = getLab().comps.find(x => x.id === id) || comp0;
+    if (c._mcu !== mcu) c._mcu = mcu;
+    return c;
+  };
+  const compiled = compile(comp0.code || '');
+  let quiet = 0;          /* escrituras durante el reset: un solo settle al final */
+  let dirty = false;
+
+  const resolve = () => {
+    const lab = getLab();
+    compOf();
+    const res = settle(lab);
+    mcu.sense();
+    if (hooks.onSettle) hooks.onSettle(res);
+    return res;
+  };
+
+  const io = {
+    write() {
+      if (quiet) { dirty = true; return; }
+      resolve();
+    },
+    read: p => mcuReadPin(getLab(), compOf(), p),
+    mode() {
+      if (quiet) { dirty = true; return; }
+      resolve();
+    },
+    tone: (p, hz) => { if (hooks.onTone) hooks.onTone(p, hz); },
+    serial: text => { if (hooks.onSerial) hooks.onSerial(text); },
+    warn: msg => { if (hooks.onWarn) hooks.onWarn(msg); }
+  };
+
+  const mcu = createMcu(compiled, io);
+  comp0._mcu = mcu;
+  mcu.compId = id;
+  mcu.compiled = compiled;
+
+  /* Reset con las escrituras agrupadas: al reiniciar se ponen las 20
+     patas en INPUT y no hace falta resolver 20 veces. */
+  const reset = mcu.reset;
+  mcu.reset = () => {
+    quiet++;
+    try { reset(); } finally { quiet--; }
+    if (dirty) { dirty = false; resolve(); }
+    return mcu;
+  };
+  mcu.labPin = mcuLabPin;
+  return mcu;
+}
+
+export function detachMcu(comp) {
+  if (comp && comp._mcu) {
+    comp._mcu.stop();
+    comp._mcu = null;
+  }
+}

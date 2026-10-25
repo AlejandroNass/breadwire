@@ -261,6 +261,7 @@ export function assignChips(nl) {
      cablean) y luego por tipo, para que el dibujo no cambie de una
      pasada a otra. */
   chips.sort((a, b) => (b.gates.length - a.gates.length) || a.chip.localeCompare(b.chip));
+  orderByNets(chips);
 
   /* Asignación de unidad dentro del chip. */
   for (const c of chips) {
@@ -274,6 +275,47 @@ export function assignChips(nl) {
     }));
   }
   return chips;
+}
+
+/* Orden de los integrados en la placa: los que comparten redes, juntos.
+   Es la idea de «proximidad» del traductor de esquemático: el coste es la
+   suma, red a red, de lo que separa al primer y al último integrado que la
+   tocan; se mejora intercambiando parejas mientras baje. Solo cambia el
+   orden en la fila —ni las compuertas de cada integrado ni sus nombres—
+   y se queda con el de siempre si no gana nada. Determinista. */
+function orderByNets(chips) {
+  if (chips.length < 3) return;
+  const nets = new Map();
+  chips.forEach((c, i) => {
+    for (const g of c.gates) for (const n of [...g.ins, g.out]) {
+      if (!nets.has(n)) nets.set(n, new Set());
+      nets.get(n).add(c);
+    }
+  });
+  const shared = [...nets.values()].filter(s => s.size > 1).map(s => [...s]);
+  if (!shared.length) return;
+  const cost = order => {
+    const at = new Map(order.map((c, i) => [c, i]));
+    let sum = 0;
+    for (const list of shared) {
+      let lo = Infinity, hi = -Infinity;
+      for (const c of list) { const i = at.get(c); if (i < lo) lo = i; if (i > hi) hi = i; }
+      sum += hi - lo;
+    }
+    return sum;
+  };
+  const order = chips.slice();
+  let best = cost(order);
+  const start = best;
+  for (let pass = 0, better = true; better && pass < 50; pass++) {
+    better = false;
+    for (let i = 0; i < order.length; i++) for (let j = i + 1; j < order.length; j++) {
+      [order[i], order[j]] = [order[j], order[i]];
+      const c = cost(order);
+      if (c < best) { best = c; better = true; } else [order[i], order[j]] = [order[j], order[i]];
+    }
+  }
+  if (best < start) order.forEach((c, i) => { chips[i] = c; });
 }
 
 /* ---------- 3. colocación ---------- */
@@ -383,6 +425,75 @@ export const SEG_LINES = {
   a: [9, 8, 31, 8], b: [34, 11, 34, 28], c: [34, 34, 34, 51],
   d: [9, 54, 31, 54], e: [6, 34, 6, 51], f: [6, 11, 6, 28], g: [9, 31, 31, 31]
 };
+
+/* ---------- Arduino Uno ----------
+   La placa del micro va DEBAJO de la protoboard, con la cabecera digital
+   mirando a la protoboard: es como se monta en la mesa y deja los cables
+   cortos. Las cotas son las del Uno R3 (2,7″ × 2,1″) en milésimas de
+   pulgada, con el origen arriba a la izquierda y el USB a la izquierda;
+   una milésima son 0,15 unidades de placa (15 unidades = 0,1″). Ojo con
+   el hueco de 160 mil entre D7 y D8 —y entre VIN y A0—: es el desfase
+   famoso del Uno y hay que respetarlo para que se parezca al de verdad.
+
+   `pins` lleva el número de pata del laboratorio (1–26). Las patas sin
+   número (`deco`) se dibujan pero no se cablean: IOREF, RESET, AREF,
+   SDA/SCL y la que no se usa. */
+const MIL = 0.15;
+export const UNO = {
+  w: 2700 * MIL,
+  h: 2100 * MIL,
+  pins: [
+    /* cabecera digital, arriba: D0 en el extremo derecho */
+    ...Array.from({ length: 8 }, (_, k) => ({ pin: k + 1, name: 'D' + k, x: 2600 - 100 * k, y: 100, top: true })),
+    ...Array.from({ length: 6 }, (_, k) => ({ pin: k + 9, name: 'D' + (k + 8), x: 1740 - 100 * k, y: 100, top: true })),
+    { pin: 26, name: 'GND', x: 1140, y: 100, top: true },
+    { deco: true, name: 'AREF', x: 1040, y: 100, top: true },
+    { deco: true, name: 'SDA', x: 940, y: 100, top: true },
+    { deco: true, name: 'SCL', x: 840, y: 100, top: true },
+    /* alimentación y analógicas, abajo */
+    { deco: true, name: '', x: 1040, y: 2000 },
+    { deco: true, name: 'IOREF', x: 1140, y: 2000 },
+    { deco: true, name: 'RESET', x: 1240, y: 2000 },
+    { pin: 24, name: '3V3', x: 1340, y: 2000 },
+    { pin: 21, name: '5V', x: 1440, y: 2000 },
+    { pin: 22, name: 'GND', x: 1540, y: 2000 },
+    { pin: 23, name: 'GND', x: 1640, y: 2000 },
+    { pin: 25, name: 'VIN', x: 1740, y: 2000 },
+    ...Array.from({ length: 6 }, (_, k) => ({ pin: k + 15, name: 'A' + k, x: 1900 + 100 * k, y: 2000 }))
+  ].map(p => ({ ...p, x: p.x * MIL, y: p.y * MIL })),
+  /* piezas de la placa, para dibujar (mismas cotas) */
+  usb: { x: -250 * MIL, y: 1250 * MIL, w: 650 * MIL, h: 470 * MIL },
+  jack: { x: -80 * MIL, y: 150 * MIL, w: 560 * MIL, h: 360 * MIL },
+  mcu: { x: 1350 * MIL, y: 1150 * MIL, w: 1400 * MIL, h: 300 * MIL },
+  /* LED de la placa: L (D13), TX, RX y ON */
+  leds: { L: { x: 1240 * MIL, y: 330 * MIL }, TX: { x: 1240 * MIL, y: 520 * MIL }, RX: { x: 1240 * MIL, y: 610 * MIL }, ON: { x: 2350 * MIL, y: 520 * MIL } }
+};
+export const UNO_PIN_COUNT = 26;
+const UNO_BY_PIN = new Map(UNO.pins.filter(p => !p.deco).map(p => [p.pin, p]));
+
+export function unoPin(pin) {
+  return UNO_BY_PIN.get(pin) || null;
+}
+
+/* Esquina superior izquierda del Uno número `index`, en coordenadas de
+   placa. Va debajo de la última banda, dejando sitio a los cables. */
+export function unoXY(index = 0, bands = 1) {
+  return {
+    x: BOARD.marginX + 160 + (index | 0) * (UNO.w + 60),
+    y: boardSize(bands).h + 46
+  };
+}
+
+export function unoPinXY(item, pin) {
+  const p = unoPin(pin);
+  if (!p) return { x: item.x, y: item.y };
+  return { x: item.x + p.x, y: item.y + p.y };
+}
+
+/* Lo que ocupa el Uno por debajo de la placa (para dar alto al lienzo). */
+export function unoBottom(count, bands = 1) {
+  return count ? unoXY(0, bands).y + UNO.h + 20 : 0;
+}
 
 /* ---------- 4. cableado ---------- */
 /* Devuelve la lista de cables con sus dos extremos ya resueltos a

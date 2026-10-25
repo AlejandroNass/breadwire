@@ -225,12 +225,17 @@ async function run() {
     const { circuit } = T.labToCircuit(lab);
     const outs = circuit.comps.filter(c => c.kind === 'out').map(c => c.name);
     const cells = C.tableFromCircuit(circuit, 4, 7, outs, ['A', 'B', 'C', 'D']);
-    /* Activo a 0: un 1 quiere decir segmento APAGADO. */
+    /* Activo a 0: un 1 quiere decir segmento APAGADO. Es la tabla del
+       datasheet de TI (y la de los vectores de un 7447 real): el 6 sin
+       el segmento «a», el 9 sin el «d», y del 10 al 15 sus símbolos
+       (el 15 apaga todo). Antes se esperaba un 6 y un 9 con «colita», que
+       es el 74247, no el 7447. */
     const esperado = [
       '0000001', '1001111', '0010010', '0000110', '1001100', '0100100',
-      '0100000', '0001111', '0000000', '0000100'
+      '1100000', '0001111', '0000000', '0001100',
+      '1110010', '1100110', '1011100', '0110100', '1110000', '1111111'
     ];
-    for (let v = 0; v < 10; v++) {
+    for (let v = 0; v < 16; v++) {
       /* La tabla numera las filas con A de bit de más peso, pero en el
          7447 la pata A es el bit de MENOS peso (D es el de más). Así que
          la fila del dígito v es la que tiene los cuatro bits al revés. */

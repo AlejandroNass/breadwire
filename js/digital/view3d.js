@@ -28,8 +28,11 @@
 
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { setupRenderer, addStudio, aimKey, createAnimator, haloTexture, ease } from '../three-look.js';
 import { BOARD, boardSize, bandOffset, holeXY, railXY, pinHole, netPalette,
-  DISPLAY, displayXY, displayPinXY, SEG_LINES, stripBottom } from './board.js';
+  DISPLAY, displayXY, displayPinXY, SEG_LINES, stripBottom,
+  UNO, unoPinXY, unoBottom } from './board.js';
 import { chipDef } from './lab/engine.js';
 
 const P = BOARD.pitch;
@@ -226,6 +229,9 @@ function labelCanvas(text, w, h, color, size) {
    describiendo un arco. La altura del arco crece con la distancia, pero
    con tope, para que un cable largo no se vaya al cielo. */
 function cableCurve(a, b, lift) {
+  /* `h` es la altura del extremo sobre la placa: 0 en un agujero, la de
+     la cabecera en el Arduino. */
+  const ha = a.h || 0, hb = b.h || 0;
   const dist = Math.hypot(b.x - a.x, b.y - a.y);
   const h = Math.min(46, 12 + dist * 0.085);
   const c1 = { x: a.x, y: a.y - h };
@@ -239,9 +245,97 @@ function cableCurve(a, b, lift) {
     const x = mt * mt * mt * a.x + 3 * mt * mt * t * c1.x + 3 * mt * t * t * c2.x + t * t * t * b.x;
     const y = mt * mt * mt * a.y + 3 * mt * mt * t * c1.y + 3 * mt * t * t * c2.y + t * t * t * b.y;
     const up = Math.max(0, base - y);
-    pts.push(new THREE.Vector3(x, 4 + up * 0.8 + lift, y));
+    pts.push(new THREE.Vector3(x, 4 + up * 0.8 + lift + ha * (1 - t) + hb * t, y));
   }
   return new THREE.CatmullRomCurve3(pts, false, 'catmullrom', 0.1);
+}
+
+/* Cable con pliegues, el del constructor de varios tramos. Recorre los
+   puntos de paso que ha dejado el usuario y se arquea sobre la placa: los
+   dos extremos bajan hasta el agujero y los pliegues quedan en el aire,
+   que es como queda un jumper al doblarlo. La altura del arco crece con
+   la longitud total, con el mismo tope que `cableCurve`, para que un
+   cable largo no se vaya a las nubes. */
+function wireCurve(pts, lift) {
+  if (!pts || pts.length < 2) return null;
+  const n = pts.length;
+  let len = 0;
+  for (let i = 1; i < n; i++) len += Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y);
+  const arch = Math.min(46, 12 + len * 0.055) + lift;
+  const out = [];
+  for (let i = 0; i < n; i++) {
+    const p = pts[i];
+    const t = n === 1 ? 0 : i / (n - 1);
+    /* El seno da 0 en las dos puntas y 1 en el centro: el cable sale y
+       entra pegado a la placa y se levanta por el medio. */
+    const up = Math.sin(Math.PI * t);
+    out.push(new THREE.Vector3(p.x, 3.4 + (p.h || 0) + arch * up, p.y));
+  }
+  return new THREE.CatmullRomCurve3(out, false, 'catmullrom', 0.5);
+}
+
+/* Cable en «grapa», como los de CRUMB. Sus montajes guardan cada
+   `JumperWire` como CUATRO puntos: sube recto del agujero (y = 2 mm),
+   cruza a una altura fija (9,7 mm) y baja recto al otro agujero. Es la
+   forma de los puentes de hilo rígido que se cortan a medida, y la que
+   deja leer un montaje denso: los cables no se cruzan en el aire. Cada
+   cable va a su propia altura (`level`) para que dos que se cruzan no se
+   atraviesen, y las esquinas llevan un radio pequeño, que es como queda
+   el hilo al doblarlo. */
+function stapleCurve(a, b, lift, level) {
+  const ha = a.h || 0, hb = b.h || 0;
+  const top = Math.max(ha, hb) + 10 + level + lift;
+  const R = 3.2;
+  const P0 = new THREE.Vector3(a.x, 0.6 + ha, a.y);
+  const P1 = new THREE.Vector3(a.x, top, a.y);
+  const P2 = new THREE.Vector3(b.x, top, b.y);
+  const P3 = new THREE.Vector3(b.x, 0.6 + hb, b.y);
+  const path = new THREE.CurvePath();
+  const run = P2.clone().sub(P1);
+  const len = run.length();
+  if (len < 2 * R + 0.5) {
+    path.add(new THREE.LineCurve3(P0, P1));
+    path.add(new THREE.LineCurve3(P1, P2));
+    path.add(new THREE.LineCurve3(P2, P3));
+    return path;
+  }
+  const dir = run.clone().divideScalar(len);
+  const c1a = P1.clone().add(new THREE.Vector3(0, -R, 0));
+  const c1b = P1.clone().addScaledVector(dir, R);
+  const c2a = P2.clone().addScaledVector(dir, -R);
+  const c2b = P2.clone().add(new THREE.Vector3(0, -R, 0));
+  path.add(new THREE.LineCurve3(P0, c1a));
+  path.add(new THREE.QuadraticBezierCurve3(c1a, P1, c1b));
+  path.add(new THREE.LineCurve3(c1b, c2a));
+  path.add(new THREE.QuadraticBezierCurve3(c2a, P2, c2b));
+  path.add(new THREE.LineCurve3(c2b, P3));
+  return path;
+}
+
+/* ---------- modos de análisis (Voltaje / Corriente) ----------
+   CRUMB tiene tres formas de mirar el montaje: normal, por tensión y por
+   corriente. Las dos últimas pintan cada cable con una rampa de color y
+   apagan el suelo a «rayos X» para que el color se lea.
+
+   Aquí el motor es de NIVELES LÓGICOS, así que la tensión sólo puede ser
+   0 V o 5 V (VOH típico de la serie 74LS) y la corriente es la CARGA
+   ESTIMADA de cada red: cada pata de entrada TTL pide IIH = 20 µA en
+   alta e IIL = 0,4 mA en baja (datasheet 74LS00/74LS04 de TI). No es un
+   análisis nodal —el laboratorio digital no resuelve MNA— y la leyenda
+   lo dice con todas las letras: «carga estimada». Prometer amperios
+   medidos con un motor que no los mide sería mentir en la pantalla. */
+const V_COLD = new THREE.Color(0x2f6bd6);
+const V_MID = new THREE.Color(0x9aa0a6);
+const V_HOT = new THREE.Color(0xd64545);
+const I_LOW = new THREE.Color(0x2f6bd6);
+const I_MID = new THREE.Color(0xf4a261);
+const I_HIGH = new THREE.Color(0xd64545);
+
+/* Rampa de tres paradas: 0 → c0, 0,5 → c1, 1 → c2. */
+function ramp(c0, c1, c2, t) {
+  const x = Math.max(0, Math.min(1, Number.isFinite(t) ? t : 0));
+  return x < 0.5 ? c0.clone().lerp(c1, x * 2)
+    : c1.clone().lerp(c2, (x - 0.5) * 2);
 }
 
 export function createView3d(canvas, opts = {}) {
@@ -251,34 +345,61 @@ export function createView3d(canvas, opts = {}) {
      pedirlo; el coste es un poco de memoria de vídeo. */
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, preserveDrawingBuffer: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-  renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  /* El estudio común (js/three-look.js): tono fílmico, color sRGB y
+     sombras suaves, como el traductor y el simulador. */
+  setupRenderer(renderer, { exposure: 1.0 });
 
   const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(40, 1, 1, 20000);
+  /* La cámara puede ser perspectiva u ortogonal (CRUMB deja cambiar entre
+     las dos, y la ortogonal es la que sirve para comprobar que un
+     integrado está en la columna que toca: sin escorzo, dos columnas
+     separadas se ven separadas). Por eso `camera` y `controls` son
+     variables: al cambiar de proyección se rehace el control. */
+  let projection = 'persp';
+  const perspCam = new THREE.PerspectiveCamera(40, 1, 1, 20000);
+  const orthoCam = new THREE.OrthographicCamera(-1, 1, 1, -1, -20000, 20000);
+  let camera = perspCam;
 
-  const controls = new OrbitControls(camera, canvas);
-  controls.enableDamping = true;
-  controls.dampingFactor = 0.08;
-  controls.maxPolarAngle = Math.PI * 0.49;
-  controls.minDistance = 150;
-  controls.maxDistance = 6000;
+  let controls = null;
+  function setupControls(cam) {
+    const c = new OrbitControls(cam, canvas);
+    c.enableDamping = true;
+    c.dampingFactor = 0.08;
+    c.maxPolarAngle = Math.PI * 0.49;
+    if (projection === 'ortho') {
+      /* En ortogonal el «zoom» es la escala del frustum, no la distancia. */
+      c.minZoom = 0.12;
+      c.maxZoom = 14;
+      c.zoomSpeed = 0.9;
+    } else {
+      c.minDistance = 150;
+      c.maxDistance = 6000;
+    }
+    return c;
+  }
+  controls = setupControls(camera);
 
-  scene.add(new THREE.HemisphereLight(0xf2f7ff, 0x2a2620, 1.25));
-  const key = new THREE.DirectionalLight(0xffffff, 1.45);
-  key.position.set(260, 700, 420);
-  key.castShadow = true;
-  key.shadow.mapSize.set(1024, 1024);
-  key.shadow.camera.near = 100;
-  key.shadow.camera.far = 4000;
-  key.shadow.camera.left = -900;
-  key.shadow.camera.right = 900;
-  key.shadow.camera.top = 900;
-  key.shadow.camera.bottom = -900;
-  scene.add(key);
-  const rim = new THREE.DirectionalLight(0x99ccff, 0.45);
-  rim.position.set(-500, 300, -400);
-  scene.add(rim);
+  /* Luces y reflejos del estudio común. La placa es grande y clara: la
+     luz de cielo va algo más alta que en el traductor para que el ABS no
+     se vea gris con el tono fílmico. */
+  const lights = addStudio(scene, renderer, { span: 900, height: 900, env: 0.55, hemi: 0.95, key: 1.55 });
+  const key = lights.key;
+
+  /* ---------- animación ----------
+     La escena se reconstruye entera en cada cambio, así que lo que se
+     anima no puede vivir en las mallas: vive en `anim`, por clave (el
+     brillo del LED «Y0», la palanca del interruptor «A», el destello de
+     la red «n3»), y cada malla nueva arranca desde el valor que tenía la
+     anterior. Así el LED se enciende con un fundido y no de golpe, aunque
+     al encenderse se haya rehecho toda la placa. */
+  const anim = createAnimator(12);
+  const clock = new THREE.Clock();
+  let ledRigs = [];        /* LED de esta pasada: material, halo, luz */
+  let partRigs = [];       /* palancas y tapas de esta pasada */
+  let pulsers = [];        /* halos de selección y anillos de red que laten */
+  let prevNetVals = null;  /* valores de la pasada anterior (destellos) */
+  let prevSig = '';
+  let intro = 1;           /* 0 → 1: subida de la escena al aparecer */
 
   const root = new THREE.Group();
   scene.add(root);
@@ -299,6 +420,13 @@ export function createView3d(canvas, opts = {}) {
     segOff: new THREE.MeshStandardMaterial({ color: 0x4d4d4d, roughness: 0.8 }),
     segOn: new THREE.MeshStandardMaterial({
       color: 0xff5a4d, emissive: 0xff3b2f, emissiveIntensity: 2.4, roughness: 0.35
+    }),
+    /* Suelo de «rayos X»: en los modos de análisis la placa se apaga y
+       deja ver los cables, que es lo que se está midiendo. Es el
+       `floorXrayMat` de `AnalysisTool` en CRUMB. */
+    boardXray: new THREE.MeshStandardMaterial({
+      color: 0x39404a, roughness: 0.9, transparent: true, opacity: 0.30,
+      depthWrite: false
     })
   };
 
@@ -308,12 +436,24 @@ export function createView3d(canvas, opts = {}) {
   let lastSizeKey = '';
   let active = true, needsFrame = true, raf = 0;
   let chipMeshes = [];
+  /* Tiradores del gizmo de transformación (el `TransformHandle` de
+     CRUMB). Van en su propia lista porque se pulsan ANTES que nada: si
+     compartieran lista con los integrados, el tirador de girar quedaría
+     tapado por el cuerpo de la pieza que está encima. */
+  let gizmoMeshes = [];
   let switchMeshes = [];
   let pinMeshes = [];
   let wireMeshes = [];
+  let busMeshes = [];
   let drag = null;
+  /* Arrastre de un tirador del gizmo: {id, axis: 'x'|'z', col0, band0,
+     x0, z0}. El punto de partida se guarda para que el movimiento sea
+     relativo —el integrado sigue al puntero desde donde se cogió, no
+     salta a ponerse debajo—, que es lo que hace `TransformHandle`. */
+  let gizmoDrag = null;
   let lastBoard = null;
   let lastValues = null;
+  let lastBuildOpts = {};
 
   /* ---------- ayuda al montaje ----------
      Lo que hace que el 3D se sienta como CRUMB: el agujero que hay
@@ -349,8 +489,45 @@ export function createView3d(canvas, opts = {}) {
 
   let hover = null;        /* agujero bajo el puntero */
   let cableFrom = null;    /* primer extremo del cable que se tiende */
+  /* Pliegues ya puestos en el cable que se está tendiendo. La goma sale
+     del ÚLTIMO, no del primer extremo: si no, al poner el segundo pliegue
+     el hilo elástico volvería al agujero de salida y parecería que los
+     anteriores no se han guardado. */
+  let cableVia = [];
   let wireTubes = [];      /* tubos visibles, para el resaltado por red */
+  let wireSheaths = [];    /* funda de cada cable (el tubo exterior) */
   let wireHoverNet = null; /* red cuyo cable está bajo el puntero */
+
+  /* ---------- estado de los modos de CRUMB ---------- */
+  let viewMode = 'std';    /* 'std' | 'volt' | 'curr' */
+  let analysis = null;     /* red → { v, mA } que calcula la aplicación */
+  let maxMA = 1;           /* fondo de escala del modo corriente */
+  let showGrid = true;     /* rejilla del suelo (majorSpacing = 5) */
+  let gridGroup = null;    /* el grupo de la rejilla del último build */
+  let showAxis = true;     /* ejes X/Y/Z en la esquina */
+  let showShadows = true;
+  let hoverChipId = null;  /* integrado bajo el puntero (contorno) */
+  let chipOutlines = new Map(); /* id → malla de contorno */
+  let ghost = null;        /* huella de la pieza que se arrastra */
+  /* Forma de los cables: 'arc' (arco, la de siempre) o 'staple' (grapa,
+     la de CRUMB). */
+  let cableStyle = 'arc';
+  let mcuMeshes = [];      /* cuerpos de los Arduino (para pulsarlos) */
+  /* Materiales compartidos de las piezas al estilo CRUMB. */
+  const matX = {
+    pcb: new THREE.MeshStandardMaterial({ color: 0x00878f, roughness: 0.6, metalness: 0.05 }),
+    header: new THREE.MeshStandardMaterial({ color: 0x141414, roughness: 0.7 }),
+    socket: new THREE.MeshStandardMaterial({ color: 0x050505, roughness: 0.9 }),
+    socketOn: new THREE.MeshStandardMaterial({ color: 0xff5a4d, emissive: 0xff3b2f, emissiveIntensity: 1.2, roughness: 0.5 }),
+    metal: new THREE.MeshStandardMaterial({ color: 0xc9cdd2, roughness: 0.28, metalness: 0.92 }),
+    black: new THREE.MeshStandardMaterial({ color: 0x161616, roughness: 0.55 }),
+    redCap: new THREE.MeshStandardMaterial({ color: 0xc0392b, roughness: 0.45 }),
+    capCan: new THREE.MeshStandardMaterial({ color: 0x1d2b4a, roughness: 0.4, metalness: 0.4 }),
+    tip: new THREE.MeshStandardMaterial({ color: 0xd8d2c4, roughness: 0.25, metalness: 0.95 }),
+    ledOff: new THREE.MeshStandardMaterial({ color: 0x7a6a40, roughness: 0.5 }),
+    ledAmber: new THREE.MeshStandardMaterial({ color: 0xffb020, emissive: 0xff9a00, emissiveIntensity: 2.2, roughness: 0.4 }),
+    ledGreen: new THREE.MeshStandardMaterial({ color: 0x3ddc6a, emissive: 0x22c55e, emissiveIntensity: 2.0, roughness: 0.4 })
+  };
 
   /* ---------- cachés de textura ----------
      Repintar los lienzos en cada `render()` sería caro: se pinta una vez
@@ -407,7 +584,7 @@ export function createView3d(canvas, opts = {}) {
       if (o.material) {
         const mats = Array.isArray(o.material) ? o.material : [o.material];
         for (const m of mats) {
-          if (m.map && !(keep && keep.has(m.map))) m.map.dispose();
+          if (m.map && !(keep && keep.has(m.map)) && !(m.map.userData && m.map.userData.shared)) m.map.dispose();
           m.dispose();
         }
       }
@@ -435,16 +612,129 @@ export function createView3d(canvas, opts = {}) {
     return m;
   }
 
+  /* Color de un cable según el modo de vista. Devuelve null en el modo
+     normal, donde manda la paleta de redes. */
+  function analysisColor(net) {
+    if (viewMode === 'std') return null;
+    const a = analysis && analysis.get ? analysis.get(net) : null;
+    if (viewMode === 'volt') return ramp(V_COLD, V_MID, V_HOT, (a ? a.v : 0) / 5);
+    const mA = a ? a.mA : 0;
+    return ramp(I_LOW, I_MID, I_HIGH, maxMA > 0 ? mA / maxMA : 0);
+  }
+
+  /* ---------- rejilla del suelo ----------
+     La `GridLines` de CRUMB: línea fina cada paso de placa y línea
+     gruesa cada cinco (`majorSpacing`). Se dibuja también por fuera de la
+     placa, que es lo que da sensación de mesa de trabajo y ayuda a leer
+     la vertical cuando se mira desde arriba. */
+  function buildGrid() {
+    const x0 = -120, x1 = bs.w + 100;
+    const z0 = -50, z1 = bs.h + 50;
+    const y = -0.6;
+    const minor = [], majorPts = [];
+    let i = 0;
+    for (let x = x0; x <= x1 + 0.01; x += P, i++) {
+      (i % 5 === 0 ? majorPts : minor).push(x, y, z0, x, y, z1);
+    }
+    i = 0;
+    for (let z = z0; z <= z1 + 0.01; z += P, i++) {
+      (i % 5 === 0 ? majorPts : minor).push(x0, y, z, x1, y, z);
+    }
+    const g = new THREE.Group();
+    const mk = (pts, color, opacity) => {
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
+      return new THREE.LineSegments(geo, new THREE.LineBasicMaterial({
+        color, transparent: true, opacity
+      }));
+    };
+    g.add(mk(minor, 0xb9b2a4, 0.30));
+    g.add(mk(majorPts, 0x8d8474, 0.52));
+    g.visible = showGrid;
+    return g;
+  }
+
+  /* ---------- ejes de la esquina ----------
+     El `AxisDisplay` de CRUMB: tres flechas que giran con la cámara. Se
+     pintan en un recuadro con `setViewport` sobre el mismo lienzo, que es
+     la forma de dibujar dos cámaras sin montar un segundo canvas. */
+  const axisScene = new THREE.Scene();
+  const axisCam = new THREE.PerspectiveCamera(42, 1, 0.1, 50);
+  (function buildAxes() {
+    for (const a of [
+      { d: [1, 0, 0], c: 0xd94b4b, n: 'X' },
+      { d: [0, 1, 0], c: 0x4f9d5d, n: 'Y' },
+      { d: [0, 0, 1], c: 0x3f6fd1, n: 'Z' }
+    ]) {
+      const v = new THREE.Vector3(a.d[0], a.d[1], a.d[2]);
+      axisScene.add(new THREE.ArrowHelper(v, new THREE.Vector3(0, 0, 0), 1.15, a.c, 0.34, 0.2));
+      const cv = document.createElement('canvas');
+      cv.width = cv.height = 64;
+      const ctx = cv.getContext('2d');
+      ctx.fillStyle = '#' + a.c.toString(16).padStart(6, '0');
+      ctx.font = '700 44px ' + MONO;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(a.n, 32, 34);
+      const spr = new THREE.Sprite(new THREE.SpriteMaterial({
+        map: textureOf(cv), transparent: true, depthWrite: false
+      }));
+      spr.position.copy(v).multiplyScalar(1.62);
+      spr.scale.set(0.66, 0.66, 0.66);
+      axisScene.add(spr);
+    }
+  })();
+
   function build(board, values, options = {}) {
     clear();
     chipMeshes = [];
+    gizmoMeshes = [];
     switchMeshes = [];
     pinMeshes = [];
     wireMeshes = [];
+    busMeshes = [];
     wireTubes = [];
+    wireSheaths = [];
+    chipOutlines = new Map();
+    mcuMeshes = [];
+    ghost = null;
     wireHoverNet = null;
+    hoverChipId = null;
+    ledRigs = [];
+    partRigs = [];
+    pulsers = [];
+    fastUntil = performance.now() + 800;
+    /* Destello de las redes que cambian de valor desde la pasada
+       anterior: solo si el montaje es el mismo (mismas piezas), para que
+       abrir otro circuito no encienda todos los cables a la vez. */
+    {
+      const sig = (board.chips || []).map(c => c.id + c.chip + c.col).join() + '|' + (board.wires || []).length;
+      if (values && prevNetVals && sig === prevSig) {
+        for (const [net, v] of values) {
+          if (prevNetVals.has(net) && prevNetVals.get(net) !== v) anim.kick('flash:' + net, 1, 0, 5);
+        }
+      }
+      if (!prevSig && (board.chips || []).length) intro = 0;
+      prevSig = sig;
+      prevNetVals = values ? new Map(values) : null;
+    }
     lastBoard = board;
     lastValues = values || null;
+    lastBuildOpts = options;
+
+    /* Datos del modo de análisis. La aplicación los calcula donde tiene
+       el laboratorio (`netLoad`), no aquí: la vista no sabe de patas ni
+       de corrientes, sólo de colores. */
+    analysis = options.analysis || null;
+    if (options.viewMode) viewMode = options.viewMode;
+    /* Fondo de escala del modo corriente: la red MÁS cargada del montaje.
+       Se busca el máximo de verdad (empezando en 0, no en 1) o una red
+       de 0,4 mA se quedaría a media escala y la rampa no diría nada. */
+    maxMA = 0;
+    if (analysis && analysis.forEach) {
+      analysis.forEach(a => { if (a && a.mA > maxMA) maxMA = a.mA; });
+    }
+    if (!(maxMA > 0)) maxMA = 1;
 
     const selectedChip = options.selectedChip || null;
     const selectedWire = options.selectedWire || null;
@@ -474,7 +764,10 @@ export function createView3d(canvas, opts = {}) {
     const OX = 0;
     const OZ = 0;
 
-    const slab = new THREE.Mesh(new THREE.BoxGeometry(bs.w + 16, 10, bs.h + 16), mat.board);
+    /* En los modos de análisis la placa se vuelve translúcida: el color
+       de los cables es el dato, y un suelo opaco lo tapa. */
+    const slabMat = viewMode === 'std' ? mat.board : mat.boardXray;
+    const slab = new THREE.Mesh(new THREE.BoxGeometry(bs.w + 16, 10, bs.h + 16), slabMat);
     slab.position.set(OX + bs.w / 2, -5, OZ + bs.h / 2);
     slab.receiveShadow = true;
     root.add(slab);
@@ -482,6 +775,11 @@ export function createView3d(canvas, opts = {}) {
     const edge = new THREE.Mesh(new THREE.BoxGeometry(bs.w + 24, 4, bs.h + 24), mat.edge);
     edge.position.set(OX + bs.w / 2, -11, OZ + bs.h / 2);
     root.add(edge);
+
+    /* Rejilla del suelo (CRUMB la tiene siempre, con línea gruesa cada
+       cinco pasos). Va antes que todo lo demás para que quede debajo. */
+    gridGroup = buildGrid();
+    root.add(gridGroup);
 
     /* Las tiras laterales también van sobre plástico. En el 2D los
        interruptores se dibujan sobre el fondo de la página y no pasa
@@ -558,6 +856,7 @@ export function createView3d(canvas, opts = {}) {
     }
 
     /* --- integrados --- */
+    const legs = [];
     for (const chip of board.chips) {
       const def = chip.def || chipDef(chip.chip);
       if (!def) continue;
@@ -575,12 +874,39 @@ export function createView3d(canvas, opts = {}) {
          3 mm con la separación de 2,54 mm de la placa. Antes medía 9 y el
          integrado parecía una pegatina. */
       const H = 16;
-      const body = new THREE.Mesh(new THREE.BoxGeometry(w, H, d), mat.chip);
+      /* Dos niveles de detalle, como el `Chip_LOD0`/`Chip_LOD1` de CRUMB:
+         de cerca, el cuerpo con las aristas redondeadas del plástico
+         moldeado; de lejos, una caja (las aristas ya no se distinguen y
+         sobran triángulos). Las dos mallas llevan el id para que el rayo
+         encuentre el integrado sea cual sea el nivel que se está viendo. */
+      const body = new THREE.LOD();
+      const lod0 = new THREE.Mesh(new RoundedBoxGeometry(w, H, d, 2, 1.8), mat.chip);
+      const lod1 = new THREE.Mesh(new THREE.BoxGeometry(w, H, d), mat.chip);
+      for (const m of [lod0, lod1]) { m.castShadow = true; m.userData.chipId = chip.id; }
+      body.addLevel(lod0, 0);
+      body.addLevel(lod1, 1700);
       body.position.set(cx, H / 2 + 4, cz);
-      body.castShadow = true;
       body.userData.chipId = chip.id;
       root.add(body);
       chipMeshes.push(body);
+
+      /* Contorno (QuickOutline): una caja de caras traseras algo mayor
+         que el cuerpo. Sólo asoma el filo, así que se lee como un
+         contorno y no como un segundo integrado. Se enciende al pasar el
+         ratón y se queda fijo en el seleccionado. */
+      const outline = new THREE.Mesh(
+        new THREE.BoxGeometry(w + 5, H + 5, d + 5),
+        new THREE.MeshBasicMaterial({
+          color: C.select, side: THREE.BackSide, transparent: true,
+          opacity: 0.85, depthWrite: false
+        })
+      );
+      outline.position.copy(body.position);
+      outline.userData.chipId = chip.id;
+      outline.userData.selected = chip.id === selectedChip;
+      outline.visible = outline.userData.selected;
+      root.add(outline);
+      chipOutlines.set(chip.id, outline);
 
       /* Cara impresa: nombre, referencia y números de pata. */
       const faceTex = cachedChipTex(def, chip.id, w, d);
@@ -610,6 +936,8 @@ export function createView3d(canvas, opts = {}) {
           new THREE.LineBasicMaterial({ color: C.select, transparent: true, opacity: 0.95 })
         );
         halo.position.set(cx, H / 2 + 4, cz);
+        halo.userData.pulse = 0.95;
+        pulsers.push(halo);
         root.add(halo);
         const glow = new THREE.Mesh(
           new THREE.PlaneGeometry(w + 12, d + 12),
@@ -617,27 +945,39 @@ export function createView3d(canvas, opts = {}) {
         );
         glow.rotation.x = -Math.PI / 2;
         glow.position.set(cx, 0.4, cz);
+        glow.userData.pulse = 0.16;
+        pulsers.push(glow);
         root.add(glow);
+        /* Y los tiradores, que es lo que convierte «está elegido» en
+           «se puede mover y girar sin adivinar». */
+        buildGizmo(chip, cx, cz, w, d, H);
       }
 
       for (let pin = 1; pin <= def.pins; pin++) {
         const h = pinHole(chip, pin);
         const p = holeXY(h.col, h.row, h.band || 0);
-        const leg = new THREE.Mesh(new THREE.BoxGeometry(2, 5, 5), mat.pin);
-        leg.position.set(p.x, 1.6, p.y + (h.row === 'e' ? 3 : -3));
-        root.add(leg);
+        /* La pata se apunta y se dibuja al final, todas juntas. */
+        legs.push({ x: p.x, z: p.y, inward: h.row === 'e' ? 1 : -1 });
 
         /* Pata de la red señalada: un anillo cian tumbado sobre el
            agujero, que es lo que en el 2D hace el círculo grande. Sin
            esto, en el 3D no había forma de saber qué pata era la que se
-           estaba cableando: el resaltado sólo existía en el plano. */
+           estaba cableando: el resaltado sólo existía en el plano.
+
+           Se dibuja SIN `depthTest` y con `renderOrder` alto porque el
+           aro va a ras de placa y el cuerpo del DIP mide 16 unidades de
+           alto: desde cualquier ángulo, la pared del integrado se come
+           16 unidades de suelo a su alrededor y el aro quedaba dentro de
+           esa sombra geométrica. Estaba en la escena (se comprobó con
+           una sonda que contaba mallas) y no se veía en el lienzo. */
         if (hlPins.has(chip.id + ':' + pin)) {
           const ring = new THREE.Mesh(
             new THREE.TorusGeometry(5.6, 1.4, 8, 24),
-            new THREE.MeshBasicMaterial({ color: C.hlNet })
+            new THREE.MeshBasicMaterial({ color: C.hlNet, depthTest: false })
           );
           ring.rotation.x = -Math.PI / 2;
           ring.position.set(p.x, 1.3, p.y);
+          ring.renderOrder = 20;
           root.add(ring);
         }
 
@@ -657,9 +997,39 @@ export function createView3d(canvas, opts = {}) {
       }
     }
 
+    /* Patas de TODOS los integrados en dos mallas instanciadas (el hombro
+       y el pie), que es lo que hace CRUMB con su malla `Pins`: una placa
+       con diez integrados son 140 patas, y 140 mallas sueltas eran 140
+       llamadas de dibujo para unas piezas de dos milímetros. El pie entra
+       en el agujero y el hombro lo une al cuerpo por debajo, en el hueco
+       de 4 unidades que queda entre el plástico y la placa. */
+    if (legs.length) {
+      const foot = new THREE.InstancedMesh(new THREE.BoxGeometry(2.2, 5.2, 1.4), mat.pin, legs.length);
+      const shoulder = new THREE.InstancedMesh(new THREE.BoxGeometry(3.4, 1.2, 5.4), mat.pin, legs.length);
+      const dm = new THREE.Object3D();
+      legs.forEach((l, i) => {
+        dm.position.set(l.x, 2.2, l.z);
+        dm.rotation.set(0, 0, 0);
+        dm.updateMatrix();
+        foot.setMatrixAt(i, dm.matrix);
+        dm.position.set(l.x, 4.4, l.z + l.inward * 2.4);
+        dm.updateMatrix();
+        shoulder.setMatrixAt(i, dm.matrix);
+      });
+      foot.instanceMatrix.needsUpdate = true;
+      shoulder.instanceMatrix.needsUpdate = true;
+      root.add(foot, shoulder);
+    }
+
     /* --- cables --- */
     const colors = netPalette(board);
+    let wireIx = 0;
+    /* Los cables de un bus no se tienden de uno en uno: se tiende el bus,
+       igual que en el 2D. Si no, se verían las dos cosas a la vez. */
+    const bused = new Set();
+    for (const bb of (board.buses || [])) for (const id of (bb.wires || [])) bused.add(id);
     for (const w of board.wires) {
+      if (w.id && bused.has(w.id)) continue;
       const a = point3(w.a), b = point3(w.b);
       if (!a || !b) continue;
       const on = values && values.get(w.net);
@@ -667,10 +1037,25 @@ export function createView3d(canvas, opts = {}) {
       /* El cable elegido manda sobre el resaltado: si has pulsado uno, es
          ese el que quieres ver, aunque la red entera esté señalada. */
       const hl = !sel && !!(highlightNet && w.net === highlightNet);
-      const curve = cableCurve(a, b, sel ? 3 : hl ? 1.5 : 0);
-      const col = new THREE.Color(sel ? C.wireSel : hl ? C.hlNet : (colors.get(w.net) || '#9a8f84'));
+      /* Un cable con pliegues manda sobre el estilo: si el usuario lo ha
+         doblado, se respeta su recorrido aunque esté puesto el modo
+         «grapa», porque si no su trabajo desaparece al cambiar de estilo. */
+      const lift = sel ? 3 : hl ? 1.5 : 0;
+      const bent = w.via && w.via.length
+        ? wireCurve([a, ...w.via.map(v => ({ x: v.x, y: v.y })), b], lift)
+        : null;
+      const curve = bent || (cableStyle === 'staple'
+        ? stapleCurve(a, b, lift, (wireIx++ % 6) * 4)
+        : cableCurve(a, b, lift));
+      /* En los modos de análisis manda el color del dato; la selección y
+         el resaltado siguen por delante, que si no se pierde el cable que
+         el usuario acaba de pulsar. */
+      const an = sel || hl ? null : analysisColor(w.net);
+      const col = new THREE.Color(sel ? C.wireSel : hl ? C.hlNet
+        : an || colors.get(w.net) || '#9a8f84');
+      const rad = sel ? 2.6 : hl ? 2.3 : on ? 1.9 : 1.6;
       const tube = new THREE.Mesh(
-        new THREE.TubeGeometry(curve, 22, sel ? 2.6 : hl ? 2.3 : on ? 1.9 : 1.6, 6, false),
+        new THREE.TubeGeometry(curve, 22, rad, 6, false),
         new THREE.MeshStandardMaterial({
           color: col,
           roughness: 0.45,
@@ -695,6 +1080,35 @@ export function createView3d(canvas, opts = {}) {
       wireTubes.push(tube);
       root.add(tube);
 
+      /* Funda: CRUMB dibuja cada cable con DOS tubos —el conductor
+         (`wireRend`) y la funda aislante (`sheathRend`)— y de ahí sale el
+         aspecto de jumper de verdad: el hilo por dentro y el plástico
+         translúcido por fuera. Sin ella los cables parecían alambre
+         desnudo. */
+      const sheath = new THREE.Mesh(
+        new THREE.TubeGeometry(curve, 18, rad * 1.62, 8, false),
+        new THREE.MeshStandardMaterial({
+          color: col, roughness: 0.55, metalness: 0,
+          transparent: true, opacity: viewMode === 'std' ? 0.26 : 0.15,
+          depthWrite: false
+        })
+      );
+      sheath.userData.net = w.net;
+      sheath.userData.baseColor = col.clone();
+      sheath.userData.baseEmissive = sheath.material.emissive.clone();
+      sheath.userData.baseEmissiveIntensity = 0;
+      root.add(sheath);
+      wireSheaths.push(sheath);
+
+      /* Puntas metálicas: el hilo pelado que entra en el agujero. En CRUMB
+         se ven en cada extremo y son las que dicen «este cable está
+         clavado aquí», sobre todo mirando desde arriba. */
+      for (const q of [a, b]) {
+        const tip = new THREE.Mesh(new THREE.CylinderGeometry(rad * 0.62, rad * 0.62, 5.2, 8), matX.tip);
+        tip.position.set(q.x, 1.2 + (q.h || 0), q.y);
+        root.add(tip);
+      }
+
       /* Zona sensible del cable: el tubo es fino y el dedo no. Igual que
          `.d2-wirehit` en el 2D, pero en tres dimensiones. */
       if (w.id) {
@@ -707,6 +1121,50 @@ export function createView3d(canvas, opts = {}) {
         root.add(hit);
         wireMeshes.push(hit);
       }
+    }
+
+    /* --- buses ---
+       El mismo criterio que el 2D y que Logisim: un tubo grueso del
+       centro de un puerto al del otro, y una derivación corta a cada
+       pata. En 3D se nota más que en el 2D: ocho cables de colores
+       tapizan la placa, y un cable plano la deja ver. */
+    for (const b of (board.buses || [])) {
+      const fs = (b.from || []).map(point3).filter(Boolean);
+      const ts = (b.to || []).map(point3).filter(Boolean);
+      if (fs.length < 2 || ts.length < 2) continue;
+      const centro = list => new THREE.Vector3(
+        list.reduce((s, p) => s + p.x, 0) / list.length,
+        list.reduce((s, p) => s + p.y, 0) / list.length,
+        list.reduce((s, p) => s + p.z, 0) / list.length
+      );
+      const ma = centro(fs);
+      const mb = centro(ts);
+      const selB = b.id === options.selectedBus;
+      const hlB = !!(highlightNet && (b.nets || []).some(n => n === highlightNet));
+      const vivo = (b.nets || []).some(n => values && values.get(n));
+      const col = new THREE.Color(selB ? C.wireSel : hlB ? C.hlNet : (colors.get((b.nets || [])[0]) || '#9a8f84'));
+      const mat = new THREE.MeshStandardMaterial({
+        color: col, roughness: 0.45, metalness: 0.1,
+        emissive: vivo ? col : 0x000000,
+        emissiveIntensity: selB ? 0.55 : vivo ? 0.18 : 0
+      });
+      const trunk = new THREE.Mesh(
+        new THREE.TubeGeometry(cableCurve(ma, mb, selB ? 2 : 0), 24,
+          1.5 + Math.min(8, b.bits) * 0.26, 8, false), mat);
+      trunk.castShadow = true;
+      trunk.userData.net = (b.nets || [])[0];
+      root.add(trunk);
+      for (const p of fs) root.add(new THREE.Mesh(new THREE.TubeGeometry(cableCurve(p, ma, 0), 8, 0.75, 5, false), mat));
+      for (const p of ts) root.add(new THREE.Mesh(new THREE.TubeGeometry(cableCurve(mb, p, 0), 8, 0.75, 5, false), mat));
+
+      /* Zona sensible del bus entero: pulsarlo lo elige, como el cable. */
+      const hit = new THREE.Mesh(
+        new THREE.TubeGeometry(cableCurve(ma, mb, 0), 16, 3.6, 6, false),
+        new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false })
+      );
+      hit.userData.busId = b.id;
+      root.add(hit);
+      busMeshes.push(hit);
     }
 
     /* --- cables puestos a mano en la vista 2D --- */
@@ -753,6 +1211,9 @@ export function createView3d(canvas, opts = {}) {
     /* --- visualizadores de 7 segmentos --- */
     for (const d of board.displays || []) root.add(buildDisplay(d));
 
+    /* --- Arduino Uno --- */
+    for (const m of board.mcus || []) root.add(buildUno(m, highlightNet));
+
     /* La cámara SÓLO se reencuadra cuando cambia el tamaño del montaje.
        Antes se hacía en cada `render()`, y como arrastrar un integrado
        dispara un render por columna, la vista daba un salto en mitad del
@@ -778,10 +1239,12 @@ export function createView3d(canvas, opts = {}) {
   function hlRing(radius, y) {
     const ring = new THREE.Mesh(
       new THREE.TorusGeometry(radius, 1.2, 8, 30),
-      new THREE.MeshBasicMaterial({ color: C.hlNet })
+      new THREE.MeshBasicMaterial({ color: C.hlNet, transparent: true })
     );
     ring.rotation.x = -Math.PI / 2;
     ring.position.y = y;
+    ring.userData.pulse = 1;
+    pulsers.push(ring);
     return ring;
   }
 
@@ -862,7 +1325,11 @@ export function createView3d(canvas, opts = {}) {
         new THREE.CylinderGeometry(10, 11, 7, 20),
         new THREE.MeshStandardMaterial({ color: on ? 0x4ade80 : 0xb9c2cc, roughness: 0.35 })
       );
-      cap.position.set(0, on ? 12 : 15, 7);
+      const akey = 'part:' + (sw.comp || sw.name);
+      anim.set(akey, on ? 1 : 0, 22);
+      const rig = { key: akey, apply: v => { cap.position.set(0, 15 - 3 * v, 7); } };
+      rig.apply(anim.get(akey));
+      partRigs.push(rig);
       g.add(cap);
     } else {
       /* Interruptor: palanca basculante, verde cuando cierra. */
@@ -870,8 +1337,15 @@ export function createView3d(canvas, opts = {}) {
         new THREE.BoxGeometry(16, 6, 15),
         new THREE.MeshStandardMaterial({ color: on ? 0x4ade80 : 0x94a3b8, roughness: 0.4 })
       );
-      lever.position.set(0, 14, on ? 4 : 10);
-      lever.rotation.x = on ? 0.3 : -0.3;
+      /* La palanca bascula de un lado al otro en ~0,15 s. */
+      const akey = 'part:' + (sw.comp || sw.name);
+      anim.set(akey, on ? 1 : 0, 18);
+      const rig = { key: akey, apply: v => {
+        lever.position.set(0, 14, 10 - 6 * v);
+        lever.rotation.x = -0.3 + 0.6 * v;
+      } };
+      rig.apply(anim.get(akey));
+      partRigs.push(rig);
       g.add(lever);
     }
 
@@ -882,41 +1356,66 @@ export function createView3d(canvas, opts = {}) {
 
   function buildLed(led, on, hl) {
     const g = new THREE.Group();
+    const akey = 'led:' + (led.name || led.net);
+    anim.set(akey, on ? 1 : 0, 14);
+    const lv = anim.get(akey);
     /* El 2D pone los LED 36 unidades a la derecha de la placa. */
     g.position.set(bs.w + 36, 0, led.y);
     if (hl) g.add(hlRing(15, 0.9));
-    const base = new THREE.Mesh(new THREE.CylinderGeometry(11, 12, 9, 20), mat.dark);
-    base.position.y = 4.5;
+    /* El LED de 5 mm como los `LED1..4` de CRUMB: dos patas de metal que
+       entran en el zócalo, el reborde con el lado plano del cátodo, el
+       cilindro de epoxi y la cúpula. El epoxi es translúcido y por dentro
+       se ve el dado; encendido, brilla el conjunto. */
+    const base = new THREE.Mesh(new THREE.CylinderGeometry(11, 12, 5, 24), mat.dark);
+    base.position.y = 2.5;
     g.add(base);
-    const dome = new THREE.Mesh(
-      new THREE.SphereGeometry(11, 22, 14, 0, Math.PI * 2, 0, Math.PI / 2),
-      new THREE.MeshPhysicalMaterial({
-        color: 0xff4d4d,
-        emissive: 0xff2d2d,
-        emissiveIntensity: on ? 2.4 : 0.12,
-        roughness: 0.12,
-        clearcoat: 1,
-        transparent: true,
-        opacity: 0.95
-      })
-    );
-    dome.position.y = 9;
-    g.add(dome);
-    if (on) {
-      const light = new THREE.PointLight(0xff4d4d, 1.6, 200, 2);
-      light.position.set(0, 20, 0);
-      g.add(light);
-      const halo = new THREE.Sprite(new THREE.SpriteMaterial({
-        map: glowTexture(),
-        blending: THREE.AdditiveBlending,
-        depthWrite: false,
-        transparent: true,
-        opacity: 0.85
-      }));
-      halo.scale.set(62, 62, 1);
-      halo.position.y = 12;
-      g.add(halo);
+    for (const dx of [-3.4, 3.4]) {
+      const legM = new THREE.Mesh(new THREE.BoxGeometry(1.1, 6, 1.1), mat.pin);
+      legM.position.set(dx, 6, 0);
+      g.add(legM);
     }
+    const epoxy = new THREE.MeshPhysicalMaterial({
+      color: 0xff4d4d,
+      emissive: 0xff2d2d,
+      emissiveIntensity: 0.12 + lv * 2.3,
+      roughness: 0.12,
+      clearcoat: 1,
+      transparent: true,
+      opacity: 0.78 + lv * 0.17
+    });
+    /* Reborde: un cilindro algo más ancho con un corte plano (el cátodo). */
+    const rim = new THREE.Mesh(new THREE.CylinderGeometry(11.6, 11.6, 2, 26, 1, false, 0.35, Math.PI * 2 - 0.7), epoxy);
+    rim.position.y = 9;
+    g.add(rim);
+    const body = new THREE.Mesh(new THREE.CylinderGeometry(10.4, 10.4, 8, 26), epoxy);
+    body.position.y = 14;
+    g.add(body);
+    const dome = new THREE.Mesh(
+      new THREE.SphereGeometry(10.4, 26, 14, 0, Math.PI * 2, 0, Math.PI / 2),
+      epoxy
+    );
+    dome.position.y = 18;
+    g.add(dome);
+    const dieOn = new THREE.MeshBasicMaterial({ color: 0xffe0d8 });
+    const die = new THREE.Mesh(new THREE.BoxGeometry(2.4, 1.4, 2.4), lv > 0.5 ? dieOn : mat.dark);
+    die.position.y = 13;
+    g.add(die);
+    /* Luz y halo van siempre: el animador los sube y los baja. */
+    const light = new THREE.PointLight(0xff4d4d, 0, 200, 2);
+    light.position.set(0, 20, 0);
+    g.add(light);
+    const halo = new THREE.Sprite(new THREE.SpriteMaterial({
+      map: haloTexture('#ff4d4d'),
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+      transparent: true,
+      opacity: 0
+    }));
+    halo.position.y = 12;
+    g.add(halo);
+    const rig = { key: akey, epoxy, halo, light, die, dieOn };
+    applyLedRig(rig, lv);
+    ledRigs.push(rig);
     /* Nombre delante, como el 2D. */
     g.add(flatLabel(led.name || '', 0, 26, 34, 12, INK, 10));
     return g;
@@ -973,6 +1472,247 @@ export function createView3d(canvas, opts = {}) {
     return g;
   }
 
+  /* ---------- Arduino Uno ----------
+     Se monta como CRUMB monta sus piezas: pocas mallas sencillas y
+     reutilizadas (cajas, cilindros) con una textura de serigrafía encima,
+     en vez de una malla de un millón de triángulos. Las cotas son las de
+     `board.js` (las mismas del 2D), así que cada zócalo de la cabecera
+     cae donde el 2D pinta su pata. Las alturas, a escala: placa de
+     1,6 mm, cabecera hembra de 8,5 mm. */
+  const UNO_TOP = -1.2;          /* cara de arriba del circuito impreso */
+  const HDR_H = 42;              /* alto de la cabecera hembra */
+  function unoPinH() { return UNO_TOP + HDR_H; }
+
+  let unoTex = null;
+  function unoSilk() {
+    if (unoTex) return unoTex;
+    const { cv, ctx } = makeCanvas(UNO.w, UNO.h, 3);
+    ctx.clearRect(0, 0, UNO.w, UNO.h);
+    ctx.fillStyle = '#e6fbfb';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = `800 30px system-ui, sans-serif`;
+    ctx.fillText('UNO', 252, 140);
+    ctx.font = `700 10px system-ui, sans-serif`;
+    ctx.fillText('ARDUINO', 252, 112);
+    ctx.font = `700 7px system-ui, sans-serif`;
+    ctx.fillText('DIGITAL (PWM~)', 300, 46);
+    ctx.fillText('ANALOG IN', 322, 272);
+    ctx.fillText('POWER', 196, 272);
+    ctx.font = `600 6.5px ${MONO}`;
+    for (const p of UNO.pins) {
+      ctx.save();
+      ctx.translate(p.x, p.top ? p.y + 16 : p.y - 16);
+      ctx.rotate(-Math.PI / 2);
+      ctx.fillText(p.name.replace(/^D/, ''), 0, 0);
+      ctx.restore();
+    }
+    for (const [k, lbl] of [['L', 'L'], ['TX', 'TX'], ['RX', 'RX'], ['ON', 'ON']]) {
+      const o = UNO.leds[k];
+      ctx.textAlign = 'right';
+      ctx.fillText(lbl, o.x - 8, o.y + 1);
+    }
+    unoTex = textureOf(cv);
+    return unoTex;
+  }
+
+  function unoOutlineShape() {
+    const w = UNO.w, h = UNO.h, c = 14;
+    const sh = new THREE.Shape();
+    sh.moveTo(4, 0);
+    sh.lineTo(w - c, 0);
+    sh.lineTo(w, c);
+    sh.lineTo(w, h - 40);
+    sh.lineTo(w - 16, h - 22);
+    sh.lineTo(w - 16, h - 4);
+    sh.quadraticCurveTo(w - 16, h, w - 20, h);
+    sh.lineTo(4, h);
+    sh.quadraticCurveTo(0, h, 0, h - 4);
+    sh.lineTo(0, 4);
+    sh.quadraticCurveTo(0, 0, 4, 0);
+    /* taladros de montaje */
+    for (const [hx, hy] of [[14, 2000], [550, 100], [2600, 300], [2600, 1400]]) {
+      const hole = new THREE.Path();
+      hole.absarc(hx * 0.15, hy * 0.15, 4.8, 0, Math.PI * 2, true);
+      sh.holes.push(hole);
+    }
+    return sh;
+  }
+
+  function buildUno(item, hlNet) {
+    const g = new THREE.Group();
+    g.position.set(item.x, 0, item.y);
+
+    /* Circuito impreso: el contorno extruido (en el plano XY) y tumbado
+       con `rotateX(+90°)`, que lleva la «y» del dibujo a la «z» de la
+       escena y el grosor hacia abajo. */
+    const pcbGeo = new THREE.ExtrudeGeometry(unoOutlineShape(), { depth: 9.4, bevelEnabled: false });
+    pcbGeo.rotateX(Math.PI / 2);
+    const pcb = new THREE.Mesh(pcbGeo, matX.pcb);
+    pcb.position.y = UNO_TOP;
+    pcb.castShadow = true;
+    pcb.receiveShadow = true;
+    pcb.userData.mcu = item.comp;
+    g.add(pcb);
+    mcuMeshes.push(pcb);
+
+    const silk = new THREE.Mesh(new THREE.PlaneGeometry(UNO.w, UNO.h),
+      new THREE.MeshBasicMaterial({ map: unoSilk(), transparent: true, depthWrite: false }));
+    silk.rotation.x = -Math.PI / 2;
+    silk.position.set(UNO.w / 2, UNO_TOP + 0.08, UNO.h / 2);
+    g.add(silk);
+
+    const box = (o, hgt, material, y0 = UNO_TOP) => {
+      const m = new THREE.Mesh(new THREE.BoxGeometry(o.w, hgt, o.h), material);
+      m.position.set(o.x + o.w / 2, y0 + hgt / 2, o.y + o.h / 2);
+      m.castShadow = true;
+      m.userData.mcu = item.comp;
+      g.add(m);
+      mcuMeshes.push(m);
+      return m;
+    };
+    /* USB-B (metal) y jack (plástico negro con su agujero). */
+    box(UNO.usb, 64, matX.metal);
+    const jack = box(UNO.jack, 64, matX.black);
+    const jackHole = new THREE.Mesh(new THREE.CylinderGeometry(9, 9, 6, 20), matX.socket);
+    jackHole.rotation.z = Math.PI / 2;
+    jackHole.position.set(UNO.jack.x - 1, UNO_TOP + 32, UNO.jack.y + UNO.jack.h / 2);
+    g.add(jackHole);
+    void jack;
+
+    /* Regulador y dos condensadores electrolíticos junto al jack. */
+    box({ x: 70, y: 70, w: 30, h: 22 }, 14, matX.black);
+    for (const [cx0, cz0] of [[120, 34], [120, 60]]) {
+      const can = new THREE.Mesh(new THREE.CylinderGeometry(9, 9, 34, 20), matX.capCan);
+      can.position.set(cx0, UNO_TOP + 17, cz0);
+      can.castShadow = true;
+      g.add(can);
+      const lid = new THREE.Mesh(new THREE.CylinderGeometry(9.1, 9.1, 0.6, 20), matX.metal);
+      lid.position.set(cx0, UNO_TOP + 34.3, cz0);
+      g.add(lid);
+    }
+
+    /* El ATmega328P en DIP-28, con su cara rotulada (la misma textura que
+       usan los integrados de la placa). */
+    const mc = UNO.mcu;
+    const chipTop = UNO_TOP + 26;
+    const dip = new THREE.Mesh(new RoundedBoxGeometry(mc.w, 18, mc.h, 2, 1.6), mat.chip);
+    dip.position.set(mc.x + mc.w / 2, UNO_TOP + 8 + 9, mc.y + mc.h / 2);
+    dip.castShadow = true;
+    dip.userData.mcu = item.comp;
+    g.add(dip);
+    mcuMeshes.push(dip);
+    const face = new THREE.Mesh(new THREE.PlaneGeometry(mc.w, mc.h), new THREE.MeshBasicMaterial({
+      map: cachedChipTex({ name: 'ATMEGA328P', pins: 28 }, 'IC1', mc.w, mc.h), transparent: true, depthWrite: false
+    }));
+    face.rotation.x = -Math.PI / 2;
+    face.position.set(mc.x + mc.w / 2, chipTop + 0.06, mc.y + mc.h / 2);
+    g.add(face);
+    /* zócalo del DIP */
+    box({ x: mc.x - 4, y: mc.y - 6, w: mc.w + 8, h: mc.h + 12 }, 8, matX.black);
+    /* cristal de 16 MHz */
+    const xtal = new THREE.Mesh(new RoundedBoxGeometry(34, 10, 13, 2, 5), matX.metal);
+    xtal.position.set(150 + 17, UNO_TOP + 5, 175);
+    g.add(xtal);
+
+    /* botón de reset */
+    box({ x: 30, y: 90, w: 20, h: 20 }, 10, matX.metal);
+    const cap = new THREE.Mesh(new THREE.CylinderGeometry(5.6, 5.6, 4, 18), matX.redCap);
+    cap.position.set(40, UNO_TOP + 12, 100);
+    g.add(cap);
+
+    /* LED de la placa: L (D13), TX, RX, ON. */
+    const ledMesh = (k, on, colorMat) => {
+      const o = UNO.leds[k];
+      const m = new THREE.Mesh(new THREE.BoxGeometry(9, 3, 5), on ? colorMat : matX.ledOff);
+      m.position.set(o.x, UNO_TOP + 1.5, o.y);
+      g.add(m);
+      if (on) {
+        const halo = new THREE.Sprite(new THREE.SpriteMaterial({
+          map: glowTexture(), blending: THREE.AdditiveBlending, depthWrite: false,
+          transparent: true, opacity: 0.7, color: colorMat === matX.ledGreen ? 0x66ff99 : 0xffcc66
+        }));
+        halo.scale.set(34, 34, 1);
+        halo.position.set(o.x, UNO_TOP + 6, o.y);
+        g.add(halo);
+      }
+    };
+    ledMesh('L', item.ledL, matX.ledAmber);
+    ledMesh('TX', item.ledTx, matX.ledAmber);
+    ledMesh('RX', false, matX.ledAmber);
+    ledMesh('ON', item.ledOn, matX.ledGreen);
+    if (item.ledL) {
+      const lp = new THREE.PointLight(0xffb020, 0.9, 120, 2);
+      lp.position.set(UNO.leds.L.x, UNO_TOP + 14, UNO.leds.L.y);
+      g.add(lp);
+    }
+
+    /* Cabeceras hembra: un listón por tira y un zócalo por pata. El zócalo
+       de una pata a 1 se enciende, como el punto de la pata en el 2D. */
+    const strips = [[840, 1740, 100], [1900, 2600, 100], [1040, 1740, 2000], [1900, 2400, 2000]];
+    for (const [a, b, y] of strips) {
+      const len = (b - a) * 0.15 + 15;
+      const hdr = new THREE.Mesh(new THREE.BoxGeometry(len, HDR_H, 15), matX.header);
+      hdr.position.set(a * 0.15 - 7.5 + len / 2, UNO_TOP + HDR_H / 2, y * 0.15);
+      hdr.castShadow = true;
+      hdr.userData.mcu = item.comp;
+      g.add(hdr);
+      mcuMeshes.push(hdr);
+    }
+    for (const p of UNO.pins) {
+      const on = !p.deco && item.level && item.level[p.pin];
+      const sock = new THREE.Mesh(new THREE.BoxGeometry(5.6, 0.6, 5.6), on ? matX.socketOn : matX.socket);
+      sock.position.set(p.x, UNO_TOP + HDR_H + 0.3, p.y);
+      g.add(sock);
+      if (p.deco) continue;
+      const net = hlNet && lastBoard && netOfPart(lastBoard, item.comp, p.pin);
+      if (net && net === hlNet) {
+        const ring = hlRing(7, UNO_TOP + HDR_H + 1);
+        ring.position.x = p.x;
+        ring.position.z = p.y;
+        g.add(ring);
+      }
+      const hit = new THREE.Mesh(
+        new THREE.SphereGeometry(6, 10, 8),
+        new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false })
+      );
+      hit.position.set(item.x + p.x, UNO_TOP + HDR_H + 3, item.y + p.y);
+      hit.userData.pin = { comp: item.comp, pin: p.pin };
+      root.add(hit);
+      pinMeshes.push(hit);
+    }
+
+    /* Aviso de «corriendo»: un filo cian alrededor de la placa. */
+    if (item.state === 'running') {
+      const edgeGeo = new THREE.EdgesGeometry(new THREE.BoxGeometry(UNO.w + 6, 2, UNO.h + 6));
+      const halo = new THREE.LineSegments(edgeGeo, new THREE.LineBasicMaterial({ color: C.select, transparent: true, opacity: 0.9 }));
+      halo.position.set(UNO.w / 2, UNO_TOP + 1, UNO.h / 2);
+      g.add(halo);
+    }
+
+    g.add(flatLabel(item.name || '', UNO.w / 2, UNO.h + 14, 80, 12, INK, 9, 0.4));
+    return g;
+  }
+
+  /* Red de una pata de pieza, buscada en los puntos del montaje. */
+  function netOfPart(board, comp, pin) {
+    for (const [net, list] of board.points || []) {
+      if (list.some(q => q.kind === 'part' && q.comp === comp && (q.pin || 1) === pin)) return net;
+    }
+    return null;
+  }
+
+  function applyLedRig(r, lv) {
+    r.epoxy.emissiveIntensity = 0.12 + lv * 2.3;
+    r.epoxy.opacity = 0.78 + lv * 0.17;
+    r.light.intensity = lv * 1.6;
+    r.halo.material.opacity = lv * 0.85;
+    const k = 40 + lv * 26;
+    r.halo.scale.set(k, k, 1);
+    r.halo.visible = lv > 0.01;
+    r.die.material = lv > 0.5 ? r.dieOn : mat.dark;
+  }
+
   function glowTexture() {
     const size = 128;
     const cv = document.createElement('canvas');
@@ -1004,10 +1744,23 @@ export function createView3d(canvas, opts = {}) {
          placa (y el del LED, 14 a su izquierda). */
       if (p.part === 'led') return { x: bs.w + 22, y: p.item.y };
       if (p.part === 'display') return displayPinXY(p.item.index || 0, p.pin || 1);
+      if (p.part === 'mcu') {
+        const q = unoPinXY(p.item, p.pin || 1);
+        return { x: q.x, y: q.y, h: unoPinH() };
+      }
       return { x: -6, y: p.item.y };
     }
     if (p.kind === 'switch') return { x: -6, y: p.sw.y };
     if (p.kind === 'led') return { x: bs.w + 22, y: p.led.y };
+    /* Un cable puede terminar en un agujero libre o en un riel (empalme). */
+    if (p.kind === 'hole') {
+      const q = holeXY(p.col, p.row, p.band || 0);
+      return { x: q.x, y: q.y };
+    }
+    if (p.kind === 'rail') {
+      const q = railXY(p.rail, p.row === '+' ? '+' : '−', p.col, p.band || 0);
+      return { x: q.x, y: q.y };
+    }
     return null;
   }
 
@@ -1064,7 +1817,12 @@ export function createView3d(canvas, opts = {}) {
   function paintRubber() {
     const a = pinPoint(cableFrom);
     if (!a || !hover) { rubber.visible = false; return; }
-    const curve = cableCurve(a, { x: hover.x, y: hover.z }, 2);
+    /* Con pliegues, la goma es el cable entero hasta el puntero: así se ve
+       el recorrido que va a quedar, no sólo el último tramo. */
+    const target = { x: hover.x, y: hover.z };
+    const curve = cableVia.length
+      ? wireCurve([a, ...cableVia, target], 2)
+      : cableCurve(a, target, 2);
     const pos = rubber.geometry.getAttribute('position');
     for (let i = 0; i < RUB_N; i++) {
       const q = curve.getPoint(i / (RUB_N - 1));
@@ -1098,6 +1856,40 @@ export function createView3d(canvas, opts = {}) {
         m.emissiveIntensity = t.userData.baseEmissiveIntensity;
       }
     }
+    /* La funda se enciende con el conductor: si sólo cambiara el de
+       dentro, el cable señalado se vería a través de un plástico del
+       color viejo y el resaltado quedaría turbio. */
+    for (const s of wireSheaths) {
+      const m = s.material;
+      if (net && s.userData.net === net) {
+        m.color.set(C.hlNet);
+        m.opacity = 0.55;
+      } else {
+        m.color.copy(s.userData.baseColor);
+        m.opacity = viewMode === 'std' ? 0.26 : 0.15;
+      }
+    }
+  }
+
+  /* Contorno del integrado bajo el puntero (el `QuickOutline` de CRUMB).
+     Es una caja de caras traseras un poco mayor que el cuerpo: sólo se ve
+     el filo que sobresale, que es exactamente el efecto de un contorno. */
+  function setChipHover(id) {
+    if (hoverChipId === id) return;
+    if (hoverChipId && chipOutlines.has(hoverChipId)) {
+      const prev = chipOutlines.get(hoverChipId);
+      if (prev.userData.selected) {
+        prev.material.opacity = 0.85;
+      } else {
+        prev.visible = false;
+      }
+    }
+    hoverChipId = id;
+    if (id && chipOutlines.has(id)) {
+      const o = chipOutlines.get(id);
+      o.visible = true;
+      if (!o.userData.selected) o.material.opacity = 0.42;
+    }
   }
 
   function showHover(h) {
@@ -1115,11 +1907,99 @@ export function createView3d(canvas, opts = {}) {
     paintRubber();
   }
 
+  /* Huella de la pieza que se arrastra: dónde va a caer. Es la guía de
+     enganche de CRUMB (`SnapGuide`): mientras se mueve un integrado, la
+     vista enseña el rectángulo que ocupará en la placa ANTES de soltarlo,
+     que es lo que evita montarlo una columna corrida. */
+  function showGhost(chip, col, band) {
+    const def = chip ? (chip.def || chipDef(chip.chip)) : null;
+    if (!def) return;
+    const half = Math.ceil(def.pins / 2);
+    const e0 = holeXY(col, 'e', band);
+    const e1 = holeXY(col + half - 1, 'e', band);
+    const f = holeXY(col, 'f', band);
+    const w = (e1.x - e0.x) + P * 0.72;
+    const d = (f.y - e0.y) + P * 0.72;
+    if (!ghost) {
+      ghost = new THREE.Mesh(
+        new THREE.BoxGeometry(1, 1, 1),
+        new THREE.MeshBasicMaterial({
+          color: C.select, transparent: true, opacity: 0.16, depthWrite: false
+        })
+      );
+      root.add(ghost);
+    }
+    ghost.scale.set(w, 18, d);
+    ghost.position.set((e0.x + e1.x) / 2, 13, (e0.y + f.y) / 2);
+    ghost.visible = true;
+  }
+  function hideGhost() { if (ghost) ghost.visible = false; }
+
   /* ---------- interacción ---------- */
-  const raycaster = new THREE.Raycaster();
-  const pointer = new THREE.Vector2();
+  const raycaster = new THREE.Raycaster();  const pointer = new THREE.Vector2();
   const plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
   const hitPoint = new THREE.Vector3();
+
+  /* ---------- gizmo de transformación ----------
+     El `TransformHandle` de CRUMB: dos flechas para mover la pieza en el
+     plano de la placa (X y Z, que en la placa son columna y banda) y un
+     anillo para girarla. Sólo se dibuja sobre la pieza elegida.
+
+     Los tiradores van en `gizmoMeshes` y se prueban ANTES que el resto:
+     el anillo queda por encima del cuerpo del integrado y, si no fuera
+     así, el cuerpo se comería el clic y no habría forma de girar.
+
+     Se mueve en PASOS DE AGUJERO, no libre: en una protoboard una pata
+     que caiga entre dos columnas no está enchufada en ninguna parte. Es
+     el `RoundTo(vec, val)` de CRUMB. */
+  function buildGizmo(chip, cx, cz, w, d, H) {
+    const y = H + 9;
+    const len = 30;
+    const mats = {
+      x: new THREE.MeshStandardMaterial({ color: 0xe06c8a, roughness: 0.4, metalness: 0.1, emissive: 0xe06c8a, emissiveIntensity: 0.4 }),
+      z: new THREE.MeshStandardMaterial({ color: 0x5ad1c0, roughness: 0.4, metalness: 0.1, emissive: 0x5ad1c0, emissiveIntensity: 0.4 }),
+      rot: new THREE.MeshStandardMaterial({ color: 0xf4a261, roughness: 0.4, metalness: 0.1, emissive: 0xf4a261, emissiveIntensity: 0.45 })
+    };
+    const put = (mesh, axis) => {
+      mesh.userData.gizmo = axis;
+      mesh.userData.chipId = chip.id;
+      root.add(mesh);
+      gizmoMeshes.push(mesh);
+      return mesh;
+    };
+    /* Flecha X: mástil tumbado y cono en la punta. */
+    const ax0 = cx + w / 2 + 5;
+    const shaftX = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.1, len, 8), mats.x);
+    shaftX.rotation.z = -Math.PI / 2;
+    shaftX.position.set(ax0 + len / 2, y, cz);
+    put(shaftX, 'x');
+    const headX = new THREE.Mesh(new THREE.ConeGeometry(3, 8, 10), mats.x);
+    headX.rotation.z = -Math.PI / 2;
+    headX.position.set(ax0 + len + 4, y, cz);
+    put(headX, 'x');
+    /* Flecha Z. */
+    const az0 = cz + d / 2 + 5;
+    const shaftZ = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.1, len, 8), mats.z);
+    shaftZ.rotation.x = Math.PI / 2;
+    shaftZ.position.set(cx, y, az0 + len / 2);
+    put(shaftZ, 'z');
+    const headZ = new THREE.Mesh(new THREE.ConeGeometry(3, 8, 10), mats.z);
+    headZ.rotation.x = Math.PI / 2;
+    headZ.position.set(cx, y, az0 + len + 4);
+    put(headZ, 'z');
+    /* Anillo de girar: el aro es decoración y el POMO es lo que se pulsa.
+       El centro de un toro es un agujero: si se marca el aro como
+       tirador, su centro proyectado cae en el hueco y el clic lo
+       atraviesa sin tocar nada. El pomo sí es sólido y está donde se
+       ve. */
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(7, 1.2, 8, 24), mats.rot);
+    ring.rotation.x = -Math.PI / 2;
+    ring.position.set(cx, H + 17, cz);
+    root.add(ring);
+    const knob = new THREE.Mesh(new THREE.SphereGeometry(2.6, 12, 10), mats.rot);
+    knob.position.set(cx + 7, H + 17, cz);
+    put(knob, 'rot');
+  }
 
   function toNDC(ev) {
     const r = canvas.getBoundingClientRect();
@@ -1140,6 +2020,33 @@ export function createView3d(canvas, opts = {}) {
        encima del cuerpo del integrado. Sin ese orden, un cable que pasa
        por encima de un integrado se queda con todos los clics y el
        integrado no hay forma de seleccionarlo. */
+    /* Tiradores del gizmo: van los primeros. El anillo de girar queda por
+       encima del cuerpo del integrado y, si se probara después, el cuerpo
+       se comería el clic. */
+    const gHit = first(gizmoMeshes);
+    if (gHit) {
+      const id = gHit.object.userData.chipId;
+      const axis = gHit.object.userData.gizmo;
+      if (axis === 'rot') {
+        if (opts.onRotate) opts.onRotate(id);
+        return;
+      }
+      const found = lastBoard ? lastBoard.chips.find(c => c.id === id) : null;
+      if (!found) return;
+      controls.enabled = false;
+      const ok = raycaster.ray.intersectPlane(plane, hitPoint);
+      gizmoDrag = {
+        id,
+        axis,
+        col0: found.col,
+        band0: found.band || 0,
+        x0: ok ? hitPoint.x : 0,
+        z0: ok ? hitPoint.z : 0
+      };
+      canvas.setPointerCapture && canvas.setPointerCapture(ev.pointerId);
+      return;
+    }
+
     const pinHit = first(pinMeshes);
     if (pinHit && opts.onPin) {
       opts.onPin(pinHit.object.userData.pin);
@@ -1162,7 +2069,16 @@ export function createView3d(canvas, opts = {}) {
         col: found ? found.col : null,
         band: (found && found.band) || 0
       };
+      /* La huella aparece ya en el sitio donde está: así se ve qué
+         rectángulo se va a mover y no hay sorpresa al primer píxel. */
+      if (found) showGhost(found, found.col, found.band);
       canvas.setPointerCapture && canvas.setPointerCapture(ev.pointerId);
+      return;
+    }
+
+    const mcuHit = first(mcuMeshes);
+    if (mcuHit && opts.onMcu) {
+      opts.onMcu(mcuHit.object.userData.mcu);
       return;
     }
 
@@ -1176,11 +2092,53 @@ export function createView3d(canvas, opts = {}) {
       return;
     }
 
+    /* Punto de paso del cable que se está tendiendo. Va antes que el bus
+       y que el cable para que, con un cable a medias, pulsar encima de
+       otro cable o de un bus añada un pliegue en vez de cambiarte la
+       selección a mitad del recorrido. */
+    if (cableFrom && opts.onHole) {
+      if (raycaster.ray.intersectPlane(plane, hitPoint)) {
+        const h = nearestHole(hitPoint.x, hitPoint.z);
+        if (h) { opts.onHole(h); return; }
+      }
+    }
+
+    /* El bus va antes que el cable: por debajo de un bus no hay ningún
+       cable suelto, y si lo hubiera, manda el bus. */
+    const busHit = first(busMeshes);
+    if (busHit && opts.onBus) {
+      opts.onBus(busHit.object.userData.busId);
+      return;
+    }
+
     const wireHit = first(wireMeshes);
     if (wireHit && opts.onWire) opts.onWire(wireHit.object.userData.wireId);
   }
 
   function onMove(ev) {
+    /* Arrastre de un tirador: el desplazamiento es relativo al punto donde
+       se cogió, y se redondea a agujero entero. Sin el redondeo la pieza
+       se quedaría entre dos columnas y sus patas no estarían en ningún
+       sitio, que en una protoboard es una pieza mal puesta. */
+    if (gizmoDrag) {
+      toNDC(ev);
+      raycaster.setFromCamera(pointer, camera);
+      if (!raycaster.ray.intersectPlane(plane, hitPoint)) return;
+      const chip = lastBoard ? lastBoard.chips.find(c => c.id === gizmoDrag.id) : null;
+      if (!chip) return;
+      const def = chip.def || chipDef(chip.chip);
+      const half = def ? Math.ceil(def.pins / 2) : 7;
+      if (gizmoDrag.axis === 'x') {
+        const dcol = Math.round((hitPoint.x - gizmoDrag.x0) / P);
+        const col = Math.max(1, Math.min(BOARD.cols - half, gizmoDrag.col0 + dcol));
+        if (col !== chip.col && opts.onChipMove) opts.onChipMove(gizmoDrag.id, col, chip.band || 0);
+      } else {
+        const dband = Math.round((hitPoint.z - gizmoDrag.z0) / bandOffset());
+        const band = Math.max(0, Math.min(bandCount - 1, gizmoDrag.band0 + dband));
+        if (band !== (chip.band || 0) && opts.onChipMove) opts.onChipMove(gizmoDrag.id, chip.col, band);
+      }
+      return;
+    }
     if (!drag) {
       /* Ayuda al montaje. El `pointermove` está colgado de `window` para
          no perder el arrastre de un integrado, así que aquí hay que
@@ -1193,6 +2151,7 @@ export function createView3d(canvas, opts = {}) {
       if (!inside || !active || zoneMode) {
         if (hover) showHover(null);
         setWireHover(null);
+        setChipHover(null);
         return;
       }
       toNDC(ev);
@@ -1201,6 +2160,10 @@ export function createView3d(canvas, opts = {}) {
          agujero porque el cable pasa por encima de la placa. */
       const wHit = raycaster.intersectObjects(wireMeshes, false)[0];
       setWireHover(wHit ? wHit.object.userData.net : null);
+      /* Integrado bajo el puntero: contorno. Es el aviso de «esto se
+         puede coger» que en el 2D da el cursor. */
+      const cHit = raycaster.intersectObjects(chipMeshes, false)[0];
+      setChipHover(cHit ? cHit.object.userData.chipId : null);
       if (!raycaster.ray.intersectPlane(plane, hitPoint)) {
         if (hover) showHover(null);
         return;
@@ -1232,21 +2195,92 @@ export function createView3d(canvas, opts = {}) {
       drag.band = band;
       if (opts.onChipMove) opts.onChipMove(drag.id, clamped, band);
     }
+    /* La huella sigue al puntero aunque no cambie de columna: al
+       principio del arrastre el integrado ya está en su sitio y la caja
+       tiene que verse igual. */
+    if (chip) showGhost(chip, clamped, band);
   }
 
   function onUp() {
+    if (gizmoDrag) {
+      gizmoDrag = null;
+      controls.enabled = true;
+      return;
+    }
     if (!drag) return;
     drag = null;
+    hideGhost();
     controls.enabled = true;
   }
 
   canvas.addEventListener('pointerdown', onDown);
+
+  /* Menú contextual. En un lienzo WebGL no hay DOM debajo del ratón, así
+     que el «qué he pulsado» se resuelve con el mismo rayo que el resto
+     de la vista, y en el mismo orden de prioridad: piezas primero (las
+     patas están encima del cuerpo) y cables al final. */
+  canvas.addEventListener('contextmenu', ev => {
+    if (!opts.onContext || !active || !lastBoard) return;
+    ev.preventDefault();
+    toNDC(ev);
+    raycaster.setFromCamera(pointer, camera);
+    const firstHit = list => raycaster.intersectObjects(list, false)[0];
+    const chipHit = firstHit(chipMeshes);
+    if (chipHit) {
+      opts.onContext({ kind: 'chip', id: chipHit.object.userData.chipId, clientX: ev.clientX, clientY: ev.clientY });
+      return;
+    }
+    /* Pulsar una pata es pulsar su integrado: la pata está fuera del
+       cuerpo y, sin esto, con el botón derecho sobre el pin 1 no saldría
+       nada y parecería que el 3D no tiene menú. */
+    const pinHit = firstHit(pinMeshes);
+    if (pinHit) {
+      const p = pinHit.object.userData.pin;
+      if (p && p.comp) {
+        opts.onContext({ kind: 'chip', id: p.comp, clientX: ev.clientX, clientY: ev.clientY });
+        return;
+      }
+    }
+    const swHit = firstHit(switchMeshes);
+    if (swHit) {
+      const ud = swHit.object.userData;
+      if (ud.switchComp) opts.onContext({ kind: 'part', id: ud.switchComp, clientX: ev.clientX, clientY: ev.clientY });
+      return;
+    }
+    const mcuHit = firstHit(mcuMeshes);
+    if (mcuHit) {
+      opts.onContext({ kind: 'part', id: mcuHit.object.userData.mcu, clientX: ev.clientX, clientY: ev.clientY });
+      return;
+    }
+    const busHit = firstHit(busMeshes);
+    if (busHit) {
+      opts.onContext({ kind: 'bus', id: busHit.object.userData.busId, clientX: ev.clientX, clientY: ev.clientY });
+      return;
+    }
+    const wireHit = firstHit(wireMeshes);
+    if (wireHit) {
+      opts.onContext({ kind: 'wire', id: wireHit.object.userData.wireId, clientX: ev.clientX, clientY: ev.clientY });
+    }
+  });
+  /* Doble clic con el cable a medias: el cable TERMINA en el agujero que
+     hay debajo (empalme). Un clic solo añade un pliegue. */
+  canvas.addEventListener('dblclick', ev => {
+    if (!cableFrom || !opts.onHoleEnd) return;
+    toNDC(ev);
+    raycaster.setFromCamera(pointer, camera);
+    if (!raycaster.ray.intersectPlane(plane, hitPoint)) return;
+    const h = nearestHole(hitPoint.x, hitPoint.z);
+    if (!h) return;
+    ev.preventDefault();
+    opts.onHoleEnd(h);
+  });
+
   window.addEventListener('pointermove', onMove);
   window.addEventListener('pointerup', onUp);
   /* Al salir del lienzo se apaga el aro: si no, queda encendido un
      agujero que ya no está debajo de nada. */
   canvas.addEventListener('pointerleave', () => {
-    if (!drag) { showHover(null); setWireHover(null); }
+    if (!drag) { showHover(null); setWireHover(null); setChipHover(null); }
   });
 
   /* ---------- cámara ----------
@@ -1279,6 +2313,54 @@ export function createView3d(canvas, opts = {}) {
     return true;
   }
 
+  /* ---------- proyección ortográfica ----------
+     CRUMB deja cambiar entre perspectiva y ortogonal. La ortogonal no es
+     un capricho: sin escorzo, dos columnas separadas se ven separadas en
+     toda la placa, así que sirve para comprobar de un vistazo que un
+     integrado está donde toca. En perspectiva la columna del fondo se
+     «acerca» y engaña. */
+  let orthoHalfH = 600;
+
+  function applyOrtho() {
+    const w = canvas.clientWidth || 1;
+    const h = canvas.clientHeight || 1;
+    const aspect = w / Math.max(1, h);
+    orthoCam.top = orthoHalfH;
+    orthoCam.bottom = -orthoHalfH;
+    orthoCam.left = -orthoHalfH * aspect;
+    orthoCam.right = orthoHalfH * aspect;
+    orthoCam.updateProjectionMatrix();
+  }
+
+  function setProjection(mode) {
+    const next = mode === 'ortho' ? 'ortho' : 'persp';
+    if (next === projection) return projection;
+    /* Se conserva el ángulo y el pivote: cambiar de proyección no puede
+       mover al usuario de sitio. */
+    const tgt = controls.target.clone();
+    const dir = camera.position.clone().sub(tgt);
+    const dist = Math.max(200, dir.length() || 900);
+    dir.normalize();
+    projection = next;
+    camera = next === 'ortho' ? orthoCam : perspCam;
+    controls.dispose();
+    controls = setupControls(camera);
+    controls.target.copy(tgt);
+    camera.position.copy(tgt).add(dir.multiplyScalar(dist));
+    if (next === 'ortho') {
+      orthoHalfH = Math.tan((perspCam.fov * Math.PI) / 360) * dist;
+      orthoCam.zoom = 1;
+      applyOrtho();
+    } else {
+      camera.aspect = (canvas.clientWidth || 1) / Math.max(1, canvas.clientHeight || 1);
+      camera.near = Math.max(1, dist / 500);
+      camera.far = dist * 14;
+      camera.updateProjectionMatrix();
+    }
+    controls.update();
+    return projection;
+  }
+
   function frame() {
     /* La caja que hay que encuadrar no es la placa: es TODO el montaje
        (tira de interruptores a la izquierda, tira de LED a la derecha).
@@ -1294,9 +2376,13 @@ export function createView3d(canvas, opts = {}) {
       stripBottom((lastBoard && lastBoard.switches || []).length, bs.h),
       stripBottom((lastBoard && lastBoard.leds || []).length, bs.h)
     );
-    const z1 = Math.max(bs.h + 26, zStrip + 20);
+    const z1 = Math.max(bs.h + 26, zStrip + 20,
+      unoBottom(((lastBoard && lastBoard.mcus) || []).length, bandCount));
     const cx = (x0 + x1) / 2;
     const cz = (z0 + z1) / 2;
+    /* La luz principal sigue al montaje: con varias bandas la placa se
+       sale de su cámara de sombras y la sombra se cortaba a medias. */
+    aimKey(lights, cx, cz, Math.max(x1 - x0, z1 - z0), 900);
 
     /* Se miran las esquinas a ras de placa y también a la altura de los
        cables: si sólo se miraran las de abajo, un cable alto se saldría
@@ -1325,11 +2411,26 @@ export function createView3d(canvas, opts = {}) {
     const fwd = new THREE.Vector3();
     const tmpUp = new THREE.Vector3();
     const back = new THREE.Vector3();
+    /* Punto de partida del frustum ortogonal: el alto que abarcaría la
+       cámara en perspectiva a esa distancia, para que al cambiar de
+       proyección el montaje no dé un salto de tamaño. */
+    if (projection === 'ortho') {
+      /* El campo de visión es el de la cámara EN PERSPECTIVA, siempre:
+         la ortogonal no tiene `fov`, así que `camera.fov` aquí valía
+         `undefined`, el frustum salía `NaN` y el lienzo se quedaba en
+         negro en cuanto se cambiaba de proyección con una vista de la
+         barra. Lo cazó una captura, no la sonda: la sonda cambiaba de
+         proyección pero no de vista. */
+      orthoHalfH = Math.tan((perspCam.fov * Math.PI) / 360) * dist;
+      applyOrtho();
+    }
     for (let k = 0; k < 24; k++) {
       camera.position.copy(viewDir).multiplyScalar(dist).add(target);
-      camera.near = Math.max(1, dist / 500);
-      camera.far = dist * 14;
-      camera.updateProjectionMatrix();
+      if (projection === 'persp') {
+        camera.near = Math.max(1, dist / 500);
+        camera.far = dist * 14;
+        camera.updateProjectionMatrix();
+      }
       camera.lookAt(target);
       camera.updateMatrixWorld();
 
@@ -1347,11 +2448,21 @@ export function createView3d(canvas, opts = {}) {
 
       if (Math.abs(worst - FIT_TO) < 0.004 && Math.abs(midX) < 0.012 && Math.abs(midY) < 0.012) break;
 
-      /* Cuánto mundo cabe en media pantalla a la distancia del objetivo:
-         es lo que convierte un desplazamiento en píxeles (NDC) en un
-         desplazamiento en unidades de placa. */
-      const hH = Math.tan((camera.fov * Math.PI) / 360) * dist;
-      const hW = hH * camera.aspect;
+      /* Cuánto mundo cabe en media pantalla: es lo que convierte un
+         desplazamiento en píxeles (NDC) en un desplazamiento en unidades
+         de placa. En perspectiva sale del campo de visión y la distancia;
+         en ortogonal, del alto del frustum y su zoom. */
+      const hH = projection === 'ortho'
+        ? orthoHalfH / Math.max(0.05, camera.zoom)
+        : Math.tan((camera.fov * Math.PI) / 360) * dist;
+      /* La cámara ortográfica NO tiene `aspect` (es `undefined`), así que
+         multiplicar por él daba `NaN`, el objetivo se contaminaba y el
+         lienzo se quedaba en negro al cambiar de vista. La relación de
+         aspecto de una ortogonal se saca de su propio frustum. */
+      const aspect = projection === 'ortho'
+        ? (orthoCam.right - orthoCam.left) / Math.max(1e-6, orthoCam.top - orthoCam.bottom)
+        : camera.aspect;
+      const hW = hH * aspect;
       camera.matrixWorld.extractBasis(right, tmpUp, back);
       right.y = 0;
       if (right.lengthSq() < 1e-6) right.set(1, 0, 0);
@@ -1366,11 +2477,58 @@ export function createView3d(canvas, opts = {}) {
          de la mirada. */
       target.addScaledVector(fwd, midY * hH);
 
-      dist *= Math.max(0.8, Math.min(1.25, worst / FIT_TO));
+      const k = Math.max(0.8, Math.min(1.25, worst / FIT_TO));
+      if (projection === 'ortho') {
+        /* En ortogonal no se acerca la cámara: se abre o se cierra el
+           frustum, que es lo que cambia el tamaño aparente. */
+        orthoHalfH *= k;
+        applyOrtho();
+      } else {
+        dist *= k;
+      }
     }
     controls.target.copy(target);
     controls.update();
   }
+
+  /* Mover el pivote de la órbita en el plano de la placa. Lo usan las
+     flechas del teclado y la barra de la vista. */
+  function panBy(dx, dy) {
+    const right = new THREE.Vector3();
+    const fwd = new THREE.Vector3();
+    const tmpUp = new THREE.Vector3();
+    const back = new THREE.Vector3();
+    camera.matrixWorld.extractBasis(right, tmpUp, back);
+    right.y = 0;
+    if (right.lengthSq() < 1e-6) right.set(1, 0, 0);
+    right.normalize();
+    fwd.copy(controls.target).sub(camera.position);
+    fwd.y = 0;
+    if (fwd.lengthSq() < 1e-6) fwd.set(0, 0, 1);
+    fwd.normalize();
+    controls.target.addScaledVector(right, dx).addScaledVector(fwd, dy);
+    controls.update();
+  }
+
+  /* Flechas: mover el pivote. Se ignoran cuando el foco está en un campo
+     de texto o en un desplegable —si no, escribir «5» en una propiedad
+     movería la cámara— y cuando el 3D no está en pantalla. */
+  window.addEventListener('keydown', ev => {
+    if (!active || !lastBoard) return;
+    const tag = (ev.target && ev.target.tagName || '').toLowerCase();
+    if (tag === 'input' || tag === 'select' || tag === 'textarea') return;
+    if (ev.metaKey || ev.ctrlKey || ev.altKey) return;
+    const d = camera.position.distanceTo(controls.target);
+    const step = 26 * Math.max(0.35, d / 900);
+    let dx = 0, dy = 0;
+    if (ev.key === 'ArrowLeft') dx = step;
+    else if (ev.key === 'ArrowRight') dx = -step;
+    else if (ev.key === 'ArrowUp') dy = step;
+    else if (ev.key === 'ArrowDown') dy = -step;
+    else return;
+    ev.preventDefault();
+    panBy(dx, dy);
+  });
 
   /* ---------- zoom por zona ----------
      Arrastrar un recuadro sobre el montaje y acercar la cámara a lo que
@@ -1478,26 +2636,97 @@ export function createView3d(canvas, opts = {}) {
     if (opts.onZoneDone) opts.onZoneDone(false);
   });
 
-  function resize() {    const w = canvas.clientWidth || 0;
+  function resize() {
+    const w = canvas.clientWidth || 0;
     const h = canvas.clientHeight || 0;
     if (!w || !h) return;
     if (w === lastW && h === lastH) return;
     lastW = w;
     lastH = h;
     renderer.setSize(w, h, false);
-    camera.aspect = w / h;
-    camera.updateProjectionMatrix();
+    if (projection === 'ortho') {
+      applyOrtho();
+    } else {
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+    }
     /* El primer encuadre se hizo con el tamaño de antes de que el panel
        estuviera visible; al llegar el tamaño real hay que repetirlo. */
     needsFrame = true;
   }
 
+  /* Los ejes se pintan en un recuadro de la esquina sobre el mismo
+     lienzo. Se dibujan DESPUÉS de la escena y sin borrar color: con
+     `autoClear` encendido, el segundo `render` borraría el recuadro del
+     montaje que hay debajo y quedaría un agujero transparente. */
+  const szTmp = new THREE.Vector2();
+  function drawAxis() {
+    renderer.getSize(szTmp);
+    const s = Math.max(58, Math.min(104, Math.round(Math.min(szTmp.x, szTmp.y) * 0.19)));
+    renderer.setScissorTest(true);
+    renderer.setViewport(10, 10, s, s);
+    renderer.setScissor(10, 10, s, s);
+    axisCam.quaternion.copy(camera.quaternion);
+    axisCam.position.set(0, 0, 3.6).applyQuaternion(camera.quaternion);
+    axisCam.lookAt(0, 0, 0);
+    const prevAuto = renderer.autoClear;
+    renderer.autoClear = false;
+    renderer.clearDepth();
+    renderer.render(axisScene, axisCam);
+    renderer.autoClear = prevAuto;
+    renderer.setScissorTest(false);
+    renderer.setViewport(0, 0, szTmp.x, szTmp.y);
+  }
+
+  let lastPaint = 0;
+  let fastUntil = 0;
+  const wake = (ms = 1200) => { fastUntil = Math.max(fastUntil, performance.now() + ms); };
+  for (const ev of ['pointerdown', 'pointermove', 'wheel', 'pointerup']) canvas.addEventListener(ev, () => wake(), { passive: true });
+  window.addEventListener('keydown', () => wake());
+
   function loop() {
     raf = requestAnimationFrame(loop);
     if (!active) return;
+    const dt = Math.min(0.05, clock.getDelta());
     if (needsFrame) { frame(); needsFrame = false; }
-    controls.update();
+    if (intro < 1) {
+      intro = Math.min(1, intro + dt / 0.55);
+      const k = ease.outBack(intro);
+      root.position.y = (1 - k) * -30;
+    }
+    const animating = anim.step(dt);
+    if (animating) {
+      for (const r of ledRigs) applyLedRig(r, anim.get(r.key));
+      for (const r of partRigs) r.apply(anim.get(r.key));
+      for (const t of wireTubes) {
+        const u = t.userData;
+        if (!u.net || u.net === wireHoverNet) continue;
+        const f = anim.get('flash:' + u.net, 0);
+        if (f > 0.01) {
+          t.material.emissive.copy(u.baseColor);
+          t.material.emissiveIntensity = u.baseEmissiveIntensity + f * 1.1;
+        } else if (t.material.emissiveIntensity !== u.baseEmissiveIntensity) {
+          t.material.emissive.copy(u.baseEmissive);
+          t.material.emissiveIntensity = u.baseEmissiveIntensity;
+        }
+      }
+    }
+    if (pulsers.length) {
+      const w = 0.72 + 0.28 * Math.sin(performance.now() / 260);
+      for (const m of pulsers) m.material.opacity = m.userData.pulse * w;
+    }
+    /* Repintar en reposo es gastar GPU (y batería) en el mismo fotograma.
+       Sin nada que se mueva —ni la cámara, ni una animación, ni el
+       puntero— se pinta como mucho a 10 fps; con cualquier cosa viva, a
+       la velocidad completa. 10 fps en reposo y no cero: así ningún
+       cambio que llegue por otro camino se queda sin pintar. */
+    const now = performance.now();
+    const moved = controls.update();
+    const busy = moved || animating || pulsers.length || intro < 1 || now < fastUntil;
+    if (!busy && now - lastPaint < 100) return;
+    lastPaint = now;
     renderer.render(scene, camera);
+    if (showAxis) drawAxis();
   }
 
   const ro = new ResizeObserver(() => resize());
@@ -1518,10 +2747,31 @@ export function createView3d(canvas, opts = {}) {
        para saber si el display está encendido o si un integrado llegó a
        la escena, así que las sondas preguntan aquí en vez de mirar
        píxeles a ojo. */
+    /* Dónde cae en pantalla un tirador del gizmo ('x' | 'z' | 'rot'), o
+       `null` si no hay ninguno. Lo usan las sondas: en WebGL no hay DOM
+       que preguntar, igual que `pinScreen` en el 2D. */
+    gizmoScreen(axis) {
+      const m = gizmoMeshes.find(o => o.userData.gizmo === axis);
+      if (!m) return null;
+      const r = canvas.getBoundingClientRect();
+      const v = new THREE.Vector3();
+      m.getWorldPosition(v);
+      v.project(camera);
+      return {
+        x: r.left + (v.x + 1) / 2 * r.width,
+        y: r.top + (1 - v.y) / 2 * r.height
+      };
+    },
     stats() {
       const out = {
         chips: 0, modules: 0, displays: 0, leds: 0, ledsOn: 0,
-        segsOn: 0, segsOff: 0, wires: 0, parts: 0
+        segsOn: 0, segsOff: 0, wires: 0, buses: 0, parts: 0,
+        mode: viewMode, projection, grid: showGrid, axis: showAxis,
+        sheaths: wireSheaths.length, outlines: chipOutlines.size,
+        /* Tiradores del gizmo: 0 sin pieza elegida, 5 con ella (mástil y
+           cono de cada flecha, más el anillo). Lo usan las sondas. */
+        gizmo: gizmoMeshes.length,
+        shadow: renderer.shadowMap.enabled
       };
       root.traverse(o => {
         if (!o.isMesh) return;
@@ -1538,6 +2788,11 @@ export function createView3d(canvas, opts = {}) {
       out.ledsOn = (lastBoard && lastBoard.leds || [])
         .filter(l => lastValues && lastValues.get(l.net)).length;
       out.modules = (lastBoard && lastBoard.chips || []).filter(c => c.module).length;
+      out.buses = (lastBoard && lastBoard.buses || []).length;
+      out.mcus = (lastBoard && lastBoard.mcus || []).length;
+      out.mcuLedL = (lastBoard && lastBoard.mcus || []).filter(m => m.ledL).length;
+      out.cableStyle = cableStyle;
+      out.lod = chipMeshes.filter(m => m.isLOD).length;
       return out;
     },
     /* Foto del montaje tal y como se está viendo, en PNG. El 2D exporta
@@ -1558,20 +2813,114 @@ export function createView3d(canvas, opts = {}) {
        hay debajo del puntero. */
     setCableFrom(cf) {
       cableFrom = cf || null;
+      if (!cableFrom) cableVia = [];
       if (hover) {
         hoverRing.material.color.set(cableFrom ? C.hlNet : 0xffffff);
         paintRubber();
       }
     },
+    /* Pliegues ya puestos del cable que se tiende. La aplicación los
+       manda en cuanto cambian; la goma arranca del último. */
+    setCableVia(via) {
+      cableVia = Array.isArray(via) ? via.slice() : [];
+      if (cableFrom) paintRubber();
+    },
     /* Vista de la barra: 'iso' | 'top' | 'front' | 'side'. */
     setView,
+    /* Proyección: 'persp' | 'ortho'. Devuelve la que ha quedado. */
+    setProjection,
+    getProjection() { return projection; },
+    /* Dónde está la cámara y adónde mira. Lo usan las sondas: en WebGL no
+       hay DOM que preguntar, y sin esto no se puede comprobar que las
+       flechas del teclado mueven el pivote. */
+    camInfo() {
+      return {
+        projection,
+        pos: camera.position.toArray(),
+        target: controls.target.toArray(),
+        dist: camera.position.distanceTo(controls.target),
+        zoom: camera.zoom,
+        fov: projection === 'ortho' ? perspCam.fov : camera.fov,
+        /* El alto del frustum ortogonal: si sale `NaN` o 0, no se ve
+           nada, y es lo primero que hay que mirar cuando el lienzo se
+           queda negro. */
+        halfH: projection === 'ortho' ? orthoHalfH : null
+      };
+    },
+    /* Modo de vista: 'std' | 'volt' | 'curr'. El color lo pone la
+       aplicación al repintar (`options.analysis`), pero la vista tiene
+       que saber en qué modo está para elegir opacidades y para que las
+       sondas puedan preguntarlo. */
+    setViewMode(mode) {
+      const next = mode === 'volt' || mode === 'curr' ? mode : 'std';
+      if (next === viewMode) return viewMode;
+      viewMode = next;
+      return viewMode;
+    },
+    getViewMode() { return viewMode; },
+    /* Forma de los cables: 'arc' o 'staple' (la «grapa» de CRUMB). */
+    setCableStyle(style) {
+      cableStyle = style === 'staple' ? 'staple' : 'arc';
+      if (lastBoard) build(lastBoard, lastValues, lastBuildOpts);
+      return cableStyle;
+    },
+    getCableStyle() { return cableStyle; },
+    setGrid(on) {
+      showGrid = !!on;
+      /* Hay que apagar el grupo que YA está en la escena: cambiar la
+         bandera no lo esconde, y el botón parecía no hacer nada. */
+      if (gridGroup) gridGroup.visible = showGrid;
+      return showGrid;
+    },
+    setAxis(on) { showAxis = !!on; return showAxis; },
+    setShadows(on) {
+      showShadows = !!on;
+      renderer.shadowMap.enabled = showShadows;
+      key.castShadow = showShadows;
+      scene.traverse(o => {
+        if (!o.material) return;
+        const ms = Array.isArray(o.material) ? o.material : [o.material];
+        for (const m of ms) m.needsUpdate = true;
+      });
+      return showShadows;
+    },
+    /* Mover el pivote sin ratón (flechas del teclado). Es el
+       `KeyboardMovePivot` de CRUMB. */
+    panBy,
     /* Proyección de una pata a píxeles de página. La usan las sondas para
        pinchar una pata concreta del 3D, donde no hay DOM que consultar.
        Se proyecta a la altura de la esfera sensible (`H + 5`), no a la de
        la placa: si se proyectara abajo, el rayo caería sobre el cuerpo del
        integrado y seleccionaría el integrado en vez de la pata. */
+    /* Dónde caería una pieza soltada en este punto de la pantalla: la
+       columna y la banda del agujero bajo el puntero. Es el equivalente
+       tridimensional de `dropAt()` del 2D. */
+    dropAt(clientX, clientY) {
+      if (!lastBoard) return null;
+      toNDC({ clientX, clientY });
+      raycaster.setFromCamera(pointer, camera);
+      if (!raycaster.ray.intersectPlane(plane, hitPoint)) return null;
+      const h = nearestHole(hitPoint.x, hitPoint.z);
+      if (h) return { col: h.col, band: h.band || 0, row: h.row };
+      const col = Math.round((hitPoint.x - BOARD.marginX - P / 2) / P) + 1;
+      if (col < 1 || col > BOARD.cols) return null;
+      let band = 0;
+      let best = Infinity;
+      for (let b = 0; b < bandCount; b++) {
+        const d = Math.abs(holeXY(col, 'e', b).y - hitPoint.z);
+        if (d < best) { best = d; band = b; }
+      }
+      return { col, band, row: null };
+    },
     pinScreen(compId, pin) {
       if (!lastBoard) return null;
+      const uno = (lastBoard.mcus || []).find(m => m.comp === compId);
+      if (uno) {
+        const q = unoPinXY(uno, pin);
+        const v = new THREE.Vector3(q.x, unoPinH() + 3, q.y).project(camera);
+        const r = canvas.getBoundingClientRect();
+        return { x: r.left + ((v.x + 1) / 2) * r.width, y: r.top + ((1 - v.y) / 2) * r.height };
+      }
       const chip = lastBoard.chips.find(c => c.id === compId);
       if (!chip) return null;
       const h = pinHole(chip, pin);
@@ -1597,17 +2946,38 @@ export function createView3d(canvas, opts = {}) {
         y: r.top + ((1 - v.y) / 2) * r.height
       };
     },
+    /* Color con el que ha quedado pintado un cable (y su funda). Es lo
+       que permite comprobar en una sonda que el modo «Voltaje» cambia de
+       verdad el color, sin leer píxeles a ojo. */
+    wireInfo(i = 0) {
+      const t = wireTubes[i];
+      if (!t) return null;
+      const s = wireSheaths[i];
+      const a = analysis && analysis.get ? analysis.get(t.userData.net) : null;
+      return {
+        net: t.userData.net,
+        color: '#' + t.material.color.getHexString(),
+        sheath: s ? '#' + s.material.color.getHexString() : null,
+        emissive: t.material.emissiveIntensity,
+        v: a ? a.v : null,
+        mA: a ? a.mA : null,
+        ins: a ? a.ins : null
+      };
+    },
     /* Lo que se está enseñando ahora mismo, para las sondas: en WebGL no
        hay DOM que preguntar. */
     hoverInfo() {
-      if (!hover && !wireHoverNet) return null;
+      if (!hover && !wireHoverNet && !hoverChipId) return null;
       return {
         kind: hover ? hover.kind : null,
         col: hover ? hover.col : null,
         row: hover ? hover.row : null,
         band: hover ? hover.band : null,
         rubber: rubber.visible,
-        net: wireHoverNet
+        net: wireHoverNet,
+        chip: hoverChipId,
+        ghost: !!(ghost && ghost.visible),
+        mode: viewMode
       };
     },
     dispose() {
@@ -1621,6 +2991,14 @@ export function createView3d(canvas, opts = {}) {
       rubberGeo.dispose();
       rubber.material.dispose();
       scene.remove(hoverGroup);
+      /* La escena de los ejes no cuelga de `root` ni de `scene`: si no se
+         barre a mano, sus flechas y sus texturas se quedan colgadas. */
+      axisScene.traverse(o => {
+        if (o.geometry) o.geometry.dispose();
+        if (!o.material) return;
+        const ms = Array.isArray(o.material) ? o.material : [o.material];
+        for (const m of ms) { if (m.map) m.map.dispose(); m.dispose(); }
+      });
       for (const t of chipTexCache.values()) t.dispose();
       for (const t of labelTexCache.values()) t.dispose();
       chipTexCache.clear();

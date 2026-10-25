@@ -697,9 +697,100 @@ export function createEditor(svg, opts = {}) {
     return t ? `<g transform="${t}">${markup}</g>` : markup;
   }
 
+  /* ---------- foco (esquemático sincronizado) ----------
+     Cuando en la placa se toca un integrado, el esquemático de al lado
+     enseña QUÉ es ese integrado en el plano: sus compuertas encendidas,
+     la red completa de cada pata con un flujo animado (el mismo gesto
+     que el traductor al pulsar una pieza), el número de pata del
+     integrado junto a cada pata del símbolo, y la vista viaja hasta
+     encuadrarlo. Todo lo demás se atenúa.
+
+     `focus` = { comps: Set(id), pins: Map('id:pata' → rótulo), color }.
+     Las animaciones de CSS se rehacen en cada `render()` (el SVG se
+     reescribe entero al cambiar un valor), así que llevan un retraso
+     negativo igual al tiempo que ya llevan: siguen donde iban en vez de
+     volver a empezar. */
+  let focus = null;
+  let focusKey = '';
+  let focusSince = 0;
+  let viewAnim = 0;
+
+  function focusDelay() {
+    return `animation-delay:-${Math.round(performance.now() - focusSince)}ms`;
+  }
+
+  function animateView(to, ms = 520) {
+    cancelAnimationFrame(viewAnim);
+    const from = { x: view.x, y: view.y, k: view.k };
+    const t0 = performance.now();
+    const ease = t => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+    const step = now => {
+      const t = Math.min(1, (now - t0) / ms);
+      const e = ease(t);
+      view.x = from.x + (to.x - from.x) * e;
+      view.y = from.y + (to.y - from.y) * e;
+      view.k = from.k + (to.k - from.k) * e;
+      notifyZoom();
+      render();
+      if (t < 1) viewAnim = requestAnimationFrame(step);
+    };
+    viewAnim = requestAnimationFrame(step);
+  }
+
+  /* Encuadre de las piezas en foco, sin pasar del zoom que da el
+     circuito entero por debajo ni de 2,4× por arriba: se tiene que ver
+     dónde está ese integrado dentro del circuito, no solo él. */
+  function focusView() {
+    const c = getCircuit();
+    const boxes = c.comps.filter(x => focus.comps.has(x.id)).map(compBox);
+    if (!boxes.length) return null;
+    const x0 = Math.min(...boxes.map(b => b.x)), y0 = Math.min(...boxes.map(b => b.y));
+    const x1 = Math.max(...boxes.map(b => b.x + b.w)), y1 = Math.max(...boxes.map(b => b.y + b.h));
+    const w = svg.clientWidth || 900, h = svg.clientHeight || 600;
+    const all = circuitBounds(c);
+    /* El espejo del 2D es bajo y ancho: un margen fijo de 60 px se comía
+       media altura y el zoom no llegaba a acercarse nunca. */
+    const pad = Math.min(60, h * 0.1, w * 0.1);
+    const kAll = clampK(Math.min((w - pad * 2) / Math.max(1, all.w), (h - pad * 2) / Math.max(1, all.h)));
+    const kFoc = clampK(Math.min((w - pad * 2) / Math.max(1, x1 - x0 + 70), (h - pad * 2) / Math.max(1, y1 - y0 + 40)));
+    const k = clampK(Math.max(kAll, Math.min(kFoc, kAll * 3)));
+    return { k, x: w / 2 - ((x0 + x1) / 2) * k, y: h / 2 - ((y0 + y1) / 2) * k };
+  }
+
+  function setFocus(next) {
+    const key = next ? [...next.comps].sort().join(',') + '|' + [...next.pins.keys()].sort().join(',') : '';
+    if (key === focusKey) return;
+    focusKey = key;
+    focus = next && next.comps.size ? next : null;
+    focusSince = performance.now();
+    svg.classList.toggle('dg-has-focus', !!focus);
+    if (focus) {
+      const to = focusView();
+      if (to && svg.clientWidth) animateView(to); else render();
+    } else if (svg.clientWidth) {
+      const c = getCircuit();
+      const b = circuitBounds(c);
+      const w = svg.clientWidth, h = svg.clientHeight, pad = 60;
+      const k = clampK(Math.min((w - pad * 2) / Math.max(1, b.w), (h - pad * 2) / Math.max(1, b.h)));
+      animateView({ k, x: (w - b.w * k) / 2 - b.x * k, y: (h - b.h * k) / 2 - b.y * k });
+    } else render();
+  }
+
   function render() {
     const c = getCircuit();
     const nets = buildNets(c);
+    /* Redes de las patas en foco: se encienden enteras (todas sus ramas). */
+    const focusNets = new Set();
+    if (focus) {
+      for (const k of focus.pins.keys()) {
+        const i = k.lastIndexOf(':');
+        const comp = compById(c, k.slice(0, i));
+        if (!comp) continue;
+        const net = netAt(c, nets, comp, Number(k.slice(i + 1)));
+        if (net) focusNets.add(net);
+      }
+    }
+    let flows = '';
     /* Redes con dos salidas: el cable se pinta en rojo y lleva una «E»,
        como el valor de error de Logisim. El diagnóstico de texto sigue
        estando, pero ahora se ve DÓNDE está el cortocircuito. */
@@ -739,7 +830,9 @@ export function createEditor(svg, opts = {}) {
       const on = v !== 0 && !shorted;
       const isSel = selSet.has('wire:' + wire.id);
       const bus = pinWidth(src, srcPin) > 1;
-      body += `<path class="dg-wire${on ? ' on' : ''}${shorted ? ' err' : ''}${isSel ? ' sel' : ''}${bus ? ' bus' : ''}" d="${wirePath(a, b, wire)}" data-wire="${wire.id}"/>`;
+      const foc = focus && net && focusNets.has(net);
+      body += `<path class="dg-wire${on ? ' on' : ''}${shorted ? ' err' : ''}${isSel ? ' sel' : ''}${bus ? ' bus' : ''}${foc ? ' focus' : ''}" d="${wirePath(a, b, wire)}" data-wire="${wire.id}"/>`;
+      if (foc) flows += `<path class="dg-flow" d="${wirePath(a, b, wire)}" style="${focusDelay()}"/>`;
       if (shorted) {
         const bp = wirePoints(a, b, wire)[0];
         body += `<text class="dg-wireerr" x="${bp.x}" y="${bp.y - 6}" text-anchor="middle">E</text>`;
@@ -781,13 +874,33 @@ export function createEditor(svg, opts = {}) {
       else if (comp.kind === 'chip') mark = chipMarkup(vc, nets);
       else if (comp.kind === 'lib') mark = libMarkup(vc, nets);
       else mark = gateMarkup(vc);
-      body += withTurn(comp, mark);
+      if (focus) {
+        const inF = focus.comps.has(comp.id);
+        body += `<g class="dg-fc${inF ? ' on' : ''}"${inF ? ` style="${focusDelay()}"` : ''}>${withTurn(comp, mark)}</g>`;
+      } else body += withTurn(comp, mark);
     }
 
+    body += flows;
     body += handles;
 
     /* pines por encima de todo */
-    for (const comp of c.comps) body += withTurn(comp, pinsMarkup(visualComp(comp)));
+    for (const comp of c.comps) {
+      const pm = withTurn(comp, pinsMarkup(visualComp(comp)));
+      body += focus && !focus.comps.has(comp.id) ? `<g class="dg-fc">${pm}</g>` : pm;
+    }
+    /* Número de pata del integrado junto a cada pata del símbolo: es lo
+       que une el plano con la placa («esta entrada es la pata 4»). */
+    if (focus) {
+      for (const [k, label] of focus.pins) {
+        const i = k.lastIndexOf(':');
+        const comp = compById(c, k.slice(0, i));
+        if (!comp || !label) continue;
+        const pt = pinPoint(comp, Number(k.slice(i + 1)));
+        body += `<g class="dg-fpin" style="${focusDelay()}">` +
+          `<circle class="dg-fpin-ring" cx="${pt.x}" cy="${pt.y}" r="6"/>` +
+          `<text class="dg-fpin-lbl" x="${pt.x}" y="${pt.y - 9}" text-anchor="middle">${label}</text></g>`;
+      }
+    }
 
     /* Recuadro del zoom por zona: va en coordenadas del mundo, así que
        el usuario ve exactamente qué va a encuadrar. */
@@ -1546,6 +1659,11 @@ export function createEditor(svg, opts = {}) {
   }
 
   function fit() {
+    /* Con un integrado en foco, encuadrar es encuadrar ese integrado. */
+    if (focus) {
+      const to = focusView();
+      if (to) { Object.assign(view, to); notifyZoom(); render(); return; }
+    }
     const c = getCircuit();
     const b = circuitBounds(c);
     const w = svg.clientWidth || 900;
@@ -1596,6 +1714,8 @@ export function createEditor(svg, opts = {}) {
     },
     isReadOnly: () => readOnly,
     setValues(v) { values = v || new Map(); render(); },
+    setFocus,
+    getFocus: () => focus,
     getSelection() { return sel; },
     getZoom() { return view.k; },
     /* Las lupas suman puntos porcentuales exactos (100 → 110 → 120), no

@@ -10,14 +10,16 @@
    el logotipo.
    ============================================================ */
 
-import { newCircuit, addComp, removeComp, DEVICES, LED_COLORS } from './model.js';
+import { newCircuit, addComp, removeComp, DEVICES, LED_COLORS, WAVES, METER_MODES } from './model.js';
 import { save as saveCircuit, load as loadCircuit } from './store.js';
 import { simulate as solve, errorText } from './solver.js';
 import { createSchematic, netColor } from './schematic.js';
 import { createView2d } from './view2d.js';
 import { layout } from './layout.js';
 import { EXAMPLES } from './examples.js';
-import { fmtV, fmtI, fmtP } from './format.js';
+import { fmtV, fmtI, fmtP, meterText } from './format.js';
+import { createScope } from './scope.js';
+import { T } from '../design/i18n.js';
 import { symbolMarkup, SYM } from './symbols.js';
 import { t } from '../i18n.js';
 
@@ -30,12 +32,15 @@ const PALETTE = [
   {
     group: 'Fuentes', items: [
       { type: 'vsource', label: 'Pila / fuente', hint: 'Tensión continua' },
-      { type: 'isource', label: 'Fuente de corriente', hint: 'Corriente fija' }
+      { type: 'isource', label: 'Fuente de corriente', hint: 'Corriente fija' },
+      { type: 'fgen', label: 'Generador de funciones', hint: 'Seno, cuadrada o triangular' }
     ]
   },
   {
     group: 'Pasivos', items: [
-      { type: 'resistor', label: 'Resistencia', hint: 'Ley de Ohm' }
+      { type: 'resistor', label: 'Resistencia', hint: 'Ley de Ohm' },
+      { type: 'capacitor', label: 'Condensador', hint: 'Se carga y se descarga' },
+      { type: 'inductor', label: 'Bobina', hint: 'Se opone a los cambios de corriente' }
     ]
   },
   {
@@ -48,6 +53,11 @@ const PALETTE = [
     group: 'Conexión', items: [
       { type: 'switch', label: 'Interruptor', hint: 'Doble clic para abrir/cerrar' },
       { type: 'ground', label: 'Tierra', hint: 'Nodo de referencia (0 V)' }
+    ]
+  },
+  {
+    group: 'Instrumentos', items: [
+      { type: 'meter', label: 'Polímetro', hint: 'Mide tensión, corriente o resistencia' }
     ]
   }
 ];
@@ -75,6 +85,7 @@ const S = {
 };
 
 let sch = null;
+let scope = null;
 let view2d = null;
 let view3d = null;
 let view3dLoading = null;
@@ -135,6 +146,7 @@ function simulate() {
   updateStatus();
   render();
   renderPanel();
+  if (scope) scope.refresh();
 }
 
 function updateStatus() {
@@ -208,9 +220,34 @@ function elemEditor(c) {
     fields += `<label class="fld fld-row"><span>${t('Cerrado')}</span>
       <input type="checkbox" data-field="closed"${c.closed ? ' checked' : ''}></label>`;
   }
+  /* Plan 03 §R3. Los campos llevan su escala (`data-scale`): se escribe
+     en µF o mH y se guarda en faradios o henrios. */
+  const num = (label, field, val, scale = 1, step = 'any') => `<label class="fld">
+      <span>${label}</span>
+      <input type="number" step="${step}" min="0" data-field="${field}" data-scale="${scale}" value="${Number((Number(val) / scale).toPrecision(6))}">
+    </label>`;
+  if (c.type === 'capacitor') fields += num(T('Capacidad (µF)'), 'value', c.value, 1e-6);
+  if (c.type === 'inductor') fields += num(T('Inductancia (mH)'), 'value', c.value, 1e-3);
+  if (c.type === 'fgen') {
+    const names = { sine: T('Seno'), square: T('Cuadrada'), triangle: T('Triangular') };
+    fields += `<label class="fld"><span>${T('Forma de onda')}</span>
+      <select data-field="wave">${WAVES.map(w => `<option value="${w}"${c.wave === w ? ' selected' : ''}>${names[w]}</option>`).join('')}</select></label>`;
+    fields += num(T('Frecuencia (Hz)'), 'freq', c.freq);
+    fields += num(T('Amplitud de pico (V)'), 'amp', c.amp != null ? c.amp : c.value);
+    fields += `<label class="fld"><span>${T('Nivel medio (V)')}</span>
+      <input type="number" step="any" data-field="offset" data-signed="1" value="${Number(c.offset) || 0}"></label>`;
+  }
+  if (c.type === 'meter') {
+    const names = { V: T('Tensión (V)'), A: T('Corriente (A)'), 'Ω': T('Resistencia (Ω)') };
+    fields += `<label class="fld"><span>${T('Mide')}</span>
+      <select data-field="mode">${METER_MODES.map(m => `<option value="${m}"${c.mode === m ? ' selected' : ''}>${names[m]}</option>`).join('')}</select></label>
+      <p class="sim-hint">${c.mode === 'A' ? T('En serie: la corriente pasa por dentro del polímetro.')
+        : c.mode === 'Ω' ? T('Mide con las fuentes apagadas, como uno de verdad.')
+          : T('En paralelo: punta roja al punto, negra a la referencia.')}</p>`;
+  }
 
   return `<div class="elem-head">
-      <b>${c.ref}</b><span>${t(DEVICES[c.type].label)}</span>
+      <b>${c.ref}</b><span>${T(DEVICES[c.type].label)}</span>
     </div>
     <div class="elem-fields">${fields}</div>
     <div class="elem-read" id="elemRead"></div>`;
@@ -225,9 +262,20 @@ function wireEditor(host) {
       const f = input.dataset.field;
       if (f === 'closed') c.closed = input.checked;
       else if (f === 'color') c.color = input.value;
-      else {
+      else if (f === 'wave') c.wave = input.value;
+      else if (f === 'mode') {
+        c.mode = input.value;
+        /* El símbolo cambia de letra y el texto de ayuda también. */
+        const host = document.getElementById('panelElem');
+        if (host) host.dataset.key = '';
+      } else {
         const v = parseFloat(input.value);
-        if (isFinite(v) && v >= 0) c.value = v;
+        const scale = Number(input.dataset.scale) || 1;
+        if (isFinite(v) && (v >= 0 || input.dataset.signed)) {
+          if (f === 'value') c.value = v * scale;
+          else c[f] = v * scale;
+          if (c.type === 'fgen' && f === 'amp') c.value = c.amp;
+        }
       }
       simulate();
     };
@@ -263,7 +311,9 @@ function updateReadouts() {
     } else {
       const el = r.el.get(c.id);
       if (!el) read.innerHTML = '';
-      else if (el.floating) read.innerHTML = `<span class="muted">${t('Sin conectar')}</span>`;
+      else if (el.meter) {
+        read.innerHTML = `<div class="rd big"><span>${c.mode === 'A' ? 'A' : c.mode === 'Ω' ? 'Ω' : 'V'}</span><b>${meterText(el)}</b></div>`;
+      } else if (el.floating) read.innerHTML = `<span class="muted">${t('Sin conectar')}</span>`;
       else if (el.ideal) read.innerHTML = `<span class="muted">${t('Conexión ideal')}</span>`;
       else {
         read.innerHTML = `
@@ -314,12 +364,12 @@ function buildPalette() {
   const host = $('#palette');
   let html = '';
   for (const g of PALETTE) {
-    html += `<h3 class="pal-h">${t(g.group)}</h3>`;
+    html += `<h3 class="pal-h">${T(g.group)}</h3>`;
     for (const it of g.items) {
-      const fake = { type: it.type, color: 'red', closed: true };
-      html += `<button class="pal-item" type="button" data-type="${it.type}" title="${t(it.hint)}">
+      const fake = { type: it.type, color: 'red', closed: true, wave: 'sine', mode: 'V' };
+      html += `<button class="pal-item" type="button" data-type="${it.type}" title="${T(it.hint)}">
         <span class="pal-ico"><svg viewBox="-36 -26 72 52">${symbolMarkup(fake)}</svg></span>
-        <span class="pal-txt"><b>${t(it.label)}</b><i>${t(it.hint)}</i></span>
+        <span class="pal-txt"><b>${T(it.label)}</b><i>${T(it.hint)}</i></span>
       </button>`;
     }
   }
@@ -415,6 +465,15 @@ function boot() {
   $('#btnDelete').addEventListener('click', deleteSel);
   $('#btnClear').addEventListener('click', clearAll);
   $('#btnSim').addEventListener('click', () => simulate());
+  scope = createScope({ host: document.querySelector('.sim-stage'), getCircuit: () => S.circuit });
+  const bScope = $('#btnScope');
+  if (bScope) {
+    /* Texto desde aquí: el botón es del plan 03 y su traducción vive en
+       el diccionario propio (`js/design/i18n.js`), no en el principal. */
+    bScope.textContent = T('Osciloscopio');
+    bScope.title = T('Ver las tensiones en el tiempo con dos canales');
+    bScope.addEventListener('click', () => scope.toggle());
+  }
   $('#btnMeasures').addEventListener('click', () => {
     S.showMeasures = !S.showMeasures;
     $('#btnMeasures').classList.toggle('on', S.showMeasures);
@@ -423,7 +482,7 @@ function boot() {
   $('#btnMeasures').classList.toggle('on', S.showMeasures);
 
   const sel = $('#exampleSel');
-  sel.innerHTML = EXAMPLES.map(e => `<option value="${e.id}">${t(e.name)}</option>`).join('');
+  sel.innerHTML = EXAMPLES.map(e => `<option value="${e.id}">${T(e.name)}</option>`).join('');
   sel.addEventListener('change', () => loadExample(sel.value));
 
   document.addEventListener('keydown', e => {

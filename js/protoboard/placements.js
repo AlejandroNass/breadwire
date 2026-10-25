@@ -23,6 +23,39 @@ function ledBodyStyle(key) {
   return c ? ` style="fill:${c.hex};fill-opacity:.85;stroke:${c.rim}"` : '';
 }
 
+/* Agujeros de las patas libres de un DIP (offset y NC de un op-amp): se
+   colocan a partir de las conectadas y del orden de patas del datasheet. */
+function dipIdleHoles(pl) {
+  const names = (typeof window !== 'undefined' && window.WIREBOARD_DIP_PINS || {})[pl.type];
+  const used = names ? names.map((n, k) => ({ k, h: pl.pins[n] })).filter(e => e.h && e.h.row) : [];
+  if (!used.length) return [];
+  const half = names.length / 2;
+  const off = k => k < half ? k : names.length - 1 - k;
+  const a = used[0];
+  const b = used.find(e => off(e.k) !== off(a.k));
+  const dir = b ? Math.sign((b.h.col - a.h.col) / (off(b.k) - off(a.k))) || 1 : 1;
+  const other = a.h.row === 'e' ? 'f' : 'e';
+  const rowOf = k => (k < half) === (a.k < half) ? a.h.row : other;
+  const out = [];
+  names.forEach((n, k) => {
+    if (pl.pins[n] && pl.pins[n].row) return;
+    const row = rowOf(k);
+    const sample = used.find(e => e.h.row === row);
+    if (!sample) return;
+    const col = a.h.col + dir * (off(k) - off(a.k));
+    out.push(Object.assign({}, sample.h, { id: col + row, x: sample.h.x + (col - sample.h.col), col, net: null, pinName: n }));
+  });
+  return out;
+}
+
+/* Agujero de la pata 1 de un DIP con orden de patas conocido. */
+function dipPin1(pl, idle) {
+  const names = (typeof window !== 'undefined' && window.WIREBOARD_DIP_PINS || {})[pl.type];
+  if (!names) return null;
+  const h = pl.pins[names[0]];
+  return h && h.row ? h : idle.find(e => e.pinName === names[0]) || null;
+}
+
 export function renderPlacements(placements, colors, boxes) {
   let s = '';
   placements.forEach(c => {
@@ -446,8 +479,9 @@ export function renderPlacements(placements, colors, boxes) {
     } else if (DIP_TYPES.indexOf(c.type) >= 0) {
       const entries = Object.entries(c.pins).filter(([n, h]) => h && h.x !== undefined);
       if (entries.length < 2) { s += `</g>`; return; }
-      const xs = entries.map(([n, h]) => X(h.x));
-      const ys = entries.map(([n, h]) => Y(h.y));
+      const idle = (c.type === 'lm311' || c.type === 'lm358' || c.type === 'opamp') ? dipIdleHoles(c) : [];
+      const xs = entries.map(([n, h]) => X(h.x)).concat(idle.map(h => X(h.x)));
+      const ys = entries.map(([n, h]) => Y(h.y)).concat(idle.map(h => Y(h.y)));
       const minX = Math.min(...xs), maxX = Math.max(...xs);
       const minY = Math.min(...ys), maxY = Math.max(...ys);
       const cx = (minX + maxX) / 2, cy = (minY + maxY) / 2;
@@ -483,12 +517,27 @@ export function renderPlacements(placements, colors, boxes) {
       } else {
         /* DIP real: cuerpo negro, muesca semicircular y punto de pin 1 */
         s += `<rect class="ic-body" x="${bx1}" y="${by1}" width="${bodyW}" height="${bodyH}" rx="3"/>`;
-        s += `<circle class="ic-notch" cx="${cx}" cy="${by1}" r="5"/>`;
-        s += `<circle class="ic-dot" cx="${bx1 + 7}" cy="${by1 + 7}" r="1.5"/>`;
+        /* Muesca en el lado corto de la pata 1 y punto junto a ella, como en
+           el integrado de verdad; si el traductor lo gira, giran con él. */
+        const p1 = dipPin1(c, idle);
+        if (p1) {
+          const left = X(p1.x) < cx, top = Y(p1.y) < cy;
+          s += `<circle class="ic-notch" cx="${left ? bx1 : bx2}" cy="${cy}" r="5"/>`;
+          s += `<circle class="ic-dot" cx="${left ? bx1 + 7 : bx2 - 7}" cy="${top ? by1 + 7 : by2 - 7}" r="1.5"/>`;
+        } else {
+          s += `<circle class="ic-notch" cx="${cx}" cy="${by1}" r="5"/>`;
+          s += `<circle class="ic-dot" cx="${bx1 + 7}" cy="${by1 + 7}" r="1.5"/>`;
+        }
         s += `<text class="ic-label" x="${cx}" y="${cy - 1}" text-anchor="middle">${c.ref}</text>`;
         s += `<text class="ic-type" x="${cx}" y="${cy + 8}" text-anchor="middle">${IC_NAMES[c.type] || c.type.toUpperCase()}</text>`;
       }
 
+      /* Las patas libres de un DIP (offset y NC de un op-amp) también se
+         pintan, sin punto de red: el encapsulado tiene todas sus patas. */
+      idle.forEach(h => {
+        const x = X(h.x), y = Y(h.y);
+        s += bentPin(x, y, x, y < cy ? by1 : by2);
+      });
       entries.forEach(([name, h]) => {
         const x = X(h.x), y = Y(h.y);
         const top = y < cy;

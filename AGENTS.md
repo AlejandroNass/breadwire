@@ -26,10 +26,11 @@ además incluye un simulador analógico y un entorno de electrónica digital.
    carga por `<script src>`; con `file://` no arranca nada. Siempre por HTTP.
 2. **`translator.js` es un script clásico, no un módulo.** Expone
    `window.translateCircuit`, `window.verifyTranslation`, `WIREBOARD_RES`,
-   `WIREBOARD_LED_COLORS`, `WIREBOARD_CABLE_COLORS` y `WIREBOARD_NET_ROLES`.
+   `WIREBOARD_LED_COLORS`, `WIREBOARD_CABLE_COLORS`, `WIREBOARD_NET_ROLES`,
+   `WIREBOARD_EASE` y `WIREBOARD_DIP_PINS`.
    Tres páginas lo cargan con `<script src="translator.js">`. Si lo conviertes en
    módulo, se rompe todo. Su lógica **está bien hecha y no se toca** sin una
-   razón medida y con las 32 pruebas del traductor en verde antes y después.
+   razón medida y con las 36 pruebas del traductor en verde antes y después.
 3. **Todo texto visible nuevo necesita su clave en `DICT.en` de `js/i18n.js`.**
    La clave **es** la cadena en español, literal y exacta (incluidos los `…` y
    los `<b>` del marcado interno). `DICT.es` se construye solo como identidad.
@@ -90,6 +91,7 @@ js/sim/                motor y vistas del simulador analógico (10 módulos, 2 3
 js/digital/            tabla, Quine-McCluskey, compuertas, biblioteca estilo Logisim, netlist, simulación, 2D y 3D (15 módulos)
 js/digital/lib.js      catálogo de componentes (buses, plexores, aritmética, memoria, E/S) y su semántica
 js/digital/lab/        laboratorio del 097: catalog.js + catalog-more.js (88 integrados y la PLA) y engine.js (redes + settle)
+js/digital/arduino/    el Arduino: compiler.js (sketch → JS), runtime.js (el micro), attach.js (micro ↔ laboratorio), ide.js (pestaña), examples.js
 
 tests/                 9 suites de node (sin dependencias)
 tools/                 serve.js, build-deploy.js, render-multiboard.js, t-*.cjs, shots-pasos.mjs
@@ -102,10 +104,14 @@ libros/                material de consulta, 11 GB — nunca entra en `dist/` ni
 ## 5. Pruebas
 
 ```bash
-node tools/test.js                    # 38 suites · 1114 ok · 86 s
-node tools/test.js --fast             # 36 suites · 1106 ok · 10 s
+node tools/test.js                    # 44 suites · 1192 ok · ~4,5 min
+node tools/test.js --fast             # 42 suites · 1184 ok · 18 s
+node tests/arduino.test.js                          # 27 ok (compilador, micro, laboratorio)
+node tests/logic-proof.test.js                      # 5 ok (QM y placa contra fuerza bruta)
+node tests/datasheet.test.js                        # 19 ok (pinouts y vectores reales si hay fixture)
+node tests/symbology.test.js                        # 5 ok (plano = 2D = 3D = datasheet)
 node tests/catalog-097.test.js                      # 38 ok
-node tests/translator.test.js                       # 32 ok
+node tests/translator.test.js                       # 36 ok
 node tests/digital.test.js                          # 30 ok
 node tests/lib.test.js        # 37 ok (biblioteca de componentes)
 node tests/lab.test.js                              # 25 ok
@@ -141,16 +147,20 @@ abren `BW_URL` tal cual quieren **la página** (`…/digital.html`). Darle la p�
 a las primeras las deja en 404 y el fallo aparece como un `Timeout` esperando un
 botón que sí existe.
 
-Para barrer todas de una vez, decidiendo el `BW_URL` por sonda y saltando las
-que van contra `dist/`:
+Para barrer todas de una vez:
 
 ```bash
-for f in tools/t-*.cjs; do
-  if grep -q "BASE + '/" "$f"; then export BW_URL="http://127.0.0.1:3000"
-  else export BW_URL="http://127.0.0.1:3000/digital.html"; fi
-  echo "== $f"; node "$f" || echo "FALLA $f"
-done
+node tools/run-probes.cjs            # las 51, en serie, tabla ok/falla
+node tools/run-probes.cjs menu 3d    # sólo las que encajen con esos textos
+node tools/run-probes.cjs --list     # qué hay, y con qué URL
+node tools/run-probes.cjs --dist dist  # las del paquete publicado
 ```
+
+Cada sonda declara en esa tabla si quiere el **host** o **la página** en
+`BW_URL`; el lanzador levanta los servidores que falten (3000 y, con `--dist`,
+el 3110 sirviendo `dist/`), pone 240 s por sonda y sale con 1 si alguna falla.
+Si hace falta una sola a mano, sigue valiendo lo de siempre: `BW_URL` con el
+host si compone `BASE + '/algo.html'`, y con la página si la abre tal cual.
 
 `tools/t-i18n-scan.cjs` es la única que **sale con 1 a propósito** cuando
 encuentra algo: es un barrido de textos sin traducir, no una sonda de interfaz.
@@ -240,15 +250,36 @@ enlaza `css/theme.css` y `css/shell.css`, añade `js/i18n-boot.js` y
   circuito»), además del camino inverso que ya existía.
 - El esquemático dibujado a mano persiste en `wireboard.digital.circuit.v1` y
   en el JSON de Guardar, con el estado de memorias y biestables.
-- **Sí hay** subcircuitos guardados, hojas múltiples con árbol, editor de
-  apariencia, importación de `.circ` de Logisim y exportación de **VHDL**
-  (`js/digital/vhdl.js`). Lo que **no** hay: subcircuitos **anidados** y **buses
-  en la placa** (un bus de 8 en el 2D siguen siendo ocho cables).
+- **Sí hay** subcircuitos guardados —y **anidados**, probado con tres niveles y
+  con ida y vuelta por JSON—, hojas múltiples con árbol, editor de apariencia,
+  importación de `.circ` de Logisim y exportación de **VHDL**
+  (`js/digital/vhdl.js`).
+- **Buses en la placa** (desde el 24 oct, `docs/PROYECTO.md` §4.27): un grupo de
+  cables en paralelo se dibuja como una línea gruesa con derivaciones y rótulo
+  `×N`, en 2D y en 3D. No cambia ninguna red: el bus es cómo se ve el cable
+  plano, no otra conexión.
+- **El 3D es un entorno de montaje** (§4.28): las piezas se arrastran de la
+  paleta y caen donde se sueltan (`dropAt()` en las dos vistas) y el botón
+  derecho abre el menú de la placa (girar, duplicar, borrar, agrupar en bus).
+  CRUMB no se porta: es Unity IL2CPP y sus assets son de un juego de Steam.
 - La placa monta los **119** integrados del catálogo, `74HC595` incluido.
 - El simulador analógico **guarda** en `wireboard.sim.v1` (`js/sim/store.js`).
+- **Arduino Uno** (§4.30 de `docs/PROYECTO.md`): pieza `mcu` de la placa, pestaña
+  **Arduino** con el IDE, compilador propio en `js/digital/arduino/` (tipos del
+  ATmega328P, errores con línea) y micro con reloj virtual. El sketch viaja en
+  `comp.code`; el micro en `comp._mcu` (no se guarda). Sonda `window.__bwide`.
+- La lógica está probada **sin el código que se prueba** en
+  `tests/logic-proof.test.js` (QM exhaustivo hasta 4 variables contra fuerza
+  bruta, cadena tabla → placa → patas y pinouts contra el datasheet).
 
 - 7 páginas sirviendo 200 por HTTP, **0 errores de consola** en Chrome real.
-- **38 suites · 1114 comprobaciones** en verde; `--fast`, 36 · 1106.
+- **42 suites · 1172 comprobaciones** en verde; `--fast`, 40 · 1164.
+- Sonda del Arduino: `tools/t-arduino.cjs` (24, contra el árbol y contra `dist/`).
+- `t-3d-parity` dice «REVISAR» por 2 px cian sin nada señalado: **ya pasaba antes**
+  del 24 oct (comprobado sirviendo `backup/2026-10-24-pre-arduino/`); no es del Arduino.
+- Sondas de navegador con Playwright en `tools/t-*.cjs` (el bus en
+  `tools/t-bus.cjs`, 20 comprobaciones; arrastrar y soltar y menú contextual en
+  `tools/t-3d-edit.cjs`, 19; las dos contra el árbol y contra `dist/`).
 - `dist/` se regenera con `tools/build-deploy.js` (no editar a mano).
 - Repositorio `git` desde el 24 oct (primer commit `420077b`).
 - Detalle funcional y deuda pendiente: `docs/PROYECTO.md` §8 y §9.

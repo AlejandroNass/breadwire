@@ -335,8 +335,10 @@ pruebas + documentación + `dist`.
 
 ### Lo que no pienso hacer (y por qué)
 
-- **VHDL/Verilog** (generar, importar, habilitar): 4–6 jornadas. El producto es una
-  protoboard, no un FPGA; sería otro programa.
+- **Importar y habilitar VHDL/Verilog**: el producto es una protoboard, no un
+  FPGA. **Generar** VHDL sí está hecho desde el 24 oct (`js/digital/vhdl.js`,
+  «Simular → Generar ficheros de simulación VHDL», 14 comprobaciones): lo que no
+  hay es leer VHDL de vuelta ni compilarlo, que es lo que no aplica.
 - **SoC, visor de ensamblador, FPGA**: ídem.
 - **Video, Telnet, Reptar Local Bus**: periféricos de la placa virtual de Logisim.
 - **Cerrar la ventana, salir, extraer y ejecutar el proyecto, cargar un `.jar`**:
