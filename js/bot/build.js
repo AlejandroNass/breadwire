@@ -27,7 +27,7 @@
 
 import { checkAnalog } from '../design/erc.js';
 import { EN } from '../design/i18n-en.js';
-import { toNetlist, applyChanges, tableToCells, parseValue } from './validate.js';
+import { toNetlist, applyChanges, tableToCells, parseValue, ledColor } from './validate.js';
 
 const fill = (text, vars) => String(text).replace(/\{(\w+)\}/g, (m, k) => (vars && vars[k] !== undefined ? String(vars[k]) : m));
 /* El texto de un aviso del ERC en inglés, para el modelo. */
@@ -121,12 +121,25 @@ function buildAnalog(json, netlist, deps, before) {
   return { ok: errors.length === 0, kind: 'analog', errors, issues, netlist, diff, sketch: json.sketch || '' };
 }
 
-/* Qué cambia una edición: piezas añadidas, quitadas y cambiadas. */
+/* Qué cambia una edición: piezas añadidas, quitadas y cambiadas.
+   Se comparan sólo los datos que cambian el circuito (tipo, valor, color
+   y patas). El netlist que viene del editor trae además `bands` —las
+   bandas de color del resistor— y puede traer las patas en otro orden;
+   comparar el objeto entero marcaba "Cambia" en piezas intactas. */
+function sigOf(c) {
+  const pins = Object.entries(c.pins || {})
+    .filter(([, n]) => n)
+    .map(([p, n]) => [String(p), String(n)])
+    .sort((x, y) => (x[0] < y[0] ? -1 : x[0] > y[0] ? 1 : 0));
+  const color = c.type === 'led' ? (ledColor(c.color) || 'rojo') : '';
+  return JSON.stringify([c.type, c.value == null ? '' : String(c.value), color, pins]);
+}
+
 export function diffNetlists(a, b) {
   const A = new Map(a.components.map(c => [c.ref, c]));
   const B = new Map(b.components.map(c => [c.ref, c]));
   const added = [...B.keys()].filter(r => !A.has(r));
   const removed = [...A.keys()].filter(r => !B.has(r));
-  const changed = [...B.keys()].filter(r => A.has(r) && JSON.stringify(A.get(r)) !== JSON.stringify(B.get(r)));
+  const changed = [...B.keys()].filter(r => A.has(r) && sigOf(A.get(r)) !== sigOf(B.get(r)));
   return { added, removed, changed };
 }

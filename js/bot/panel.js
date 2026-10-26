@@ -163,11 +163,20 @@ export function createBotPanel() {
       c.appendChild(parts);
       if (result.diff) {
         const d = result.diff;
-        const t = [];
-        if (d.added.length) t.push(T('Añade: {refs}', { refs: d.added.join(', ') }));
-        if (d.removed.length) t.push(T('Quita: {refs}', { refs: d.removed.join(', ') }));
-        if (d.changed.length) t.push(T('Cambia: {refs}', { refs: d.changed.join(', ') }));
-        if (t.length) c.appendChild(el('p', 'bot-diff', t.join(' · ')));
+        /* El plan 04 (B-08) pide el diff con las piezas añadidas en verde y
+           las quitadas en rojo ANTES de aceptar: así se ve de un vistazo qué
+           toca el cambio. Cada trozo va en su `span`, y el texto sigue siendo
+           clave traducible. */
+        const p = el('p', 'bot-diff');
+        const put = (kind, text) => {
+          if (!text) return;
+          if (p.childNodes.length) p.appendChild(document.createTextNode(' · '));
+          p.appendChild(el('span', 'bot-diff-' + kind, text));
+        };
+        put('add', d.added.length ? T('Añade: {refs}', { refs: d.added.join(', ') }) : '');
+        put('rem', d.removed.length ? T('Quita: {refs}', { refs: d.removed.join(', ') }) : '');
+        put('chg', d.changed.length ? T('Cambia: {refs}', { refs: d.changed.join(', ') }) : '');
+        if (p.childNodes.length) c.appendChild(p);
       }
       const notes = (result.issues || []).filter(i => i.level !== 'error');
       for (const i of notes) c.appendChild(el('p', 'bot-issue ' + i.level, T(i.msg, i.vars)));

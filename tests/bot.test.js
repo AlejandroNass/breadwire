@@ -293,6 +293,24 @@ async function run() {
     assert.equal(b.netlist.components.find(c => c.ref === 'R1').value, '330');
   });
 
+  await test('el diff no marca "cambia" por las bandas ni por el orden de las patas', () => {
+    /* El netlist que guarda el editor trae `bands` (las bandas del
+       resistor) y puede traer las patas en otro orden; el que sale de
+       `applyChanges` no. Nada de eso cambia el circuito, así que una
+       edición que no toca nada tiene que salir con el diff vacío. */
+    const base = V.toNetlist(LED().components);
+    const saved = {
+      components: base.components.map(c => c.ref === 'R1'
+        ? { ...c, pins: { 2: c.pins['2'], 1: c.pins['1'] }, bands: { d1: 'amarillo', d2: 'violeta', mult: 'marron' } }
+        : c),
+      nets: base.nets
+    };
+    const json = { intent: 'edit', title: 'x', explanation: 'x', changes: [{ op: 'set_value', ref: 'R1', value: '470' }] };
+    const b = Bld.build(json, { netlist: saved, catalog }, deps);
+    assert.ok(b.ok, b.errors.join());
+    assert.deepEqual(b.diff, { added: [], removed: [], changed: [] });
+  });
+
   await test('el traductor puede vetar el montaje', () => {
     const b = Bld.build(LED(), {}, { ...deps, translateCheck: () => ({ ok: false, errors: ['D1 does not fit'] }) });
     assert.equal(b.ok, false);

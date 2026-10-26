@@ -1,6 +1,8 @@
 # Plan 04 · Chatbot que crea circuitos (gratis, verificado)
 
-Fecha: 25 oct 2026 · Estado: **implementado (fases 0–2)**; fase 3 pendiente ·
+Fecha: 25 oct 2026 · Estado: **fases 0–2 implementadas y verificadas** (auditado
+el 25 oct por la noche); **fase 3 sin hacer** (B-10, B-11, B-12) y falta medir el
+banco con las claves reales de Gemini/Groq, que son del dueño ·
 Leer antes `00-LEEME.md`. Detalle en `docs/PROYECTO.md` §4.40.
 
 ## 1. Objetivo
@@ -25,7 +27,7 @@ tiene piezas **deterministas y probadas** que hacen ese trabajo mejor:
 | Cortos / roles de red | `classifyNets` | `window.WIREBOARD_NET_ROLES` |
 | Punto de trabajo (tensiones, corrientes, LED) | `simulate` (MNA + Newton) | `js/sim/solver.js` |
 | ¿Compila el sketch? | compilador C++ → JS con tipos AVR, errores con línea/columna | `js/digital/arduino/compiler.js` |
-| Errores de diseño | reglas ERC (plan 03 §R1) | `js/erc/rules.js` (por hacer) |
+| Errores de diseño | reglas ERC (plan 03 §R1) | `js/design/erc.js` (`checkAnalog`) |
 
 Por tanto **el modelo solo devuelve un JSON pequeño** con la intención; todo lo
 demás lo hace breadwire, y si el JSON es inválido el error concreto vuelve al
@@ -332,5 +334,26 @@ return best attempt with warnings
     piezas, alimentación y avisos del ERC;
   · el panel se monta en las tres páginas de trabajo (no en la portada ni en
     «Mis proyectos»); en móvil es hoja inferior;
-  · B-10 (WebLLM), B-11 (límites por usuario) y B-12 (secuenciales) siguen sin
-    hacer: son fase 3.
+  · **no se manda `responseSchema` a Gemini** (§3.2/B-03 paso 4): el esquema
+    viaja dentro del prompt y se pide `responseMimeType: "application/json"`.
+    Con un solo prompt valen igual Gemini, Groq y el endpoint local, y el
+    validador B-04 es quien garantiza el contrato. Añadir el `responseSchema`
+    de verdad queda pendiente de probarlo con una clave real (los `enum` con
+    números de la tabla no son OpenAPI válido y hay que reescribirlos);
+  · **B-10 (WebLLM), B-11 (límites por usuario) y B-12 (secuenciales) siguen sin
+    hacer**: son fase 3.
+
+## Registro de cambios
+- 2026-10-25 (auditoría): verificado fases 0–2 contra el código. Se corrigieron
+  tres cosas menores: el diff de una edición (`edit`) ahora pinta lo añadido en
+  verde, lo quitado en rojo y lo cambiado en ámbar (B-08 lo pedía así y salía en
+  texto plano); el comentario de `api/_lib/core.js` apuntaba a
+  `tests/bot-api.test.js`, que no existe (las pruebas del proxy están en
+  `tests/bot.test.js`); y esta tabla daba el ERC por hacer en `js/erc/rules.js`
+  cuando vive en `js/design/erc.js` desde el plan 03.
+- 2026-10-25 (auditoría, 2): `diffNetlists()` daba **falsos «Cambia»** —el
+  netlist del editor trae `bands` y el de `applyChanges` no, así que toda pieza
+  con bandas aparecía como cambiada—. Ahora compara una firma con tipo, valor,
+  color normalizado y patas ordenadas. Prueba de regresión en
+  `tests/bot.test.js` (69 ok). Medido en Chrome con el panel real: verde
+  `#6fbf8b`, rojo `#e5675c`, ámbar `#e5b45f`.

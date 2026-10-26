@@ -21,7 +21,7 @@
    estricto, un contador en Supabase (tabla bot_usage del plan).
 
    `handleBot` es puro (recibe `fetch`, `env` y la hora): lo prueban
-   tests/bot-api.test.js sin red.
+   `tests/bot.test.js` (sección «proxy») sin red.
    ============================================================ */
 const crypto = require('node:crypto');
 const { buildSystemPrompt } = require('./prompt.js');
