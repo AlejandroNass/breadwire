@@ -249,8 +249,21 @@ enlaza `css/theme.css` y `css/shell.css`, añade `js/i18n-boot.js` y
   se lleva 3 GB por delante.
 - **`home.html` carga `i18n-boot.js` dos veces** (heredado). Es idempotente, pero
   no lo imites.
+- **Las respuestas de mentira del asistente van sobre el netlist que manda el
+  panel.** El que guarda el editor llama a las redes `N1`, `N2`, `N3`; un mock
+  que invente `VCC`/`GND` se pasa los tres intentos fallando con «net VCC
+  connects only R2.1». Y si pulsas «Aplicar al lienzo» dos veces, coge el último
+  botón habilitado (`.bot-btn.primary:not([disabled])`): el primero se queda
+  deshabilitado y Playwright espera 30 s.
+- **No compares piezas con `JSON.stringify` para saber qué cambió.** El netlist
+  del editor trae `bands` (las bandas del resistor) y el de `applyChanges` no, así
+  que toda pieza con bandas salía como «Cambia». Para eso está la firma de
+  `diffNetlists()`, que sólo mira tipo, valor, color y patas.
+- **`dist/` no se puede vaciar si un servidor lo está mirando** (la página se
+  queda sin archivos a media faena). Usa `node tools/build-deploy.js --keep`:
+  reescribe encima y quita sólo lo que ya no existe en el origen.
 
-## 8. Estado actual (24 oct 2026)
+## 8. Estado actual (25 oct 2026)
 
 - El esquemático del entorno digital tiene la biblioteca de componentes estilo
   Logisim Evolution: buses de 1–32 bits, plexores, aritmética, memoria,
