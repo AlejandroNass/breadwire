@@ -44,7 +44,7 @@ export function saveBoardConfig() {
   try {
     localStorage.setItem('wireboard.boardConfig.v1', JSON.stringify({
       cols: state.cols, rails: state.rails,
-      balanceDensity: state.balanceDensity,
+      balanceDensity: state.balanceDensity, densityV: 10,
       easiest: state.easiest,
       layoutRows: state.layoutRows, layoutCols: state.layoutCols
     }));
@@ -83,13 +83,26 @@ export function setModules(rows, cols) {
   syncPickers();
 }
 
+/* La densidad cambió de valor de serie con el traductor v10: el mando
+   arranca en el 10 % (el montaje compacto) en vez del 60 %. Medido, el
+   60 % no era «compacto» —daba 21 columnas donde el 10 % da 7—, así que
+   una configuración guardada con el significado viejo (sin `densityV`) y
+   en 60 % o menos se lleva al 10 %: quien no había movido el mando sigue
+   viendo el montaje apretado de siempre, y quien lo había subido por
+   encima del 60 % lo conserva. */
+export function migrateDensity(o) {
+  const v = o.balanceDensity;
+  if (o.densityV === 10) return v;
+  return v <= 0.6 ? 0.1 : v;
+}
+
 export function loadBoardConfig() {
   try {
     const o = JSON.parse(localStorage.getItem('wireboard.boardConfig.v1') || 'null');
     if (!o || typeof o !== 'object') return;
     if (typeof o.cols === 'number') state.cols = clampCols(o.cols);
     if (typeof o.rails === 'boolean') state.rails = o.rails;
-    if (typeof o.balanceDensity === 'number') state.balanceDensity = o.balanceDensity;
+    if (typeof o.balanceDensity === 'number') state.balanceDensity = migrateDensity(o);
     if (typeof o.easiest === 'boolean') state.easiest = o.easiest;
     if (typeof o.layoutRows === 'number' || typeof o.layoutCols === 'number') {
       state.layoutRows = Math.max(1, Math.min(MAX_MODULES, Math.round(+o.layoutRows) || 1));

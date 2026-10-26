@@ -21,12 +21,19 @@
    ============================================================ */
 import { makeBoard } from './board.js';
 
+/* El manejador se registra YA, antes de esperar al traductor. Con el
+   `await import()` delante, el primer pedido llegaba mientras el Worker
+   aún estaba cargando, no había nadie escuchando y se perdía: el
+   transporte se quedaba «ocupado» para siempre y el mando de densidad
+   dejaba de hacer nada desde el primer movimiento. Ahora cada mensaje
+   espera a que el traductor esté listo. */
 self.window = self;
-await import('../../translator.js');
+const listo = import('../../translator.js');
 
-self.onmessage = ev => {
+self.onmessage = async ev => {
   const { id, netlist, board: cfg, options } = ev.data || {};
   try {
+    await listo;
     const board = makeBoard({ cols: cfg.cols, rails: cfg.rails, modules: cfg.modules });
     const sinFacil = Object.assign({}, options, { easiest: false });
     /* Primero la traducción de siempre, que la página puede pintar ya, y

@@ -505,11 +505,20 @@ async function run() {
     assert.equal(reload.state.cols, 64);
     assert.equal(reload.state.rails, false);
     assert.equal(reload.get('translationJson').textContent, board.get('translationJson').textContent);
-    reload.context.localStorage.setItem('wireboard.boardConfig.v1', JSON.stringify({ cols: 40, rails: true, balanceDensity: 0.35 }));
+    reload.context.localStorage.setItem('wireboard.boardConfig.v1', JSON.stringify({ cols: 40, rails: true, balanceDensity: 0.35, densityV: 10 }));
     reload.get('window').fire('storage', { key: 'wireboard.boardConfig.v1' });
     assert.equal(reload.state.board.cols, 40);
     assert.equal(reload.state.board.rails, true);
     assert.equal(reload.state.balanceDensity, 0.35);
+    /* Una configuración guardada con la densidad VIEJA (sin `densityV`): el
+       60 % de entonces era el montaje compacto, que ahora es el 10 %. Por
+       encima del 60 % el significado no cambió y se respeta. */
+    reload.context.localStorage.setItem('wireboard.boardConfig.v1', JSON.stringify({ cols: 40, rails: true, balanceDensity: 0.6 }));
+    reload.get('window').fire('storage', { key: 'wireboard.boardConfig.v1' });
+    assert.equal(reload.state.balanceDensity, 0.1, 'el 60 % viejo pasa a 10 %');
+    reload.context.localStorage.setItem('wireboard.boardConfig.v1', JSON.stringify({ cols: 40, rails: true, balanceDensity: 0.8 }));
+    reload.get('window').fire('storage', { key: 'wireboard.boardConfig.v1' });
+    assert.equal(reload.state.balanceDensity, 0.8, 'el 80 % viejo se respeta');
     reload.context.localStorage.setItem('wireboard.netlist.v1', JSON.stringify({ components: [], nets: {} }));
     reload.get('window').fire('storage', { key: 'wireboard.netlist.v1' });
     assert.equal(reload.state.lastTranslation.placements.length, 0);
@@ -673,12 +682,16 @@ async function run() {
   const bal80 = atBalance(80);
   const bal95 = atBalance(95);
   const after = [bal10, bal20, bal40, bal60, bal80, bal95].map(b => Math.round(b.densityAfter * 100));
-  assert.ok(bal10.applied, 'incluso el 10 % mueve algo: la mitad baja del mando ya no está muerta');
+  /* Traductor v10: el 10 % es el montaje compacto (no se separa nada) y
+     cada paso del mando separa más, sin tramo muerto, hasta llenar la
+     placa al 95 %. Antes el 10–60 % no hacía nada y al pasar del 60 % el
+     ancho saltaba de golpe. */
+  assert.ok(!bal10.applied, 'el 10 % es el montaje compacto');
+  assert.equal(after[0], Math.round(bal10.densityBefore * 100), 'el 10 % se queda en el ancho compacto');
   assert.ok(after[0] < after[1] && after[1] < after[2] && after[2] < after[3] &&
     after[3] < after[4] && after[4] < after[5],
     'el reparto crece paso a paso con el mando: ' + after.join(' → '));
-  assert.equal(after[3], 60, 'el 60 % sigue dando el montaje de siempre');
-  assert.equal(after[5], 96, 'el 95 % sigue repartiendo por todo el tablero');
+  assert.ok(after[5] >= 90, 'el 95 % reparte por todo el tablero: ' + after.join(' → '));
   assert.equal(Math.round(bal60.densityBefore * 100), Math.round(bal10.densityBefore * 100),
     'el ancho compacto no depende del mando');
 
@@ -689,18 +702,26 @@ async function run() {
   dens.get('balance').fire('change');
   checkLeadsEnterTheirOwnEdge(dens, 'medidor al 60 %');
 
-  /* Un circuito diminuto (el ejemplo del esquema: tres componentes) no
-     tiene nada que repartir porque el optimizador global vuelve a juntarlo,
-     así que el panel no debe inventar ninguna línea de densidad: lo que
-     informa tiene que ser la densidad REAL del montaje devuelto. */
+  /* Un circuito diminuto (el ejemplo del esquema: tres componentes que
+     comparten tiras). Con el traductor v10 el mando también lo separa —el
+     optimizador abre el bloque y pone los cables que hagan falta— y lo
+     que informa el panel tiene que ser la densidad REAL del montaje
+     devuelto, medida aquí a mano sobre sus patas. */
   pasoA('circuito diminuto');
   const small = await loadPage('protoboard', example);
   small.get('balance').value = '60';
   small.get('balance').fire('change');
-  const smallBal = small.state.lastTranslation.balance;
-  assert.equal(smallBal.applied, false, 'con tres componentes el mando no finge reparto');
-  assert.equal(Math.round(smallBal.densityAfter * 100), Math.round(smallBal.densityBefore * 100),
+  const smallTr = small.state.lastTranslation;
+  const smallBal = smallTr.balance;
+  const xs = [];
+  smallTr.placements.forEach(pl => {
+    if (/^(battery|vsource|isource|vsource_ac|isource_ac)$/.test(pl.type) || pl.external) return;
+    Object.values(pl.pins).forEach(h => { if (h && !h.rail) xs.push(h.col); });
+  });
+  const realW = Math.max(...xs) - Math.min(...xs) + 1;
+  assert.equal(Math.round(smallBal.densityAfter * 100), Math.round(realW / small.state.cols * 100),
     'el panel informa de la densidad real del montaje devuelto');
+  assert.ok(smallBal.densityAfter > smallBal.densityBefore, 'al 60 % hasta un circuito de tres piezas se separa');
 
   /* Ninguna de las tres páginas lleva ya su propio easter egg (el huevo
      se retiró del proyecto) ni los botones Centrar, Mano o zoomReset. */

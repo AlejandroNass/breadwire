@@ -32,10 +32,11 @@ let pendiente = null;   /* el pedido más reciente que aún no ha salido */
 let cbActual = null;
 let idActual = 0;
 let esperaFacil = false;
+let roto = false;      /* el Worker no arrancó: no se insiste */
 
 /* ¿Se puede? En el DOM simulado de las suites no hay `Worker`. */
 export function hayWorker() {
-  return typeof Worker !== 'undefined';
+  return !roto && typeof Worker !== 'undefined';
 }
 
 function crear() {
@@ -54,18 +55,23 @@ function crear() {
       if (ultima) ocupado = false;
       const cb = cbActual;
       if (msg.id !== idActual) { if (ultima) enviar(); return; }
-      if (msg.ok && cb) cb(msg.etapa, msg.result);
+      if (cb) cb(msg.ok ? msg.etapa : 'error', msg.ok ? msg.result : null);
       if (ultima) {
         cbActual = null;
         enviar();
       }
     };
     worker.onerror = () => {
-      /* Si el Worker no arranca (CSP, fichero que falta), se deja en paz:
-         la página se queda con la traducción de siempre, que es correcta. */
+      /* Si el Worker no arranca (CSP, fichero que falta) no se vuelve a
+         intentar, y quien esperaba recibe `'error'` para traducir en
+         línea: antes se quedaba con «Calculando…» para siempre. */
+      roto = true;
       worker = null;
       ocupado = false;
+      const cb = cbActual;
       cbActual = null;
+      pendiente = null;
+      if (cb) cb('error', null);
     };
   } catch (_) {
     worker = null;

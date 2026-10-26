@@ -18,9 +18,13 @@ import { state } from './state.js';
    ya traducido, quedaría a medias. */
 export function holeLabel(h) {
   if (!h) return '—';
-  if (h.rail) return t('riel ' + (String(h.rail).indexOf('top') === 0 ? 'superior' : 'inferior') + (String(h.rail).slice(-1) === '+' ? ' +' : ' −'));
+  /* Con varias placas cada una tiene SUS rieles y numera sus columnas
+     desde 1 (es lo que pinta la serigrafía): se dice la columna local y,
+     fuera de la primera placa, de qué placa es. */
+  const where = h.module ? ' · ' + t('módulo') + ' ' + (h.module + 1) : '';
+  if (h.rail) return t('riel ' + (String(h.rail).indexOf('top') === 0 ? 'superior' : 'inferior') + (String(h.rail).slice(-1) === '+' ? ' +' : ' −')) + where;
   const half = 'abcde'.indexOf(h.row) >= 0 ? 'a–e' : 'f–j';
-  return t('columna {col} ({half}), fila {row}', { col: h.col, half, row: h.row });
+  return t('columna {col} ({half}), fila {row}', { col: h.lx != null ? h.lx : h.col, half, row: h.row }) + where;
 }
 
 export function buildGuideSteps(tr) {

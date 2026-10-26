@@ -4,7 +4,7 @@ import { BOTTOM_SPACE, HS, P, RAIL_DEFS, RIGHT_SPACE, TOP_SPACE } from './config
 import { $statusText, $summary, svg, splitBodyLayers } from './dom.js';
 import { renderBatteryLayer } from './external-components.js';
 import { X, Y, boardBounds, moduleOrigin } from './geometry.js';
-import { applySelection, refreshView } from './highlighting.js';
+import { applySelection, forgetStatus, refreshView } from './highlighting.js';
 import { t } from '../i18n.js';
 import { updateEmptyNotice, updateMultiBatNotice } from './interaction.js';
 import { renderJumpers } from './jumper-rendering.js';
@@ -48,6 +48,7 @@ let trKey = null, trValue = null, trColors = null;
    el usuario espera. */
 function avisoFacil(clave) {
   if ($statusText) $statusText.innerHTML = t(clave);
+  forgetStatus();
 }
 
 /* Traducción pedida al Worker, sin bloquear. Se usa cuando quien llama
@@ -65,9 +66,12 @@ function pedirTraduccion(netlist, key) {
     /* Si mientras se calculaba el usuario cambió el circuito, el mando o
        la placa, este resultado ya no vale. */
     if (translationKey(getStoredNetlist()) !== key) return;
+    /* El Worker falló: se traduce aquí mismo (más lento, pero llega). */
+    if (etapa === 'error' || !resultado) { trKey = null; trValue = null; build(); return; }
     trKey = key; trValue = resultado; trColors = colorsFor(netlist, resultado.jumpers);
     build();
     if (etapa === 'facil') avisoFacil('Montaje más fácil calculado.');
+    else if (!opciones.easiest) refreshView();   /* vuelve la ayuda de siempre */
   });
 }
 
@@ -186,7 +190,7 @@ export function build(opts) {
              mando o la placa, este resultado ya no vale: lo dirá la clave
              del siguiente `build()`. */
           if (translationKey(getStoredNetlist()) !== key) return;
-          if (etapa === 'base') return; /* ya está pintada, es la de siempre */
+          if (etapa === 'base' || etapa === 'error' || !resultado) return; /* ya está pintada la de siempre */
           trValue = resultado;
           trColors = colorsFor(netlist, resultado.jumpers);
           build();

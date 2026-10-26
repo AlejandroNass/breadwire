@@ -199,6 +199,11 @@ function setStatus(html) {
   shownHtml = html;
   $statusText.innerHTML = html;
 }
+/* Otro módulo escribió la barra por su cuenta (los avisos de «Calculando
+   el montaje…»): se olvida lo pintado para que la próxima vez se reescriba
+   la ayuda. Sin esto la caché creía que la ayuda seguía a la vista y el
+   aviso se quedaba para siempre. */
+export function forgetStatus() { shownHtml = null; }
 
 export function refreshView() {
   const h = state.hoverHole || state.pinnedHole;

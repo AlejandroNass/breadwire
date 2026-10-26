@@ -511,8 +511,15 @@ test('bus de rieles: el 5 V derivado del regulador también abastece al riel', (
   assert.deepStrictEqual(r.netRails.VIN, ['rail-top+'], 'la fuente DC toma el riel principal');
   assert.deepStrictEqual(r.netRails.V5, ['rail-bot+'], 'el 5 V ocupa el riel libre');
   assert.notStrictEqual(r.netRails.VIN[0], r.netRails.V5[0], 'cada red de alimentación usa un riel distinto');
+  /* v10: el riel es un nodo más del árbol mínimo, así que cada tira del
+     5 V puede bajar a él por su cuenta. Lo que importa: la red llega a su
+     riel y no gasta más cables que tiras tiene (un árbol: n − 1 aristas
+     sobre tiras + riel). */
   const bus = r.jumpers.filter(j => j.net === 'V5' && (j.a.node === r.netRails.V5[0] || j.b.node === r.netRails.V5[0]));
-  assert.strictEqual(bus.length, 1, 'el 5 V debe colgar del riel con un único puente');
+  assert.ok(bus.length >= 1, 'el 5 V debe colgar del riel');
+  const v5Strips = new Set();
+  r.placements.forEach(pl => Object.values(pl.pins).forEach(h => { if (h && h.net === 'V5' && !h.rail) v5Strips.add(h.node); }));
+  assert.ok(r.jumpers.filter(j => j.net === 'V5').length <= v5Strips.size, 'el 5 V no gasta más cables que tiras');
 });
 
 test('bus de rieles: una fuente AC no abastece los rieles (su red es señal)', () => {
@@ -588,8 +595,11 @@ const OPT_CIRCUIT = {
 };
 
 test('optimizador global: mantiene verify() y no empeora el objetivo (long+cruces+área)', () => {
-  const greedy = t(OPT_CIRCUIT, 30, true, {});
-  const optimized = t(OPT_CIRCUIT, 30, true, { optimize: true, optimizeIterations: 4000, optimizeSeed: 7 });
+  /* Densidad mínima: el objetivo que mide esta prueba es el de compactar
+     (cable + cruces + área). Con más densidad el optimizador persigue
+     además el ancho pedido, que esta cuenta no ve. */
+  const greedy = t(OPT_CIRCUIT, 30, true, { balanceDensity: 0.1 });
+  const optimized = t(OPT_CIRCUIT, 30, true, { balanceDensity: 0.1, optimize: true, optimizeIterations: 4000, optimizeSeed: 7 });
   assert.strictEqual(optimized.verify.ok, true, JSON.stringify(optimized.verify.errors));
   const g = objective(greedy), o = objective(optimized);
   assert.ok(o.cost <= g.cost + 1e-9, 'objetivo ' + o.cost + ' > ' + g.cost);

@@ -87,7 +87,7 @@ function checkConfig(boardMod, netlist, modules, label) {
   const env = environment();
   vm.runInContext(fs.readFileSync(path.join(root, 'translator.js'), 'utf8'), env.context);
   const board = boardMod.makeBoard({ cols: 63, rails: true, modules });
-  const tr = env.context.translateCircuit(netlist, board, { balanceDensity: 0.6, optimize: true, geometric: true });
+  const tr = env.context.translateCircuit(netlist, board, { balanceDensity: 0.1, optimize: true, geometric: true });
   const grid = physicalGrid(board);
   const phys = p => grid.toPhys(p.x, p.y);
 
@@ -173,8 +173,11 @@ async function run() {
   /* Una sola fila de placas: la rejilla física y la lógica coinciden, así
      que el resultado no puede moverse. Es el seguro de que el arreglo no
      toca nada de lo de antes. */
-  assert.equal(results['1x1'].jumpers, 56, 'el medidor de desfase rutea 56 puentes en una placa');
-  assert.equal(results['1x1'].routed, 716, 'la longitud ruteada en una placa no cambia (716)');
+  /* Cifras del traductor v10 (rieles por placa, árbol mínimo con el riel
+     como nodo y cableado elegido entre dos midiendo el ruteo real). Con
+     el v9.5 eran 56 puentes y 716 de longitud. */
+  assert.equal(results['1x1'].jumpers, 55, 'el medidor de desfase rutea 55 puentes en una placa');
+  assert.equal(results['1x1'].routed, 656, 'la longitud ruteada en una placa no cambia (656)');
   assert.equal(results['1x1'].crossings, 0, 'con una placa no hay cruces de placa');
 
   /* Con una placa encima el cableado se alarga (hay más superficie y el
@@ -192,7 +195,7 @@ async function run() {
      recorrido continuo llega hasta el SVG y que cada cable sigue entrando
      en su hueco. */
   const phase = [...editor.storage,
-    ['wireboard.boardConfig.v1', JSON.stringify({ cols: 63, rails: true, balanceDensity: 0.6, layoutRows: 2, layoutCols: 1 })]];
+    ['wireboard.boardConfig.v1', JSON.stringify({ cols: 63, rails: true, balanceDensity: 0.1, densityV: 10, layoutRows: 2, layoutCols: 1 })]];
   const page = await loadPage('protoboard', phase);
   assert.equal(page.state.board.gridRows, 2, 'la vista 2D construye dos filas de placas');
   assert.equal(page.state.modules.length, 2, 'la vista 2D tiene dos placas');

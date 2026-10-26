@@ -9,7 +9,7 @@ export const state = {
   layoutCols: 1,
   modules: [{ gc: 0, gr: 0 }],
   rails: true,
-  balanceDensity: 0.6,
+  balanceDensity: 0.1,
   /* «Más fácil»: el traductor prueba varias formas de montar y se queda
      con la de menos cables (`translateCircuit(…, { easiest })`). */
   easiest: true,
