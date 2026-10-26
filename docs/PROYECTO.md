@@ -3,7 +3,9 @@
 Documento de estado del producto: qué hace cada entorno, qué está terminado, qué
 es beta, cómo se comprueba y qué queda pendiente.
 
-- Fecha de esta revisión: **17 de octubre de 2026**
+- Fecha de esta revisión: **25 de octubre de 2026**
+- Versión: **1.0.0-beta.1** (beta definitiva) — cambios de cada versión en
+  `CHANGELOG.md`
 - Para el flujo interno (módulo a módulo, con diagramas): `docs/DIAGRAMA-FLUJO.md`
 - Para trabajar en el código (reglas, recetas, trampas): `AGENTS.md`
 
@@ -1757,7 +1759,7 @@ Cierre medido: **40 suites · 1140 comprobaciones · 0 fallos** (94 s), con
 - **El gizmo de transformar** (`TransformHandle`: tiradores de mover, escalar y
   girar). Aquí se arrastra la pieza y se gira con el menú; un gizmo de tres ejes
   sobre una placa de agujeros sería más estorbo que ayuda.
-- ~~**El osciloscopio y el analizador dentro del 3D**~~ **Hecho en §4.40**: la
+- ~~**El osciloscopio y el analizador dentro del 3D**~~ **Hecho en §4.44**: la
   ventana flotante del osciloscopio (`ScopeBox`), con canales por red, leyendas
   y medidas, en 1 y 0. Sigue fuera de esto: el texto libre en 3D y las texturas
   de cara por integrado.
@@ -2331,6 +2333,15 @@ avisos). Venía de §4.36 y ninguna sonda lo había vuelto a mirar.
 
 ### 4.38 El proyecto, en un archivo (25 oct 2026)
 
+> **RETIRADO el 25 oct 2026, por la tarde.** El dueño pidió quitar el grupo
+> «Proyecto» del panel de configuración: es un panel de preferencias, no de
+> archivos, y la tarjeta ocupaba media pantalla. Se borraron
+> `js/project-file.js` y `tools/t-project-file.cjs` y se quitó el gancho de
+> `js/theme.js`. `js/project-model.js` **se queda** (lo usa la nube), así que
+> «Mis proyectos», la exportación del esquema y el guardado del entorno digital
+> siguen igual. Lo de abajo queda como historia; el código está en
+> `git show 0908e09:js/project-file.js`.
+
 Cierra la mitad que faltaba de P1-08. El formato unificado
 (`js/project-model.js`, `format: 1`) existía desde el plan 01, pero **solo lo
 usaba la nube**: sin cuenta no había ninguna puerta para sacar un proyecto del
@@ -2434,11 +2445,11 @@ Cómo queda:
 | `app.js` | `S.wireVia`, `addWireVia(hole)`, `pickPin` cierra con los pliegues, Escape cancela el cable entero |
 | guardado | los **cinco** sitios que escriben `lab.wires` llevan `via` |
 
-**El pliegue era un doblez, y desde §4.42 es también una conexión.** Cuando se
+**El pliegue era un doblez, y desde §4.46 es también una conexión.** Cuando se
 escribió esto, el pliegue se guardaba sólo en coordenadas de placa y el cable
 pasaba por encima del agujero sin tocar nada; meterlo en la unión de redes
 habría exigido modelar la topología de tiras de la protoboard, que entonces no
-existía. Ya existe: **§4.42**. Hoy el pliegue guarda además de qué agujero sale
+existía. Ya existe: **§4.46**. Hoy el pliegue guarda además de qué agujero sale
 y `buildNets` cuelga de él la cadena del cable, que es lo que hace un jumper de
 verdad al meterlo en un hueco.
 
@@ -2539,14 +2550,22 @@ Las cifras de un modelo de verdad necesitan su clave y se miden con el mismo
 comando; el umbral de aceptación es 90 % tras correcciones y el comando sale
 con 1 si no se llega.
 
-**Verificación de hoy.** `tests/bot.test.js` **68 ok** (validador, 300 netlists
+**El diff antes de aceptar (B-08).** Una edición no se aplica a ciegas: la
+tarjeta enseña qué piezas entran, cuáles salen y cuáles cambian, en verde, rojo
+y ámbar, y el botón de aplicar está debajo. `diffNetlists()` compara **solo lo
+que cambia el circuito** (tipo, valor, color y patas); el netlist que guarda el
+editor trae además `bands` —las bandas del resistor— y puede traer las patas en
+otro orden, y comparar el objeto entero marcaba «Cambia» en piezas intactas. Lo
+vigila una prueba de `tests/bot.test.js`.
+
+**Verificación de hoy.** `tests/bot.test.js` **69 ok** (validador, 300 netlists
 al azar, ida y vuelta por el editor, traductor, compilador, bucle, proxy,
-caché, límites y los datos de «explicar»); `tests/bot-eval.test.js` **8 ok**
-(banco completo, criterios que sí detectan fallos); `tools/t-bot.cjs` **28 ok**
-(panel en las páginas, corrección, aplicar y deshacer, tabla, explicar en
-analógico y digital, textos como texto y los tres idiomas). El barrido de i18n
-sigue en **0** en inglés y en japonés: los textos nuevos están en
-`js/design/i18n-en.js` y `js/design/i18n-ja.js`.
+caché, límites, los datos de «explicar» y el diff sin falsos positivos);
+`tests/bot-eval.test.js` **8 ok** (banco completo, criterios que sí detectan
+fallos); `tools/t-bot.cjs` **28 ok** (panel en las páginas, corrección, aplicar
+y deshacer, tabla, explicar en analógico y digital, textos como texto y los tres
+idiomas). El barrido de i18n sigue en **0** en inglés y en japonés: los textos
+nuevos están en `js/design/i18n-en.js` y `js/design/i18n-ja.js`.
 
 **Para ponerlo en marcha** hacen falta claves, que **no** van al repositorio:
 `GEMINI_API_KEY` y/o `GROQ_API_KEY` en las variables de entorno del proyecto de
@@ -2555,7 +2574,7 @@ Vercel (y `BOT_DAILY_LIMIT` si se quiere otro tope). En local:
 fallar en silencio. Quedan como mejoras del plan (fase 3): límite diario por
 usuario con Supabase y el modo sin conexión con WebLLM.
 
-### 4.40 El osciloscopio de señales digitales: el `ScopeBox` de CRUMB (25 oct 2026)
+### 4.44 El osciloscopio de señales digitales: el `ScopeBox` de CRUMB (25 oct 2026)
 
 Encargo: «implementa lo del osciloscopio de señales digitales, los modelos y la
 lógica; que CRUMB lo tengamos cubierto al 100 %. Dejemos lo de voltajes a un
@@ -2618,7 +2637,7 @@ medidas, se arrastra, se encoge, se estira, el CSV descarga y la cruz cierra,
 con 0 errores de consola). Total: **56 suites · 1445 comprobaciones · 0 fallos**
 (`--fast`, 27 s); `t-csp` 52/52 y `t-i18n-scan` 0 textos sin traducir.
 
-### 4.41 El gizmo de transformación: el `TransformHandle` de CRUMB (25 oct 2026)
+### 4.45 El gizmo de transformación: el `TransformHandle` de CRUMB (25 oct 2026)
 
 Con la pieza elegida en el 3D aparecen **cinco tiradores** sobre ella: mástil y
 cono de una flecha en X (rosa), mástil y cono de otra en Z (turquesa) y un pomo
@@ -2647,7 +2666,7 @@ cuerpo ya saltaba de columna.
 3. **Tras mover la pieza, el gizmo se ha movido con ella.** La sonda pedía la
    posición del anillo antes del arrastre y pulsaba donde ya no estaba: hay que
    volver a preguntarla. Es el mismo error que el del `bounding box` del cable
-   en §4.40, con otra cara.
+   en §4.44, con otra cara.
 
 **Verificación**: `tools/t-gizmo.cjs` (**8** en Chrome: sin pieza elegida no hay
 tiradores y con ella salen cinco, las tres asas tienen sitio en pantalla, la
@@ -2658,7 +2677,7 @@ igual que `pinScreen` en el 2D. Total: **56 suites · 1445 comprobaciones · 0
 fallos**; `t-3d-parity`, `t-crumb3d` (29), `t-board-views` (16) y `t-wire-via`
 (13) siguen verdes.
 
-### 4.42 Las tiras de la protoboard: el motor deja de unir sólo cables (25 oct 2026)
+### 4.46 Las tiras de la protoboard: el motor deja de unir sólo cables (25 oct 2026)
 
 Encargo: «la protoboard no tiene tiras; soluciónalo». Hasta aquí `buildNets`
 unía **los dos extremos de cada cable** y nada más:
@@ -2721,6 +2740,36 @@ claves). Total: **57 suites · 1462 comprobaciones · 0 fallos** (`--fast`, 20 s
 `modules` y `multiboard` en verde, `t-wire-via` (15, con el empalme por doble
 clic y la recarga), `t-board-views` (16), `t-crumb3d` (29), `t-gizmo` (8),
 `t-scope` (16), `t-3d-parity`, `t-ttl` (31), `t-csp` (52) y `t-i18n-scan` (0).
+
+### 4.47 El cable del 3D entra en el hueco a plomo (25 oct 2026)
+
+El dueño lo dijo así: «el cable no entra en el riel verdadero, traspasa la
+protoboard, no entra en el hueco». Se midió antes de tocar nada —se recogieron
+las posiciones de los **830 huecos dibujados** y la de las dos puntas de cada
+cable— y las puntas **sí** caían exactamente en el centro de su hueco (distancia
+0,000). Lo que estaba mal era el **último tramo**: la curva bajaba en diagonal
+desde la primera celda hasta el fondo del agujero (`fromY`/`toY` en
+`surfacePath`), así que el cable se metía de refilón y, como el tubo se apoyaba
+justo tangente a la cara (`baseY = BOARD_TOP + CABLE_R`), medio cable quedaba
+hundido en el plástico. De ahí la impresión de atravesar la placa.
+
+Tres cambios, todos en `protoboard3d.html`:
+
+- **Punta a plomo.** `Jumper3D.build()` antepone dos puntos en la vertical del
+  hueco (uno en la cara y otro 0,9 por debajo, `PLUG_Y`) y `surfacePath()` se
+  llama con `fromY = toY = REST_Y`, sin codo propio. El tubo baja recto, como un
+  puente de verdad. Igual en las dos puntas del modo «Cables» (rectos).
+- **El cable apoya, no se hunde.** `REST_Y = BOARD_TOP + CABLE_R + 0.06`.
+- **Las etiquetas ya no cuentan como obstáculo.** `collectCableBoxes()` medía
+  `Box3.setFromObject(c.group)`, que incluye el `Sprite` de la referencia
+  (`R5`), así que el cable saltaba a la altura del rótulo: arcos de **20
+  unidades** por encima de una resistencia tumbada. Ahora se mide sólo la malla
+  (`bodyBoxOf`), y el salto más alto bajó de 25,3 a 17,7 (el condensador
+  electrolítico, que sí es alto).
+
+Comprobado en Chrome con `window.__wb`: caja del tubo de 3,60 (fondo de la
+punta) a 17,7, punta centrada en el hueco y cero errores de consola. Las 60
+suites siguen en verde y `t-3d-parity` / `t-crumb3d` también.
 
 ## 5. Capa compartida
 
@@ -3052,12 +3101,22 @@ el host.
 | ~~Falta `git init`~~ | **Cerrado el 24 oct (§4.26).** Repositorio creado, primer commit `420077b`, 251 ficheros y 4,5 MB. Costó un susto: el primer `git add -A` metió `crumb-desencriptado/` (3,1 GB) porque no estaba en `.gitignore`, y hubo que rehacerlo con `git rm -r --cached .` + `git gc --prune=now` |
 | ~~El simulador analógico no guarda nada~~ | **Cerrado el 24 oct (§4.26).** `js/sim/store.js` guarda en `wireboard.sim.v1` con lista blanca de los siete tipos, tira los cables huérfanos y reconstruye `seq`; probado con 12 comprobaciones de unidad y 9 en Chrome real (recargar y seguir) |
 | ~~No hay `74HC595`~~ | **Cerrado el 24 oct (§4.26).** Modelo con registro y latch separados, familia `shift`, grupo «Registros y contadores», 13 comprobaciones contra el datasheet (incluido el encadenado de dos). El catálogo pasa a **119 piezas** |
-| ~~El pliegue de un cable **no une red**~~ | **Cerrado el 25 oct (§4.42).** La protoboard tiene tiras: cada columna son dos nodos (a–e y f–j) y cada riel es uno corrido. Las patas se cuelgan de su tira, los pliegues cuentan y un cable puede terminar en un agujero libre o en un riel |
-| ~~Falta el **gizmo de transformación** de CRUMB~~ | **Cerrado el 25 oct (§4.41).** `TransformHandle`: flechas X y Z con enganche a rejilla de agujeros y pomo de giro sobre la pieza elegida en el 3D |
+| ~~El pliegue de un cable **no une red**~~ | **Cerrado el 25 oct (§4.46).** La protoboard tiene tiras: cada columna son dos nodos (a–e y f–j) y cada riel es uno corrido. Las patas se cuelgan de su tira, los pliegues cuentan y un cable puede terminar en un agujero libre o en un riel |
+| ~~Falta el **gizmo de transformación** de CRUMB~~ | **Cerrado el 25 oct (§4.45).** `TransformHandle`: flechas X y Z con enganche a rejilla de agujeros y pomo de giro sobre la pieza elegida en el 3D |
 | Faltan las **herramientas modales** de CRUMB | `ToolBase` (`BeginCreate` → `UpdateCreateParams` → `CompleteCreate` / `CancelCreation`). Hoy se arrastra de la paleta, el cable se tiende con `pendingPin` y lo demás va por menú contextual; no hay barra de herramientas ni modo activo. **Es lo único que queda de CRUMB en el constructor**, y es discutible que haga falta: `ToolBase` existe en Unity porque no hay DOM donde colgar una paleta, y aquí la paleta ya está |
-| El análisis es **estimado**, no MNA | CRUMB resuelve MNA en C++ nativo (`MatrixMath.dll`, LU de KLU); aquí el motor es de niveles lógicos y los modos Voltaje/Corriente pintan 0/5 V y la carga `nº entradas × IIH/IIL` (§4.29). **Decisión del 25 oct: se deja así a propósito** — se trabaja en 1 y 0, y el osciloscopio de §4.40 lo dice en su chapa |
+| El análisis es **estimado**, no MNA | CRUMB resuelve MNA en C++ nativo (`MatrixMath.dll`, LU de KLU); aquí el motor es de niveles lógicos y los modos Voltaje/Corriente pintan 0/5 V y la carga `nº entradas × IIH/IIL` (§4.29). **Decisión del 25 oct: se deja así a propósito** — se trabaja en 1 y 0, y el osciloscopio de §4.44 lo dice en su chapa |
 
 ## 9. Siguiente paso razonable
+
+**Esta es la beta definitiva (1.0.0-beta.1, 25 oct).** El traductor está
+cerrado y verificado, y lo que queda por hacer ya no está en el código de la
+aplicación: son cuentas, copias y publicación. El orden está en
+`planes/05-urgentes.md`: **U-01** (commit y repositorio remoto privado),
+**U-02** (copia fuera del disco de lo que git no guarda: `libros/`, `backup/`,
+`dist/`), **U-04** (publicar la beta en Vercel), **U-05** (medir desde el primer
+día), **U-07** (sondas visuales: comparar capturas, no sólo el DOM) y **U-08**
+(que el paquete de publicación no dependa de un módulo que sólo está en este
+PC). Después, `06`, `07`, `08` y `09` por el orden que fija `00-LEEME.md`.
 
 **El plan 02 está cerrado salvo un punto** (25 oct, §4.37 y §4.38). P0-02 (CI),
 P0-03, P0-04 (migración de patas verificada contra `dist/`), P1-02

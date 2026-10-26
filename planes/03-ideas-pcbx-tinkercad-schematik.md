@@ -271,7 +271,7 @@ plan se escribió como investigación y se fue ejecutando sin marcar los ✅.
 | --- | --- | --- | --- |
 | R1 ERC | ✅ hecho | `js/design/erc.js` (14 códigos: `LED_NO_R`, `LED_REVERSE`, `CAP_POLARITY`, `SHORT`, `FLOATING_PIN`, `REG_NO_CAPS`, `IC_NO_POWER`, `NO_SOURCE`, `BJT_BASE_NO_R`, `OPAMP_HALF` y los cinco `D_*` digitales) | `tests/design.test.js` (39 ok), pestaña «Revisión» de `js/design/panel.js` |
 | R2 BOM | ✅ hecho | `js/design/bom.js` (`buildBom`, `buildLabBom`, `bomCsv`, `bomCount`) | pruebas de BOM y de CSV con columnas de proveedor en `design.test.js` |
-| R3 instrumentos | ✅ hecho | `meter` (XMM, modos V/A/Ω) y `fgen` (seno/cuadrada/triangular) en `js/sim/model.js`; `js/sim/transient.js`; `js/sim/scope.js` | `tests/transient.test.js`; el analizador lógico digital es `js/digital/scope.js` (§4.40) |
+| R3 instrumentos | ✅ hecho | `meter` (XMM, modos V/A/Ω) y `fgen` (seno/cuadrada/triangular) en `js/sim/model.js`; `js/sim/transient.js`; `js/sim/scope.js` | `tests/transient.test.js`; el analizador lógico digital es `js/digital/scope.js` (§4.44) |
 | R3 paso 5 (AC/Bode) | ❌ no | — | marcado «opcional» en el propio plan |
 | R4 SPICE + KiCad | ✅ hecho | `toSpice` y `toKicad` en `js/design/export.js`, pestaña «Exportar» | pruebas de SPICE (nodo 0, modelos, `.tran`) y de KiCad en `design.test.js` |
 | R5 PCB de una cara | ❌ no | — | el plan lo pone a largo plazo, después de R4 |

@@ -252,7 +252,7 @@ se restaura, porque `applyCircuitData`/`applySavedLab` pondrían `custom: true` 
 
 `design.tab` se valida contra la lista de pestañas al leer: una pestaña que ya
 no existe (o un valor basura) cae en `'review'` en vez de dejar el panel en
-blanco. `digital.scope` es la caja de la ventana del osciloscopio (§4.40): si
+blanco. `digital.scope` es la caja de la ventana del osciloscopio (§4.44): si
 guarda números fuera de la pantalla, `place()` la recorta al abrir.
 
 ### 8.3 · Estado de la máquina (no viaja)

@@ -111,6 +111,12 @@ if (!PERFILES[perfil]) {
   process.exit(1);
 }
 
+/* `--keep` no vacía `dist/`: reescribe encima y quita sólo los archivos
+   que ya no existen en el origen. Sirve cuando un servidor está mirando
+   `dist/` (vaciarlo lo deja sin archivos a media faena) y para no tirar
+   doscientos archivos que se van a volver a escribir igual. */
+const keep = process.argv.includes('--keep');
+
 const OPTIONS = {
   target: 'browser',
   /* Los nombres globales son la interfaz con el resto de la app. */
@@ -140,9 +146,32 @@ const OPTIONS = {
   ...PERFILES[perfil]
 };
 
+/* Quita de `dist/` lo que ya no está en el origen (un archivo que se
+   borró del proyecto, o una carpeta entera). Sin `--keep` no hace falta:
+   el vaciado ya se lo lleva todo. */
+function pruneStale(rel = '') {
+  const abs = path.join(dist, rel);
+  fs.readdirSync(abs, { withFileTypes: true }).forEach(e => {
+    const r = path.join(rel, e.name);
+    const src = path.join(root, r);
+    if (e.isDirectory()) {
+      if (fs.existsSync(src)) pruneStale(r);
+      else { fs.rmSync(path.join(dist, r), { recursive: true, force: true }); console.log('  quitado   ' + r + '/'); }
+    } else if (!fs.existsSync(src)) {
+      fs.unlinkSync(path.join(dist, r));
+      console.log('  quitado   ' + r);
+    }
+  });
+}
+
 function main() {
-  fs.rmSync(dist, { recursive: true, force: true });
-  fs.mkdirSync(dist, { recursive: true });
+  if (keep) {
+    fs.mkdirSync(dist, { recursive: true });
+    pruneStale();
+  } else {
+    fs.rmSync(dist, { recursive: true, force: true });
+    fs.mkdirSync(dist, { recursive: true });
+  }
 
   /* 1) translator.js ofuscado */
   const original = fs.readFileSync(path.join(root, 'translator.js'), 'utf8');
@@ -154,7 +183,7 @@ function main() {
   DIRS.forEach(d => copyDir(path.join(root, d), path.join(dist, d)));
 
   const kb = n => (n / 1024).toFixed(1) + ' KB';
-  console.log('dist/ listo  (perfil: ' + perfil + ')');
+  console.log('dist/ listo  (perfil: ' + perfil + (keep ? ', sin vaciar' : '') + ')');
   console.log('  translator.js  ' + kb(Buffer.byteLength(original)) + '  →  ' + kb(Buffer.byteLength(obfuscated)));
   console.log('  copiados       ' + FILES.concat(DIRS).join(', '));
   console.log('  excluidos      .workbuddy-ai/, tests/, bench/, medidor-desfase/, docs/, *.md, esquema1.json');

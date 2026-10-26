@@ -187,6 +187,15 @@ Copia los 7 `.html`, `css/`, `js/`, el logo y `vercel.json`, y ofusca
 `translator.js`. Si cambias una página o un CSS, **vuelve a construir `dist/`** o
 publicarás la versión anterior.
 
+Con `--keep` no se vacía `dist/`: reescribe encima y quita sólo lo que ya no
+existe en el origen. Es lo que hay que usar si un servidor está mirando `dist/`
+(vaciarlo lo deja sin archivos a media faena) y evita tirar doscientos archivos
+que se van a reescribir igual:
+
+```bash
+node tools/build-deploy.js --keep
+```
+
 **Copia de seguridad**: replica la estructura del repo (sin `dist` opcional, sin
 `libros`, sin `.workbuddy-ai`) en `backup/AAAA-MM-DD-motivo/` y anota en la
 memoria qué cambió.
@@ -284,3 +293,24 @@ enlaza `css/theme.css` y `css/shell.css`, añade `js/i18n-boot.js` y
 - Repositorio `git` desde el 24 oct (primer commit `420077b`).
 - Detalle funcional y deuda pendiente: `docs/PROYECTO.md` §8 y §9.
 - Diagramas y flujo interno: `docs/DIAGRAMA-FLUJO.md`.
+
+### Traductor v10 (25 oct 2026)
+
+- **Rieles por placa**: cada placa trae sus 4 rieles (`railNodeId(rid, mi)` en
+  `js/protoboard/board.js`; placa 0 = `rail-top+`, las demás `rail-top+@1`…).
+  Antes todas compartían un único nodo y el traductor creía unidas placas que
+  no lo están. 2D y 3D usan el mismo id.
+- **Cableado único** (`routeAssembly`): árbol mínimo (Kruskal) con el riel como
+  nodo y distancias físicas; al final se rutean dos cableados (vuelo de pájaro y
+  distancia real) y se queda el mejor. Medidor en 2×2: 56 cables, 644 de
+  longitud, rodeo máx. +16 (v9.5: 64 cables, 1703, +68).
+- **Densidad**: 10 % = compacto (valor de serie), crece sin saltos hasta 95 %,
+  medida por placa. Configuraciones viejas (sin `densityV`) ≤ 60 % migran a 10 %.
+- **Worker**: registra `onmessage` antes del `import()` (antes el primer pedido se
+  perdía y el mando se quedaba en «Calculando…»); si falla, se traduce en línea.
+  El 3D también pide al Worker y su clave de caché incluye filas × columnas.
+- Comprobador físico independiente: `tests/helpers/physical-check.js`; suite
+  `tests/translator-v10.test.js` (13) y sonda `tools/t-translator-v10.cjs` (23).
+- Verde: translator 36, v10 13, cable-surface 5, multiboard, modules.
+- Copia previa: `backup/2026-10-25-pre-traductor-v10/`. `dist/` regenerado con
+  `node tools/build-deploy.js --keep` (sin vaciar; ver más abajo).

@@ -11,8 +11,22 @@ planes** sin haber participado en su redacción.
 | `02-pendientes-y-prioridades.md` | Lista priorizada: urgente / importante / opcional, cada una como tarea ejecutable | — |
 | `03-ideas-pcbx-tinkercad-schematik.md` | Investigación de PCBX, Tinkercad y Schematik + funciones a copiar en breadwire, con su diseño | 01 para las que necesitan cuenta |
 | `04-chatbot-circuitos.md` | Chatbot gratuito que crea circuitos (texto → circuito verificado) | 01 (opcional), 03 §R1 (reglas de diseño) |
+| `05-urgentes.md` | Lo que va **antes** que cualquier función: commit + remoto, copia, icono roto de la portada, publicar, medir | — |
+| `06-que-anadir.md` | Funciones nuevas que no están en 01–04 (retos con corrección, diagnóstico, compartir por URL, más placas…) | 05 |
+| `07-escalabilidad.md` | Usuarios y coste, deuda de código que frena, un solo modelo analógico | 05 |
+| `08-competencia.md` | Tinkercad, Wokwi, Cirkit, Schematik, Flux, Falstad, CircuitVerse, Fritzing…: qué tienen que falta aquí | 03 parte A |
+| `09-interfaces.md` | Portada, esqueleto común de los entornos, primer minuto, barra de la protoboard | 05 U-03, U-07 |
 
 ## Orden de ejecución recomendado
+
+**Desde el 25 oct (noche), primero el plan 05** y después:
+
+```
+05 (U-01…U-06) → 09 IF-01/IF-03 → 07 E-03 (decidir) → 06 N-01/N-10/N-15
+   → 07 E-01/E-02 → 08 C-02/C-10 → 06 resto → 09 IF-02
+```
+
+Orden original de los planes 01–04 (casi todo hecho):
 
 ```
 02/P0 (git, CI)  →  02/P1-08 (modelo Project)  →  03/R1 (reglas de diseño)

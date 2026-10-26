@@ -2,10 +2,10 @@
 #
 # Tres trabajos, de menos a más caro:
 #
-#   1. `rapido`   · en cada push y en cada PR: las 57 suites de `--fast` (~25 s).
-#   2. `completo` · de noche (06:00 UTC) o a mano: las 59 suites (~8 min, las dos
+#   1. `rapido`   · en cada push y en cada PR: las 60 suites de `--fast` (~1 min).
+#   2. `completo` · de noche (06:00 UTC) o a mano: las 62 suites (~11 min, las dos
 #                   lentas incluidas). Si se rompe de noche, se ve por la mañana.
-#   3. `sondas`   · sólo a mano: las 55 sondas de Chrome contra un servidor
+#   3. `sondas`   · sólo a mano: las 57 sondas de Chrome contra un servidor
 #                   levantado por el propio lanzador.
 #
 # Los recuentos se comprueban con `node tools/test.js --list` (suites) y

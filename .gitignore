@@ -30,6 +30,7 @@ crumb-desencriptado/
 # Restos de herramientas del entorno.
 .tmp-check/
 .workbuddy/
+.claude/
 .wbapp_*.genie
 
 # Dependencias (el runtime no tiene ninguna: Playwright vive fuera del repo).
