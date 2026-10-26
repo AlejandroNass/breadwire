@@ -93,8 +93,8 @@
   <label class="check"><input type="checkbox" id="cables3d"> Cables</label>
   <span class="sep"></span>
   <span class="lab">Densidad</span>
-  <input type="range" id="balance" min="10" max="95" value="60" step="5" aria-label="Densidad">
-  <span id="balanceVal">60%</span>
+  <input type="range" id="balance" min="10" max="95" value="10" step="5" aria-label="Densidad">
+  <span id="balanceVal">10%</span>
   <label class="check" title="Montaje más fácil: prueba varias formas de colocar las piezas y se queda con la de menos cables, más cortos y sin solapes. Desmarcado, el montaje clásico."><input type="checkbox" id="easiest" checked> Más fácil</label>
   <span class="sep"></span>
   <button class="tool" id="btnGuide" title="Ver el montaje paso a paso">Guía de montaje</button>
@@ -183,7 +183,8 @@ import { initTheme, onThemeChange } from './js/theme.js';
 import { initI18n, t } from './js/i18n.js';
 import { initHelp } from './js/help.js';
 import { COMP_NAMES, polarityOf, isSourceType, isExternalType } from './js/protoboard/config.js';
-import { boardLayout, boardPad as boardPadOf } from './js/protoboard/board.js';
+import { boardLayout, boardPad as boardPadOf, modulesRect } from './js/protoboard/board.js';
+import { pedirFacil, hayWorker } from './js/protoboard/easiest.js';
 import { getStoredNetlist } from './js/protoboard/persistence.js';
 import { spreadRoutes, hopPoints, surfacePath, routeHitsBox } from './js/protoboard/cable-surface.js';
 import { initBoardSizeMenu } from './js/protoboard/board-size.js';
@@ -207,6 +208,14 @@ const LEAD_R = 0.3;
    tramo donde le estorba algo (ver js/protoboard/cable-surface.js). */
 const CABLE_R = 0.36;
 const CABLE_CLEAR = 0.45;
+/* Un cable de puente acaba DENTRO del hueco y se tumba APOYADO en la cara
+   de la placa, no tangente a ella: con el tubo justo a `BOARD_TOP+CABLE_R`
+   medio cable quedaba hundido en el plástico y parecía atravesar la placa
+   en vez de entrar en el agujero. `PLUG_Y` es el fondo de la punta;
+   `REST_Y`, la altura del cable tumbado (su punto más bajo queda un pelo
+   por encima de la cara). */
+const PLUG_Y = BOARD_TOP - 0.9;
+const REST_Y = BOARD_TOP + CABLE_R + 0.06;
 /* Las protoboards modulares quedan fijadas por sus lados, sin huecos. */
 const LAYOUT_GAP_COLS = 0;
 const LAYOUT_GAP_ROWS = 0;
@@ -380,7 +389,7 @@ function disposeObject(obj){
 }
 
 /* ---------- Estado global ---------- */
-let moduleCols = 63, rails = true, balanceDensity = 0.6;
+let moduleCols = 63, rails = true, balanceDensity = 0.1;
 /* «Más fácil»: el mismo ajuste que el paso 2 (se guardan juntos). */
 let easiest = true;
 /* La búsqueda del montaje más fácil tarda un segundo: el resultado se
@@ -835,22 +844,32 @@ function linesCrossXZ(la,lb){
 /* ---------- Cables apoyados en la placa ----------
    La geometría la calcula js/protoboard/cable-surface.js: el cable va
    pegado a la cara superior y sólo se levanta en el tramo donde le
-   estorba otro cable (o el cuerpo de un componente). */
-function surfaceCurve(route,opts){
-  const pts = surfacePath(route,opts);
-  const v = pts.map(p=>new THREE.Vector3(p.x,p.y,p.z));
-  return new THREE.CatmullRomCurve3(v,false,'centripetal',0.5);
-}
+   estorba otro cable (o el cuerpo de un componente). `Jumper3D.build()`
+   envuelve `surfacePath()` con las dos puntas a plomo, así que aquí no
+   hace falta ninguna curva más. */
 /* Cuerpos de los componentes como cajas en planta, con su altura. Un
-   cable que las atraviese tiene que pasarles por encima. */
+   cable que las atraviese tiene que pasarles por encima.
+   Las ETIQUETAS no cuentan: la referencia (`R5`) es un `Sprite` que flota
+   por encima del cuerpo y `Box3.setFromObject` lo metía en la caja, así
+   que el cable saltaba a la altura del rótulo —arcos de 20 unidades por
+   encima de una resistencia tumbada—. Se mide sólo la malla del cuerpo. */
 let cableBoxes = [];
+function bodyBoxOf(root){
+  const bb = new THREE.Box3(), tmp = new THREE.Box3();
+  root.traverse(o=>{
+    if(o === root || o.isSprite || o.isPoints || o.isLine) return;
+    if(!o.isMesh || !o.geometry) return;
+    try{ tmp.setFromObject(o); }catch(_){ return; }
+    if(!tmp.isEmpty() && isFinite(tmp.min.x)) bb.union(tmp);
+  });
+  return bb;
+}
 function collectCableBoxes(){
   cableBoxes = [];
-  const box = new THREE.Box3();
   comps3d.forEach(c=>{
     if(!c || !c.group || !c.pl || !c.pl.type) return;
     if(isSourceType(c.pl.type) || isExternalType(c.pl.type)) return;
-    try{ box.setFromObject(c.group); }catch(_){ return; }
+    const box = bodyBoxOf(c.group);
     if(box.isEmpty() || !isFinite(box.min.x)) return;
     const h = box.max.y - BOARD_TOP + CABLE_CLEAR;
     if(h < 0.5) return;
@@ -1612,7 +1631,7 @@ class Source3D extends Component3D {
       if(!hole||!lp) continue;
       const holeWorld = posOf(hole);
       const from = new THREE.Vector3(wp.x+lp.x,lp.y,wp.z+lp.z);
-      const to = new THREE.Vector3(holeWorld.x,BOARD_TOP-0.8,holeWorld.z);
+      const to = new THREE.Vector3(holeWorld.x,PLUG_Y,holeWorld.z);
       const net = hole.net;
       const hex = (net&&colors[net])||(pinName==='+'?'#d94040':'#1a1a1a');
       jobs.push({from,to,radius:0.5,hex});
@@ -1739,7 +1758,7 @@ class ArduinoBoard3D extends Component3D {
       const holeWorld = posOf(hole);
       const local = this._terminalLocal(name,BW,BD);
       const from = new THREE.Vector3(wp.x+local.x,yStart,wp.z+local.z);
-      const to = new THREE.Vector3(holeWorld.x,BOARD_TOP-0.8,holeWorld.z);
+      const to = new THREE.Vector3(holeWorld.x,PLUG_Y,holeWorld.z);
       const col = colors[hole.net]||'#8899aa';
       let layer = layers[i];
       if(bridgeLines.some(l=>linesCrossXZ(lines[i],l))) layer += 1;
@@ -1836,7 +1855,12 @@ class Jumper3D {
   laneAt(cell){ return (this.laneOf && this.laneOf.get(cell)) || 0; }
   build(){
     const a = posOf(this.j.a.hole), b = posOf(this.j.b.hole);
-    const y0 = BOARD_TOP-0.8;
+    /* `PLUG_Y` es dónde acaba la punta: dentro del hueco, por debajo de la
+       cara. `REST_Y` es la altura a la que el cable se tumba sobre la
+       placa — el tubo mide CABLE_R, así que apoyarlo justo en la cara
+       (baseY = BOARD_TOP + CABLE_R) lo dejaba tangente y medio hundido en
+       el plástico. Con la holgura se ve el cable encima de la placa. */
+    const y0 = PLUG_Y, restY = REST_Y;
     const p1 = new THREE.Vector3(a.x,y0,a.z); const p2 = new THREE.Vector3(b.x,y0,b.z);
     const liftAt = cell => this.laneAt(cell)*LANE_STEP;
     const grid = this.gridPoints();
@@ -1845,11 +1869,27 @@ class Jumper3D {
        calculó buildComponents para toda la placa a la vez). */
     const route = (this._flat && this._flat.length>=2) ? this._flat
       : (grid.length>=2 ? grid : [{x:a.x,z:a.z,cell:null},{x:b.x,z:b.z,cell:null}]);
-    const curve = surfaceCurve(route,{
-      baseY: BOARD_TOP + CABLE_R, fromY: y0, toY: y0,
+    const flat = surfacePath(route,{
+      baseY: restY, fromY: restY, toY: restY,
       radius: CABLE_R, hops: this._hops || []
     });
-    const segs = Math.max(24,Math.min(220,curve.points.length));
+    /* La punta entra A PLOMO. Antes la curva bajaba en diagonal desde la
+       primera celda hasta el fondo del hueco, así que el cable se metía en
+       la placa de refilón —parecía atravesarla en vez de entrar en el
+       agujero—. Ahora se anteponen dos puntos en la vertical del hueco:
+       uno en la cara y otro dentro, y el tubo baja recto como un puente de
+       verdad. */
+    const pts = [new THREE.Vector3(a.x,restY,a.z)];
+    flat.forEach(p=>{
+      const v = new THREE.Vector3(p.x,p.y,p.z);
+      const last = pts[pts.length-1];
+      if(last.distanceTo(v) > 0.02) pts.push(v);
+    });
+    pts.push(new THREE.Vector3(b.x,restY,b.z));
+    pts.unshift(new THREE.Vector3(a.x,y0,a.z));
+    pts.push(new THREE.Vector3(b.x,y0,b.z));
+    const curve = new THREE.CatmullRomCurve3(pts,false,'centripetal',0.5);
+    const segs = Math.max(24,Math.min(220,pts.length*3));
     const geo = new THREE.TubeGeometry(curve,segs,CABLE_R,10);
     this.mat = new THREE.MeshStandardMaterial({color:this.j.color||colors[this.j.net]||'#8899aa',roughness:0.4});
     this.mat.userDataOwned = true;
@@ -1859,20 +1899,23 @@ class Jumper3D {
     flowMat.userDataOwned = true;
     this.flow = new THREE.Mesh(flowGeo,flowMat); this.flow.visible = false; this.group.add(this.flow);
     /* Representación de CABLE RECTO (opción "Cables"): entra al hueco,
-       sube a un carril recto y vuelve a bajar al otro hueco. */
+       sube a un carril recto y vuelve a bajar al otro hueco. También a
+       plomo en las dos puntas. */
     const yS = BOARD_TOP + 1.4;
     const sPath = new THREE.CurvePath();
     const sPts = grid.length>=2 ? grid : [{x:p1.x,z:p1.z,cell:null},{x:p2.x,z:p2.z,cell:null}];
     const lane = sPts.map(p=>new THREE.Vector3(p.x, yS + (p.cell?liftAt(p.cell):0), p.z));
-    sPath.add(new THREE.LineCurve3(new THREE.Vector3(a.x,y0,a.z), lane[0]));
+    sPath.add(new THREE.LineCurve3(new THREE.Vector3(a.x,y0,a.z), new THREE.Vector3(a.x,yS,a.z)));
+    sPath.add(new THREE.LineCurve3(new THREE.Vector3(a.x,yS,a.z), lane[0]));
     for(let i=1;i<lane.length;i++) sPath.add(new THREE.LineCurve3(lane[i-1],lane[i]));
-    sPath.add(new THREE.LineCurve3(lane[lane.length-1], new THREE.Vector3(b.x,y0,b.z)));
+    sPath.add(new THREE.LineCurve3(lane[lane.length-1], new THREE.Vector3(b.x,yS,b.z)));
+    sPath.add(new THREE.LineCurve3(new THREE.Vector3(b.x,yS,b.z), new THREE.Vector3(b.x,y0,b.z)));
     const sGeo = new THREE.TubeGeometry(sPath,24,0.34,8);
     this.straightMat = new THREE.MeshStandardMaterial({color:this.j.color||colors[this.j.net]||'#8899aa',roughness:0.4});
     this.straightMat.userDataOwned = true;
     this.straight = new THREE.Mesh(sGeo,this.straightMat); this.straight.castShadow = true; this.group.add(this.straight);
-    const tipGeo = new THREE.CylinderGeometry(0.4,0.4,BOARD_TOP-INSERT_Y,10);
-    [p1,p2].forEach(p=>{const tip=new THREE.Mesh(tipGeo,MAT.leadTip);tip.position.set(p.x,(BOARD_TOP+INSERT_Y)/2,p.z);this.tips.push(tip);this.group.add(tip);});
+    const tipGeo = new THREE.CylinderGeometry(0.4,0.4,BOARD_TOP-PLUG_Y,10);
+    [p1,p2].forEach(p=>{const tip=new THREE.Mesh(tipGeo,MAT.leadTip);tip.position.set(p.x,(BOARD_TOP+PLUG_Y)/2,p.z);this.tips.push(tip);this.group.add(tip);});
   }
   setHot(on,color){
     this.hot=on; if(color!==undefined) this.hotColor=color;
@@ -2290,7 +2333,7 @@ function buildComponents(){
   const flat = planned.map(jd=>jd._flat);
   const spread = spreadRoutes(flat);
   const hops = hopPoints(spread,{
-    baseY: BOARD_TOP + CABLE_R, fromY: BOARD_TOP-0.8, toY: BOARD_TOP-0.8, radius: CABLE_R
+    baseY: REST_Y, fromY: PLUG_Y, toY: PLUG_Y, radius: CABLE_R
   });
   planned.forEach((jd,k)=>{
     jd._flat = spread[k];
@@ -2310,9 +2353,11 @@ function buildComponents(){
    y el cable es necesario. */
 function holeLabel3D(h){
   if(!h) return '—';
-  if(h.rail) return t('riel ' + (String(h.rail).indexOf('top')===0 ? 'superior' : 'inferior') + (String(h.rail).slice(-1)==='+' ? ' +' : ' −'));
+  /* Mismo criterio que la guía 2D: columna local y placa si no es la primera. */
+  const where = h.module ? ' · ' + t('módulo') + ' ' + (h.module + 1) : '';
+  if(h.rail) return t('riel ' + (String(h.rail).indexOf('top')===0 ? 'superior' : 'inferior') + (String(h.rail).slice(-1)==='+' ? ' +' : ' −')) + where;
   const half = 'abcde'.indexOf(h.row) >= 0 ? 'a–e' : 'f–j';
-  return t('columna {col} ({half}), fila {row}',{col:h.col,half,row:h.row});
+  return t('columna {col} ({half}), fila {row}',{col:h.lx!=null?h.lx:h.col,half,row:h.row}) + where;
 }
 function buildGuideSteps(tr){
   const sources = tr.placements.filter(p=>isSourceType(p.type)||isExternalType(p.type));
@@ -2454,8 +2499,36 @@ function guideGo(d){
   updateGuideUI();
 }
 
-function rebuildAll(){
+/* Clave del montaje en caché. Lleva la FORMA de la rejilla (filas ×
+   columnas): 1 × 2 y 2 × 1 tienen las mismas columnas totales, pero las
+   placas están en otro sitio y los huecos en otra `y`. Sin las filas y
+   las columnas en la clave, cambiar de una a otra reutilizaba el montaje
+   de la anterior. */
+function trKeyOf(nl){
+  return JSON.stringify(nl)+'|'+moduleCols+'|'+layoutRows+'x'+layoutCols+'|'+rails+'|'+balanceDensity+'|'+easiest;
+}
+/* `opts.async`: el mando de densidad y «Más fácil». Igual que en el 2D,
+   la cuenta va al Worker (con «Más fácil» son seis traducciones
+   completas y la página se quedaba congelada segundos) y la escena se
+   rehace al llegar; mientras tanto se queda el montaje anterior. */
+function rebuildAll(opts){
   netlist = getStoredNetlist();
+  if(opts && opts.async && hayWorker() && (netlist.components||[]).length){
+    const key = trKeyOf(netlist);
+    if(key !== trKey3 || !trValue3){
+      showToast(t(easiest ? 'Calculando el montaje más fácil…' : 'Calculando el montaje…'));
+      const placa = { cols: moduleCols, rails, modules: modulesRect(layoutRows, layoutCols) };
+      const pedido = pedirFacil(netlist, placa, {balanceDensity,optimize:true,optimizeIterations:1200,easiest}, (etapa, resultado)=>{
+        if(trKeyOf(getStoredNetlist()) !== key) return;
+        /* Si el Worker falla se traduce aquí mismo: nunca se queda esperando. */
+        if(etapa === 'error' || !resultado){ trKey3 = null; trValue3 = null; rebuildAll(); return; }
+        trKey3 = key; trValue3 = resultado;
+        rebuildAll();
+        if(etapa === 'facil') showToast(t('Montaje más fácil calculado.'));
+      });
+      if(pedido) return;
+    }
+  }
   const hasNets = Object.keys(netlist.nets||{}).length>0;
   const isEmpty = !netlist.components.length && !hasNets;
   recomputeBoardPlacements();
@@ -2469,7 +2542,7 @@ function rebuildAll(){
     translation = {placements:[],jumpers:[],problems:[],totalLength:0,verify:{ok:true,errors:[]}};
     colors = {};
   } else {
-    const key3 = JSON.stringify(netlist)+'|'+totalCols+'|'+moduleCols+'|'+rails+'|'+balanceDensity+'|'+easiest;
+    const key3 = trKeyOf(netlist);
     try {
       if(key3===trKey3 && trValue3) translation = trValue3;
       else { translation = window.translateCircuit(netlist,board,{balanceDensity,optimize:true,optimizeIterations:1200,easiest}); trKey3 = key3; trValue3 = translation; }
@@ -2736,7 +2809,7 @@ window.addEventListener('keydown',e=>{if(e.key==='Escape') clearSelection();});
    ============================================================ */
 function saveBoardConfig(){
   try{localStorage.setItem('wireboard.boardConfig.v1',JSON.stringify({
-    cols:moduleCols, rails, cables:$('cables3d').checked, balanceDensity, easiest,
+    cols:moduleCols, rails, cables:$('cables3d').checked, balanceDensity, densityV:10, easiest,
     layoutRows, layoutCols
   }));}catch(_){}
 }
@@ -2746,7 +2819,8 @@ function loadBoardConfig(){
     if(!o||typeof o!=='object') return;
     if(typeof o.cols==='number') moduleCols = Math.max(5,Math.min(150,Math.round(+o.cols)||63));
     if(typeof o.rails==='boolean') rails = o.rails;
-    if(typeof o.balanceDensity==='number') balanceDensity = o.balanceDensity;
+    /* Mismo criterio que js/protoboard/configuration.js (migrateDensity). */
+    if(typeof o.balanceDensity==='number') balanceDensity = (o.densityV===10 || o.balanceDensity>0.6) ? o.balanceDensity : 0.1;
     if(typeof o.easiest==='boolean') easiest = o.easiest;
     if($('easiest')) $('easiest').checked = easiest;
     if(typeof o.layoutRows==='number') layoutRows = Math.max(1,Math.min(3,Math.round(+o.layoutRows)||1));
@@ -2876,8 +2950,8 @@ if(emptyNoticeClose) emptyNoticeClose.addEventListener('click',()=>{
 
 const $bal = $('balance'), $balVal = $('balanceVal');
 $bal.addEventListener('input',()=>{ balanceDensity = $bal.value / 100; $balVal.textContent = $bal.value + '%'; });
-$bal.addEventListener('change',()=>{ balanceDensity = $bal.value / 100; $balVal.textContent = $bal.value + '%'; rebuildAll(); saveBoardConfig(); });
-if($('easiest')) $('easiest').addEventListener('change',()=>{ easiest = $('easiest').checked; rebuildAll(); saveBoardConfig(); });
+$bal.addEventListener('change',()=>{ balanceDensity = $bal.value / 100; $balVal.textContent = $bal.value + '%'; rebuildAll({async:true}); saveBoardConfig(); });
+if($('easiest')) $('easiest').addEventListener('change',()=>{ easiest = $('easiest').checked; rebuildAll({async:true}); saveBoardConfig(); });
 
 window.addEventListener('storage',e=>{
   if(e.key==='wireboard.netlist.v1'||e.key==='wireboard.v1'){
