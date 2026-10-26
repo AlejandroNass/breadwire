@@ -448,27 +448,14 @@ function maybeStartAccount() {
     .catch(() => { /* sin capa de cuenta: la app sigue en local */ });
 }
 
-/* ---------- el proyecto, si esta página tiene uno ----------
-   «Guardar / Abrir un archivo» vive en el mismo panel y se arranca desde
-   aquí por el mismo motivo que la cuenta: `initTheme()` es la única
-   llamada que hacen las once páginas. Va con `import()` porque
-   `js/project-file.js` importa este módulo para colgarse del panel: un
-   `import` estático sería un ciclo. Se cuelga solo donde el `<body>`
-   declara su entorno (`data-project-kind`), así que en la portada, en
-   `home`, en `login`, en `projects` y en las legales no aparece. */
-function maybeStartProjectFile() {
-  if (typeof document === 'undefined') return;
-  if (!document.body) {
-    document.addEventListener('DOMContentLoaded', maybeStartProjectFile, { once: true });
-    return;
-  }
-  if (typeof document.body.getAttribute !== 'function') return;
-  const kind = document.body.getAttribute('data-project-kind');
-  if (kind !== 'analog' && kind !== 'digital') return;
-  import('./project-file.js')
-    .then(m => { try { m.initProjectFile({ kind }); } catch (_) {} })
-    .catch(() => { /* sin bloque de archivo: el resto del panel sigue */ });
-}
+/* ---------- (retirado) el bloque «Proyecto» del engranaje ----------
+   Aquí se colgaba el grupo «Proyecto» —guardar y abrir el proyecto en un
+   archivo— en las páginas que declaran `<body data-project-kind>`. Se
+   retiró a petición del dueño: en el panel de configuración sobraba (es
+   un panel de preferencias, no de archivos) y ocupaba media pantalla.
+   El código sigue en el historial: `git show <commit>:js/project-file.js`.
+   La nube no depende de él —`js/auth/cloud.js` usa `project-model.js`,
+   que sigue aquí—, así que «Mis proyectos» funciona igual. */
 
 export function initTheme(opts) {
   current = readStored();
@@ -476,7 +463,6 @@ export function initTheme(opts) {
   try { ui = buildUI(opts); } catch (_) { ui = null; }
   syncUI();
   maybeStartAccount();
-  maybeStartProjectFile();
   window.addEventListener('storage', e => {
     if (e && e.key === THEME_KEY) {
       current = readStored();

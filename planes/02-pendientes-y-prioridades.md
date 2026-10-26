@@ -211,7 +211,9 @@ Prioridades: **P0** = urgente (riesgo de perder trabajo), **P1** = importante
     no por un global que la app no expone.
 
 ### P1-08 · Modelo de proyecto único (base para nube, exportar, chatbot) ✅
-- **Ficheros**: `js/project-model.js` (nuevo), `js/project-file.js` (nuevo).
+- **Ficheros**: `js/project-model.js` (nuevo), `js/project-file.js` (nuevo,
+  **retirado el 25 oct por la tarde** a petición del dueño: el grupo «Proyecto»
+  del engranaje sobraba en un panel de preferencias). `project-model.js` sigue.
 - Reunir en un objeto las claves de proyecto de `localStorage` (lista en
   `00-LEEME.md`) con `collectProject(kind)` / `applyProject(p)` y campo `format`.
   Documentar el esquema en `docs/FORMATO-PROYECTO.md` con ejemplos reales.

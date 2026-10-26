@@ -109,7 +109,8 @@ const PROBES = [
   /* --- cuenta y proyectos (plan 01) --- */
   { file: 't-account.cjs' },
   { file: 't-projects.cjs' },
-  { file: 't-project-file.cjs' },
+  /* `t-project-file.cjs` se retiró con el grupo «Proyecto» del engranaje
+     (25 oct 2026, a petición del dueño): ya no hay bloque que sondear. */
 
   /* --- el paquete publicado (necesitan --dist) --- */
   { file: 't-dist-lab.cjs', dist: true },
