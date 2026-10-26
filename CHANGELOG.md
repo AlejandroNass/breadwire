@@ -80,7 +80,7 @@ en beta declarada. Lo que queda pendiente es de cuentas y de infraestructura
 ```bash
 node tools/test.js              # 62/62 suites · 1509 comprobaciones · 0 fallos
 node tools/test.js --fast       # 60/60 suites · 1501 comprobaciones · 0 fallos
-node tools/run-probes.cjs       # sondas de Chrome en verde
+node tools/run-probes.cjs       # 57/57 sondas de Chrome · 724 comprobaciones
 node tools/dup-report.cjs --check
 ```
 
