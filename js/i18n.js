@@ -1093,6 +1093,7 @@ export const DICT = {
     'Esquemático': 'Schematic',
     'Empecemos': 'Let’s start',
     'Pulsa para empezar': 'Press to start',
+    '¡Funciona!': 'It works!',
     '¿Qué es breadwire?': 'What is breadwire?',
     'Ir a la pantalla de inicio': 'Go to the home screen',
     'Información y contacto': 'Information and contact',

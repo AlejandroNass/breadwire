@@ -184,6 +184,23 @@ body{
   color:var(--ok);background:rgba(var(--ok-rgb),.14);
 }
 .lnd-item-digital .lnd-ico svg{width:20px;height:20px;display:block}
+/* Cuarta puerta: las plantillas. No es un entorno, así que va en el tono
+   neutro del cristal. Es un <button> (abre el selector, no navega) y
+   necesita quitarse la letra y la alineación del navegador. */
+.lnd-item-tpl{
+  flex-direction:row;align-items:center;gap:12px;
+  width:100%;font:inherit;text-align:left;cursor:pointer;
+  border-color:var(--glass-border);
+}
+.lnd-item-tpl .lnd-ico{
+  width:34px;height:34px;flex:none;border-radius:9px;
+  display:inline-flex;align-items:center;justify-content:center;
+  color:var(--text-dim);background:var(--glass-control-hi);
+}
+.lnd-item-tpl .lnd-item-txt{flex:1}
+/* Red de seguridad: un icono de una puerta nueva sin su bloque propio no
+   puede estirarse a todo el menú (pasó con las plantillas: 332 px). */
+.lnd-ico svg{width:20px;height:20px;display:block}
 .dig-beta{
   font:600 9px var(--mono);letter-spacing:.13em;text-transform:uppercase;
   padding:2px 6px;border-radius:4px;

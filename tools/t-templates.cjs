@@ -36,6 +36,25 @@ function check(name, cond, info) {
   await page.click('#btnPlay');
   await page.waitForTimeout(500);
 
+  /* Los iconos de las puertas del menú, todos del mismo tamaño. El de
+     «Plantillas» salió un día de 332 px porque su clase no tenía CSS, y
+     ninguna comprobación del DOM lo vio: aquí se mide lo que se pinta. */
+  const icos = await page.evaluate(() =>
+    [...document.querySelectorAll('.lnd-nav .lnd-ico svg')].map(s => {
+      const r = s.getBoundingClientRect();
+      const item = s.closest('.lnd-item');
+      return { item: item && (item.id || item.className), w: Math.round(r.width), h: Math.round(r.height) };
+    }));
+  check('el menú tiene los iconos de sus cuatro puertas', icos.length >= 4, icos);
+  check('ningún icono del menú pasa de 24 px', icos.every(i => i.w > 0 && i.w <= 24 && i.h <= 24), icos);
+  const tplBox = await page.evaluate(() => {
+    const b = document.getElementById('btnTemplates').getBoundingClientRect();
+    const m = document.querySelector('.lnd-item-main').getBoundingClientRect();
+    return { h: Math.round(b.height), hMain: Math.round(m.height), w: Math.round(b.width), wMain: Math.round(m.width) };
+  });
+  check('«Plantillas» tiene la forma de las otras puertas',
+    Math.abs(tplBox.h - tplBox.hMain) <= 8 && Math.abs(tplBox.w - tplBox.wMain) <= 2, tplBox);
+
   await page.click('#btnTemplates');
   await page.waitForTimeout(600);
 

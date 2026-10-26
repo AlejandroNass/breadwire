@@ -960,6 +960,7 @@ export const JA = {
   'Esquemático': '回路図',
   'Empecemos': 'はじめましょう',
   'Pulsa para empezar': '押して開始',
+  '¡Funciona!': '動いた！',
 
   /* --- recorrido de la portada --- */
   '¿Qué es breadwire?': 'breadwire とは？',
