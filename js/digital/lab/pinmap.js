@@ -9,8 +9,8 @@
 
    Aquí se calcula, por NOMBRE de pata, a qué pata nueva va cada pata
    vieja, y se reescriben los cables al abrir. Lo que no tiene
-   equivalente en el chip real (p. ej. el CEP del 74196 del 097) se quita
-   y se cuenta, para poder decirlo.
+   equivalente en el chip real (p. ej. el CEP del 74196) se quita y se
+   cuenta, para poder decirlo.
    ============================================================ */
 
 export const PINMAP_VERSION = 2;

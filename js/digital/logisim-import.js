@@ -2,9 +2,9 @@
 
    El formato es XML y está documentado por el propio Logisim: aquí se lee
    el de la **2.7.2**, que es el que escriben los ejercicios que hay por
-   ahí (y el que produce el 097). Las versiones 3.x y 4.x cambian nombres
-   de atributos, así que se leen los dos juegos y lo que no se entiende se
-   avisa en vez de inventarse.
+   ahí. Las versiones 3.x y 4.x cambian nombres de atributos, así que se
+   leen los dos juegos y lo que no se entiende se avisa en vez de
+   inventarse.
 
    El trabajo de verdad no es leer el XML: es **saber dónde está cada
    pata**. Un `.circ` no guarda los pines, sólo la colocación de la pieza
@@ -14,10 +14,9 @@
    cables se quedan sin tocar su pata y el circuito importado sale con
    todo suelto **sin dar ningún error**.
 
-   Por eso la geometría de aquí no es una aproximación: está copiada de
-   `SimuladorDigital_097/LogisimApp_desencriptado/codigo/fuente/com/cburch/
-   logisim/` (el árbol 2.7.2 completo que hay en el repo) y se comprueba
-   contra los tres `.circ` reales de `…/recursos/sitio/examples/` en
+   Por eso la geometría de aquí no es una aproximación: sigue la del
+   código fuente de Logisim 2.7.2 (clases `com.cburch.logisim.*`) y se
+   comprueba contra los tres `.circ` de `tests/circ/` en
    `tests/circ-import.test.js`: las patas de esos ficheros tienen que caer
    sobre un cable. Ese número es el que dice si la geometría es la buena o
    no.

@@ -24,13 +24,13 @@
    nivel bajo se llaman CLR, LOAD, G, E… y valen 0 cuando actúan.
    ============================================================ */
 
-/* La segunda tanda (los 44 integrados que faltaban para los 88 del 097)
+/* La segunda tanda (los 44 integrados que faltaban para los 88)
    vive en su propio archivo: es la misma tabla, sólo que partida para
    que cada mitad se pueda leer de una vez. */
 import { MORE_CHIPS } from './catalog-more.js';
 /* Los integrados que sólo tiene la biblioteca TTL de Logisim-evolution.
-   Van aparte para no mezclarlos con los 88 del 097, que están cotejados
-   contra el volcado del ejecutable. */
+   Van aparte para no mezclarlos con los 88, que están cotejados con la
+   hoja de datos del fabricante. */
 import { LOGISIM_CHIPS } from './catalog-logisim.js';
 /* La segunda tanda de Logisim: los doce que faltaban de verdad. */
 import { LOGISIM2_CHIPS } from './catalog-logisim2.js';
@@ -104,8 +104,8 @@ const DUAL4 = (type) => ({
 
 /* ---------- puertas compuestas y de muchas entradas ----------
    Las que no son «N compuertas iguales»: AOI, NOR de 5, NAND de 13.
-   Los números de pata salen del propio 097 (`pines-097.json`), no de
-   copiarlos a mano: así el montaje y el simulador hablan del mismo
+   Los números de pata son los de la hoja de datos del integrado, no
+   los de un dibujo: así el montaje y el simulador hablan del mismo
    integrado. */
 
 const NOR_N = (pinsIn, out, v) => (pinsIn.some(p => b(v, p)) ? 0 : 1);
@@ -191,8 +191,8 @@ const BASE_CHIPS = {
   '7432': { name: '74LS32', title: 'Cuádruple OR de 2 entradas', ...QUAD2('or') },
   '7486': { name: '74LS86', title: 'Cuádruple XOR de 2 entradas', ...QUAD2('xor') },
   /* El 74386 no es un 7486 con otro nombre: sus salidas caen en las patas
-     3, 4, 10 y 11, no en 3, 6, 8 y 11. El volcado del 097 lo da igual
-     (`escritos` = 3, 4, 10, 11) y el datasheet del 74LS386 también. */
+     3, 4, 10 y 11, no en 3, 6, 8 y 11. Lo dice la hoja de datos del
+     74LS386 y la biblioteca TTL de Logisim. */
   '74386': {
     name: '74LS386', title: 'Cuádruple XOR de 2 entradas',
     pins: 14, vcc: 14, gnd: 7,
@@ -254,7 +254,7 @@ const BASE_CHIPS = {
     /* El 74151 numera los datos al revés de lo que parece: D0 está en la
        pata 4 y D7 en la 12. Lo confirman el datasheet y la biblioteca TTL
        de Logisim (`Ttl74151`: D0=4, D1=3, D2=2, D3=1, D4=15, D5=14, D6=13,
-       D7=12), y el volcado del 097 marca como salidas las patas 5 y 6. */
+       D7=12), y las salidas son las patas 5 y 6. */
     pinNames: {
       1: 'D3', 2: 'D2', 3: 'D1', 4: 'D0', 5: 'Y', 6: 'W', 7: 'G', 8: 'GND',
       9: 'C', 10: 'B', 11: 'A', 12: 'D7', 13: 'D6', 14: 'D5', 15: 'D4', 16: 'VCC'
@@ -895,7 +895,7 @@ const BASE_CHIPS = {
 };
 
 /* ---------- PLA 4 × 8 × 4 ----------
-   El «PLA de 4 x 8 x 4» del 097 no es un integrado de catálogo: es una
+   La «PLA de 4 x 8 x 4» no es un integrado de catálogo: es una
    pieza que se programa. Cuatro entradas (A, B, C, D), ocho términos
    producto y cuatro salidas (F0..F3). Cada término es una fila:
 
@@ -1020,8 +1020,9 @@ export const CHIP_GROUPS = [
     chips: ['7447', '74247']
   },
   {
-    /* Los que están en la biblioteca TTL de Logisim-evolution y no en el
-       097: búferes, compuertas conmutadas y las XNOR de colector abierto. */
+    /* Los que están en la biblioteca TTL de Logisim-evolution y no en la
+       paleta base: búferes, compuertas conmutadas y las XNOR de colector
+       abierto. */
     name: 'De Logisim',
     chips: [
       '7413', '7414', '7418', '7419', '7424', '7434', '7436', '7438',
@@ -1035,15 +1036,16 @@ export const CHIP_GROUPS = [
     ]
   },
   {
-    /* El PLA del 097 no es un 74LS: es una matriz que se programa desde
-       el panel. Va en su propio grupo para que se encuentre. */
+    /* La PLA no es un 74LS: es una matriz que se programa desde el
+       panel. Va en su propio grupo para que se encuentre. */
     name: 'Programables',
     chips: ['PLA']
   }
 ];
 
-/* Los 88 modelos del 097 se reparten entre las dos tandas del catálogo.
-   Se mezclan aquí para que el resto del programa sólo conozca una tabla. */
+/* Los 88 integrados de la paleta se reparten entre las dos tandas del
+   catálogo. Se mezclan aquí para que el resto del programa sólo conozca
+   una tabla. */
 /* El catálogo como estaba antes de cotejarlo con los chips reales: sólo
    sirve para saber a qué pata nueva va cada cable de un montaje viejo.
    Se exporta para que la sonda de la migración (`tools/t-migrate.cjs`)

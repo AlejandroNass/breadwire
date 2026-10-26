@@ -53,7 +53,7 @@ async function run() {
   const pulse = (t, p, extra = {}) => { t.set({ ...extra, [p]: 1 }); return t.set({ [p]: 0 }); };
 
   /* ---------- 1 · alimentación donde dice el datasheet ---------- */
-  test('VCC y GND en su pata real (los que el 097 ponía en las esquinas)', () => {
+  test('VCC y GND en su pata real (no en las esquinas del DIP)', () => {
     const want = {
       '7473': [4, 11], '7475': [5, 12], '7476': [5, 13], '7476A': [5, 13], '7483A': [5, 12],
       '7490': [5, 10], '7492': [5, 10], '7493': [5, 10], '74290': [14, 7], '74293': [14, 7],
@@ -190,8 +190,8 @@ async function run() {
   });
 
   /* ---------- 3 · migrar montajes viejos ---------- */
-  test('un montaje guardado con el 7473 del 097 pasa a sus patas reales', () => {
-    /* En el 097, la pata 4 era 1K y la 3 1J; en el datasheet son 3 y 14. */
+  test('un montaje guardado con el patillaje viejo del 7473 pasa al real', () => {
+    /* Con el patillaje viejo, la pata 4 era 1K y la 3 1J; en el datasheet son 3 y 14. */
     const data = {
       comps: [{ id: 'U1', kind: 'chip', type: '7473' }, { id: 'SW1', kind: 'switch' }, { id: 'SW2', kind: 'switch' }],
       wires: [
@@ -209,7 +209,7 @@ async function run() {
     const data = {
       comps: [{ id: 'C1', kind: 'chip', chip: '74196' }, { id: 'I1', kind: 'in' }],
       wires: [
-        { id: 'w1', a: { comp: 'I1', pin: 0 }, b: { comp: 'C1', pin: 12 } },    /* CEP (13) del 097 */
+        { id: 'w1', a: { comp: 'I1', pin: 0 }, b: { comp: 'C1', pin: 12 } },    /* CEP (13) en el patillaje viejo */
         { id: 'w2', a: { comp: 'I1', pin: 0 }, b: { comp: 'C1', pin: 11 } }     /* CP (12) → CLK1 (8) */
       ]
     };

@@ -13,7 +13,7 @@
    LED salen de resolver el montaje, nunca de un estado «de adorno».
 
    El 2D y el 3D no son dibujos: son el LABORATORIO (`lab/engine.js`),
-   un constructor como el del 097. Sobre la placa se pueden poner
+   un constructor de circuitos. Sobre la placa se pueden poner
    integrados y piezas (interruptor, pulsador, reloj, LED, VCC, GND),
    tender cables pata a pata y ver el resultado al instante. La misma
    pieza que se toca en el 2D se ve en el 3D.
@@ -778,8 +778,8 @@ function checkLab() {
    Con «La placa manda» encendido, cada cambio eléctrico del montaje
    (cable tendido, integrado puesto o quitado) reconstruye el esquemático
    desde la placa —con sus integrados, sus interruptores y sus cables— y
-   de ahí sale la tabla de verdad. Es el camino del 097: se construye
-   sobre la placa y el programa te enseña la lógica que has montado.
+   de ahí sale la tabla de verdad. Es el camino de ida y vuelta: se
+   construye sobre la placa y el programa te enseña la lógica montada.
    ============================================================ */
 function applyLabToCircuit(silent) {
   if (!S.lab) return null;
@@ -1060,8 +1060,8 @@ function renderPalette() {
     return;
   }
 
-  /* 2D y 3D: las piezas y los integrados del laboratorio, agrupados
-     como en el menú del 097 (puertas, combinacionales, secuenciales). */
+  /* 2D y 3D: las piezas y los integrados del laboratorio, agrupados por
+     familias (puertas, combinacionales, secuenciales). */
   let groups = '';
   for (const group of CHIP_GROUPS) {
     const items = group.chips.filter(id => chipDef(id)).map(id => {
@@ -1820,8 +1820,8 @@ function renderSide() {
       `<b>${c.id} · ${t('col.')} ${c.col}</b></li>`).join('') || `<li class="empty">${t('Sin integrados')}</li>`}</ul></section>` +
     `<section class="sd-sec"><div class="sd-h">${t('Piezas')}</div>` +
     `<ul class="sd-list">${sws.map(s => {
-      /* El reloj es el «temporizador» del 097: cada uno lleva su
-         frecuencia, así que se elige desde su propia fila. */
+      /* El reloj es el «temporizador»: cada uno lleva su frecuencia, así
+         que se elige desde su propia fila. */
       const hzSel = s.kind === 'clock'
         ? `<select class="sd-hz" data-clock-hz="${s.comp}" aria-label="${escapeAttr(t('Frecuencia del reloj'))}">` +
           CLOCK_HZ.map(h => `<option value="${h}"${(clockHz(s.comp) === h ? ' selected' : '')}>` +
@@ -2489,7 +2489,7 @@ function addPart(kind) {
   if (lockedOut()) return;
   /* Banco de ocho. Son ocho piezas de verdad —cada una con su pata, su
      nombre y su cable—, no una pieza compuesta: así se cablean una a una
-     como en el 097 y el guardado no necesita saber nada nuevo. Lo que
+     y el guardado no necesita saber nada nuevo. Lo que
      ahorra es montar la tira de un contador de 4 bits de una vez. */
   if (kind === 'sw8') { addBank('sw', 8); return; }
   if (kind === 'led8') { addBank('led', 8); return; }
@@ -3100,9 +3100,8 @@ function resetLab() {
 /* ============================================================
    7 · Guardar y abrir un archivo
    ------------------------------------------------------------
-   El 097 tenía «Almacenar en…» y «Recuperar…» en el menú Circuitos.
-   Aquí el circuito entero cabe en un JSON —la tabla, el montaje y el
-   estado de las piezas—, así que se descarga y se vuelve a abrir sin
+   El circuito entero cabe en un JSON —la tabla, el montaje y el estado
+   de las piezas—, así que se descarga y se vuelve a abrir sin
    servidor de por medio. La clave de localStorage sigue siendo el
    guardado automático; esto es el guardado con nombre y apellidos.
    ============================================================ */

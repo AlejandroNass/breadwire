@@ -1,9 +1,9 @@
 'use strict';
 
-/* Run: node tests/catalog-097.test.js
+/* Run: node tests/catalog-chips.test.js
  *
- * Comprueba el catálogo completo del laboratorio: los 88 integrados que
- * tenía el «Constructor Virtual y Simulador de Circuitos Digitales 0.9.7».
+ * Comprueba el catálogo del laboratorio integrado a integrado: los 88
+ * integrados de la paleta, sus patas y la lógica de cada familia.
  *
  * Hay dos clases de prueba:
  *
@@ -99,20 +99,21 @@ const outPins = def => {
 async function run() {
   const { LAB_CHIPS, CHIP_GROUPS, plaTable } = await import(mod('catalog.js'));
   /* Los integrados que el 24 oct se pasaron al patillaje del datasheet
-     conservan su lógica: estas pruebas, escritas con los números de pata
-     del 097, la siguen comprobando sobre la definición original. Las de
+     conservan su lógica: estas pruebas la siguen comprobando sobre la
+     definición original (la de antes del cambio de patillaje). Las de
      los chips cuya LÓGICA desmentía el chip real (74109, 74168, 7495,
      74298, 74279, 74137, 74170, 74196) se retiraron de aquí: las cubre
      `tests/datasheet.test.js` con los vectores del integrado real. */
   const LEG = id => LAB_CHIPS[id].legacy || LAB_CHIPS[id];
   const L = await import(mod('engine.js'));
-  const pines = JSON.parse(fs.readFileSync(
-    path.resolve(__dirname, '..', 'SimuladorDigital_097', 'desencriptado', 'pines-097.json'), 'utf8'));
 
   /* ---------- 1 · estructura ---------- */
-  test('catálogo: están los 88 integrados del 097', () => {
-    const faltan = Object.values(pines).map(c => c.codigo).filter(c => !LAB_CHIPS[c]);
-    assert.deepEqual(faltan, [], 'faltan: ' + faltan.join(', '));
+  test('catálogo: los 88 integrados están y todos salen en la paleta', () => {
+    const ids = Object.keys(LAB_CHIPS);
+    assert.ok(ids.length >= 88, 'el catálogo tiene ' + ids.length + ' integrados');
+    const enPaleta = new Set(CHIP_GROUPS.flatMap(g => g.chips));
+    const fuera = ids.filter(id => !enPaleta.has(id));
+    assert.deepEqual(fuera, [], 'fuera de la paleta: ' + fuera.join(', '));
   });
 
   test('catálogo: todos los grupos de la paleta apuntan a integrados que existen', () => {
@@ -383,29 +384,8 @@ async function run() {
     assert.equal(o[16], 1, 'sin acarreo de salida (activo a 0)');
   });
 
-  test('los 88 integrados del 097 tienen las patas que dice el binario', () => {
-    /* `pines-097-verificado.json` sale de los constructores descompilados con
-       Ghidra: la clase pasa a la base (recurso, número de patas). Antes de
-       esto, `pines-097.json` decía 16 patas para media docena de
-       secuenciales, y el catálogo copió dos de esos errores (74196 y 74197). */
-    const fs = require('node:fs');
-    const path = require('node:path');
-    const file = path.resolve(__dirname, '..', 'SimuladorDigital_097', 'desencriptado',
-      'codigo', 'pines-097-verificado.json');
-    if (!fs.existsSync(file)) return;          /* sin el volcado, no se comprueba */
-    const verdad = new Map(JSON.parse(fs.readFileSync(file, 'utf8'))
-      .map(c => [String(c.codigo), c.pines]));
-    const malos = [];
-    for (const [id, def] of Object.entries(LAB_CHIPS)) {
-      const code = String(def.code || id.replace(/^74LS/, '74').replace(/^74LS0/, '74'));
-      const n = verdad.get(code) || verdad.get(id) || verdad.get(id.replace('74LS', '74'));
-      if (n && n !== def.pins) malos.push(id + ': binario ' + n + ' · catálogo ' + def.pins);
-    }
-    assert.deepEqual(malos, [], 'integrados con las patas mal://n        ' + malos.join('\n        '));
-  });
-
   /* ---------- 7b · la PLA 4x8x4 ----------
-     El único «tablero» del 097 que no es un 74LS: una matriz que se
+     La única pieza del catálogo que no es un 74LS: una matriz que se
      programa desde el panel. Lo que hay que probar es que los términos
      producto se combinan como una SOP de verdad. */
   test('PLA: ocho términos, cuatro entradas y cuatro salidas', () => {

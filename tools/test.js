@@ -26,7 +26,7 @@ const TESTS = path.join(RAIZ, 'tests');
 const SUITES = [
   { file: 'translator.test.js' },
   { file: 'translator-v10.test.js' },
-  { file: 'catalog-097.test.js' },
+  { file: 'catalog-chips.test.js' },
   { file: 'catalog-all.test.js', vm: true },
   { file: 'digital.test.js' },
   { file: 'lib.test.js' },

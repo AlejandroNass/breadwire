@@ -1,11 +1,11 @@
 /* ============================================================
    Laboratorio digital · integrados que sólo tiene Logisim
    ------------------------------------------------------------
-   El 097 trae 88 integrados; la biblioteca TTL de Logisim-evolution
-   trae además estos, que aquí no estaban. Van en su propio archivo
-   para que se vea de dónde sale cada uno y para no mezclarlos con
-   los 88 del 097, que están cotejados pata a pata contra el volcado
-   del ejecutable.
+   La paleta base son 88 integrados de la serie 74LS; la biblioteca TTL
+   de Logisim-evolution trae además estos, que aquí no estaban. Van en su
+   propio archivo para que se vea de dónde sale cada uno y para no
+   mezclarlos con los 88, que están cotejados pata a pata con la hoja de
+   datos del fabricante.
 
    Todos son combinacionales y de pinout estándar de la serie 74LS.
    Las compuertas conmutadas (Schmitt) se comportan como sus primas

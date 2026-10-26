@@ -67,6 +67,24 @@ en beta declarada. Lo que queda pendiente es de cuentas y de infraestructura
   proyecto se guarda en la nube desde «Mis proyectos». Se retiraron
   `js/project-file.js` y su sonda.
 
+### Repositorio
+
+- **Fuera 155 MB de material de referencia de terceros.** No formaba parte de
+  la aplicación ni de `dist/`; sólo estaba ahí como consulta. Antes de borrarlo
+  se reubicó lo único irreemplazable: tres esquemáticos `.circ` de ejemplo, hoy
+  en `tests/circ/`, que son la entrada de `tests/circ-import.test.js` y de
+  `tools/t-circ.cjs`.
+- **Las pruebas que dependían de ese material se reescribieron.** Donde
+  comparaban contra un volcado externo, ahora comprueban el catálogo contra sí
+  mismo y contra la hoja de datos: `catalog-chips.test.js` (29), `parity` (11),
+  `catalog-all` (9), `chip-symbols` (19), `clock` (5) y `datasheet` (19), todas
+  en verde. La cobertura fina de patillaje sigue donde estaba.
+- **La documentación describe cómo funciona, no de dónde salió.** Los
+  comentarios de `catalog*.js`, `datasheet.js`, `engine.js`, `pinmap.js`,
+  `logisim-import.js` y los documentos que los citaban hablan del
+  comportamiento, del datasheet de la serie 74LS y del formato de Logisim, que
+  es lo que hace falta para tocar el código.
+
 ### Documentación
 
 - Cinco planes nuevos: `05-urgentes`, `06-que-anadir`, `07-escalabilidad`,
@@ -78,8 +96,8 @@ en beta declarada. Lo que queda pendiente es de cuentas y de infraestructura
 ### Verificación de esta versión
 
 ```bash
-node tools/test.js              # 62/62 suites · 1509 comprobaciones · 0 fallos
-node tools/test.js --fast       # 60/60 suites · 1501 comprobaciones · 0 fallos
+node tools/test.js              # 62/62 suites · 1505 comprobaciones · 0 fallos
+node tools/test.js --fast       # 60/60 suites · 1497 comprobaciones · 0 fallos
 node tools/run-probes.cjs       # 57/57 sondas de Chrome · 724 comprobaciones
 node tools/dup-report.cjs --check
 ```

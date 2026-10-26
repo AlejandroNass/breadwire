@@ -1,5 +1,5 @@
 /* Sonda de la edición en 2D: se comprueba que se puede hacer todo lo que
-   se hacía en el 097 sobre la placa — añadir, mover, cablear, desconectar,
+   se hace sobre la placa — añadir, mover, cablear, desconectar,
    conmutar y borrar — sin tocar la tabla. */
 const { chromium } = require('./_pw.cjs');
 const BASE = (process.env.BW_URL || 'http://localhost:3000').replace(/\/+$/, '');

@@ -174,7 +174,7 @@ E/S reales de teclado y vídeo.
 Once suites en verde, 196 comprobaciones:
 
 ```
-lib 25 · digital 27 · lab 23 · parity 14 · catalog-097 37 · i18n 6
+lib 25 · digital 27 · lab 23 · parity 14 · catalog-chips 37 · i18n 6
 chip-symbols 19 · bridge 14 · rows 6 · clock 5 · analyze 20
 ```
 

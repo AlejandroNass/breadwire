@@ -8,7 +8,7 @@
 
    No hay netlist intermedio: los nets se calculan uniendo los cables
    (y los interruptores cerrados). Así el usuario puede cablear pata a
-   pata como en el 097 y lo que simula es exactamente lo que ve.
+   pata y lo que simula es exactamente lo que ve.
 
    La simulación resuelve por punto fijo:
      1. se evalúan las compuertas con el estado actual;
@@ -340,10 +340,10 @@ export function chipWidth(comp) {
   return def ? Math.ceil(def.pins / 2) : 7;
 }
 
-/* ¿Cabe un integrado en esa columna y esa banda sin pisar a otro? El 097 lo
-   comprobaba antes de insertar (`PuedeInsertar`, `OcupaComponente`) y aquí
-   hacía falta: dos DIP en las mismas columnas meten sus patas en los mismos
-   agujeros, y el circuito empieza a conectar cosas que no están cableadas. */
+/* ¿Cabe un integrado en esa columna y esa banda sin pisar a otro? Hay que
+   comprobarlo antes de insertar: dos DIP en las mismas columnas meten sus
+   patas en los mismos agujeros, y el circuito empieza a conectar cosas que
+   no están cableadas. */
 export function chipFits(lab, id, col, band) {
   const me = lab.comps.find(c => c.id === id);
   if (!me) return false;
@@ -816,8 +816,8 @@ function outPinsOf(def) {
    La misma regla se usa para pintar, para que el dibujo y el simulador
    no digan cosas distintas.
 
-   Hay controles que en el 097 se dan por conectados a GND (los R0/R9
-   del 7490, el CLR del 74192, el CTEN del 74190…). Sin eso, el pin al
+   Hay controles que se dan por conectados a GND (los R0/R9 del 7490,
+   el CLR del 74192, el CTEN del 74190…). Sin eso, el pin al
    aire se leería 1 y el integrado se quedaría clavado: el 7490 en 9 y
    el 74192 en 0. `def.pullDown` marca esas patas: al aire valen 0, y
    en cuanto se cablean a VCC mandan ellas. */
@@ -1067,8 +1067,8 @@ export function tick(lab) {
   return settle(lab);
 }
 
-/* El «Temporizador» del 097 no era un reloj único: cada pieza tenía su
-   periodo y convivían en la misma placa. `tickClocks` avanza el tiempo
+/* El «Temporizador» no es un reloj único: cada pieza tiene su periodo y
+   varios conviven en la misma placa. `tickClocks` avanza el tiempo
    `dt` milisegundos y conmuta cada reloj cuando ha cumplido su mitad, así
    que un 1 Hz y un 10 Hz se ven a la vez sin que uno arrastre al otro.
    El botón «Paso» sigue usando `tick`, que conmuta todos una vez: es lo

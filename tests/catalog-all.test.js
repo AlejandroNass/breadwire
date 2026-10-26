@@ -2,7 +2,7 @@
 
 // Run: node --experimental-vm-modules tests/catalog-all.test.js
 //
-// La otra cara de `catalog-097.test.js`. Aquélla comprueba la ESTRUCTURA de
+// La otra cara de `catalog-chips.test.js`. Aquélla comprueba la ESTRUCTURA de
 // los integrados y la LÓGICA familia por familia (JK, contadores,
 // registros, codificadores, 74181…). Ésta hace lo que faltaba: pasar **una
 // por una las piezas** por el banco y comprobar que ninguna miente.
@@ -59,7 +59,7 @@ function rng(seed) {
 }
 
 /* Las salidas que declara un integrado, probándolo con cuatro semillas: la
-   misma idea que `outPins()` de `catalog-097.test.js`, que no se puede
+   misma idea que `outPins()` de `catalog-chips.test.js`, que no se puede
    importar porque aquel archivo ejecuta sus pruebas al cargarse. */
 function declaredOutputs(def) {
   const s = def.init ? def.init() : null;
@@ -226,7 +226,7 @@ async function run() {
     assert.deepEqual(malos, [], malos.slice(0, 5).join(' · '));
   });
 
-  /* ---------- 4 · el catálogo cubre el 097 y no repite ids ---------- */
+  /* ---------- 4 · el catálogo está completo y no repite ids ---------- */
   test('los '+TOTAL+' son '+TOTAL+' ids distintos y sin huecos', () => {
     assert.equal(ids.length, TOTAL);
     assert.equal(new Set(ids.map(s => s.toUpperCase())).size, ids.length, 'hay ids repetidos');

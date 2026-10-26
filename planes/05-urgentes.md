@@ -33,7 +33,7 @@ semanas.
 - **Depende de**: nada. **Lo hace el dueño** (necesita su cuenta de GitHub).
 - **Pasos**:
   1. `git status` y revisar que no entra nada prohibido:
-     `git status --short | grep -i -E "libros|crumb|fixtures|minipro|SimuladorDigital|logimsim"` → vacío.
+     `git status --short | grep -i -E "libros|crumb|fixtures|minipro|logimsim"` → vacío.
   2. Añadir a `.gitignore`: `tmp-*.png`, `tmp-*.cjs`, `.tmp-check/`,
      `.wbapp_*.genie`, `per.json` (si no es del proyecto), `.claude/`.
   3. `git add -A && git commit -m "Estado del 25 oct noche: traductor v10, cable 3D a plomo, Blockly"`.
@@ -143,13 +143,13 @@ semanas.
   **se queda**: lo leen `tests/modules.test.js` y
   `tools/make-translator-fixtures.cjs`. **Falta mover la investigación fuera de
   la raíz** (once GB de `libros/`, `logimsim evolution/`, `crumb-desencriptado/`,
-  `SimuladorDigital_097/`, `medidor-desfase/`, `bench/`): eso lo decide el dueño
-  porque `logimsim evolution/` lo usa Cline.
+  `medidor-desfase/`, `bench/`): eso lo decide el dueño porque
+  `logimsim evolution/` lo usa Cline. El material de referencia de terceros ya
+  salió del árbol el 25 oct (U-11).
 - **Por qué**: 13 `tmp-*.png` / `tmp-*.cjs`, `esquema1.json`, `per.json`,
   `.tmp-check/`, `medidor-desfase/` y carpetas de investigación (`logimsim
-  evolution/`, `SimuladorDigital_097/`, `crumb-desencriptado/`, `libros/`) en la
-  raíz de la app. Ensucian, confunden a los agentes y un `git add -A` despistado
-  se lleva gigas.
+  evolution/`, `crumb-desencriptado/`, `libros/`) en la raíz de la app.
+  Ensucian, confunden a los agentes y un `git add -A` despistado se lleva gigas.
 - **Pasos**: mover lo de investigación **fuera** de la raíz de la app, a
   `WireBoard/investigacion/` (al lado, no dentro); borrar los `tmp-*` tras mirar
   que no los usa ninguna sonda (`grep -r "tmp-" tools tests`).
@@ -161,6 +161,20 @@ semanas.
   retirar tres plantillas (plan 00) y que el bot no pueda dar tensiones (plan 04,
   B-09). Cada función nueva analógica pagará este peaje dos veces.
 - **No es urgente de hacer, es urgente de decidir**: ver plan 07 §E-03.
+
+## U-11 · Retirar el material de referencia de terceros ✅
+- **Hecho el 25 oct (noche)**: fuera del árbol los 155 MB de material de
+  referencia que no formaban parte de la app (1 700 archivos). Antes de borrar se
+  reubicó lo único irreemplazable: tres esquemáticos `.circ` de ejemplo, hoy en
+  `tests/circ/`, que son la entrada de `tests/circ-import.test.js` y de
+  `tools/t-circ.cjs`. Las cuatro rutas de código que los leían se reescribieron,
+  las comparaciones que dependían de ese material se sustituyeron por
+  comprobaciones contra el propio catálogo, y las siete suites del entorno
+  digital quedaron en verde (`catalog-chips 29`, `catalog-all 9`, `parity 11`,
+  `circ-import 19`, `chip-symbols 19`, `clock 5`, `datasheet 19`).
+- **Qué queda**: nada de ese material. La documentación que lo citaba está
+  reescrita para describir el comportamiento y la hoja de datos, que es de donde
+  sale el patillaje de verdad.
 
 ---
 
@@ -176,3 +190,4 @@ U-10                       (decisión, ver plan 07)
 ## Registro de cambios
 - 2026-10-25: versión inicial. U-03 encontrado al abrir la portada en Chrome
   a 1366 × 768 y 800 × 600.
+- 2026-10-25 (noche): U-11 cerrado; U-01 y U-09 actualizados.

@@ -203,7 +203,7 @@ export const JA = {
   'Elige cómo se construye': '作り方を選ぶ',
   '«Implementación» rehace el esquemático de cuatro maneras: suma de productos, producto de sumas, sólo compuertas de dos entradas o sólo NAND. El panel de la derecha cuenta compuertas y cables, y la comprobación avisa si el circuito deja de coincidir con la tabla fila por fila.': '「実装」で回路図を 4 通りに作り直せます: 積和形、和積形、2 入力ゲートのみ、NAND のみ。右のパネルはゲートと配線を数え、検証は回路が真理値表と行ごとに一致しなくなると警告します。',
   'Elige el integrado': 'IC を選ぶ',
-  'La paleta agrupa los 88 integrados del 097 por familias, más los que sólo tiene Logisim (búferes, compuertas conmutadas y XNOR) y la PLA. Pulsa uno y se coloca en la placa; también puedes añadirlo desde el desplegable de la barra.': 'パレットは 097 の IC 88 個をファミリー別にまとめ、Logisim だけにあるもの（バッファ、シュミットゲート、XNOR）と PLA を加えています。クリックすると基板に置かれ、ツールバーの一覧からも追加できます。',
+  'La paleta agrupa los 88 integrados por familias, más los que sólo tiene Logisim (búferes, compuertas conmutadas y XNOR) y la PLA. Pulsa uno y se coloca en la placa; también puedes añadirlo desde el desplegable de la barra.': 'パレットは IC 88 個をファミリー別にまとめ、Logisim だけにあるもの（バッファ、シュミットゲート、XNOR）と PLA を加えています。クリックすると基板に置かれ、ツールバーの一覧からも追加できます。',
   'Cablea pata con pata': 'ピン同士を配線する',
   'Pulsa una pata y luego otra para tender el cable. Pulsa un cable para seleccionarlo y Supr para quitarlo. Los cables se colorean por red, así que dos patas unidas comparten color.': 'ピンを 1 つ、次にもう 1 つクリックすると配線が引かれます。配線をクリックで選択し、Delete で削除します。配線はネットごとに色分けされるので、つながった 2 つのピンは同じ色になります。',
   'Mueve y ordena': '移動と整列',

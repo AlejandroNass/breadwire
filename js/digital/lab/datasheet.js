@@ -1,14 +1,14 @@
 /* ============================================================
    Laboratorio digital · patillaje de los datasheets
    ------------------------------------------------------------
-   El catálogo se escribió copiando el 097 (y algunas piezas de
-   Logisim-evolution). Contrastado el 24 oct 2026 con los vectores de
-   prueba de chips REALES (base `logicic.xml` del proyecto minipro, la
-   que usan los probadores TL866 para comprobar un 74xx de verdad),
-   resultó que en muchos integrados las patas no están donde las pone el
-   fabricante: el 097 simplifica (todo con VCC en la última pata y GND en
-   la mitad, entradas en orden) y Logisim hace lo mismo con la
-   alimentación.
+   El catálogo se escribió con el patillaje simplificado que traen los
+   simuladores (todo con VCC en la última pata y GND en la mitad,
+   entradas en orden), y algunas piezas vienen de la biblioteca TTL de
+   Logisim-evolution, que hace lo mismo con la alimentación. Contrastado
+   el 24 oct 2026 con los vectores de prueba de chips REALES (base
+   `logicic.xml` del proyecto minipro, la que usan los probadores TL866
+   para comprobar un 74xx de verdad), resultó que en muchos integrados
+   las patas no están donde las pone el fabricante.
 
    En una protoboard eso no es un detalle: un 74LS73 alimentado por las
    patas 14 y 7 no funciona, porque su VCC es la 4 y su GND la 11.
@@ -105,7 +105,8 @@ export function onDatasheet(id, def, spec) {
     oldPin: toOld,
     newPin: toNew,
     /* La definición de siempre, con sus números de pata: la usan las
-       pruebas que se escribieron contra el 097 (misma lógica). */
+       pruebas de lógica, que comprueban el comportamiento y no el
+       patillaje. */
     legacy: def
   };
   if (def.eval) out.eval = (v, s, ctx) => toNewOut(def.eval(fromNew(v), s, ctxOf(ctx)));

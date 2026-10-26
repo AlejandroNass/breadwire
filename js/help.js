@@ -78,7 +78,7 @@ function stepsFor(view) {
   if (view === 'digital') {
     /* La guía del constructor digital: la tabla genera el circuito, el
        laboratorio es la placa y ahí se cablea, se programa la PLA y se
-       hace correr. Es lo que en el 097 eran los «Tableros». */
+       hace correr. */
     return [
       {
         title: t('Empieza por la tabla de verdad'),
@@ -90,7 +90,7 @@ function stepsFor(view) {
       },
       {
         title: t('Elige el integrado'),
-        desc: t('La paleta agrupa los 88 integrados del 097 por familias, más los que sólo tiene Logisim (búferes, compuertas conmutadas y XNOR) y la PLA. Pulsa uno y se coloca en la placa; también puedes añadirlo desde el desplegable de la barra.')
+        desc: t('La paleta agrupa los 88 integrados por familias, más los que sólo tiene Logisim (búferes, compuertas conmutadas y XNOR) y la PLA. Pulsa uno y se coloca en la placa; también puedes añadirlo desde el desplegable de la barra.')
       },
       {
         title: t('Cablea pata con pata'),

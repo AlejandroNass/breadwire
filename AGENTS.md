@@ -90,7 +90,7 @@ js/protoboard/         montaje 2D: colocación, jumpers, MCU, exportación (23 m
 js/sim/                motor y vistas del simulador analógico (10 módulos, 2 383 líneas)
 js/digital/            tabla, Quine-McCluskey, compuertas, biblioteca estilo Logisim, netlist, simulación, 2D y 3D (15 módulos)
 js/digital/lib.js      catálogo de componentes (buses, plexores, aritmética, memoria, E/S) y su semántica
-js/digital/lab/        laboratorio del 097: catalog.js + catalog-more.js (88 integrados y la PLA) y engine.js (redes + settle)
+js/digital/lab/        laboratorio digital: catalog.js + catalog-more.js (88 integrados y la PLA) y engine.js (redes + settle)
 js/digital/arduino/    el Arduino: compiler.js (sketch → JS), runtime.js (el micro), attach.js (micro ↔ laboratorio), ide.js (pestaña), examples.js
 
 tests/                 9 suites de node (sin dependencias)
@@ -110,7 +110,7 @@ node tests/arduino.test.js                          # 27 ok (compilador, micro, 
 node tests/logic-proof.test.js                      # 5 ok (QM y placa contra fuerza bruta)
 node tests/datasheet.test.js                        # 19 ok (pinouts y vectores reales si hay fixture)
 node tests/symbology.test.js                        # 5 ok (plano = 2D = 3D = datasheet)
-node tests/catalog-097.test.js                      # 38 ok
+node tests/catalog-chips.test.js                    # 29 ok
 node tests/translator.test.js                       # 36 ok
 node tests/digital.test.js                          # 30 ok
 node tests/lib.test.js        # 37 ok (biblioteca de componentes)
@@ -245,8 +245,8 @@ enlaza `css/theme.css` y `css/shell.css`, añade `js/i18n-boot.js` y
 - **`libros/` son 11 GB.** No lo copies a ningún sitio, no lo metas en `dist/` y
   no lo des de alta en git: el repositorio existe desde el 24 oct y `.gitignore`
   ya lo deja fuera, igual que `crumb-desencriptado/` (3,1 GB), `dist/`, `backup/`,
-  `shots/`, `.workbuddy-ai/` y `SimuladorDigital_097/`. Un `git add -A` sin mirar
-  se lleva 3 GB por delante.
+  `shots/`, `.workbuddy-ai/` y `medidor-desfase/`. Un `git add -A` sin mirar se
+  lleva 3 GB por delante.
 - **`home.html` carga `i18n-boot.js` dos veces** (heredado). Es idempotente, pero
   no lo imites.
 - **Las respuestas de mentira del asistente van sobre el netlist que manda el

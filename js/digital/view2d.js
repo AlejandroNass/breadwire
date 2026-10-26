@@ -631,7 +631,7 @@ export function createView2d(svg, opts = {}) {
        depende del ancho de la placa. */
     board.leds.forEach(l => { l.x = OX + boardW + 36; });
     /* Los visualizadores van SOBRE la placa, en la mitad derecha, que es
-       donde el 097 deja las piezas: fuera del tablero quedaban al borde
+       donde deja las piezas el resto del entorno: fuera del tablero quedaban al borde
        del lienzo y no se podía ni pinchar su pata. */
     displays.forEach((d, i) => {
       const o = displayXY(i);

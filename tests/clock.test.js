@@ -2,8 +2,8 @@
 
 /* Run: node tests/clock.test.js
  *
- * El «temporizador» del 097 no era un reloj único: cada pieza tenía su
- * periodo y convivían en la misma placa. Aquí se comprueba que
+ * El «temporizador» no es un reloj único: cada pieza tiene su periodo y
+ * varios conviven en la misma placa. Aquí se comprueba que
  * `tickClocks` respeta la frecuencia de cada reloj y que el paso a mano
  * (`tick`) sigue conmutando todos una sola vez.
  */

@@ -159,7 +159,7 @@ de dos posiciones, LED de dos patas, y las **17 piezas de coma flotante**.
 | `7444` | decodificador exceso-3 Gray a decimal | `Ttl7442(_ID, 2)` |
 | `7458` | doble AND-OR (3+3 y 2+2) | nombres de Logisim + regla de patas (abajo) |
 | `7464` | AND-OR-Invert de 4-2-3-2 | ídem |
-| `7476` | doble JK con PRE y CLR | ídem, y **con el pinout de Logisim**, que no es el del 7476A del 097 |
+| `7476` | doble JK con PRE y CLR | ídem, y **con el pinout de Logisim**, que no es el del 7476A del datasheet |
 | `7487` | verdadero/complemento, cero/uno | `portNames` del descompilado (sus constantes de pata estaban mal) |
 | `74173` | registro D de 4 bits, salida de 3 estados | constantes `byte` del `.java` |
 | `74182` | generador de acarreo anticipado | ídem |
@@ -273,12 +273,12 @@ corregido hoy.
 
 **Dos integrados con el paquete mal, corregidos el 23 oct.** El catálogo tenía el
 74196 y el 74197 como DIP-16 (copiando el 74161, con ENT y RCO). Son **DIP-14**:
-lo dice el binario del 097 —la clase `Chip74196` llama a la base con `0xe` = 14
-patas— y lo confirma el datasheet. Ahora están con las patas del 74196 de verdad
-(CLR 1, QA..QD 2..5, A 6, GND 7, LOAD 8, B..D 9..11, CP 12, CEP 13, VCC 14) y
-`tests/catalog-097.test.js` compara **los 88** integrados contra
-`SimuladorDigital_097/desencriptado/codigo/pines-097-verificado.json`, que sale de
-los constructores descompilados. Ver `docs/INVENTARIO-FUENTES.md` §6.
+lo dice la hoja de datos de la serie 74LS, que da 14 patas para los dos. Ahora
+están con las patas del 74196 de verdad (CLR 1, QA..QD 2..5, A 6, GND 7, LOAD 8,
+B..D 9..11, CP 12, CEP 13, VCC 14) y `tests/catalog-chips.test.js` comprueba que
+**los 88** integrados del catálogo tienen su definición y salen todos en la
+paleta; el patillaje fino lo cubren `tests/datasheet.test.js` y
+`tests/parity.test.js`.
 
 Lo verificado se comprueba con `tests/lib.test.js` (32 casos),
 `tests/truth-e2e.test.js` (240 idas y vueltas tabla → circuito → simulación),

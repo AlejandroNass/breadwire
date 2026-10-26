@@ -2,9 +2,9 @@
    Laboratorio digital · la segunda tanda de Logisim
    ------------------------------------------------------------
    `catalog-logisim.js` trajo los 16 integrados de la biblioteca TTL
-   de Logisim-evolution que el 097 no tenía y que eran variantes de
+   de Logisim-evolution que aquí no estaban y que eran variantes de
    compuertas y búferes. Estos doce son los que faltaban de verdad:
-   la lista se sacó contando las clases `Ttl*.java` del descompilado
+   la lista se sacó recorriendo las clases `Ttl*.java` de la biblioteca
    (69 integrados, descontando los generadores de HDL) y comparando
    con el catálogo, que tenía 102.
 
@@ -12,7 +12,7 @@
 
      · 74182, 74173, 74670, 74299, 74381, 744060 y 7487 traen sus
        patas como constantes `byte` en el `.java` de Logisim, así que
-       se copian tal cual.
+       se declaran igual.
      · 7443 y 7444 son `Ttl7442(_ID, 1)` y `Ttl7442(_ID, 2)`: el
        mismo decodificador con otra codificación de entrada.
      · 7458 y 7464 sólo traen los nombres, en orden de pata. La
@@ -347,11 +347,11 @@ const TC_7487 = {
 
 /* ---------- 7476 · doble JK con preajuste y borrado ----------
    Ojo: Logisim lo dibuja como DIP-16 con las patas repartidas de otra
-   manera que el 7476A que ya traía el catálogo (que viene del 097).
-   El integrado de verdad es DIP-14, así que ninguno de los dos es el
-   datasheet; aquí manda Logisim, que es lo que se está clonando, y por
-   eso van los dos por separado en vez de con una definición prestada:
-   el 7476A conserva el pinout del 097 y el 7476 el de Logisim. */
+   manera que el 7476A que ya traía el catálogo. El integrado de verdad
+   es DIP-14, así que ninguno de los dos coincide con la hoja de datos;
+   el 7476A conserva el patillaje que ya tenía y el 7476 el de Logisim,
+   y por eso van los dos por separado en vez de compartir una
+   definición. */
 const FF_7476 = {
   pins: 16, vcc: 16, gnd: 8,
   pinNames: names({

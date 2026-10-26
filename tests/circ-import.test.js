@@ -6,8 +6,8 @@
 //
 // Lo que se comprueba, y por qué:
 //
-//   · la GEOMETRÍA de las patas contra los tres `.circ` reales que hay en
-//     `SimuladorDigital_097/…/recursos/sitio/examples/`. Es la prueba que
+//   · la GEOMETRÍA de las patas contra los tres `.circ` reales de
+//     `tests/circ/`. Es la prueba que
 //     de verdad vale: si `getInputOffset` se equivoca aunque sea 10
 //     unidades, las patas no tocan ningún cable y el circuito entra con
 //     todo suelto SIN dar error. Aquí se cuentan las patas que caen sobre
@@ -32,8 +32,8 @@ const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 
 const mod = name => pathToFileURL(path.resolve(__dirname, '..', 'js', 'digital', name)).href;
-const EJEMPLOS = path.resolve(__dirname, '..', 'SimuladorDigital_097', 'LogisimApp_desencriptado',
-  'recursos', 'sitio', 'examples');
+/* Tres esquemáticos de ejemplo de Logisim, como entrada de la prueba. */
+const EJEMPLOS = path.resolve(__dirname, 'circ');
 
 let passed = 0;
 let failed = 0;
@@ -66,9 +66,9 @@ async function run() {
   const { tableFromCircuit, buildNets, countByType } = await import(mod('circuit.js'));
 
   const leer = f => fs.readFileSync(path.join(EJEMPLOS, f), 'utf8');
-  const SUMADOR = leer('Adder Example.circ');
-  const MUX = leer('Multiplexer and Demultiplexer Example.circ');
-  const ALU = leer('32 Bit ALU Example.circ');
+  const SUMADOR = leer('adder.circ');
+  const MUX = leer('mux-demux.circ');
+  const ALU = leer('alu32.circ');
 
   /* ---------- el lector ---------- */
   test('lee los puntos de Logisim', () => {
@@ -180,8 +180,8 @@ async function run() {
   /* ---------- contra los ficheros de verdad ---------- */
   test('todas las patas de los tres .circ caen sobre un cable', () => {
     const cubiertas = [
-      'Adder Example.circ', 'Multiplexer and Demultiplexer Example.circ',
-      '32 Bit ALU Example.circ'
+      'adder.circ', 'mux-demux.circ',
+      'alu32.circ'
     ];
     let total = 0, dentro = 0;
     const hojasCien = [];
@@ -207,16 +207,16 @@ async function run() {
 
     /* Diez hojas usan sólo piezas soportadas: tienen que dar el 100 %. */
     for (const esperada of [
-      'Adder Example.circ / main',
-      'Multiplexer and Demultiplexer Example.circ / main',
-      'Multiplexer and Demultiplexer Example.circ / Multiplexer Example',
-      'Multiplexer and Demultiplexer Example.circ / Demultiplexer Example',
-      '32 Bit ALU Example.circ / 32 bit Adder',
-      '32 Bit ALU Example.circ / 32 bit Subtractor',
-      '32 Bit ALU Example.circ / Full Adder',
-      '32 Bit ALU Example.circ / Full Subtractor',
-      '32 Bit ALU Example.circ / NOT 32 bit',
-      '32 Bit ALU Example.circ / Two\'s Complement 32 bit'
+      'adder.circ / main',
+      'mux-demux.circ / main',
+      'mux-demux.circ / Multiplexer Example',
+      'mux-demux.circ / Demultiplexer Example',
+      'alu32.circ / 32 bit Adder',
+      'alu32.circ / 32 bit Subtractor',
+      'alu32.circ / Full Adder',
+      'alu32.circ / Full Subtractor',
+      'alu32.circ / NOT 32 bit',
+      'alu32.circ / Two\'s Complement 32 bit'
     ]) {
       assert.ok(hojasCien.includes(esperada), 'no da el 100 %: ' + esperada);
     }

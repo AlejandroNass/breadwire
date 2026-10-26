@@ -2,7 +2,7 @@
    Electrónica digital · protoboard 3D
    ------------------------------------------------------------
    El MISMO montaje de la vista 2D, en tres dimensiones. Y también se
-   puede CONSTRUIR, como en el 097:
+   puede CONSTRUIR:
 
      · arrastrar un integrado para cambiarlo de columnas y de matriz;
      · pulsar una pata y luego otra para tender un cable;

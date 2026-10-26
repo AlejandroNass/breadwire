@@ -17,8 +17,7 @@ const { chromium } = require('./_pw.cjs');
 const path = require('node:path');
 
 const BASE = (process.env.BW_URL || 'http://127.0.0.1:3000').replace(/\/+$/, '');
-const EJEMPLOS = path.resolve(__dirname, '..', 'SimuladorDigital_097', 'LogisimApp_desencriptado',
-  'recursos', 'sitio', 'examples');
+const EJEMPLOS = path.resolve(__dirname, '..', 'tests', 'circ');
 
 let ok = 0, bad = 0;
 const check = (n, c, i) => {
@@ -45,7 +44,7 @@ const check = (n, c, i) => {
   check('el selector de fichero está en el DOM', await p.locator('#circFile').count() === 1);
 
   /* --- el sumador --- */
-  await p.setInputFiles('#circFile', path.join(EJEMPLOS, 'Adder Example.circ'));
+  await p.setInputFiles('#circFile', path.join(EJEMPLOS, 'adder.circ'));
   await p.waitForTimeout(900);
 
   const estado = await p.evaluate(() => {
@@ -86,7 +85,7 @@ const check = (n, c, i) => {
   await p.screenshot({ path: 'shots/circ-import-sumador.png', fullPage: false });
 
   /* --- un fichero con varias hojas --- */
-  await p.setInputFiles('#circFile', path.join(EJEMPLOS, 'Multiplexer and Demultiplexer Example.circ'));
+  await p.setInputFiles('#circFile', path.join(EJEMPLOS, 'mux-demux.circ'));
   await p.waitForTimeout(900);
   const subs = await p.evaluate(() => [...document.querySelectorAll('#palette [data-sub]')]
     .map(e => e.getAttribute('data-sub')));

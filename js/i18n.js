@@ -112,7 +112,7 @@ export const DICT = {
     'Contadores de rizado': 'Ripple counters',
     'Programables': 'Programmable',
     'Aritmética': 'Arithmetic',
-    /* El PLA del 097 y su editor. */
+    /* La PLA y su editor. */
     'Matriz lógica programable de 4 entradas, 8 términos y 4 salidas':
       'Programmable logic array, 4 inputs, 8 terms, 4 outputs',
     'Matriz programable': 'Programmable array',
@@ -124,7 +124,7 @@ export const DICT = {
       'A term matches when all its inputs agree. Outputs turn on with the OR of the terms that tick them.',
     'El montaje tiene una PLA programada.': 'The assembly has a programmed PLA.',
     'Tabla de verdad de la PLA': 'PLA truth table',
-    /* Guardar y abrir (el «Almacenar / Recuperar» del 097). */
+    /* Guardar y abrir un circuito. */
     'Guardar': 'Save',
     'Abrir': 'Open',
     'No se pudo cargar el editor de bloques.':
@@ -243,8 +243,7 @@ export const DICT = {
     'Velocidad': 'Speed',
     'Velocidad de simulación': 'Simulation speed',
     'Frecuencia del reloj': 'Clock frequency',
-    /* Guía de uso del constructor digital (lo que en el 097 era el
-       «Diálogo de ayuda»). */
+    /* Guía de uso del constructor digital. */
     'Empieza por la tabla de verdad': 'Start from the truth table',
     'Marca las salidas de cada fila y el circuito se genera solo. «Generar desde la tabla» lo rehace cuando cambies algo; el esquemático, el 2D y el 3D se actualizan a la vez.':
       'Tick the outputs of each row and the circuit builds itself. “Generate from the table” rebuilds it when you change something; the schematic, 2D and 3D update together.',
@@ -252,8 +251,8 @@ export const DICT = {
     '«Implementación» rehace el esquemático de cuatro maneras: suma de productos, producto de sumas, sólo compuertas de dos entradas o sólo NAND. El panel de la derecha cuenta compuertas y cables, y la comprobación avisa si el circuito deja de coincidir con la tabla fila por fila.':
       '“Implementation” rebuilds the schematic four ways: sum of products, product of sums, two-input gates only, or NAND only. The right-hand panel counts gates and wires, and the check warns when the circuit stops matching the table row by row.',
     'Elige el integrado': 'Pick the chip',
-    'La paleta agrupa los 88 integrados del 097 por familias, más los que sólo tiene Logisim (búferes, compuertas conmutadas y XNOR) y la PLA. Pulsa uno y se coloca en la placa; también puedes añadirlo desde el desplegable de la barra.':
-      'The palette groups the 097’s 88 chips by family, plus the ones only Logisim has (buffers, Schmitt gates and XNORs) and the PLA. Click one to place it on the board; you can also add it from the toolbar dropdown.',
+    'La paleta agrupa los 88 integrados por familias, más los que sólo tiene Logisim (búferes, compuertas conmutadas y XNOR) y la PLA. Pulsa uno y se coloca en la placa; también puedes añadirlo desde el desplegable de la barra.':
+      'The palette groups the 88 chips by family, plus the ones only Logisim has (buffers, Schmitt gates and XNORs) and the PLA. Click one to place it on the board; you can also add it from the toolbar dropdown.',
     'Cablea pata con pata': 'Wire pin to pin',
     'Pulsa una pata y luego otra para tender el cable. Pulsa un cable para seleccionarlo y Supr para quitarlo. Los cables se colorean por red, así que dos patas unidas comparten color.':
       'Click one pin and then another to run the wire. Click a wire to select it and Delete to remove it. Wires are coloured by net, so two joined pins share a colour.',
@@ -268,7 +267,7 @@ export const DICT = {
       '“Step” toggles the clocks once. “Run” keeps them going and “Speed” sets the pace. Each clock also has its own frequency in the panel, so two can run at different rates.',
     '«Guardar» baja el circuito y el montaje a un archivo, y «Abrir» lo devuelve. Además se guarda solo en el navegador: al recargar sigue donde lo dejaste.':
       '“Save” downloads the circuit and the assembly to a file, and “Open” brings it back. It is also saved in the browser on its own: reload and it is still there.',
-    /* Títulos de los integrados del catálogo (los 88 del 097). */
+    /* Títulos de los integrados del catálogo. */
     'Cuádruple NAND de 2 entradas': 'Quad 2-input NAND',
     'Cuádruple NOR de 2 entradas': 'Quad 2-input NOR',
     'De Logisim': 'From Logisim',

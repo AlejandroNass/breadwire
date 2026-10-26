@@ -87,7 +87,7 @@ fuente de 1 mA → 1 V, isla flotante tolerada.
 2. **Esquemático** — se genera desde la tabla (suma de productos o sólo NAND) o
    se construye a mano: paleta → clic, arrastrar, cablear pin a pin.
 3. **2D** — el laboratorio sobre la protoboard. No es un dibujo: es un
-   **constructor y simulador** como el del *SimuladorDigital 097*.
+   **constructor y simulador** de circuitos digitales.
 4. **3D** — el mismo montaje en Three.js, construible igual (arrastrar
    integrados, pulsar patas para cablear, pulsar interruptores).
 
@@ -183,23 +183,25 @@ la vez (ver §7).
 
 ### 4.3 De dónde salen los integrados
 
-`SimuladorDigital_097/desencriptado/` tiene el 097 volcado: 123 clases, 2 347
-funciones y `simulador-097.json` con los 88 integrados. Cada uno es una
-`ChipNNNN::Funcion(bool*)` en la que **el índice del array es el número de pata
-del DIP**, así que leyendo qué índices se escriben y cuáles sólo se leen salen
-las salidas y las entradas sin necesidad de datasheet. Eso hace
-`tools/097-extract-chips.py`, que deja el resultado en `pines-097.json`. De ahí
-salieron los 88 modelos de `catalog.js` + `catalog-more.js`. Ojo: en los
-secuenciales la extracción se contamina (el 7473 lee patas 14 y 15 en un DIP-14),
-así que ahí manda el datasheet y se comprueba con `tests/catalog-097.test.js`.
+Cada uno de los 88 integrados de la paleta se define con tres datos de su
+**hoja de datos**: el tamaño del DIP (14, 16, 20 o 24 patas), la tabla de
+función y el nombre de cada pata. El modelo se escribe con el número de pata
+como índice —las entradas se leen, las salidas se escriben—, así que el
+montaje y el simulador hablan siempre del mismo integrado.
 
-El menú del 097 tenía 101 hojas: 88 integrados, 6 tableros (protoboard,
-interruptores, pulsadores, LEDs, LEDs de 7 segmentos, temporizador), la **PLA
-4×8×4** y el menú Circuitos. La PLA no es un 74LS: es una matriz de 4 entradas,
-8 términos producto y 4 salidas que se programa desde el panel lateral
-(`comp.state.terms`), con el resumen en sumas de mintermos debajo. El menú
-Circuitos («Almacenar en…», «Recuperar…») son los botones Guardar/Abrir, que
-llevan tabla y montaje en un JSON.
+Ese patillaje se contrastó el 24 de octubre de 2026 con los **vectores de
+prueba de chips reales** (base `logicic.xml` del proyecto minipro, la que usan
+los probadores TL866) y con la biblioteca TTL de Logisim-evolution: donde no
+coincidía, manda el fabricante. Los que se corrigieron están en
+`js/digital/lab/catalog-fixes.js`, con su capa de reasignación de patas en
+`datasheet.js`, y lo vigilan `tests/catalog-chips.test.js`,
+`tests/datasheet.test.js` y `tests/parity.test.js`.
+
+La paleta tiene 88 integrados, seis tipos de pieza (protoboard, interruptores,
+pulsadores, LEDs, displays de 7 segmentos y temporizador), la **PLA 4×8×4** y
+los botones de Guardar/Abrir. La PLA no es un 74LS: es una matriz de 4
+entradas, 8 términos producto y 4 salidas que se programa desde el panel
+lateral (`comp.state.terms`), con el resumen en sumas de mintermos debajo.
 
 El visualizador de 7 segmentos es una pieza del laboratorio (`kind: 'display'`)
 con ocho patas de entrada (a…g y el punto). Se enciende con 0, como lo que saca
@@ -275,10 +277,11 @@ Cobertura pieza por pieza, semántica y límites: `docs/LOGISIM.md`. No hay
 subcircuitos jerárquicos, importación de `.circ`, tercer estado real, FPGA,
 VHDL ni las E/S de teclado/vídeo/TTY.
 
-La paridad con los dos programas se comprueba en `tests/parity.test.js`, que no
-va por familias sino dato a dato: los 88 del 097 contra `pines-097.json` (patas,
-alimentación y patas que escribe cada uno) y la biblioteca TTL de Logisim
-contra sus `Ttl*.java`. Esa auditoría encontró y cerró tres errores reales:
+La paridad con la biblioteca TTL de Logisim se comprueba en
+`tests/parity.test.js`, que no va por familias sino dato a dato: los integrados
+que están en las dos contra sus `Ttl*.java`, y el patillaje de los 88 contra la
+hoja de datos en `tests/catalog-chips.test.js`. Esa auditoría encontró y cerró
+tres errores reales:
 
 | Integrado | Qué estaba mal | Cómo es |
 | --- | --- | --- |
@@ -638,8 +641,8 @@ quedaban en español son «reset» dentro de nombres de integrados).
 
 ### 4.12 La placa como fuente: montar en el 2D y que salgan el plano y la tabla (23 oct 2026)
 
-Hasta aquí el camino era de ida: tabla → esquemático → placa. El 097 hace lo
-contrario y es lo que faltaba: **se construye sobre la placa** y el programa te
+Hasta aquí el camino era de ida: tabla → esquemático → placa. El camino
+contrario es el que faltaba: **se construye sobre la placa** y el programa te
 enseña la lógica que has montado. Ya está, en los dos sentidos.
 
 **De la placa al plano y a la tabla** (`js/digital/lab/tocircuit.js`). Botón
@@ -680,14 +683,14 @@ salida es la pata `nIns`, no la 0 — las entradas son `0..nIns−1`.
 
 ### 4.13 Bancos de ocho y zoom por zona en la placa (23 oct 2026)
 
-Lo que quedaba abierto del 097 no era lógica, era **de uso**: montar un contador
+Lo que quedaba abierto no era lógica, era **de uso**: montar un contador
 de 4 bits costaba ocho clics y ocho nombres, y para mirar una pata había que dar
 vueltas a la rueda acertando el punto. Las dos cosas están cerradas.
 
 **Bancos de ocho.** `#btnAddSwBank` y `#btnAddLedBank` (y sus gemelos `…3` del
 3D) añaden **ocho piezas de verdad** de una vez, con un solo paso de deshacer:
 cada interruptor conserva su pata, su nombre y su cable, así que se cablean una a
-una como en el 097 y el guardado no necesita saber nada nuevo. `addBank()` en
+una y el guardado no necesita saber nada nuevo. `addBank()` en
 `app.js`; `addPart('sw8' | 'led8')`.
 
 **La tira, que era el problema de fondo.** Las piezas van fuera de la placa, en
@@ -1321,7 +1324,7 @@ verdad escrita a mano (no generada desde el propio código) en
 | --- | --- | --- |
 | `7443` / `7444` | decodificadores exceso-3 y exceso-3 Gray a decimal | son `Ttl7442(_ID, 1)` y `(_ID, 2)`: mismo DIP, otra codificación de entrada |
 | `7458` / `7464` | doble AND-OR (3+3 y 2+2) y AOI de 4-2-3-2 | nombres de Logisim + la regla de patas, verificada contra el 7442 del datasheet |
-| `7476` | doble JK con PRE y CLR | **el pinout de Logisim**, que no es el del 7476A del 097: van los dos por separado |
+| `7476` | doble JK con PRE y CLR | **el pinout de Logisim**, que no es el del 7476A: van los dos por separado |
 | `7487` | verdadero/complemento, cero/uno de 4 bits | `portNames` del descompilado (sus constantes de pata estaban mal: ponían A3 en la 7, que es GND) |
 | `74173` | registro D de 4 bits, salida de 3 estados | constantes `byte` del `.java` |
 | `74182` | generador de acarreo anticipado | ídem, con la lógica literal de `propagate()` |
@@ -1330,7 +1333,7 @@ verdad escrita a mano (no generada desde el propio código) en
 | `744060` | contador de rizado de 14 etapas | ídem; cuenta con el flanco de **bajada**, como el integrado |
 | `74670` | fichero de registros de 4 × 4 | ídem; escribe con el flanco de bajada de `nWE` y lee con `nOE` a 0 |
 
-El catálogo pasa de **105 a 117 integrados** (88 del 097 + 28 de Logisim + la
+El catálogo pasa de **105 a 117 integrados** (88 base + 28 de Logisim + la
 PLA) y de 52 a **57 secuenciales**. Los doce entran en el grupo «De Logisim» de
 la paleta, con familia de símbolo asignada (`aoi`, `decoder`, `ff`, `register`,
 `shift`, `alu`, `adder`, `counter`, `buffer`), así que se dibujan con su silueta
@@ -1506,7 +1509,7 @@ desplazamiento y latch **separados** (`s.sr` y `s.lat`), que es lo que hace el
 chip de verdad: `SRCLK` desplaza, `RCLK` copia, `OE` sólo apaga las salidas y
 `QH'` sale del registro, no del latch. 13 comprobaciones contra el datasheet,
 incluida la que más se equivoca: **encadenar dos** muestreando `QH'` **antes**
-del flanco compartido. El catálogo pasa a **119 piezas** (88 del 097 + 30 de
+del flanco compartido. El catálogo pasa a **119 piezas** (88 base + 30 de
 Logisim + la PLA).
 
 **El simulador analógico ya guarda.** `js/sim/store.js` guarda en
@@ -1875,8 +1878,8 @@ los datasheets; que el traductor me dé la forma más fácil de montar sin
 destruir nada; las pestañas Esquema · 2D · 3D del traductor como las del
 entorno digital, fijas a la derecha; y confírmame la simbología».
 
-**1 · Los integrados contra el datasheet.** El catálogo heredaba del 097 y de
-Logisim varios pinouts y comportamientos que no son los del chip real.
+**1 · Los integrados contra el datasheet.** El catálogo arrastraba varios
+pinouts y comportamientos que no son los del chip real.
 
 - `js/digital/lab/datasheet.js` (nuevo): capa de **reasignación de patas** que
   deja la lógica intacta y traduce números de pata (7473, 7475, 7476, 74107,
@@ -2827,7 +2830,7 @@ hay dentro, suite a suite:
 
 ```
 node tests/translator.test.js                           32 ok
-node tests/catalog-097.test.js                          38 ok
+node tests/catalog-chips.test.js                        29 ok
 node --experimental-vm-modules tests/catalog-all.test.js 9 ok
 node tests/digital.test.js                              30 ok
 node tests/lib.test.js                                  37 ok
@@ -3148,7 +3151,7 @@ quedó clavado con una prueba de tres niveles más ida y vuelta por JSON
 en paralelo se dibuja como una línea gruesa con derivaciones, en 2D y en 3D.
 Con eso, en lo que un navegador puede hacer **no queda ninguna función de
 Logisim sin equivalente**; lo que queda es de Java, de la FPGA, del proceso de
-escritorio o del 097 (`docs/FALTA-DEL-097.md`).
+escritorio o de terceros.
 
 Del **entorno CRUMB** (§4.28) queda cerrado lo que se hace con el ratón:
 arrastrar piezas de la paleta y soltarlas en la placa —en 2D y en 3D— y el menú
@@ -3203,4 +3206,5 @@ Orden si se sigue:
 2. ~~Subcircuitos anidados~~ → ya funcionan, y ya tienen prueba.
 3. ~~Editor de apariencia del subcircuito~~ → hecho (`js/digital/appearance.js`,
    entrada «Apariencia» del menú, 25 comprobaciones).
-4. Lo que falta del 097, por orden de uso (`docs/FALTA-DEL-097.md`).
+4. Lo que falta del entorno digital, por orden de uso, está en
+   `planes/06-que-anadir.md` y `planes/09-interfaces.md`.

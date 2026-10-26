@@ -132,7 +132,7 @@ dibuja esa misma pieza con sus patas y sus nombres. La caja no tiene una
 segunda definición: lee el catálogo de la placa (`lab/catalog.js`), así que un
 74LS138 dibujado arriba y el que se monta abajo son el mismo integrado.
 
-El catálogo cubre **88 integrados del 097** (puertas, decodificadores,
+El catálogo cubre **88 integrados de la serie 74LS** (puertas, decodificadores,
 multiplexores, comparadores, sumadores, flip-flops, registros, contadores y
 decodificadores BCD→7 segmentos), más **16 que sólo tiene Logisim**
 (`lab/catalog-logisim.js`: 7413, 7414, 7418, 7419, 7424, 7434, 7436, 7438,
@@ -140,8 +140,9 @@ decodificadores BCD→7 segmentos), más **16 que sólo tiene Logisim**
 en `lab/engine.js`. Los búferes de tres estados no devuelven sus patas cuando
 están deshabilitados, así que dos salidas pueden compartir un cable.
 
-`tests/parity.test.js` compara ese catálogo **dato a dato** con el volcado del
-097 (`pines-097.json`) y con la biblioteca TTL de Logisim (`std/ttl/*.java`).
+`tests/parity.test.js` compara ese catálogo **dato a dato** con la biblioteca
+TTL de Logisim (`std/ttl/*.java`), y `tests/catalog-chips.test.js` con la hoja
+de datos de cada integrado.
 Los integrados de Logisim que aún no están aparecen en la lista `PENDIENTES` de
 esa prueba, con el motivo: los monoestables necesitan RC y el motor no modela
 tiempos, y el resto espera validación contra el datasheet porque el
@@ -256,7 +257,7 @@ Eso no es «una función que falta»: es otro programa.
 ## 6. Cómo comprobarlo
 
 ```bash
-node tests/parity.test.js                             # paridad con el 097 y Logisim
+node tests/parity.test.js                             # paridad con la TTL de Logisim
 node tests/lib.test.js                                # biblioteca
 node tests/digital.test.js                            # tabla → circuito → placa
 node tests/bridge.test.js                             # plano → placa (módulos)
@@ -265,9 +266,9 @@ node tests/i18n.test.js                               # claves y traducciones
 node --experimental-vm-modules --test "tests/*.test.js"
 ```
 
-La prueba de paridad compara el catálogo dato a dato: los 88 del 097 contra
-`pines-097.json` (patas, alimentación y patas que escribe cada uno) y la
-biblioteca TTL de Logisim contra sus `Ttl*.java`. Es la que detectó el pinout
+La prueba de paridad compara el catálogo dato a dato con la biblioteca TTL de
+Logisim y sus `Ttl*.java`, y la de patillaje con la hoja de datos de cada
+integrado. Es la que detectó el pinout
 cambiado del 74151 y del 74386 y el borrado de ceros que le faltaba al 7447.
 
 La prueba de la biblioteca monta cada familia, resuelve el circuito con el

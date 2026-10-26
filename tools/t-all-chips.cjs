@@ -1,4 +1,4 @@
-/* Los 88 integrados del 097, todos a la vez sobre la placa: que se
+/* Los 88 integrados del catálogo, todos a la vez sobre la placa: que se
    dibujen, que ninguno se salga y que no haya un solo error de consola.
    No forma parte del producto. */
 const { chromium } = require('./_pw.cjs');

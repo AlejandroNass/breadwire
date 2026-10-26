@@ -425,7 +425,7 @@ const SR95 = {
 
 /* ---------- 7451 (TI SN74LS51) ---------- */
 /* Dos AND-OR-Invert: la de la pata 6 es de 2 × 2 entradas (2-3 y 4-5) y
-   la de la 8 de 2 × 3 (1-12-13 y 9-10-11). El modelo del 097 era
+   la de la 8 de 2 × 3 (1-12-13 y 9-10-11). El modelo anterior era
    ¬(A·B + C·D·E) en cinco patas seguidas, que no es ningún 7451. */
 const AOI51 = {
   pins: 14, vcc: 14, gnd: 7,
@@ -461,7 +461,7 @@ const MR298 = {
 /* Contadores de rizado presettables, como el 7490/7493 pero con carga:
    CP0 (pata 8) mueve QA (÷2) y CP1 (pata 6) el resto (÷5 en el 196, ÷8
    en el 197), los dos por flanco de bajada; PL̄ (1) carga A–D al momento
-   y MR̄ (13) borra. Patillaje: Motorola/TI 74LS196/197. El del 097 era
+   y MR̄ (13) borra. Patillaje: Motorola/TI 74LS196/197. El modelo anterior
    el de un 74161 encogido (un solo reloj y CEP), que no es este chip. */
 function presetRipple(highMod) {
   return {
@@ -507,8 +507,8 @@ const RF170 = {
   }
 };
 
-/* Cada corrección lleva la marca `fixed`: las pruebas que comparan con
-   el volcado del 097 la usan para no exigirle el error de vuelta. */
+/* Cada corrección lleva la marca `fixed`: distingue las piezas que ya
+   están cotejadas con el chip real de las que no. */
 const mark = chips => {
   for (const def of Object.values(chips)) def.fixed = 'corregido contra el chip real (vectores minipro) y el datasheet';
   return chips;

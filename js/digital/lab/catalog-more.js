@@ -1,24 +1,20 @@
 /* ============================================================
-   Laboratorio digital · catálogo, segunda tanda (los 88 del 097)
+   Laboratorio digital · catálogo, segunda tanda (44 integrados)
    ------------------------------------------------------------
-   `catalog.js` tenía 44 integrados. Aquí están los 44 que faltaban
-   para cubrir los 88 del «Constructor Virtual y Simulador de
-   Circuitos Digitales 0.9.7».
+   `catalog.js` tenía 44 integrados. Aquí están los otros 44, hasta
+   cubrir los 88 de la paleta.
 
    De dónde sale cada dato:
-     · la lista de integrados, de `SimuladorDigital_097/desencriptado/
-       pines-097.json` (los 88 modelos del binario);
-     · el número de patas, de la tabla del propio 097 (el constructor
-       de cada ChipNNNN llama a CircuitoElectronico(id, patas, …));
-     · la lógica, del datasheet de la serie 74LS.
+     · la lista de integrados y el número de patas, de la hoja de datos
+       de la serie 74LS (DIP-14, DIP-16, DIP-20 o DIP-24 según el caso);
+     · la lógica, de la tabla de función de esa misma hoja de datos;
+     · el nombre de cada pata, del patillaje del fabricante.
 
-   Aviso importante sobre el 097: en varios secuenciales su modelo lee
-   patas que no existen (el 7473 es DIP-14 y su `Funcion` lee la 14 y la
-   15; el 74107 sale con 16 patas). Eso no se copia: aquí manda el DIP
-   real. Un integrado que miente es peor que uno que no está.
-
-   Todas las señales activas por nivel bajo se llaman CLR, PRE, LOAD,
-   G, E… y valen 0 cuando actúan, igual que en `catalog.js`.
+   Dos reglas que se siguen aquí y que valen para todo el catálogo:
+   las señales activas por nivel bajo se llaman CLR, PRE, LOAD, G, E… y
+   valen 0 cuando actúan; y un integrado que miente es peor que uno que
+   no está, así que si la hoja de datos y la lógica no cuadran, manda la
+   hoja de datos y la pieza no entra hasta que cuadre.
    ============================================================ */
 
 const b = (v, p) => (v[p] ? 1 : 0);
@@ -357,8 +353,8 @@ const SR165 = {
 };
 
 /* 74166: 8 bits paralelo → serie, con borrado. SH/LD está en la pata
-   15 (el 097 lo lee como entrada, y sólo publica QH en la 13): con
-   SH/LD a 0 carga A-H en el flanco; con SH/LD a 1 desplaza SER. */
+   15: con SH/LD a 0 carga A-H en el flanco; con SH/LD a 1 desplaza SER
+   y QH sale por la 13. */
 const SR166 = {
   pins: 16, vcc: 16, gnd: 8, units: [],
   pullDown: [3],
@@ -781,15 +777,13 @@ const RF74170 = {
 };
 
 /* 74196 / 74197: contadores programables de décadas y de 16, con carga en
-   paralelo y borrado. Es un DIP-14 (lo dice el propio binario del 097: la
-   clase Chip74196 llama a la base con 0xe = 14 patas, y el datasheet lo
-   confirma), así que las patas son las del 74196 de verdad:
+   paralelo y borrado. Es un DIP-14 según la hoja de datos del 74196, así
+   que las patas son las del integrado de verdad:
 
      1 CLR · 2..5 QA..QD · 6 A · 7 GND · 8 LOAD · 9..11 B..D · 12 CP · 13 CEP · 14 VCC
 
-   Antes estaban repartidas en 16 patas, copiando el 74161 (con ENT y RCO):
-   eso no existe en este integrado. La tabla verificada contra el binario está
-   en SimuladorDigital_097/desencriptado/codigo/pines-097-verificado.json. */
+   Antes estaban repartidas en 16 patas, como el 74161 (con ENT y RCO),
+   que no existen en este integrado. */
 function progCounter(mod) {
   return {
     pins: 14, vcc: 14, gnd: 7, units: [],

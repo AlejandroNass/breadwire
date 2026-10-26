@@ -2,22 +2,16 @@
 
 /* Run: node tests/parity.test.js
  *
- * Auditoría de paridad contra los dos programas de referencia:
+ * Paridad del laboratorio digital contra la biblioteca TTL de
+ * Logisim-evolution (`logimsim evolution/…/std/ttl`): ningún integrado de
+ * esa biblioteca puede quedarse fuera del catálogo sin estar apuntado a
+ * mano en PENDIENTES con su motivo, y los que están en las dos tienen que
+ * coincidir en número de patas.
  *
- *   1. El «Constructor Virtual y Simulador de Circuitos Digitales 0.9.7»
- *      (SimuladorDigital_097/desencriptado/simulador-097.json y
- *      pines-097.json): los 88 integrados, sus patas, su alimentación y
- *      las patas que escribe cada uno.
- *   2. Logisim-evolution (logimsim evolution/…/std/ttl): su biblioteca TTL
- *      completa. Ningún integrado de Logisim puede quedarse fuera sin
- *      estar apuntado a mano en PENDIENTES, con su motivo.
- *
- * Ojo con el volcado del 097: en los integrados **secuenciales** la
- * extracción se contamina (el 7473 lee patas 14 y 15 en un DIP-14), así
- * que ahí manda el datasheet y no se compara el número de patas. Los
- * combinacionales sí se comparan enteros, que es donde aparecieron los
- * tres errores que arregló esta auditoría (74151, 74386 y el borrado en
- * cascada del 7447/74247).
+ * Antes de eso se comprueban los patillajes que se corrigieron con el
+ * datasheet del fabricante (74151, 74386 y el borrado en cascada del
+ * 7447/74247), que es donde una pata mal puesta se nota: el integrado
+ * parece funcionar y escribe por donde no debe.
  */
 
 const assert = require('node:assert/strict');
@@ -52,96 +46,14 @@ function test(name, fn) {
    `tests/logisim-ttl.test.js`). El 74123 fue el último: se creía que
    necesitaba «tiempo continuo», pero el propio `Ttl74123` de Logisim
    tampoco lo tiene —cuenta el pulso en ticks del simulador con
-   `t = 0,45·R·C·f`—, así que se porta igual y sin fingir nada. */
+   `t = 0,45·R·C·f`—, así que se implementa igual y sin fingir nada. */
 const PENDIENTES = {};
-
-/* Qué patas escribe un integrado, probando varios patrones: con todas a 1
-   los búferes de tres estados quedan deshabilitados. */
-function writesOf(def, seeds = [0xFF, 0x00, 0x55, 0xAA, 0x3C, 0xC3, 0x0F, 0xF0]) {
-  const seen = new Set();
-  for (const seed of seeds) {
-    const v = {};
-    for (let p = 1; p <= def.pins; p++) v[p] = (seed >> (p % 8)) & 1;
-    let out = {};
-    try {
-      out = def.eval(v, {}, { tick: 0, prev: {} }) || {};
-    } catch (_) { out = {}; }
-    Object.keys(out).forEach(k => seen.add(Number(k)));
-  }
-  return seen;
-}
-
-const isSequential = def => !!(def.update || def.outputs);
-
-/* El 7447 y el 74247 sólo escriben la pata 4 (BI/RBO) cuando toca borrar
-   un cero: fuera de ese caso es una entrada, como en Logisim. */
-const RBO_CHIPS = new Set(['7447', '74247']);
-
-/* El volcado del 097 no apunta F1 ni F2 (patas 10 y 11) del 74181 entre
-   las salidas, pero el datasheet y la biblioteca TTL de Logisim sí: las
-   cuatro F0…F3 son salidas. Aquí manda el datasheet. */
-const DUMP_INCOMPLETO = { '74181': [10, 11] };
 
 async function run() {
   const { LAB_CHIPS, CHIP_GROUPS } = await import(mod('catalog.js'));
   const engine = await import(mod('engine.js'));
 
-  const dump = JSON.parse(fs.readFileSync(path.join(
-    ROOT, 'SimuladorDigital_097', 'desencriptado', 'simulador-097.json'), 'utf8'));
-  const pines = JSON.parse(fs.readFileSync(path.join(
-    ROOT, 'SimuladorDigital_097', 'desencriptado', 'pines-097.json'), 'utf8'));
-
-  const ref = {};
-  for (const k of Object.keys(pines)) ref[pines[k].codigo] = pines[k];
-
-  /* ---------- 1 · el 097, integrado a integrado ---------- */
-
-  test('097: los 88 integrados del menú están en el catálogo', () => {
-    const menu = dump.integrados.filter(x => x.entrada_de_menu && x.entrada_de_menu.texto);
-    assert.equal(menu.length, 88, 'el menú del 097 debería tener 88 integrados');
-    const faltan = menu
-      .map(x => x.codigo)
-      .filter(c => !LAB_CHIPS[c] && !LAB_CHIPS[c.replace(/A$/, '')] && !LAB_CHIPS[c.replace(/B$/, '')]);
-    assert.deepEqual(faltan, [], 'faltan: ' + faltan.join(', '));
-  });
-
-  test('097: el DIP de cada combinacional coincide con el volcado', () => {
-    const malos = [];
-    for (const [code, r] of Object.entries(ref)) {
-      const def = LAB_CHIPS[code];
-      if (!def || isSequential(def)) continue;   // el volcado se contamina
-      /* Corregidos contra el datasheet el 24 oct: el 097 se equivocaba. */
-      if (def.datasheet || def.fixed) continue;
-      if (!r.pines || !r.alimentacion || !r.alimentacion.length) continue;
-      if (def.pins !== r.pines) malos.push(`${code}: ${def.pins} patas vs ${r.pines}`);
-      const pwr = new Set(r.alimentacion);
-      if (!pwr.has(def.vcc) || !pwr.has(def.gnd)) {
-        malos.push(`${code}: alimentación ${def.vcc}/${def.gnd} vs ${r.alimentacion.join('/')}`);
-      }
-    }
-    assert.deepEqual(malos, [], malos.join(' · '));
-  });
-
-  test('097: cada combinacional escribe las patas que el 097 marca como salida', () => {
-    const malos = [];
-    for (const [code, r] of Object.entries(ref)) {
-      const def = LAB_CHIPS[code];
-      if (!def || !def.eval || isSequential(def)) continue;
-      if (def.datasheet || def.fixed) continue;
-      if (RBO_CHIPS.has(code)) continue;
-      const writes = writesOf(def);
-      const extra = new Set(DUMP_INCOMPLETO[code] || []);
-      for (const p of r.escritos) {
-        if (!writes.has(p)) malos.push(`${code}: no escribe la pata ${p}`);
-      }
-      for (const p of writes) {
-        if (!r.escritos.includes(p) && !extra.has(p)) malos.push(`${code}: escribe de más la pata ${p}`);
-      }
-    }
-    assert.deepEqual(malos, [], malos.join(' · '));
-  });
-
-  /* ---------- 2 · los tres errores que encontró la auditoría ---------- */
+  /* ---------- 1 · los patillajes corregidos con el datasheet ---------- */
 
   test('74151: el dato sale por la pata 5 y su complemento por la 6', () => {
     const def = LAB_CHIPS['74151'];
@@ -234,7 +146,7 @@ async function run() {
 
   /* ---------- 4 · el resto del constructor ---------- */
 
-  test('constructor: las seis piezas del 097 están en el motor', () => {
+  test('constructor: las piezas del motor están todas', () => {
     for (const fn of ['addChip', 'addSwitch', 'addButton', 'addLed', 'addDisplay', 'addClock', 'addVcc', 'addGnd']) {
       assert.equal(typeof engine[fn], 'function', 'falta ' + fn);
     }

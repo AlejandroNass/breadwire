@@ -19,8 +19,7 @@ tmp-*/
 # Memoria de trabajo del agente.
 .workbuddy-ai/
 
-# Sondas y material de terceros que no forman parte del producto.
-SimuladorDigital_097/
+# Sondas y material de investigación que no forman parte del producto.
 logimsim evolution/
 bench/
 medidor-desfase/
