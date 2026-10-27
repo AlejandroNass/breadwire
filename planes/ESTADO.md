@@ -305,5 +305,10 @@ sobre U-07: la sonda visual está en rojo hoy por las referencias, no por el CSS
   02 y 05 eliminados y documentados en §5. Nuevo §2 (bases sin conectar,
   contadas con `grep`), nuevo §4 (errores conocidos). Cifras medidas hoy:
   73 suites · 1 622 ok, 70 sondas (69 en verde), 263 ficheros en `dist/`.
+- **2026-10-27 (tarde)**: cerrado el repaso de los planes 08 y 09. Dos
+  correcciones: **C-06 tiene el motor hecho** (`runtime.js` 547–572: `step`,
+  `setBreakpoints`, `globals`, sin una sola llamada ni prueba) y **IF-07 tiene
+  base** (`?aula=1` → `zoom: 1.12` y asistente escondido). Añadidas a §3.2 las
+  filas de IF-06 e IF-07, y a `AGENTS.md` las cifras que estaban mal.
 - **2026-10-26 (noche)**: versión inicial, escrita por Claude Code, con las
   bases de lo que faltaba.
