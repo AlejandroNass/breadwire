@@ -185,7 +185,7 @@ dentro. Los planes 01, 02 y 05 se borraron por cerrados (§5).
 | **06** · qué añadir | A: N-03, N-06 · B: N-11, N-13, N-17, N-07, N-08, N-18, N-12, N-09 · C: N-02, N-14, N-16 | **13** | 6 con el módulo ya escrito y sin conectar · N-06 y N-07 ◑ · 3 a largo plazo |
 | **07** · escalabilidad | E-01 carga · E-02 caché · E-05 Supabase · E-06 partir `translator.js` · E-07 tipos | **5** | E-01 🔴 · E-02 ◑ · E-05 ◑ (tuyo) · E-06 ❌ · E-07 ◑ (decisión) |
 | **08** · competencia | C-06 depurador · C-10 corriente en 3D | **2** | los dos ◑: el motor está hecho, falta la cara |
-| **09** · interfaces | IF-02 esqueleto · IF-03 misiones · IF-04 barra · IF-05 ayuda · IF-06 3D escaparate · IF-07 modo aula · IF-08 brillo del LED | **7** | IF-02 e IF-06 ❌ · **IF-07 ✅** · los otros cuatro ◑ |
+| **09** · interfaces | IF-02 esqueleto · IF-03 misiones · IF-04 barra · IF-05 ayuda · IF-06 3D escaparate · IF-07 modo aula · IF-08 brillo del LED | **7** | IF-02 e IF-06 ❌ · IF-07 ◑ (3 de las 6 cosas del plan) · los otros cuatro ◑ |
 
 **Lo que más se nota y menos cuesta**, si hay que elegir tres: el **depurador**
 (08 · C-06, el motor ya está escrito), el **selector de placa** (06 · N-07, el
@@ -233,7 +233,7 @@ Ordenado por lo que rinde. Cada uno tiene su diseño en el plan que se cita.
 | Corriente en el 3D y brillo del LED en el Traductor | 08 · C-10 · 09 · IF-08 | días | Toca `translator.js` y `js/protoboard/`: con sus 36 pruebas delante |
 | IF-02 · esqueleto común de las 12 páginas | 09 | semanas | Hay 5 clases de cabecera distintas; unificarlas es el primer paso |
 | IF-06 · el 3D como escaparate (cámara automática + captura PNG) | 09 | días | Es el momento «guau» y hoy hay que ir a buscarlo |
-| Modo aula: contraste con mucha luz y «modo examen» de los retos | 09 · IF-07 | días | El interruptor, la tecla y los rótulos **ya están** (`t-aula` 26). Esto es lo que el plan pedía además y no es lo mismo que proyectar: el contraste es un tema más y el examen es una decisión de producto |
+| Modo aula: ocultar el inspector y el contraste con mucha luz | 09 · IF-07 | días | El interruptor, la tecla y los rótulos **ya están** (`t-aula` 26). Quedan las dos cosas que el plan pedía además. Ocultar el inspector son tres reglas `html.bw-aula` (una por entorno, sin tocar la paleta); el contraste es una capa sobre los doce temas, no un tema nuevo |
 | E-01 · adelgazar la carga | 07 | días | Los diccionarios (188 KB + 192 KB) se cargan siempre |
 | E-06 · partir `translator.js` | 07 | semanas | Exige congelar antes los 60 casos como *golden* |
 | R5 · PCB de una cara | 03 | semanas | Base en `js/pcb/board.js` |
@@ -344,6 +344,12 @@ sobre U-07: la sonda visual está en rojo hoy por las referencias, no por el CSS
 
 ## 7. Registro de cambios
 
+- **2026-10-27 (tarde, 4)**: **corregido un ✅ que no era**. IF-07 se marcó
+  cerrado el mismo día, pero el plan pedía **seis** cosas y hay tres: faltan
+  ocultar el inspector y el contraste con mucha luz, y la aceptación de «una pata
+  legible a 3 m» nunca se midió. Vuelve a ◑ en `09-interfaces.md` §7, con la
+  tabla de las seis y lo que haría falta para cerrarlas. La paleta sí se queda
+  fuera a propósito.
 - **2026-10-27 (tarde, 3)**: **el modo aula no existía en tres páginas**.
   `home.html`, `protoboard3d.html` y `projects.html` montan la tuerca con
   `initTheme()` directo y no pasan por `js/shell.js`, que es donde estaba el
