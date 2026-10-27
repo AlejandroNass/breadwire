@@ -180,7 +180,7 @@ desbloquean.
 | --- | --- | --- |
 | **U-02 · copia fuera del disco** | Hoy la única copia está en `C:`. Si el disco muere, se pierde todo | La copia ya está hecha en `C:\Users\Alejandro\OneDrive\breadwire-respaldo\` (460 ficheros, 12 MB) pero **OneDrive no estaba corriendo**: hay que abrirlo y comprobar que sube. Y programar una copia semanal de `backup/` |
 | **L-16 · revisión legal** | `privacidad.html` y `condiciones.html` están escritos y enlazados, pero los tiene que leer alguien de derecho antes de abrir la puerta a menores | Pasárselos a quien corresponda. Hasta entonces, la portada no afirma cumplimiento legal |
-| **L-18 · dominio y consentimiento** | El sitio vive en `breadwire-beta.vercel.app`. Un dominio propio cambia las URLs de Google y de Supabase | Comprar el dominio, apuntarlo en Vercel, actualizar *Redirect URLs* en Supabase y en Google Cloud, y **publicar la app** en la pantalla de consentimiento |
+| **L-18 · dominio y consentimiento** | El sitio vive en `breadwire-beta.vercel.app`. **El dominio bonito, `breadwire.vercel.app`, está en un proyecto viejo del mismo nombre que es de un amigo** (comprobado el 27 oct: su `/` responde **308 → `/home.html`**, `login.html` da 404 y la portada es de hace meses). Ese proyecto **no recibe los deploys** y es el que explica que un enlace viejo no enseñe la puerta | **El amigo tiene que borrar ese proyecto.** Al borrarlo se libera el subdominio y se puede asignar a este proyecto (Settings → Domains): eso da el enlace definitivo sin comprar nada. Después, actualizar *Redirect URLs* en Supabase y en Google Cloud y **publicar la app** en la pantalla de consentimiento. Ojo: el 308 es permanente y el navegador de quien lo visitó lo tiene guardado, así que a esa gente hay que darle el enlace nuevo |
 | **Pantalla de consentimiento de Google** | Mientras esté en modo **Prueba**, sólo entran las cuentas añadidas como usuarios de prueba | Google Cloud → Google Auth Platform → Audience: o añades a cada alumno, o publicas la app. **Comprobarlo**: no se puede ver desde fuera |
 | **Aplicar `0002_comunidad_y_clases.sql`** | Las tablas `classes`, `class_members` y `reports` **no existen** (verificado hoy: 404 `PGRST205`). Sin ellas, `js/auth/community.js` no puede funcionar | Pegar el SQL en Supabase → SQL Editor → Run. Después, las políticas RLS se prueban con dos usuarios |
 | **`SUPABASE_JWT_SECRET` en Vercel** | `api/_lib/jwt.js` verifica el token, pero nunca llega: el panel del asistente no manda `Authorization` y la variable no está puesta | Poner la variable en Vercel **y** hacer que `js/bot/` mande `Bearer <sesión>` (esto último es código, 20 líneas) |
@@ -258,8 +258,10 @@ poder probar la cola sin red. El detalle por tarea está en `docs/PROYECTO.md`
 §4.34–4.36.
 
 **Lo que sigue abierto del plan 01** (y ya no es un plan, son tres líneas de
-§3.1): L-16 revisión legal, L-18 dominio y consentimiento, y comprobar que la
-pantalla de consentimiento no esté en modo Prueba.
+§3.1): L-16 revisión legal, L-18 dominio y consentimiento —el dominio bonito
+está en un proyecto viejo de un amigo, que lo tiene que borrar él— y comprobar
+que la pantalla de consentimiento no esté en modo Prueba. **Ninguna de las tres
+es código**: `js/auth/` no tiene nada pendiente.
 
 ### Plan 02 · Pendientes y prioridades — **cerrado el 27 oct**
 
