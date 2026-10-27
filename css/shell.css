@@ -154,21 +154,9 @@ html.bw-embed .sim-body{grid-template-columns:minmax(0,1fr) 270px !important}
 
 /* ============================================================
    Lecciones guiadas (plan 06 · N-13 · js/lessons-ui.js)
-   La tarjeta de la portada y la barra fija de los entornos.
+   Aquí sólo la barra de los entornos: la tarjeta de la portada vive en
+   `css/home.css`, porque `home.html` no carga esta hoja.
    ============================================================ */
-.bw-les-list{display:flex;flex-wrap:wrap;gap:12px;width:100%}
-.bw-les-card{
-  flex:1 1 260px;max-width:340px;display:flex;flex-direction:column;gap:4px;
-  padding:14px 16px;border-radius:14px;
-  background:var(--glass-control);border:1px solid var(--glass-border);
-  box-shadow:var(--glass-specular);
-}
-.bw-les-card.done{border-color:var(--ok)}
-.bw-les-title{margin:0;font:600 15px var(--sans);color:var(--text);line-height:1.3}
-.bw-les-meta{margin:0;font:500 11.5px var(--mono);color:var(--text-mute)}
-.bw-les-prog{margin:2px 0 8px;font:600 11.5px var(--sans);color:var(--accent-ink)}
-.bw-les-go{align-self:flex-start;text-decoration:none;padding:6px 12px}
-
 /* La barra va fija abajo: cada entorno tiene su rejilla y un hijo más
    arriba rompería el reparto de columnas. */
 .bw-les-bar{
