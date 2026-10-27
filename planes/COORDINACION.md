@@ -569,11 +569,12 @@ Ficheros nuevos (todos de interfaz o de datos): `js/digital/arduino/boards.js`
 y `upload.js`, `js/auth/community.js`, `api/_lib/jwt.js`,
 `supabase/migrations/0002_comunidad_y_clases.sql`, `js/versions.js`,
 `js/lessons.js` + `ejemplos/lecciones/`, `js/parts/` (catálogo y 555),
-`js/classpack.js`, `js/design/wokwi.js`, `js/pcb/board.js`, `js/aula.js`,
+`js/classpack.js`, `js/design/wokwi.js`, `js/pcb/board.js`,
 `jsconfig.json`. Cambios en código existente, todos compatibles:
 `compile(src, { board, debug })` y `createMcu(compiled, io, { board })`
-(sin opciones, el Uno de siempre), `api/bot.js` cuenta por usuario si llega
-un token válido, `js/shell.js` arranca el modo aula sólo con `?aula=1`.
+(sin opciones, el Uno de siempre) y `api/bot.js` cuenta por usuario si llega
+un token válido. (`js/aula.js` estaba en esta lista; se borró con el modo aula
+el 27 oct — ver `ESTADO.md` §5.)
 
 Para esta otra mano, suites propuestas con los casos ya medidos: placas (el
 mismo sketch da 13/14/1023 en el Uno, 2/36/4095 en el ESP32 y 25/26/1023 en
@@ -605,7 +606,8 @@ documéntalo». Hecho midiendo contra el disco, no leyendo los planes.
 - **Lo que salió al medir y los planes no decían**: `C-06` (depurador) tiene el
   **motor escrito y sin interfaz** (`runtime.js` líneas 547–572: `step`,
   `setBreakpoints`, `globals`; nadie los llama y ninguna prueba los toca);
-  `IF-07` (modo aula) **sí tiene base** (`?aula=1`, `zoom: 1.12`); las
+  `IF-07` (modo aula) **sí tenía base** (`?aula=1`, `zoom: 1.12`), y se retiró
+  entero el 27 oct; las
   plantillas son **22**; `C-09` y `C-03` están hechos; `C-01` era un duplicado
   de `06 · N-12`.
 - **`AGENTS.md`**: 12 páginas (decía 11), `translator.js` 127 KB (decía 111),

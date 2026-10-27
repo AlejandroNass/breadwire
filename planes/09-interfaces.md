@@ -6,11 +6,12 @@ enteras** y se quitaron de aquí (su prueba está en `ESTADO.md` §1): **IF-01**
 capturas, `t-home` 23 ok) e **IF-09** (`docs/DISENO.md`, sacado de los tokens
 reales de `css/theme.css`).
 
+**IF-07 (modo Aula) se retiró el 27 oct por decisión del dueño**: no aportaba y
+se borró entero —módulo, estilos, claves de idioma y sonda—, no se dejó
+apagado. Lo que había está contado en `ESTADO.md` §5.
+
 **Cuatro están a medias** y aquí queda sólo lo que les falta: **IF-03, IF-04,
-IF-05 e IF-08**. **IF-02** e **IF-06** no han empezado. **IF-07** (modo Aula)
-está **a medias y con la cuenta hecha**: de las seis cosas que pedía, tres están
-(interruptor, tecla `F`, rótulos), una se rechazó con motivo (`Esc`) y dos no
-(ocultar el inspector y el contraste), con `t-aula` en 26 ok.
+IF-05 e IF-08**. **IF-02** e **IF-06** no han empezado.
 
 Reglas de la casa que este plan no puede romper: **la cabecera es de la marca y
 de la tuerca** (`AGENTS.md` §2.4) y **no se cambia de entorno desde dentro de un
@@ -144,79 +145,7 @@ largo se fue al `title`, en los tres idiomas.
 - **Aceptación**: traducir el ejemplo del LED acaba en 3D sin pulsar nada, y la
   imagen descargada se abre en un visor sin fondo ni barra de estado dentro.
 
-## 7. IF-07 · Modo Aula (pantalla grande)
-
-**Estado: ◑ 3 de las 6 cosas que pedía.** El 27 oct se marcó ✅ por error: se
-cerraron el interruptor y los rótulos, pero el plan pedía seis cosas y faltan
-dos de fondo (contraste y ocultar el inspector) y la aceptación no está medida
-como se pidió. Esto es lo que hay, punto por punto, contra el texto original:
-
-| Lo que pedía el plan | Estado |
-| --- | --- |
-| Interruptor en el engranaje (antes sólo se entraba escribiendo la URL) | ✅ grupo «Modo aula», al final del panel |
-| Tecla `F` | ✅ en las ocho páginas (`t-aula` §E) |
-| Salir con `Esc` | ✗ **a propósito**: aquí `Esc` ya cierra menús, cancela el cable a medias y quita la selección |
-| Agrandar las patas y los rótulos del lienzo | ✅ `.ref` 13→17 px, `.pinout` 10.5→15, `.lbl` 11→14, `.pin-lbl` 7→11, `.netview-lbl` 11→15 |
-| Ocultar **paleta e inspector** | ◑ **nada hecho**. La paleta no se debe ocultar (sin ella no se monta nada delante de la clase); **el inspector sí, y no está** |
-| Subir el contraste con mucha luz | ✗ sin hacer |
-| Aceptación: una pata legible a 3 m en 1024 × 768, y `t-a11y` verde | ◑ `t-a11y` verde; lo de los 3 m **no está medido**, sólo se comprobó que la letra crece |
-
-Lo que sí está hecho, con detalle:
-
-- **Tres puertas, un solo estado**: la tecla `F`, `?aula=1` / `?aula=0` y el
-  **interruptor del engranaje**. Da igual por dónde se entre: la clase
-  `bw-aula`, lo guardado en `wireboard.aula.v1` y la píldora del panel dicen
-  siempre lo mismo, porque `setAula()` avisa al interruptor y no al revés.
-- **La tecla `F`** funciona en cualquier página y no se dispara mientras se
-  escribe (buscador de la paleta, cajetín del asistente) ni con modificadores
-  (para no pisar Ctrl+F).
-- **Los rótulos crecen de verdad**: el `zoom: 1.12` solo no bastaba porque el
-  SVG se dibuja a escala fija, así que hay una segunda tanda sólo para ellos, y
-  el texto secundario pierde la transparencia.
-- **El asistente desaparece**, también si se abre con Ctrl+K estando encendido.
-- **El interruptor** es la cabecera del grupo «Modo aula», con el estado en
-  palabras («Encendido» / «Apagado») en vez de un punto de color: esto se mira
-  desde el fondo de un aula. **La cabecera es el interruptor, sin acordeón**:
-  `js/theme.js` cuelga el grupo *después* de enganchar el acordeón, así que la
-  nuestra no lo tiene.
-
-**Lo que falta, y qué haría falta para cerrarlo de verdad**:
-
-1. **Ocultar el inspector en modo aula.** Es una columna de rejilla en cada
-   entorno (`main.show-inspector` 320+240 en el Traductor, `.sim-body`
-   212/1fr/286 en el Simulador, `.dig-body` 214/1fr/274 en el Digital). Se
-   hace con tres reglas `html.bw-aula …` que quiten la tercera columna, sin
-   tocar la paleta, y se comprueba midiendo el ancho del lienzo antes y después.
-2. **Contraste con mucha luz.** Sube el texto secundario a color pleno y los
-   bordes de la rejilla, sin tocar los doce temas: es una capa encima, no un
-   tema nuevo. `t-a11y` tiene que seguir en verde en los temas claros.
-3. **La aceptación de los 3 m.** Se puede medir: `t-aula` abre a 1024 × 768,
-   lee el tamaño renderizado del rótulo de una pata y comprueba que su altura
-   de mayúscula cubre el ángulo mínimo a 3 m. Hoy sólo se comprueba que crece.
-
-**Dónde se arranca, y el fallo que costó descubrirlo.** `initAula()` se llama
-desde **`initTheme()`**, no desde `js/shell.js`. El primer intento fue al revés
-y estaba mal: `home.html`, `protoboard3d.html` y `projects.html` montan la tuerca
-por su cuenta (llaman a `initTheme()` directamente) y **no pasan por la cabecera
-compartida**, así que en esas tres no había ni interruptor ni tecla. Por eso
-`js/aula.js` no importa nada: el que sabe dónde va el grupo es el panel. `t-aula`
-§E recorre las ocho páginas para que no vuelva a pasar al añadir una vista.
-
-**Por qué no se oculta la paleta**, aunque el plan lo pedía: sin ella no se
-puede montar nada delante de la clase, que es justo lo que se hace en modo aula.
-Se esconde lo que no enseña (el asistente), no lo que se usa. El **inspector**
-es otro caso y por eso sigue en la lista de arriba: al proyectar sólo ocupa
-sitio.
-
-**Aceptación que hay hoy**: `t-aula` (26) comprueba que la tecla enciende y
-apaga, que guarda, que los rótulos crecen, que el asistente se esconde, que
-escribir una «f» en el buscador no lo enciende, que el interruptor del engranaje
-enciende, apaga, se anuncia con `aria-pressed` y **no cierra el panel**, y que
-**las ocho páginas** traen el interruptor y la tecla. `t-a11y` sigue en verde con
-la clase puesta porque sólo cambian tamaños y opacidades, ningún color. Falta la
-medición a 3 m del punto 3.
-
-## 8. IF-08 · Brillo del LED y avisos visuales
+## 7. IF-08 · Brillo del LED y avisos visuales
 
 **Estado: ◑.** Hecho: la **corriente animada** en el esquemático y en la vista
 2D del Simulador (es el C-10 del plan 08; `sim-wires.test.js` 21 ok).
@@ -237,11 +166,11 @@ medición a 3 m del punto 3.
 
 ---
 
-## 9. Orden
+## 8. Orden
 
 ```
 IF-03 (misiones) → IF-05 (barra 2D/3D) → IF-04 (agrupar) → IF-08 (brillo)
-      → IF-02 (por páginas, con t-skeleton) → IF-06 → IF-07
+      → IF-02 (por páginas, con t-skeleton) → IF-06
 ```
 
 IF-02 va **después** de IF-03/04/05 a propósito: si se unifica el esqueleto
@@ -249,7 +178,7 @@ antes, se unifica también la jerga y hay que rehacerlo. Y va página por págin
 con `t-visual` delante, porque es lo único que puede romper 16 referencias de
 golpe.
 
-## 10. Cómo medir que una interfaz es mejor
+## 9. Cómo medir que una interfaz es mejor
 
 - **Tiempo hasta el primer montaje**: desde abrir `home.html` hasta ver un
   circuito en 3D. Objetivo < 60 s para alguien nuevo, con el evento
@@ -260,6 +189,12 @@ golpe.
   cualquier lista de este plan.
 
 ## Registro de cambios
+- **2026-10-27 (tarde, 5)**: **IF-07 retirado y borrado**, por decisión del
+  dueño: «no hace absolutamente nada productivo». Se quitó el módulo
+  (`js/aula.js`), sus dos bloques de `css/shell.css`, las cuatro claves de
+  idioma, la sonda `t-aula` y la sección 7 de este plan; la numeración pasa a
+  7/8/9. No queda código muerto: `grep` de `bw-aula`, `initAula`, `sp-aula` o
+  `wireboard.aula` no devuelve nada. El plan vuelve a tener **seis** propuestas.
 - **2026-10-27 (tarde, 4)**: **IF-07 vuelve a ◑, y con razón.** Se había marcado
   ✅ el mismo día, pero el plan original pedía seis cosas: están el interruptor,
   la tecla y los rótulos; falta ocultar el inspector, falta el contraste y la

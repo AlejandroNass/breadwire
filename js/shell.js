@@ -26,7 +26,6 @@
 
 import { initI18n } from './i18n.js';
 import { initTheme } from './theme.js';
-import { initAula } from './aula.js';
 
 /**
  * Arranca la cabecera compartida: idioma y tuerca.
@@ -37,11 +36,6 @@ import { initAula } from './aula.js';
  */
 export function initShell(opts = {}) {
   initI18n();
-  /* Modo aula (`?aula=1`, plan 09 · IF-07). El arranque principal vive en
-     `initTheme()`, porque hay tres páginas que montan la tuerca sin pasar por
-     aquí; esta llamada es la segunda puerta y no estorba: `initAula()` es
-     idempotente (la tecla se instala una vez y la clase se reaplica igual). */
-  try { initAula(); } catch (_) { /* sin almacén o sin DOM */ }
 
   if (opts.theme !== false && typeof document !== 'undefined' && !document.getElementById('themeGear')) {
     initTheme({ help: !!opts.help });

@@ -69,8 +69,8 @@ además incluye un simulador analógico y un entorno de electrónica digital.
    `protoboard3d.html` y `projects.html`) montan la tuerca llamando a
    `initTheme()` directamente. Cualquier arranque «de toda la aplicación» va en
    `initTheme()`, **no** en `initShell()`, o se queda fuera de esas tres sin que
-   nada avise. Costó el modo aula entero: existía y en tres páginas no había ni
-   interruptor ni tecla. `t-aula` §E recorre las ocho para vigilarlo.
+   nada avise. Se aprendió con el modo aula (ya retirado), que existía y en tres
+   páginas no hacía nada.
 
 ## 3. Cómo se arranca
 
@@ -386,7 +386,7 @@ enlaza `css/theme.css` y `css/shell.css`, añade `js/i18n-boot.js` y
 
 - 12 páginas sirviendo 200 por HTTP, **0 errores de consola** en Chrome real.
 - **73 suites · 1622 comprobaciones** en verde; `--fast`, 71 · 1614 · 89 s.
-- **70 sondas** de Chrome activas (más 2 de `dist/`); el lanzador pone el servidor y la URL de cada una, y
+- **71 sondas** de Chrome activas (más 2 de `dist/`); el lanzador pone el servidor y la URL de cada una, y
   la sonda que lo necesita pide su propio tope con `timeout` en la tabla (la
   auditoría de botones recarga la página por cada botón).
 - **Blockly** en el IDE del Arduino (`vendor/blockly/`, `js/digital/arduino/blocks.js`):

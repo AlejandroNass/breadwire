@@ -22,7 +22,7 @@ manda el código y se anota.
 | --- | --- | --- |
 | Páginas | **12** | `ls *.html` |
 | Suites | **73 · 1 622 comprobaciones · 0 fallos** | `node tools/test.js` (662 s) |
-| Sondas de navegador | **72 activas** (+2 de `dist/`) · **71 en verde** | `node tools/run-probes.cjs` |
+| Sondas de navegador | **71 activas** (+2 de `dist/`) · **70 en verde** | `node tools/run-probes.cjs` |
 | Paquete publicado | **263 ficheros** | `find dist -type f \| wc -l` |
 | Integrados del entorno digital | **119** con símbolo propio | `LAB_CHIPS` |
 | Plantillas | **22**: 4 digitales + 18 de los otros entornos | `ejemplos/index.json`, `ejemplos/entornos.json` |
@@ -114,7 +114,6 @@ no está en esta tabla.
 | La puerta: bienvenida + «Entrar» + «Seguir sin cuenta», una sola vez por navegador | `login.html`, `css/login.css` | `t-account` 35 · `t-buttons` · Chrome contra el sitio |
 | **La puerta como paso 1 de cada visita**: cualquier página abierta sin pasar por ella vuelve a `login.html` (antes sólo `/` estaba redirigido y `home.html` entraba directo) | `js/gate.js` (script clásico en el `<head>` de las 8 páginas de la app) | **`t-gate` 17** |
 | Nunca abrir vacío: tarjeta «Empieza por aquí» en esquema, 2D y 3D | `js/editor/rendering.js` | `t-empty` 12 |
-| **Modo aula**: tecla `F`, interruptor en el engranaje, rótulos de las patas un 40 % más grandes, asistente escondido | `js/aula.js`, `js/theme.js`, `css/shell.css` | **`t-aula` 26** |
 | Doce temas con contraste comprobado y «Color propio» | `js/theme.js`, `css/theme.css` | `t-a11y` 13 |
 | Sistema de diseño escrito a partir de los tokens reales | `docs/DISENO.md` | — (documento) |
 | 12 páginas sin errores de consola ni 404 | — | `audit-pages` 12/12 · `t-a11y` |
@@ -173,7 +172,7 @@ micro; `arduino.test.js` 30) y `js/embed.js` + `js/aula.js` (los cargan
 
 ## 3. Lo que falta
 
-### 3.0 El mapa: 36 tareas en seis planes
+### 3.0 El mapa: 35 tareas en seis planes
 
 Sólo quedan **seis ficheros de plan vivos**, y esto es todo lo que tienen
 dentro. Los planes 01, 02 y 05 se borraron por cerrados (§5).
@@ -185,7 +184,7 @@ dentro. Los planes 01, 02 y 05 se borraron por cerrados (§5).
 | **06** · qué añadir | A: N-03, N-06 · B: N-11, N-13, N-17, N-07, N-08, N-18, N-12, N-09 · C: N-02, N-14, N-16 | **13** | 6 con el módulo ya escrito y sin conectar · N-06 y N-07 ◑ · 3 a largo plazo |
 | **07** · escalabilidad | E-01 carga · E-02 caché · E-05 Supabase · E-06 partir `translator.js` · E-07 tipos | **5** | E-01 🔴 · E-02 ◑ · E-05 ◑ (tuyo) · E-06 ❌ · E-07 ◑ (decisión) |
 | **08** · competencia | C-06 depurador · C-10 corriente en 3D | **2** | los dos ◑: el motor está hecho, falta la cara |
-| **09** · interfaces | IF-02 esqueleto · IF-03 misiones · IF-04 barra · IF-05 ayuda · IF-06 3D escaparate · IF-07 modo aula · IF-08 brillo del LED | **7** | IF-02 e IF-06 ❌ · IF-07 ◑ (3 de las 6 cosas del plan) · los otros cuatro ◑ |
+| **09** · interfaces | IF-02 esqueleto · IF-03 misiones · IF-04 barra · IF-05 ayuda · IF-06 3D escaparate · IF-08 brillo del LED | **6** | IF-02 e IF-06 ❌ · los otros cuatro ◑ |
 
 **Lo que más se nota y menos cuesta**, si hay que elegir tres: el **depurador**
 (08 · C-06, el motor ya está escrito), el **selector de placa** (06 · N-07, el
@@ -233,7 +232,6 @@ Ordenado por lo que rinde. Cada uno tiene su diseño en el plan que se cita.
 | Corriente en el 3D y brillo del LED en el Traductor | 08 · C-10 · 09 · IF-08 | días | Toca `translator.js` y `js/protoboard/`: con sus 36 pruebas delante |
 | IF-02 · esqueleto común de las 12 páginas | 09 | semanas | Hay 5 clases de cabecera distintas; unificarlas es el primer paso |
 | IF-06 · el 3D como escaparate (cámara automática + captura PNG) | 09 | días | Es el momento «guau» y hoy hay que ir a buscarlo |
-| Modo aula: ocultar el inspector y el contraste con mucha luz | 09 · IF-07 | días | El interruptor, la tecla y los rótulos **ya están** (`t-aula` 26). Quedan las dos cosas que el plan pedía además. Ocultar el inspector son tres reglas `html.bw-aula` (una por entorno, sin tocar la paleta); el contraste es una capa sobre los doce temas, no un tema nuevo |
 | E-01 · adelgazar la carga | 07 | días | Los diccionarios (188 KB + 192 KB) se cargan siempre |
 | E-06 · partir `translator.js` | 07 | semanas | Exige congelar antes los 60 casos como *golden* |
 | R5 · PCB de una cara | 03 | semanas | Base en `js/pcb/board.js` |
@@ -262,7 +260,7 @@ Lo que hoy está mal y se sabe. Comprobado, no supuesto.
 
 ---
 
-## 5. Planes cerrados
+## 5. Planes cerrados y tareas retiradas
 
 Se eliminaron sus ficheros porque no les queda nada por hacer. Lo que había en
 ellos y lo que sigue abierto, aquí.
@@ -327,6 +325,26 @@ U-11 (material ajeno fuera del árbol) ✅.
 sobre U-07: la sonda visual está en rojo hoy por las referencias, no por el CSS
 (§4).
 
+### IF-07 · modo Aula (plan 09) — **retirado y borrado el 27 oct**
+
+No es un plan cerrado sino una tarea que el dueño mandó quitar: «no hace
+absolutamente nada productivo». Se **borró**, no se dejó apagado: `js/aula.js`,
+sus dos bloques de `css/shell.css`, las cuatro claves de idioma (`Modo aula`,
+`Encendido`, `Apagado` y el `title` del botón), la sonda `t-aula` y su entrada en
+`tools/run-probes.cjs`, y la sección 7 del plan 09 (que vuelve a tener seis
+propuestas, renumeradas 7/8/9).
+
+Lo que hacía, para que no se repita la idea sin saber qué costó: ponía
+`<html class="bw-aula">` y con esa clase subía `zoom: 1.12`, agrandaba los
+rótulos del lienzo (`.ref` 13→17 px, `.pinout` 10.5→15, `.lbl` 11→14,
+`.pin-lbl` 7→11, `.netview-lbl` 11→15), escondía el asistente y se recordaba en
+`wireboard.aula.v1`. Se encendía con un interruptor en el engranaje, con la tecla
+`F` y con `?aula=1`. Nunca llegó a tener contraste ni a ocultar el inspector.
+
+`grep` de `bw-aula`, `initAula`, `sp-aula` y `wireboard.aula` no devuelve nada:
+no queda código muerto. Y las sondas de las ocho páginas no eran suyas, así que
+no se pierde cobertura.
+
 ---
 
 ## 6. Orden recomendado
@@ -344,6 +362,12 @@ sobre U-07: la sonda visual está en rojo hoy por las referencias, no por el CSS
 
 ## 7. Registro de cambios
 
+- **2026-10-27 (tarde, 5)**: **el modo aula se retira y se borra**, a petición
+  del dueño. Fuera `js/aula.js`, sus dos bloques de CSS, cuatro claves de idioma,
+  la sonda `t-aula` y su entrada en la tabla, y la sección IF-07 del plan 09. El
+  mapa baja a **35 tareas** y el plan 09 a seis. Documentado en §5 para que no se
+  vuelva a proponer sin saber qué costó. `--fast` sigue en 71 suites · 1 615 ok y
+  `t-a11y` en 13 ok: no se llevó nada por delante.
 - **2026-10-27 (tarde, 4)**: **corregido un ✅ que no era**. IF-07 se marcó
   cerrado el mismo día, pero el plan pedía **seis** cosas y hay tres: faltan
   ocultar el inspector y el contraste con mucha luz, y la aceptación de «una pata

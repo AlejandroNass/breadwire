@@ -458,11 +458,6 @@ export const DICT = {
     'Pasos': 'Steps',
     'Idioma': 'Language',
     'Elegir el idioma de la interfaz': 'Choose the interface language',
-    /* modo aula (js/aula.js · plan 09 · IF-07) */
-    'Modo aula': 'Classroom mode',
-    'Encendido': 'On',
-    'Apagado': 'Off',
-    'Agranda la interfaz para proyectar y esconde el asistente (tecla F)': 'Enlarge the interface to project and hide the assistant (F key)',
     'breadwire · Paso 1: dibujar el esquema': 'breadwire · Step 1: draw the schematic',
     'breadwire · Paso 2: protoboard': 'breadwire · Step 2: breadboard',
     'breadwire · Paso 3: protoboard 3D': 'breadwire · Step 3: breadboard 3D',

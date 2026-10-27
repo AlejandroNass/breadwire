@@ -5,50 +5,19 @@ detallado —qué hace cada entorno, qué está probado, qué falta y qué está
 roto— está en **`planes/ESTADO.md`**; cómo funciona por dentro, en
 `docs/PROYECTO.md`; las reglas para tocar el código, en `AGENTS.md`.
 
-## 27 de octubre de 2026 · modo aula (plan 09 · IF-07)
+## 27 de octubre de 2026 · modo aula: se añadió y se retiró el mismo día
 
-Para proyectar en clase o dejar los equipos del aula preparados. Existía la base
-(`?aula=1` ponía la clase y escondía el asistente), pero sin forma de encenderlo
-desde la aplicación y sin que los rótulos del circuito crecieran de verdad.
+Se hizo entero —interruptor en el engranaje, tecla `F`, `?aula=1`, rótulos del
+lienzo de 13 a 17 px y el asistente escondido— y el dueño lo mandó quitar al
+verlo: «no hace absolutamente nada productivo». Se **borró**, no se dejó
+apagado: el módulo, sus dos bloques de `css/shell.css`, cuatro claves de idioma,
+la sonda `t-aula` y la sección IF-07 del plan 09. No queda código muerto.
 
-- **El interruptor, en el engranaje** (`js/aula.js`): grupo «Modo aula» al final
-  del panel, con el estado en palabras («Encendido» / «Apagado») porque esto se
-  mira desde el fondo de un aula. Se cuelga con `registerSettingsSection()`, el
-  mismo camino que la Cuenta y el Asistente, y **la cabecera es el interruptor**:
-  un clic y está. La tecla y el botón se avisan entre sí, así que nunca dicen
-  cosas distintas.
-- **Tecla `F`** en cualquier página. No se dispara mientras se
-  escribe —buscador de la paleta, cajetín del asistente— ni con modificadores,
-  para no pisar Ctrl+F. Se recuerda en `wireboard.aula.v1`, así que el equipo
-  del aula amanece en modo aula. `?aula=1` y `?aula=0` siguen valiendo.
-- **Los rótulos crecen de verdad** (`css/shell.css`): `.ref` 13→17 px,
-  `.ref.pinout` 10.5→15, `.lbl` 11→14, `.pin-lbl` 7→11, `.netview-lbl` 11→15 y
-  sin transparencia. El `zoom: 1.12` solo no bastaba: el SVG se dibuja a escala
-  fija y el zoom no lo toca.
-- **El asistente desaparece**, también si se abre con Ctrl+K con el modo puesto.
-- **Dos cosas del plan que NO se han hecho, a propósito**: salir con `Esc` (en
-  esta aplicación ya cierra menús, cancela el cable a medias y quita la
-  selección; colgarle además la salida del modo aula sacaría al profesor de la
-  proyección al deseleccionar) y esconder la paleta (sin ella no se puede montar
-  nada delante de la clase, que es justo lo que se hace en modo aula).
-- **`tools/t-aula.cjs`** (23 comprobaciones): la tecla enciende y apaga, guarda,
-  crece, esconde el asistente, `?aula=0` apaga, escribir una «f» en el buscador
-  no enciende nada y el interruptor del engranaje enciende, apaga, se anuncia
-  con `aria-pressed` y no cierra el panel.
-- **Arreglado: en tres páginas no existía.** `home.html`, `protoboard3d.html` y
-  `projects.html` montan la tuerca llamando a `initTheme()` directamente, sin
-  pasar por `js/shell.js`, y el arranque del modo aula estaba allí: en esas tres
-  no había interruptor y la tecla `F` no hacía nada. Ahora `initAula()` se llama
-  desde `initTheme()`, que es quien construye el panel en todas, y `js/aula.js`
-  no importa nada. `t-aula` §E recorre las ocho páginas.
-- **Arreglado un fallo de despliegue**: el primer commit de esto llevaba
-  `js/aula.js` pero no la línea de `js/shell.js` que lo arranca. En local
-  funcionaba porque el archivo estaba editado sin confirmar; en Vercel el `dist/`
-  se construye desde el commit, así que allí el modo no hacía nada.
-
-Quedan fuera, y están anotados en `planes/ESTADO.md` §3.2: el contraste para
-mucha luz y el «modo examen» de los retos, que no son lo mismo que proyectar.
-
+Lo que costó, para que no se vuelva a proponer a ciegas: está en
+`planes/ESTADO.md` §5. Las lecciones que sí valen se quedaron: el modo aula
+destapó que **tres páginas** (`home.html`, `protoboard3d.html` y
+`projects.html`) montan la tuerca sin pasar por `js/shell.js`, y eso es ahora
+la regla 10 de `AGENTS.md`.
 ## 27 de octubre de 2026 · la puerta, de verdad la primera
 
 El dueño abrió `breadwire-beta.vercel.app/home.html` y entró directo, sin ver la
