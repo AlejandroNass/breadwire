@@ -71,16 +71,30 @@ escribir, es conectar y probar.
 
 ### N-13 · Lecciones
 
+**Hecho el 27 oct.** `tests/lessons.test.js` (12 ok) y `tools/t-lessons.cjs`
+(13 ok en Chrome).
+
 - **Lo que hay**: el formato, **una lección real** (la ley de Ohm, en tres
   entornos), la carga, la validación y el progreso
-  (`ejemplos/lecciones/index.json`, `js/lessons.js`, 56 líneas). **Sin conectar
-  y sin prueba.**
-- **Falta**: la tarjeta en la portada y la barra «paso 2 de 3» en los entornos.
-  Y más lecciones: divisor, LED, transistor como interruptor, puertas y mapas
-  de Karnaugh (breadwire ya hace QM, y enseñar el mapa es algo que ningún
+  (`ejemplos/lecciones/index.json`, `js/lessons.js`), y ahora su cara en
+  `js/lessons-ui.js`:
+  - **la tarjeta de la portada**, con los pasos, los minutos y por dónde vas;
+    el botón dice «Empezar», «Continuar» o «Repetir» según el caso;
+  - **la barra de abajo en los entornos**, con «Paso 2 de 3», el texto del paso
+    y Anterior / Siguiente / Terminar. Sólo sale si la URL trae `?leccion=`.
+- **La barra va fija abajo**, no dentro de `main`: cada entorno tiene su rejilla
+  (editor, simulador, digital) y un hijo más arriba rompería las columnas.
+- **Dos trampas que hubo que resolver**, y conviene recordarlas:
+  - `circuitos.html` limpia la query con `history.replaceState` al consumir su
+    `?ejemplo=`, y se llevaba `?leccion=` y `?paso=`. Ahora `js/gate.js` —el
+    primer script de la página— deja la query en `window.__bwQuery`.
+  - la tarjeta enseñaba el paso **siguiente** en vez del actual; «Continuar»
+    devuelve ahora a donde estabas.
+- **Falta**: más lecciones (divisor, LED, transistor como interruptor, puertas y
+  mapas de Karnaugh — breadwire ya hace QM, y enseñar el mapa es algo que ningún
   competidor directo tiene).
-- **Aceptación**: la lección de la ley de Ohm se recorre entera desde la portada
-  y el progreso se recuerda.
+- **Aceptación cumplida**: `t-lessons` recorre la ley de Ohm desde la portada
+  —empezar, siguiente— y comprueba que al volver la tarjeta recuerda el paso 2.
 
 ### N-17 · El 555
 

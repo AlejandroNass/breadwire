@@ -118,6 +118,7 @@ no está en esta tabla.
 | Nunca abrir vacío: tarjeta «Empieza por aquí» en esquema, 2D y 3D | `js/editor/rendering.js` | `t-empty` 12 |
 | Doce temas con contraste comprobado y «Color propio» | `js/theme.js`, `css/theme.css` | `t-a11y` 13 |
 | **Versiones del proyecto**: guardar una foto, listar y volver a una (grupo del engranaje, sólo donde hay proyecto) | `js/versions.js`, `js/versions-ui.js` | **`versions.test.js` 9 · `t-versions` 9** |
+| **Lecciones guiadas**: tarjeta en la portada con el progreso y barra «paso 2 de 3» en los entornos | `js/lessons.js`, `js/lessons-ui.js`, `ejemplos/lecciones/` | **`lessons.test.js` 12 · `t-lessons` 13** |
 | Sistema de diseño escrito a partir de los tokens reales | `docs/DISENO.md` | — (documento) |
 | 12 páginas sin errores de consola ni 404 | — | `audit-pages` 12/12 · `t-a11y` |
 
@@ -135,7 +136,7 @@ no está en esta tabla.
 
 ## 2. Bases: código escrito que todavía no usa nadie
 
-**Esto es lo más importante que hay que saber antes de seguir.** Hay once
+**Esto es lo más importante que hay que saber antes de seguir.** Hay diez
 módulos escritos que **ninguna página carga y ninguna prueba toca**. No están
 «medio hechos»: están escritos y sin conectar. La tentación es contarlos como
 avance; en realidad son deuda, porque nadie sabe si funcionan.
@@ -144,7 +145,6 @@ Se comprobó con `grep` sobre `*.html`, `js/` y `tests/`: cero referencias.
 
 | Módulo | Líneas | Qué dice hacer | Qué le falta |
 | --- | --- | --- | --- |
-| `js/lessons.js` | 56 | Cargar y validar lecciones, con progreso | Tarjeta en la portada y barra «paso 2 de 3»; **y una prueba** |
 | `js/classpack.js` | 59 | Paquete de clase (retos + instrucciones), resultado del alumno y hoja del profesor | Las tres pantallas; **y una prueba** |
 | `js/pcb/board.js` | 138 | Huellas THT, colocación en rejilla, ratsnest (árbol mínimo por red), cruces = puentes, vista SVG | Enrutador, reglas de diseño, Gerber/KiCad, pantalla; **y una prueba** |
 | `js/parts/catalog.js` + `catalog.json` | 42 + datos | 16 piezas con `vmin`/`vmax`/notas de su hoja de datos | Conectarlo al ERC y al panel de la pieza; **y una prueba** |
@@ -156,9 +156,9 @@ Se comprobó con `grep` sobre `*.html`, `js/` y `tests/`: cero referencias.
 | `js/digital/sim.js` | 73 | Simulación del entorno digital | Nada lo importa: isla |
 | `js/digital/schematic.js` | 260 | Dibujo del esquemático digital | Nada lo importa: isla |
 
-**1 191 líneas en total** (713 de las cuatro islas + 478 de las siete bases).
-`js/versions.js` y `js/design/wokwi.js` ya no están aquí: se conectaron el 27
-oct con su cara y su prueba (§1.4 y §1.5).
+**1 135 líneas en total** (713 de las cuatro islas + 422 de las seis bases).
+`js/versions.js`, `js/design/wokwi.js` y `js/lessons.js` ya no están aquí: se
+conectaron el 27 oct con su cara y su prueba (§1).
 
 Las cuatro islas de `js/digital/` son de una versión anterior del entorno
 digital: la que hoy se usa es `js/digital/app.js` con `lab/`. **Borrar las
@@ -175,7 +175,7 @@ micro; `arduino.test.js` 30). Y `js/embed.js` lo importan `js/sim/app.js` y
 
 ## 3. Lo que falta
 
-### 3.0 El mapa: 32 tareas en seis planes
+### 3.0 El mapa: 31 tareas en seis planes
 
 Sólo quedan **seis ficheros de plan vivos**, y esto es todo lo que tienen
 dentro. Los planes 01, 02 y 05 se borraron por cerrados (§5).
@@ -184,7 +184,7 @@ dentro. Los planes 01, 02 y 05 se borraron por cerrados (§5).
 | --- | --- | --- | --- |
 | **03** · PCBX, Tinkercad, Schematik | T1 galería pública · T4 clases · T5 insertar en otra web · R5 PCB de una cara · S3 catálogo con ficha | **5** | T1 ◑ · T4 ❌ · T5 ◑ (sólo decisión) · R5 ❌ · S3 ◑ |
 | **04** · el asistente | el banco con claves reales · B-11 cuota · B-10 WebLLM · B-12 más tipos de proyecto | **4** | banco (tuyo) · B-11 ◑ · B-10 ❌ · B-12 ❌ |
-| **06** · qué añadir | A: N-03, N-06 · B: N-13, N-17, N-07, N-08, N-12, N-09 · C: N-02, N-14, N-16 | **11** | 5 con el módulo ya escrito y sin conectar · N-06 y N-07 ◑ · 3 a largo plazo |
+| **06** · qué añadir | A: N-03, N-06 · B: N-17, N-07, N-08, N-12, N-09 · C: N-02, N-14, N-16 | **10** | 4 con el módulo ya escrito y sin conectar · N-06 y N-07 ◑ · 3 a largo plazo |
 | **07** · escalabilidad | E-01 carga · E-02 caché · E-05 Supabase · E-06 partir `translator.js` · E-07 tipos | **5** | E-01 🔴 · E-02 ◑ · E-05 ◑ (tuyo) · E-06 ❌ · E-07 ◑ (decisión) |
 | **08** · competencia | C-10 corriente en 3D | **1** | ◑: el dato llega calculado, falta la vista |
 | **09** · interfaces | IF-02 esqueleto · IF-03 misiones · IF-04 barra · IF-05 ayuda · IF-06 3D escaparate · IF-08 brillo del LED | **6** | IF-02 e IF-06 ❌ · los otros cuatro ◑ |
@@ -365,6 +365,13 @@ no se pierde cobertura.
 
 ## 7. Registro de cambios
 
+- **2026-10-27 (tarde, 9)**: **N-13, lecciones, hecho**. Tarjeta en la portada
+  con el progreso y barra «Paso 2 de 3» en los entornos. `lessons.test.js` 12 ok
+  y `t-lessons` 13 ok. Dos trampas: `circuitos.html` limpia la query al consumir
+  su `?ejemplo=` (ahora `js/gate.js` la guarda en `window.__bwQuery`) y la
+  tarjeta enseñaba el paso siguiente en vez del actual. Se confirmó
+  `ejemplos/lecciones/index.json`, que estaba sin versionar. §2 baja a **diez
+  bases y 1 135 líneas**; el mapa, a **31**.
 - **2026-10-27 (tarde, 8)**: **N-18 hecho en su mitad de Wokwi**. «Exportar
   esquema» ofrece **Wokwi (diagram.json)** y descarga el archivo; si quedaron
   piezas fuera, lo dice. `wokwi.test.js` 8 ok y `t-wokwi` 6 ok (menú → diálogo →

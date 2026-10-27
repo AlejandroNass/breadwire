@@ -5,6 +5,31 @@ detallado —qué hace cada entorno, qué está probado, qué falta y qué está
 roto— está en **`planes/ESTADO.md`**; cómo funciona por dentro, en
 `docs/PROYECTO.md`; las reglas para tocar el código, en `AGENTS.md`.
 
+## 27 de octubre de 2026 · lecciones guiadas (plan 06 · N-13)
+
+Una lección es un circuito que se recorre en varios entornos, con un paso a
+paso. La primera es **la ley de Ohm**: se ve el divisor en Análisis, se mide en
+el Simulador y se monta en la protoboard.
+
+- **En la portada**, una tarjeta por lección con sus pasos, los minutos y por
+  dónde vas. El botón dice «Empezar», «Continuar» o «Repetir».
+- **En los entornos**, una barra abajo con «Paso 2 de 3», qué hay que mirar y
+  Anterior / Siguiente / Terminar. Se cierra con la ×.
+- **El progreso se guarda** en el navegador: al volver a la portada la tarjeta
+  sabe en qué paso te quedaste.
+
+Dos cosas que hubo que resolver por el camino:
+
+- `circuitos.html` limpia la dirección con `history.replaceState` en cuanto
+  consume su `?ejemplo=`, y se llevaba por delante `?leccion=` y `?paso=`. Ahora
+  `js/gate.js` —el primer script de la página— guarda la query antes de que
+  nadie la toque.
+- La tarjeta enseñaba el paso **siguiente** en vez del actual: «Continuar» ahora
+  devuelve a donde estabas.
+
+Pruebas: `tests/lessons.test.js` (12) y `tools/t-lessons.cjs` (13), que recorre
+la lección desde la portada y comprueba que el progreso se recuerda al volver.
+
 ## 27 de octubre de 2026 · exportar a Wokwi (plan 06 · N-18)
 
 «Exportar esquema» tiene una opción más: **Wokwi (diagram.json)**. Descarga el
