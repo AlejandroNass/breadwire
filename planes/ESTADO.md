@@ -163,10 +163,10 @@ islas es decisión del dueño**: se lleva por delante tres suites que las
 nombran. Mientras no se borren, están en el paquete publicado sin que nadie las
 use.
 
-Hay otras dos bases que **sí están conectadas** y no aparecen arriba:
+Hay otra base que **sí está conectada** y no aparece arriba:
 `js/digital/arduino/boards.js` (registro de placas, lo usan el compilador y el
-micro; `arduino.test.js` 30) y `js/embed.js` + `js/aula.js` (los cargan
-`simulador.html`, `circuitos.html` y `js/shell.js`).
+micro; `arduino.test.js` 30). Y `js/embed.js` lo importan `js/sim/app.js` y
+`js/circuitos/app.js`, así que está vivo en el Simulador y en Análisis.
 
 ---
 
