@@ -55,6 +55,15 @@ además incluye un simulador analógico y un entorno de electrónica digital.
    (`tools/`, `tests/`, `docs/VERIFICACION-*.md`, `planes/`) las lleva el otro
    agente. No se edita la zona del otro: si una prueba falla por la interfaz,
    se avisa, no se arregla por cuenta propia.
+9. **La puerta va antes que la página.** Las ocho páginas de la aplicación
+   llevan `<script src="js/gate.js"></script>` en el `<head>`: si alguien abre
+   una de ellas sin haber pasado por `login.html`, vuelve a la puerta. Es un
+   **script clásico y bloqueante** a propósito — como módulo sería diferido y
+   la portada se pintaría antes de saltar. Las que no lo llevan es por algo:
+   `login.html` (es la puerta), `start.html` (sólo redirige),
+   `privacidad.html` y `condiciones.html` (tienen que ser públicas). La marca
+   vive en `sessionStorage`, así que **la puerta es el paso 1 de cada visita**;
+   `breadwire.welcome.v1` (en `localStorage`) sólo decide si saluda.
 
 ## 3. Cómo se arranca
 
@@ -92,6 +101,7 @@ css/home.css           portada
 js/i18n.js             diccionarios ES→EN + t(), initI18n(), setLang()
 js/i18n-ja.js          diccionario japonés (la clave es la frase española)
 js/i18n-boot.js        arranque temprano del idioma (evita el parpadeo)
+js/gate.js             la puerta: script clásico en el <head> de las 8 páginas de la app
 js/theme.js            temas + tuerca (#themeGear dentro de div.hdr-settings)
 js/shell.js            capa común: initShell() → initI18n() + tuerca si falta
 js/lock.js             bloqueo «Fijar» del circuito (compartido)
@@ -178,6 +188,15 @@ Y ojo con `BW_URL`, que no significa lo mismo en todas: las que componen
 abren `BW_URL` tal cual quieren **la página** (`…/digital.html`). Darle la página
 a las primeras las deja en 404 y el fallo aparece como un `Timeout` esperando un
 botón que sí existe.
+
+**`_pw.cjs` siembra la puerta.** Desde que `js/gate.js` manda a `login.html` a
+quien abra una página sin pasar por ella, `_pw.cjs` pone la marca
+(`breadwire.gate.v1`) en cada contexto y cada pestaña antes de que cargue nada:
+la sonda hace de visitante que ya pasó. Lo hace envolviendo `launch`, así que
+`browser.newContext()` y `browser.newPage()` la llevan los dos. La sonda que
+quiera probar la puerta de verdad usa **`pw.raw`**, el Playwright sin tocar (así
+lo hace `t-gate`). Si una sonda nueva falla aterrizando en `login.html`, es que
+se le coló un `require('playwright')` a pelo en vez de `./_pw.cjs`.
 
 Para barrer todas de una vez:
 

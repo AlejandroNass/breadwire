@@ -29,11 +29,22 @@
 
    Con `?next=` NO se aparta nunca: ese parámetro significa «venía a
    entrar desde tal sitio» (lo pone el engranaje en «Iniciar sesión»), y
-   saltárselo devolvería al usuario justo de donde venía. */
+   saltárselo devolvería al usuario justo de donde venía.
+
+   Con `?gate=1` tampoco: eso lo pone `js/gate.js` cuando manda aquí a
+   quien abrió una página sin pasar por la puerta. Apartarse ahí sería un
+   bucle (la página lo devuelve aquí y aquí se vuelve a apartar).
+
+   Y desde el 27 oct hace falta una cosa más: que esta pestaña ya haya
+   pasado la puerta (`breadwire.gate.v1`, en `sessionStorage`). La puerta
+   es el paso 1 de cada visita, así que a quien acaba de llegar no se le
+   aparta: se le saluda. */
 (function () {
   try {
+    if (/[?&]gate=/.test(location.search)) return;
     if (location.search.indexOf('next=') !== -1) return;
     if (localStorage.getItem('breadwire.welcome.v1') !== '1') return;
+    if (sessionStorage.getItem('breadwire.gate.v1') !== '1') return;
     location.replace('home.html');
   } catch (_) {}
 })();
@@ -157,7 +168,17 @@
      (lo lee el script del <head>). Se pone al seguir sin cuenta y al
      entrar; nunca por el simple hecho de abrir la página. */
   const SEEN = 'breadwire.welcome.v1';
-  function markSeen() { try { localStorage.setItem(SEEN, '1'); } catch (_) {} }
+  /* «Ya pasé la puerta en esta pestaña»: lo leen `js/gate.js` y el script
+     del <head>. Va en `sessionStorage` a propósito (ver `js/gate.js`). */
+  const GATE = 'breadwire.gate.v1';
+  function markSeen() {
+    try { localStorage.setItem(SEEN, '1'); } catch (_) {}
+    try { sessionStorage.setItem(GATE, '1'); } catch (_) {}
+  }
+  /* Se saluda sólo la primera vez en la vida del navegador. */
+  const greeted = (() => {
+    try { return localStorage.getItem(SEEN) === '1'; } catch (_) { return false; }
+  })();
 
   const $ = id => document.getElementById(id);
   const stepWelcome = $('stepWelcome');
@@ -177,9 +198,15 @@
     if (!/^[a-z0-9._-]+\.html(\?[^#]*)?$/i.test(raw)) return AFTER_LOGIN;
     return raw;
   }
-  /* Venir con `next` significa «quiero entrar»: se salta el saludo. */
+  /* Venir con `next` significa «quiero entrar»: se salta el saludo.
+     Cuando la puerta manda aquí (`gate=1`) no se salta: se saluda si es
+     la primera vez, y si no, se va directo a la tarjeta. */
   const cameToSignIn = (() => {
-    try { return new URLSearchParams(location.search).has('next'); } catch (_) { return false; }
+    try {
+      const p = new URLSearchParams(location.search);
+      if (p.get('gate') === '1') return greeted;
+      return p.has('next');
+    } catch (_) { return false; }
   })();
 
   function show(kind, text) {

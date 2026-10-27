@@ -5,6 +5,37 @@ detallado —qué hace cada entorno, qué está probado, qué falta y qué está
 roto— está en **`planes/ESTADO.md`**; cómo funciona por dentro, en
 `docs/PROYECTO.md`; las reglas para tocar el código, en `AGENTS.md`.
 
+## 27 de octubre de 2026 · la puerta, de verdad la primera
+
+El dueño abrió `breadwire-beta.vercel.app/home.html` y entró directo, sin ver la
+pantalla de entrada. Tenía razón: en `vercel.json` sólo `/` estaba redirigido,
+así que **cualquier enlace a una página concreta se saltaba la puerta entera**.
+
+- **`js/gate.js`** (nuevo): script clásico en el `<head>` de las ocho páginas de
+  la aplicación. Si alguien abre una sin haber pasado por la puerta, vuelve a
+  `login.html?gate=1&next=<la página>`. Va en el `<head>` y no como módulo
+  porque los módulos son diferidos: la portada se pintaría antes de saltar.
+- **La marca vive en `sessionStorage`**, y eso es la decisión de fondo: la
+  puerta es **el paso 1 de cada visita**, no un peaje que se recuerda para
+  siempre. Antes, quien había pulsado «Seguir sin cuenta» una vez no la volvía a
+  ver nunca. `breadwire.welcome.v1` (en `localStorage`) sigue siendo la marca de
+  «ya te saludé»: sólo decide si la puerta saluda o va directa a la tarjeta.
+- **`login.html`** no se aparta a la portada cuando llega con `gate=1` (sería un
+  bucle) ni cuando la pestaña no ha pasado la puerta; y con `gate=1` saluda la
+  primera vez y va a la tarjeta las siguientes.
+- **No se toca** `?embed=1` (una página insertada en otra web no puede pedir
+  cuenta), ni las vueltas de entrar (`?code=`, `#access_token=`), ni
+  `privacidad.html` y `condiciones.html`, que tienen que ser públicas.
+- **`tools/_pw.cjs`** siembra la marca en cada contexto y cada pestaña: las
+  sondas hacen de visitante que ya pasó la puerta. La que quiera probarla de
+  verdad usa `pw.raw`. Sin esto, las 70 sondas aterrizaban en `login.html`.
+- **`tools/t-gate.cjs`** (nuevo, 16 comprobaciones): sin marca lleva a la
+  puerta, vuelve a la misma página con su query, saluda la primera vez, «Ahora
+  no» deja entrar, la marca no cruza de pestaña, no hay bucle, y lo de
+  `?embed=1` / `?code=` / legales no se toca.
+
+Comprobado en el árbol y en `dist/`: `t-gate` 16 ok en los dos.
+
 ## 27 de octubre de 2026 · el login dice por qué falla
 
 Sale de probar la puerta en el móvil: «No se pudo iniciar sesión. Inténtalo de

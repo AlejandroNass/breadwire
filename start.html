@@ -13,8 +13,11 @@
    home.html con el logo de la cabecera.
 
    En Vercel la raíz `/` se resuelve con `vercel.json` (redirección a
-   `/home.html`), así que esto es el respaldo para cualquier flujo que use
-   `start.html` como página de entrada (`entryHtml: start.html`).
+   `/login.html`, la puerta), así que esto es el respaldo para cualquier
+   flujo que use `start.html` como página de entrada (`entryHtml:
+   start.html`). Y llegar a `home.html` tampoco salta la puerta: la
+   portada carga `js/gate.js`, que manda a `login.html` a quien no la haya
+   pasado en esta pestaña.
 
    Si el navegador no ejecuta el script, el <meta refresh> hace el mismo
    salto. */

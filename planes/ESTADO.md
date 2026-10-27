@@ -112,6 +112,7 @@ no está en esta tabla.
 | --- | --- | --- |
 | Portada que rota entre los cuatro entornos, con mascota y escenas | `home.html`, `js/home-hero.js` | `t-home` 23 |
 | La puerta: bienvenida + «Entrar» + «Seguir sin cuenta», una sola vez por navegador | `login.html`, `css/login.css` | `t-account` 35 · `t-buttons` · Chrome contra el sitio |
+| **La puerta como paso 1 de cada visita**: cualquier página abierta sin pasar por ella vuelve a `login.html` (antes sólo `/` estaba redirigido y `home.html` entraba directo) | `js/gate.js` (script clásico en el `<head>` de las 8 páginas de la app) | **`t-gate` 16** |
 | Nunca abrir vacío: tarjeta «Empieza por aquí» en esquema, 2D y 3D | `js/editor/rendering.js` | `t-empty` 12 |
 | Doce temas con contraste comprobado y «Color propio» | `js/theme.js`, `css/theme.css` | `t-a11y` 13 |
 | Sistema de diseño escrito a partir de los tokens reales | `docs/DISENO.md` | — (documento) |

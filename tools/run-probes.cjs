@@ -72,6 +72,7 @@ const PROBES = [
   { file: 't-scope.cjs' },
   { file: 't-gizmo.cjs' },
   { file: 't-templates.cjs' },
+  { file: 't-gate.cjs' },
   { file: 't-home.cjs' },
   { file: 't-empty.cjs' },
   { file: 't-blocks.cjs' },
