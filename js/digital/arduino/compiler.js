@@ -29,6 +29,8 @@
    se avisa con un error claro en vez de hacer como que funciona.
    ============================================================ */
 
+import { getBoard, BOARDS } from './boards.js';
+
 /* ---------- tipos ---------- */
 /* Tipos base. `str` es el de un literal "…" (o `const char*`), `String`
    el de la clase de Arduino; `fn` es el nombre de una función usado como
@@ -667,6 +669,10 @@ export const CONSTANTS = {
   DEC: 10, HEX: 16, OCT: 8, BIN: 2, DEFAULT: 1, INTERNAL: 3, EXTERNAL: 0,
   NULL: 0
 };
+/* Las constantes que ve el sketch dependen de la placa (LED_BUILTIN, A0…):
+   `compile(src, { board })` las cambia mientras compila (js/digital/arduino/
+   boards.js). Por defecto, las del Uno. */
+let ACTIVE = CONSTANTS;
 const FLOAT_CONSTANTS = {
   PI: Math.PI, HALF_PI: Math.PI / 2, TWO_PI: Math.PI * 2,
   DEG_TO_RAD: Math.PI / 180, RAD_TO_DEG: 180 / Math.PI, EULER: Math.E
@@ -770,18 +776,29 @@ function libraryError(err, src) {
   return { line: err.line, col: err.col, msg: fill(key, { lib, a }), key, params: { lib, a } };
 }
 
-export function compile(src) {
+export function compile(src, opts = {}) {
   const warnings = [];
+  const board = getBoard(opts.board);
+  /* Las del Uno se quitan (A0 = 14 no vale en otra placa) y se ponen las
+     de la placa elegida. */
+  ACTIVE = board.id === 'uno' ? CONSTANTS : (() => {
+    const c = { ...CONSTANTS };
+    for (const k of Object.keys(BOARDS.uno.constants)) delete c[k];
+    return Object.assign(c, board.constants);
+  })();
   try {
     const toks = preprocess(lex(src), warnings);
     const items = parse(toks);
     const gen = new Gen(warnings);
+    gen.debug = !!opts.debug;
     const js = gen.program(items);
-    return { ok: true, js, warnings, errors: [], functions: [...gen.funcs.keys()], ram: gen.ram };
+    return { ok: true, js, warnings, errors: [], functions: [...gen.funcs.keys()], ram: gen.ram, board: board.id };
   } catch (e) {
     if (!(e instanceof CompileError)) throw e;
     const base = { line: e.line, col: e.col, msg: e.message, key: e.key, params: e.params };
-    return { ok: false, errors: [libraryError(base, src) || base], warnings, js: null };
+    return { ok: false, errors: [libraryError(base, src) || base], warnings, js: null, board: board.id };
+  } finally {
+    ACTIVE = CONSTANTS;
   }
 }
 
@@ -804,7 +821,7 @@ class Gen {
   declare(name, sym, tok) {
     const top = this.scopes[this.scopes.length - 1];
     if (top.has(name)) throw new CompileError('«{a}» ya está declarado en este ámbito', tok, { a: name });
-    if (BUILTINS[name] || CONSTANTS[name] !== undefined || FLOAT_CONSTANTS[name] !== undefined) {
+    if (BUILTINS[name] || ACTIVE[name] !== undefined || FLOAT_CONSTANTS[name] !== undefined) {
       if (this.scopes.length === 1) throw new CompileError('«{a}» es un nombre reservado del núcleo de Arduino', tok, { a: name });
     }
     top.set(name, sym);
@@ -832,7 +849,7 @@ class Gen {
       case 'num': return parseNum(e).v;
       case 'chr': case 'bool': return e.v;
       case 'id': {
-        if (CONSTANTS[e.v] !== undefined) return CONSTANTS[e.v];
+        if (ACTIVE[e.v] !== undefined) return ACTIVE[e.v];
         const s = this.lookup(e.v);
         if (s && s.constValue !== undefined) return s.constValue;
         throw new CompileError('«{a}» no es una constante conocida al compilar', e.tok, { a: e.v });
@@ -881,6 +898,10 @@ class Gen {
     const globals = [];
     const inits = [];
     const fns = [];
+    /* Para el panel de variables del depurador (plan 08 · C-06): el nombre
+       que ve el usuario y el nombre con el que existe en el JavaScript
+       generado. Sin esto, `mcu.globals()` no tenía de dónde leer. */
+    const gvars = [];
 
     /* Primero se declaran todas las funciones: en C++ hace falta el
        prototipo, pero el IDE de Arduino los genera solo, así que una
@@ -910,6 +931,7 @@ class Gen {
           const sym = this.declVar(it.type, d, true);
           globals.push(`let ${sym.js};`);
           inits.push(this.initCode(sym, d));
+          gvars.push({ name: d.name.v, js: sym.js });
         }
       } else if (it.k === 'enum') {
         this.declEnum(it);
@@ -932,12 +954,12 @@ class Gen {
     const staticInits = this.statics.map(s => s.init).join('\n');
     return [
       '"use strict";',
-      'const {$fr,$str,$chr,$ix,$idiv,$imod,$tk,$arr,$print} = rt;',
+      'const {$fr,$str,$chr,$ix,$idiv,$imod,$tk,$arr,$print,$ln} = rt;',
       globals.join('\n'),
       statics,
       `function* $init() {\n${inits.join('\n')}\n${staticInits}\n}`,
       fns.join('\n\n'),
-      `return { init: $init, setup: f_setup, loop: f_loop, fns: { ${[...this.funcs.values()].filter(f => f.defined).map(f => `${JSON.stringify(f.name)}: ${f.js}`).join(', ')} } };`
+      `return { init: $init, setup: f_setup, loop: f_loop, fns: { ${[...this.funcs.values()].filter(f => f.defined).map(f => `${JSON.stringify(f.name)}: ${f.js}`).join(', ')} }, $globals: () => [${gvars.map(g => `{ name: ${JSON.stringify(g.name)}, value: ${g.js} }`).join(', ')}] };`
     ].join('\n');
   }
 
@@ -1068,7 +1090,13 @@ class Gen {
 
   block(b, noScope) {
     if (!noScope) this.push();
-    const out = b.body.map(s => this.stmt(s)).join('\n');
+    /* Con `debug` (plan 08 · C-06) cada sentencia avisa de su línea al
+       micro, que puede pararse ahí (punto de ruptura o paso a paso). */
+    const out = b.body.map(s => {
+      const code = this.stmt(s);
+      const line = this.debug && s && s.k !== 'var' && s.k !== 'empty' ? (s.tok && s.tok.line) || 0 : 0;
+      return line ? `if ($ln(${line})) yield 0;\n${code}` : code;
+    }).join('\n');
     if (!noScope) this.pop();
     return out;
   }
@@ -1225,7 +1253,7 @@ class Gen {
   ident(e) {
     const s = this.lookup(e.v);
     if (s) return { c: s.js, t: s.t, lv: s.isConst ? null : { prep: '', ref: s.js }, sym: s };
-    if (CONSTANTS[e.v] !== undefined) return { c: String(CONSTANTS[e.v]), t: T('int') };
+    if (ACTIVE[e.v] !== undefined) return { c: String(ACTIVE[e.v]), t: T('int') };
     if (FLOAT_CONSTANTS[e.v] !== undefined) return { c: String(Math.fround(FLOAT_CONSTANTS[e.v])), t: T('float') };
     const f = this.funcs.get(e.v);
     if (f) { f.used = true; return { c: f.js, t: T('fn'), fn: f }; }

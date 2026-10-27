@@ -12,7 +12,8 @@ la biblioteca que falta + `docs/ARDUINO-COMPAT.md`), **C-08** (vista de redes,
 servidor) y el plan 03 · T4 (con nube). Se quedó aquí duplicada y por eso
 desaparece.
 
-Quedan dos: **C-06 y C-10**.
+Queda **una: C-10** (la corriente animada en el 3D). **C-06, el depurador, se
+cerró el 27 oct** y su sección se queda aquí como registro de lo que costó.
 
 > **Corrección de esta versión**: el plan traía dos tablas de estado que se
 > contradecían. Decían que C-09 tenía «4 plantillas» (❌) y «22 plantillas» (✅)
@@ -66,44 +67,56 @@ catálogo de piezas van por el plan 06 (N-16, N-01), y las clases por el plan 03
 
 ## 3. C-06 · Depurador del sketch
 
-**Estado: ◑ el motor está hecho, la interfaz no existe.** Tamaño: **días**. Lo
-que Wokwi cobra a empresas y aquí sale casi gratis, porque la mitad ya está.
+**Estado: ✅ hecho el 27 oct.** `tests/arduino-debug.test.js` (13 ok) y
+`tools/t-debug.cjs` (15 ok en Chrome).
 
-**Lo que ya hay escrito y nadie llama** (comprobado con `grep`: cero usos fuera
-de `runtime.js` y cero pruebas) en `js/digital/arduino/runtime.js`:
+**El plan daba por hecho algo que no era verdad.** Decía que `mcu.globals()`
+tenía «las globales que el compilador sacó como `v_nombre`, listas para el
+panel». **El compilador nunca emitía `$globals`**, así que esa función devolvía
+`null` siempre y el panel no tenía de dónde leer. Ya lo emite: `program()`
+apunta cada global con su nombre visible y el nombre con el que existe en el
+JavaScript generado, y el programa devuelve `$globals: () => [{ name, value }]`.
+
+Lo que había y sigue estando en `js/digital/arduino/runtime.js`:
 
 | Pieza | Dónde |
 | --- | --- |
 | `mcu.paused`, `mcu.stepping` y la comprobación `breakpoints.has(line)` dentro del bucle | líneas 149–151 y 219 |
 | `mcu.resume()` · `mcu.step()` (avanza **una sentencia**, con tope `FRAME_STEPS`) | líneas 547–565 |
 | `mcu.setBreakpoints(lines)` | línea 569 |
-| `mcu.globals()` — las globales que el compilador sacó como `v_nombre`, listas para el panel | línea 572 |
+| `mcu.globals()` | línea 572 |
 
-O sea: **el motor de depuración está terminado y no lo usa nadie**. No aparece
-como base en `ESTADO.md` §2 porque el módulo sí está conectado (lo carga el
-IDE); lo que nadie llama es su **mitad de depuración**, y ninguna prueba la
-toca. De todas las tareas pendientes del proyecto, es la que tiene más hecho y
-menos por hacer.
+Y la trampa que había detrás de «el motor está hecho»: el compilador **sólo**
+emite `$ln()` con `{ debug: true }`, y el IDE compilaba sin él. Por eso el motor
+estaba terminado y no paraba nada. `attach.js` pasa ahora `hooks.debug` a
+`compile`.
 
-- **Qué hacer**, todo dentro del IDE (`js/digital/arduino/ide.js`,
-  `#view-ide` de `digital.html`):
-  - Botones «Pausa» / «Paso» / «Continuar» conectados a `step()` / `resume()`,
-    y un deslizador de velocidad.
-  - **Línea actual resaltada**. El editor es un `<textarea class="ide-ta">`
-    (línea 128 de `ide.js`), **no** un editor con API de marcadores: hace falta
-    una capa de canaleta (números de línea + una banda) sincronizada con
-    `scrollTop` y con el mismo `line-height`, o cambiar a un editor de verdad.
-    Lo primero son ~60 líneas; lo segundo, una dependencia más.
-  - Puntos de ruptura: clic en la canaleta → `setBreakpoints([...])`.
-  - Panel de **variables globales** alimentado por `globals()` al pausar.
-- **Aceptación**: con el sketch del parpadeo, poner un punto de ruptura en el
-  `digitalWrite`, ver que se detiene ahí, ver `ledState` a 0 y a 1 tras un paso,
-  y que el circuito sigue sincronizado. Sonda nueva `t-debug` con esos pasos y
-  una prueba en `tests/` para `step` / `setBreakpoints` / `globals`, que hoy no
-  tienen ninguna.
-- **Cuidado**: el reloj virtual es lo que hace deterministas las 30 pruebas de
-  `arduino.test.js`. El depurador **no** puede cambiar cómo avanza el tiempo
-  cuando está en marcha; sólo cuando está pausado.
+Lo que hay ahora, todo dentro del IDE (`#view-ide` de `digital.html`):
+
+- **Barra del depurador** encima del código: «Pausa», «Paso» y «Continuar», con
+  su `title`, y se apagan solos cuando no sirven (sin sketch cargado, o «Pausa»
+  mientras ya está parado).
+- **Puntos de ruptura**: clic en la canaleta, o **Ctrl+B** en la línea del
+  cursor. El camino de teclado no es un extra: la canaleta es `aria-hidden`, así
+  que sin él los puntos de ruptura serían sólo de ratón.
+- **Línea actual** marcada en la canaleta (`.ide-ln.cur`) y en el código
+  (`.ide-curbg`, banda con el color de acento). Convive con la banda del error
+  de compilación, que es de otro color.
+- **Panel de variables**: pastillas con nombre y valor de cada global,
+  refrescadas al parar y en cada paso.
+- **El estado lo dice**: «En pausa · línea 9» en la barra del sketch y «Parado
+  en la línea 9» junto a los botones.
+
+**Aceptación cumplida.** `t-debug` pone el punto de ruptura con un clic, sube el
+sketch y comprueba que se para **en esa línea**, que la pata todavía no se ha
+escrito, que el panel trae `ledState 1` y `cuenta 1`, que «Paso» avanza a la
+sentencia siguiente, que «Continuar» vuelve al mismo punto con `cuenta 2` y que
+«Pausa» para un sketch que corría. La prueba de `tests/` añade lo que el
+navegador no puede medir: que con `debug` **el reloj virtual avanza exactamente
+igual** que sin él, y que sin `debug` un punto de ruptura no para nada.
+
+**Fuera, a propósito**: el deslizador de velocidad que pedía el plan ya existía
+en la barra (`#ideSpeed`, cuatro pasos); no se ha duplicado.
 
 ## 4. C-10 · Corriente animada en 3D
 
@@ -154,6 +167,11 @@ que breadwire todavía no tiene.
 - PCBX, Tinkercad, Schematik: ver fuentes del plan 03.
 
 ## Registro de cambios
+- **2026-10-27 (tarde)**: **C-06 ✅**, con `t-debug` (15 ok) y
+  `arduino-debug.test.js` (13 ok). De paso se corrigió lo que el plan daba por
+  hecho y no era verdad: el compilador **no** emitía `$globals`, así que el
+  panel de variables no tenía de dónde leer; y el IDE compilaba sin `debug`, así
+  que los puntos de ruptura no paraban nada. Queda sólo **C-10**.
 - 2026-10-25: versión inicial.
 - 2026-10-26: C-02, C-04, C-05, C-07 y C-08 hechos; C-10 en el esquemático;
   C-03, C-06 y C-09 sin empezar.

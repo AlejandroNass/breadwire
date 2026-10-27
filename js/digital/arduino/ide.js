@@ -121,6 +121,13 @@ export function createIde(env) {
               <button class="sim-tool" type="button" data-ide="vblocks" aria-pressed="false">${T('Bloques')}</button>
             </span>
           </div>
+          <div class="ide-debug" data-ide="debug">
+            <button class="sim-tool" type="button" data-ide="pause" disabled title="${t('Parar el sketch en la sentencia que está ejecutando')}">${t('Pausa')}</button>
+            <button class="sim-tool" type="button" data-ide="step" disabled title="${t('Ejecutar una sola sentencia y volver a parar')}">${t('Paso')}</button>
+            <button class="sim-tool" type="button" data-ide="cont" disabled title="${t('Seguir ejecutando hasta el próximo punto de ruptura')}">${t('Continuar')}</button>
+            <span class="ide-debug-line" data-ide="dline"></span>
+            <div class="ide-vars" data-ide="vars" aria-live="polite"></div>
+          </div>
           <div class="ide-editor">
             <pre class="ide-gutter" aria-hidden="true"></pre>
             <div class="ide-code">
@@ -266,20 +273,44 @@ export function createIde(env) {
   const mcuComps = () => (lab() ? lab().comps.filter(c => c.kind === 'mcu') : []);
   const comp = () => mcuComps().find(c => c.id === sel) || null;
 
+  /* ---------- depurador (plan 08 · C-06) ----------
+     El motor ya sabía parar (`mcu.paused`), avanzar una sentencia
+     (`mcu.step()`), respetar puntos de ruptura (`mcu.setBreakpoints()`) y
+     listar las globales (`mcu.globals()`); lo que no existía era la cara.
+     Aquí están los tres botones, la canaleta que se pulsa y el panel de
+     variables. */
+  const bps = new Set();          /* líneas con punto de ruptura */
+  let curLine = 0;                /* línea donde está parado; 0 si corre */
+  let lastDbgKey = '';
+  const mcuOf = () => { const c = comp(); return c ? (runs.get(c.id) || null) : null; };
+  const dlineEl = q('[data-ide="dline"]');
+  const varsEl = q('[data-ide="vars"]');
+  const dBtn = n => q(`[data-ide="${n}"]`);
+
   function paintCode() {
     const src = ta.value;
     hl.innerHTML = highlight(src) + '\n';
     const n = src.split('\n').length;
+    /* La canaleta lleva tres marcas a la vez: el error de compilación, el
+       punto de ruptura y la línea donde está parado el depurador. */
     let g = '';
-    for (let i = 1; i <= n; i++) g += (i === errLine ? `<span class="ide-errln">${i}</span>` : i) + '\n';
+    for (let i = 1; i <= n; i++) {
+      const cls = ['ide-ln'];
+      if (i === errLine) cls.push('err');
+      if (bps.has(i)) cls.push('bp');
+      if (i === curLine) cls.push('cur');
+      g += `<span class="${cls.join(' ')}">${i}</span>\n`;
+    }
     gutter.innerHTML = g;
-    if (errLine) {
-      /* La línea del error se marca por debajo del texto. */
+    if (errLine || curLine) {
+      /* Las bandas van por debajo del texto: el error primero y encima la
+         línea del depurador, que es la que se está mirando. */
       const lines = hl.innerHTML.split('\n');
-      if (lines[errLine - 1] !== undefined) {
-        lines[errLine - 1] = `<span class="ide-errbg">${lines[errLine - 1] || ' '}</span>`;
-        hl.innerHTML = lines.join('\n');
+      for (const [ln, clase] of [[errLine, 'ide-errbg'], [curLine, 'ide-curbg']]) {
+        if (!ln || lines[ln - 1] === undefined) continue;
+        lines[ln - 1] = `<span class="${clase}">${lines[ln - 1] || ' '}</span>`;
       }
+      hl.innerHTML = lines.join('\n');
     }
     syncScroll();
   }
@@ -288,6 +319,83 @@ export function createIde(env) {
     hl.scrollLeft = ta.scrollLeft;
     gutter.scrollTop = ta.scrollTop;
   }
+
+  /* ---------- depurador: estado, variables y botones ---------- */
+  function fmtVal(v) {
+    if (typeof v === 'number') return Number.isInteger(v) ? String(v) : String(Number(v.toFixed(4)));
+    if (typeof v === 'boolean') return v ? 'true' : 'false';
+    if (v && typeof v.length === 'number') {
+      const a = Array.prototype.slice.call(v, 0, 8).map(x => (typeof x === 'number' ? x : JSON.stringify(x)));
+      return '[' + a.join(', ') + (v.length > 8 ? ', …' : '') + ']';
+    }
+    return String(v);
+  }
+
+  function paintVars(m) {
+    if (!m) { varsEl.innerHTML = ''; return; }
+    let list = null;
+    try { list = m.globals(); } catch (_) { list = null; }
+    if (!list || !list.length) {
+      varsEl.innerHTML = `<span class="ide-var-none">${t('Sin variables globales')}</span>`;
+      return;
+    }
+    varsEl.innerHTML = list.map(v =>
+      `<span class="ide-var"><b>${esc(v.name)}</b> ${esc(fmtVal(v.value))}</span>`).join('');
+  }
+
+  /* Se llama desde el bucle; sólo repinta cuando algo cambia de verdad,
+     porque `paintCode()` rehace el resaltado entero. */
+  function syncDebug(force) {
+    const m = mcuOf();
+    const paused = !!(m && m.state === 'running' && m.paused);
+    const line = paused ? (m.line || 0) : 0;
+    const key = `${m ? m.state : 'none'}|${paused}|${line}|${bps.size}`;
+    if (!force && key === lastDbgKey) return;
+    lastDbgKey = key;
+
+    if (dBtn('pause')) dBtn('pause').disabled = !(m && m.state === 'running') || paused;
+    if (dBtn('step')) dBtn('step').disabled = !(m && m.state === 'running');
+    if (dBtn('cont')) dBtn('cont').disabled = !paused;
+    dlineEl.textContent = paused ? t('Parado en la línea {n}', { n: line }) : '';
+    paintVars(paused ? m : null);
+
+    if (line !== curLine) { curLine = line; paintCode(); }
+    else if (force) paintCode();
+  }
+
+  /* Un clic en la canaleta pone o quita un punto de ruptura. */
+  gutter.addEventListener('click', ev => {
+    const el = ev.target && ev.target.closest ? ev.target.closest('.ide-ln') : null;
+    if (!el) return;
+    const n = Number(el.textContent);
+    if (!n) return;
+    if (bps.has(n)) bps.delete(n); else bps.add(n);
+    for (const m of runs.values()) m.setBreakpoints([...bps]);
+    paintCode();
+    syncDebug(true);
+  });
+
+  dBtn('pause').addEventListener('click', () => {
+    const m = mcuOf();
+    if (!m || m.state !== 'running') return;
+    m.paused = true;
+    dirty = true;
+    syncDebug(true);
+  });
+  dBtn('step').addEventListener('click', () => {
+    const m = mcuOf();
+    if (!m || m.state !== 'running') return;
+    m.step();
+    dirty = true;
+    syncDebug(true);
+  });
+  dBtn('cont').addEventListener('click', () => {
+    const m = mcuOf();
+    if (!m) return;
+    m.resume();
+    dirty = true;
+    syncDebug(true);
+  });
 
   function log(html, kind = '') {
     consoleHtml += `<div class="ide-msg ${kind}">${html}</div>`;
@@ -332,7 +440,7 @@ export function createIde(env) {
   function verify(quiet) {
     const c = comp();
     if (!c) return null;
-    const res = compile(ta.value);
+    const res = compile(ta.value, { board: c.board });
     clearLog();
     errLine = 0;
     if (!res.ok) {
@@ -360,9 +468,13 @@ export function createIde(env) {
     const m = attachMcu(() => env.getLab(), c, {
       onSettle: () => { dirty = true; },
       onSerial: text => { appendSerial(text); plotter.push(text, (m.vt || 0) / 1e6); },
-      onWarn: msg => log(`${t('Aviso')}: ${esc(msgOf(msg))}`, 'warn')
+      onWarn: msg => log(`${t('Aviso')}: ${esc(msgOf(msg))}`, 'warn'),
+      /* El depurador necesita que cada sentencia avise de su línea; sin
+         esto, `$ln()` no se emite y los puntos de ruptura no paran nada. */
+      debug: true
     });
     m.speed = SPEEDS[speedIx];
+    m.setBreakpoints([...bps]);
     runs.set(c.id, m);
     m.reset();
     serialText = '';
@@ -457,6 +569,7 @@ export function createIde(env) {
       env.refresh();
     }
     paintState();
+    syncDebug(false);
     if (alive || dirty) raf = requestAnimationFrame(frame);
   }
 
@@ -480,6 +593,7 @@ export function createIde(env) {
     let txt;
     let cls = '';
     if (!m) txt = t('Sin cargar');
+    else if (m.state === 'running' && m.paused) { txt = t('En pausa · línea {n}', { n: m.line || 0 }); cls = 'pause'; }
     else if (m.state === 'running') {
       const secs = (m.vt / 1e6).toFixed(1).replace('.', ',');
       const pct = Math.round(m.lag * 100);
@@ -512,6 +626,17 @@ export function createIde(env) {
   });
   ta.addEventListener('scroll', syncScroll);
   ta.addEventListener('keydown', ev => {
+    /* Punto de ruptura sin ratón (la canaleta no recibe foco): Ctrl+B en la
+       línea donde está el cursor. */
+    if ((ev.ctrlKey || ev.metaKey) && !ev.altKey && (ev.key === 'b' || ev.key === 'B')) {
+      ev.preventDefault();
+      const n = ta.value.slice(0, ta.selectionStart).split('\n').length;
+      if (bps.has(n)) bps.delete(n); else bps.add(n);
+      for (const m of runs.values()) m.setBreakpoints([...bps]);
+      paintCode();
+      syncDebug(true);
+      return;
+    }
     if (ev.key === 'Tab' && !ev.ctrlKey && !ev.altKey) {
       ev.preventDefault();
       const a = ta.selectionStart, b = ta.selectionEnd;

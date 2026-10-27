@@ -1646,6 +1646,35 @@ html[lang="ja"] .pal-grid{grid-template-columns:minmax(0,1fr)}
 }
 .ide-ta::selection{background:rgba(0,151,157,.28);color:transparent}
 .ide-errbg{background:rgba(var(--err-rgb),.16);border-radius:2px}
+
+/* ---------- depurador (plan 08 · C-06) ----------
+   La canaleta es donde se pulsa para poner un punto de ruptura, así que
+   lleva el cursor de dedo. Tres marcas conviven: el error de compilación,
+   el punto de ruptura y la línea donde está parado el sketch. */
+.ide-gutter{cursor:pointer}
+.ide-ln{position:relative}
+.ide-ln.err{color:#fff;background:var(--err);border-radius:3px;padding:0 3px}
+.ide-ln.bp::before{
+  content:'';position:absolute;left:-5px;top:.42em;
+  width:6px;height:6px;border-radius:50%;background:var(--err);
+}
+.ide-ln.cur{color:var(--accent-ink);font-weight:700}
+.ide-curbg{background:rgba(var(--accent-rgb),.18);border-radius:2px;box-shadow:inset 2px 0 0 var(--accent)}
+.ide-debug{
+  display:flex;align-items:center;gap:6px;padding:5px 10px;flex-wrap:wrap;
+  border-bottom:1px solid var(--glass-border);background:var(--glass-1);
+}
+.ide-debug .sim-tool[disabled]{opacity:.4;cursor:default}
+.ide-debug-line{font:500 11.5px var(--mono);color:var(--text-mute)}
+.ide-vars{display:flex;flex-wrap:wrap;gap:5px;margin-left:auto}
+.ide-var{
+  display:inline-flex;align-items:baseline;gap:5px;padding:2px 8px;border-radius:999px;
+  background:var(--glass-2);border:1px solid var(--glass-border);
+  font:500 11.5px var(--mono);color:var(--text);
+}
+.ide-var b{font-weight:600;color:var(--accent-ink)}
+.ide-var-none{font:500 11.5px var(--mono);color:var(--text-mute)}
+.ide-state.pause{color:var(--accent-ink)}
 /* Colores para fondo oscuro (el tema por defecto, medianoche y neón);
    los temas claros (claro y sepia) usan los del IDE 2 tal cual. */
 .ide-c{color:#8a9a9b;font-style:italic}

@@ -82,6 +82,7 @@ const SUITES = [
   { file: 'menu-tree.test.js' },
   { file: 'bus.test.js' },
   { file: 'arduino.test.js' },
+  { file: 'arduino-debug.test.js' },
   { file: 'logic-proof.test.js' },
   { file: 'datasheet.test.js' },
   { file: 'symbology.test.js' },

@@ -27,6 +27,8 @@
    74HC595 los ve uno a uno.
    ============================================================ */
 
+import { boardRuntime } from './boards.js';
+
 /* Patas del Uno con el número que usa el núcleo de Arduino: D0–D13 son
    0–13 y A0–A5 son 14–19 (A0 = 14, igual que en `pins_arduino.h`). */
 export const PWM_PINS = new Set([3, 5, 6, 9, 10, 11]);
@@ -112,8 +114,13 @@ function cString(arr) {
      tone(pin, hz | 0)      empieza o calla un tono
      serial(text)           bytes que salen por el puerto serie
    } */
-export function createMcu(compiled, io = {}) {
+export function createMcu(compiled, io = {}, opts = {}) {
+  /* La placa: la que diga quien monta el micro, o la del sketch
+     compilado, o el Uno (js/digital/arduino/boards.js). */
+  const B = boardRuntime(opts.board || (compiled && compiled.board) || 'uno');
+  const N_IO = B.nIO;
   const mcu = {
+    board: B.board.id,
     vt: 0,                      /* reloj del micro, µs */
     target: 0,
     steps: 0,
@@ -138,17 +145,23 @@ export function createMcu(compiled, io = {}) {
     prog: null,
     speed: 1,                            /* tiempo virtual / tiempo real */
     lag: 1,                              /* fracción de tiempo real que se consigue */
-    io
+    io,
+    /* Depurador: línea actual, puntos de ruptura y pausa. */
+    line: 0,
+    breakpoints: new Set(),
+    paused: false,
+    stepping: false
   };
 
   const wr = (pin, level) => { if (io.write) io.write(pin, level ? 1 : 0); };
   const rd = pin => (io.read ? (io.read(pin) ? 1 : 0) : 0);
 
   const pinOk = (p, what) => {
-    if (!(p >= 0 && p < N_IO)) {
-      /* En el Uno real se ignora en silencio; aquí se avisa, que es
+    if (!(p >= 0 && p < N_IO) || !B.exists.has(p)) {
+      /* En la placa real se ignora en silencio; aquí se avisa, que es
          justo lo que uno quiere saber cuando el LED no se enciende. */
-      warn('{a}({b}): el Uno no tiene esa pata', { a: what, b: p });
+      if (B.board.id === 'uno') warn('{a}({b}): el Uno no tiene esa pata', { a: what, b: p });
+      else warn('{a}({b}): la placa {c} no tiene esa pata', { a: what, b: p, c: B.board.name });
       return false;
     }
     return true;
@@ -199,9 +212,21 @@ export function createMcu(compiled, io = {}) {
       return mcu.vt >= mcu.target || mcu.steps >= mcu.budget || (!mcu.inIsr && pending());
     },
     $arr: makeArray,
+    /* Depurador (plan 08 · C-06): sólo lo llama un sketch compilado con
+       `{ debug: true }`. Apunta la línea y para si toca. */
+    $ln(line) {
+      mcu.line = line;
+      if (mcu.stepping || mcu.breakpoints.has(line)) {
+        mcu.stepping = false;
+        mcu.paused = true;
+        return true;
+      }
+      return false;
+    },
 
     pinMode(p, m) {
       if (!pinOk(p, 'pinMode')) return;
+      if (m === 1 && B.inputOnly.has(p)) warn('pinMode({a}, OUTPUT): en {c} esa pata sólo es entrada', { a: p, c: B.board.name });
       if (m > 2) warn('pinMode({a}, {b}): modo desconocido', { a: p, b: m });
       mcu.mode[p] = m === 1 ? 1 : m === 2 ? 2 : 0;
       mcu.pwm[p] = -1;
@@ -229,9 +254,13 @@ export function createMcu(compiled, io = {}) {
     /* El motor es lógico: no hay tensiones intermedias. Una red a 1 son
        5 V (1023) y a 0 son 0 V (0). Se dice en la ayuda. */
     analogRead(p) {
-      if (p >= 0 && p <= 5) p += 14;
-      if (!(p >= 14 && p <= 19)) { warn('analogRead({a}): sólo A0–A5 son analógicas', { a: p }); return 0; }
-      return rd(p) ? 1023 : 0;
+      if (B.board.adcAlias != null && p >= 0 && p <= 5) p += B.board.adcAlias;
+      if (!B.adc.has(p)) {
+        if (B.board.id === 'uno') warn('analogRead({a}): sólo A0–A5 son analógicas', { a: p });
+        else warn('analogRead({a}): esa pata no es analógica en {c}', { a: p, c: B.board.name });
+        return 0;
+      }
+      return rd(p) ? B.adcMax : 0;
     },
     analogWrite(p, v) {
       if (!pinOk(p, 'analogWrite')) return;
@@ -242,7 +271,7 @@ export function createMcu(compiled, io = {}) {
       v = Math.max(0, Math.min(255, v | 0));
       /* `wiring_analog.c`: 0 y 255 son digitalWrite; en una pata sin PWM,
          por debajo de 128 es LOW y desde 128 HIGH. */
-      if (v === 0 || v === 255 || !PWM_PINS.has(p)) { setOut(p, v >= 128 ? 1 : 0); return; }
+      if (v === 0 || v === 255 || !B.pwm.has(p)) { setOut(p, v >= 128 ? 1 : 0); return; }
       mcu.pwm[p] = v;
       const level = v >= 128 ? 1 : 0;
       mcu.out[p] = level;
@@ -490,6 +519,7 @@ export function createMcu(compiled, io = {}) {
   /* Avanza `dtMs` de tiempo real. Devuelve el estado. */
   mcu.run = function run(dtMs) {
     if (mcu.state !== 'running' || !mcu.gen) return mcu.state;
+    if (mcu.paused) return 'paused';
     const want = Math.max(0, dtMs) * 1000 * mcu.speed;
     const start = mcu.vt;
     mcu.target = mcu.vt + want;
@@ -500,6 +530,7 @@ export function createMcu(compiled, io = {}) {
         runIsrs();
         const r = mcu.gen.next();
         if (r.done) { mcu.state = 'done'; break; }
+        if (mcu.paused) break;
       }
       runIsrs();
     } catch (e) {
@@ -512,6 +543,33 @@ export function createMcu(compiled, io = {}) {
     mcu.lag = want > 0 ? Math.min(1, (mcu.vt - start) / want) : 1;
     return mcu.state;
   };
+
+  /* Depurador: seguir, avanzar una sentencia, puntos de ruptura. */
+  mcu.resume = function resume() { mcu.paused = false; mcu.stepping = false; };
+  mcu.step = function step() {
+    if (mcu.state !== 'running' || !mcu.gen) return mcu.state;
+    mcu.paused = false;
+    mcu.stepping = true;
+    /* Corre hasta la sentencia siguiente (como mucho, el presupuesto de
+       un fotograma). */
+    mcu.target = mcu.vt + 1e12;
+    mcu.steps = 0;
+    try {
+      while (!mcu.paused && mcu.steps < FRAME_STEPS) {
+        const r = mcu.gen.next();
+        if (r.done) { mcu.state = 'done'; break; }
+      }
+    } catch (e) {
+      mcu.state = 'error';
+      mcu.error = e instanceof SketchError ? { ...msgOf(e.key, e.params), line: e.line } : { ...msgOf('error interno: {a}', { a: e && e.message }), line: 0 };
+    }
+    mcu.target = mcu.vt;
+    return mcu.paused ? 'paused' : mcu.state;
+  };
+  mcu.setBreakpoints = lines => { mcu.breakpoints = new Set((lines || []).map(Number).filter(n => n > 0)); };
+  /* Las variables globales del sketch (las que el compilador sacó como
+     `v_nombre`): base para el panel de variables. */
+  mcu.globals = () => (mcu.prog && mcu.prog.$globals ? mcu.prog.$globals() : null);
 
   mcu.stop = function stop() {
     for (const p of [...mcu.tones.keys()]) stopTone(p);

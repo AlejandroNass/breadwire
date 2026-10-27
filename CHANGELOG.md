@@ -5,6 +5,35 @@ detallado —qué hace cada entorno, qué está probado, qué falta y qué está
 roto— está en **`planes/ESTADO.md`**; cómo funciona por dentro, en
 `docs/PROYECTO.md`; las reglas para tocar el código, en `AGENTS.md`.
 
+## 27 de octubre de 2026 · depurador del sketch (plan 08 · C-06)
+
+Se puede parar un sketch de Arduino, avanzar sentencia a sentencia y ver cómo
+cambian sus variables. Es lo que Wokwi cobra y lo que hace falta para entender
+por qué un `if` no entra.
+
+- **«Pausa», «Paso» y «Continuar»** en una barra encima del código, y se apagan
+  solos cuando no sirven.
+- **Puntos de ruptura** con un clic en la canaleta, o **Ctrl+B** en la línea del
+  cursor. La canaleta no recibe foco (es `aria-hidden`), así que el atajo no es
+  un extra: sin él, los puntos de ruptura serían sólo de ratón.
+- **La línea donde se para** se marca en la canaleta y en el código, con el
+  color de acento y sin taparse con la marca del error de compilación.
+- **Panel de variables**: pastillas con el nombre y el valor de cada global,
+  refrescadas al parar y en cada paso.
+
+Dos cosas que estaban mal y se han arreglado de paso:
+
+- El compilador **nunca emitía `$globals`**, así que `mcu.globals()` devolvía
+  `null` siempre: el panel de variables no tenía de dónde leer. Ahora cada
+  programa expone sus globales con nombre y valor.
+- El IDE compilaba **sin `debug`**, y sin eso el compilador no emite `$ln()`:
+  el motor de depuración estaba terminado y los puntos de ruptura no paraban
+  nada. El IDE sube ahora con `debug: true`.
+
+Pruebas: `tests/arduino-debug.test.js` (13) y `tools/t-debug.cjs` (15). La
+primera comprueba además lo que el navegador no puede: que con `debug` el reloj
+virtual avanza exactamente igual que sin él.
+
 ## 27 de octubre de 2026 · modo aula: se añadió y se retiró el mismo día
 
 Se hizo entero —interruptor en el engranaje, tecla `F`, `?aula=1`, rótulos del

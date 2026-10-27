@@ -32,7 +32,10 @@ export function attachMcu(labOf, comp0, hooks = {}) {
     if (c._mcu !== mcu) c._mcu = mcu;
     return c;
   };
-  const compiled = compile(comp0.code || '');
+  /* La placa va en la pieza (`comp.board`: uno | esp32 | pico); sin ella,
+     el Uno de siempre (js/digital/arduino/boards.js). Con `hooks.debug` cada
+     sentencia avisa de su línea (`$ln`) y el depurador puede parar. */
+  const compiled = compile(comp0.code || '', { board: comp0.board, debug: !!hooks.debug });
   let quiet = 0;          /* escrituras durante el reset: un solo settle al final */
   let dirty = false;
 
@@ -60,7 +63,7 @@ export function attachMcu(labOf, comp0, hooks = {}) {
     warn: msg => { if (hooks.onWarn) hooks.onWarn(msg); }
   };
 
-  const mcu = createMcu(compiled, io);
+  const mcu = createMcu(compiled, io, { board: comp0.board });
   comp0._mcu = mcu;
   mcu.compId = id;
   mcu.compiled = compiled;

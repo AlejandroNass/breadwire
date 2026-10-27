@@ -21,8 +21,8 @@ manda el código y se anota.
 | Qué | Cuánto | Cómo se mide |
 | --- | --- | --- |
 | Páginas | **12** | `ls *.html` |
-| Suites | **73 · 1 622 comprobaciones · 0 fallos** | `node tools/test.js` (662 s) |
-| Sondas de navegador | **71 activas** (+2 de `dist/`) · **70 en verde** | `node tools/run-probes.cjs` |
+| Suites | **74 · 1 636 comprobaciones · 0 fallos** | `node tools/test.js` (519 s) |
+| Sondas de navegador | **72 activas** (+2 de `dist/`) · **71 en verde** | `node tools/run-probes.cjs` |
 | Paquete publicado | **263 ficheros** | `find dist -type f \| wc -l` |
 | Integrados del entorno digital | **119** con símbolo propio | `LAB_CHIPS` |
 | Plantillas | **22**: 4 digitales + 18 de los otros entornos | `ejemplos/index.json`, `ejemplos/entornos.json` |
@@ -64,6 +64,7 @@ no está en esta tabla.
 | Compilador de Arduino a JavaScript con biblioteca de funciones soportadas | `js/digital/arduino/compiler.js` | `arduino.test.js` 30 |
 | Blockly: bloques que generan el mismo C++ que compila el simulador | `js/digital/arduino/blocks.js` | `blocks.test.js` 15 · `t-blocks` 10 |
 | Trazador serie | `js/digital/arduino/plotter.js` | `plotter.test.js` 5 |
+| **Depurador del sketch**: pausa, paso a paso, puntos de ruptura (clic en la canaleta o Ctrl+B), línea actual y panel de variables globales | `js/digital/arduino/ide.js` + `runtime.js` + `$globals` del compilador | **`arduino-debug.test.js` 13 · `t-debug` 15** |
 | Simulador analógico: continua, transitorio, osciloscopio, polímetro, generador | `js/sim/` | `transient.test.js` 13 · `t-scope` 16 · `t-gizmo` 8 |
 | Análisis de circuitos (entorno 4): CC, CA con fasores, Thévenin, potencia compleja, barrido con **diagrama de Bode** | `circuitos.html`, `js/circuitos/` | 21 casos del motor · RC: corte 1 591,3 Hz (teórico 1 591,5) · RLC: ancho de banda 31,8 Hz = R/2πL |
 | Una sola representación analógica con puente entre modelos | `js/analog/convert.js` (`simToNetlist`, `netlistToSim`) | `analog-convert.test.js` 15: los 8 ejemplos van y vuelven midiendo igual |
@@ -172,7 +173,7 @@ micro; `arduino.test.js` 30). Y `js/embed.js` lo importan `js/sim/app.js` y
 
 ## 3. Lo que falta
 
-### 3.0 El mapa: 35 tareas en seis planes
+### 3.0 El mapa: 34 tareas en seis planes
 
 Sólo quedan **seis ficheros de plan vivos**, y esto es todo lo que tienen
 dentro. Los planes 01, 02 y 05 se borraron por cerrados (§5).
@@ -183,13 +184,14 @@ dentro. Los planes 01, 02 y 05 se borraron por cerrados (§5).
 | **04** · el asistente | el banco con claves reales · B-11 cuota · B-10 WebLLM · B-12 más tipos de proyecto | **4** | banco (tuyo) · B-11 ◑ · B-10 ❌ · B-12 ❌ |
 | **06** · qué añadir | A: N-03, N-06 · B: N-11, N-13, N-17, N-07, N-08, N-18, N-12, N-09 · C: N-02, N-14, N-16 | **13** | 6 con el módulo ya escrito y sin conectar · N-06 y N-07 ◑ · 3 a largo plazo |
 | **07** · escalabilidad | E-01 carga · E-02 caché · E-05 Supabase · E-06 partir `translator.js` · E-07 tipos | **5** | E-01 🔴 · E-02 ◑ · E-05 ◑ (tuyo) · E-06 ❌ · E-07 ◑ (decisión) |
-| **08** · competencia | C-06 depurador · C-10 corriente en 3D | **2** | los dos ◑: el motor está hecho, falta la cara |
+| **08** · competencia | C-10 corriente en 3D | **1** | ◑: el dato llega calculado, falta la vista |
 | **09** · interfaces | IF-02 esqueleto · IF-03 misiones · IF-04 barra · IF-05 ayuda · IF-06 3D escaparate · IF-08 brillo del LED | **6** | IF-02 e IF-06 ❌ · los otros cuatro ◑ |
 
-**Lo que más se nota y menos cuesta**, si hay que elegir tres: el **depurador**
-(08 · C-06, el motor ya está escrito), el **selector de placa** (06 · N-07, el
-compilador ya lo soporta) y **conectar el 555** (06 · N-17, la pieza ya está
-modelada). Los tres son de días y los tres se ven en pantalla.
+**Lo que más se nota y menos cuesta**, si hay que elegir tres: el **selector de
+placa** (06 · N-07, el compilador ya lo soporta), **conectar el 555** (06 ·
+N-17, la pieza ya está modelada) y **las versiones** (06 · N-11, `versions.js`
+ya está escrito). Los tres son de días y los tres se ven en pantalla. El
+**depurador** era el cuarto y ya está hecho (C-06, `t-debug` 15).
 
 ### 3.1 Depende de ti
 
@@ -225,7 +227,6 @@ Ordenado por lo que rinde. Cada uno tiene su diseño en el plan que se cita.
 | Qué | Plan | Tamaño | Nota |
 | --- | --- | --- | --- |
 | Conectar las bases de §2 (versiones, lecciones, 555, catálogo de piezas, Wokwi, paquete de clase) | 06 | días cada una | Es el trabajo con mejor relación esfuerzo/valor: el código ya está escrito |
-| Depurador del sketch en el IDE (marcar líneas, paso a paso, variables) | 08 · C-06 | días | **El motor está hecho y sin interfaz**: `runtime.js` ya tiene `paused`, `step()`, `setBreakpoints()` y `globals()` (líneas 547–572) y nadie los llama. Falta la cara: botones, canaleta con la línea actual y panel de variables |
 | Selector «Placa» en el IDE (ESP32 y Pico) | 06 · N-07 | días | El registro de placas y el compilador ya lo soportan; falta dibujarlas en la protoboard |
 | Galería pública con moderación | 03 · T1 | 2–3 días | Ya hay `is_public`; falta el botón «Denunciar» y aplicar `0002` |
 | Clases para profesores | 03 · T4 | 1–2 semanas | Necesita `0002` aplicado |
@@ -362,6 +363,14 @@ no se pierde cobertura.
 
 ## 7. Registro de cambios
 
+- **2026-10-27 (tarde, 6)**: **C-06, el depurador, hecho**. Pausa, paso a paso,
+  puntos de ruptura (clic en la canaleta o Ctrl+B), línea actual marcada y panel
+  de variables en el IDE de Arduino. `arduino-debug.test.js` 13 ok y `t-debug`
+  15 ok. Dos cosas que el plan daba por hechas y no lo estaban: el compilador
+  **no emitía `$globals`** (el panel no tenía de dónde leer) y el IDE compilaba
+  **sin `debug`**, así que los puntos de ruptura no paraban nada. El mapa baja a
+  **34 tareas**; del plan 08 queda sólo C-10. Cifras medidas hoy: 74 suites ·
+  1 636 ok (519 s), 72 sondas.
 - **2026-10-27 (tarde, 5)**: **el modo aula se retira y se borra**, a petición
   del dueño. Fuera `js/aula.js`, sus dos bloques de CSS, cuatro claves de idioma,
   la sonda `t-aula` y su entrada en la tabla, y la sección IF-07 del plan 09. El
