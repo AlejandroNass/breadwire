@@ -63,7 +63,13 @@ semanas.
   Actions muestra el job `rapido` en verde.
 - **Prueba**: clonar el repo en otra carpeta y correr `node tools/test.js --fast` ahí.
 
-## U-02 · Copia fuera del disco de lo que git no guarda ⛔ (dueño)
+## U-02 · Copia fuera del disco de lo que git no guarda ◑ (hecha, falta que suba)
+- **Hecho el 26 oct (noche)**: `C:\Users\Alejandro\OneDrive\breadwire-respaldo\`
+  con `.workbuddy-ai/` y `backup/` (**460 ficheros, 12 MB**) y un `LEEME.txt` que
+  explica qué es y cómo se restaura. **Falta lo que no se puede comprobar desde
+  aquí**: OneDrive no estaba corriendo (ni proceso ni carpeta `Documents` con
+  contenido), así que la copia todavía **no ha salido del disco**. Se da por
+  buena cuando aparezca en `onedrive.live.com`.
 - **Por qué**: `.workbuddy-ai/memory/`, `planes/` (sí entra en git) y, sobre
   todo, `.workbuddy-ai/` y `backup/` **no** entran en git a propósito. La memoria
   de trabajo del proyecto es tan valiosa como el código para retomar.
@@ -210,7 +216,7 @@ U-10                       (decisión, ver plan 07)
 | Tarea | Estado | Evidencia |
 | --- | --- | --- |
 | U-01 · commit + remoto | ✅ | `git remote -v` con `origin`; `master` y `v1.0.0-beta.1` en el remoto; clon limpio en `%TEMP%` → 71/71 · 1614 ok (tras `dcc562c`) |
-| U-02 · copia fuera del disco | 🔴 bloqueado | decisión y disco del dueño |
+| U-02 · copia fuera del disco | ◑ hecha, sin subir | `OneDrive\breadwire-respaldo\` con `.workbuddy-ai/` + `backup/` (460 ficheros, 12 MB) y `LEEME.txt`; OneDrive no estaba corriendo, así que aún no ha salido de `C:` |
 | U-03 · icono de Plantillas | ✅ | `t-home` 23 ok |
 | U-04 · publicar | 🟠 bloqueado | cuenta de Vercel |
 | U-05 · medir | ✅ código | `js/metrics.js` con los cinco eventos (`entorno_abierto`, `traduccion_hecha`, `plantilla_abierta`, `bot_usado`, `proyecto_exportado`) y la línea legal en `privacidad.html`. Sin proveedor configurado no hace ni una petición; el panel de analítica es del dueño |
