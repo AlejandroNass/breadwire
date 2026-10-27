@@ -104,8 +104,21 @@ semanas.
   con el `home.css` del último commit da 2 fallos (332 px, 423 px de alto);
   con el arreglo, 14 ok. **Falta regenerar `dist/`** antes de publicar.
 
-## U-04 · Publicar una versión pública (aunque sea beta) ⛔ (dueño)
-- **Preparado el 26 oct (noche), falta sólo la cuenta**: se midió lo que la
+## U-04 · Publicar una versión pública (aunque sea beta) ✅
+- **Publicado el 27 oct (00:10)**: **`https://breadwire-beta.vercel.app`**.
+  Verificado desde fuera: `/` → 308 → `/home.html`, **12/12 páginas 200**
+  (`circuitos.html` incluida), `sw.js` y `manifest.webmanifest` 200, `vendor/`,
+  `css/`, `js/`, `icons/` y `ejemplos/` 200, CSP presente, y **0 fugas**:
+  `planes/`, `docs/`, `tests/`, `tools/` y `AGENTS.md` dan **404**.
+  `home.html` publicado es byte a byte igual al local.
+- **Un defecto menor, ya arreglado sin commitear**: los cuatro enlaces del pie
+  miden 17 px de alto y la regla pide 40 (`t-home` en producción: 22 ok, 1
+  fallo). El `min-height:40px` de `.lnd-school-foot a` está en el `css/home.css`
+  local del otro agente y saldrá con su próximo commit.
+- **Dominio**: el bonito, `breadwire.vercel.app`, lo tiene un despliegue **viejo
+  y público** del mismo proyecto (home de 18 KB, sin `digital.html`). Decidir si
+  se borra para liberarlo.
+- **Preparado el 26 oct (noche), antes de publicar**: se midió lo que la
   primera publicación habría roto y se cerró (`5034892`).
   - `tools/build-deploy.js` **no copiaba `circuitos.html`** y `home.html` la
     enlaza cuatro veces: 404 en el sitio publicado. Añadida a `FILES`; `dist/`
@@ -232,7 +245,7 @@ U-10                       (decisión, ver plan 07)
 | U-01 · commit + remoto | ✅ | `git remote -v` con `origin`; `master` y `v1.0.0-beta.1` en el remoto; clon limpio en `%TEMP%` → 71/71 · 1614 ok (tras `dcc562c`) |
 | U-02 · copia fuera del disco | ◑ hecha, sin subir | `OneDrive\breadwire-respaldo\` con `.workbuddy-ai/` + `backup/` (460 ficheros, 12 MB) y `LEEME.txt`; OneDrive no estaba corriendo, así que aún no ha salido de `C:` |
 | U-03 · icono de Plantillas | ✅ | `t-home` 23 ok |
-| U-04 · publicar | 🟠 todo listo, falta la cuenta | `dist/` con `circuitos.html` (252 ficheros), `vercel.json` sirviendo `dist` y no la raíz, auditoría 12/12 y sondas del paquete 2/2. Sólo falta importar el repo en Vercel |
+| U-04 · publicar | ✅ | `https://breadwire-beta.vercel.app`: 12/12 páginas 200, `planes/` y `docs/` 404, CSP puesto. Queda un defecto de 17 px en los enlaces del pie, ya arreglado en el CSS local sin commitear |
 | U-05 · medir | ✅ código | `js/metrics.js` con los cinco eventos (`entorno_abierto`, `traduccion_hecha`, `plantilla_abierta`, `bot_usado`, `proyecto_exportado`) y la línea legal en `privacidad.html`. Sin proveedor configurado no hace ni una petición; el panel de analítica es del dueño |
 | U-06 · `AGENTS.md` | ✅ | reescrito (backend opcional, `vendor/`, cifras medidas al cierre) |
 | U-07 · sondas visuales | ✅ | `t-visual`: 16/16 (8 pantallas × 2 tamaños); con `BW_VISUAL_BREAK=1` fallan las 16 |
