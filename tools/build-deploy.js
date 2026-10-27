@@ -208,8 +208,30 @@ function main() {
      `dist/`**, que no se versiona. Las dos son públicas por diseño (viajan al
      navegador de cualquiera); lo que protege los datos son las políticas RLS.
      Si faltan, se publica en modo local y se dice en el resumen. */
-  const cloudUrl = (process.env.SUPABASE_URL || '').trim();
-  const cloudKey = (process.env.SUPABASE_ANON_KEY || '').trim();
+  /* Las claves se pueden dar de dos formas, por orden de prioridad:
+       1. variables de entorno SUPABASE_URL / SUPABASE_ANON_KEY;
+       2. `supabase/cloud.json`, que viaja en el repositorio.
+     La segunda existe porque el panel de Vercel no siempre deja llegar a la
+     página de variables del proyecto. Da igual cuál se use: las dos claves son
+     públicas por diseño y viajan al navegador de cada visitante; lo que protege
+     los datos son las políticas RLS. El archivo NO se publica: `supabase/` no
+     está en `FILES` ni en `DIRS`, así que se queda en el repositorio. */
+  let cloudUrl = (process.env.SUPABASE_URL || '').trim();
+  let cloudKey = (process.env.SUPABASE_ANON_KEY || '').trim();
+  let cloudFrom = 'variables de entorno';
+  if (!cloudUrl && !cloudKey) {
+    const jsonPath = path.join(root, 'supabase', 'cloud.json');
+    if (fs.existsSync(jsonPath)) {
+      try {
+        const j = JSON.parse(fs.readFileSync(jsonPath, 'utf8'));
+        cloudUrl = String(j.url || '').trim();
+        cloudKey = String(j.anonKey || '').trim();
+        cloudFrom = 'supabase/cloud.json';
+      } catch (e) {
+        console.error('ERROR: supabase/cloud.json no es JSON válido (' + e.message + '). Se publica sin nube.');
+      }
+    }
+  }
   let cloud = 'sin configurar (modo local)';
   if (cloudUrl || cloudKey) {
     if (!cloudUrl || !cloudKey) {
@@ -228,7 +250,7 @@ function main() {
           'Se publica sin nube.');
       } else {
         fs.writeFileSync(cfgPath, despues, 'utf8');
-        cloud = cloudUrl;
+        cloud = cloudUrl + '  (' + cloudFrom + ')';
       }
     }
   }

@@ -1,0 +1,5 @@
+{
+  "_leeme": "Las dos claves PUBLICAS del proyecto de Supabase. Viajan al navegador de cada visitante: lo que protege los datos son las politicas RLS de supabase/migrations/0001_init.sql, no el secreto. La clave service_role NO va aqui y no debe salir de Supabase. Este archivo no se publica: supabase/ no esta en FILES ni en DIRS de tools/build-deploy.js.",
+  "url": "https://rmiucqnqducjzfeooywg.supabase.co",
+  "anonKey": "sb_publishable_8nI3-zoML9cQ9jhtXU3iQA_hz-8mjNn"
+}
