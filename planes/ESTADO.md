@@ -114,7 +114,7 @@ no está en esta tabla.
 | La puerta: bienvenida + «Entrar» + «Seguir sin cuenta», una sola vez por navegador | `login.html`, `css/login.css` | `t-account` 35 · `t-buttons` · Chrome contra el sitio |
 | **La puerta como paso 1 de cada visita**: cualquier página abierta sin pasar por ella vuelve a `login.html` (antes sólo `/` estaba redirigido y `home.html` entraba directo) | `js/gate.js` (script clásico en el `<head>` de las 8 páginas de la app) | **`t-gate` 17** |
 | Nunca abrir vacío: tarjeta «Empieza por aquí» en esquema, 2D y 3D | `js/editor/rendering.js` | `t-empty` 12 |
-| **Modo aula**: tecla `F`, interruptor en el engranaje, rótulos de las patas un 40 % más grandes, asistente escondido | `js/aula.js`, `js/shell.js`, `css/shell.css` | **`t-aula` 23** |
+| **Modo aula**: tecla `F`, interruptor en el engranaje, rótulos de las patas un 40 % más grandes, asistente escondido | `js/aula.js`, `js/theme.js`, `css/shell.css` | **`t-aula` 26** |
 | Doce temas con contraste comprobado y «Color propio» | `js/theme.js`, `css/theme.css` | `t-a11y` 13 |
 | Sistema de diseño escrito a partir de los tokens reales | `docs/DISENO.md` | — (documento) |
 | 12 páginas sin errores de consola ni 404 | — | `audit-pages` 12/12 · `t-a11y` |
@@ -233,7 +233,7 @@ Ordenado por lo que rinde. Cada uno tiene su diseño en el plan que se cita.
 | Corriente en el 3D y brillo del LED en el Traductor | 08 · C-10 · 09 · IF-08 | días | Toca `translator.js` y `js/protoboard/`: con sus 36 pruebas delante |
 | IF-02 · esqueleto común de las 12 páginas | 09 | semanas | Hay 5 clases de cabecera distintas; unificarlas es el primer paso |
 | IF-06 · el 3D como escaparate (cámara automática + captura PNG) | 09 | días | Es el momento «guau» y hoy hay que ir a buscarlo |
-| Modo aula: contraste con mucha luz y «modo examen» de los retos | 09 · IF-07 | días | El interruptor, la tecla y los rótulos **ya están** (`t-aula` 23). Esto es lo que el plan pedía además y no es lo mismo que proyectar: el contraste es un tema más y el examen es una decisión de producto |
+| Modo aula: contraste con mucha luz y «modo examen» de los retos | 09 · IF-07 | días | El interruptor, la tecla y los rótulos **ya están** (`t-aula` 26). Esto es lo que el plan pedía además y no es lo mismo que proyectar: el contraste es un tema más y el examen es una decisión de producto |
 | E-01 · adelgazar la carga | 07 | días | Los diccionarios (188 KB + 192 KB) se cargan siempre |
 | E-06 · partir `translator.js` | 07 | semanas | Exige congelar antes los 60 casos como *golden* |
 | R5 · PCB de una cara | 03 | semanas | Base en `js/pcb/board.js` |
@@ -344,9 +344,16 @@ sobre U-07: la sonda visual está en rojo hoy por las referencias, no por el CSS
 
 ## 7. Registro de cambios
 
+- **2026-10-27 (tarde, 3)**: **el modo aula no existía en tres páginas**.
+  `home.html`, `protoboard3d.html` y `projects.html` montan la tuerca con
+  `initTheme()` directo y no pasan por `js/shell.js`, que es donde estaba el
+  arranque: ni interruptor ni tecla `F`. Ahora `initAula()` se llama desde
+  `initTheme()` y `js/aula.js` no importa nada. `t-aula` sube a **26** con una
+  sección §E que recorre las ocho páginas — el fallo era de «una página nueva
+  que se olvida», así que la prueba tenía que ser por página.
 - **2026-10-27 (tarde, 2)**: **IF-07 cerrado**. El interruptor «Modo aula» vive
-  al final del engranaje (`registerSettingsSection`, la cabecera del grupo *es*
-  el interruptor, con píldora «Encendido/Apagado»); la tecla `F` y el
+  al final del engranaje (la cabecera del grupo *es* el interruptor, con píldora
+  «Encendido/Apagado»); la tecla `F` y el
   interruptor se avisan entre sí. `t-aula` pasa de 14 a **23**. Y un fallo de
   despliegue que valía la pena anotar: el commit anterior llevaba `js/aula.js`
   pero **no** la línea de `js/shell.js` que lo arranca, así que en Vercel el

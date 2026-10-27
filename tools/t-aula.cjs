@@ -236,6 +236,45 @@ const pulsarF = async page => {
     await ctx.close();
   }
 
+  /* ---------- E · las ocho páginas ----------
+     `home.html`, `protoboard3d.html` y `projects.html` montan la tuerca por su
+     cuenta (`initTheme()` directo) y **no** pasan por `js/shell.js`. Cuando el
+     arranque del modo aula vivía allí, en esas tres ni había interruptor ni la
+     tecla hacía nada. Esta sección existe para que eso no vuelva. */
+  console.log('\nE · las ocho páginas');
+  {
+    const PAGINAS = ['home.html', 'index.html', 'protoboard.html', 'protoboard3d.html',
+      'simulador.html', 'digital.html', 'circuitos.html', 'projects.html'];
+    const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+    await ctx.addInitScript(seed);
+    const page = await ctx.newPage();
+    const sinGrupo = [], sinTecla = [], conError = [];
+    page.on('pageerror', e => conError.push(e.message));
+
+    for (const pg of PAGINAS) {
+      await page.goto(BASE + '/' + pg, { waitUntil: 'load' });
+      await page.waitForTimeout(1300);
+      const hay = await page.evaluate(() => {
+        const g = document.getElementById('themeGear');
+        if (g && g.getAttribute('aria-expanded') !== 'true') g.click();
+        return !!document.querySelector('[data-group="aula"]');
+      });
+      if (!hay) sinGrupo.push(pg);
+
+      await pulsarF(page);
+      const on = await page.evaluate(() => document.documentElement.classList.contains('bw-aula'));
+      if (!on) sinTecla.push(pg);
+      /* Se apaga para que la página siguiente empiece limpia. */
+      await pulsarF(page);
+    }
+
+    check('las ocho páginas traen el interruptor', sinGrupo.length === 0, sinGrupo);
+    check('y en las ocho la tecla F enciende', sinTecla.length === 0, sinTecla);
+    check('sin un solo error de página', conError.length === 0, conError);
+
+    await ctx.close();
+  }
+
   await browser.close();
   console.log('');
   console.log(`Resultado: ${ok} ok, ${bad} fallidos`);

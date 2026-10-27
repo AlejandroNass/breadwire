@@ -65,6 +65,13 @@ además incluye un simulador analógico y un entorno de electrónica digital.
    vive en `sessionStorage`, así que **la puerta es el paso 1 de cada visita**;
    `breadwire.welcome.v1` (en `localStorage`) sólo decide si saluda.
 
+10. **No todas las páginas pasan por `js/shell.js`.** Tres (`home.html`,
+   `protoboard3d.html` y `projects.html`) montan la tuerca llamando a
+   `initTheme()` directamente. Cualquier arranque «de toda la aplicación» va en
+   `initTheme()`, **no** en `initShell()`, o se queda fuera de esas tres sin que
+   nada avise. Costó el modo aula entero: existía y en tres páginas no había ni
+   interruptor ni tecla. `t-aula` §E recorre las ocho para vigilarlo.
+
 ## 3. Cómo se arranca
 
 ```bash

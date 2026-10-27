@@ -11,9 +11,13 @@
    la interfaz, agranda los rótulos de las patas y esconde el
    asistente. Falta (ver planes/ESTADO.md §3.1): el contraste para
    mucha luz y el «modo examen» de los retos.
-   ============================================================ */
 
-import { registerSettingsSection } from './theme.js';
+   Este módulo **no importa nada**: el interruptor del engranaje lo
+   cuelga `js/theme.js`, que es quien construye el panel. Se hace así
+   porque tres páginas (portada, 3D y proyectos) montan la tuerca por su
+   cuenta y no pasan por `js/shell.js`; si el arranque viviera allí, en
+   esas tres la tecla `F` y el interruptor no existirían.
+   ============================================================ */
 
 export const AULA_KEY = 'wireboard.aula.v1';
 
@@ -46,7 +50,6 @@ export function initAula() {
   let q = null;
   try { q = new URLSearchParams(location.search).get('aula'); } catch (_) { q = null; }
   instalarTecla();
-  montarInterruptor();
   if (q === '1') return setAula(true);
   if (q === '0') return setAula(false);
   if (aulaOn()) document.documentElement.classList.add('bw-aula');
@@ -83,11 +86,10 @@ function instalarTecla() {
 
 /* ---------- el interruptor del engranaje ----------
    La cabecera del grupo **es** el interruptor, sin acordeón: un clic y
-   la clase está puesta. Se hace así, y no con un grupo plegable, por dos
-   razones. Una, que el panel del engranaje engancha el acordeón a las
-   cabeceras que existen cuando se construye, y este grupo puede llegar
-   después (la portada monta la tuerca desde `js/editor/main.js`); una
-   cabecera que no se abre nunca sería peor que ninguna. Y dos, que el
+   la clase está puesta. Se hace así, y no con un grupo plegable, porque
+   `js/theme.js` cuelga este grupo **después** de enganchar el acordeón a
+   las cabeceras, así que la nuestra no lo tiene; una cabecera que parece
+   desplegable y no despliega nada sería peor que ninguna. Y porque el
    estado se lee de un vistazo, que es de lo que va el modo aula.
 
    El texto va en español y lo traduce el observador de `js/i18n.js`,
@@ -95,7 +97,9 @@ function instalarTecla() {
    se alternan con `hidden` para no reescribir texto ya traducido. */
 const AULA_ICO = '<svg class="dd-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="12" rx="2"/><path d="M12 16.5v3"/><path d="M8.5 19.5h7"/></svg>';
 
-function buildAulaSection() {
+/* La cuelga `js/theme.js` al final del panel. Devuelve el nodo o `null`
+   si no hay DOM (pruebas en node). */
+export function buildAulaSection() {
   if (typeof document === 'undefined' || typeof document.createElement !== 'function') return null;
 
   const group = document.createElement('div');
@@ -133,11 +137,4 @@ function buildAulaSection() {
 
   group.appendChild(head);
   return group;
-}
-
-let interruptorPuesto = false;
-function montarInterruptor() {
-  if (interruptorPuesto) return;
-  interruptorPuesto = true;
-  registerSettingsSection(buildAulaSection);
 }

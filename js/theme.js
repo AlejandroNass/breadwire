@@ -16,6 +16,11 @@
 
 import { buildLangSection } from './i18n.js';
 import { buildHelpSection } from './help.js';
+/* El modo aula se arranca desde aquí y no desde `js/shell.js`: tres páginas
+   (portada, 3D y proyectos) montan la tuerca por su cuenta, sin pasar por la
+   cabecera compartida, y allí la tecla `F` y el interruptor no existían.
+   `js/aula.js` no importa este módulo, así que no hay círculo. */
+import { initAula, buildAulaSection } from './aula.js';
 
 export const THEME_KEY = 'wireboard.theme.v1';
 /* Paleta de acentos permitida (estricta). */
@@ -419,6 +424,11 @@ function buildUI(opts) {
     head.setAttribute('aria-expanded', String(open));
   }));
 
+  /* El modo aula va el último y **después** del acordeón, a propósito: su
+     cabecera es el interruptor y no debe plegarse. Se comprueba que no esté
+     ya para que una segunda llamada a `initTheme()` no lo duplique. */
+  if (!pop.querySelector('[data-group="aula"]')) attachSection(buildAulaSection);
+
   const all = sel => (typeof pop.querySelectorAll === 'function'
     ? Array.prototype.slice.call(pop.querySelectorAll(sel)) : []);
 
@@ -637,6 +647,9 @@ function maybeStartAccount() {
    que sigue aquí—, así que «Mis proyectos» funciona igual. */
 
 export function initTheme(opts) {
+  /* Lo primero, antes de pintar el panel: así la clase `bw-aula` ya está
+     puesta cuando aparece la interfaz y no se ve el salto de tamaño. */
+  try { initAula(); } catch (_) { /* sin almacén o sin DOM */ }
   current = readStored();
   applyThemeVars();
   try { ui = buildUI(opts); } catch (_) { ui = null; }

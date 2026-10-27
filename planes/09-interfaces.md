@@ -145,7 +145,7 @@ largo se fue al `title`, en los tres idiomas.
 
 ## 7. IF-07 · Modo Aula (pantalla grande)
 
-**Estado: ✅.** Cerrado el 27 oct, con `t-aula` **23 ok**:
+**Estado: ✅.** Cerrado el 27 oct, con `t-aula` **26 ok**:
 
 - **Tres puertas, un solo estado**: la tecla `F`, `?aula=1` / `?aula=0` y el
   **interruptor del engranaje**. Da igual por dónde se entre: la clase
@@ -160,13 +160,18 @@ largo se fue al `title`, en los tres idiomas.
 - **El asistente desaparece**, también si se abre con Ctrl+K estando encendido.
 - **El interruptor** es la cabecera del grupo «Modo aula», al final del
   engranaje, con el estado en palabras («Encendido» / «Apagado») en vez de un
-  punto de color: esto se mira desde el fondo de un aula. Se cuelga con
-  `registerSettingsSection()`, que es el mismo camino que usan la Cuenta y el
-  Asistente, así que no hay que tocar el acordeón del panel. **La cabecera es
-  el interruptor, sin acordeón**, por una razón concreta: el panel engancha el
-  acordeón a las cabeceras que existen cuando se construye, y este grupo puede
-  llegar después (la portada monta la tuerca desde `js/editor/main.js`); una
-  cabecera que no se abre nunca sería peor que ninguna.
+  punto de color: esto se mira desde el fondo de un aula. **La cabecera es el
+  interruptor, sin acordeón**: `js/theme.js` cuelga el grupo *después* de
+  enganchar el acordeón a las cabeceras, así que la nuestra no lo tiene, y una
+  cabecera que parece desplegable y no despliega nada sería peor que ninguna.
+
+**Dónde se arranca, y el fallo que costó descubrirlo.** `initAula()` se llama
+desde **`initTheme()`**, no desde `js/shell.js`. El primer intento fue al revés
+y estaba mal: `home.html`, `protoboard3d.html` y `projects.html` montan la tuerca
+por su cuenta (llaman a `initTheme()` directamente) y **no pasan por la cabecera
+compartida**, así que en esas tres no había ni interruptor ni tecla. Por eso
+`js/aula.js` no importa nada: el que sabe dónde va el grupo es el panel. `t-aula`
+§E recorre las ocho páginas para que no vuelva a pasar al añadir una vista.
 
 **Lo que se dejó fuera, y por qué** (las dos primeras son desvíos del plan, no
 olvidos):
@@ -181,12 +186,12 @@ olvidos):
 - **El contraste con mucha luz y el «modo examen» de los retos**: no son parte
   de «proyectar» y siguen abiertos en `ESTADO.md` §3.2.
 
-**Aceptación**: `t-aula` (23) comprueba que la tecla enciende y apaga, que
+**Aceptación**: `t-aula` (26) comprueba que la tecla enciende y apaga, que
 guarda, que los rótulos crecen, que el asistente se esconde, que escribir una
-«f» en el buscador no lo enciende y que el interruptor del engranaje enciende,
-apaga, se anuncia con `aria-pressed` y **no cierra el panel**. `t-a11y` sigue en
-verde con la clase puesta porque sólo cambian tamaños y opacidades, ningún
-color.
+«f» en el buscador no lo enciende, que el interruptor del engranaje enciende,
+apaga, se anuncia con `aria-pressed` y **no cierra el panel**, y que **las ocho
+páginas** traen el interruptor y la tecla. `t-a11y` sigue en verde con la clase
+puesta porque sólo cambian tamaños y opacidades, ningún color.
 
 ## 8. IF-08 · Brillo del LED y avisos visuales
 
@@ -232,6 +237,11 @@ golpe.
   cualquier lista de este plan.
 
 ## Registro de cambios
+- **2026-10-27 (tarde, 3)**: **el modo aula no llegaba a tres páginas.**
+  `home.html`, `protoboard3d.html` y `projects.html` montan la tuerca con
+  `initTheme()` directo, sin pasar por `js/shell.js`, y allí estaba el arranque.
+  Ahora `initAula()` se llama desde `initTheme()` y `js/aula.js` no importa
+  nada. `t-aula` sube a **26** con una sección que recorre las ocho páginas.
 - **2026-10-27 (tarde)**: **IF-07 cerrado**, con el interruptor del engranaje
   (`registerSettingsSection`; la cabecera del grupo es el interruptor) y
   `t-aula` en **23 ok**. De paso se arregló un fallo de despliegue que no se veía

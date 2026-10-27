@@ -35,6 +35,12 @@ desde la aplicación y sin que los rótulos del circuito crecieran de verdad.
   crece, esconde el asistente, `?aula=0` apaga, escribir una «f» en el buscador
   no enciende nada y el interruptor del engranaje enciende, apaga, se anuncia
   con `aria-pressed` y no cierra el panel.
+- **Arreglado: en tres páginas no existía.** `home.html`, `protoboard3d.html` y
+  `projects.html` montan la tuerca llamando a `initTheme()` directamente, sin
+  pasar por `js/shell.js`, y el arranque del modo aula estaba allí: en esas tres
+  no había interruptor y la tecla `F` no hacía nada. Ahora `initAula()` se llama
+  desde `initTheme()`, que es quien construye el panel en todas, y `js/aula.js`
+  no importa nada. `t-aula` §E recorre las ocho páginas.
 - **Arreglado un fallo de despliegue**: el primer commit de esto llevaba
   `js/aula.js` pero no la línea de `js/shell.js` que lo arranca. En local
   funcionaba porque el archivo estaba editado sin confirmar; en Vercel el `dist/`
