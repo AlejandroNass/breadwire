@@ -386,8 +386,13 @@ create policy projects_public_read on public.projects
 
 ## 6. Definición de terminado
 
-- [ ] Se entra con Google en producción y se sale. — **bloqueado por L-01/L-02**
-  (cliente OAuth y proyecto de Supabase, del dueño). El código está listo.
+- [ ] Se entra con Google en producción y se sale. — **sólo falta L-01** (el
+  cliente OAuth). **L-02 está hecho desde el 27 oct**: proyecto de Supabase
+  `rmiucqnqducjzfeooywg`, `0001_init.sql` ejecutado (comprobado: `projects` y
+  `profiles` responden 200 con `[]` al rol anónimo), claves en
+  `supabase/cloud.json` y publicadas en `https://breadwire-beta.vercel.app`,
+  donde el login ya no está en gris (Chrome real: `btnGoogle` y `btnEmail`
+  habilitados, 0 errores de consola).
 - [x] Sin cuenta todo funciona como antes (sonda sin `config.js`).
 - [x] Guardar/abrir/duplicar/borrar proyectos funciona y respeta RLS.
 - [x] Autoguardado con indicador; sin red no se pierde nada.
