@@ -175,10 +175,6 @@
     try { localStorage.setItem(SEEN, '1'); } catch (_) {}
     try { sessionStorage.setItem(GATE, '1'); } catch (_) {}
   }
-  /* Se saluda sólo la primera vez en la vida del navegador. */
-  const greeted = (() => {
-    try { return localStorage.getItem(SEEN) === '1'; } catch (_) { return false; }
-  })();
 
   const $ = id => document.getElementById(id);
   const stepWelcome = $('stepWelcome');
@@ -198,13 +194,17 @@
     if (!/^[a-z0-9._-]+\.html(\?[^#]*)?$/i.test(raw)) return AFTER_LOGIN;
     return raw;
   }
-  /* Venir con `next` significa «quiero entrar»: se salta el saludo.
-     Cuando la puerta manda aquí (`gate=1`) no se salta: se saluda si es
-     la primera vez, y si no, se va directo a la tarjeta. */
+  /* Venir con `next` significa «quiero entrar» (lo pone el engranaje en
+     «Iniciar sesión»): se salta el saludo y se va a la tarjeta.
+     Cuando la puerta manda aquí (`gate=1`) NO se salta nunca: la puerta
+     es la primera pantalla, y la primera pantalla es el saludo. Antes se
+     saltaba si el navegador ya había saludado alguna vez, y eso hacía que
+     refrescar dejara al usuario en la tarjeta sin haber visto la
+     bienvenida. */
   const cameToSignIn = (() => {
     try {
       const p = new URLSearchParams(location.search);
-      if (p.get('gate') === '1') return greeted;
+      if (p.get('gate') === '1') return false;
       return p.has('next');
     } catch (_) { return false; }
   })();

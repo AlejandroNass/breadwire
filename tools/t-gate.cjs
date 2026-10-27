@@ -112,8 +112,18 @@ async function ir(page, url, ms = 4000) {
       const e = document.getElementById('stepEnter');
       return { welcome: !!w && !w.hidden, enter: !!e && !e.hidden };
     });
-    check('a quien ya se saludó se le enseña la tarjeta, no el saludo',
-      directo.enter && !directo.welcome, directo);
+    check('la puerta saluda aunque el navegador ya haya visto el saludo',
+      directo.welcome && !directo.enter, directo);
+
+    /* Refrescar no puede cambiar de pantalla: es el mismo saludo. */
+    await page.reload({ waitUntil: 'load' });
+    await page.waitForTimeout(1200);
+    const tras = await page.evaluate(() => {
+      const w = document.getElementById('stepWelcome');
+      const e = document.getElementById('stepEnter');
+      return { welcome: !!w && !w.hidden, enter: !!e && !e.hidden };
+    });
+    check('refrescar la puerta deja el mismo saludo', tras.welcome && !tras.enter, tras);
 
     /* Y no hay bucle: la puerta no se vuelve a mandar a sí misma. */
     const otra = await ir(page, '/login.html?gate=1&next=digital.html');

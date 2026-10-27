@@ -21,8 +21,10 @@ así que **cualquier enlace a una página concreta se saltaba la puerta entera**
   ver nunca. `breadwire.welcome.v1` (en `localStorage`) sigue siendo la marca de
   «ya te saludé»: sólo decide si la puerta saluda o va directa a la tarjeta.
 - **`login.html`** no se aparta a la portada cuando llega con `gate=1` (sería un
-  bucle) ni cuando la pestaña no ha pasado la puerta; y con `gate=1` saluda la
-  primera vez y va a la tarjeta las siguientes.
+  bucle) ni cuando la pestaña no ha pasado la puerta; y con `gate=1` **siempre
+  enseña el saludo**, también a quien ya lo vio. Antes lo saltaba, y por eso
+  refrescar dejaba al usuario en la tarjeta de entrar sin haber visto la
+  bienvenida.
 - **No se toca** `?embed=1` (una página insertada en otra web no puede pedir
   cuenta), ni las vueltas de entrar (`?code=`, `#access_token=`), ni
   `privacidad.html` y `condiciones.html`, que tienen que ser públicas.
