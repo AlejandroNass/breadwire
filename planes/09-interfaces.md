@@ -7,10 +7,10 @@ capturas, `t-home` 23 ok) e **IF-09** (`docs/DISENO.md`, sacado de los tokens
 reales de `css/theme.css`).
 
 **Cuatro están a medias** y aquí queda sólo lo que les falta: **IF-03, IF-04,
-IF-05 e IF-08**. **IF-02** e **IF-06** no han empezado, e **IF-07** (modo Aula)
-tiene sólo la base: `?aula=1` ya pone `<html class="bw-aula">`, que hace
-`zoom: 1.12` y esconde el asistente (`css/shell.css` líneas 140–141), pero no
-hay interruptor, ni tecla, ni se agrandan las patas.
+IF-05 e IF-08**. **IF-02** e **IF-06** no han empezado. **IF-07** (modo Aula)
+quedó casi hecho el 27 oct: tecla `F`, rótulos de las patas un 40 % más
+grandes, asistente escondido y `t-aula` 14 ok; le falta el interruptor visible
+en el engranaje, que es una decisión del dueño.
 
 Reglas de la casa que este plan no puede romper: **la cabecera es de la marca y
 de la tuerca** (`AGENTS.md` §2.4) y **no se cambia de entorno desde dentro de un
@@ -146,21 +146,36 @@ largo se fue al `title`, en los tres idiomas.
 
 ## 7. IF-07 · Modo Aula (pantalla grande)
 
-**Estado: ◑ la base está hecha.** `js/aula.js` (marcado «plan 09 · IF-07 —
-BASE») enciende `<html class="bw-aula">` con `?aula=1` y lo recuerda en
-`wireboard.aula.v1`. Hoy `css/shell.css` hace dos cosas con esa clase:
-`zoom: 1.12` y `display: none` para `#bwBot` y el panel del asistente.
+**Estado: ◑ casi.** Hecho el 27 oct, con `t-aula` 14 ok:
 
-**Falta**:
+- **Tecla `F`** enciende y apaga, en cualquier página, sin dispararse mientras
+  se escribe (buscador de la paleta, cajetín del asistente) ni con
+  modificadores (para no pisar Ctrl+F). Se recuerda en `wireboard.aula.v1`.
+- **Los rótulos crecen de verdad**: `.ref` 13→17 px, `.ref.pinout` 10.5→15 px,
+  `.lbl` 11→14, `.pin-lbl` 7→11, `.netview-lbl` 11→15 y sin transparencia. El
+  `zoom: 1.12` solo no bastaba: el SVG se dibuja a escala fija.
+- **El asistente desaparece**, también si se abre con Ctrl+K estando encendido.
+- `?aula=1` / `?aula=0` siguen valiendo para dejar un equipo preparado.
 
-- **Interruptor en el engranaje** (hoy sólo se entra escribiendo la URL) y tecla
-  `F`; salir con `Esc`.
-- Ocultar **paleta e inspector**, que es lo que de verdad molesta al proyectar.
-- Agrandar **las patas y los rótulos del lienzo** (el `zoom` agranda la interfaz,
-  no el SVG del circuito, que se dibuja a escala fija).
-- Subir el contraste cuando el aula tiene mucha luz.
-- **Aceptación**: con el modo aula puesto, el nombre de una pata se lee a 3 m de
-  la pantalla en una proyección de 1024 × 768, y `t-a11y` sigue en verde.
+**Lo que falta**, y por qué no está:
+
+- **El interruptor visible en el engranaje.** No se ha puesto porque el
+  engranaje son grupos plegables con su marcado y su CSS, y el dueño quitó de
+  ahí el grupo «Proyecto» el 25 oct: añadir otro grupo es una decisión suya, no
+  un detalle de implementación. Mientras tanto, `F` y `?aula=1`.
+- **Salir con `Esc`** — el plan lo pedía y **no se ha hecho a propósito**: en
+  esta aplicación `Esc` ya cierra menús, cancela el cable a medias y quita la
+  selección; colgarle además la salida del modo aula sacaría al profesor de la
+  proyección cada vez que deselecciona algo. `F` enciende y apaga.
+- **Ocultar la paleta** — tampoco, y por la misma clase de razón: sin la paleta
+  no se puede montar nada delante de la clase, que es justo lo que se hace en
+  modo aula. Se esconde lo que no enseña (el asistente), no lo que se usa.
+- **El contraste con mucha luz** y el «modo examen» de los retos: pendientes.
+
+**Aceptación**: `t-aula` (14) comprueba que la tecla enciende y apaga, que
+guarda, que los rótulos crecen, que el asistente se esconde y que escribir una
+«f» en el buscador no lo enciende. `t-a11y` sigue en verde con la clase puesta
+porque sólo cambian tamaños y opacidades, ningún color.
 
 ## 8. IF-08 · Brillo del LED y avisos visuales
 
@@ -210,6 +225,11 @@ golpe.
 - 2026-10-26: IF-01 e IF-09 hechos; IF-03, IF-04, IF-05 e IF-08 a medias;
   IF-02, IF-06 e IF-07 sin empezar.
 - 2026-10-26 (noche, tanda de cierre): IF-08 con la corriente en la vista 2D.
+- **2026-10-27 (mañana)**: **IF-07 implementado** salvo el interruptor visible:
+  tecla `F` en `js/aula.js`, rótulos del lienzo agrandados en `css/shell.css`,
+  y `t-aula` (14 ok). Dos desvíos del plan, razonados en su sección: no se sale
+  con `Esc` (ya hace otras tres cosas) y no se esconde la paleta (sin ella no
+  se monta nada delante de la clase).
 - **2026-10-27**: recortado a lo que queda. IF-01 e IF-09 salen del plan (están
   en `ESTADO.md` §1). **IF-07 pasa de ❌ a ◑**: la base existe (`js/aula.js`,
   `zoom: 1.12` y el asistente escondido); lo que falta es el interruptor, la

@@ -5,6 +5,33 @@ detallado —qué hace cada entorno, qué está probado, qué falta y qué está
 roto— está en **`planes/ESTADO.md`**; cómo funciona por dentro, en
 `docs/PROYECTO.md`; las reglas para tocar el código, en `AGENTS.md`.
 
+## 27 de octubre de 2026 · modo aula (plan 09 · IF-07)
+
+Para proyectar en clase o dejar los equipos del aula preparados. Existía la base
+(`?aula=1` ponía la clase y escondía el asistente), pero sin forma de encenderlo
+desde la aplicación y sin que los rótulos del circuito crecieran de verdad.
+
+- **Tecla `F`** en cualquier página (`js/aula.js`). No se dispara mientras se
+  escribe —buscador de la paleta, cajetín del asistente— ni con modificadores,
+  para no pisar Ctrl+F. Se recuerda en `wireboard.aula.v1`, así que el equipo
+  del aula amanece en modo aula. `?aula=1` y `?aula=0` siguen valiendo.
+- **Los rótulos crecen de verdad** (`css/shell.css`): `.ref` 13→17 px,
+  `.ref.pinout` 10.5→15, `.lbl` 11→14, `.pin-lbl` 7→11, `.netview-lbl` 11→15 y
+  sin transparencia. El `zoom: 1.12` solo no bastaba: el SVG se dibuja a escala
+  fija y el zoom no lo toca.
+- **El asistente desaparece**, también si se abre con Ctrl+K con el modo puesto.
+- **Dos cosas del plan que NO se han hecho, a propósito**: salir con `Esc` (en
+  esta aplicación ya cierra menús, cancela el cable a medias y quita la
+  selección; colgarle además la salida del modo aula sacaría al profesor de la
+  proyección al deseleccionar) y esconder la paleta (sin ella no se puede montar
+  nada delante de la clase, que es justo lo que se hace en modo aula).
+- **`tools/t-aula.cjs`** (nuevo, 14 comprobaciones): la tecla enciende y apaga,
+  guarda, crece, esconde el asistente, `?aula=0` apaga y escribir una «f» en el
+  buscador no enciende nada.
+
+Falta el interruptor visible en el engranaje: es un grupo nuevo en un panel que
+el dueño acaba de reorganizar, así que la decisión es suya.
+
 ## 27 de octubre de 2026 · la puerta, de verdad la primera
 
 El dueño abrió `breadwire-beta.vercel.app/home.html` y entró directo, sin ver la

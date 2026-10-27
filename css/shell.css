@@ -131,3 +131,29 @@ html.bw-embed .sim-body{grid-template-columns:minmax(0,1fr) 270px !important}
   color:var(--text);background:var(--glass-control);border:1px solid var(--glass-border);
 }
 .bw-embed-acts .bw-embed-copy{color:var(--on-accent,#fff);background:var(--accent);border-color:transparent}
+
+/* ============================================================
+   Modo aula (`?aula=1`, js/aula.js · plan 09 · IF-07) — BASE
+   Interfaz un 12 % más grande para proyectar y sin el asistente, que
+   resolvería el ejercicio por el alumno.
+   ============================================================ */
+html.bw-aula{zoom:1.12}
+html.bw-aula :is(#bwBot,.bot-open,.sp-group:has(.bot-open)){display:none !important}
+
+/* ---------- Modo aula (plan 09 · IF-07) ----------
+   Para proyectar en clase: los rótulos de las patas y de la placa crecen
+   hasta leerse a tres metros y el texto secundario pierde la transparencia.
+   Lo enciende `js/aula.js` con la tecla F o con `?aula=1`.
+
+   NO se esconde la paleta, aunque el plan lo pedía: sin ella no se puede
+   montar nada delante de la clase, que es justo lo que se hace en modo
+   aula. Lo que se esconde es lo que no enseña: el asistente. */
+html.bw-aula .ref{font-size:17px}
+html.bw-aula .ref.pinout{font-size:15px;opacity:1;letter-spacing:0}
+html.bw-aula .lbl{font-size:14px;opacity:1}
+html.bw-aula .pin-lbl{font-size:11px}
+html.bw-aula .netview-lbl{font-size:15px;stroke-width:4px}
+html.bw-aula #statusbar #summary,
+html.bw-aula #toolbar .rng-end{font-size:14px}
+html.bw-aula .sim-tool{font-size:13px}
+
