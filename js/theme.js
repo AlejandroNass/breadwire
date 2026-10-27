@@ -424,9 +424,11 @@ function buildUI(opts) {
     head.setAttribute('aria-expanded', String(open));
   }));
 
-  /* El modo aula va el último y **después** del acordeón, a propósito: su
-     cabecera es el interruptor y no debe plegarse. Se comprueba que no esté
-     ya para que una segunda llamada a `initTheme()` no lo duplique. */
+  /* El modo aula se cuelga **después** del acordeón, a propósito: su cabecera
+     es el interruptor y no debe plegarse. Va antes que la Cuenta porque ésa
+     llega más tarde, cuando se resuelve la sesión, y ese sí es un grupo
+     plegable. Se comprueba que no esté ya para que una segunda llamada a
+     `initTheme()` no lo duplique. */
   if (!pop.querySelector('[data-group="aula"]')) attachSection(buildAulaSection);
 
   const all = sel => (typeof pop.querySelectorAll === 'function'
