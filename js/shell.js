@@ -26,6 +26,7 @@
 
 import { initI18n } from './i18n.js';
 import { initTheme } from './theme.js';
+import { initAula } from './aula.js';
 
 /**
  * Arranca la cabecera compartida: idioma y tuerca.
@@ -36,6 +37,8 @@ import { initTheme } from './theme.js';
  */
 export function initShell(opts = {}) {
   initI18n();
+  /* Modo aula (`?aula=1`, plan 09 · IF-07): no hace nada si no se pidió. */
+  try { initAula(); } catch (_) { /* sin almacén o sin DOM */ }
 
   if (opts.theme !== false && typeof document !== 'undefined' && !document.getElementById('themeGear')) {
     initTheme({ help: !!opts.help });
