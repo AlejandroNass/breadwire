@@ -200,6 +200,39 @@ function main() {
   FILES.forEach(f => fs.copyFileSync(path.join(root, f), path.join(dist, f)));
   DIRS.forEach(d => copyDir(path.join(root, d), path.join(dist, d)));
 
+  /* 2 bis) la nube, si el entorno trae las claves.
+     El repositorio viaja con `js/auth/config.js` VACÍO a propósito: así quien
+     lo clone trabaja en modo local, no se descarga el SDK y `t-account` puede
+     comprobar ese modo. En el despliegue, Vercel pasa SUPABASE_URL y
+     SUPABASE_ANON_KEY como variables de entorno, y aquí se escriben **sólo en
+     `dist/`**, que no se versiona. Las dos son públicas por diseño (viajan al
+     navegador de cualquiera); lo que protege los datos son las políticas RLS.
+     Si faltan, se publica en modo local y se dice en el resumen. */
+  const cloudUrl = (process.env.SUPABASE_URL || '').trim();
+  const cloudKey = (process.env.SUPABASE_ANON_KEY || '').trim();
+  let cloud = 'sin configurar (modo local)';
+  if (cloudUrl || cloudKey) {
+    if (!cloudUrl || !cloudKey) {
+      console.error('ERROR: hay una de las dos variables de la nube y la otra no ' +
+        '(SUPABASE_URL / SUPABASE_ANON_KEY). Se publica sin nube.');
+    } else if (cloudKey.includes("'")) {
+      console.error('ERROR: la clave lleva una comilla simple y rompería el módulo. Se publica sin nube.');
+    } else {
+      const cfgPath = path.join(dist, 'js', 'auth', 'config.js');
+      const antes = fs.readFileSync(cfgPath, 'utf8');
+      const despues = antes
+        .replace("OVERRIDE.url || ''", "OVERRIDE.url || '" + cloudUrl + "'")
+        .replace("OVERRIDE.anonKey || ''", "OVERRIDE.anonKey || '" + cloudKey + "'");
+      if (despues === antes) {
+        console.error('ERROR: no se encontró dónde escribir la configuración en js/auth/config.js. ' +
+          'Se publica sin nube.');
+      } else {
+        fs.writeFileSync(cfgPath, despues, 'utf8');
+        cloud = cloudUrl;
+      }
+    }
+  }
+
   /* 3) la VERSION del service worker sale del contenido publicado:
      cualquier cambio en dist/ la sube sola, y quien tenga la app
      instalada recibe el JavaScript nuevo en la siguiente visita, sin
@@ -213,6 +246,7 @@ function main() {
   console.log('  translator.js  ' + kb(Buffer.byteLength(original)) + '  →  ' +
     kb(Buffer.byteLength(published)) + (noObfuscate ? '  (sin ofuscar)' : '  (ofuscado)'));
   console.log('  sw.js          VERSION = ' + swVersion + ' (del contenido publicado)');
+  console.log('  nube           ' + cloud);
   console.log('  copiados       ' + FILES.concat(DIRS).join(', '));
   console.log('  excluidos      .workbuddy-ai/, tests/, bench/, medidor-desfase/, docs/, *.md, esquema1.json');
 }
