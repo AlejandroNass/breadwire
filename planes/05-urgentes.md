@@ -105,6 +105,20 @@ semanas.
   con el arreglo, 14 ok. **Falta regenerar `dist/`** antes de publicar.
 
 ## U-04 · Publicar una versión pública (aunque sea beta) ⛔ (dueño)
+- **Preparado el 26 oct (noche), falta sólo la cuenta**: se midió lo que la
+  primera publicación habría roto y se cerró (`5034892`).
+  - `tools/build-deploy.js` **no copiaba `circuitos.html`** y `home.html` la
+    enlaza cuatro veces: 404 en el sitio publicado. Añadida a `FILES`; `dist/`
+    pasa a 252 ficheros con `css/circuitos.css` y `js/circuitos/` dentro.
+  - `vercel.json` servía la **raíz del repositorio**, así que habría publicado
+    `planes/` y `docs/` (las notas internas). Ahora `buildCommand:
+    node tools/build-deploy.js` + `outputDirectory: dist`.
+  - `tools/audit-pages.cjs` no abría `circuitos.html`: **12/12 páginas en
+    verde**, 0 errores de consola, 0 peticiones 404.
+  - Build sin `javascript-obfuscator` comprobado (avisa y publica sin ofuscar,
+    que es lo que hará Vercel) y sondas del paquete **2/2 en verde**.
+  - El panel del asistente ya dice «El asistente aún no está configurado en
+    este servidor» sin claves: el paso 4 se cumple solo.
 - **Por qué**: el proyecto tiene 57 000 líneas de JS, 60 suites y ningún usuario.
   Cada semana sin usuarios es una semana de decisiones tomadas a ciegas.
 - **Depende de**: U-01.
@@ -218,7 +232,7 @@ U-10                       (decisión, ver plan 07)
 | U-01 · commit + remoto | ✅ | `git remote -v` con `origin`; `master` y `v1.0.0-beta.1` en el remoto; clon limpio en `%TEMP%` → 71/71 · 1614 ok (tras `dcc562c`) |
 | U-02 · copia fuera del disco | ◑ hecha, sin subir | `OneDrive\breadwire-respaldo\` con `.workbuddy-ai/` + `backup/` (460 ficheros, 12 MB) y `LEEME.txt`; OneDrive no estaba corriendo, así que aún no ha salido de `C:` |
 | U-03 · icono de Plantillas | ✅ | `t-home` 23 ok |
-| U-04 · publicar | 🟠 bloqueado | cuenta de Vercel |
+| U-04 · publicar | 🟠 todo listo, falta la cuenta | `dist/` con `circuitos.html` (252 ficheros), `vercel.json` sirviendo `dist` y no la raíz, auditoría 12/12 y sondas del paquete 2/2. Sólo falta importar el repo en Vercel |
 | U-05 · medir | ✅ código | `js/metrics.js` con los cinco eventos (`entorno_abierto`, `traduccion_hecha`, `plantilla_abierta`, `bot_usado`, `proyecto_exportado`) y la línea legal en `privacidad.html`. Sin proveedor configurado no hace ni una petición; el panel de analítica es del dueño |
 | U-06 · `AGENTS.md` | ✅ | reescrito (backend opcional, `vendor/`, cifras medidas al cierre) |
 | U-07 · sondas visuales | ✅ | `t-visual`: 16/16 (8 pantallas × 2 tamaños); con `BW_VISUAL_BREAK=1` fallan las 16 |
