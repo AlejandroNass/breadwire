@@ -1,0 +1,18 @@
+# Saltos de línea: LF en el repositorio y en el disco, en cualquier sistema.
+#
+# Sin este fichero, un Windows con `core.autocrlf=true` (el ajuste que trae
+# Git for Windows) reescribe a CRLF todo lo que saca del repositorio. Aquí eso
+# no es cosmético: `tests/bot.test.js` compara el catálogo regenerado en
+# memoria (LF) contra `js/bot/catalog.json` leído del disco, y con CRLF falla
+# una comprobación en un clon limpio aunque el árbol esté bien. Se vio el
+# 26 oct 2026 clonando el remoto recién creado.
+#
+# `text=auto` deja que Git decida qué es texto por el contenido; los binarios
+# se marcan a mano para que ni se intente convertirlos.
+* text=auto eol=lf
+
+*.png binary
+*.jpg binary
+*.ico binary
+*.woff2 binary
+*.pdf binary

@@ -71,7 +71,13 @@ async function run() {
   await test('el catálogo está al día con las piezas del editor', async () => {
     const { buildCatalog } = await import(mod('tools/bot-catalog.mjs'));
     const fresh = JSON.stringify(await buildCatalog(), null, 1) + '\n';
-    assert.equal(fs.readFileSync(path.join(ROOT, 'js/bot/catalog.json'), 'utf8'), fresh, 'regenera: node tools/bot-catalog.mjs');
+    /* Se normalizan los saltos de línea antes de comparar: en un Windows con
+       `core.autocrlf=true` el fichero llega del repositorio con CRLF y el
+       catálogo recién generado lleva LF, así que la comparación fallaba en un
+       clon limpio sin que el contenido tuviera nada malo. `.gitattributes`
+       fuerza LF en el disco; esto es la red por si alguien clona sin él. */
+    const onDisk = fs.readFileSync(path.join(ROOT, 'js/bot/catalog.json'), 'utf8').replace(/\r\n/g, '\n');
+    assert.equal(onDisk, fresh, 'regenera: node tools/bot-catalog.mjs');
   });
 
   await test('el prompt lleva todo el catálogo, los ejemplos, el idioma y el circuito actual', () => {
