@@ -267,12 +267,26 @@ es código**: `js/auth/` no tiene nada pendiente.
 
 Era la lista de prioridades. P0 entero (repo, CI, migración, `dist/`
 publicable) y P1 entero están hechos; los tres rojos del traductor v10 que
-quedaban los cerró Claude Code el mismo día. De P2, lo que no está hecho vive
-en los planes 03/06/07 y no aquí.
+quedaban los cerró Claude Code el mismo día. De las quince ideas de P2, **nueve
+están hechas**: el login con la nube (P2-01, que pasó a ser el plan 01), el ERC,
+la BOM, los instrumentos, el trazador serie, Blockly, los proyectos guiados, la
+exportación a KiCad/SPICE y la PWA.
 
-**Lo único que queda de este plan**: **P1-01, el 7477** (bloqueado por falta de
-hoja de datos, §3.1). Y `P2-13` tenía un dato mal: el `start_url` del manifest
-es `./home.html`, no `/start.html`.
+**Lo que sigue abierto de este plan son siete cosas**, y ninguna vive ya aquí:
+
+| ID | Qué falta | Dónde está ahora |
+| --- | --- | --- |
+| **P1-01** | El **7477**: sin hoja de datos no hay patillaje que verificar | §3.1 |
+| **P2-07** | Galería pública: compartir ya funciona (`setPublic`), pero **no hay página de galería** ni botón «Denunciar» | plan 03 · T1 |
+| **P2-08** | Clases para profesores | plan 03 · T4 (necesita `0002`) |
+| **P2-10** | Asistente, fase 3: **B-10, B-11 y B-12** | plan 04 |
+| **P2-12** | Más microcontroladores: `boards.js` ya tiene ESP32 y Pico y el compilador los acepta, pero **la interfaz sólo ofrece el Uno** (el `<select>` del IDE elige qué Arduino hay en la placa, no el modelo) | plan 06 · N-07 |
+| **P2-14** | `?embed=1`: hecho en `simulador.html` y `circuitos.html`; falta **abrir `frame-ancestors`** para que otra web pueda insertarlos | plan 03 · T5 |
+| **P2-15** | Del protoboard a una PCB de una cara: sólo está la base (`js/pcb/board.js`) | plan 03 · R5 |
+
+Y dos datos de este plan que estaban mal: el `start_url` del manifest es
+`./home.html`, no `/start.html` (P2-13), y P2-14 figuraba como «no hay
+`?embed=1` en ninguna página» cuando ya está en dos.
 
 ### Plan 05 · Urgentes — **cerrado el 27 oct**
 
