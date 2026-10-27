@@ -161,6 +161,25 @@ async function run() {
     assert.equal(c.calls.otp[0].options.emailRedirectTo, 'https://x.test/login.html');
   });
 
+  await atest('el tope de correos lo dice, en vez de invitar a reintentar', async () => {
+    /* El 429 es el tope del correo de serie de Supabase (2–4 por hora).
+       Antes decía «No se pudo iniciar sesión», que es lo peor que se
+       puede decir: reintentar no arregla nada y el usuario insiste. */
+    const casos = [
+      [{ status: 429, code: 'over_email_send_rate_limit', message: 'email rate limit exceeded' }, S.MSG.emailRate],
+      [{ status: 400, code: 'email_provider_disabled' }, S.MSG.emailOff],
+      [{ status: 400, code: 'email_address_invalid' }, S.MSG.emailBad],
+      [{ status: 500, message: 'boom' }, S.MSG.login]
+    ];
+    for (const [error, esperado] of casos) {
+      const ses = S.createSession(async () => fakeClient({ otpError: error }));
+      const r = await ses.signInWithEmail('ana@example.com');
+      assert.equal(r.ok, false);
+      assert.equal(r.error, esperado, 'error mal traducido: ' + JSON.stringify(error));
+      assert.ok(!/rate limit|boom/.test(r.error), 'se filtró el mensaje del servidor');
+    }
+  });
+
   /* ---------- 4 · salir ---------- */
   await atest('cerrar sesión avisa a los oyentes y no borra nada del equipo', async () => {
     const c = fakeClient();

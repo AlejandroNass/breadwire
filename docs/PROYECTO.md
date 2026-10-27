@@ -8,6 +8,8 @@ es beta, cómo se comprueba y qué queda pendiente.
   cambios de cada versión en `CHANGELOG.md`; el informe de la verificación, en
   `docs/VERIFICACION-2026-10-26.md`
 - Para el flujo interno (módulo a módulo, con diagramas): `docs/DIAGRAMA-FLUJO.md`
+- Para poner en marcha (o arreglar) el login desde los paneles de Google,
+  Supabase y Vercel: `docs/CUENTA-Y-NUBE.md`
 - Para trabajar en el código (reglas, recetas, trampas): `AGENTS.md`
 
 ---

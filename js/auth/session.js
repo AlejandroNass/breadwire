@@ -26,9 +26,27 @@ export const MSG = {
   cancelled: 'Has cancelado el inicio de sesión.',
   emailSent: 'Revisa tu correo: te enviamos un enlace para entrar.',
   emailBad: 'Escribe un correo válido.',
+  emailRate: 'Se han pedido demasiados enlaces seguidos. Espera unos minutos o entra con Google.',
+  emailOff: 'El acceso con correo está desactivado. Entra con Google.',
   expired: 'El enlace ha caducado. Pide otro.',
   logout: 'No se pudo cerrar sesión.'
 };
+
+/* El SDK devuelve `{ code, status, message }`. De todo eso sólo se mira
+   lo que el usuario puede provocar sin que haya un fallo: pedir muchos
+   enlaces seguidos (429, el tope del correo de serie de Supabase), que
+   el proveedor esté apagado, o un correo que el servidor rechaza. Antes
+   los cuatro casos decían «No se pudo iniciar sesión», que invita a
+   reintentar justo cuando reintentar es lo único que no sirve. */
+export function otpMessage(err) {
+  if (!err) return null;
+  const code = String(err.code || err.error_code || '');
+  const status = Number(err.status) || 0;
+  if (status === 429 || /rate_limit/.test(code)) return MSG.emailRate;
+  if (/provider_disabled|signup_disabled/.test(code)) return MSG.emailOff;
+  if (/email_address_invalid|validation_failed/.test(code)) return MSG.emailBad;
+  return MSG.login;
+}
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
@@ -157,7 +175,7 @@ export function createSession(resolveClient) {
         email: String(email).trim(),
         options: { emailRedirectTo: returnTo || (typeof location !== 'undefined' ? location.href : undefined) }
       });
-      if (error) return { ok: false, error: MSG.login };
+      if (error) return { ok: false, error: otpMessage(error) };
       return { ok: true, message: MSG.emailSent };
     } catch (_) {
       return { ok: false, error: MSG.login };

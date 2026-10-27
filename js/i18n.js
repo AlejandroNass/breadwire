@@ -1001,6 +1001,9 @@ export const DICT = {
     'Has cancelado el inicio de sesión.': 'You cancelled the sign-in.',
     'Revisa tu correo: te enviamos un enlace para entrar.': 'Check your inbox: we sent you a sign-in link.',
     'Escribe un correo válido.': 'Type a valid email address.',
+    'Se han pedido demasiados enlaces seguidos. Espera unos minutos o entra con Google.':
+      'Too many links requested in a row. Wait a few minutes or continue with Google.',
+    'El acceso con correo está desactivado. Entra con Google.': 'Email sign-in is turned off. Continue with Google.',
     'El enlace ha caducado. Pide otro.': 'That link has expired. Ask for a new one.',
     'No se pudo cerrar sesión.': 'Could not sign out.',
 

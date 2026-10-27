@@ -211,6 +211,12 @@ desbloquean.
 | **P1-01 · el 7477** | Es el único integrado sin patillaje verificado; inventarlo sería peor que dejarlo | Conseguir la hoja de datos o un chip y medirlo |
 | **Borrar las islas de `js/digital/`** | 713 líneas que no usa nadie (§2) | Decidir; se lleva por delante tres suites que las nombran |
 
+**El paso a paso de los paneles** (qué se pega en Google Cloud, en Supabase y
+en Vercel) y las averías con su síntoma exacto están en
+`docs/CUENTA-Y-NUBE.md`. Se escribió el 27 oct después de que el login fallara
+con `invalid_client` (el `client_id` que Supabase manda a Google no existe) y
+con 429 `over_email_send_rate_limit` (el correo de serie deja 2 por hora).
+
 ### 3.2 Se puede hacer ya, sin depender de ti
 
 Ordenado por lo que rinde. Cada uno tiene su diseño en el plan que se cita.

@@ -893,6 +893,9 @@ export const JA = {
   'Has cancelado el inicio de sesión.': 'ログインをキャンセルしました。',
   'Revisa tu correo: te enviamos un enlace para entrar.': 'メールをご確認ください: ログイン用のリンクを送信しました。',
   'Escribe un correo válido.': '有効なメールアドレスを入力してください。',
+  'Se han pedido demasiados enlaces seguidos. Espera unos minutos o entra con Google.':
+    'リンクのリクエストが続きすぎました。数分待つか、Google でログインしてください。',
+  'El acceso con correo está desactivado. Entra con Google.': 'メールでのログインは無効です。Google でログインしてください。',
   'El enlace ha caducado. Pide otro.': 'リンクの有効期限が切れています。もう一度お申し込みください。',
   'No se pudo cerrar sesión.': 'ログアウトできませんでした。',
 

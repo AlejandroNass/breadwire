@@ -5,6 +5,28 @@ detallado —qué hace cada entorno, qué está probado, qué falta y qué está
 roto— está en **`planes/ESTADO.md`**; cómo funciona por dentro, en
 `docs/PROYECTO.md`; las reglas para tocar el código, en `AGENTS.md`.
 
+## 27 de octubre de 2026 · el login dice por qué falla
+
+Sale de probar la puerta en el móvil: «No se pudo iniciar sesión. Inténtalo de
+nuevo.» en las dos vías, con dos causas distintas que no tenían nada que ver.
+
+- **`js/auth/session.js` · `otpMessage()`**: el error del SDK ya no se aplasta
+  en una sola frase. **429 `over_email_send_rate_limit`** → «Se han pedido
+  demasiados enlaces seguidos…» (reintentar no arregla nada, así que decirlo
+  era lo peor que se podía hacer); proveedor apagado → «El acceso con correo
+  está desactivado»; correo rechazado por el servidor → «Escribe un correo
+  válido». Lo desconocido sigue cayendo en el mensaje genérico.
+- Dos claves nuevas en `js/i18n.js` y `js/i18n-ja.js`, y una prueba con los
+  cuatro casos (`tests/auth-session.test.js`).
+- **`docs/CUENTA-Y-NUBE.md`**, nuevo: el camino de una entrada paso a paso, qué
+  se pega en cada panel (Google Cloud, Supabase, Vercel) y las averías con su
+  síntoma exacto, incluido el comando de `curl` que dice qué `client_id` está
+  mandando Supabase.
+
+Lo que **no** cambia la app: el `invalid_client` de Google no se arregla desde
+el código. El `client_id` y el `secret` viven en el panel de Supabase, y es
+Supabase quien habla con Google.
+
 ## Documentación — 27 de octubre de 2026 · el proyecto, documentado hasta hoy
 
 No cambia ni una línea de la aplicación: cambia lo que se sabe de ella. Los
