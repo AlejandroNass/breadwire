@@ -25,6 +25,7 @@ const PAGINAS = [
   ['protoboard3d.html','el traductor · montaje 3D',                   'canvas'],
   ['simulador.html',   'el simulador analógico',                      'svg, canvas'],
   ['digital.html',     'el entorno digital',                          'svg, canvas, #palette'],
+  ['circuitos.html',   'el análisis de circuitos',                    'svg, canvas, #palette'],
   ['projects.html',    'Mis proyectos',                               'body'],
   ['login.html',       'la entrada',                                  'body'],
   ['privacidad.html',  'privacidad',                                  'body'],
