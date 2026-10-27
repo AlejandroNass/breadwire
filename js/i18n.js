@@ -968,6 +968,16 @@ export const DICT = {
     'Iniciar sesión': 'Sign in',
     'Cerrar sesión': 'Sign out',
     'Mis proyectos': 'My projects',
+    /* versiones del proyecto (plan 06 · N-11) */
+    'Versiones': 'Versions',
+    'Guardar versión': 'Save version',
+    'Una foto del proyecto, en este navegador. No necesita cuenta.': 'A snapshot of the project, in this browser. No account needed.',
+    'Todavía no hay ninguna versión guardada.': 'No saved versions yet.',
+    'Borrar esta versión': 'Delete this version',
+    'Versión guardada.': 'Version saved.',
+    'No hay nada que guardar todavía: monta algo primero.': 'Nothing to save yet: build something first.',
+    'No se ha podido guardar (el navegador no deja guardar más).': 'Could not save (the browser will not store any more).',
+    'Esa versión ya no está.': 'That version is gone.',
     /* El grupo «Proyecto» del engranaje: guardar el proyecto en un
        archivo y abrirlo en otro equipo. La clave es la cadena española
        exacta, como todas. */

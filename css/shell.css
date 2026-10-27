@@ -132,3 +132,23 @@ html.bw-embed .sim-body{grid-template-columns:minmax(0,1fr) 270px !important}
 }
 .bw-embed-acts .bw-embed-copy{color:var(--on-accent,#fff);background:var(--accent);border-color:transparent}
 
+/* ============================================================
+   Versiones del proyecto (plan 06 · N-11 · js/versions-ui.js)
+   Un grupo del engranaje: guardar una foto, ver la lista y volver.
+   ============================================================ */
+.bw-ver-save{width:100%;margin-bottom:6px}
+.bw-ver-note{margin:0 0 8px;font-size:11px;line-height:1.45;color:var(--text-mute)}
+.bw-ver-list{
+  list-style:none;margin:0;padding:0;max-height:220px;overflow:auto;
+  display:flex;flex-direction:column;gap:4px;
+}
+.bw-ver-row{display:flex;align-items:center;gap:6px}
+.bw-ver-when{
+  flex:1 1 auto;min-width:0;font:500 11.5px var(--mono);color:var(--text-dim);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.bw-ver-back{flex:none;padding:3px 8px;font-size:11px}
+.bw-ver-del{flex:none;padding:3px 7px;font-size:12px;line-height:1;color:var(--text-mute)}
+.bw-ver-del:hover{color:var(--err);border-color:rgba(var(--err-rgb),.45)}
+.bw-ver-empty{font-size:11.5px;color:var(--text-mute);padding:2px 0}
+

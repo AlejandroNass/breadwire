@@ -16,6 +16,10 @@
 
 import { buildLangSection } from './i18n.js';
 import { buildHelpSection } from './help.js';
+/* Las versiones del proyecto (plan 06 · N-11) se cuelgan desde aquí y no desde
+   `js/shell.js` por la regla 10: `protoboard3d.html` monta la tuerca por su
+   cuenta y sí tiene proyecto. `versions-ui.js` no importa este módulo. */
+import { buildVersionsSection } from './versions-ui.js';
 
 export const THEME_KEY = 'wireboard.theme.v1';
 /* Paleta de acentos permitida (estricta). */
@@ -405,6 +409,13 @@ function buildUI(opts) {
      la sesión se resuelve de forma asíncrona—. */
   sectionsHost = pop;
   flushSections();
+
+  /* Versiones del proyecto (plan 06 · N-11). Va **antes** del acordeón a
+     propósito: es un grupo plegable y necesita que le enganchen el clic, o su
+     cabecera no abriría nada. `buildVersionsSection()` devuelve `null` en las
+     páginas sin proyecto (portada, login, proyectos, legales), y entonces no se
+     cuelga nada. */
+  attachSection(buildVersionsSection);
 
   /* Acordeón: cada cabecera abre y cierra su grupo. El clic no debe
      llegar al `window` o el propio panel se cerraría al plegar. */
