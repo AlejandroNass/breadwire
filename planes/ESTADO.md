@@ -71,6 +71,7 @@ no está en esta tabla.
 | Comprobador de diseño (ERC) con 14 códigos | `js/design/erc.js` | `design.test.js` 39 |
 | Lista de materiales con CSV y columnas de proveedor | `js/design/bom.js` | `design.test.js` |
 | **Exportar a Wokwi**: el netlist → `diagram.json` descargable desde «Exportar esquema» (la fuente de tensión no tiene equivalente allí y se avisa de lo que queda fuera) | `js/design/wokwi.js` + `js/editor/export-project.js` | **`wokwi.test.js` 8 · `t-wokwi` 6** |
+| **Ficha de la pieza** en el panel del Simulador: nombre, límites de la hoja de datos y aviso (o error) cuando lo medido se pasa | `js/parts/catalog.js`, `js/sim/app.js` | **`catalog.test.js` 14 · `t-ficha` 9** |
 | Exportar a SPICE y a KiCad | `js/design/export.js` | `design.test.js` |
 | Proyecto guiado paso a paso | `js/design/guide.js` | `design.test.js` |
 | Diagnóstico «¿Por qué no funciona?» en cinco preguntas | `js/design/diagnose.js` | `t-shopping` |
@@ -147,7 +148,7 @@ Se comprobó con `grep` sobre `*.html`, `js/` y `tests/`: cero referencias.
 | --- | --- | --- | --- |
 | `js/classpack.js` | 59 | Paquete de clase (retos + instrucciones), resultado del alumno y hoja del profesor | Las tres pantallas; **y una prueba** |
 | `js/pcb/board.js` | 138 | Huellas THT, colocación en rejilla, ratsnest (árbol mínimo por red), cruces = puentes, vista SVG | Enrutador, reglas de diseño, Gerber/KiCad, pantalla; **y una prueba** |
-| `js/parts/catalog.js` + `catalog.json` | 42 + datos | 16 piezas con `vmin`/`vmax`/notas de su hoja de datos | Conectarlo al ERC y al panel de la pieza; **y una prueba** |
+| `js/parts/catalog.js` + `catalog.json` | 42 + datos | 16 piezas con `vmin`/`vmax`/notas de su hoja de datos | **Ya sale en el panel del Simulador** (27 oct); falta llamarlo desde el ERC |
 | `js/parts/ne555.js` | 64 | Astable y monoestable, fórmulas y diseño inverso, modelo en el tiempo | La pieza en el Simulador; **y una prueba** |
 | `js/auth/community.js` | 69 | Denuncias, clases, tareas y entregas contra Supabase | El SQL **no está aplicado** (§4) y no hay pantallas; **y una prueba** |
 | `js/digital/arduino/upload.js` | 50 | Detección de Web Serial y apertura del puerto | Un compilador nativo (arduino-cli o avr-gcc en WebAssembly): el compilador de breadwire produce JavaScript, no código máquina |
@@ -365,6 +366,14 @@ no se pierde cobertura.
 
 ## 7. Registro de cambios
 
+- **2026-10-27 (tarde, 10)**: **S3, la ficha de la pieza, en el panel**. Al
+  seleccionar algo en el Simulador sale su hoja de datos (nombre, límites y
+  nota) y, debajo, el aviso cuando lo medido se pasa: «disipa 1,1 W, más que
+  los 250 mW que aguanta». `catalog.test.js` 14 ok y `t-ficha` 9 ok. **Falta la
+  otra mitad de S3**: el ERC sigue sin usar `checkLimits` (trabaja sobre el
+  esquema del Traductor, no sobre el del Simulador), así que el mapa sigue en
+  **31 tareas**. El N-08 del plan 06 —piezas de Arduino con modelo— no se ha
+  tocado.
 - **2026-10-27 (tarde, 9)**: **N-13, lecciones, hecho**. Tarjeta en la portada
   con el progreso y barra «Paso 2 de 3» en los entornos. `lessons.test.js` 12 ok
   y `t-lessons` 13 ok. Dos trampas: `circuitos.html` limpia la query al consumir

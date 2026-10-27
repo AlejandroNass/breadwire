@@ -992,6 +992,21 @@ export const DICT = {
     'Sin empezar': 'Not started',
     'Repetir': 'Repeat',
     'Cerrar la lección': 'Close the lesson',
+    /* ficha de la pieza y avisos contra la hoja de datos (plan 06 · N-08) */
+    'máx {x} A': 'max {x} A',
+    'absoluto {x} A': 'absolute {x} A',
+    'máx {x} W': 'max {x} W',
+    'hasta {x} V': 'up to {x} V',
+    'inversa {x} V': 'reverse {x} V',
+    'Ic máx {x} A': 'Ic max {x} A',
+    '{name}: {i} supera el máximo absoluto de {max}': '{name}: {i} is past the absolute maximum of {max}',
+    '{name}: {i} pasa de los {max} recomendados': '{name}: {i} is past the recommended {max}',
+    '{name}: {i} supera la corriente de colector máxima ({max})': '{name}: {i} is past the maximum collector current ({max})',
+    '{name}: disipa {p}, más que los {max} que aguanta': '{name}: dissipates {p}, more than the {max} it can take',
+    '{name}: disipa {p}, más de la mitad de su potencia ({max}); se calentará':
+      '{name}: dissipates {p}, over half its rating ({max}); it will get hot',
+    '{name}: {v} supera la alimentación máxima ({max})': '{name}: {v} is past the maximum supply ({max})',
+    '{name}: {v} en inversa supera los {max} que aguanta': '{name}: {v} in reverse is past the {max} it can take',
     /* El grupo «Proyecto» del engranaje: guardar el proyecto en un
        archivo y abrirlo en otro equipo. La clave es la cadena española
        exacta, como todas. */

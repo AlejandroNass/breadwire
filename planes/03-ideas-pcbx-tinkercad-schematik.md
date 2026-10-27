@@ -111,24 +111,35 @@ cara sin cruces, y los Gerber abren en un visor.
 
 ## S3 · Catálogo de piezas con ficha
 
-**Estado: ◑ a medias.** `js/parts/catalog.json` tiene **16 piezas** con
-`vmin`, `vmax`, notas de compatibilidad y enlace a la hoja de datos, y
-`js/parts/catalog.js` (42 líneas) las carga. **Ni una página lo usa y ninguna
-prueba lo toca** (`ESTADO.md` §2).
+**Estado: ◑ a medias, con el panel hecho el 27 oct.** `js/parts/catalog.json`
+tiene **16 piezas** con `vmin`, `vmax`, notas de compatibilidad y enlace a la
+hoja de datos, y `js/parts/catalog.js` (42 líneas) las carga.
+
+**Hecho**:
+
+- **El panel de la pieza** (`js/sim/app.js`): al seleccionar algo en el
+  Simulador sale su ficha —nombre, límites en corto y la nota de para qué
+  sirve—, y debajo el aviso cuando lo que se mide se pasa de lo que la pieza
+  aguanta: «disipa 1,1 W, más que los 250 mW que aguanta». Aviso al pasar lo
+  recomendado y error al pasar el absoluto.
+- **La prueba** (`tests/catalog.test.js`, 14 ok) y la sonda `t-ficha` (9 ok):
+  los datos, que no haya ids repetidos, que toda pieza tenga algún límite, que
+  la carga no se repita, y el comportamiento de `checkLimits`.
 
 **Lo que falta**:
 
-1. Conectarlo al ERC y al panel de la pieza: hoy el ERC avisa de un LED sin
-   resistencia, pero no de un LED con 20 mA.
+1. **El ERC** (`js/design/erc.js`): hoy avisa de un LED sin resistencia, pero no
+   de un LED con 20 mA. La comparación ya está escrita (`checkLimits`); falta
+   llamarla desde el ERC, que trabaja sobre el esquema del Traductor y no sobre
+   el del Simulador.
 2. Las piezas nuevas que necesitan modelo en el runtime de Arduino: HC-SR04
    (`pulseIn` devuelve `distancia · 58 µs`), DHT11/22 (protocolo de un hilo
    simplificado a lectura directa), servo SG90, LCD 16×2 I²C, OLED SSD1306,
-   relé, LDR, tira WS2812.
-3. Una prueba: cada pieza del catálogo con `vmin`/`vmax` coherentes y todo
-   `id` del catálogo presente en el catálogo del bot o justificado.
+   relé, LDR, tira WS2812. (Es el N-08 del plan 06.)
 
-**Aceptación**: al seleccionar una pieza se ve su ficha (tensión, patas,
-notas); el ERC usa `vmax` para avisar de sobretensión.
+**Aceptación**: la primera mitad está cumplida —al seleccionar una pieza se ve
+su ficha y sus límites—; la segunda, «el ERC usa `vmax` para avisar de
+sobretensión», sigue pendiente.
 
 ---
 

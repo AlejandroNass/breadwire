@@ -22,6 +22,9 @@ import { createScope } from './scope.js';
 import { T } from '../design/i18n.js';
 import { symbolMarkup, SYM } from './symbols.js';
 import { t } from '../i18n.js';
+/* Ficha de la pieza (plan 03 · S3, plan 06 · N-08): los límites de la hoja de
+   datos, para avisar antes de quemar algo. */
+import { loadCatalog, checkLimits } from '../parts/catalog.js';
 import { isEmbed, mountEmbedChrome, mountInsertButton } from '../embed.js';
 
 const $ = sel => document.querySelector(sel);
@@ -214,6 +217,46 @@ function renderPanel() {
   updateReadouts();
 }
 
+/* ---------- ficha de la pieza (plan 06 · N-08) ----------
+   `catalog.json` se carga una vez; hasta que llega, el panel sale sin ficha
+   y se repinta cuando está. Se busca por tipo: la primera pieza del catálogo
+   de ese tipo es la de referencia (la resistencia de 1/4 W, el LED de 5 mm). */
+let CAT = [];
+const partFor = type => CAT.find(p => p && p.type === type) || null;
+
+function cargarCatalogo() {
+  loadCatalog()
+    .then(items => {
+      CAT = items || [];
+      const host = $('#panelElem');
+      if (host) { host.dataset.key = ''; renderPanel(); }
+    })
+    .catch(() => { /* sin catálogo el panel funciona igual, sólo sin ficha */ });
+}
+
+/* Los límites que se enseñan, en corto. */
+function limitesTexto(p) {
+  const trozos = [];
+  if (p.imax) trozos.push(t('máx {x} A', { x: p.imax }));
+  if (p.iabs) trozos.push(t('absoluto {x} A', { x: p.iabs }));
+  if (p.pmax) trozos.push(t('máx {x} W', { x: p.pmax }));
+  if (p.vccmax) trozos.push(t('hasta {x} V', { x: p.vccmax }));
+  if (p.vrmax) trozos.push(t('inversa {x} V', { x: p.vrmax }));
+  if (p.icmax) trozos.push(t('Ic máx {x} A', { x: p.icmax }));
+  return trozos.join(' · ');
+}
+
+function fichaHtml(c) {
+  const p = partFor(c.type);
+  if (!p) return '';
+  const lim = limitesTexto(p);
+  return `<div class="elem-sheet">
+      <b>${p.name}</b>
+      ${lim ? `<span class="elem-sheet-lim">${lim}</span>` : ''}
+      ${p.notes ? `<p>${p.notes}</p>` : ''}
+    </div>`;
+}
+
 function elemEditor(c) {
   if (!c) {
     return `<p class="sim-hint">${t('Selecciona un componente para ver y cambiar sus valores.')}</p>`;
@@ -267,7 +310,9 @@ function elemEditor(c) {
       <b>${c.ref}</b><span>${T(DEVICES[c.type].label)}</span>
     </div>
     <div class="elem-fields">${fields}</div>
-    <div class="elem-read" id="elemRead"></div>`;
+    <div class="elem-read" id="elemRead"></div>
+    <div class="elem-warn" id="elemWarn"></div>
+    ${fichaHtml(c)}`;
 }
 
 /* Los campos se escuchan una sola vez por panel. */
@@ -338,6 +383,30 @@ function updateReadouts() {
           <div class="rd"><span>I</span><b>${fmtI(el.i)}</b></div>
           <div class="rd"><span>P</span><b>${fmtP(el.p)}</b></div>`;
       }
+    }
+  }
+
+  /* Avisos contra la hoja de datos (plan 06 · N-08): lo que se mide ahora
+     mismo contra lo que la pieza aguanta. */
+  const warn = $('#elemWarn');
+  if (warn) {
+    const p = c ? partFor(c.type) : null;
+    const el = (c && r && r.ok) ? r.el.get(c.id) : null;
+    if (p && el && !el.meter && !el.floating && !el.ideal) {
+      const avisos = checkLimits(p, { i: Math.abs(el.i || 0), v: Math.abs(el.v || 0), p: Math.abs(el.p || 0) });
+      warn.innerHTML = avisos.map(a => {
+        /* Cada aviso se mide en su unidad: corriente en A, potencia en W,
+           tensión en V. Sin esto salía «disipa 1.1», sin decir de qué. */
+        const fmt = /^I|^IC/.test(a.code) ? fmtI : /^P/.test(a.code) ? fmtP : fmtV;
+        const vars = {};
+        for (const k of Object.keys(a.vars || {})) {
+          const v = a.vars[k];
+          vars[k] = (k === 'i' || k === 'p' || k === 'v' || k === 'max') && typeof v === 'number' ? fmt(v) : v;
+        }
+        return `<p class="elem-warn-${a.level}">${t(a.msg, vars)}</p>`;
+      }).join('');
+    } else {
+      warn.innerHTML = '';
     }
   }
 }
@@ -463,6 +532,9 @@ const currentExample = () => (loadedExample && JSON.stringify(S.circuit) === loa
 function boot() {
   mountEmbedChrome();
   mountInsertButton(document.querySelector('.sim-tools'), { page: 'simulador.html', getExample: currentExample });
+  /* La ficha de la pieza llega de un JSON; hasta que esté, el panel sale sin
+     ella y se repinta solo cuando termina. */
+  cargarCatalogo();
   sch = createSchematic({
     svg: $('#svgSch'),
     state: S,

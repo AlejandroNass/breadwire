@@ -5,6 +5,25 @@ detallado —qué hace cada entorno, qué está probado, qué falta y qué está
 roto— está en **`planes/ESTADO.md`**; cómo funciona por dentro, en
 `docs/PROYECTO.md`; las reglas para tocar el código, en `AGENTS.md`.
 
+## 27 de octubre de 2026 · la ficha de la pieza (plan 03 · S3)
+
+Al seleccionar una pieza en el Simulador, su panel enseña ahora la hoja de
+datos: el nombre, los límites en corto y la nota de para qué sirve.
+
+- **Y avisa cuando te pasas.** Debajo de las medidas sale el aviso, con la
+  cifra en su unidad: «Resistencia de 1/4 W: disipa 1,1 W, más que los 250 mW
+  que aguanta». Aviso al pasar de lo recomendado y **error** al pasar del
+  máximo absoluto.
+- Los 16 límites salen de `js/parts/catalog.json`, que ya estaba escrito y no
+  lo usaba nadie.
+- Con el ejemplo del LED no sale ningún aviso; bajando la resistencia a 10 Ω
+  sale el error de potencia. Eso es lo que comprueba la sonda.
+
+Pruebas: `tests/catalog.test.js` (14) y `tools/t-ficha.cjs` (9).
+
+**Lo que falta de S3**: el ERC del Traductor sigue sin usar estos límites. Hoy
+avisa de un LED sin resistencia, pero no de un LED con 20 mA.
+
 ## 27 de octubre de 2026 · lecciones guiadas (plan 06 · N-13)
 
 Una lección es un circuito que se recorre en varios entornos, con un paso a
