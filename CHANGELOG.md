@@ -4,6 +4,36 @@ Lo que cambia en cada versión, de lo más nuevo a lo más viejo. El estado
 detallado —qué hace cada entorno, qué es beta y qué queda pendiente— está en
 `docs/PROYECTO.md`; las reglas para tocar el código, en `AGENTS.md`.
 
+## 1.0.0-beta.4 — 26 de octubre de 2026 (noche) · la puerta: bienvenida y «Entrar»
+
+El sitio deja de recibir con la portada y recibe con una pantalla de
+bienvenida. Es el primer paso de la monetización: la cuenta pasa de estar
+escondida en el engranaje a ser lo primero que se ofrece.
+
+- **Pantalla de bienvenida** (`login.html`): el pan de breadwire, «Bienvenido a
+  breadwire», una frase que dice qué hace y **un solo botón grande: «Entrar»**.
+  Debajo, discreto, «Seguir sin cuenta» — la app funciona entera sin cuenta y
+  esconderlo sería una trampa.
+- **Dos pasos en la misma tarjeta**: el saludo y, al pulsar «Entrar», las dos
+  formas de entrar (Google y enlace mágico), con «Volver» para regresar. Quien
+  llega con `?next=` —el enlace del engranaje— se salta el saludo, porque ya
+  dijo que venía a entrar.
+- **`/` ahora lleva a `login.html`** (`vercel.json` y el guion de `index.html`
+  para los demás hostings). Para que esto no sea un peaje en cada visita, la
+  bienvenida se enseña **una vez**: al pulsar «Seguir sin cuenta» o al detectar
+  una sesión se apunta `breadwire.welcome.v1` y, con esa marca, la página se
+  aparta antes del primer pintado. Con `?next=` nunca se aparta.
+- **«Entrar» en la cabecera de la portada**: un cuarto icono, en el acento, que
+  nace oculto y sólo aparece si hay nube configurada y no hay sesión. Sin nube
+  no hay a dónde entrar y el enlace sobraría.
+- **El botón principal se pinta como la pastilla del engranaje** —fondo casi
+  negro y el texto en el acento—, y no relleno de acento con `--on-accent`
+  encima: medido en los doce temas, ese par no llega al mínimo AA de texto
+  normal en siete (workbuddy 2,28; midnight 2,72; ivory 3,12; sepia 3,79;
+  light 3,91; japan 3,95; deepseek 4,33).
+- **Cuatro claves nuevas** en los tres idiomas: «Bienvenido a breadwire», la
+  frase de qué hace, «Entrar» y «Volver». `i18n.test.js` 9 ok.
+
 ## 1.0.0-beta.3 — 26 de octubre de 2026 (tarde) · planes 05–09 cerrados
 
 Lo que quedaba por hacer **desde el código** de los planes 05 a 09, con su

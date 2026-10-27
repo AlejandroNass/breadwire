@@ -6,22 +6,24 @@
 <title>breadwire · Paso 1: dibujar el esquema</title>
 <link rel="icon" type="image/svg+xml" href="breadwire-logo.svg">
 <script>
-/* Entrar por la raíz del sitio es entrar por la portada.
+/* Entrar por la raíz del sitio es entrar por la puerta.
    ------------------------------------------------------------
    Cuando alguien abre `/`, el servidor entrega este archivo porque se
    llama `index.html`, pero la barra de direcciones sigue diciendo `/`.
-   La puerta de breadwire es la portada (las tres tarjetas), así que
-   desde aquí se manda allí. Al llegar desde la portada la dirección es
-   `index.html`, y entonces no se redirige: sería un bucle.
+   La puerta de breadwire es la pantalla de entrada (`login.html`), así
+   que desde aquí se manda allí; esa página decide sola si saluda o si
+   deja pasar a la portada (quien ya la vio no la vuelve a ver). Al
+   llegar desde la portada la dirección es `index.html`, y entonces no
+   se redirige: sería un bucle.
 
    En Vercel esto ni se ejecuta, porque `vercel.json` ya manda `/` a
-   `home.html`; sirve para cualquier otro hosting estático, que no lee
+   `login.html`; sirve para cualquier otro hosting estático, que no lee
    ese archivo. */
 (function () {
   try {
     var p = location.pathname;
     if (p === '/' || p.slice(-1) === '/') {
-      location.replace('home.html' + location.search + location.hash);
+      location.replace('login.html' + location.search + location.hash);
     }
   } catch (_) {}
 })();

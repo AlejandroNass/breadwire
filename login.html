@@ -17,6 +17,27 @@
    interfaz hasta que el traductor la reescriba. */
 (function(){try{var l=localStorage.getItem('wireboard.lang.v1')||'en';var d=document.documentElement;d.setAttribute('lang',l);if(l!=='es'){d.className=(d.className?d.className+' ':'')+'i18n-pending';setTimeout(function(){d.classList.remove('i18n-pending');},2500);}}catch(_){}})();
 </script>
+<script>
+/* La bienvenida se enseña UNA vez.
+   ------------------------------------------------------------
+   `login.html` es la puerta del sitio (vercel.json manda `/` aquí), así
+   que todo el que entra pasa por esta pantalla. Volver a saludar a quien
+   ya dijo «seguir sin cuenta» —o a quien ya entró— sería un peaje en cada
+   visita. La marca `breadwire.welcome.v1` se pone al pulsar ese enlace y
+   al detectar una sesión; con ella puesta, esta página se aparta antes
+   del primer pintado y deja pasar a la portada.
+
+   Con `?next=` NO se aparta nunca: ese parámetro significa «venía a
+   entrar desde tal sitio» (lo pone el engranaje en «Iniciar sesión»), y
+   saltárselo devolvería al usuario justo de donde venía. */
+(function () {
+  try {
+    if (location.search.indexOf('next=') !== -1) return;
+    if (localStorage.getItem('breadwire.welcome.v1') !== '1') return;
+    location.replace('home.html');
+  } catch (_) {}
+})();
+</script>
 <script type="module" src="./js/i18n-boot.js"></script>
 <link rel="stylesheet" href="css/theme.css">
 <link rel="stylesheet" href="css/login.css">
@@ -37,50 +58,89 @@
 </header>
 
 <main class="lgn-main">
-  <section class="lgn-card" aria-labelledby="lgnTitle">
-    <h2 class="lgn-title" id="lgnTitle">Entrar en breadwire</h2>
-    <p class="lgn-sub">Guarda tus circuitos en tu cuenta y ábrelos en cualquier equipo.</p>
+  <section class="lgn-card">
 
-    <!-- Botón oficial de Google: logo «G» de cuatro colores y el texto
-         oficial. Se usa redirección, no ventana emergente: los
-         bloqueadores y Safari en iOS cierran las emergentes. -->
-    <button class="gbtn" id="btnGoogle" type="button">
-      <svg class="gbtn-ico" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
-        <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
-        <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
-        <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
-        <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
-      </svg>
-      <span class="gbtn-txt" id="gbtnTxt">Continuar con Google</span>
-    </button>
+    <!-- ---------- Paso 1 · la bienvenida ----------
+         Lo primero que ve quien llega. Un solo botón grande: «Entrar».
+         El camino sin cuenta está justo debajo, más discreto, porque la
+         app funciona entera sin cuenta y esconderlo sería una trampa. -->
+    <div class="lgn-step lgn-welcome" id="stepWelcome">
+      <svg class="lgn-mark" viewBox="0 0 48 48" fill="none" aria-hidden="true"><defs><linearGradient id="lgWire" x1="44" y1="36" x2="24" y2="22" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="var(--metal-copper)"/><stop offset=".5" stop-color="var(--metal-solder)"/><stop offset="1" stop-color="var(--accent)"/></linearGradient><filter id="lgSoft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2"/></filter><filter id="lgLed" x="-250%" y="-250%" width="600%" height="600%"><feGaussianBlur stdDeviation="2.4" result="g"/><feMerge><feMergeNode in="g"/><feMergeNode in="g"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><path d="M8,41.5 L8,19 C8,12.4 12.6,7.8 18.2,7.8 C21.6,7.8 23.3,9.9 24,11.6 C24.7,9.9 26.4,7.8 29.8,7.8 C35.4,7.8 40,12.4 40,19 L40,41.5 Z" fill="var(--bread-miga)" fill-opacity=".12" stroke="var(--bread-crust)" stroke-width="2.4" stroke-linejoin="round"/><g fill="var(--bread-miga)" fill-opacity=".32"><circle cx="15" cy="17" r="1.15"/><circle cx="24" cy="17" r="1.15"/><circle cx="33" cy="17" r="1.15"/><circle cx="15" cy="34" r="1.15"/><circle cx="24" cy="34" r="1.15"/><circle cx="33" cy="34" r="1.15"/></g><path d="M44,36 L33,36 L33,28 L24,28 L24,22" stroke="var(--accent)" stroke-opacity=".5" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" filter="url(#lgSoft)"/><path d="M44,36 L33,36 L33,28 L24,28 L24,22" stroke="url(#lgWire)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="22" r="3.2" fill="var(--accent)" filter="url(#lgLed)"/><circle cx="24" cy="22" r="1.5" fill="#f2fbff"/></svg>
 
-    <p class="lgn-or"><span>o</span></p>
+      <h2 class="lgn-title" id="lgnTitle">Bienvenido a breadwire</h2>
+      <p class="lgn-sub">Dibuja un circuito y míralo montado en la protoboard. Sin instalar nada.</p>
 
-    <!-- Enlace mágico: sin contraseña. Si el correo no llega, el botón de
-         Google sigue siendo el camino principal. -->
-    <form class="lgn-row" id="lgnForm" novalidate>
-      <label class="lgn-sr" for="lgnEmail">Tu correo electrónico</label>
-      <input class="lgn-input" id="lgnEmail" type="email" inputmode="email"
-             autocomplete="email" spellcheck="false" placeholder="tu@correo.com">
-      <button class="lgn-send" id="btnEmail" type="submit" title="Enviar enlace de acceso" aria-label="Enviar enlace de acceso">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15"/><path d="M13 6l6 6-6 6"/></svg>
+      <button class="lgn-go" id="btnEnter" type="button">
+        <span>Entrar</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12h13"/><path d="M12.5 6 18.5 12l-6 6"/></svg>
       </button>
-    </form>
 
-    <p class="lgn-msg" id="lgnMsg" role="alert" hidden></p>
-
-    <div class="lgn-foot">
-      <a class="lgn-skip" id="lgnSkip" href="home.html">
+      <a class="lgn-skip lgn-skip-wide" id="lgnSkip" href="home.html">
         <span>Seguir sin cuenta</span>
         <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13"/><path d="M12 6l6 6-6 6"/></svg>
       </a>
-      <p class="lgn-legal">Al entrar aceptas que guardemos tu nombre, correo y foto solo para identificarte. Puedes borrar tu cuenta cuando quieras.</p>
-      <p class="lgn-links">
-        <a href="privacidad.html">Privacidad</a>
-        <span aria-hidden="true">·</span>
-        <a href="condiciones.html">Condiciones de uso</a>
-      </p>
+
+      <div class="lgn-foot">
+        <p class="lgn-legal">Al entrar aceptas que guardemos tu nombre, correo y foto solo para identificarte. Puedes borrar tu cuenta cuando quieras.</p>
+        <p class="lgn-links">
+          <a href="privacidad.html">Privacidad</a>
+          <span aria-hidden="true">·</span>
+          <a href="condiciones.html">Condiciones de uso</a>
+        </p>
+      </div>
     </div>
+
+    <!-- ---------- Paso 2 · cómo entrar ----------
+         Las dos formas de entrar, tal cual estaban. Se llega aquí pulsando
+         «Entrar», o de golpe si se viene con `?next=` desde el engranaje
+         (ahí el usuario ya dijo que quería entrar). -->
+    <div class="lgn-step" id="stepEnter" hidden>
+      <button class="lgn-back" id="btnBack" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.5 12h-13"/><path d="M11.5 6 5.5 12l6 6"/></svg>
+        <span>Volver</span>
+      </button>
+
+      <h2 class="lgn-title">Entrar en breadwire</h2>
+      <p class="lgn-sub">Guarda tus circuitos en tu cuenta y ábrelos en cualquier equipo.</p>
+
+      <!-- Botón oficial de Google: logo «G» de cuatro colores y el texto
+           oficial. Se usa redirección, no ventana emergente: los
+           bloqueadores y Safari en iOS cierran las emergentes. -->
+      <button class="gbtn" id="btnGoogle" type="button">
+        <svg class="gbtn-ico" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+          <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+          <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+          <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+          <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+        </svg>
+        <span class="gbtn-txt" id="gbtnTxt">Continuar con Google</span>
+      </button>
+
+      <p class="lgn-or"><span>o</span></p>
+
+      <!-- Enlace mágico: sin contraseña. Si el correo no llega, el botón de
+           Google sigue siendo el camino principal. -->
+      <form class="lgn-row" id="lgnForm" novalidate>
+        <label class="lgn-sr" for="lgnEmail">Tu correo electrónico</label>
+        <input class="lgn-input" id="lgnEmail" type="email" inputmode="email"
+               autocomplete="email" spellcheck="false" placeholder="tu@correo.com">
+        <button class="lgn-send" id="btnEmail" type="submit" title="Enviar enlace de acceso" aria-label="Enviar enlace de acceso">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15"/><path d="M13 6l6 6-6 6"/></svg>
+        </button>
+      </form>
+
+      <p class="lgn-msg" id="lgnMsg" role="alert" hidden></p>
+
+      <div class="lgn-foot">
+        <p class="lgn-legal">Al entrar aceptas que guardemos tu nombre, correo y foto solo para identificarte. Puedes borrar tu cuenta cuando quieras.</p>
+        <p class="lgn-links">
+          <a href="privacidad.html">Privacidad</a>
+          <span aria-hidden="true">·</span>
+          <a href="condiciones.html">Condiciones de uso</a>
+        </p>
+      </div>
+    </div>
+
   </section>
 </main>
 
@@ -93,7 +153,17 @@
   /* La pantalla de entrada no tiene esquema ni montaje que guiar. */
   initTheme({ help: false });
 
+  /* «Ya la vio»: con esta marca puesta, la puerta no vuelve a saludar
+     (lo lee el script del <head>). Se pone al seguir sin cuenta y al
+     entrar; nunca por el simple hecho de abrir la página. */
+  const SEEN = 'breadwire.welcome.v1';
+  function markSeen() { try { localStorage.setItem(SEEN, '1'); } catch (_) {} }
+
   const $ = id => document.getElementById(id);
+  const stepWelcome = $('stepWelcome');
+  const stepEnter = $('stepEnter');
+  const btnEnter = $('btnEnter');
+  const btnBack = $('btnBack');
   const btnGoogle = $('btnGoogle');
   const btnEmail = $('btnEmail');
   const email = $('lgnEmail');
@@ -107,6 +177,10 @@
     if (!/^[a-z0-9._-]+\.html(\?[^#]*)?$/i.test(raw)) return AFTER_LOGIN;
     return raw;
   }
+  /* Venir con `next` significa «quiero entrar»: se salta el saludo. */
+  const cameToSignIn = (() => {
+    try { return new URLSearchParams(location.search).has('next'); } catch (_) { return false; }
+  })();
 
   function show(kind, text) {
     if (!msg) return;
@@ -116,6 +190,24 @@
     msg.setAttribute('role', kind === 'err' ? 'alert' : 'status');
     msg.textContent = text;
   }
+
+  /* Cambio de paso. El foco va al primer control del paso que aparece:
+     sin eso, quien navega con teclado se queda en un botón que ya no
+     existe. Si Google está apagado (no hay nube configurada), el foco va
+     a «Volver», que es lo único que se puede pulsar ahí.
+     `moveFocus` se apaga al arrancar la página: robar el foco en la carga
+     hace que un lector de pantalla anuncie un botón suelto y se salte el
+     título. */
+  function step(which, moveFocus = true) {
+    const toWelcome = which === 'welcome';
+    stepWelcome.hidden = !toWelcome;
+    stepEnter.hidden = toWelcome;
+    if (!moveFocus) return;
+    const target = toWelcome ? btnEnter : (btnGoogle.disabled ? btnBack : btnGoogle);
+    target.focus();
+  }
+  btnEnter.addEventListener('click', () => step('enter'));
+  btnBack.addEventListener('click', () => step('welcome'));
 
   /* `which` = el boton que se pulso: solo ese gira. */
   function busy(on, which = 'google') {
@@ -131,10 +223,13 @@
   }
 
   /* Volver a la página de la que se vino, que es lo que espera cualquiera. */
-  function go() { location.replace(nextPage()); }
+  function go() { markSeen(); location.replace(nextPage()); }
 
   const skip = $('lgnSkip');
-  if (skip) skip.setAttribute('href', nextPage());
+  if (skip) {
+    skip.setAttribute('href', nextPage());
+    skip.addEventListener('click', markSeen);
+  }
 
   if (!CLOUD_ENABLED) {
     /* Sin proyecto de Supabase configurado no hay a dónde entrar. Se dice
@@ -168,12 +263,17 @@
     }
   });
 
-  /* Arranque: si ya hay sesión, no se enseña nada: se sigue. Si se viene
-     de un error del proveedor (o el enlace caducó), se dice. */
+  /* Arranque. Tres casos, en este orden:
+       1. Ya hay sesión → no se enseña nada, se sigue.
+       2. Se viene de un error del proveedor (o el enlace caducó) → se
+          enseña el paso de entrar con el motivo, porque el saludo sería
+          una pared delante de un problema.
+       3. Lo demás → el saludo, salvo que se venga con `?next=`. */
   (async () => {
+    if (cameToSignIn) step('enter', false);
     await session.ready();
     const prev = takeError();
-    if (prev) show('err', t(prev));
+    if (prev) { step('enter', false); show('err', t(prev)); }
     if (session.currentUser()) go();
   })();
 </script>

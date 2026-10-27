@@ -4,7 +4,7 @@ Documento de estado del producto: qué hace cada entorno, qué está terminado, 
 es beta, cómo se comprueba y qué queda pendiente.
 
 - Fecha de esta revisión: **26 de octubre de 2026**
-- Versión: **1.0.0-beta.3** (beta funcional, verificada función por función) —
+- Versión: **1.0.0-beta.4** (beta funcional, verificada función por función) —
   cambios de cada versión en `CHANGELOG.md`; el informe de la verificación, en
   `docs/VERIFICACION-2026-10-26.md`
 - Para el flujo interno (módulo a módulo, con diagramas): `docs/DIAGRAMA-FLUJO.md`
@@ -497,7 +497,7 @@ programa.
 
 ## 9. Siguiente paso razonable
 
-**Esta es la beta funcional: `1.0.0-beta.3`, 26 de octubre de 2026.** Los tres
+**Esta es la beta funcional: `1.0.0-beta.4`, 26 de octubre de 2026.** Los tres
 entornos hacen lo que dicen que hacen y está comprobado función por función
 (`docs/VERIFICACION-2026-10-26.md`): **73 suites · 1613 comprobaciones**, **68
 sondas de Chrome**, **11 páginas sin un error de consola** y **`dist/` idéntico

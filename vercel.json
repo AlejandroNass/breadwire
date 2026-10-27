@@ -5,7 +5,7 @@
   "redirects": [
     {
       "source": "/",
-      "destination": "/home.html"
+      "destination": "/login.html"
     }
   ],
   "headers": [

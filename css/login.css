@@ -46,6 +46,68 @@ body{
 }
 /* Entrada corta: sube 8 px y aparece. Nada de rebotes. */
 @keyframes lgn-in{from{opacity:0;transform:translateY(8px)}}
+
+/* ---------- los dos pasos de la entrada ----------
+   Paso 1: la bienvenida (saludo, «Entrar», seguir sin cuenta).
+   Paso 2: las formas de entrar (Google y enlace mágico).
+   Solo hay uno visible a la vez; el oculto no ocupa sitio ni lo lee el
+   lector de pantalla (`hidden`), y por eso el foco se mueve al cambiar. */
+.lgn-step[hidden]{display:none}
+.lgn-step:not([hidden]){animation:lgn-in .28s cubic-bezier(.2,.8,.2,1) both}
+
+/* ---------- paso 1: la bienvenida ---------- */
+.lgn-mark{
+  display:block;width:64px;height:64px;margin:0 auto 14px;
+  filter:drop-shadow(0 0 18px rgba(var(--accent-rgb),calc(.34 * var(--glow,1))));
+}
+.lgn-welcome .lgn-title,.lgn-welcome .lgn-sub{text-align:center}
+.lgn-welcome .lgn-sub{margin-bottom:0}
+
+/* El botón que abre la entrada.
+   Se pinta como la pastilla del engranaje: fondo casi negro y el texto en
+   el acento. Es la pareja que la casa ya usa sobre fondo oscuro y la
+   única que aguanta los doce temas: rellenar de acento con `--on-accent`
+   encima no llega al mínimo AA de texto normal en siete de ellos
+   (workbuddy 2,28; midnight 2,72; ivory 3,12; sepia 3,79; light 3,91;
+   japan 3,95; deepseek 4,33). El acento sobre negro pasa en todos. */
+.lgn-go{
+  display:flex;align-items:center;justify-content:center;gap:9px;
+  width:100%;height:48px;margin:20px 0 0;padding:0 16px;
+  background:rgba(11,10,13,.82);
+  border:1px solid rgba(var(--accent-rgb),.7);border-radius:11px;
+  color:var(--accent-on-dark,var(--accent));cursor:pointer;
+  font:650 16px var(--sans);letter-spacing:.01em;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 8px 24px rgba(0,0,0,.26),0 0 20px rgba(var(--accent-rgb),calc(.16 * var(--glow,1)));
+  transition:border-color .16s ease,box-shadow .16s ease,transform .12s ease,background .16s ease;
+}
+.lgn-go:hover{
+  background:rgba(11,10,13,.9);
+  border-color:var(--accent);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 8px 26px rgba(0,0,0,.3),0 0 26px rgba(var(--accent-rgb),calc(.3 * var(--glow,1)));
+}
+.lgn-go:active{transform:translateY(1px)}
+.lgn-go:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.lgn-go svg{width:18px;height:18px;flex:none;transition:transform .18s ease}
+.lgn-go:hover svg{transform:translateX(2px)}
+
+/* Seguir sin cuenta, centrado bajo el botón: es la segunda salida y no
+   puede competir con «Entrar», pero tampoco esconderse. El selector va
+   con las dos clases para ganarle a `.lgn-skip`, que se define más abajo
+   como `inline-flex`. */
+.lgn-skip.lgn-skip-wide{display:flex;justify-content:center;margin:14px 0 0}
+
+/* ---------- paso 2: volver ---------- */
+.lgn-back{
+  display:inline-flex;align-items:center;gap:6px;
+  margin:-6px 0 10px;padding:4px 2px;
+  background:none;border:0;border-radius:6px;
+  color:var(--text-mute);cursor:pointer;
+  font:500 12px var(--sans);
+  transition:color .15s ease;
+}
+.lgn-back:hover{color:var(--accent-ink)}
+.lgn-back:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.lgn-back svg{width:14px;height:14px}
 .lgn-title{margin:0 0 6px;font:600 22px/1.25 var(--sans);letter-spacing:-.01em}
 .lgn-sub{margin:0 0 22px;font-size:13px;line-height:1.55;color:var(--text-dim)}
 /* Solo para lectores de pantalla (el `hidden` de antes quitaba la
@@ -167,4 +229,6 @@ html[data-theme="custom"] .gbtn:hover{background:#1f1f20}
   .lgn-main{padding:4px 12px 28px}
   .lgn-card{padding:22px 18px 18px;border-radius:14px}
   .lgn-title{font-size:19px}
+  .lgn-mark{width:54px;height:54px;margin-bottom:11px}
+  .lgn-go{height:48px;font-size:15.5px}
 }

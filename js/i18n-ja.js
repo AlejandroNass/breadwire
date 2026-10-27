@@ -2383,4 +2383,15 @@ export const JA = {
   'Tres idiomas': '3つの言語',
   'Español, inglés y japonés, y contraste comprobado en los temas claros y oscuros.': 'スペイン語・英語・日本語。明るいテーマと暗いテーマでコントラストを確認済み。',
   'Detalle en <a href="privacidad.html">Privacidad</a> y <a href="condiciones.html">Condiciones de uso</a>. Para un centro: <a href="mailto:juan.vargas43@uptc.edu.co">juan.vargas43@uptc.edu.co</a> · <a href="mailto:nestor.menjuren@uptc.edu.co">nestor.menjuren@uptc.edu.co</a>': '詳しくは<a href="privacidad.html">プライバシー</a>と<a href="condiciones.html">利用規約</a>をご覧ください。学校からのお問い合わせ：<a href="mailto:juan.vargas43@uptc.edu.co">juan.vargas43@uptc.edu.co</a> · <a href="mailto:nestor.menjuren@uptc.edu.co">nestor.menjuren@uptc.edu.co</a>',
+
+  /* --- placas ESP32 y Pico (base) --- */
+  '{a}({b}): la placa {c} no tiene esa pata': '{a}({b})：{c} にはそのピンがありません',
+  'analogRead({a}): esa pata no es analógica en {c}': 'analogRead({a})：{c} ではそのピンはアナログではありません',
+  'pinMode({a}, OUTPUT): en {c} esa pata sólo es entrada': 'pinMode({a}, OUTPUT)：{c} ではそのピンは入力専用です',
+
+  /* --- pantalla de bienvenida (login.html) --- */
+  'Bienvenido a breadwire': 'breadwire へようこそ',
+  'Dibuja un circuito y míralo montado en la protoboard. Sin instalar nada.': '回路を描くと、ブレッドボードの配線まで表示します。インストールは不要です。',
+  'Entrar': 'ログイン',
+  'Volver': '戻る',
 };

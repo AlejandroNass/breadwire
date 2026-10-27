@@ -32,6 +32,14 @@
      (esta última la construye js/theme.js, que la cuelga de este <header>). -->
 <header class="lnd-head">
   <div class="lnd-icons">
+    <!-- La puerta: el único enlace de la cabecera que no informa, sino que
+         lleva a entrar. Nace oculto y lo enseña el guion del pie de la
+         página solo si hay nube configurada y no hay sesión; sin nube no
+         hay a dónde entrar y el enlace sobraría. -->
+    <a class="lnd-ic lnd-ic-enter" id="lndEnter" href="login.html?next=home.html" hidden>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8.4" r="3.6"/><path d="M4.8 20c0-3.6 3.2-5.6 7.2-5.6s7.2 2 7.2 5.6"/></svg>
+      <span class="lnd-ic-txt" aria-hidden="true">Entrar</span>
+    </a>
     <button class="lnd-ic" id="btnAbout" type="button" title="¿Qué es breadwire?" aria-label="¿Qué es breadwire?">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 10.6v5.6"/><circle cx="12" cy="7.4" r="1.15" fill="currentColor" stroke="none"/></svg>
       <span class="lnd-ic-txt" aria-hidden="true">Qué es</span>
@@ -1104,12 +1112,24 @@
   import { t } from './js/i18n.js';
   import { openSharedProject } from './js/share-url.js';
   import { initMetrics } from './js/metrics.js';
+  import { CLOUD_ENABLED } from './js/auth/config.js';
+  import { session } from './js/auth/session.js';
   /* La portada no es una vista de trabajo: el panel se pide SIN el grupo
      de ayuda («Cómo usar breadwire»), que solo tiene sentido en el
      esquema, la protoboard 2D y la 3D. */
   initTheme({ help: false });
   /* Sin proveedor configurado no hace nada (plan 05 · U-05). */
   initMetrics();
+  /* La puerta «Entrar» de la cabecera. Nace oculta: se enseña cuando hay
+     nube configurada y no hay sesión, y se esconde en cuanto alguien
+     entra (con sesión, la cuenta vive en el engranaje). Sin nube no hay
+     a dónde entrar, así que se queda oculta y no promete nada. */
+  if (CLOUD_ENABLED) {
+    const enter = document.getElementById('lndEnter');
+    const sync = user => { if (enter) enter.hidden = !!user; };
+    session.onAuth(sync);
+    session.ready().then(() => sync(session.currentUser())).catch(() => {});
+  }
   /* Selector de plantillas. Si falla el índice (404, JSON roto) la portada
      sigue funcionando: las plantillas son un extra, no la puerta. */
   mountTemplates().catch(e => console.warn('[breadwire] plantillas:', e && e.message));

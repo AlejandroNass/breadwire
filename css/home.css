@@ -49,6 +49,22 @@ body{
 .lnd-ic:focus-visible{outline:2px solid var(--accent-ink);outline-offset:2px}
 @media (max-width:760px){.lnd-ic-txt{display:none}.lnd-ic{padding:0}}
 
+/* «Entrar» (la puerta de la cabecera). Va en el acento porque es la única
+   acción de la barra; los otros dos iconos informan y se quedan en gris.
+   Es un `<a>`, así que hay que quitarle el subrayado y el color de enlace. */
+.lnd-ic-enter{
+  text-decoration:none;
+  color:var(--accent-ink);
+  border-color:rgba(var(--accent-rgb),.55);
+  background:linear-gradient(180deg,rgba(var(--accent-rgb),.22),rgba(var(--accent-rgb),.1));
+}
+.lnd-ic-enter:hover{
+  color:var(--accent-ink);
+  border-color:var(--accent);
+  background:linear-gradient(180deg,rgba(var(--accent-rgb),.34),rgba(var(--accent-rgb),.16));
+}
+.lnd-ic-enter[hidden]{display:none}
+
 /* ---------- Fondo vivo ----------
    RENDIMIENTO: la rejilla de huecos es una imagen CSS fija (se pinta una
    vez); el lienzo sólo lleva los pulsos de corriente, sin máscara; el foco
@@ -1371,7 +1387,7 @@ html:is([data-theme="light"],[data-theme="sepia"],[data-theme="ivory"],[data-the
 .lnd-school-grid b{font-size:14px;color:var(--text)}
 .lnd-school-grid span{font-size:13px;line-height:1.5;color:var(--text-dim)}
 .lnd-school-foot{margin:12px 0 0;font-size:12.5px;color:var(--text-mute)}
-.lnd-school-foot a{color:var(--accent-ink);text-decoration:none;border-bottom:1px solid rgba(var(--accent-rgb),.35)}
+.lnd-school-foot a{display:inline-flex;align-items:center;min-height:40px;color:var(--accent-ink);text-decoration:none;text-decoration-line:underline;text-decoration-color:rgba(var(--accent-rgb),.45);text-underline-offset:3px}
 @media (max-width:900px){.lnd-school-grid{grid-template-columns:minmax(0,1fr)}}
 @media (prefers-reduced-motion:no-preference){.lnd-school.in{animation:lndRise .6s cubic-bezier(.22,.61,.36,1) both}}
 
