@@ -8,9 +8,8 @@ reales de `css/theme.css`).
 
 **Cuatro están a medias** y aquí queda sólo lo que les falta: **IF-03, IF-04,
 IF-05 e IF-08**. **IF-02** e **IF-06** no han empezado. **IF-07** (modo Aula)
-quedó casi hecho el 27 oct: tecla `F`, rótulos de las patas un 40 % más
-grandes, asistente escondido y `t-aula` 14 ok; le falta el interruptor visible
-en el engranaje, que es una decisión del dueño.
+**quedó cerrado el 27 oct**: tecla `F`, interruptor en el engranaje, rótulos de
+las patas un 40 % más grandes, asistente escondido y `t-aula` 23 ok.
 
 Reglas de la casa que este plan no puede romper: **la cabecera es de la marca y
 de la tuerca** (`AGENTS.md` §2.4) y **no se cambia de entorno desde dentro de un
@@ -146,36 +145,48 @@ largo se fue al `title`, en los tres idiomas.
 
 ## 7. IF-07 · Modo Aula (pantalla grande)
 
-**Estado: ◑ casi.** Hecho el 27 oct, con `t-aula` 14 ok:
+**Estado: ✅.** Cerrado el 27 oct, con `t-aula` **23 ok**:
 
-- **Tecla `F`** enciende y apaga, en cualquier página, sin dispararse mientras
-  se escribe (buscador de la paleta, cajetín del asistente) ni con
-  modificadores (para no pisar Ctrl+F). Se recuerda en `wireboard.aula.v1`.
+- **Tres puertas, un solo estado**: la tecla `F`, `?aula=1` / `?aula=0` y el
+  **interruptor del engranaje**. Da igual por dónde se entre: la clase
+  `bw-aula`, lo guardado en `wireboard.aula.v1` y la píldora del panel dicen
+  siempre lo mismo, porque `setAula()` avisa al interruptor y no al revés.
+- **La tecla `F`** funciona en cualquier página y no se dispara mientras se
+  escribe (buscador de la paleta, cajetín del asistente) ni con modificadores
+  (para no pisar Ctrl+F).
 - **Los rótulos crecen de verdad**: `.ref` 13→17 px, `.ref.pinout` 10.5→15 px,
   `.lbl` 11→14, `.pin-lbl` 7→11, `.netview-lbl` 11→15 y sin transparencia. El
   `zoom: 1.12` solo no bastaba: el SVG se dibuja a escala fija.
 - **El asistente desaparece**, también si se abre con Ctrl+K estando encendido.
-- `?aula=1` / `?aula=0` siguen valiendo para dejar un equipo preparado.
+- **El interruptor** es la cabecera del grupo «Modo aula», al final del
+  engranaje, con el estado en palabras («Encendido» / «Apagado») en vez de un
+  punto de color: esto se mira desde el fondo de un aula. Se cuelga con
+  `registerSettingsSection()`, que es el mismo camino que usan la Cuenta y el
+  Asistente, así que no hay que tocar el acordeón del panel. **La cabecera es
+  el interruptor, sin acordeón**, por una razón concreta: el panel engancha el
+  acordeón a las cabeceras que existen cuando se construye, y este grupo puede
+  llegar después (la portada monta la tuerca desde `js/editor/main.js`); una
+  cabecera que no se abre nunca sería peor que ninguna.
 
-**Lo que falta**, y por qué no está:
+**Lo que se dejó fuera, y por qué** (las dos primeras son desvíos del plan, no
+olvidos):
 
-- **El interruptor visible en el engranaje.** No se ha puesto porque el
-  engranaje son grupos plegables con su marcado y su CSS, y el dueño quitó de
-  ahí el grupo «Proyecto» el 25 oct: añadir otro grupo es una decisión suya, no
-  un detalle de implementación. Mientras tanto, `F` y `?aula=1`.
-- **Salir con `Esc`** — el plan lo pedía y **no se ha hecho a propósito**: en
-  esta aplicación `Esc` ya cierra menús, cancela el cable a medias y quita la
-  selección; colgarle además la salida del modo aula sacaría al profesor de la
-  proyección cada vez que deselecciona algo. `F` enciende y apaga.
-- **Ocultar la paleta** — tampoco, y por la misma clase de razón: sin la paleta
-  no se puede montar nada delante de la clase, que es justo lo que se hace en
-  modo aula. Se esconde lo que no enseña (el asistente), no lo que se usa.
-- **El contraste con mucha luz** y el «modo examen» de los retos: pendientes.
+- **Salir con `Esc`** — en esta aplicación `Esc` ya cierra menús, cancela el
+  cable a medias y quita la selección; colgarle además la salida del modo aula
+  sacaría al profesor de la proyección cada vez que deselecciona algo. `F`
+  enciende y apaga.
+- **Ocultar la paleta** — sin la paleta no se puede montar nada delante de la
+  clase, que es justo lo que se hace en modo aula. Se esconde lo que no enseña
+  (el asistente), no lo que se usa.
+- **El contraste con mucha luz y el «modo examen» de los retos**: no son parte
+  de «proyectar» y siguen abiertos en `ESTADO.md` §3.2.
 
-**Aceptación**: `t-aula` (14) comprueba que la tecla enciende y apaga, que
-guarda, que los rótulos crecen, que el asistente se esconde y que escribir una
-«f» en el buscador no lo enciende. `t-a11y` sigue en verde con la clase puesta
-porque sólo cambian tamaños y opacidades, ningún color.
+**Aceptación**: `t-aula` (23) comprueba que la tecla enciende y apaga, que
+guarda, que los rótulos crecen, que el asistente se esconde, que escribir una
+«f» en el buscador no lo enciende y que el interruptor del engranaje enciende,
+apaga, se anuncia con `aria-pressed` y **no cierra el panel**. `t-a11y` sigue en
+verde con la clase puesta porque sólo cambian tamaños y opacidades, ningún
+color.
 
 ## 8. IF-08 · Brillo del LED y avisos visuales
 
@@ -221,6 +232,11 @@ golpe.
   cualquier lista de este plan.
 
 ## Registro de cambios
+- **2026-10-27 (tarde)**: **IF-07 cerrado**, con el interruptor del engranaje
+  (`registerSettingsSection`; la cabecera del grupo es el interruptor) y
+  `t-aula` en **23 ok**. De paso se arregló un fallo de despliegue que no se veía
+  en local: el commit llevaba `js/aula.js` pero no la línea de `js/shell.js` que
+  lo arranca, así que en Vercel el modo no hacía nada.
 - 2026-10-25: versión inicial tras recorrer las seis páginas en Chrome.
 - 2026-10-26: IF-01 e IF-09 hechos; IF-03, IF-04, IF-05 e IF-08 a medias;
   IF-02, IF-06 e IF-07 sin empezar.

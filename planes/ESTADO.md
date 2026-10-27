@@ -114,7 +114,7 @@ no está en esta tabla.
 | La puerta: bienvenida + «Entrar» + «Seguir sin cuenta», una sola vez por navegador | `login.html`, `css/login.css` | `t-account` 35 · `t-buttons` · Chrome contra el sitio |
 | **La puerta como paso 1 de cada visita**: cualquier página abierta sin pasar por ella vuelve a `login.html` (antes sólo `/` estaba redirigido y `home.html` entraba directo) | `js/gate.js` (script clásico en el `<head>` de las 8 páginas de la app) | **`t-gate` 17** |
 | Nunca abrir vacío: tarjeta «Empieza por aquí» en esquema, 2D y 3D | `js/editor/rendering.js` | `t-empty` 12 |
-| **Modo aula**: tecla `F`, rótulos de las patas un 40 % más grandes, asistente escondido | `js/aula.js`, `css/shell.css` | **`t-aula` 14** |
+| **Modo aula**: tecla `F`, interruptor en el engranaje, rótulos de las patas un 40 % más grandes, asistente escondido | `js/aula.js`, `js/shell.js`, `css/shell.css` | **`t-aula` 23** |
 | Doce temas con contraste comprobado y «Color propio» | `js/theme.js`, `css/theme.css` | `t-a11y` 13 |
 | Sistema de diseño escrito a partir de los tokens reales | `docs/DISENO.md` | — (documento) |
 | 12 páginas sin errores de consola ni 404 | — | `audit-pages` 12/12 · `t-a11y` |
@@ -185,7 +185,7 @@ dentro. Los planes 01, 02 y 05 se borraron por cerrados (§5).
 | **06** · qué añadir | A: N-03, N-06 · B: N-11, N-13, N-17, N-07, N-08, N-18, N-12, N-09 · C: N-02, N-14, N-16 | **13** | 6 con el módulo ya escrito y sin conectar · N-06 y N-07 ◑ · 3 a largo plazo |
 | **07** · escalabilidad | E-01 carga · E-02 caché · E-05 Supabase · E-06 partir `translator.js` · E-07 tipos | **5** | E-01 🔴 · E-02 ◑ · E-05 ◑ (tuyo) · E-06 ❌ · E-07 ◑ (decisión) |
 | **08** · competencia | C-06 depurador · C-10 corriente en 3D | **2** | los dos ◑: el motor está hecho, falta la cara |
-| **09** · interfaces | IF-02 esqueleto · IF-03 misiones · IF-04 barra · IF-05 ayuda · IF-06 3D escaparate · IF-07 modo aula · IF-08 brillo del LED | **7** | IF-02 e IF-06 ❌ · IF-07 ◑ casi (sólo el botón) · los otros cuatro ◑ |
+| **09** · interfaces | IF-02 esqueleto · IF-03 misiones · IF-04 barra · IF-05 ayuda · IF-06 3D escaparate · IF-07 modo aula · IF-08 brillo del LED | **7** | IF-02 e IF-06 ❌ · **IF-07 ✅** · los otros cuatro ◑ |
 
 **Lo que más se nota y menos cuesta**, si hay que elegir tres: el **depurador**
 (08 · C-06, el motor ya está escrito), el **selector de placa** (06 · N-07, el
@@ -232,8 +232,8 @@ Ordenado por lo que rinde. Cada uno tiene su diseño en el plan que se cita.
 | Clases para profesores | 03 · T4 | 1–2 semanas | Necesita `0002` aplicado |
 | Corriente en el 3D y brillo del LED en el Traductor | 08 · C-10 · 09 · IF-08 | días | Toca `translator.js` y `js/protoboard/`: con sus 36 pruebas delante |
 | IF-02 · esqueleto común de las 12 páginas | 09 | semanas | Hay 5 clases de cabecera distintas; unificarlas es el primer paso |
-| Modo aula: le falta el interruptor visible en el engranaje | 09 · IF-07 | horas | La tecla `F`, los rótulos grandes y el asistente escondido **ya están** (`t-aula` 14). El botón no se pone sin decidir dónde: el dueño quitó el grupo «Proyecto» del engranaje el 25 oct |
 | IF-06 · el 3D como escaparate (cámara automática + captura PNG) | 09 | días | Es el momento «guau» y hoy hay que ir a buscarlo |
+| Modo aula: contraste con mucha luz y «modo examen» de los retos | 09 · IF-07 | días | El interruptor, la tecla y los rótulos **ya están** (`t-aula` 23). Esto es lo que el plan pedía además y no es lo mismo que proyectar: el contraste es un tema más y el examen es una decisión de producto |
 | E-01 · adelgazar la carga | 07 | días | Los diccionarios (188 KB + 192 KB) se cargan siempre |
 | E-06 · partir `translator.js` | 07 | semanas | Exige congelar antes los 60 casos como *golden* |
 | R5 · PCB de una cara | 03 | semanas | Base en `js/pcb/board.js` |
@@ -343,6 +343,15 @@ sobre U-07: la sonda visual está en rojo hoy por las referencias, no por el CSS
 ---
 
 ## 7. Registro de cambios
+
+- **2026-10-27 (tarde, 2)**: **IF-07 cerrado**. El interruptor «Modo aula» vive
+  al final del engranaje (`registerSettingsSection`, la cabecera del grupo *es*
+  el interruptor, con píldora «Encendido/Apagado»); la tecla `F` y el
+  interruptor se avisan entre sí. `t-aula` pasa de 14 a **23**. Y un fallo de
+  despliegue que valía la pena anotar: el commit anterior llevaba `js/aula.js`
+  pero **no** la línea de `js/shell.js` que lo arranca, así que en Vercel el
+  modo no hacía nada mientras en local sí. Regla: al conectar un módulo nuevo,
+  el commit tiene que incluir **quien lo llama**, no sólo el módulo.
 
 - **2026-10-27 (mediodía)**: **IF-07 hecho salvo el interruptor**. Tecla `F` en
   `js/aula.js`, rótulos del lienzo agrandados en `css/shell.css` (`.ref` 13→17,

@@ -155,5 +155,23 @@ html.bw-aula .pin-lbl{font-size:11px}
 html.bw-aula .netview-lbl{font-size:15px;stroke-width:4px}
 html.bw-aula #statusbar #summary,
 html.bw-aula #toolbar .rng-end{font-size:14px}
+
+/* ---------- El interruptor, dentro del engranaje ----------
+   La cabecera del grupo es el propio interruptor (ver `js/aula.js`). El
+   estado va en palabras y no en un punto de color: esto se mira desde el
+   fondo de un aula, y ahí un punto no se distingue. */
+.sp-aula .sp-aula-state{
+  margin-left:auto;display:inline-flex;align-items:center;
+  padding:2px 8px;border-radius:999px;
+  font:600 10px var(--sans);letter-spacing:.05em;text-transform:uppercase;
+  color:var(--text-mute);border:1px solid var(--glass-border);
+  background:var(--glass-control);
+}
+.sp-aula .sp-aula-state [hidden]{display:none}
+.sp-aula.on{color:var(--accent-ink)}
+.sp-aula.on .sp-aula-state{
+  color:var(--accent-ink);border-color:var(--accent);
+  background:linear-gradient(180deg,rgba(var(--accent-rgb),.22),rgba(var(--accent-rgb),.08));
+}
 html.bw-aula .sim-tool{font-size:13px}
 

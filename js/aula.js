@@ -1,19 +1,27 @@
 /* ============================================================
-   Modo aula (plan 09 · IF-07) — BASE
+   Modo aula (plan 09 · IF-07)
    ------------------------------------------------------------
    Un profesor que proyecta o que deja los equipos del aula preparados
    quiere: letra más grande, menos distracciones y que el asistente no
-   resuelva el ejercicio. Se enciende con la tecla **F** o con `?aula=1`
-   en cualquier página (queda guardado en `wireboard.aula.v1`) y se apaga
-   con `F` otra vez o con `?aula=0`.
+   resuelva el ejercicio. Se enciende de tres maneras —la tecla **F**,
+   `?aula=1` y el interruptor del engranaje— en cualquier página, queda
+   guardado en `wireboard.aula.v1` y se apaga igual.
 
-   Lo que hace hoy: marca <html class="bw-aula">; `css/shell.css` agranda
-   la interfaz, agranda los rótulos de las patas y esconde el asistente.
-   Falta (ver planes/ESTADO.md): el interruptor visible en el engranaje y
-   el «modo examen» de los retos.
+   Lo que hace: marca <html class="bw-aula">; `css/shell.css` agranda
+   la interfaz, agranda los rótulos de las patas y esconde el
+   asistente. Falta (ver planes/ESTADO.md §3.1): el contraste para
+   mucha luz y el «modo examen» de los retos.
    ============================================================ */
 
+import { registerSettingsSection } from './theme.js';
+
 export const AULA_KEY = 'wireboard.aula.v1';
+
+/* El interruptor del engranaje se pinta solo cuando existe, y puede no
+   existir (la página de login no monta el panel). `setAula` avisa por
+   aquí para que la tecla F y el interruptor no se contradigan: si se
+   enciende con la tecla, la píldora del engranaje dice «Encendido». */
+let pintar = null;
 
 function store() {
   try { return typeof localStorage !== 'undefined' ? localStorage : null; } catch (_) { return null; }
@@ -28,6 +36,7 @@ export function setAula(on) {
   const st = store();
   try { if (st) { if (on) st.setItem(AULA_KEY, '1'); else st.removeItem(AULA_KEY); } } catch (_) { /* sin almacén */ }
   if (typeof document !== 'undefined') document.documentElement.classList.toggle('bw-aula', !!on);
+  if (pintar) { try { pintar(!!on); } catch (_) { /* el panel se fue */ } }
   return !!on;
 }
 
@@ -37,6 +46,7 @@ export function initAula() {
   let q = null;
   try { q = new URLSearchParams(location.search).get('aula'); } catch (_) { q = null; }
   instalarTecla();
+  montarInterruptor();
   if (q === '1') return setAula(true);
   if (q === '0') return setAula(false);
   if (aulaOn()) document.documentElement.classList.add('bw-aula');
@@ -69,4 +79,65 @@ function instalarTecla() {
     e.preventDefault();
     toggleAula();
   });
+}
+
+/* ---------- el interruptor del engranaje ----------
+   La cabecera del grupo **es** el interruptor, sin acordeón: un clic y
+   la clase está puesta. Se hace así, y no con un grupo plegable, por dos
+   razones. Una, que el panel del engranaje engancha el acordeón a las
+   cabeceras que existen cuando se construye, y este grupo puede llegar
+   después (la portada monta la tuerca desde `js/editor/main.js`); una
+   cabecera que no se abre nunca sería peor que ninguna. Y dos, que el
+   estado se lee de un vistazo, que es de lo que va el modo aula.
+
+   El texto va en español y lo traduce el observador de `js/i18n.js`,
+   que también mira `title`. Los dos estados están en el DOM a la vez y
+   se alternan con `hidden` para no reescribir texto ya traducido. */
+const AULA_ICO = '<svg class="dd-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="12" rx="2"/><path d="M12 16.5v3"/><path d="M8.5 19.5h7"/></svg>';
+
+function buildAulaSection() {
+  if (typeof document === 'undefined' || typeof document.createElement !== 'function') return null;
+
+  const group = document.createElement('div');
+  group.className = 'sp-group';
+  group.setAttribute('data-group', 'aula');
+
+  const head = document.createElement('button');
+  head.type = 'button';
+  head.className = 'sp-group-head sp-aula';
+  head.innerHTML = AULA_ICO +
+    '<span>Modo aula</span>' +
+    '<span class="sp-aula-state">' +
+      '<span data-aula-on>Encendido</span>' +
+      '<span data-aula-off>Apagado</span>' +
+    '</span>';
+  head.title = 'Agranda la interfaz para proyectar y esconde el asistente (tecla F)';
+
+  const on = head.querySelector('[data-aula-on]');
+  const off = head.querySelector('[data-aula-off]');
+
+  pintar = estado => {
+    head.classList.toggle('on', estado);
+    head.setAttribute('aria-pressed', String(estado));
+    if (on) on.hidden = !estado;
+    if (off) off.hidden = estado;
+  };
+  pintar(aulaOn());
+
+  /* El `stopPropagation` es obligatorio: el panel del engranaje se cierra
+     con cualquier clic que llegue a `window`. */
+  head.addEventListener('click', e => {
+    if (e && e.stopPropagation) e.stopPropagation();
+    toggleAula();
+  });
+
+  group.appendChild(head);
+  return group;
+}
+
+let interruptorPuesto = false;
+function montarInterruptor() {
+  if (interruptorPuesto) return;
+  interruptorPuesto = true;
+  registerSettingsSection(buildAulaSection);
 }

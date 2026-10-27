@@ -6,7 +6,8 @@
      · esconde el asistente (que sólo existe en `simulador.html`);
      · se recuerda al recargar y en las demás páginas;
      · `?aula=0` lo apaga aunque estuviera encendido;
-     · escribir una «f» en el buscador NO lo enciende.
+     · escribir una «f» en el buscador NO lo enciende;
+     · el interruptor del engranaje enciende, apaga y no cierra el panel.
 
    Uso: BW_URL=http://127.0.0.1:3000 node tools/t-aula.cjs  (el host) */
 const path = require('path');
@@ -162,6 +163,75 @@ const pulsarF = async page => {
     } else {
       console.log('(sin buscador de paleta en esta página: se salta esa comprobación)');
     }
+
+    await ctx.close();
+  }
+
+  /* ---------- D · el interruptor del engranaje ---------- */
+  console.log('\nD · el interruptor del engranaje');
+  {
+    const ctx = await browser.newContext({ viewport: { width: 1366, height: 800 } });
+    await ctx.addInitScript(seed);
+    const page = await ctx.newPage();
+    await page.goto(BASE + '/index.html', { waitUntil: 'load' });
+    await page.waitForTimeout(1200);
+
+    /* El panel se abre pulsando la tuerca; su propio manejador corta la
+       propagación, así que el clic sintético no lo vuelve a cerrar. */
+    const abrirTuerca = async () => {
+      const hay = await page.evaluate(() => {
+        const g = document.getElementById('themeGear');
+        if (!g) return false;
+        if (g.getAttribute('aria-expanded') !== 'true') g.click();
+        return true;
+      });
+      await page.waitForTimeout(400);
+      return hay;
+    };
+
+    const interruptor = () => page.evaluate(() => {
+      const b = document.querySelector('[data-group="aula"] .sp-aula');
+      if (!b) return null;
+      const visible = sel => {
+        const el = b.querySelector(sel);
+        return el && !el.hidden ? el.textContent.trim() : null;
+      };
+      const gear = document.getElementById('themeGear');
+      return {
+        texto: visible('[data-aula-on]') || visible('[data-aula-off]') || '',
+        encendido: b.classList.contains('on'),
+        pulsado: b.getAttribute('aria-pressed'),
+        panel: gear ? gear.getAttribute('aria-expanded') : null,
+        aula: document.documentElement.classList.contains('bw-aula')
+      };
+    });
+
+    const hay = await abrirTuerca();
+    const antes = await interruptor();
+    check('el engranaje trae el grupo «Modo aula»', hay && antes !== null, antes);
+    check('de entrada dice «Apagado»', antes && antes.texto === 'Apagado', antes);
+
+    await page.click('[data-group="aula"] .sp-aula');
+    await page.waitForTimeout(450);
+    const on = await interruptor();
+    check('un clic enciende el modo', on && on.aula, on);
+    check('la píldora pasa a «Encendido»', on && on.texto === 'Encendido', on);
+    check('y el botón se anuncia pulsado', on && on.pulsado === 'true', on);
+    check('el panel del engranaje sigue abierto', on && on.panel === 'true', on);
+    await page.screenshot({ path: path.join(SHOTS, 'aula-interruptor.png') });
+
+    /* La tecla y el interruptor tienen que contar lo mismo. */
+    await pulsarF(page);
+    const porTecla = await interruptor();
+    check('la tecla F lo apaga', porTecla && !porTecla.aula, porTecla);
+    check('y la píldora se entera sin tocarla', porTecla && porTecla.texto === 'Apagado', porTecla);
+
+    await page.click('[data-group="aula"] .sp-aula');
+    await page.waitForTimeout(450);
+    await page.click('[data-group="aula"] .sp-aula');
+    await page.waitForTimeout(450);
+    const otraVez = await interruptor();
+    check('el interruptor también lo apaga', otraVez && !otraVez.aula, otraVez);
 
     await ctx.close();
   }

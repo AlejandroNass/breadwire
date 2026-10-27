@@ -11,7 +11,13 @@ Para proyectar en clase o dejar los equipos del aula preparados. Existía la bas
 (`?aula=1` ponía la clase y escondía el asistente), pero sin forma de encenderlo
 desde la aplicación y sin que los rótulos del circuito crecieran de verdad.
 
-- **Tecla `F`** en cualquier página (`js/aula.js`). No se dispara mientras se
+- **El interruptor, en el engranaje** (`js/aula.js`): grupo «Modo aula» al final
+  del panel, con el estado en palabras («Encendido» / «Apagado») porque esto se
+  mira desde el fondo de un aula. Se cuelga con `registerSettingsSection()`, el
+  mismo camino que la Cuenta y el Asistente, y **la cabecera es el interruptor**:
+  un clic y está. La tecla y el botón se avisan entre sí, así que nunca dicen
+  cosas distintas.
+- **Tecla `F`** en cualquier página. No se dispara mientras se
   escribe —buscador de la paleta, cajetín del asistente— ni con modificadores,
   para no pisar Ctrl+F. Se recuerda en `wireboard.aula.v1`, así que el equipo
   del aula amanece en modo aula. `?aula=1` y `?aula=0` siguen valiendo.
@@ -25,12 +31,17 @@ desde la aplicación y sin que los rótulos del circuito crecieran de verdad.
   selección; colgarle además la salida del modo aula sacaría al profesor de la
   proyección al deseleccionar) y esconder la paleta (sin ella no se puede montar
   nada delante de la clase, que es justo lo que se hace en modo aula).
-- **`tools/t-aula.cjs`** (nuevo, 14 comprobaciones): la tecla enciende y apaga,
-  guarda, crece, esconde el asistente, `?aula=0` apaga y escribir una «f» en el
-  buscador no enciende nada.
+- **`tools/t-aula.cjs`** (23 comprobaciones): la tecla enciende y apaga, guarda,
+  crece, esconde el asistente, `?aula=0` apaga, escribir una «f» en el buscador
+  no enciende nada y el interruptor del engranaje enciende, apaga, se anuncia
+  con `aria-pressed` y no cierra el panel.
+- **Arreglado un fallo de despliegue**: el primer commit de esto llevaba
+  `js/aula.js` pero no la línea de `js/shell.js` que lo arranca. En local
+  funcionaba porque el archivo estaba editado sin confirmar; en Vercel el `dist/`
+  se construye desde el commit, así que allí el modo no hacía nada.
 
-Falta el interruptor visible en el engranaje: es un grupo nuevo en un panel que
-el dueño acaba de reorganizar, así que la decisión es suya.
+Quedan fuera, y están anotados en `planes/ESTADO.md` §3.2: el contraste para
+mucha luz y el «modo examen» de los retos, que no son lo mismo que proyectar.
 
 ## 27 de octubre de 2026 · la puerta, de verdad la primera
 
