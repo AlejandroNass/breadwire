@@ -171,6 +171,25 @@ micro; `arduino.test.js` 30) y `js/embed.js` + `js/aula.js` (los cargan
 
 ## 3. Lo que falta
 
+### 3.0 El mapa: 36 tareas en seis planes
+
+Sólo quedan **seis ficheros de plan vivos**, y esto es todo lo que tienen
+dentro. Los planes 01, 02 y 05 se borraron por cerrados (§5).
+
+| Plan | Qué queda | Nº | Estado de cada una |
+| --- | --- | --- | --- |
+| **03** · PCBX, Tinkercad, Schematik | T1 galería pública · T4 clases · T5 insertar en otra web · R5 PCB de una cara · S3 catálogo con ficha | **5** | T1 ◑ · T4 ❌ · T5 ◑ (sólo decisión) · R5 ❌ · S3 ◑ |
+| **04** · el asistente | el banco con claves reales · B-11 cuota · B-10 WebLLM · B-12 más tipos de proyecto | **4** | banco (tuyo) · B-11 ◑ · B-10 ❌ · B-12 ❌ |
+| **06** · qué añadir | A: N-03, N-06 · B: N-11, N-13, N-17, N-07, N-08, N-18, N-12, N-09 · C: N-02, N-14, N-16 | **13** | 6 con el módulo ya escrito y sin conectar · N-06 y N-07 ◑ · 3 a largo plazo |
+| **07** · escalabilidad | E-01 carga · E-02 caché · E-05 Supabase · E-06 partir `translator.js` · E-07 tipos | **5** | E-01 🔴 · E-02 ◑ · E-05 ◑ (tuyo) · E-06 ❌ · E-07 ◑ (decisión) |
+| **08** · competencia | C-06 depurador · C-10 corriente en 3D | **2** | los dos ◑: el motor está hecho, falta la cara |
+| **09** · interfaces | IF-02 esqueleto · IF-03 misiones · IF-04 barra · IF-05 ayuda · IF-06 3D escaparate · IF-07 modo aula · IF-08 brillo del LED | **7** | IF-02 e IF-06 ❌ · los otros cinco ◑ |
+
+**Lo que más se nota y menos cuesta**, si hay que elegir tres: el **depurador**
+(08 · C-06, el motor ya está escrito), el **selector de placa** (06 · N-07, el
+compilador ya lo soporta) y **conectar el 555** (06 · N-17, la pieza ya está
+modelada). Los tres son de días y los tres se ven en pantalla.
+
 ### 3.1 Depende de ti
 
 Nada de esta lista se puede hacer desde el código. Van por orden de cuánto
@@ -317,6 +336,9 @@ sobre U-07: la sonda visual está en rojo hoy por las referencias, no por el CSS
 
 ## 7. Registro de cambios
 
+- **2026-10-27 (mañana)**: nuevo §3.0, el mapa de los seis planes vivos con sus
+  36 tareas y el estado de cada una, porque había que abrir seis ficheros para
+  responder «¿cómo están los planes?».
 - **2026-10-27**: reescrito entero tras contrastarlo con el código. Planes 01,
   02 y 05 eliminados y documentados en §5. Nuevo §2 (bases sin conectar,
   contadas con `grep`), nuevo §4 (errores conocidos). Cifras medidas hoy:
