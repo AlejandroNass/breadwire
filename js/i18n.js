@@ -2598,7 +2598,11 @@ export const DICT = {
     'Bienvenido a breadwire': 'Welcome to breadwire',
     'Dibuja un circuito y míralo montado en la protoboard. Sin instalar nada.': 'Draw a circuit and see it wired on the breadboard. Nothing to install.',
     'Entrar': 'Sign in',
-    'Volver': 'Back'
+    'Volver': 'Back',
+    /* El ejemplo del campo de correo. Es un `placeholder`, que el
+       traductor sí reescribe (está en `ATTRS`), pero sólo si hay clave:
+       sin ella, en inglés salía «tu@correo.com». */
+    'tu@correo.com': 'you@email.com'
   },
   es: {},
   /* El japonés vive en su propio módulo: es el diccionario más largo y

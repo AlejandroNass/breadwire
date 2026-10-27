@@ -31,8 +31,10 @@ escondida en el engranaje a ser lo primero que se ofrece.
   encima: medido en los doce temas, ese par no llega al mínimo AA de texto
   normal en siete (workbuddy 2,28; midnight 2,72; ivory 3,12; sepia 3,79;
   light 3,91; japan 3,95; deepseek 4,33).
-- **Cuatro claves nuevas** en los tres idiomas: «Bienvenido a breadwire», la
-  frase de qué hace, «Entrar» y «Volver». `i18n.test.js` 9 ok.
+- **Cinco claves nuevas** en los tres idiomas: «Bienvenido a breadwire», la
+  frase de qué hace, «Entrar», «Volver» y el ejemplo del campo de correo (era
+  `placeholder`, y sin clave se quedaba en «tu@correo.com» con la interfaz en
+  inglés). `i18n.test.js` 9 ok.
 
 ## 1.0.0-beta.3 — 26 de octubre de 2026 (tarde) · planes 05–09 cerrados
 

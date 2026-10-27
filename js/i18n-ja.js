@@ -2394,4 +2394,5 @@ export const JA = {
   'Dibuja un circuito y míralo montado en la protoboard. Sin instalar nada.': '回路を描くと、ブレッドボードの配線まで表示します。インストールは不要です。',
   'Entrar': 'ログイン',
   'Volver': '戻る',
+  'tu@correo.com': 'you@example.com',
 };
