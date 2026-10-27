@@ -48,13 +48,26 @@ escribir, es conectar y probar.
 
 ### N-11 · Versiones y comparar
 
+**Hecho el 27 oct, salvo la vista de diferencias.** `tests/versions.test.js`
+(9 ok) y `tools/t-versions.cjs` (9 ok en Chrome).
+
 - **Lo que hay**: `js/versions.js` (70 líneas) guarda, lista, restaura y borra
-  versiones del proyecto, con tope de 20 por tipo. **Sin conectar y sin prueba.**
-- **Falta**: el botón «Guardar versión» y la lista; y una vista «diferencias»
-  que pinte en verde y rojo piezas y cables añadidos o quitados (el bot ya pinta
-  un diff de ediciones: se reutiliza).
-- **Aceptación**: guardar, cambiar el circuito, guardar otra vez, ver las dos y
-  restaurar la primera.
+  versiones del proyecto, con tope de 20 por tipo. Y ahora tiene puerta:
+  `js/versions-ui.js` cuelga un grupo **«Versiones»** en el engranaje, sólo en
+  las páginas con proyecto (`index`, `protoboard`, `protoboard3d`, `simulador`
+  y `digital`). Guardar deja una fila con su fecha; «Volver» escribe el proyecto
+  y recarga (por `applyProject`, el mismo camino que abrir un proyecto) y la ×
+  borra.
+- **Se cuelga desde `js/theme.js`**, no desde `js/shell.js`, por la regla 10 de
+  `AGENTS.md`: `protoboard3d.html` monta la tuerca por su cuenta y sí tiene
+  proyecto. Va **antes** del acordeón, que es lo que hace que su cabecera
+  despliegue — puesta después, el grupo se quedaba sin abrir.
+- **Falta**: la vista «diferencias» que pinte en verde y rojo piezas y cables
+  añadidos o quitados (el bot ya pinta un diff de ediciones: se reutiliza).
+- **Aceptación cumplida** por `t-versions`: guardar, romper el montaje, volver a
+  la versión y ver el montaje de antes tras recargar. Además comprueba que el
+  grupo **no** aparece en la portada, que un proyecto vacío no se guarda y que
+  la lista se vacía al borrar.
 
 ### N-13 · Lecciones
 

@@ -5,6 +5,27 @@ detallado —qué hace cada entorno, qué está probado, qué falta y qué está
 roto— está en **`planes/ESTADO.md`**; cómo funciona por dentro, en
 `docs/PROYECTO.md`; las reglas para tocar el código, en `AGENTS.md`.
 
+## 27 de octubre de 2026 · versiones del proyecto (plan 06 · N-11)
+
+Para poder volver atrás. Antes de esto, cambiar el circuito era irreversible:
+no había más que el deshacer de la sesión.
+
+- **Grupo «Versiones» en el engranaje**, sólo en las páginas que tienen un
+  proyecto abierto (esquema, 2D, 3D, simulador y digital). En la portada y en el
+  login no aparece, porque no hay nada que fotografiar.
+- **«Guardar versión»** deja una foto del proyecto con su fecha. La lista las
+  enseña de la más nueva a la más vieja, **«Volver»** devuelve el proyecto a como
+  estaba y la **×** la borra. Como mucho 20 por tipo; al pasar, se va la más
+  antigua.
+- Volver a una versión escribe el proyecto y recarga, por el mismo camino que
+  abrir un proyecto (`applyProject`): no hay dos maneras de cargar que se puedan
+  desincronizar.
+- Todo vive en el navegador (`wireboard.versions.v1`): no hace falta cuenta.
+
+Pruebas: `tests/versions.test.js` (9) y `tools/t-versions.cjs` (9), que guarda,
+rompe el montaje, vuelve a la versión y comprueba que el montaje está como
+estaba **después de recargar**.
+
 ## 27 de octubre de 2026 · depurador del sketch (plan 08 · C-06)
 
 Se puede parar un sketch de Arduino, avanzar sentencia a sentencia y ver cómo

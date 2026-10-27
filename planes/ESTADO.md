@@ -21,8 +21,8 @@ manda el código y se anota.
 | Qué | Cuánto | Cómo se mide |
 | --- | --- | --- |
 | Páginas | **12** | `ls *.html` |
-| Suites | **74 · 1 636 comprobaciones · 0 fallos** | `node tools/test.js` (519 s) |
-| Sondas de navegador | **72 activas** (+2 de `dist/`) · **71 en verde** | `node tools/run-probes.cjs` |
+| Suites | **75 · 1 645 comprobaciones · 0 fallos** | `node tools/test.js` (561 s) |
+| Sondas de navegador | **73 activas** (+2 de `dist/`) · **72 en verde** | `node tools/run-probes.cjs` |
 | Paquete publicado | **263 ficheros** | `find dist -type f \| wc -l` |
 | Integrados del entorno digital | **119** con símbolo propio | `LAB_CHIPS` |
 | Plantillas | **22**: 4 digitales + 18 de los otros entornos | `ejemplos/index.json`, `ejemplos/entornos.json` |
@@ -116,6 +116,7 @@ no está en esta tabla.
 | **La puerta como paso 1 de cada visita**: cualquier página abierta sin pasar por ella vuelve a `login.html` (antes sólo `/` estaba redirigido y `home.html` entraba directo) | `js/gate.js` (script clásico en el `<head>` de las 8 páginas de la app) | **`t-gate` 17** |
 | Nunca abrir vacío: tarjeta «Empieza por aquí» en esquema, 2D y 3D | `js/editor/rendering.js` | `t-empty` 12 |
 | Doce temas con contraste comprobado y «Color propio» | `js/theme.js`, `css/theme.css` | `t-a11y` 13 |
+| **Versiones del proyecto**: guardar una foto, listar y volver a una (grupo del engranaje, sólo donde hay proyecto) | `js/versions.js`, `js/versions-ui.js` | **`versions.test.js` 9 · `t-versions` 9** |
 | Sistema de diseño escrito a partir de los tokens reales | `docs/DISENO.md` | — (documento) |
 | 12 páginas sin errores de consola ni 404 | — | `audit-pages` 12/12 · `t-a11y` |
 
@@ -133,7 +134,7 @@ no está en esta tabla.
 
 ## 2. Bases: código escrito que todavía no usa nadie
 
-**Esto es lo más importante que hay que saber antes de seguir.** Hay trece
+**Esto es lo más importante que hay que saber antes de seguir.** Hay doce
 módulos escritos que **ninguna página carga y ninguna prueba toca**. No están
 «medio hechos»: están escritos y sin conectar. La tentación es contarlos como
 avance; en realidad son deuda, porque nadie sabe si funcionan.
@@ -142,7 +143,6 @@ Se comprobó con `grep` sobre `*.html`, `js/` y `tests/`: cero referencias.
 
 | Módulo | Líneas | Qué dice hacer | Qué le falta |
 | --- | --- | --- | --- |
-| `js/versions.js` | 70 | Guardar, listar, restaurar y borrar versiones de un proyecto (20 por tipo) | El botón «Guardar versión» y la lista; **y una prueba** |
 | `js/lessons.js` | 56 | Cargar y validar lecciones, con progreso | Tarjeta en la portada y barra «paso 2 de 3»; **y una prueba** |
 | `js/classpack.js` | 59 | Paquete de clase (retos + instrucciones), resultado del alumno y hoja del profesor | Las tres pantallas; **y una prueba** |
 | `js/pcb/board.js` | 138 | Huellas THT, colocación en rejilla, ratsnest (árbol mínimo por red), cruces = puentes, vista SVG | Enrutador, reglas de diseño, Gerber/KiCad, pantalla; **y una prueba** |
@@ -156,7 +156,9 @@ Se comprobó con `grep` sobre `*.html`, `js/` y `tests/`: cero referencias.
 | `js/digital/sim.js` | 73 | Simulación del entorno digital | Nada lo importa: isla |
 | `js/digital/schematic.js` | 260 | Dibujo del esquemático digital | Nada lo importa: isla |
 
-**1 321 líneas en total** (713 de las cuatro islas + 608 de las nueve bases).
+**1 251 líneas en total** (713 de las cuatro islas + 538 de las ocho bases).
+`js/versions.js` ya no está aquí: se conectó el 27 oct con su cara y su prueba
+(§1.4).
 
 Las cuatro islas de `js/digital/` son de una versión anterior del entorno
 digital: la que hoy se usa es `js/digital/app.js` con `lab/`. **Borrar las
@@ -173,7 +175,7 @@ micro; `arduino.test.js` 30). Y `js/embed.js` lo importan `js/sim/app.js` y
 
 ## 3. Lo que falta
 
-### 3.0 El mapa: 34 tareas en seis planes
+### 3.0 El mapa: 33 tareas en seis planes
 
 Sólo quedan **seis ficheros de plan vivos**, y esto es todo lo que tienen
 dentro. Los planes 01, 02 y 05 se borraron por cerrados (§5).
@@ -182,16 +184,16 @@ dentro. Los planes 01, 02 y 05 se borraron por cerrados (§5).
 | --- | --- | --- | --- |
 | **03** · PCBX, Tinkercad, Schematik | T1 galería pública · T4 clases · T5 insertar en otra web · R5 PCB de una cara · S3 catálogo con ficha | **5** | T1 ◑ · T4 ❌ · T5 ◑ (sólo decisión) · R5 ❌ · S3 ◑ |
 | **04** · el asistente | el banco con claves reales · B-11 cuota · B-10 WebLLM · B-12 más tipos de proyecto | **4** | banco (tuyo) · B-11 ◑ · B-10 ❌ · B-12 ❌ |
-| **06** · qué añadir | A: N-03, N-06 · B: N-11, N-13, N-17, N-07, N-08, N-18, N-12, N-09 · C: N-02, N-14, N-16 | **13** | 6 con el módulo ya escrito y sin conectar · N-06 y N-07 ◑ · 3 a largo plazo |
+| **06** · qué añadir | A: N-03, N-06 · B: N-13, N-17, N-07, N-08, N-18, N-12, N-09 · C: N-02, N-14, N-16 | **12** | 6 con el módulo ya escrito y sin conectar · N-06 y N-07 ◑ · 3 a largo plazo |
 | **07** · escalabilidad | E-01 carga · E-02 caché · E-05 Supabase · E-06 partir `translator.js` · E-07 tipos | **5** | E-01 🔴 · E-02 ◑ · E-05 ◑ (tuyo) · E-06 ❌ · E-07 ◑ (decisión) |
 | **08** · competencia | C-10 corriente en 3D | **1** | ◑: el dato llega calculado, falta la vista |
 | **09** · interfaces | IF-02 esqueleto · IF-03 misiones · IF-04 barra · IF-05 ayuda · IF-06 3D escaparate · IF-08 brillo del LED | **6** | IF-02 e IF-06 ❌ · los otros cuatro ◑ |
 
 **Lo que más se nota y menos cuesta**, si hay que elegir tres: el **selector de
 placa** (06 · N-07, el compilador ya lo soporta), **conectar el 555** (06 ·
-N-17, la pieza ya está modelada) y **las versiones** (06 · N-11, `versions.js`
+N-17, la pieza ya está modelada) y **las lecciones** (06 · N-13, `lessons.js`
 ya está escrito). Los tres son de días y los tres se ven en pantalla. El
-**depurador** era el cuarto y ya está hecho (C-06, `t-debug` 15).
+**depurador** y **las versiones** eran los otros dos y ya están hechos.
 
 ### 3.1 Depende de ti
 
@@ -226,7 +228,7 @@ Ordenado por lo que rinde. Cada uno tiene su diseño en el plan que se cita.
 
 | Qué | Plan | Tamaño | Nota |
 | --- | --- | --- | --- |
-| Conectar las bases de §2 (versiones, lecciones, 555, catálogo de piezas, Wokwi, paquete de clase) | 06 | días cada una | Es el trabajo con mejor relación esfuerzo/valor: el código ya está escrito |
+| Conectar las bases de §2 (lecciones, 555, catálogo de piezas, Wokwi, paquete de clase) | 06 | días cada una | Es el trabajo con mejor relación esfuerzo/valor: el código ya está escrito |
 | Selector «Placa» en el IDE (ESP32 y Pico) | 06 · N-07 | días | El registro de placas y el compilador ya lo soportan; falta dibujarlas en la protoboard |
 | Galería pública con moderación | 03 · T1 | 2–3 días | Ya hay `is_public`; falta el botón «Denunciar» y aplicar `0002` |
 | Clases para profesores | 03 · T4 | 1–2 semanas | Necesita `0002` aplicado |
@@ -363,6 +365,12 @@ no se pierde cobertura.
 
 ## 7. Registro de cambios
 
+- **2026-10-27 (tarde, 7)**: **N-11, versiones, hecho** (falta sólo la vista de
+  diferencias). Grupo «Versiones» en el engranaje, sólo donde hay proyecto:
+  guardar una foto, listar con su fecha, volver a una y borrarla.
+  `versions.test.js` 9 ok y `t-versions` 9 ok. Se cuelga desde `initTheme()` por
+  la regla 10 y **antes** del acordeón (puesto después, la cabecera no
+  desplegaba). §2 baja a **doce bases y 1 251 líneas**; el mapa, a **33 tareas**.
 - **2026-10-27 (tarde, 6)**: **C-06, el depurador, hecho**. Pausa, paso a paso,
   puntos de ruptura (clic en la canaleta o Ctrl+B), línea actual marcada y panel
   de variables en el IDE de Arduino. `arduino-debug.test.js` 13 ok y `t-debug`
