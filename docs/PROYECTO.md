@@ -474,9 +474,9 @@ se toca. Lo cerrado va detrás, en una lista corta.
 
 | Qué | Estado y por qué |
 | --- | --- |
-| El **7477** (decodificador BCD a 7 segmentos) | **Bloqueado, no es código.** No hay hoja de datos pública del 7477 ni vector propio, así que el modelo no se puede comprobar contra nada. Plan 01, P1-01. Es la única pieza del catálogo que falta por esta razón |
-| **Las cuentas del dueño** | L-01/L-02: dos valores en `js/auth/config.js` y correr `supabase/migrations/0001_init.sql`. L-18: dominio, consentimiento de Google y copia semanal. L-16: que alguien de derecho revise los dos textos legales. Y las claves del asistente (§4.40) para que responda sin conexión con el resto. **Con `config.js` vacío no se descarga ni se sube nada**, y la app lo dice en vez de fallar en silencio |
-| **La isla digital**: `js/digital/{netlist,schematic,sim,translate}.js`, **714 líneas** | Ninguna página los carga: `translate.js` importa a los otros dos y a él no lo importa nadie. No es código muerto por descuido, es el resto de un camino que se sustituyó por `js/digital/lab/`. Sus suites pasan, así que no estorba; borrarlos se llevaría `tests/analyze.test.js` y parte de `tests/digital.test.js`. **Decisión pendiente del dueño** (ver §9) |
+| El **7477** (decodificador BCD a 7 segmentos) | **Bloqueado, no es código.** No hay hoja de datos pública del 7477 ni vector propio, así que el modelo no se puede comprobar contra nada (P1-01, `planes/ESTADO.md` §3.1). Es la única pieza del catálogo que falta por esta razón |
+| **Las cuentas del dueño** | En producción la nube **ya funciona** (`0001_init.sql` aplicado, login con Google, claves en `supabase/cloud.json` que el build inyecta en `dist/`); lo que falta está en `planes/ESTADO.md` §3.1: aplicar **`0002_comunidad_y_clases.sql`**, el dominio, publicar la pantalla de consentimiento de Google, la revisión legal (L-16) y las claves del asistente (§4.40). En el repo `js/auth/config.js` va vacío a propósito: sin esos valores no se descarga el SDK y la app es local, y hay una sonda que lo comprueba |
+| **La isla digital**: `js/digital/{netlist,schematic,sim,translate}.js`, **713 líneas** | Ninguna página los carga: `translate.js` importa a los otros dos y a él no lo importa nadie. No es código muerto por descuido, es el resto de un camino que se sustituyó por `js/digital/lab/`. Sus suites pasan, así que no estorba; borrarlos se llevaría `tests/analyze.test.js` y parte de `tests/digital.test.js`. **Decisión pendiente del dueño** (ver §9 y `planes/ESTADO.md` §2) |
 | **13 nombres duplicados** entre el 3D en línea y `js/protoboard/` | Eran 18; los 5 que se podían unificar ya están (§4.14). Los 13 que quedan tienen su razón escrita y `node tools/dup-report.cjs --check` falla si aparece una copia nueva sin explicar |
 | **Herramientas modales** | Una herramienta con modo —empezar, ajustar, cerrar— en vez de un gesto suelto por acción. Hoy se arrastra de la paleta, el cable se tiende con `pendingPin` y lo demás va por menú contextual. **Se deja así a propósito:** el modo hace falta cuando no hay DOM donde colgar una paleta, y aquí la paleta está |
 | **El análisis es estimado, no MNA** | Un análisis nodal resolvería MNA con una descomposición LU; aquí el motor es de niveles lógicos y los modos Voltaje/Corriente pintan 0/5 V y la carga `nº entradas × IIH/IIL` (§4.29). **Decisión del 25 oct:** se trabaja en 1 y 0, y el osciloscopio de §4.44 lo dice en su chapa |
@@ -497,12 +497,19 @@ programa.
 
 ## 9. Siguiente paso razonable
 
-**Esta es la beta funcional: `1.0.0-beta.4`, 26 de octubre de 2026.** Los tres
-entornos hacen lo que dicen que hacen y está comprobado función por función
-(`docs/VERIFICACION-2026-10-26.md`): **73 suites · 1613 comprobaciones**, **68
-sondas de Chrome**, **11 páginas sin un error de consola** y **`dist/` idéntico
-al árbol** (226 ficheros, 0 fallos). El árbol se queda en **31 MB** con lo que
-la aplicación necesita y nada más.
+**Esta es la beta funcional: `1.0.0-beta.4`.** Los cuatro entornos hacen lo que
+dicen que hacen y está comprobado función por función
+(`docs/VERIFICACION-2026-10-26.md`): **73 suites · 1 622 comprobaciones**,
+**70 sondas de Chrome**, **12 páginas sin un error de consola** y **`dist/`
+idéntico al árbol** (263 ficheros, 0 fallos). El árbol se queda en **31 MB** con
+lo que la aplicación necesita y nada más.
+
+> **El estado al día y la lista de lo que falta viven en
+> `planes/ESTADO.md`**, no aquí. Este documento cuenta **cómo funciona** el
+> producto (§1–§7) y su historia (§4.x); lo que queda por hacer y lo que
+> depende del dueño se lee en `ESTADO.md` §3, y los diseños de lo que falta, en
+> los planes `03` a `09`. Si un número de este documento no cuadra con
+> `ESTADO.md`, gana `ESTADO.md`, y si no cuadra con el código, gana el código.
 
 Lo que significa «beta» aquí, para que no se confunda con «a medias»: **el
 código está terminado; lo que falta son cuentas, copias y publicación.** Todo lo
@@ -512,33 +519,56 @@ fuera es lo que necesita una cuenta de Google, un dominio, un disco que no sea
 
 ### El orden, si se sigue
 
-1. **Publicar** (`planes/05-urgentes.md`): **U-01** ✅ (el remoto privado existe
-   desde el 26 oct: `github.com/AlejandroNass/breadwire`, con `master` y la
-   etiqueta `v1.0.0-beta.1`, y un clon limpio pasa las suites), **U-02** (copia
-   fuera del disco de `backup/` y `dist/`, que git no
-   guarda), **U-04** (la beta en Vercel), **U-05** (medir desde el primer día),
-   **U-07** (sondas visuales: comparar capturas, no sólo el DOM) y **U-08** (que
-   el paquete de publicación no dependa de un módulo que sólo está en este PC).
-2. **Las cuentas del dueño**: L-01/L-02, L-18 y L-16 (§8). Es lo único que
-   separa «la app funciona» de «la app sirve para lo que se hizo».
-3. **Decidir sobre la isla digital** (§8): 714 líneas que ninguna página carga.
-   Mi recomendación es **borrarlas** junto con las dos suites que las prueban —
-   el árbol se queda en lo que la aplicación usa, que es la regla de esta casa—
-   pero es una decisión del dueño, porque toca el recuento de pruebas y hay que
-   volver a pasarlas todas.
-4. **El 7477**, sólo si aparece una hoja de datos con la que comprobarlo. Si no,
+1. **Cerrar lo del dueño** (`planes/ESTADO.md` §3.1): la copia fuera del disco,
+   la revisión legal de los dos textos, el dominio, publicar la pantalla de
+   consentimiento de Google y aplicar `0002_comunidad_y_clases.sql`. Es lo único
+   que separa «la app funciona» de «la app sirve para lo que se hizo».
+2. **Conectar las bases ya escritas** (`ESTADO.md` §2): nueve módulos con su
+   prueba y sin interfaz. Es el trabajo con mejor relación esfuerzo/valor del
+   proyecto, porque el código ya está.
+3. **Regenerar las referencias visuales** para que `t-visual` vuelva a verde
+   (`ESTADO.md` §4).
+4. **Decidir sobre las islas**: 713 líneas de `js/digital/` que ninguna página
+   carga. Borrarlas se lleva tres suites por delante; es decisión del dueño.
+5. **El 7477**, sólo si aparece una hoja de datos con la que comprobarlo. Si no,
    se queda fuera y el catálogo sigue en 119 piezas.
-5. Después, `planes/06`, `07`, `08` y `09` por el orden que fija
-   `planes/00-LEEME.md`.
+6. Después, los planes `03` a `09`, en el orden que fija `planes/00-LEEME.md`.
 
 ### Lo que ya no hay que hacer
 
-**El plan 02 está cerrado salvo P1-01** (el 7477). P0-02 (CI), P0-03, P0-04
-(migración de patas verificada contra `dist/`), P1-02 (`t-3d-parity`: el anillo
-tapado por el DIP era un fallo del producto), P1-03 (un lanzador para las
-sondas), P1-04 (`modules.test.js` a la mitad), P1-05 («más fácil» en un Worker,
-la interfaz no se congela), P1-06 (accesibilidad), P1-07 (móvil) y P1-08 (el
-proyecto en un archivo, con la tabla de verdad persistida) están hechos.
+**La cuenta, la nube y el reparto por prioridades están cerrados** (eran los
+planes 01, 02 y 05, borrados el 27 oct; lo que sobrevive de ellos son tres
+líneas de `ESTADO.md` §3.1). El CI, la migración de patas verificada contra
+`dist/`, el lanzador único de sondas, la accesibilidad, el móvil, el proyecto en
+un archivo con la tabla de verdad persistida y las sondas visuales están hechos.
+Lo único que sigue abierto de aquel bloque es **P1-01** (el 7477).
+
+**El entorno digital está cerrado** (§4.24 y §4.26): biblioteca **74/74** de
+categorías, **69/69** de TTL, **58 entradas de menú, todas con acción**,
+dibujar, simular y montar al 100 %, hojas con árbol, apariencia y disposición
+de la hoja, y sacar el VHDL de lo que se dibuja. Cada una de las 58 entradas se
+pulsa de verdad en `tools/t-menu-all.cjs`; el inventario está en
+`js/digital/menu-tree.js` y en `docs/BIBLIOTECA-DIGITAL.md` §5.
+
+**El entorno de montaje** (§4.28) tiene lo que se hace con el ratón: arrastrar
+piezas de la paleta y soltarlas en la placa —en 2D y en 3D—, menú contextual con
+girar, duplicar, borrar y agrupar, el Arduino de §4.30 (compilador, micro, IDE y
+el Uno en las dos vistas) y un 3D que construye sus piezas con pocas mallas
+reutilizadas. Quedan fuera, a propósito, la rotulación por textura de cada
+integrado y el MNA con tensiones de verdad.
+
+### Cómo volver a comprobarlo todo
+
+```
+node tools/audit-integrity.cjs    # import, símbolos, referencias y rutas
+node tools/audit-catalog.cjs      # las 119 piezas, los 58 menús, los dos diccionarios
+node tools/audit-pages.cjs        # las 12 páginas en Chrome, consola limpia
+node tools/test.js                # 73 suites (--fast deja fuera las dos lentas)
+node tools/run-probes.cjs         # 70 sondas de Chrome (usa -v para ver todo)
+node tools/build-deploy.js --keep # regenera dist/
+node tools/audit-dist.cjs         # dist/ contra el árbol, byte a byte
+```
+
 
 **El entorno digital está cerrado** (§4.24 y §4.26): biblioteca **74/74** de
 categorías, **69/69** de TTL, **58 entradas de menú, todas con acción**,

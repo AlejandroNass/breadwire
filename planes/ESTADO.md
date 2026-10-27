@@ -1,0 +1,309 @@
+# Estado de breadwire
+
+Fecha: **27 de octubre de 2026** · Versión **1.0.0-beta.4** · `master` en
+`69b59a7` (31 commits) · publicado en <https://breadwire-beta.vercel.app>
+
+**Este es el documento de referencia del proyecto.** Dice qué está hecho y con
+qué prueba, qué código hay escrito pero todavía no se usa, qué falta, qué
+depende del dueño y qué está roto. Los planes (`03-…` a `09-…`) sólo conservan
+el diseño de lo que **queda por hacer**; lo terminado se documenta aquí.
+
+Todo lo que sigue se comprobó contra el disco y contra la app el 27 oct, no
+contra lo que decían los planes. Donde un plan decía una cosa y el código otra,
+manda el código y se anota.
+
+---
+
+## 0. Resumen
+
+### Cifras medidas hoy
+
+| Qué | Cuánto | Cómo se mide |
+| --- | --- | --- |
+| Páginas | **12** | `ls *.html` |
+| Suites | **73 · 1 622 comprobaciones · 0 fallos** | `node tools/test.js` (662 s) |
+| Sondas de navegador | **70 activas** (+2 de `dist/`) · **69 en verde** | `node tools/run-probes.cjs` |
+| Paquete publicado | **263 ficheros** | `find dist -type f \| wc -l` |
+| Integrados del entorno digital | **119** con símbolo propio | `LAB_CHIPS` |
+| Plantillas | **22**: 4 digitales + 18 de los otros entornos | `ejemplos/index.json`, `ejemplos/entornos.json` |
+| Retos con corrección | **10** | `ejemplos/retos/index.json` |
+| Piezas con ficha técnica | **16** | `js/parts/catalog.json` |
+| Lecciones | **1** (ley de Ohm, en tres entornos) | `ejemplos/lecciones/index.json` |
+
+`node tools/test.js --fast` (sin las dos suites lentas) da **71 · 1 614 ok** en
+82 s.
+
+### Qué funciona hoy en producción
+
+Los cuatro entornos (Traductor, Digital, Simulador, Análisis de circuitos),
+las tres vistas de la protoboard (esquema, 2D, 3D), la cuenta con Google y «Mis
+proyectos» contra Supabase, el asistente de circuitos con proxy propio, los
+retos, las plantillas, la PWA y los tres idiomas. La puerta del sitio es
+`login.html` con la pantalla de bienvenida (beta.4).
+
+### Lo siguiente, en una línea
+
+Tres cosas: **cerrar lo del dueño** (copia fuera del disco, revisión legal,
+dominio), **conectar las bases que ya están escritas** (nueve módulos sin
+interfaz, §2) y **regenerar las referencias visuales** para que `t-visual`
+vuelva a verde (§4).
+
+---
+
+## 1. Lo implementado, con su prueba
+
+Cada fila dice dónde vive y qué la comprueba. Si algo no tiene prueba al lado,
+no está en esta tabla.
+
+### 1.1 Motor y entornos
+
+| Qué | Dónde | Prueba |
+| --- | --- | --- |
+| Traductor v10: esquema → protoboard 2D/3D, con `verify()` físico (huecos repetidos, cortos, patas en dos placas), reparación y cableado por distancia real | `translator.js` (script clásico) | `translator.test.js` 36 · `t-mount-2d` 25 · `t-mount-3d` 29 · `t-3d-parity` |
+| Entorno digital: tabla de verdad → QM → esquema de compuertas → 119 integrados 74xx → Arduino | `js/digital/` | `digital` suites · `t-ttl` 31 · `t-menu-all` 45 · `t-chips` 16 |
+| Compilador de Arduino a JavaScript con biblioteca de funciones soportadas | `js/digital/arduino/compiler.js` | `arduino.test.js` 30 |
+| Blockly: bloques que generan el mismo C++ que compila el simulador | `js/digital/arduino/blocks.js` | `blocks.test.js` 15 · `t-blocks` 10 |
+| Trazador serie | `js/digital/arduino/plotter.js` | `plotter.test.js` 5 |
+| Simulador analógico: continua, transitorio, osciloscopio, polímetro, generador | `js/sim/` | `transient.test.js` 13 · `t-scope` 16 · `t-gizmo` 8 |
+| Análisis de circuitos (entorno 4): CC, CA con fasores, Thévenin, potencia compleja, barrido con **diagrama de Bode** | `circuitos.html`, `js/circuitos/` | 21 casos del motor · RC: corte 1 591,3 Hz (teórico 1 591,5) · RLC: ancho de banda 31,8 Hz = R/2πL |
+| Una sola representación analógica con puente entre modelos | `js/analog/convert.js` (`simToNetlist`, `netlistToSim`) | `analog-convert.test.js` 15: los 8 ejemplos van y vuelven midiendo igual |
+| Comprobador de diseño (ERC) con 14 códigos | `js/design/erc.js` | `design.test.js` 39 |
+| Lista de materiales con CSV y columnas de proveedor | `js/design/bom.js` | `design.test.js` |
+| Exportar a SPICE y a KiCad | `js/design/export.js` | `design.test.js` |
+| Proyecto guiado paso a paso | `js/design/guide.js` | `design.test.js` |
+| Diagnóstico «¿Por qué no funciona?» en cinco preguntas | `js/design/diagnose.js` | `t-shopping` |
+| Lista de la compra con precios, margen y enlaces; moneda y tienda configurables | pestaña Materiales | `shopping.test.js` 8 · `t-shopping` 8 |
+| Retos con corrección automática: la tabla se **recalcula** desde la definición | `js/challenge.js` + 10 retos | `challenge.test.js` 12 · `t-challenge` 10 |
+| Vista «Sólo conexiones»: una estrella por red sobre la placa | `js/protoboard/net-view.js` | `net-view.test.js` 7 · `t-netview` 12 |
+| Corriente animada por cable (esquemático y vista 2D del Simulador) | `js/sim/flow.js`, `view2d.js` | `sim-wires.test.js` 21 |
+| Compartir por enlace sin nube, comprimido y validado | `js/share-url.js` | `share-url.test.js` 11 · `t-share` 8 |
+| Modo aula (`?aula=1`, se recuerda) | `js/aula.js`, `js/shell.js` | `t-mobile` 6 · `t-a11y` 13 |
+| Insertar en otra web (`?embed=1` + botón «Insertar»), sin tocar el almacén del visitante | `js/embed.js` | comprobado en Chrome; ver §3.1 para el paso que falta |
+
+### 1.2 Cuenta y nube
+
+| Qué | Dónde | Prueba |
+| --- | --- | --- |
+| Login con Google y enlace mágico, con la nube **encendida en producción** | `js/auth/`, Supabase `rmiucqnqducjzfeooywg` | `t-account` 35 · en Chrome real contra el sitio: botones activos, 0 errores |
+| «Mis proyectos»: guardar, abrir, duplicar, borrar, buscar, miniaturas | `projects.html`, `js/auth/projects-page.js`, `thumb.js` | `t-projects` 81 |
+| Cola sin conexión, conflictos y reintentos | `js/auth/cloud.js`, `db-supabase.js` | `cloud.test.js` 21 |
+| Autoguardado con indicador y sin perder nada sin red | `js/auth/autosave.js`, `cloud-status.js` | `t-account` |
+| Exportar mis datos y borrar la cuenta | `js/auth/account-data.js` | `account-data.test.js` 17 |
+| Preferencias (tema e idioma) que viajan con la cuenta, con «lo local manda» | `js/auth/account-data.js` | `account-data.test.js` |
+| Importar lo que ya había en este equipo, preguntando una sola vez | `js/auth/import-local.js` | `import-local.test.js` 19 |
+| Esquema y políticas RLS aplicados | `supabase/migrations/0001_init.sql` | `profiles` y `projects` responden 200 con `[]` al rol anónimo |
+| Cabeceras de seguridad por página (CSP estricta en 11 de 12; `digital.html` con `'unsafe-eval'` por el micro) | `vercel.json` | `t-csp` 67 |
+| Publicación: `dist/` con `buildCommand`, nube inyectada en el build, sin filtrar `planes/` ni `docs/` | `vercel.json`, `tools/build-deploy.js` | 12/12 páginas 200 · `planes/`, `docs/`, `tests/`, `tools/` dan 404 |
+
+### 1.3 Asistente y datos
+
+| Qué | Dónde | Prueba |
+| --- | --- | --- |
+| Texto → circuito verificado, con proxy propio, caché, límite diario y bucle de corrección | `js/bot/`, `api/bot.js` | `bot.test.js` 76 · `bot-eval.test.js` 8 (60/60 con proveedor de mentira) |
+| Formato de proyecto documentado y publicado | `formato/proyecto.schema.json`, `docs/FORMATO-PROYECTO.md` | `bw-check.test.js` 10 |
+| `breadwire` como comprobador en CI: formato, ERC, montaje, simulación, tabla y sketches | `tools/bw-check.cjs` | `bw-check.test.js` 10 · paso en `.github/workflows/test.yml` |
+| Plantillas: 4 digitales con su tabla de verdad recalculada + 18 de los otros entornos | `ejemplos/` | `templates.test.js` · `t-templates` 18 |
+| PWA instalable, con la versión del worker sellada por el build | `manifest.webmanifest`, `sw.js` | `pwa.test.js` 8 · `t-pwa` 6 |
+| Tres idiomas con barrido automático | `js/i18n.js`, `js/i18n-ja.js` | `i18n.test.js` 9 · `t-i18n-scan` 0 textos en otro idioma |
+
+### 1.4 Interfaz
+
+| Qué | Dónde | Prueba |
+| --- | --- | --- |
+| Portada que rota entre los cuatro entornos, con mascota y escenas | `home.html`, `js/home-hero.js` | `t-home` 23 |
+| La puerta: bienvenida + «Entrar» + «Seguir sin cuenta», una sola vez por navegador | `login.html`, `css/login.css` | `t-account` 35 · `t-buttons` · Chrome contra el sitio |
+| Nunca abrir vacío: tarjeta «Empieza por aquí» en esquema, 2D y 3D | `js/editor/rendering.js` | `t-empty` 12 |
+| Doce temas con contraste comprobado y «Color propio» | `js/theme.js`, `css/theme.css` | `t-a11y` 13 |
+| Sistema de diseño escrito a partir de los tokens reales | `docs/DISENO.md` | — (documento) |
+| 12 páginas sin errores de consola ni 404 | — | `audit-pages` 12/12 · `t-a11y` |
+
+### 1.5 Herramientas y casa
+
+| Qué | Dónde |
+| --- | --- |
+| Servidor de desarrollo sin dependencias | `tools/serve.js` (`PORT=3000 node tools/serve.js`) |
+| Paquete de publicación con ofuscación opcional y nube inyectada | `tools/build-deploy.js` |
+| Lanzador de sondas que comprueba que el servidor del 3000 es de hoy | `tools/run-probes.cjs` |
+| Vigilancia de duplicados | `tools/dup-report.cjs --check` |
+| Reglas de la casa (cabecera = marca + tuerca, no decir de dónde salió el material, copia antes de algo estructural) | `AGENTS.md` |
+
+---
+
+## 2. Bases: código escrito que todavía no usa nadie
+
+**Esto es lo más importante que hay que saber antes de seguir.** Hay trece
+módulos escritos que **ninguna página carga y ninguna prueba toca**. No están
+«medio hechos»: están escritos y sin conectar. La tentación es contarlos como
+avance; en realidad son deuda, porque nadie sabe si funcionan.
+
+Se comprobó con `grep` sobre `*.html`, `js/` y `tests/`: cero referencias.
+
+| Módulo | Líneas | Qué dice hacer | Qué le falta |
+| --- | --- | --- | --- |
+| `js/versions.js` | 70 | Guardar, listar, restaurar y borrar versiones de un proyecto (20 por tipo) | El botón «Guardar versión» y la lista; **y una prueba** |
+| `js/lessons.js` | 56 | Cargar y validar lecciones, con progreso | Tarjeta en la portada y barra «paso 2 de 3»; **y una prueba** |
+| `js/classpack.js` | 59 | Paquete de clase (retos + instrucciones), resultado del alumno y hoja del profesor | Las tres pantallas; **y una prueba** |
+| `js/pcb/board.js` | 138 | Huellas THT, colocación en rejilla, ratsnest (árbol mínimo por red), cruces = puentes, vista SVG | Enrutador, reglas de diseño, Gerber/KiCad, pantalla; **y una prueba** |
+| `js/design/wokwi.js` | 60 | Netlist → `diagram.json` de Wokwi, con `skipped` para lo que no existe allí | Botón en «Exportar», posiciones; **y una prueba** |
+| `js/parts/catalog.js` + `catalog.json` | 42 + datos | 16 piezas con `vmin`/`vmax`/notas de su hoja de datos | Conectarlo al ERC y al panel de la pieza; **y una prueba** |
+| `js/parts/ne555.js` | 64 | Astable y monoestable, fórmulas y diseño inverso, modelo en el tiempo | La pieza en el Simulador; **y una prueba** |
+| `js/auth/community.js` | 69 | Denuncias, clases, tareas y entregas contra Supabase | El SQL **no está aplicado** (§4) y no hay pantallas; **y una prueba** |
+| `js/digital/arduino/upload.js` | 50 | Detección de Web Serial y apertura del puerto | Un compilador nativo (arduino-cli o avr-gcc en WebAssembly): el compilador de breadwire produce JavaScript, no código máquina |
+| `js/digital/netlist.js` | 232 | Modelo de netlist del entorno digital | Nada lo importa: isla |
+| `js/digital/translate.js` | 148 | Traducción tabla/expresión del entorno digital | Nada lo importa: isla |
+| `js/digital/sim.js` | 73 | Simulación del entorno digital | Nada lo importa: isla |
+| `js/digital/schematic.js` | 260 | Dibujo del esquemático digital | Nada lo importa: isla |
+
+**1 321 líneas en total** (713 de las cuatro islas + 608 de las nueve bases).
+
+Las cuatro islas de `js/digital/` son de una versión anterior del entorno
+digital: la que hoy se usa es `js/digital/app.js` con `lab/`. **Borrar las
+islas es decisión del dueño**: se lleva por delante tres suites que las
+nombran. Mientras no se borren, están en el paquete publicado sin que nadie las
+use.
+
+Hay otras dos bases que **sí están conectadas** y no aparecen arriba:
+`js/digital/arduino/boards.js` (registro de placas, lo usan el compilador y el
+micro; `arduino.test.js` 30) y `js/embed.js` + `js/aula.js` (los cargan
+`simulador.html`, `circuitos.html` y `js/shell.js`).
+
+---
+
+## 3. Lo que falta
+
+### 3.1 Depende de ti
+
+Nada de esta lista se puede hacer desde el código. Van por orden de cuánto
+desbloquean.
+
+| Qué | Por qué hace falta | Qué hay que hacer |
+| --- | --- | --- |
+| **U-02 · copia fuera del disco** | Hoy la única copia está en `C:`. Si el disco muere, se pierde todo | La copia ya está hecha en `C:\Users\Alejandro\OneDrive\breadwire-respaldo\` (460 ficheros, 12 MB) pero **OneDrive no estaba corriendo**: hay que abrirlo y comprobar que sube. Y programar una copia semanal de `backup/` |
+| **L-16 · revisión legal** | `privacidad.html` y `condiciones.html` están escritos y enlazados, pero los tiene que leer alguien de derecho antes de abrir la puerta a menores | Pasárselos a quien corresponda. Hasta entonces, la portada no afirma cumplimiento legal |
+| **L-18 · dominio y consentimiento** | El sitio vive en `breadwire-beta.vercel.app`. Un dominio propio cambia las URLs de Google y de Supabase | Comprar el dominio, apuntarlo en Vercel, actualizar *Redirect URLs* en Supabase y en Google Cloud, y **publicar la app** en la pantalla de consentimiento |
+| **Pantalla de consentimiento de Google** | Mientras esté en modo **Prueba**, sólo entran las cuentas añadidas como usuarios de prueba | Google Cloud → Google Auth Platform → Audience: o añades a cada alumno, o publicas la app. **Comprobarlo**: no se puede ver desde fuera |
+| **Aplicar `0002_comunidad_y_clases.sql`** | Las tablas `classes`, `class_members` y `reports` **no existen** (verificado hoy: 404 `PGRST205`). Sin ellas, `js/auth/community.js` no puede funcionar | Pegar el SQL en Supabase → SQL Editor → Run. Después, las políticas RLS se prueban con dos usuarios |
+| **`SUPABASE_JWT_SECRET` en Vercel** | `api/_lib/jwt.js` verifica el token, pero nunca llega: el panel del asistente no manda `Authorization` y la variable no está puesta | Poner la variable en Vercel **y** hacer que `js/bot/` mande `Bearer <sesión>` (esto último es código, 20 líneas) |
+| **Claves de Gemini y Groq** | El banco `bot-eval` está en 60/60 pero con el proveedor de mentira | Poner `GEMINI_API_KEY` y `GROQ_API_KEY` en Vercel y correr `node tools/bot-eval.mjs` con los modelos de verdad |
+| **N-03 · botón Esquema ↔ Simulador** | Los adaptadores están; el botón choca con la regla de la casa «no se cambia de entorno desde dentro de un entorno» | Decidir si la regla cede aquí. Si sí, además hay que dibujar el esquema desde el netlist, que hoy no existe |
+| **T5 · abrir `frame-ancestors`** | `?embed=1` funciona, pero `vercel.json` sirve `frame-ancestors 'self'`: otra web no puede insertarlo | Decidir si se abre para `simulador.html` y `circuitos.html` (dos líneas en `vercel.json`) |
+| **E-07 · tipos** | `jsconfig.json` está con `checkJs` por fichero y `// @ts-check` en 6 módulos, pero comprobarlo en CI necesita `typescript` | Decidir si entra una dependencia de desarrollo, que hoy el proyecto no tiene a propósito |
+| **E-05 · Supabase Pro** | El plan gratuito se pausa sin uso y tiene topes | Cuando haya usuarios de verdad |
+| **P1-01 · el 7477** | Es el único integrado sin patillaje verificado; inventarlo sería peor que dejarlo | Conseguir la hoja de datos o un chip y medirlo |
+| **Borrar las islas de `js/digital/`** | 713 líneas que no usa nadie (§2) | Decidir; se lleva por delante tres suites que las nombran |
+
+### 3.2 Se puede hacer ya, sin depender de ti
+
+Ordenado por lo que rinde. Cada uno tiene su diseño en el plan que se cita.
+
+| Qué | Plan | Tamaño | Nota |
+| --- | --- | --- | --- |
+| Conectar las bases de §2 (versiones, lecciones, 555, catálogo de piezas, Wokwi, paquete de clase) | 06 | días cada una | Es el trabajo con mejor relación esfuerzo/valor: el código ya está escrito |
+| Depurador del sketch en el IDE (marcar líneas, paso a paso, variables) | 08 · C-06 | días | **El motor está hecho y sin interfaz**: `runtime.js` ya tiene `paused`, `step()`, `setBreakpoints()` y `globals()` (líneas 547–572) y nadie los llama. Falta la cara: botones, canaleta con la línea actual y panel de variables |
+| Selector «Placa» en el IDE (ESP32 y Pico) | 06 · N-07 | días | El registro de placas y el compilador ya lo soportan; falta dibujarlas en la protoboard |
+| Galería pública con moderación | 03 · T1 | 2–3 días | Ya hay `is_public`; falta el botón «Denunciar» y aplicar `0002` |
+| Clases para profesores | 03 · T4 | 1–2 semanas | Necesita `0002` aplicado |
+| Corriente en el 3D y brillo del LED en el Traductor | 08 · C-10 · 09 · IF-08 | días | Toca `translator.js` y `js/protoboard/`: con sus 36 pruebas delante |
+| IF-02 · esqueleto común de las 12 páginas | 09 | semanas | Hay 5 clases de cabecera distintas; unificarlas es el primer paso |
+| Modo aula completo (interruptor, tecla `F`, patas grandes, contraste) | 09 · IF-07 | horas | La base está: `?aula=1` ya pone `<html class="bw-aula">` con `zoom: 1.12` y el asistente escondido |
+| IF-06 · el 3D como escaparate (cámara automática + captura PNG) | 09 | días | Es el momento «guau» y hoy hay que ir a buscarlo |
+| E-01 · adelgazar la carga | 07 | días | Los diccionarios (188 KB + 192 KB) se cargan siempre |
+| E-06 · partir `translator.js` | 07 | semanas | Exige congelar antes los 60 casos como *golden* |
+| R5 · PCB de una cara | 03 | semanas | Base en `js/pcb/board.js` |
+
+### 3.3 Largo plazo
+
+N-02 (foto del montaje real: visión por computador), N-14 (colaboración en
+tiempo real), N-16 (biblioteca de la comunidad), B-10 (modelo en el navegador
+con WebLLM), B-12 (proyectos secuenciales).
+
+---
+
+## 4. Errores y deudas conocidas
+
+Lo que hoy está mal y se sabe. Comprobado, no supuesto.
+
+| Qué | Cómo se ve | Qué haría falta |
+| --- | --- | --- |
+| **`t-visual` en rojo (16 de 16)** | Las referencias PNG se grabaron con otro Chrome; difieren al ~99,9 % **también en seis páginas que nadie ha tocado** (simulador 99,85 %, digital 99,96 %). Regenerarlas da 0,00 % en la pasada siguiente, así que el CSS está bien: es rasterizado | `BW_VISUAL_UPDATE=1 node tools/t-visual.cjs` y commitear los 16 PNG. **No se hizo el 27 oct** porque otra sesión tenía CSS en vuelo y habría bendecido trabajo a medias |
+| **1 321 líneas que nadie usa** (§2) | Están en el paquete publicado | Conectarlas o borrarlas. Las cuatro islas de `js/digital/` no las nombra ninguna página |
+| **La interfaz sale en inglés por defecto** | `DEFAULT_LANG = 'en'`. Un alumno con el navegador limpio ve «Welcome to breadwire» | Decidir si el defecto pasa a `es`. Son `js/i18n.js` más el guion del `<head>` de las 12 páginas |
+| **`0002` sin aplicar** | `classes`, `class_members` y `reports` dan 404 `PGRST205` | Correr el SQL (§3.1) |
+| **La cuota por usuario del asistente no se ejerce** | El servidor verifica el token, pero el cliente no lo manda | `js/bot/` + `SUPABASE_JWT_SECRET` |
+| **El plan gratuito de Supabase se pausa** | Hay un `keepalive.yml` diario, pero sin secretos no hace nada | Revisar que el workflow tenga la cadena de conexión |
+| **Los planes decían cosas falsas** | Tablas de estado duplicadas y contradictorias: `07` daba E-01 como 🔴 en una tabla y ❌ en otra; `08` daba C-09 como ✅ (22 plantillas) y como ❌; `03` decía 14 plantillas cuando son 22; `02` decía `start_url: /start.html` cuando es `./home.html`; `00` decía que `vercel.json` sólo redirigía `/` a `home.html` | Corregido el 27 oct: este documento y los planes recortados son los buenos. **Si un número de aquí no cuadra con el código, gana el código** |
+
+---
+
+## 5. Planes cerrados
+
+Se eliminaron sus ficheros porque no les queda nada por hacer. Lo que había en
+ellos y lo que sigue abierto, aquí.
+
+### Plan 01 · Login con Google y proyectos en la nube — **cerrado el 27 oct**
+
+Código completo y funcionando en producción. Las 19 tareas (L-01…L-19) están
+hechas, incluidas las dos que eran del dueño: **L-01** (cliente OAuth de Google,
+comprobado: `GET /auth/v1/authorize?provider=google` responde 302 a
+`accounts.google.com` con Client ID real) y **L-02** (proyecto de Supabase
+`rmiucqnqducjzfeooywg`, `0001_init.sql` aplicado, claves en
+`supabase/cloud.json` e inyectadas en el build).
+
+Arquitectura, para quien la necesite después: el SDK de Supabase se pide con
+`import()` dinámico en `js/auth/client.js` (217 KB que la mayoría de visitas no
+usa); con `js/auth/config.js` vacío no se descarga nada y la app es local; el
+grupo de cuenta vive dentro del engranaje, no en la cabecera; la cola sin red
+está en `js/auth/cloud.js` y el habla con Supabase en `db-supabase.js`, para
+poder probar la cola sin red. El detalle por tarea está en `docs/PROYECTO.md`
+§4.34–4.36.
+
+**Lo que sigue abierto del plan 01** (y ya no es un plan, son tres líneas de
+§3.1): L-16 revisión legal, L-18 dominio y consentimiento, y comprobar que la
+pantalla de consentimiento no esté en modo Prueba.
+
+### Plan 02 · Pendientes y prioridades — **cerrado el 27 oct**
+
+Era la lista de prioridades. P0 entero (repo, CI, migración, `dist/`
+publicable) y P1 entero están hechos; los tres rojos del traductor v10 que
+quedaban los cerró Claude Code el mismo día. De P2, lo que no está hecho vive
+en los planes 03/06/07 y no aquí.
+
+**Lo único que queda de este plan**: **P1-01, el 7477** (bloqueado por falta de
+hoja de datos, §3.1). Y `P2-13` tenía un dato mal: el `start_url` del manifest
+es `./home.html`, no `/start.html`.
+
+### Plan 05 · Urgentes — **cerrado el 27 oct**
+
+Las once tareas: U-01 (remoto y `push`) ✅, U-03 ✅, U-04 (publicado) ✅,
+U-05 (métricas) ✅, U-06 (`AGENTS.md`) ✅, U-07 (sondas visuales) ✅,
+U-08 (build sin este PC) ✅, U-09 (raíz limpia) ✅, U-10 (dos modelos
+analógicos: decidido, el netlist es la verdad y `convert.js` hace de puente) ✅,
+U-11 (material ajeno fuera del árbol) ✅.
+
+**Lo único que queda: U-02, la copia fuera del disco** (§3.1). Y una advertencia
+sobre U-07: la sonda visual está en rojo hoy por las referencias, no por el CSS
+(§4).
+
+---
+
+## 6. Orden recomendado
+
+1. **Lo del dueño que desbloquea más**: abrir OneDrive (U-02), aplicar `0002`,
+   poner `SUPABASE_JWT_SECRET`, publicar el consentimiento de Google.
+2. **Regenerar las referencias visuales** y volver a 70/70 sondas en verde.
+3. **Conectar las bases de §2**, empezando por las tres que más se lucen:
+   versiones, lecciones y el 555.
+4. **Las interfaces cortas**: selector de placa, depurador, botón de Wokwi.
+5. Con la nube aplicada: galería con moderación y clases.
+6. Lo grande: IF-02, E-06, R5, E-01.
+
+---
+
+## 7. Registro de cambios
+
+- **2026-10-27**: reescrito entero tras contrastarlo con el código. Planes 01,
+  02 y 05 eliminados y documentados en §5. Nuevo §2 (bases sin conectar,
+  contadas con `grep`), nuevo §4 (errores conocidos). Cifras medidas hoy:
+  73 suites · 1 622 ok, 70 sondas (69 en verde), 263 ficheros en `dist/`.
+- **2026-10-26 (noche)**: versión inicial, escrita por Claude Code, con las
+  bases de lo que faltaba.

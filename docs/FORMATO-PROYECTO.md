@@ -1,8 +1,8 @@
 # Formato del proyecto de breadwire
 
-**25 oct 2026.** Lo que hay guardado en el navegador, quién lo escribe y
-cómo viaja cuando el proyecto sale de aquí (a un archivo `.breadwire.json`,
-a la nube del plan 01 o a lo que genere el chatbot del plan 04).
+**25 oct 2026** (retocado el 27). Lo que hay guardado en el navegador, quién lo
+escribe y cómo viaja cuando el proyecto sale de aquí (a un archivo
+`.breadwire.json`, a la nube de Supabase o a lo que genere el asistente).
 
 Lo implementa **`js/project-model.js`**; lo comprueban
 `tests/project-model.test.js` (13) y `tools/t-account.cjs`.
@@ -190,7 +190,7 @@ caracteres prohibidos por Windows sustituidos por `-`, espacios
 colapsados y 60 caracteres de tope. Sin título: `circuito.breadwire.json`
 (analógico) o `circuito-digital.breadwire.json` (digital).
 
-## 7 · En la nube (plan 01)
+## 7 · En la nube
 
 La fila de `public.projects` guarda el envoltorio entero en `data` (jsonb),
 y saca a columnas solo lo que se consulta: `kind`, `title`, `format`,
@@ -201,8 +201,8 @@ Esquema y políticas RLS: `supabase/migrations/0001_init.sql`.
 
 ## 8 · Todas las claves, una por una
 
-Lo que pide el plan 02 (P1-09). Las claves se reparten en **tres familias**, y
-la familia decide si viajan con el proyecto:
+Lo que pide el inventario de claves (P1-09, ya cerrado). Las claves se reparten
+en **tres familias**, y la familia decide si viajan con el proyecto:
 
 | Familia | Viaja | Quién manda |
 | --- | --- | --- |

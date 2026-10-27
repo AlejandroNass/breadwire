@@ -1,8 +1,41 @@
 # Cambios de breadwire
 
 Lo que cambia en cada versión, de lo más nuevo a lo más viejo. El estado
-detallado —qué hace cada entorno, qué es beta y qué queda pendiente— está en
+detallado —qué hace cada entorno, qué está probado, qué falta y qué está
+roto— está en **`planes/ESTADO.md`**; cómo funciona por dentro, en
 `docs/PROYECTO.md`; las reglas para tocar el código, en `AGENTS.md`.
+
+## Documentación — 27 de octubre de 2026 · el proyecto, documentado hasta hoy
+
+No cambia ni una línea de la aplicación: cambia lo que se sabe de ella. Los
+planes llevaban dos días contradiciéndose entre sí y con el código (uno daba la
+misma tarea como hecha y como no hecha en dos tablas del mismo fichero), así que
+se midió todo otra vez contra el disco y se reescribió el mapa.
+
+- **`planes/ESTADO.md` es nuevo y es la referencia**: cifras medidas hoy (§0),
+  todo lo implementado con la prueba que lo demuestra (§1), los **13 módulos
+  escritos que ninguna página carga** con sus líneas y lo que les falta (§2), lo
+  que queda separado en «depende de ti» y «se puede hacer ya» (§3), los errores
+  y deudas conocidas (§4) y los planes cerrados (§5).
+- **Se borraron tres planes** porque no les quedaba nada por hacer: `01` (login
+  con Google), `02` (pendientes y prioridades) y `05` (urgentes). Lo que
+  contenían y lo que sigue abierto de cada uno está en `ESTADO.md` §5.
+- **Los planes `03` a `09` se recortaron a lo pendiente**: cada uno dice ahora
+  qué tareas salieron (con enlace a su prueba) y conserva sólo el diseño de las
+  que quedan. Fuera las tablas de estado duplicadas.
+- **Correcciones que salieron al medir**: las plantillas son **22**, no 14
+  (`08` decía las dos cosas); `C-09` está hecho; `C-01` era la misma tarea que
+  `06 · N-12` y se quitó del plan 08; `IF-07` (modo aula) **sí tiene base**
+  (`?aula=1`, `zoom: 1.12`, asistente escondido) y estaba mal como «sin
+  empezar»; `C-06` (depurador) tiene **el motor entero escrito** en
+  `runtime.js` —`step`, `setBreakpoints`, `globals`— sin una sola interfaz ni
+  prueba que lo llame.
+- **`AGENTS.md` al día**: 12 páginas (decía 11), `translator.js` 127 KB (decía
+  111), fuera la línea de `js/inspector.js` (ese fichero ya no existe) y las
+  referencias a los planes borrados.
+- **`docs/PROYECTO.md` §9** deja de repetir un orden que ya era falso y apunta a
+  `ESTADO.md`; `docs/FORMATO-PROYECTO.md` y `planes/VERIFICACION-2026-10-26.md`
+  se marcan como lo que son (formato vivo / informe histórico).
 
 ## 1.0.0-beta.4 — 26 de octubre de 2026 (noche) · la puerta: bienvenida y «Entrar»
 

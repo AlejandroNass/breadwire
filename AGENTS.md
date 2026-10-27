@@ -78,9 +78,9 @@ Páginas:
 ## 4. Mapa del árbol
 
 ```
-translator.js          motor de traducción (script clásico, 111 KB) — NO tocar a la ligera
+translator.js          motor de traducción (script clásico, 127 KB) — NO tocar a la ligera
 api/                   proxy opcional del asistente (`bot.js`) y su lógica (`_lib/`)
-supabase/              migración SQL con tablas, bucket y políticas RLS (plan 01)
+supabase/              migración SQL con tablas, bucket y políticas RLS (0001 aplicada; 0002 pendiente, `planes/ESTADO.md` §3.1)
 css/theme.css          variables de tema (claro/oscuro), tipografías, cristal
 css/shell.css          cabecera compartida (tuerca) + caja de pasos .step-box
 css/editor.css         editor de esquemático
@@ -104,12 +104,11 @@ js/home-hero.js        la escena animada de la portada (IF-01)
 js/challenge-bar.js    la barra del reto abierto en el entorno digital
 js/challenge.js        retos con corrección automática (plan 06 · N-01)
 js/share-url.js        proyecto comprimido en la URL (plan 06 · N-10)
-js/metrics.js          analítica opcional, sin cookies (plan 05 · U-05)
+js/metrics.js          analítica opcional, sin cookies (eventos de uso; nunca datos personales)
 js/pwa.js              registro del service worker (plan 06 · N-15)
 sw.js                  service worker (caché de la app; la VERSION la pone el build)
 manifest.webmanifest   manifest de la PWA
 icons/                 iconos 192 y 512 de la PWA
-js/inspector.js        CÓDIGO MUERTO — nadie lo importa; no lo uses de ejemplo
 
 js/editor/             editor de esquemático (22 módulos, 4 409 líneas)
 js/protoboard/         montaje 2D: colocación, jumpers, MCU, exportación; net-view.js es «Sólo conexiones» (C-08) (24 módulos)
@@ -118,7 +117,7 @@ js/analog/             adaptadores entre el circuito del Simulador y el netlist 
 js/digital/            tabla, Quine-McCluskey, compuertas, biblioteca de componentes, netlist, simulación, 2D y 3D (28 módulos)
 js/digital/lib.js      catálogo de componentes (buses, plexores, aritmética, memoria, E/S) y su semántica
 js/digital/lab/        laboratorio digital: catalog.js + catalog-more.js (88 integrados y la PLA) y engine.js (redes + settle)
-js/digital/arduino/    el Arduino: compiler.js (sketch → JS), runtime.js (el micro), attach.js (micro ↔ laboratorio), ide.js (pestaña), blocks.js (Blockly), examples.js
+js/digital/arduino/    el Arduino: compiler.js (sketch → JS), runtime.js (el micro; lleva dentro un depurador —step, puntos de ruptura, globals— que todavía no tiene interfaz, plan 08 · C-06), attach.js (micro ↔ laboratorio), ide.js (pestaña), blocks.js (Blockly), examples.js
 js/bot/                asistente de circuitos (plan 04): validate.js, run.js, panel.js, apply.js, facts.js
 js/auth/               cuenta y proyectos en la nube (opcional; sin config.js no se descarga nada)
 js/design/             ERC, BOM y lista de la compra, diagnóstico, guía de montaje, exportación y panel de diseño
@@ -225,7 +224,7 @@ blanco. Las cuatro salen con 1 si algo falla.
 ```bash
 node tools/audit-integrity.cjs   # imports/exports, HTML y rutas · 0 fallos
 node tools/audit-catalog.cjs     # 119 piezas colocadas y simuladas, 58 menús, 1870 claves
-node tools/audit-pages.cjs       # las 11 páginas: consola limpia y ningún 404
+node tools/audit-pages.cjs       # las 12 páginas: consola limpia y ningún 404
 node tools/audit-dist.cjs        # dist/ byte a byte contra el árbol
 ```
 
@@ -359,7 +358,7 @@ enlaza `css/theme.css` y `css/shell.css`, añade `js/i18n-boot.js` y
   `tests/logic-proof.test.js` (QM exhaustivo hasta 4 variables contra fuerza
   bruta, cadena tabla → placa → patas y pinouts contra el datasheet).
 
-- 11 páginas sirviendo 200 por HTTP, **0 errores de consola** en Chrome real.
+- 12 páginas sirviendo 200 por HTTP, **0 errores de consola** en Chrome real.
 - **73 suites · 1622 comprobaciones** en verde; `--fast`, 71 · 1614 · 89 s.
 - **70 sondas** de Chrome activas (más 2 de `dist/`); el lanzador pone el servidor y la URL de cada una, y
   la sonda que lo necesita pide su propio tope con `timeout` en la tabla (la
@@ -368,7 +367,7 @@ enlaza `css/theme.css` y `css/shell.css`, añade `js/i18n-boot.js` y
   los bloques generan el mismo C++ que compila `compiler.js` (`blocks.test.js`, 15).
 - **Asistente de circuitos** (plan 04): `api/bot.js` + `js/bot/`; 69 pruebas +
   banco de 60 casos (`tools/bot-eval.mjs`). Sin claves, el panel lo dice.
-- **Cuenta y nube** (plan 01): código completo y probado con la nube simulada;
+- **Cuenta y nube** (cerrado, ya no es un plan): código completo y probado con la nube simulada;
   `js/auth/config.js` vacío mantiene la app en local y sin peticiones.
 - Sonda del Arduino: `tools/t-arduino.cjs` (24, contra el árbol y contra `dist/`).
 - `t-3d-parity` dice «REVISAR» por 2 px cian sin nada señalado: **ya pasaba antes**

@@ -533,6 +533,88 @@ ficheros sin commitear), U-02, U-04 (del dueño), N-03 (decide el dueño),
 N-06, E-01, E-02, E-05, E-06, E-07, C-03, C-06, IF-02…IF-08, T1, T4, T5,
 S3, R5, P1-01 (7477 sin datasheet) y las claves de Supabase vacías.
 
+### 7.5 · Tanda de cierre de planes (26 oct, noche, 9)
+
+Hecho por Claude Code a petición del dueño («déjame los planes terminados»):
+
+- **C-09** ✅ 22 plantillas (`ejemplos/entornos.json` pasa a 18 enlaces;
+  `t-templates` las cuenta de los ficheros, 18 ok).
+- **R3.5** ✅ barrido en frecuencia y Bode: `sweep()` y `cutoffs()` en
+  `js/circuitos/analysis.js`, pestaña «Bode» en `circuitos.html`.
+- **B-09** ✅ `simFacts()` en `js/bot/facts.js` (punto de trabajo en continua
+  vía `js/analog/convert.js`, que ahora exporta `NET_TO_SIM`). `bot.test.js` 76.
+- **C-03** ✅ sección «Para colegios y docentes» en `home.html#colegios`.
+- **C-10** ◑ corriente animada también en la vista 2D del Simulador.
+- **T5 / P2-14** ◑ `js/embed.js` (`?embed=1` en `simulador.html` y
+  `circuitos.html`, botón «Insertar»; el modo insertado no lee ni escribe el
+  almacén). **Bloqueado para producción**: abrir `frame-ancestors` en
+  `vercel.json` para esas dos páginas lo rechazó el control de seguridad del
+  agente; lo decide el dueño.
+
+Para esta otra mano: una suite del barrido (`sweep`: corte del RC = 1/2πRC,
+resonancia del RLC = 1/2π√LC, ancho de banda = R/2πL) y añadir
+`circuitos.html` a `build-deploy.js`, `audit-pages` y `t-i18n-scan` (§7.2).
+Resultado: `test.js --fast` 71/71; `t-home` 23, `t-templates` 18, `t-a11y` 13,
+`t-scope` 16, `t-sim-buttons` 34, `t-sim-store` 9, `t-csp` 67, `audit-pages`
+11/11, `t-i18n-scan` 0 en inglés y en japonés.
+
+### 7.6 · Bases de todo lo pendiente (27 oct, madrugada)
+
+A petición del dueño, Claude Code dejó una base de código para cada tarea
+pendiente que no depende de cuentas ni decisiones. El documento de referencia
+es ahora **`planes/ESTADO.md`** (hecho, pendiente, base y siguiente paso de
+cada tarea). Ningún plan se eliminó: ninguno está terminado del todo.
+
+Ficheros nuevos (todos de interfaz o de datos): `js/digital/arduino/boards.js`
+y `upload.js`, `js/auth/community.js`, `api/_lib/jwt.js`,
+`supabase/migrations/0002_comunidad_y_clases.sql`, `js/versions.js`,
+`js/lessons.js` + `ejemplos/lecciones/`, `js/parts/` (catálogo y 555),
+`js/classpack.js`, `js/design/wokwi.js`, `js/pcb/board.js`, `js/aula.js`,
+`jsconfig.json`. Cambios en código existente, todos compatibles:
+`compile(src, { board, debug })` y `createMcu(compiled, io, { board })`
+(sin opciones, el Uno de siempre), `api/bot.js` cuenta por usuario si llega
+un token válido, `js/shell.js` arranca el modo aula sólo con `?aula=1`.
+
+Para esta otra mano, suites propuestas con los casos ya medidos: placas (el
+mismo sketch da 13/14/1023 en el Uno, 2/36/4095 en el ESP32 y 25/26/1023 en
+la Pico), depurador (parada en el punto de ruptura antes de la línea, paso a
+paso), JWT (válido, caducado, otra firma, `alg: none`, rol anónimo), 555
+(periodo simulado frente a 0,693·(R1+2R2)·C), versiones, paquete de clase,
+Wokwi y PCB (ratsnest y cruces).
+
+Resultado: `test.js --fast` 71/71, `audit-integrity` 0 fallos,
+`audit-pages` 12/12, `t-home` 23, `t-arduino` 24, `t-sim-buttons` 34,
+`t-a11y` 13, `t-csp` 67, `t-i18n-scan` 0.
+
+### 7.7 · Los planes, corregidos y el proyecto documentado (27 oct)
+
+A petición del dueño: «corrige los planes, quita lo que no hace falta, di lo que
+ya está implementado y los errores que falten; si un plan está hecho, bórralo y
+documéntalo». Hecho midiendo contra el disco, no leyendo los planes.
+
+- **`planes/ESTADO.md`** queda como documento de referencia (lo abrió la sesión
+  anterior; aquí se completó con lo medido y se corrigió lo que no cuadraba).
+- **Borrados** `01-login-con-google.md`, `02-pendientes-y-prioridades.md` y
+  `05-urgentes.md`: no les quedaba código pendiente. Lo que sigue abierto de
+  ellos (copia fuera del disco, revisión legal, dominio, consentimiento de
+  Google, `0002` sin aplicar, `SUPABASE_JWT_SECRET`, claves de los modelos y el
+  7477) está en `ESTADO.md` §3.1. **Esto corrige lo que dice §7.6** («ningún
+  plan se eliminó»): tres sí, y por eso están documentados.
+- **Recortados** `03`, `04`, `06`, `07`, `08` y `09`: sólo queda el diseño de lo
+  pendiente; lo hecho apunta a `ESTADO.md` §1.
+- **Lo que salió al medir y los planes no decían**: `C-06` (depurador) tiene el
+  **motor escrito y sin interfaz** (`runtime.js` líneas 547–572: `step`,
+  `setBreakpoints`, `globals`; nadie los llama y ninguna prueba los toca);
+  `IF-07` (modo aula) **sí tiene base** (`?aula=1`, `zoom: 1.12`); las
+  plantillas son **22**; `C-09` y `C-03` están hechos; `C-01` era un duplicado
+  de `06 · N-12`.
+- **`AGENTS.md`**: 12 páginas (decía 11), `translator.js` 127 KB (decía 111),
+  fuera la línea de `js/inspector.js` (ya no existe) y las referencias a los
+  planes borrados.
+
+Resultado: sin tocar una línea de la aplicación. `test.js --fast` y las sondas
+se dejaron como estaban; lo único que cambió es documentación.
+
 ## Registro de cambios
 - 2026-10-26: versión inicial (Claude Code).
 - 2026-10-26 (tarde): §5 con los diez puntos de la revisión, cuatro fallos corregidos y dos mejoras pendientes; C-08 hecho.
@@ -546,3 +628,6 @@ S3, R5, P1-01 (7477 sin datasheet) y las claves de Supabase vacías.
 - 2026-10-26 (noche, 6): §7.3, `t-home` ajustada a los cuatro entornos (Claude Code, a petición del dueño).
 - 2026-10-26 (noche, 7): §7.3, `t-templates` cuenta las plantillas de los ficheros y prueba el filtro por entorno (Claude Code, a petición del dueño).
 - 2026-10-26 (noche, 8): §7.4, estados de los planes contrastados con el código y corregidos (Claude Code, a petición del dueño).
+- 2026-10-26 (noche, 9): §7.5, tanda de cierre de planes (Claude Code, a petición del dueño).
+- 2026-10-27 (madrugada): §7.6, bases de todo lo pendiente y `ESTADO.md` (Claude Code, a petición del dueño).
+- 2026-10-27: §7.7, planes corregidos, tres borrados y el proyecto documentado hasta hoy.

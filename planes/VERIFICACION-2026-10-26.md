@@ -1,5 +1,11 @@
 # Verificación de los planes 01–04 · 26 oct 2026
 
+> **Informe histórico.** Se deja tal cual se escribió, porque es la prueba de lo
+> que se midió ese día. El 27 oct los planes 01, 02 y 05 se borraron (no les
+> quedaba nada por hacer) y los demás se recortaron a lo pendiente: **el estado
+> al día está en `planes/ESTADO.md`**, y donde este informe diga «❌» o «sin
+> empezar», comprobar allí antes de creérselo.
+
 Encargo: comprobar los planes **01, 02, 03 y 04** contra el disco y la
 aplicación (no contra lo que los propios planes dicen de sí mismos) antes de
 ejecutar los planes 05 y 06.
