@@ -497,6 +497,10 @@ export const JA = {
   'PDF (.pdf)': 'PDF（.pdf）',
   'Esquema en blanco y negro, montaje y lista de componentes.': '白黒の回路図、組み立て、部品リスト。',
   'Los dos': '両方',
+  'Wokwi (diagram.json)': 'Wokwi（diagram.json）',
+  'Para abrirlo en wokwi.com y seguir simulando allí.': 'wokwi.com で開いて、そのまま続けてシミュレーションできます。',
+  '{n} piezas no existen en Wokwi y se han dejado fuera del archivo.':
+    '{n} 個の部品は Wokwi に存在しないため、ファイルから除外しました。',
   'El proyecto y el PDF, en la misma carpeta.': 'プロジェクトと PDF を同じフォルダーに。',
   'Cancelar': 'キャンセル',
   'Preparando el esquema…': '回路図を準備しています…',

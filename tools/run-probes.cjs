@@ -129,6 +129,7 @@ const PROBES = [
   { file: 't-arduino.cjs' },
   { file: 't-debug.cjs' },
   { file: 't-versions.cjs' },
+  { file: 't-wokwi.cjs' },
 
   /* --- simulador analógico --- */
   { file: 't-sim-store.cjs' },

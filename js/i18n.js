@@ -520,6 +520,11 @@ export const DICT = {
       'Black-and-white schematic, assembly and component list.',
     'Los dos': 'Both',
     'El proyecto y el PDF, en la misma carpeta.': 'The project and the PDF, in the same folder.',
+    /* exportar a Wokwi (plan 06 · N-18) */
+    'Wokwi (diagram.json)': 'Wokwi (diagram.json)',
+    'Para abrirlo en wokwi.com y seguir simulando allí.': 'To open it on wokwi.com and keep simulating there.',
+    '{n} piezas no existen en Wokwi y se han dejado fuera del archivo.':
+      '{n} parts do not exist in Wokwi and were left out of the file.',
     'Cancelar': 'Cancel',
     'Preparando el esquema…': 'Preparing the schematic…',
     'Dibujando el esquema institucional…': 'Drawing the institutional schematic…',
@@ -974,8 +979,7 @@ export const DICT = {
     'Una foto del proyecto, en este navegador. No necesita cuenta.': 'A snapshot of the project, in this browser. No account needed.',
     'Todavía no hay ninguna versión guardada.': 'No saved versions yet.',
     'Borrar esta versión': 'Delete this version',
-    'Versión guardada.': 'Version saved.',
-    'No hay nada que guardar todavía: monta algo primero.': 'Nothing to save yet: build something first.',
+    'Versión guardada.': 'Version saved.',    'No hay nada que guardar todavía: monta algo primero.': 'Nothing to save yet: build something first.',
     'No se ha podido guardar (el navegador no deja guardar más).': 'Could not save (the browser will not store any more).',
     'Esa versión ya no está.': 'That version is gone.',
     /* El grupo «Proyecto» del engranaje: guardar el proyecto en un

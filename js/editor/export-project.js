@@ -39,6 +39,7 @@
    ============================================================ */
 
 import { showToast } from './actions.js';
+import { toWokwi } from '../design/wokwi.js';
 import { renderBoardPreview } from './board-preview.js';
 import { DEFS, TRANS_TYPES } from './components.js';
 import { svg } from './dom.js';
@@ -733,10 +734,14 @@ export async function renderExportPages(say) {
 }
 
 /* Los archivos pedidos, ya construidos (sin guardar nada).
-   `kind`: 'json' | 'pdf' | 'both'. */
+   `kind`: 'json' | 'pdf' | 'both' | 'wokwi'. */
 export async function buildExportArtifacts(kind, say) {
   const base = 'breadwire-' + stampName(new Date());
-  const out = { base, jsonName: base + '.json', pdfName: base + '.pdf', json: null, pdf: null, pages: null };
+  const out = {
+    base, jsonName: base + '.json', pdfName: base + '.pdf',
+    wokwiName: base + '-wokwi.json',
+    json: null, pdf: null, pages: null, wokwi: null, skipped: []
+  };
 
   if (kind === 'pdf' || kind === 'both') {
     out.pages = await renderExportPages(say);
@@ -747,6 +752,14 @@ export async function buildExportArtifacts(kind, say) {
      el PDF y no el anterior. */
   if (kind === 'json' || kind === 'both') {
     out.json = new Blob([JSON.stringify(projectData(), null, 2)], { type: 'application/json' });
+  }
+  /* Wokwi (plan 06 · N-18): el netlist del esquema convertido a su
+     `diagram.json`. Lo que Wokwi no tiene se cuenta en `skipped`, que la
+     pantalla de progreso enseña antes de descargar. */
+  if (kind === 'wokwi') {
+    const w = toWokwi(projectData().netlist);
+    out.skipped = w.skipped || [];
+    out.wokwi = new Blob([JSON.stringify(w.diagram, null, 2)], { type: 'application/json' });
   }
   return out;
 }
@@ -849,7 +862,8 @@ function chooseFormat() {
     const opts = [
       ['json', t('Proyecto (.json)'), t('Esquema + protoboard, para volver a abrirlo aquí.')],
       ['pdf', t('PDF (.pdf)'), t('Esquema en blanco y negro, montaje y lista de componentes.')],
-      ['both', t('Los dos'), t('El proyecto y el PDF, en la misma carpeta.')]
+      ['both', t('Los dos'), t('El proyecto y el PDF, en la misma carpeta.')],
+      ['wokwi', t('Wokwi (diagram.json)'), t('Para abrirlo en wokwi.com y seguir simulando allí.')]
     ];
     const box = back.querySelector('.bwdlg-opts');
     opts.forEach(([kind, label, hint]) => {
@@ -1036,7 +1050,14 @@ export async function exportProject() {
     const files = [];
     if (art.json) files.push([art.jsonName, art.json]);
     if (art.pdf) files.push([art.pdfName, art.pdf]);
+    if (art.wokwi) files.push([art.wokwiName, art.wokwi]);
     if (!files.length) throw new Error('nada que guardar');
+
+    /* Lo que Wokwi no sabe dibujar no se inventa: se dice cuántas piezas
+       se han quedado fuera, en vez de dar un archivo incompleto a medias. */
+    if (art.wokwi && art.skipped.length) {
+      showToast(t('{n} piezas no existen en Wokwi y se han dejado fuera del archivo.', { n: art.skipped.length }));
+    }
 
     /* 2) Ya está todo en memoria: se descarga. Una descarga por archivo,
        con un respiro entre las dos para que el navegador no bloquee la

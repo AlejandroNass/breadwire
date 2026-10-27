@@ -5,6 +5,26 @@ detallado —qué hace cada entorno, qué está probado, qué falta y qué está
 roto— está en **`planes/ESTADO.md`**; cómo funciona por dentro, en
 `docs/PROYECTO.md`; las reglas para tocar el código, en `AGENTS.md`.
 
+## 27 de octubre de 2026 · exportar a Wokwi (plan 06 · N-18)
+
+«Exportar esquema» tiene una opción más: **Wokwi (diagram.json)**. Descarga el
+circuito convertido a la pieza que Wokwi entiende, para seguir simulando allí.
+
+- Una pieza por componente que Wokwi conoce (resistencia, LED, pulsador,
+  potenciómetro, zumbador, Arduino Uno) y una conexión por red, con el color de
+  la red.
+- **Lo que Wokwi no tiene no se inventa**: se deja fuera y se avisa con cuántas
+  piezas. Si se pusiera un nombre que no carga, el archivo no abriría y no se
+  sabría por qué.
+- **El límite, dicho claro**: la **fuente de tensión** no tiene equivalente en
+  Wokwi, así que el circuito exportado lleva piezas y cables pero la
+  alimentación hay que ponerla a mano allí. Preferimos decirlo a fingir que el
+  circuito está completo.
+
+Pruebas: `tests/wokwi.test.js` (8) y `tools/t-wokwi.cjs` (6), que recorre el
+camino entero —menú, diálogo, descarga— y comprueba que el archivo es un
+diagrama de Wokwi de verdad.
+
 ## 27 de octubre de 2026 · versiones del proyecto (plan 06 · N-11)
 
 Para poder volver atrás. Antes de esto, cambiar el circuito era irreversible:

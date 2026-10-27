@@ -122,14 +122,24 @@ escribir, es conectar y probar.
 
 ### N-18 · Exportar a Wokwi y Fritzing
 
-- **Lo que hay**: `js/design/wokwi.js` (60 líneas) convierte el netlist a
-  `diagram.json` (resistencia, LED, pulsador, potenciómetro, zumbador, Uno); lo
-  que no existe en Wokwi va a `skipped`. **Sin conectar y sin prueba.**
-- **Falta**: el botón en «Exportar», las posiciones de las piezas (Wokwi las
-  pide) y el `.fzz` de Fritzing (XML zipeado).
-- **Por qué**: exportar a la competencia **atrae** usuarios; nadie tiene miedo
-  de quedarse atrapado si puede irse.
-- **Aceptación**: el ejemplo del LED abre en Wokwi tal cual.
+**Hecho el 27 oct la mitad de Wokwi.** `tests/wokwi.test.js` (8 ok) y
+`tools/t-wokwi.cjs` (6 ok en Chrome).
+
+- **Lo que hay**: `js/design/wokwi.js` convierte el netlist a `diagram.json`
+  (resistencia, LED, pulsador, potenciómetro, zumbador, Uno); lo que no existe
+  en Wokwi va a `skipped`. Y ahora se puede pedir: **«Exportar esquema» →
+  «Wokwi (diagram.json)»** descarga el archivo, y si quedaron piezas fuera se
+  avisa con cuántas, en vez de dar un archivo incompleto en silencio.
+- **El límite, y es importante**: la **fuente de tensión no tiene equivalente**
+  en Wokwi y se queda fuera. Un circuito exportado lleva las piezas y los
+  cables, pero la alimentación hay que ponerla a mano allí. Se decidió no
+  inventar un nombre de pieza que no cargue; está comprobado en la prueba
+  (`skipped` incluye `vsource`).
+- **Falta**: el `.fzz` de Fritzing (XML zipeado) y el sentido inverso.
+- **Aceptación**: `t-wokwi` recorre el camino entero —menú, diálogo, descarga—
+  y comprueba que el archivo se llama `…-wokwi.json` y que por dentro es un
+  diagrama de Wokwi (`version: 1`, `editor: wokwi`, `parts`). El ejemplo del
+  divisor llega con sus 2 piezas.
 
 ### N-12 · Aula sin servidor
 
