@@ -18,6 +18,7 @@ import { runAssistant } from './run.js';
 import { createProxyCall } from './client.js';
 import { applyAnalog, applyDigital, currentNetlist } from './apply.js';
 import { currentFacts, readDigitalTable } from './facts.js';
+import { track } from '../metrics.js';
 
 const SUGGESTIONS = [
   'Sumador de 2 bits',
@@ -29,6 +30,7 @@ const SUGGESTIONS = [
 const ERR_TEXT = {
   not_configured: 'El asistente aún no está configurado en este servidor: falta la clave del modelo de IA (GEMINI_API_KEY o GROQ_API_KEY).',
   daily_limit: 'Has llegado al límite de peticiones de hoy. Vuelve mañana.',
+  busy: 'El asistente está muy solicitado hoy. Inténtalo más tarde.',
   offline: 'Sin conexión: el asistente necesita internet.',
   timeout: 'El modelo ha tardado demasiado. Inténtalo otra vez.',
   too_large: 'El mensaje es demasiado largo.',
@@ -257,7 +259,10 @@ export function createBotPanel() {
         bubble('sys err', T(ERR_TEXT[res.error] || 'El asistente no ha podido responder.'));
         convo.pop();
       } else {
-        if (res.json) convo.push({ role: 'assistant', content: JSON.stringify(res.json) });
+        if (res.json) {
+          convo.push({ role: 'assistant', content: JSON.stringify(res.json) });
+          track('bot_usado', { intent: res.json.intent || '' });
+        }
         if (res.json && (res.json.intent === 'explain' || res.json.intent === 'refuse')) {
           const m = bubble('bot', '');
           m.appendChild(el('b', '', res.json.title || ''));

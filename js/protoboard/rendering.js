@@ -8,16 +8,22 @@ import { applySelection, forgetStatus, refreshView } from './highlighting.js';
 import { t } from '../i18n.js';
 import { updateEmptyNotice, updateMultiBatNotice } from './interaction.js';
 import { renderJumpers } from './jumper-rendering.js';
+import { netViewData, netViewSvg } from './net-view.js';
 import { getStoredNetlist } from './persistence.js';
 import { renderPlacements } from './placements.js';
 import { assignOffsets, componentBBoxes } from './routing.js';
 import { hayWorker, pedirFacil } from './easiest.js';
 import { state } from './state.js';
+import { track } from '../metrics.js';
 
 /* El reparto de colores vive en translator.js (tope de 3 cables por
    color, barajado estable para que 2D y 3D coincidan). Aquí se aplica
    y se deja el color de cada puente en `j.color`, que también viaja a
    los subconjuntos de la guía de montaje. */
+/* La instrumentación no debe contar cada repintado: la traducción se
+   reutiliza mientras el netlist y la placa no cambien. */
+let trackedTranslation = '';
+
 export function colorsFor(netlist, jumpers) {
   const API = typeof window !== 'undefined' && window.WIREBOARD_CABLE_COLORS;
   if (API) {
@@ -180,6 +186,10 @@ export function build(opts) {
          cada puente en `j.color`, que es lo que leen los subconjuntos de
          la guía. */
       trColors = colorsFor(netlist, translation.jumpers);
+      if (key !== trackedTranslation && Array.isArray(translation.jumpers)) {
+        trackedTranslation = key;
+        track('traduccion_hecha', { components: (netlist.components || []).length });
+      }
       if (enWorker) {
         avisoFacil('Calculando el montaje más fácil…');
         /* La placa no se puede mandar entera (lleva funciones): viajan sus
@@ -234,7 +244,16 @@ export function build(opts) {
     state.lastVisibleTranslation = translation;
   }
 
+  /* Vista «Sólo conexiones» (plan 08 · C-08): encima de lo anterior, cada
+     red como una estrella de un color con sus patas. La placa se oculta
+     por CSS (`svg.netview`), no se deja de dibujar: así volver es sólo
+     quitar la clase. */
+  if (state.netView && !isEmpty) {
+    s += `<g id="netViewLayer">${netViewSvg(netViewData(state.lastVisibleTranslation, colors), { x: X, y: Y })}</g>`;
+  }
+
   svg.innerHTML = `<g id="staticLayer">${s}</g><g id="netHlLayer"></g><g id="batteryLayer"></g>`;
+  svg.classList.toggle('netview', !!state.netView && !isEmpty);
   splitBodyLayers(svg);
 
   state.holeEls = new Map(); svg.querySelectorAll('.hole').forEach(el => state.holeEls.set(el.dataset.id, el));

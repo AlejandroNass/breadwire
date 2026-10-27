@@ -4,8 +4,8 @@
    `tests/datasheet.test.js` para cotejar el catálogo con el integrado de
    verdad.
 
-   El archivo NO va al repositorio (está en .gitignore): minipro es GPL-3
-   y su base de datos es suya. Se baja cuando se quiere hacer el cotejo.
+   El archivo NO va al repositorio (está en .gitignore): los datos son de
+   quien los publica. Se baja sólo cuando se quiere hacer el cotejo.
 
    Uso:  node tools/fetch-vectors.mjs
 */

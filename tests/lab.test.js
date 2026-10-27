@@ -2,7 +2,7 @@
 
 // Run: node tests/lab.test.js
 //
-// Comprueba el laboratorio (el «constructor» del 2D y del 3D) sin
+// Comprueba el laboratorio (el montaje del 2D y del 3D) sin
 // navegador: nets por cable, simulación por punto fijo, flancos de los
 // chips secuenciales y el puente con el circuito de compuertas.
 //
@@ -10,7 +10,7 @@
 //
 //     tabla  →  circuito  →  netlist  →  montaje  →  settle()
 //
-// Si eso coincide fila por fila, el constructor 2D/3D enseña el mismo
+// Si eso coincide fila por fila, el montaje 2D/3D enseña el mismo
 // circuito que la tabla y que el esquemático.
 
 const assert = require('node:assert/strict');

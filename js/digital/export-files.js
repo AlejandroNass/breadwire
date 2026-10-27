@@ -155,7 +155,7 @@ export async function exportPngFile(svg, filename, scale = 2) {
 }
 
 /* ============================================================
-   PDF de una vista, con el constructor del traductor
+   PDF de una vista, con el generador de PDF del traductor
    ------------------------------------------------------------
    `js/editor/pdf.js` ya arma un PDF sin dependencias incrustando cada
    página como JPEG. Aquí se reutiliza tal cual: se compone una hoja A4

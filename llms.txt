@@ -16,6 +16,7 @@ breadwire checks what it builds: assemblies are verified net by net, logic is mi
 ## Formats
 
 - [Project file format](/ai-info.md#project-format): `.breadwire.json`, the same envelope used by the cloud and the assistant.
+- [Project JSON Schema](/formato/proyecto.schema.json): validate a `.breadwire.json` before opening it. The repository's `tools/bw-check.cjs` runs the same checks as the app (design rules, breadboard assembly, DC simulation, truth table, Arduino sketches).
 - Exports: SPICE netlist (`.cir`, opens in ngspice/LTspice), KiCad netlist (`.net`, S-expression version "E"), bill of materials as CSV (generic and assembly-service columns), printable project sheet (HTML/PDF), PNG/SVG/PDF of the assembly.
 
 ## Details

@@ -304,7 +304,7 @@ async function run() {
   assert.equal(editor.state.tool, 'select');
   actions.toggleTool('select');
   assert.equal(editor.state.tool, 'select', 'volver a pulsar Seleccionar sigue seleccionando');
-  assert.match(editor.get('hint').textContent, /Arrastra componentes/);
+  assert.match(editor.get('hint').textContent, /Arrastra para mover/);
   editor.get('window').fire('keydown', { key: 'v' });
   assert.equal(editor.state.tool, 'select', 'la V también selecciona');
   editor.get('window').fire('keydown', { key: 'v' });

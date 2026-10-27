@@ -34,6 +34,9 @@ export const state = {
   lastVisibleTranslation: null,
   guideStep: null,
   guideSteps: [],
+  /* «Sólo conexiones» (plan 08 · C-08): oculta la placa y dibuja cada
+     red como una estrella de un color con sus patas. */
+  netView: false,
   noticeDismissed: false,
   lastNoticeSourceCount: 0,
   emptyNoticeDismissed: false,

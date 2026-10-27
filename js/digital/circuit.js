@@ -35,8 +35,8 @@ const BOX_W = 56;
 const BOX_H = 30;
 
 /* Caja de los componentes de biblioteca. Las patas se reparten en filas
-   iguales a izquierda (entradas) y derecha (salidas), como las cajas de
-   Logisim: 20 px de cabecera y 16 px por pata. */
+   iguales a izquierda (entradas) y derecha (salidas): 20 px de
+   cabecera y 16 px por pata. */
 export const LIB_HEAD = 20;
 export const LIB_STEP = 16;
 
@@ -72,8 +72,8 @@ export function libTitle(comp) {
 
    Un subcircuito puede cambiarlo con
    `comp.pinLayout = { left: [nombres], right: [nombres] }`, que es lo que
-   produce «Proyecto → Editar la disposición» (el editor de disposición de
-   Logisim): las patas van donde el símbolo las necesita y no donde
+   produce «Proyecto → Editar la disposición»: las patas van donde el
+   símbolo las necesita y no donde
    caigan. Los nombres que no estén en las listas se colocan al final de
    su lado de siempre, así que una lista a medias no pierde patas.
 
@@ -183,8 +183,8 @@ export function gateSize(comp) {
 }
 
 /* ---------- giro y espejo ----------
-   Una pieza se puede girar en cuartos de vuelta y espejar, como en
-   Logisim. El modelo guarda dos cosas y nada más:
+   Una pieza se puede girar en cuartos de vuelta y espejar. El modelo
+   guarda dos cosas y nada más:
 
      · `comp.rot`    — 0, 90, 180 o 270 grados;
      · `comp.mirror` — null, 'h' o 'v'.
@@ -289,7 +289,7 @@ export function rotateComp(comp, dir = 1) {
 
 /* Espejo en un eje: enciende o apaga ese eje y deja los demás como
    estaban. H seguido de H vuelve al original, y H seguido de V es media
-   vuelta (que es lo mismo que dos R), como en Logisim. */
+   vuelta (que es lo mismo que dos R). */
 export function flipComp(comp, axis = 'h') {
   const m = compMirror(comp) || '';
   const next = m.includes(axis) ? m.replace(axis, '') : m + axis;
@@ -384,7 +384,7 @@ export function newCircuit() {
   /* `tickNo` cuenta los pasos de simulación y `tickHz` es la frecuencia
      del reloj: las dos cosas viajan en el circuito porque hay piezas que
      cuentan tiempo en ticks (el monoestable 74123 calcula así el ancho de
-     su pulso, igual que Logisim). Sin el contador, `tick` valía siempre 0
+     su pulso). Sin el contador, `tick` valía siempre 0
      y un pulso disparado no se apagaba nunca. */
   return { comps: [], wires: [], seq: 0, tickNo: 0, tickHz: 1 };
 }
@@ -432,7 +432,7 @@ export function addLib(c, key, x, y, params = {}) {
 
 /* Instancia un subcircuito guardado. La definición se COPIA: cada
    instancia tiene su propia memoria y sus propios biestables, como una
-   hoja de Logisim colocada dos veces. */
+   hoja colocada dos veces. */
 export function addSub(c, def, x, y) {
   if (!def || !Array.isArray(def.inputs) || !Array.isArray(def.outputs)) return null;
   const pins = [
@@ -449,7 +449,7 @@ export function addSub(c, def, x, y) {
     pins,
     /* La apariencia viaja con la instancia: es el dibujo con el que la
        hoja se representa como pieza. Sin ella se dibuja la caja con sus
-       patas, que es la apariencia por defecto de Logisim. */
+       patas, que es la apariencia por defecto. */
     art: def.art ? String(def.art) : '',
     /* Y la disposición también: qué pata va en cada lado. */
     pinLayout: def.pinLayout && typeof def.pinLayout === 'object'
@@ -618,7 +618,7 @@ export function buildNets(c) {
 
   /* Los TÚNELES son etiquetas: todas las piezas que se llaman igual son
      la misma red, aunque no haya un cable entre ellas. Es el mecanismo
-     de Logisim para no cruzar el dibujo con cables largos. */
+     para no cruzar el dibujo con cables largos. */
   for (const comp of c.comps) {
     if (comp.kind === 'lib' && comp.lib === 'tunnel') {
       union(key(comp.id, 0), 'T:' + (comp.name || ''));
@@ -683,7 +683,7 @@ function netValue(values, net) {
 /* Entradas de una pieza. Además del valor, se apunta en `ins.float` qué
    patas están AL AIRE (sin red, o con una red que no tiene dueño): una
    resistencia de pull-up sólo tiene que subir esas, no un cero que
-   alguien está sujetando. Es la información que en Logisim distingue el
+   alguien está sujetando. Es la información que distingue el
    valor «flotante» del 0. */
 function inputValuesOf(c, n, comp, values) {
   const ins = [];
@@ -869,7 +869,7 @@ export function advance(c, inputs = {}, nets = null, opts = {}) {
     }
     const clk = valueAtPin(c, n, before.values, comp, clkPin) & 1;
     const prev = st.lastClk ? 1 : 0;
-    /* Subida o bajada, según el «Disparo» de la pieza (como Logisim). */
+    /* Subida o bajada, según el «Disparo» de la pieza. */
     if (edgeOf(comp, prev, clk)) {
       nextLib(comp, inputValuesOf(c, n, comp, before.values));
     }
@@ -1045,14 +1045,14 @@ export function toNetlist(c) {
 
 /* ---------- generación desde la tabla ---------- */
 /* Construye un circuito ya colocado a partir de la tabla. El camino es
-   el de Logisim: tabla → expresión mínima → árbol de compuertas →
+   el de siempre: tabla → expresión mínima → árbol de compuertas →
    transformaciones (dos entradas, sólo NAND) → colocación.
 
        entradas │ NOT │        árbol de compuertas        │ salida
 
    La colocación es un árbol que crece hacia la izquierda desde cada
-   salida, como en `CircuitBuilder.java`: cada compuerta se alinea por
-   su borde derecho y sus entradas se reparten en bandas verticales.
+   salida: cada compuerta se alinea por su borde derecho y sus entradas
+   se reparten en bandas verticales.
    Las inversoras de las variables negadas son UNA por variable, no una
    por aparición, y las compuertas iguales se funden (`A·B·C` es una AND
    de tres, no dos AND).

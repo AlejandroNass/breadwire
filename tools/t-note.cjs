@@ -1,4 +1,4 @@
-/* Sonda del texto libre: la «herramienta de texto» de Logisim.
+/* Sonda del texto libre: la «herramienta de texto».
  *
  *   · la paleta ofrece la pieza «Texto»;
  *   · al colocarla sale una nota escrita, sin caja ni cabecera;

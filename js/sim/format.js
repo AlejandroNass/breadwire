@@ -60,6 +60,13 @@ export function compValue(comp) {
       return si(amp, 'V') + ' · ' + si(Number(comp.freq) || 0, 'Hz');
     }
     case 'meter': return comp.mode === 'A' ? 'A' : comp.mode === 'Ω' ? 'Ω' : 'V';
+    /* Entorno «Análisis de circuitos»: el fasor de la fuente y Z = R + jX. */
+    case 'vac': return si(Number(comp.value) || 0, 'V') + ' ∠ ' + (Number(comp.phase) || 0) + '°';
+    case 'iac': return si(Number(comp.value) || 0, 'A') + ' ∠ ' + (Number(comp.phase) || 0) + '°';
+    case 'impedance': {
+      const r = Number(comp.value) || 0, x = Number(comp.reac) || 0;
+      return x ? `${sig(r)} ${x < 0 ? '−' : '+'} j${sig(Math.abs(x))} Ω` : fmtR(r);
+    }
     default: return '';
   }
 }
@@ -69,6 +76,9 @@ export function compValue(comp) {
    enseña la corriente (si no, «9 V» aparecía dos veces). */
 export function compMeasure(el, comp) {
   if (!el || el.ideal || el.floating) return '';
+  /* Quien resuelve con otro motor (el análisis fasorial) trae ya su
+     rótulo escrito. */
+  if (typeof el.label === 'string') return el.label;
   if (comp && (comp.type === 'vsource' || comp.type === 'fgen')) return fmtI(el.i);
   if (comp && comp.type === 'capacitor') return fmtV(el.v);
   if (comp && comp.type === 'inductor') return fmtI(el.i);
@@ -86,7 +96,7 @@ export function meterText(el) {
 }
 
 /* ------------------------------------------------------------
-   Código de colores de resistencias (Floyd, apéndice A)
+   Código de colores de resistencias (IEC 60062)
    ------------------------------------------------------------
    Se usa en la vista 2D para pintar las bandas reales del cuerpo.
    ------------------------------------------------------------ */

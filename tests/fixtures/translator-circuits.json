@@ -1,0 +1,923 @@
+{
+ "led": {
+  "components": [
+   {
+    "ref": "BT1",
+    "type": "battery",
+    "pins": {
+     "+": "N1",
+     "-": "N2"
+    }
+   },
+   {
+    "ref": "R1",
+    "type": "resistor",
+    "pins": {
+     "1": "N1",
+     "2": "N3"
+    },
+    "bands": {
+     "d1": "rojo",
+     "d2": "rojo",
+     "mult": "marron",
+     "tol": "oro"
+    }
+   },
+   {
+    "ref": "D1",
+    "type": "led",
+    "pins": {
+     "A": "N3",
+     "K": "N2"
+    }
+   }
+  ],
+  "nets": {
+   "N1": [
+    "BT1.+",
+    "R1.1"
+   ],
+   "N2": [
+    "BT1.-",
+    "D1.K"
+   ],
+   "N3": [
+    "R1.2",
+    "D1.A"
+   ]
+  }
+ },
+ "divider": {
+  "components": [
+   {
+    "ref": "BT1",
+    "type": "battery",
+    "pins": {
+     "+": "N1",
+     "-": "N2"
+    }
+   },
+   {
+    "ref": "R1",
+    "type": "resistor",
+    "pins": {
+     "1": "N1",
+     "2": "N3"
+    },
+    "bands": {
+     "d1": "marron",
+     "d2": "negro",
+     "mult": "naranja",
+     "tol": "oro"
+    }
+   },
+   {
+    "ref": "R2",
+    "type": "resistor",
+    "pins": {
+     "1": "N3",
+     "2": "N2"
+    },
+    "bands": {
+     "d1": "marron",
+     "d2": "negro",
+     "mult": "naranja",
+     "tol": "oro"
+    }
+   }
+  ],
+  "nets": {
+   "N1": [
+    "BT1.+",
+    "R1.1"
+   ],
+   "N2": [
+    "BT1.-",
+    "R2.2"
+   ],
+   "N3": [
+    "R1.2",
+    "R2.1"
+   ]
+  }
+ },
+ "phaseMeter": {
+  "components": [
+   {
+    "ref": "BT1",
+    "type": "battery",
+    "pins": {
+     "+": "N1",
+     "-": "N2"
+    }
+   },
+   {
+    "ref": "U1",
+    "type": "regulator",
+    "pins": {
+     "IN": "N1",
+     "GND": "N2",
+     "OUT": "N3"
+    },
+    "subtype": "7805",
+    "package": "TO-220"
+   },
+   {
+    "ref": "C1",
+    "type": "capacitor_el",
+    "pins": {
+     "+": "N3",
+     "-": "N2"
+    }
+   },
+   {
+    "ref": "R10",
+    "type": "resistor",
+    "pins": {
+     "1": "N3",
+     "2": "N4"
+    },
+    "bands": {
+     "d1": "marron",
+     "d2": "negro",
+     "mult": "naranja",
+     "tol": "oro"
+    }
+   },
+   {
+    "ref": "R11",
+    "type": "resistor",
+    "pins": {
+     "1": "N4",
+     "2": "N2"
+    },
+    "bands": {
+     "d1": "marron",
+     "d2": "negro",
+     "mult": "naranja",
+     "tol": "oro"
+    }
+   },
+   {
+    "ref": "C3",
+    "type": "capacitor_el",
+    "pins": {
+     "+": "N5",
+     "-": "N2"
+    }
+   },
+   {
+    "ref": "VAC1",
+    "type": "vsource_ac",
+    "pins": {
+     "+": "N6",
+     "-": "N5"
+    }
+   },
+   {
+    "ref": "L1",
+    "type": "inductor",
+    "pins": {
+     "1": "N6",
+     "2": "N7"
+    }
+   },
+   {
+    "ref": "SW_0",
+    "type": "switch",
+    "pins": {
+     "1": "N6",
+     "2": "N8"
+    }
+   },
+   {
+    "ref": "R_0",
+    "type": "resistor",
+    "pins": {
+     "1": "N8",
+     "2": "N9"
+    },
+    "bands": {
+     "d1": "marron",
+     "d2": "negro",
+     "mult": "rojo",
+     "tol": "oro"
+    }
+   },
+   {
+    "ref": "SW_10",
+    "type": "switch",
+    "pins": {
+     "1": "N7",
+     "2": "N10"
+    }
+   },
+   {
+    "ref": "R_10",
+    "type": "resistor",
+    "pins": {
+     "1": "N10",
+     "2": "N9"
+    },
+    "bands": {
+     "d1": "naranja",
+     "d2": "naranja",
+     "mult": "rojo",
+     "tol": "oro"
+    }
+   },
+   {
+    "ref": "SW_20",
+    "type": "switch",
+    "pins": {
+     "1": "N7",
+     "2": "N11"
+    }
+   },
+   {
+    "ref": "R_20",
+    "type": "resistor",
+    "pins": {
+     "1": "N11",
+     "2": "N9"
+    },
+    "bands": {
+     "d1": "marron",
+     "d2": "verde",
+     "mult": "rojo",
+     "tol": "oro"
+    }
+   },
+   {
+    "ref": "SW_30",
+    "type": "switch",
+    "pins": {
+     "1": "N7",
+     "2": "N12"
+    }
+   },
+   {
+    "ref": "R_30",
+    "type": "resistor",
+    "pins": {
+     "1": "N12",
+     "2": "N9"
+    },
+    "bands": {
+     "d1": "marron",
+     "d2": "negro",
+     "mult": "rojo",
+     "tol": "oro"
+    }
+   },
+   {
+    "ref": "SW_C",
+    "type": "switch",
+    "pins": {
+     "1": "N6",
+     "2": "N13"
+    }
+   },
+   {
+    "ref": "C5",
+    "type": "capacitor",
+    "pins": {
+     "1": "N13",
+     "2": "N14"
+    }
+   },
+   {
+    "ref": "R_C",
+    "type": "resistor",
+    "pins": {
+     "1": "N14",
+     "2": "N9"
+    },
+    "bands": {
+     "d1": "marron",
+     "d2": "negro",
+     "mult": "rojo",
+     "tol": "oro"
+    }
+   },
+   {
+    "ref": "RS",
+    "type": "resistor",
+    "pins": {
+     "1": "N9",
+     "2": "N5"
+    },
+    "bands": {
+     "d1": "marron",
+     "d2": "negro",
+     "mult": "oro",
+     "tol": "oro"
+    }
+   },
+   {
+    "ref": "U2",
+    "type": "lm358",
+    "pins": {
+     "OUT1": "N15",
+     "IN1-": "N16",
+     "IN1+": "N9",
+     "GND": "N2",
+     "IN2+": "N4",
+     "IN2-": "N5",
+     "OUT2": "N5",
+     "VCC": "N3"
+    }
+   },
+   {
+    "ref": "R_f",
+    "type": "resistor",
+    "pins": {
+     "1": "N15",
+     "2": "N16"
+    },
+    "bands": {
+     "d1": "marron",
+     "d2": "negro",
+     "mult": "amarillo",
+     "tol": "oro"
+    }
+   },
+   {
+    "ref": "R_g",
+    "type": "resistor",
+    "pins": {
+     "1": "N16",
+     "2": "N5"
+    },
+    "bands": {
+     "d1": "marron",
+     "d2": "negro",
+     "mult": "rojo",
+     "tol": "oro"
+    }
+   },
+   {
+    "ref": "R14",
+    "type": "resistor",
+    "pins": {
+     "1": "N15",
+     "2": "N17"
+    },
+    "bands": {
+     "d1": "marron",
+     "d2": "negro",
+     "mult": "amarillo",
+     "tol": "oro"
+    }
+   },
+   {
+    "ref": "C4",
+    "type": "capacitor_el",
+    "pins": {
+     "+": "N17",
+     "-": "N5"
+    }
+   },
+   {
+    "ref": "DZ1",
+    "type": "zener",
+    "pins": {
+     "A": "N2",
+     "K": "N18"
+    }
+   },
+   {
+    "ref": "DZ2",
+    "type": "zener",
+    "pins": {
+     "A": "N2",
+     "K": "N15"
+    }
+   },
+   {
+    "ref": "R2",
+    "type": "resistor",
+    "pins": {
+     "1": "N6",
+     "2": "N18"
+    },
+    "bands": {
+     "d1": "marron",
+     "d2": "negro",
+     "mult": "amarillo",
+     "tol": "oro"
+    }
+   },
+   {
+    "ref": "R3",
+    "type": "resistor",
+    "pins": {
+     "1": "N18",
+     "2": "N5"
+    },
+    "bands": {
+     "d1": "marron",
+     "d2": "negro",
+     "mult": "naranja",
+     "tol": "oro"
+    }
+   },
+   {
+    "ref": "U3",
+    "type": "lm311",
+    "pins": {
+     "GND": "N2",
+     "IN+": "N18",
+     "IN-": "N5",
+     "VCC-": "N2",
+     "BAL": "N2",
+     "STRB": "N2",
+     "OUT": "N19",
+     "VCC+": "N3"
+    }
+   },
+   {
+    "ref": "U4",
+    "type": "lm311",
+    "pins": {
+     "GND": "N2",
+     "IN+": "N15",
+     "IN-": "N17",
+     "VCC-": "N2",
+     "BAL": "N2",
+     "STRB": "N2",
+     "OUT": "N20",
+     "VCC+": "N3"
+    }
+   },
+   {
+    "ref": "R8",
+    "type": "resistor",
+    "pins": {
+     "1": "N3",
+     "2": "N19"
+    },
+    "bands": {
+     "d1": "marron",
+     "d2": "negro",
+     "mult": "naranja",
+     "tol": "oro"
+    }
+   },
+   {
+    "ref": "R9",
+    "type": "resistor",
+    "pins": {
+     "1": "N3",
+     "2": "N20"
+    },
+    "bands": {
+     "d1": "marron",
+     "d2": "negro",
+     "mult": "naranja",
+     "tol": "oro"
+    }
+   },
+   {
+    "ref": "A1",
+    "type": "mcu",
+    "pins": {
+     "SCL": null,
+     "SDA": null,
+     "AREF": null,
+     "GND": null,
+     "D13": null,
+     "D12": null,
+     "D11": null,
+     "D10": null,
+     "D9": null,
+     "D8": null,
+     "D7": "N21",
+     "D6": "N22",
+     "D5": "N23",
+     "D4": "N24",
+     "D3": "N20",
+     "D2": "N19",
+     "D1": null,
+     "D0": null,
+     "ICSP-MISO": null,
+     "ICSP-SCK": null,
+     "ICSP-RESET": null,
+     "ICSP-VCC": null,
+     "ICSP-MOSI": null,
+     "ICSP-GND": null,
+     "IOREF": null,
+     "RESET": null,
+     "3V3": null,
+     "5V": "N3",
+     "GND1": null,
+     "GND2": "N2",
+     "VIN": null,
+     "A0": null,
+     "A1": null,
+     "A2": null,
+     "A3": null,
+     "A4": null,
+     "A5": null
+    }
+   },
+   {
+    "ref": "R4",
+    "type": "resistor",
+    "pins": {
+     "1": "N24",
+     "2": "N25"
+    },
+    "bands": {
+     "d1": "rojo",
+     "d2": "rojo",
+     "mult": "marron",
+     "tol": "oro"
+    }
+   },
+   {
+    "ref": "D1",
+    "type": "led",
+    "pins": {
+     "A": "N25",
+     "K": "N2"
+    },
+    "color": "verde"
+   },
+   {
+    "ref": "R5",
+    "type": "resistor",
+    "pins": {
+     "1": "N23",
+     "2": "N26"
+    },
+    "bands": {
+     "d1": "rojo",
+     "d2": "rojo",
+     "mult": "marron",
+     "tol": "oro"
+    }
+   },
+   {
+    "ref": "D2",
+    "type": "led",
+    "pins": {
+     "A": "N26",
+     "K": "N2"
+    },
+    "color": "amarillo"
+   },
+   {
+    "ref": "R6",
+    "type": "resistor",
+    "pins": {
+     "1": "N22",
+     "2": "N27"
+    },
+    "bands": {
+     "d1": "rojo",
+     "d2": "rojo",
+     "mult": "marron",
+     "tol": "oro"
+    }
+   },
+   {
+    "ref": "D3",
+    "type": "led",
+    "pins": {
+     "A": "N27",
+     "K": "N2"
+    },
+    "color": "naranja"
+   },
+   {
+    "ref": "R7",
+    "type": "resistor",
+    "pins": {
+     "1": "N21",
+     "2": "N28"
+    },
+    "bands": {
+     "d1": "rojo",
+     "d2": "rojo",
+     "mult": "marron",
+     "tol": "oro"
+    }
+   },
+   {
+    "ref": "D4",
+    "type": "led",
+    "pins": {
+     "A": "N28",
+     "K": "N2"
+    },
+    "color": "rojo"
+   }
+  ],
+  "nets": {
+   "N1": [
+    "BT1.+",
+    "U1.IN"
+   ],
+   "N2": [
+    "BT1.-",
+    "U1.GND",
+    "C1.-",
+    "R11.2",
+    "C3.-",
+    "U2.GND",
+    "DZ1.A",
+    "DZ2.A",
+    "U3.GND",
+    "U3.VCC-",
+    "U3.BAL",
+    "U3.STRB",
+    "U4.GND",
+    "U4.VCC-",
+    "U4.BAL",
+    "U4.STRB",
+    "A1.GND2",
+    "D1.K",
+    "D2.K",
+    "D3.K",
+    "D4.K"
+   ],
+   "N3": [
+    "U1.OUT",
+    "C1.+",
+    "R10.1",
+    "U2.VCC",
+    "U3.VCC+",
+    "U4.VCC+",
+    "R8.1",
+    "R9.1",
+    "A1.5V"
+   ],
+   "N4": [
+    "R10.2",
+    "R11.1",
+    "U2.IN2+"
+   ],
+   "N5": [
+    "C3.+",
+    "VAC1.-",
+    "RS.2",
+    "U2.IN2-",
+    "U2.OUT2",
+    "R_g.2",
+    "C4.-",
+    "R3.2",
+    "U3.IN-"
+   ],
+   "N6": [
+    "VAC1.+",
+    "L1.1",
+    "SW_0.1",
+    "SW_C.1",
+    "R2.1"
+   ],
+   "N7": [
+    "L1.2",
+    "SW_10.1",
+    "SW_20.1",
+    "SW_30.1"
+   ],
+   "N8": [
+    "SW_0.2",
+    "R_0.1"
+   ],
+   "N9": [
+    "R_0.2",
+    "R_10.2",
+    "R_20.2",
+    "R_30.2",
+    "R_C.2",
+    "RS.1",
+    "U2.IN1+"
+   ],
+   "N10": [
+    "SW_10.2",
+    "R_10.1"
+   ],
+   "N11": [
+    "SW_20.2",
+    "R_20.1"
+   ],
+   "N12": [
+    "SW_30.2",
+    "R_30.1"
+   ],
+   "N13": [
+    "SW_C.2",
+    "C5.1"
+   ],
+   "N14": [
+    "C5.2",
+    "R_C.1"
+   ],
+   "N15": [
+    "U2.OUT1",
+    "R_f.1",
+    "R14.1",
+    "DZ2.K",
+    "U4.IN+"
+   ],
+   "N16": [
+    "U2.IN1-",
+    "R_f.2",
+    "R_g.1"
+   ],
+   "N17": [
+    "R14.2",
+    "C4.+",
+    "U4.IN-"
+   ],
+   "N18": [
+    "DZ1.K",
+    "R2.2",
+    "R3.1",
+    "U3.IN+"
+   ],
+   "N19": [
+    "U3.OUT",
+    "R8.2",
+    "A1.D2"
+   ],
+   "N20": [
+    "U4.OUT",
+    "R9.2",
+    "A1.D3"
+   ],
+   "N21": [
+    "A1.D7",
+    "R7.1"
+   ],
+   "N22": [
+    "A1.D6",
+    "R6.1"
+   ],
+   "N23": [
+    "A1.D5",
+    "R5.1"
+   ],
+   "N24": [
+    "A1.D4",
+    "R4.1"
+   ],
+   "N25": [
+    "R4.2",
+    "D1.A"
+   ],
+   "N26": [
+    "R5.2",
+    "D2.A"
+   ],
+   "N27": [
+    "R6.2",
+    "D3.A"
+   ],
+   "N28": [
+    "R7.2",
+    "D4.A"
+   ]
+  }
+ },
+ "esquema1": {
+  "components": [
+   {
+    "ref": "BT1",
+    "type": "battery",
+    "pins": {
+     "+": "N1",
+     "-": "N2"
+    }
+   },
+   {
+    "ref": "BT2",
+    "type": "battery",
+    "pins": {
+     "+": "N3",
+     "-": "N2"
+    }
+   },
+   {
+    "ref": "R1",
+    "type": "resistor",
+    "pins": {
+     "1": "N1",
+     "2": "N4"
+    }
+   },
+   {
+    "ref": "R2",
+    "type": "resistor",
+    "pins": {
+     "1": "N4",
+     "2": "N1"
+    }
+   },
+   {
+    "ref": "R3",
+    "type": "resistor",
+    "pins": {
+     "1": "N4",
+     "2": "N3"
+    }
+   },
+   {
+    "ref": "R4",
+    "type": "resistor",
+    "pins": {
+     "1": "N5",
+     "2": "N4"
+    }
+   },
+   {
+    "ref": "BT3",
+    "type": "battery",
+    "pins": {
+     "+": "N4",
+     "-": "N5"
+    }
+   },
+   {
+    "ref": "BT4",
+    "type": "battery",
+    "pins": {
+     "+": "N3",
+     "-": "N5"
+    }
+   },
+   {
+    "ref": "R5",
+    "type": "resistor",
+    "pins": {
+     "1": "N5",
+     "2": "N2"
+    }
+   },
+   {
+    "ref": "R6",
+    "type": "resistor",
+    "pins": {
+     "1": "N5",
+     "2": "N2"
+    }
+   },
+   {
+    "ref": "C1",
+    "type": "capacitor",
+    "pins": {
+     "1": "N1",
+     "2": "N6"
+    }
+   },
+   {
+    "ref": "C2",
+    "type": "capacitor_el",
+    "pins": {
+     "+": "N6",
+     "-": "N1"
+    }
+   }
+  ],
+  "nets": {
+   "N1": [
+    "BT1.+",
+    "R1.1",
+    "R2.2",
+    "C1.1",
+    "C2.-"
+   ],
+   "N2": [
+    "BT1.-",
+    "BT2.-",
+    "R5.2",
+    "R6.2"
+   ],
+   "N3": [
+    "BT2.+",
+    "R3.2",
+    "BT4.+"
+   ],
+   "N4": [
+    "R1.2",
+    "R2.1",
+    "R3.1",
+    "R4.2",
+    "BT3.+"
+   ],
+   "N5": [
+    "R4.1",
+    "BT3.-",
+    "BT4.-",
+    "R5.1",
+    "R6.1"
+   ],
+   "N6": [
+    "C1.2",
+    "C2.+"
+   ]
+  }
+ }
+}

@@ -272,12 +272,12 @@ plan se escribió como investigación y se fue ejecutando sin marcar los ✅.
 | R1 ERC | ✅ hecho | `js/design/erc.js` (14 códigos: `LED_NO_R`, `LED_REVERSE`, `CAP_POLARITY`, `SHORT`, `FLOATING_PIN`, `REG_NO_CAPS`, `IC_NO_POWER`, `NO_SOURCE`, `BJT_BASE_NO_R`, `OPAMP_HALF` y los cinco `D_*` digitales) | `tests/design.test.js` (39 ok), pestaña «Revisión» de `js/design/panel.js` |
 | R2 BOM | ✅ hecho | `js/design/bom.js` (`buildBom`, `buildLabBom`, `bomCsv`, `bomCount`) | pruebas de BOM y de CSV con columnas de proveedor en `design.test.js` |
 | R3 instrumentos | ✅ hecho | `meter` (XMM, modos V/A/Ω) y `fgen` (seno/cuadrada/triangular) en `js/sim/model.js`; `js/sim/transient.js`; `js/sim/scope.js` | `tests/transient.test.js`; el analizador lógico digital es `js/digital/scope.js` (§4.44) |
-| R3 paso 5 (AC/Bode) | ❌ no | — | marcado «opcional» en el propio plan |
+| R3 paso 5 (AC/Bode) | ◑ (26 oct, noche) | `js/circuitos/analysis.js` (MNA en complejos: CC y CA con fasores a una frecuencia), `circuitos.html` | comprobado contra el cálculo a mano (RLC serie, motor 8 + j6 Ω, Thévenin); falta el barrido en frecuencia y el Bode |
 | R4 SPICE + KiCad | ✅ hecho | `toSpice` y `toKicad` en `js/design/export.js`, pestaña «Exportar» | pruebas de SPICE (nodo 0, modelos, `.tran`) y de KiCad en `design.test.js` |
 | R5 PCB de una cara | ❌ no | — | el plan lo pone a largo plazo, después de R4 |
-| R6 plantillas | ✅ **hecho hoy** | `ejemplos/` (4 proyectos + `index.json`), `js/templates.js`, selector en `home.html` | `tests/templates.test.js` (9) y `tools/t-templates.cjs` (11 en Chrome) |
+| R6 plantillas | ✅ | `ejemplos/` (4 proyectos digitales en `index.json` + 10 enlaces a ejemplos de los otros entornos en `entornos.json`, 14 en total desde el 26 oct), `js/templates.js`, selector con filtro por nivel y por entorno en `home.html` | `tests/templates.test.js` y `tools/t-templates.cjs` (18 en Chrome) |
 | T1 galería | ◑ parcial | `projects.html`, `is_public`/`remix` en `js/auth/projects-page.js` | falta la moderación («Denunciar») y depende del plan 01, que aún no tiene las claves de la nube |
-| T2 Blockly | ❌ no | — | no hay `vendor/blockly/` ni generador de bloques |
+| T2 Blockly | ✅ hecho | `vendor/blockly/blockly.min.js`, `js/digital/arduino/blocks.js`, pestaña del IDE | `tests/blocks.test.js` (15), `tools/t-blocks.cjs` |
 | T3 trazador serie | ✅ hecho | `tests/plotter.test.js` | suite en verde |
 | T4 clases | ❌ no | — | necesita el backend del plan 01 |
 | T5 embed | ❌ no | — | no hay `?embed=1` en ninguna página; su forma útil (`&p=<id>`) depende de la nube |
@@ -316,9 +316,13 @@ Cuatro decisiones que importan:
    como `{es,en,ja}`) porque son **contenido**, no interfaz; el barrido
    `t-i18n-scan` los cazó como textos sin traducir y tenía razón.
 
-**Pendiente real del plan 03**: T2 (Blockly), T4 (clases), T5 (embed), R5 (PCB),
-el paso AC de R3, la mitad que falta de T1 y de S3. De ésos, T1, T4 y T5 están
-**bloqueados por el plan 01** (las claves de la nube siguen vacías).
+**Pendiente real del plan 03** (verificado el 26 oct, noche): T4 (clases),
+T5 (embed), R5 (PCB), el barrido en frecuencia / Bode de R3 (el análisis
+fasorial a una frecuencia ya está en el entorno 4), la mitad que falta de T1 y
+de S3. De ésos,
+T1, T4 y T5 están **bloqueados por el plan 01** (las claves de la nube siguen
+vacías). **T2 (Blockly) está hecho**: el 26 oct se comprobó `vendor/blockly/`,
+el generador de `js/digital/arduino/blocks.js` y `tests/blocks.test.js` (15 ok).
 
 **Cierre medido**: `node tools/test.js --fast` **59 suites · 1484
 comprobaciones · 0 fallos** (el traductor ya está en verde: lo cerró Claude Code
@@ -329,3 +333,4 @@ traducir; `dup-report --check` sin duplicados nuevos; `dist/` regenerado con
 
 ## Registro de cambios
 - 2026-10-25: versión con investigación web y diseños ejecutables.
+- 2026-10-26 (noche, verificación): R3 paso 5 pasa a ◑ (análisis fasorial en `circuitos.html`); R6 ahora con 14 plantillas de los cuatro entornos.

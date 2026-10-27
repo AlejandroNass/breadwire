@@ -18,6 +18,7 @@
          BW_URL=http://localhost:3000 node tools/t-bus.cjs
 */
 const { chromium } = require('./_pw.cjs');
+const path = require('node:path');
 const BASE = (process.env.BW_URL || 'http://localhost:8123').replace(/\/+$/, '');
 
 let ok = 0, bad = 0;
@@ -171,10 +172,10 @@ async function clickWire(page, id) {
   });
   check('el 3D construye el mismo bus', !!tres && tres.buses === 1,
     tres ? tres.buses + ' bus · ' + tres.wires + ' cables' : 'sin stats');
-  await page.screenshot({ path: 'tmp-bus-3d.png' });
+  await page.screenshot({ path: path.join(__dirname, '..', 'shots', 'bw-bus-3d.png') });
   await page.click('#tab2d');
   await page.waitForTimeout(600);
-  await page.screenshot({ path: 'tmp-bus-2d.png' });
+  await page.screenshot({ path: path.join(__dirname, '..', 'shots', 'bw-bus-2d.png') });
 
   /* --- pulsar el bus y borrarlo con Supr --- */
   await page.evaluate(() => {

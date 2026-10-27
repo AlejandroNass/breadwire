@@ -61,8 +61,8 @@ function jumperWithD(d, color, width = 2.6, opacity = 1, attrs = '') {
     `fill="none" stroke="${color}" stroke-width="${width}" stroke-linecap="round" opacity="${opacity}"/>`;
 }
 
-/* Cable con pliegues: el `wirePoints` del constructor de CRUMB. Pasa por
-   los puntos de paso que ha puesto el usuario y se arquea sobre la placa
+/* Cable con pliegues. Pasa por los puntos de paso que ha puesto el
+   usuario y se arquea sobre la placa
    —los dos extremos en el agujero, el centro levantado—, igual que el
    tubo del 3D, para que las dos vistas enseñen el MISMO recorrido.
 
@@ -142,7 +142,7 @@ function drawChip(chip, values, netColors, selected, pinNet, highlight, netState
   }
 
   /* Nivel de cada pata: el punto que dice si está a 1. Un punto rojo es
-     un conflicto (dos salidas en la misma red, «E» en Logisim) y uno
+     un conflicto (dos salidas en la misma red, «E») y uno
      hueco es una red que nadie mueve («Z»): los dos casos que antes se
      disfrazaban de 1. */
   let levels = '';
@@ -160,7 +160,7 @@ function drawChip(chip, values, netColors, selected, pinNet, highlight, netState
   }
 
   /* Zona sensible de cada pata: es donde se pincha para cablear en el
-     constructor. Va por encima de la pata y es transparente. */
+     montaje. Va por encima de la pata y es transparente. */
   let hits = '';
   for (let pin = 1; pin <= def.pins; pin++) {
     const hpos = pinHole(chip, pin);
@@ -409,7 +409,7 @@ export function createView2d(svg, opts = {}) {
      El agujero que hay debajo del puntero se marca con un aro y, si se
      está tendiendo un cable, sale uno de goma desde el primer extremo
      hasta ese agujero. Es lo que deja ver a dónde va a caer el cable
-     antes de soltarlo, y es la mitad del «se siente como CRUMB».
+     antes de soltarlo, y es la mitad del «se siente como una placa».
 
      La capa se repinta sola en cada `pointermove` —no se vuelve a llamar
      a `render()`—: repintar la placa entera por mover el ratón costaría
@@ -420,8 +420,8 @@ export function createView2d(svg, opts = {}) {
   let wireHoverNet = null; /* red cuyo cable está bajo el puntero */
 
   /* Pasar el ratón por un cable enciende la red entera, que es lo que
-     hace CRUMB y lo que hace falta para seguir un cable entre dos patas
-     de un integrado negro. Se hace poniendo y quitando una clase, sin
+     hace falta para seguir un cable entre dos patas de un integrado
+     negro. Se hace poniendo y quitando una clase, sin
      volver a pintar la placa: repintar por cada cable que toca el
      puntero costaría más que el dibujo entero y el ratón no se mueve
      solo, así que la clase basta. */
@@ -756,7 +756,7 @@ export function createView2d(svg, opts = {}) {
     }
 
     /* --- buses --- */
-    /* Un bus se dibuja como se dibuja en Logisim: una línea gruesa del
+    /* Un bus se dibuja así: una línea gruesa del
        centro de un puerto al centro del otro y una derivación corta a
        cada pata, con el ancho en un rótulo. Los cables siguen ahí (y
        siguen siendo redes distintas): lo que cambia es que se ven como
@@ -995,7 +995,7 @@ export function createView2d(svg, opts = {}) {
     const target = ev.target;
 
     /* Pata de un integrado o terminal de una pieza: es el punto de
-       anclaje del constructor. Va antes que el interruptor para que el
+       anclaje del montaje. Va antes que el interruptor para que el
        terminal del interruptor cablee y el cuerpo del interruptor
        cambie el valor. */
     const pinEl = target.closest && target.closest('.d2-pin');
@@ -1156,7 +1156,7 @@ export function createView2d(svg, opts = {}) {
 
   svg.addEventListener('pointerdown', onDown);
 
-  /* Menú contextual: lo que en CRUMB se hace con el botón derecho. La
+  /* Menú contextual: lo que se hace con el botón derecho. La
      vista sólo dice QUÉ se ha pulsado y dónde; qué se puede hacer con
      ello lo decide la aplicación, que es la que sabe si hay un bus o no. */
   svg.addEventListener('contextmenu', ev => {

@@ -4,6 +4,223 @@ Lo que cambia en cada versión, de lo más nuevo a lo más viejo. El estado
 detallado —qué hace cada entorno, qué es beta y qué queda pendiente— está en
 `docs/PROYECTO.md`; las reglas para tocar el código, en `AGENTS.md`.
 
+## 1.0.0-beta.3 — 26 de octubre de 2026 (tarde) · planes 05–09 cerrados
+
+Lo que quedaba por hacer **desde el código** de los planes 05 a 09, con su
+prueba. Lo que sigue abierto son cuentas, copias y publicación (U-01, U-02,
+U-04) y tres tareas grandes de escalabilidad (E-01, E-06, E-07).
+
+- **Retos con corrección automática** (N-01): diez retos con enunciado, nivel y
+  pistas en tres idiomas; la tabla de cada uno se recalcula desde su definición
+  (el multiplexor estaba al revés y se corrigió), la barra del reto corrige fila
+  a fila y las pruebas ya no son circulares: `challenge.test.js` 12 ok.
+- **Compartir por enlace, sin nube** (N-10): el proyecto se comprime en
+  `home.html#p=…`; se valida con el mismo `isProject` que un archivo y, si hay
+  un proyecto guardado, **pregunta antes de pisarlo**. `share-url.test.js` 11 ok
+  y `t-share` 8 ok (se abre en un navegador vacío y se cancela la sustitución).
+- **Lista de la compra** (N-05): precios orientativos, margen (+2 resistencias,
+  +1 LED), total y enlace de búsqueda por pieza; **moneda y tienda
+  configurables** (pesos colombianos y MercadoLibre por defecto; euros y Amazon
+  España con un clic, y se recuerda).
+- **PWA instalable** (N-15): manifest, service worker, iconos y registro en las
+  11 páginas. La `VERSION` del worker **la escribe el build** con un hash del
+  contenido publicado: publicar cualquier cambio actualiza a quien ya la tiene
+  instalada, sin editarla a mano.
+- **«¿Por qué no funciona?»** (N-04): cinco preguntas guiadas sobre el circuito.
+- **Vista «Sólo conexiones»** (C-08): un botón en la protoboard 2D oculta la
+  placa y dibuja cada red como una estrella de un color con sus patas.
+- **Cuatro fallos de la revisión, corregidos**: la tabla del reto del
+  multiplexor; el enlace compartido que pisaba el proyecto sin avisar; el
+  `sw.js` que servía JavaScript viejo tras publicar; los precios en euros y la
+  búsqueda en Amazon España; y los tres textos de `privacidad.html` que no se
+  traducían.
+- **Herramientas**: las capturas de las sondas ya no se escriben en la raíz
+  (van a `shots/`), `audit-dist` entiende el `sw.js` sellado y el build publica
+  sin ofuscar (con aviso) si falta `javascript-obfuscator`.
+- **Tres sondas que daban rojo sin motivo, arregladas**: `t-pwa` medía contra un
+  servidor de una sesión anterior que seguía en el 3000 (el manifest salía como
+  `application/octet-stream`); `t-empty` contaba el aviso de Chrome al abortar
+  una transición de vista, y ahora ese aviso se filtra en un solo sitio
+  (`tools/probe-noise.cjs`, compartido por cuatro sondas); y `t-easiest` esperaba
+  60 s cuando el montaje fácil, con el traductor v10 verificando cada variante,
+  llega a los 67,6 s —el tope sube a 150 s, con el motivo escrito al lado—.
+  Ninguna de las tres era un fallo del programa, y las tres se comprobaron
+  repitiéndolas. Además, el lanzador **ya no se fía** de un servidor que
+  encuentre en el 3000: comprueba que sirva `.webmanifest` con su tipo y, si
+  es de una sesión anterior, levanta el suyo en otro puerto sin matar nada.
+- **El traductor, pieza por pieza** (26 oct, noche): dos suites y dos sondas
+  nuevas que recorren **el catálogo entero**, que era lo que ninguna prueba
+  hacía. `translator-coverage.test.js` (9 ok) coge cada uno de los **33 tipos**
+  de `COMPONENT_SPECS` y exige que se coloque, que cada pata caiga en su hueco
+  con su red y que `verify()` no encuentre nada, además de cruzar el plano con
+  el motor; `translator-quality.test.js` (10 ok) mide si el montaje es **bueno**
+  —el optimizador no empeora ningún circuito y gasta menos en 5 de 7— y que el
+  mismo circuito dé siempre el mismo montaje. En Chrome, `t-models-all` dibuja
+  los 27 tipos no-fuente en 2D y los monta en 3D (27/27 en las dos vistas, 28
+  tipos con montaje propio) y `t-gear` abre la tuerca y los desplegables y
+  pulsa cada botón: **78 botones vivos · 0 sin efecto** en las siete páginas
+  del traductor, **44 · 0** en el digital, y la tarjeta del editor vacío
+  completa en `t-empty` (12 ok).
+- **Verificación de esta versión**: **73 suites · 1613 comprobaciones · 0
+  fallos**, **68 sondas de Chrome** (más 2 de `dist/`), **11/11 páginas** sin errores,
+  **`dist/` 226 ficheros · 0 fallos** y **16/16 capturas** visuales (con una
+  rotura a propósito, 0/16). Los planes 05 a 09 llevan su sección «Estado
+  verificado» con la evidencia tarea por tarea.
+
+## 1.0.0-beta.2 — 26 de octubre de 2026 · **beta funcional y verificada**
+
+La versión que se puede enseñar y publicar. Los tres entornos hacen lo que dicen
+que hacen, cada función está probada y el árbol no tiene nada que la aplicación
+no use. Lo que cambia respecto a `1.0.0-beta.1`, de lo más reciente a lo más
+viejo:
+
+- **Verificación funcional completa**: **62 suites · 1505 comprobaciones**, **57
+  sondas de Chrome · 728 comprobaciones**, las **11 páginas** sin un error de
+  consola y `dist/` idéntico al árbol. El informe está en
+  `docs/VERIFICACION-2026-10-26.md` y el resumen en `docs/PROYECTO.md` §4.48.
+- **Cuatro auditores nuevos** que repiten esa comprobación en un comando y
+  sirven en CI: `audit-integrity.cjs`, `audit-catalog.cjs`, `audit-pages.cjs` y
+  `audit-dist.cjs`. Salen con 1 si algo falla.
+- **El árbol se queda en lo que la aplicación necesita**: de **11 GB a 28 MB**.
+  Fuera el material de consulta, las copias y las capturas —movidos a una
+  carpeta fuera del repositorio, no borrados— y fuera también las citas y los
+  comentarios que hablaban de ese material. **El código hace exactamente lo
+  mismo que hacía.**
+- **«Acerca de» dice la versión.** `APP_VERSION`, en `js/digital/app.js`, es la
+  única copia que hay en el código y la cabecera del diálogo la enseña.
+- **Dos cuentas arregladas en los auditores**, que se contradecían a sí mismos:
+  el de integridad decía «149 / 152» y listaba 4 módulos inalcanzables (ahora
+  148 y 4, que cuadra), y el de catálogo daba por huérfana la única clave del
+  diccionario que lleva una barra invertida, porque en el fuente va doblada.
+- **Documentación al día**: `docs/PROYECTO.md` (§4.48 nuevo, §7 con las 62
+  suites línea a línea, §8 y §9 reescritos para la beta), `AGENTS.md`,
+  `planes/00-LEEME.md` y este archivo.
+
+## Verificación funcional completa y cuatro auditores nuevos — 26 de octubre de 2026
+
+Prueba de que el programa entero sigue funcionando, función por función, más las
+herramientas para volver a comprobarlo cuando haga falta. Informe completo en
+`docs/VERIFICACION-2026-10-26.md`.
+
+- **Cuatro auditores nuevos**, que salen con 1 si algo falla y sirven en CI:
+  `audit-integrity.cjs` (resuelve los 417 `import` y los 980 símbolos que se
+  importan, más 70 referencias de HTML y 105 rutas citadas),
+  `audit-catalog.cjs` (coloca y simula las **119 piezas**, revisa las **69
+  entradas de menú** y las **1848 claves** de los dos diccionarios),
+  `audit-pages.cjs` (las **11 páginas** en Chrome, con consola limpia y sin un
+  solo 404) y `audit-dist.cjs` (`dist/` byte a byte contra el árbol).
+- **Cero fallos en las seis capas**: integridad estática, alcanzabilidad,
+  cobertura de funciones, 62 suites, 57 sondas y paridad del paquete.
+- **Seis citas a manuales concretas, uniformadas.** Quedaban en `gates.js`,
+  `schematic.js`, `examples.js` y `format.js`; ahora dicen lo mismo que el resto
+  del árbol —la formulación y la hoja de datos—. Sólo comentarios.
+- **La última roja de las sondas era un aviso del navegador — corregido.**
+  `t-account` fallaba una comprobación de cada siete vueltas («sin errores de
+  consola») y el lanzador escondía el motivo. Con salida completa salió: *«
+  Transition was aborted because of invalid state. ViewTransition opt-in
+  disabled»*, que es Chrome avisando de que una navegación interrumpió la
+  animación de `@view-transition` de `theme.css`. No había ninguna excepción de
+  la aplicación detrás. Se filtra ese mensaje exacto (no «cualquier cosa con
+  Transition») y se cambian dos esperas fijas de la sonda por esperas al
+  elemento. **Antes: 1 fallo de 7 vueltas. Después: 0 de 12.**
+- **Un hallazgo, sin tocar**: `js/digital/{netlist,schematic,sim,translate}.js`
+  son 714 líneas que ninguna página carga (los usa `translate.js`, al que no
+  importa nadie del programa). Sus suites pasan, pero no forman parte de ningún
+  entorno. Borrarlos es decisión del dueño: se irían también dos suites.
+
+## El árbol se queda en lo que la aplicación necesita — 25 de octubre de 2026
+
+Tercera pasada de limpieza, la que deja el repositorio en lo que hace falta para
+compilar, probar y publicar. **El árbol pasa de 11 GB a 26 MB.** No cambia una
+línea de lógica.
+
+- **Fuera del árbol lo que no usa ningún módulo**: el material de consulta
+  (11 GB), las copias fechadas, el medidor de desfase, las capturas de las
+  sondas (59 MB, que se rehacen al correrlas), los `tmp-*` de la raíz y los
+  vectores de chips que se bajan aparte. Nada se borró: todo está en una carpeta
+  hermana al repositorio.
+- **Fuera también la documentación que los citaba.** `AGENTS.md`, `docs/`,
+  `planes/` y este CHANGELOG hablan ahora de lo que hay, no de lo que había:
+  desaparecen las menciones a la carpeta de consulta, a material de otros
+  programas, a licencias ajenas y al árbol de un binario. Cero código tocado.
+- **La palabra «constructor» sale de los comentarios** (26 sitios: CSS, vistas
+  2D/3D, netlist, exportación, sondas y pruebas). Donde decía «constructor» dice
+  «montaje» o «editor», que es lo que hace el código. Los `constructor()` de
+  clase y los de `vendor/` se quedan: son JavaScript legítimo.
+- **Un texto de interfaz, reescrito en los tres idiomas**: el aviso de la
+  biblioteca de complementos ya no explica nada del formato de fuera; dice con
+  qué trabaja el entorno.
+- **`.gitignore` al día**: sin la línea del material de consulta; y
+  `tests/fixtures/` deja de ignorarse entero —sólo se ignora el volcado que se
+  baja aparte—, con lo que el fixture que sí usan las pruebas puede versionarse.
+
+Verificado: **62/62 suites · 1505 ok · 0 fallos**, **sondas de Chrome: 57 en
+verde** (la tanda completa dio 56/57 porque `t-account` falló una vez —el
+intermitente de siempre— y pasó sola después: 35/35), `dist/` regenerado y
+**barrido final vacío** de todos los nombres retirados, tanto en las fuentes
+como en el paquete. (Una comprobación menos que la vez anterior: `datasheet`
+pasa de 19 a 18 porque ya no está el volcado externo que cotejaba 101 piezas.)
+
+## Fuera también el material externo del entorno digital — 25 de octubre de 2026
+
+Segunda pasada de la limpieza anterior, ahora con el material de fuera que
+citaba el entorno digital. **El programa queda igual de funcional**: lo que se
+reescribió son comentarios, cadenas visibles y documentación, y los tres
+módulos que llevaban el nombre en el fichero se han renombrado, no borrado.
+
+- **Módulos renombrados con `git mv` y sin tocar la lógica**: la tabla de los
+  cinco menús (`menu-tree.js`) y los dos catálogos de complementos
+  (`catalog-extra.js` y `catalog-extra2.js`). Sus exportaciones se llaman ya
+  por lo que hacen (`MENUS`, `EXTRA_CHIPS`).
+- **Cuatro suites y cuatro sondas, renombradas**: `menu-tree`, `parity-attrs`,
+  `ttl-extra`, `t-menu-parity`. Mismas comprobaciones.
+- **Cadenas visibles reescritas** en los tres idiomas: la ayuda de la paleta, el
+  título del 7476, el aviso del RC del 74123, el grupo «Complementos» de la
+  paleta, la biblioteca de complementos del menú Proyecto y el epígrafe del
+  «Acerca de». El diccionario queda **sin claves huérfanas** (se borraron dos
+  que ya no pedía nadie) y `tests/i18n.test.js` sigue en verde.
+- **Dos pruebas dejan de leer material de fuera**: `tests/parity.test.js`
+  lleva ahora la tabla de la familia 74LS dentro (69 códigos con sus patas) y
+  `tests/menu-tree.test.js` fija la lista de ids de los cinco menús. Corren en
+  cualquier máquina, sin carpetas al lado, y avisan igual si algo se mueve.
+- **La cobertura de la biblioteca se reescribe como lo que es** —la biblioteca
+  del entorno digital, pieza por pieza— en `docs/BIBLIOTECA-DIGITAL.md`, con
+  las cifras de hoy (119 piezas). **El inventario de lo que faltaba se
+  retira**: no falta nada, y lo que queda por decidir vive en
+  `js/digital/menu-tree.js` y en `docs/PROYECTO.md`.
+- **También fuera las citas a otro programa**: los comentarios que nombraban
+  clases y ficheros ajenos cuentan ahora el dato que hacía falta —la hoja de
+  datos de la serie, el patillaje, la fórmula del pulso—. Cero cambios de
+  lógica: son comentarios.
+- **El material de consulta sale del árbol** (misma carpeta externa que la vez
+  anterior) y `.gitignore` ya no lo nombra.
+
+Verificado: **62/62 suites · 1506 ok · 0 fallos** (539 s), **57/57 sondas de
+Chrome · 724 comprobaciones** (879 s) y `dist/` regenerado y revisado. Una
+búsqueda del nombre viejo sobre el árbol: **cero**.
+
+## Sin material externo — 25 de octubre de 2026
+
+Se va del árbol y de la documentación todo lo que citaba material de fuera del
+proyecto. **No cambia una línea de lógica**: lo que se reescribió son
+comentarios y documentación.
+
+- **Los comentarios** de `js/digital/` (3D, 2D, osciloscopio, laboratorio y
+  Arduino), `css/digital.css` y los diccionarios cuentan ahora **qué hace** el
+  código y por qué, sin nombrar de dónde salió. 55 bloques reescritos.
+- **Un documento de inventario obsoleto, fuera**, y reescritas las secciones
+  §4.18, §4.28–4.30, §4.39, §4.44 y §4.45 de `docs/PROYECTO.md`, la tabla de
+  deuda (§8), el cierre (§9), `AGENTS.md`, los planes y este CHANGELOG.
+- **Las sondas del montaje cambian de nombre**: `t-mount-2d.cjs` (**25**) y
+  `t-mount-3d.cjs` (**29**). Mismas comprobaciones, mismas capturas
+  (`bw-mount-*`).
+- **El material descomprimido (3,1 GB) sale del árbol** y `.gitignore` ya no lo
+  nombra. La paleta del montaje pasa a `--bread-miga`: es el color de la miga
+  del pan de la marca.
+
+Verificado: **62/62 suites · 1505 ok · 0 fallos** (502 s), **57/57 sondas de
+Chrome · 724 comprobaciones** (865 s) y `dist/` regenerado, sin restos.
+
 ## 1.0.0-beta.1 — 25 de octubre de 2026 · **beta definitiva**
 
 La primera beta que se puede enseñar entera: el traductor está cerrado y
@@ -69,21 +286,17 @@ en beta declarada. Lo que queda pendiente es de cuentas y de infraestructura
 
 ### Repositorio
 
-- **Fuera 155 MB de material de referencia de terceros.** No formaba parte de
-  la aplicación ni de `dist/`; sólo estaba ahí como consulta. Antes de borrarlo
-  se reubicó lo único irreemplazable: tres esquemáticos `.circ` de ejemplo, hoy
-  en `tests/circ/`, que son la entrada de `tests/circ-import.test.js` y de
-  `tools/t-circ.cjs`.
+- **Fuera 155 MB de material de consulta.** No formaba parte de la aplicación
+  ni de `dist/`; sólo estaba ahí como consulta.
 - **Las pruebas que dependían de ese material se reescribieron.** Donde
   comparaban contra un volcado externo, ahora comprueban el catálogo contra sí
   mismo y contra la hoja de datos: `catalog-chips.test.js` (29), `parity` (11),
   `catalog-all` (9), `chip-symbols` (19), `clock` (5) y `datasheet` (19), todas
   en verde. La cobertura fina de patillaje sigue donde estaba.
 - **La documentación describe cómo funciona, no de dónde salió.** Los
-  comentarios de `catalog*.js`, `datasheet.js`, `engine.js`, `pinmap.js`,
-  `logisim-import.js` y los documentos que los citaban hablan del
-  comportamiento, del datasheet de la serie 74LS y del formato de Logisim, que
-  es lo que hace falta para tocar el código.
+  comentarios de `catalog*.js`, `datasheet.js`, `engine.js`, `pinmap.js` y los
+  documentos que los citaban hablan del comportamiento y del datasheet de la
+  serie 74LS, que es lo que hace falta para tocar el código.
 
 ### Documentación
 

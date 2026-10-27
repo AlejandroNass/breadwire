@@ -2,8 +2,8 @@
 
 /* Run: node tests/vectors.test.js
  *
- * Los vectores de prueba son el «Test Vector» de Logisim: casos sueltos
- * con lo que se espera de cada salida. Aquí se comprueba que
+ * Los vectores de prueba son casos sueltos con lo que se espera de
+ * cada salida. Aquí se comprueba que
  *   - la tabla se convierte en vectores y los vectores en tabla,
  *   - el texto se lee y se escribe sin perder filas,
  *   - un circuito correcto los pasa todos,

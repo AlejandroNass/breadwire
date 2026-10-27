@@ -83,10 +83,10 @@ body{
   color:var(--text-dim);text-decoration:none;padding:6px 13px;border-radius:8px;
   font-size:13px;font-weight:500;transition:all .2s;
 }
-.sim-head nav a:hover{color:var(--accent);background:rgba(var(--accent-rgb),.06)}
+.sim-head nav a:hover{color:var(--accent-ink);background:rgba(var(--accent-rgb),.06)}
 .sim-head nav a[aria-current]{
   background:linear-gradient(180deg,rgba(var(--accent-rgb),.18),rgba(var(--accent-rgb),.08));
-  color:var(--accent);
+  color:var(--accent-ink);
   box-shadow:inset 0 0 0 1px rgba(var(--accent-rgb),calc(.35 * var(--glow,1))), 0 0 20px rgba(var(--accent-rgb),calc(.15 * var(--glow,1)));
 }
 
@@ -112,12 +112,12 @@ body{
   font:500 13px var(--sans);transition:all .18s ease;
 }
 .sim-tool:hover{
-  background:rgba(var(--accent-rgb),.06);color:var(--accent);
+  background:rgba(var(--accent-rgb),.06);color:var(--accent-ink);
   border-color:rgba(var(--accent-rgb),.2);
 }
 .sim-tool.on{
   background:linear-gradient(180deg,rgba(var(--accent-rgb),.18),rgba(var(--accent-rgb),.08));
-  color:var(--accent);border-color:rgba(var(--accent-rgb),.4);
+  color:var(--accent-ink);border-color:rgba(var(--accent-rgb),.4);
   box-shadow:0 0 16px rgba(var(--accent-rgb),calc(.2 * var(--glow,1))), inset 0 1px 0 rgba(var(--hair-rgb),.08);
 }
 .sim-tool kbd{
@@ -146,7 +146,7 @@ body{
 .sim-tab:hover{color:var(--text)}
 .sim-tab.on{
   background:linear-gradient(180deg,rgba(var(--accent-rgb),.2),rgba(var(--accent-rgb),.07));
-  color:var(--accent);
+  color:var(--accent-ink);
   box-shadow:inset 0 0 0 1px rgba(var(--accent-rgb),calc(.3 * var(--glow,1)));
 }
 .sim-tab .ico{width:15px;height:15px;flex:none}
@@ -219,7 +219,7 @@ body{
 .pal-txt{display:flex;flex-direction:column;gap:1px;min-width:0}
 .pal-txt b{font:600 12.5px var(--sans);color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pal-txt i{font:400 11px var(--sans);font-style:normal;color:var(--text-mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pal-item.on .pal-txt b{color:var(--accent)}
+.pal-item.on .pal-txt b{color:var(--accent-ink)}
 
 /* ---------- Lienzo ---------- */
 .sim-stage{
@@ -287,7 +287,7 @@ body{
   padding:3px 0 8px;
 }
 .elem-head b{
-  font:600 15px var(--mono);color:var(--accent);
+  font:600 15px var(--mono);color:var(--accent-ink);
   text-shadow:0 0 10px rgba(var(--accent-rgb),calc(.35 * var(--glow,1)));
 }
 .elem-head span{font-size:12px;color:var(--text-dim)}
@@ -381,6 +381,24 @@ body{
 .sheet{stroke:none}
 
 .wire-line{fill:none;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+/* La corriente (plan 08 · C-10): puntos claros que avanzan por el cable,
+   más deprisa cuanta más corriente (`--flow-dur` lo pone schematic.js).
+   No capturan clics: el cable de debajo sigue siendo el que se pulsa.
+   Con movimiento reducido se quedan quietos: se ve el sentido, sin
+   moverse. */
+.wire-flow{
+  fill:none;pointer-events:none;
+  stroke:#fff6c2;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;
+  stroke-dasharray:0 14;opacity:.9;
+  filter:drop-shadow(0 0 3px rgba(255,240,170,.8));
+}
+@media (prefers-reduced-motion:no-preference){
+  .wire-flow{animation:simFlow var(--flow-dur,1.5s) linear infinite}
+}
+@keyframes simFlow{to{stroke-dashoffset:-14}}
+html[data-theme="light"] .wire-flow,html[data-theme="ivory"] .wire-flow,html[data-theme="sepia"] .wire-flow,html[data-theme="deepseek"] .wire-flow,html[data-theme="custom-light"] .wire-flow,html[data-theme="workbuddy"] .wire-flow{
+  stroke:#b45309;filter:none;
+}
 .wire-hit{fill:none;stroke:transparent;stroke-width:14;stroke-linecap:round;cursor:pointer}
 .wire-node{fill:var(--canvas-paper);stroke:var(--wire-ink);stroke-width:1.4}
 .wire.sel .wire-line{stroke-width:4.2;filter:drop-shadow(0 0 6px rgba(var(--accent-rgb),calc(.7 * var(--glow,1))))}
@@ -438,7 +456,7 @@ body{
 /* ---------- Temas claros: el lienzo del esquema se oscurece un poco
    para que el símbolo (que sigue el color de la tinta) no se pierda. --- */
 html[data-theme="light"] #svg2d,
-html[data-theme="sepia"] #svg2d,html[data-theme="ivory"] #svg2d{background:#0b3b2c}
+html[data-theme="sepia"] #svg2d,html[data-theme="ivory"] #svg2d,html[data-theme="deepseek"] #svg2d,html[data-theme="custom-light"] #svg2d,html[data-theme="workbuddy"] #svg2d{background:#0b3b2c}
 
 /* ---------- Pantallas estrechas ---------- */
 @media (max-width:1080px){
@@ -480,7 +498,7 @@ html[data-theme="sepia"] #svg2d,html[data-theme="ivory"] #svg2d{background:#0b3b
 @keyframes osc-in{from{opacity:0;transform:translateY(12px)}}
 .osc-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 10px 8px 14px;border-bottom:1px solid var(--glass-border)}
 .osc-head h2{margin:0 6px 0 0;font:600 13.5px var(--sans);text-transform:none;letter-spacing:0;color:var(--text)}
-:is(html[data-theme="default"],html[data-theme="ivory"]) .osc-head h2{font:500 15px var(--serif)}
+html[data-theme="ivory"] .osc-head h2{font:500 15px var(--serif)}
 .osc-ch{display:inline-flex;align-items:center;gap:5px;font:600 11px var(--mono);color:var(--text-mute)}
 .osc-ch.ch1 span{color:#c99a06}
 .osc-ch.ch2 span{color:#0891b2}
@@ -501,3 +519,8 @@ html[data-theme="sepia"] #svg2d,html[data-theme="ivory"] #svg2d{background:#0b3b
 /* Lectura grande del polímetro en el panel de propiedades. */
 .rd.big{flex:1}
 .rd.big b{font-size:17px}
+
+/* Corriente en la vista 2D (C-10): la placa es verde oscura en todos los
+   temas, así que los puntos van siempre en claro y algo más gruesos. */
+#svg2d .wire-flow{stroke:#fff6c2;stroke-width:3.2;filter:none}
+

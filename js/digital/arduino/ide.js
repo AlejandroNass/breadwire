@@ -8,7 +8,7 @@
    No dibuja la placa: el Uno se ve y se cablea en el 2D y en el 3D como
    cualquier otra pieza. Aquí se escribe lo que va DENTRO. El sketch se
    guarda en la propia pieza (`comp.code`), así que viaja con el montaje
-   al guardar el archivo, igual que en CRUMB.
+   al guardar el archivo.
 
    Y es el que hace correr los micros: un bucle con
    `requestAnimationFrame` que avanza cada Arduino en marcha lo que ha

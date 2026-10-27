@@ -13,6 +13,7 @@ const path = require('path');
 const fs = require('fs');
 const { pathToFileURL } = require('url');
 const { chromium } = require('./_pw.cjs');
+const { esRuidoDeNavegacion } = require('./probe-noise.cjs');
 const { physicalCheck } = require('../tests/helpers/physical-check.js');
 const BASE = (process.env.BW_URL || 'http://127.0.0.1:3000').replace(/\/+$/, '');
 const F = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'tests', 'fixtures', 'translator-circuits.json'), 'utf8'));
@@ -50,7 +51,7 @@ async function page(browser, cfg, netlist) {
   }, [cfg, netlist]);
   const p = await ctx.newPage();
   const errs = [];
-  p.on('pageerror', e => { if (!/Transition was aborted/.test(e.message)) errs.push(e.message); });
+  p.on('pageerror', e => { if (!esRuidoDeNavegacion(e.message)) errs.push(e.message); });
   p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
   return { ctx, p, errs };
 }

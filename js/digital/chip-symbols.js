@@ -210,7 +210,7 @@ function decPath(x, y, w, h) {
 }
 
 /* La ALU: un escudo con la punta abajo. Es el símbolo clásico del 74181
-   (y el que dibuja Logisim): un rectángulo al que se le hunde el centro
+   (el de siempre): un rectángulo al que se le hunde el centro
    del borde inferior, por donde salen los acarreos. */
 function aluPath(x, y, w, h) {
   const n = Math.min(h * 0.22, 16);
@@ -243,11 +243,11 @@ function blockPath(x, y, w, h, r = 5) {
    distinguían por la sigla de dentro. En un plano con un registro, un
    contador y un biestable juntos eso obliga a leer las etiquetas una por
    una; con un borde propio cada una se reconoce de un vistazo, que es lo
-   que hace Logisim. Los trazados son baratos: no cambian ni las patas ni
+   que se hace siempre. Los trazados son baratos: no cambian ni las patas ni
    el tamaño de la caja, sólo el borde. */
 
 /* Sumador: trapecio que se estrecha hacia la salida, que es como se
-   dibuja el bloque que suma (y como lo dibuja Logisim). */
+   dibuja el bloque que suma. */
 function addPath(x, y, w, h) {
   const k = Math.min(w * 0.34, h * 0.24);
   return `M${x} ${y} L${x + w} ${y + k} V${y + h - k} L${x} ${y + h} Z`;
@@ -703,7 +703,7 @@ function buildLayout(id, def, dirs, family) {
   /* --- patas activas por nivel bajo ---
      En el 74xx una pata activa por nivel bajo se escribe con una barra
      encima (/CLR), que en SVG no cabe en una fila de 16 px. Se dibuja lo
-     que usa Logisim: una burbuja en la boca de la pata.
+     que se usa: una burbuja en la boca de la pata.
 
      La lista es POR INTEGRADO y sale del datasheet, no del nombre. Hay
      parejas donde el mismo nombre significa cosas distintas: el CLR del

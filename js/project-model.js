@@ -211,6 +211,11 @@ export function hasContent(project) {
   const lab = body.lab || {};
   const cir = body.circuit || {};
   const sheets = body.sheets;
+  /* Una tabla de verdad ES el proyecto: las plantillas y los retos se
+     guardan así, sin montaje ni circuito. Sin esta rama, abrir una
+     plantilla de tabla no avisaba de que iba a pisar lo abierto. */
+  const table = body.table;
+  if (table && Array.isArray(table.cells) && table.cells.length) return true;
   if ((lab.comps || []).length > 0 || (cir.comps || []).length > 0) return true;
   return !!(sheets && typeof sheets === 'object' && Object.keys(sheets).length);
 }

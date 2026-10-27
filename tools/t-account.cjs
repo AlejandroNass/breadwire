@@ -17,6 +17,7 @@
 
    Uso:  node tools/t-account.cjs          (host en BW_URL o :3000) */
 const { chromium } = require('./_pw.cjs');
+const { esRuidoDeNavegacion } = require('./probe-noise.cjs');
 const BASE = (process.env.BW_URL || 'http://127.0.0.1:3000').replace(/\/+$/, '');
 
 let ok = 0;
@@ -33,7 +34,17 @@ async function nuevaPagina(ctx, opts = {}) {
   const errs = [];
   const ajenas = [];
   const sdk = [];
-  page.on('pageerror', e => errs.push(e.message));
+  page.on('pageerror', e => {
+    /* `css/theme.css` activa `@view-transition{navigation:auto}`, así que
+       Chrome anima el paso de una página a otra. Cuando una navegación pilla
+       a la anterior a medias, el navegador emite este aviso. No es una
+       excepción de la aplicación —no hay ni una línea de JS nuestra detrás—
+       y aparece de vez en cuando al encadenar páginas desde una sonda. Se
+       descarta por su nombre exacto, no por «cualquier cosa con Transition»:
+       si la app lanzara un error de verdad, seguiría contando. */
+    if (esRuidoDeNavegacion(e.message)) return;
+    errs.push(e.message);
+  });
   page.on('request', r => {
     const u = r.url();
     if (/\/vendor\/supabase-js\//.test(u)) sdk.push(u);
@@ -60,7 +71,12 @@ async function nuevaPagina(ctx, opts = {}) {
   {
     const { page, errs, ajenas, sdk } = await nuevaPagina(ctx, { lang: 'es' });
     await page.goto(BASE + '/home.html', { waitUntil: 'load' });
-    await page.waitForTimeout(900);
+    /* Se espera al engranaje, no a un reloj. Con 900 ms fijos, en una tanda
+       larga el tema aún no lo había inyectado y la sonda fallaba por tiempo,
+       no por la aplicación. El `catch` deja que la comprobación de abajo lo
+       denuncie si de verdad no aparece. */
+    await page.waitForSelector('#themeGear', { timeout: 15000 }).catch(() => {});
+    await page.waitForTimeout(150);
     check('no aparece el grupo de cuenta', await page.locator('[data-group="account"]').count() === 0);
     check('el SDK no se descarga', sdk.length === 0, sdk.length + ' peticiones');
     check('sin peticiones fuera de casa', ajenas.length === 0, ajenas.slice(0, 2).join(' '));
@@ -106,7 +122,8 @@ async function nuevaPagina(ctx, opts = {}) {
   {
     const { page, errs } = await nuevaPagina(ctx, { lang: 'es' });
     await page.goto(BASE + '/login.html', { waitUntil: 'load' });
-    await page.waitForTimeout(600);
+    await page.waitForSelector('#lgnMsg', { timeout: 15000 }).catch(() => {});
+    await page.waitForTimeout(150);
     const aviso = (await page.locator('#lgnMsg').textContent() || '').trim();
     check('avisa de que no hay cuenta', /no está disponible/i.test(aviso), aviso);
     check('el botón de Google queda apagado', await page.locator('#btnGoogle').isDisabled());
@@ -123,15 +140,23 @@ async function nuevaPagina(ctx, opts = {}) {
   for (const [lang, esperado] of [['es', 'Continuar con Google'], ['en', 'Continue with Google'], ['ja', 'Googleで続ける']]) {
     const { page, errs } = await nuevaPagina(ctx, { lang, fake: true });
     await page.goto(BASE + '/login.html', { waitUntil: 'load' });
-    await page.waitForTimeout(700);
+    await page.waitForSelector('#gbtnTxt', { timeout: 15000 }).catch(() => {});
+    await page.waitForTimeout(150);
     const txt = (await page.locator('#gbtnTxt').textContent() || '').trim();
     check(lang + ' · texto oficial del botón', txt === esperado, txt);
     check(lang + ' · botón activo', await page.locator('#btnGoogle').isEnabled());
     check(lang + ' · sin errores', errs.length === 0, errs[0] || '');
-    /* 360 px sin scroll horizontal (L-06). */
+    /* 360 px sin scroll horizontal (L-06). Se espera a que el navegador
+       recomponga: medir 200 ms después del cambio de tamaño fallaba de vez
+       en cuando en tanda larga, cuando la máquina va cargada. Se sondea
+       hasta 2 s y se queda con el primer valor estable. */
     await page.setViewportSize({ width: 360, height: 720 });
-    await page.waitForTimeout(200);
-    const scroll = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    let scroll = 99;
+    for (let i = 0; i < 20; i++) {
+      scroll = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+      if (scroll <= 1) break;
+      await page.waitForTimeout(100);
+    }
     check(lang + ' · 360 px sin scroll horizontal', scroll <= 1, scroll + ' px');
     await page.close();
   }

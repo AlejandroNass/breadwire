@@ -66,3 +66,8 @@ mountDigitalPanel();
 
 /* El asistente del plan 04 (engranaje → «Asistente», o Ctrl+K). */
 import('../bot/mount.js').catch(e => console.warn('[breadwire] asistente:', e && e.message));
+
+/* Reto abierto desde la portada (`digital.html#reto=<id>`). */
+import('../challenge-bar.js')
+  .then(m => m.mountChallengeBar())
+  .catch(e => console.warn('[breadwire] reto:', e && e.message));

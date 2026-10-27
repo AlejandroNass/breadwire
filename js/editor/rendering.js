@@ -3,7 +3,6 @@ import { G } from './config.js';
 import { svg } from './dom.js';
 import { syncPanelHl } from './panel.js';
 import { state } from './state.js';
-import { BASE_H, BASE_W } from './viewport.js';
 import { clampC, legTo } from './wiring.js';
 
 export function compMarkup(c, cls = '') {
@@ -55,9 +54,12 @@ export function canvasMarkup(opts = {}) {
     s += `<defs><pattern id="dots" x="-10" y="-10" width="${G}" height="${G}" patternUnits="userSpaceOnUse"><circle cx="10" cy="10" r="1.2" fill="var(--canvas-grid)"/></pattern></defs>
       <rect class="gridrect" x="${gx}" y="${gy}" width="${gw}" height="${gh}"/>`;
 
-    if (!state.comps.length && !state.wires.length && !(state.tool in DEFS) && !state.draft) {
-      s += `<text class="empty" x="${BASE_W / 2}" y="${BASE_H / 2 - 6}">Coloca una fuente y un LED, y únelos con cables</text>
-            <text class="empty small" x="${BASE_W / 2}" y="${BASE_H / 2 + 20}">o abre el menú "Archivo" para cargar un ejemplo</text>`;
+    /* Lienzo vacío: la tarjeta «Empieza por aquí» (plan 09 · IF-03). Se
+       retira en cuanto hay algo, o se elige una herramienta, o el usuario
+       dice «Empezar a dibujar» (`state.emptyDismissed`). */
+    const card = typeof document !== 'undefined' ? document.getElementById('emptyStart') : null;
+    if (card) {
+      card.hidden = !!(state.comps.length || state.wires.length || (state.tool in DEFS) || state.draft || state.emptyDismissed);
     }
   }
 

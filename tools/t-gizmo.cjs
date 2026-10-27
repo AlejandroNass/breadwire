@@ -1,4 +1,4 @@
-/* Sonda del gizmo de transformación (el `TransformHandle` de CRUMB).
+/* Sonda del gizmo de transformación.
 
    Con un 7400 en la placa:
      · sin pieza elegida no hay tiradores;

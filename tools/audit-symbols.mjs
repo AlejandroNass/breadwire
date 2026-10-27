@@ -146,8 +146,8 @@ for (const id of ids) {
   if (meta && !FAMILIES.includes(meta.family)) add(id, 'familia desconocida: ' + meta.family);
 }
 
-/* --- 6. fidelidad a Logisim ---
-   La geometría correcta no dice si el símbolo SE PARECE al de Logisim.
+/* --- 6. fidelidad del dibujo ---
+   La geometría correcta no dice si el símbolo SE PARECE al de la serie.
    Estas cuatro cifras sí:
 
      · `familias con forma propia` — cuántas familias dibujan algo más
@@ -155,7 +155,7 @@ for (const id of ids) {
      · `piezas indistinguibles` — integrados de la misma familia cuyo
        dibujo del centro es idéntico: si no se distinguen, el símbolo no
        informa;
-     · `patas de nivel bajo` — cuántas llevan la burbuja de Logisim;
+     · `patas de nivel bajo` — cuántas llevan la burbuja de negación;
      · `sin burbuja` — patas que por nombre (CLR, LOAD, MR, OE) deberían
        llevarla y no la llevan.
 
@@ -223,7 +223,7 @@ const altos = metas.map(m => m.h);
 console.log('caja: ' + Math.min(...anchos) + '–' + Math.max(...anchos) + ' px de ancho, ' +
   Math.min(...altos) + '–' + Math.max(...altos) + ' px de alto');
 
-console.log('\nfidelidad a Logisim');
+console.log('\nfidelidad del dibujo');
 console.log('  familias con forma propia (' + conForma.length + '): ' + conForma.join(' · '));
 console.log('  familias de bloque genérico (' + genericas.length + '): ' + genericas.join(' · '));
 console.log('  patas con burbuja de nivel bajo: ' + conBurbuja);

@@ -250,7 +250,7 @@ function cableCurve(a, b, lift) {
   return new THREE.CatmullRomCurve3(pts, false, 'catmullrom', 0.1);
 }
 
-/* Cable con pliegues, el del constructor de varios tramos. Recorre los
+/* Cable con pliegues, el del montaje de varios tramos. Recorre los
    puntos de paso que ha dejado el usuario y se arquea sobre la placa: los
    dos extremos bajan hasta el agujero y los pliegues quedan en el aire,
    que es como queda un jumper al doblarlo. La altura del arco crece con
@@ -274,7 +274,7 @@ function wireCurve(pts, lift) {
   return new THREE.CatmullRomCurve3(out, false, 'catmullrom', 0.5);
 }
 
-/* Cable en «grapa», como los de CRUMB. Sus montajes guardan cada
+/* Cable en «grapa». Sus montajes guardan cada
    `JumperWire` como CUATRO puntos: sube recto del agujero (y = 2 mm),
    cruza a una altura fija (9,7 mm) y baja recto al otro agujero. Es la
    forma de los puentes de hilo rígido que se cortan a medida, y la que
@@ -313,7 +313,7 @@ function stapleCurve(a, b, lift, level) {
 }
 
 /* ---------- modos de análisis (Voltaje / Corriente) ----------
-   CRUMB tiene tres formas de mirar el montaje: normal, por tensión y por
+   Hay tres formas de mirar el montaje: normal, por tensión y por
    corriente. Las dos últimas pintan cada cable con una rampa de color y
    apagan el suelo a «rayos X» para que el color se lea.
 
@@ -350,8 +350,8 @@ export function createView3d(canvas, opts = {}) {
   setupRenderer(renderer, { exposure: 1.0 });
 
   const scene = new THREE.Scene();
-  /* La cámara puede ser perspectiva u ortogonal (CRUMB deja cambiar entre
-     las dos, y la ortogonal es la que sirve para comprobar que un
+  /* La cámara puede ser perspectiva u ortogonal (se cambia entre las
+     dos, y la ortogonal es la que sirve para comprobar que un
      integrado está en la columna que toca: sin escorzo, dos columnas
      separadas se ven separadas). Por eso `camera` y `controls` son
      variables: al cambiar de proyección se rehace el control. */
@@ -422,8 +422,7 @@ export function createView3d(canvas, opts = {}) {
       color: 0xff5a4d, emissive: 0xff3b2f, emissiveIntensity: 2.4, roughness: 0.35
     }),
     /* Suelo de «rayos X»: en los modos de análisis la placa se apaga y
-       deja ver los cables, que es lo que se está midiendo. Es el
-       `floorXrayMat` de `AnalysisTool` en CRUMB. */
+       deja ver los cables, que es lo que se está midiendo. */
     boardXray: new THREE.MeshStandardMaterial({
       color: 0x39404a, roughness: 0.9, transparent: true, opacity: 0.30,
       depthWrite: false
@@ -436,8 +435,8 @@ export function createView3d(canvas, opts = {}) {
   let lastSizeKey = '';
   let active = true, needsFrame = true, raf = 0;
   let chipMeshes = [];
-  /* Tiradores del gizmo de transformación (el `TransformHandle` de
-     CRUMB). Van en su propia lista porque se pulsan ANTES que nada: si
+  /* Tiradores del gizmo de transformación. Van en su propia lista
+     porque se pulsan ANTES que nada: si
      compartieran lista con los integrados, el tirador de girar quedaría
      tapado por el cuerpo de la pieza que está encima. */
   let gizmoMeshes = [];
@@ -448,15 +447,15 @@ export function createView3d(canvas, opts = {}) {
   let drag = null;
   /* Arrastre de un tirador del gizmo: {id, axis: 'x'|'z', col0, band0,
      x0, z0}. El punto de partida se guarda para que el movimiento sea
-     relativo —el integrado sigue al puntero desde donde se cogió, no
-     salta a ponerse debajo—, que es lo que hace `TransformHandle`. */
+     relativo: el integrado sigue al puntero desde donde se cogió, no
+     salta a ponerse debajo. */
   let gizmoDrag = null;
   let lastBoard = null;
   let lastValues = null;
   let lastBuildOpts = {};
 
   /* ---------- ayuda al montaje ----------
-     Lo que hace que el 3D se sienta como CRUMB: el agujero que hay
+     Lo que hace que el 3D se sienta como una placa: el agujero que hay
      debajo del puntero se marca con un aro, y mientras se tiende un
      cable sale uno de goma desde el primer extremo hasta ese agujero,
      que es lo que deja ver a dónde va a caer ANTES de soltarlo.
@@ -498,7 +497,7 @@ export function createView3d(canvas, opts = {}) {
   let wireSheaths = [];    /* funda de cada cable (el tubo exterior) */
   let wireHoverNet = null; /* red cuyo cable está bajo el puntero */
 
-  /* ---------- estado de los modos de CRUMB ---------- */
+  /* ---------- estado de los modos de vista ---------- */
   let viewMode = 'std';    /* 'std' | 'volt' | 'curr' */
   let analysis = null;     /* red → { v, mA } que calcula la aplicación */
   let maxMA = 1;           /* fondo de escala del modo corriente */
@@ -509,11 +508,11 @@ export function createView3d(canvas, opts = {}) {
   let hoverChipId = null;  /* integrado bajo el puntero (contorno) */
   let chipOutlines = new Map(); /* id → malla de contorno */
   let ghost = null;        /* huella de la pieza que se arrastra */
-  /* Forma de los cables: 'arc' (arco, la de siempre) o 'staple' (grapa,
-     la de CRUMB). */
+  /* Forma de los cables: 'arc' (arco, la de siempre) o 'staple'
+     (grapa). */
   let cableStyle = 'arc';
   let mcuMeshes = [];      /* cuerpos de los Arduino (para pulsarlos) */
-  /* Materiales compartidos de las piezas al estilo CRUMB. */
+  /* Materiales compartidos de las piezas. */
   const matX = {
     pcb: new THREE.MeshStandardMaterial({ color: 0x00878f, roughness: 0.6, metalness: 0.05 }),
     header: new THREE.MeshStandardMaterial({ color: 0x141414, roughness: 0.7 }),
@@ -623,7 +622,7 @@ export function createView3d(canvas, opts = {}) {
   }
 
   /* ---------- rejilla del suelo ----------
-     La `GridLines` de CRUMB: línea fina cada paso de placa y línea
+     La rejilla del suelo: línea fina cada paso de placa y línea
      gruesa cada cinco (`majorSpacing`). Se dibuja también por fuera de la
      placa, que es lo que da sensación de mesa de trabajo y ayuda a leer
      la vertical cuando se mira desde arriba. */
@@ -655,9 +654,9 @@ export function createView3d(canvas, opts = {}) {
   }
 
   /* ---------- ejes de la esquina ----------
-     El `AxisDisplay` de CRUMB: tres flechas que giran con la cámara. Se
-     pintan en un recuadro con `setViewport` sobre el mismo lienzo, que es
-     la forma de dibujar dos cámaras sin montar un segundo canvas. */
+     Tres flechas que giran con la cámara. Se pintan en un recuadro con
+     `setViewport` sobre el mismo lienzo, que es la forma de dibujar dos
+     cámaras sin montar un segundo canvas. */
   const axisScene = new THREE.Scene();
   const axisCam = new THREE.PerspectiveCamera(42, 1, 0.1, 50);
   (function buildAxes() {
@@ -776,7 +775,7 @@ export function createView3d(canvas, opts = {}) {
     edge.position.set(OX + bs.w / 2, -11, OZ + bs.h / 2);
     root.add(edge);
 
-    /* Rejilla del suelo (CRUMB la tiene siempre, con línea gruesa cada
+    /* Rejilla del suelo (va siempre puesta, con línea gruesa cada
        cinco pasos). Va antes que todo lo demás para que quede debajo. */
     gridGroup = buildGrid();
     root.add(gridGroup);
@@ -874,10 +873,9 @@ export function createView3d(canvas, opts = {}) {
          3 mm con la separación de 2,54 mm de la placa. Antes medía 9 y el
          integrado parecía una pegatina. */
       const H = 16;
-      /* Dos niveles de detalle, como el `Chip_LOD0`/`Chip_LOD1` de CRUMB:
-         de cerca, el cuerpo con las aristas redondeadas del plástico
-         moldeado; de lejos, una caja (las aristas ya no se distinguen y
-         sobran triángulos). Las dos mallas llevan el id para que el rayo
+      /* Dos niveles de detalle: de cerca, el cuerpo con las aristas
+         redondeadas del plástico moldeado; de lejos, una caja (las
+         aristas ya no se distinguen y sobran triángulos). Las dos mallas llevan el id para que el rayo
          encuentre el integrado sea cual sea el nivel que se está viendo. */
       const body = new THREE.LOD();
       const lod0 = new THREE.Mesh(new RoundedBoxGeometry(w, H, d, 2, 1.8), mat.chip);
@@ -998,7 +996,7 @@ export function createView3d(canvas, opts = {}) {
     }
 
     /* Patas de TODOS los integrados en dos mallas instanciadas (el hombro
-       y el pie), que es lo que hace CRUMB con su malla `Pins`: una placa
+       y el pie), que es lo que hay que hacer con las patas: una placa
        con diez integrados son 140 patas, y 140 mallas sueltas eran 140
        llamadas de dibujo para unas piezas de dos milímetros. El pie entra
        en el agujero y el hombro lo une al cuerpo por debajo, en el hueco
@@ -1061,7 +1059,7 @@ export function createView3d(canvas, opts = {}) {
           roughness: 0.45,
           metalness: 0.1,
           /* Un cable que lleva 1 se enciende por dentro. Es el aviso de
-             «esto está vivo» de CRUMB: sin él, un cable alimentado y uno
+             «esto está vivo»: sin él, un cable alimentado y uno
              muerto se diferencian sólo en un pelo de grosor. */
           emissive: sel ? C.wireSel : hl ? C.hlNet : on ? col : 0x000000,
           emissiveIntensity: sel ? 0.55 : hl ? 0.35 : on ? 0.22 : 0
@@ -1080,7 +1078,7 @@ export function createView3d(canvas, opts = {}) {
       wireTubes.push(tube);
       root.add(tube);
 
-      /* Funda: CRUMB dibuja cada cable con DOS tubos —el conductor
+      /* Funda: cada cable se dibuja con DOS tubos —el conductor
          (`wireRend`) y la funda aislante (`sheathRend`)— y de ahí sale el
          aspecto de jumper de verdad: el hilo por dentro y el plástico
          translúcido por fuera. Sin ella los cables parecían alambre
@@ -1100,8 +1098,8 @@ export function createView3d(canvas, opts = {}) {
       root.add(sheath);
       wireSheaths.push(sheath);
 
-      /* Puntas metálicas: el hilo pelado que entra en el agujero. En CRUMB
-         se ven en cada extremo y son las que dicen «este cable está
+      /* Puntas metálicas: el hilo pelado que entra en el agujero. Se
+         ven en cada extremo y son las que dicen «este cable está
          clavado aquí», sobre todo mirando desde arriba. */
       for (const q of [a, b]) {
         const tip = new THREE.Mesh(new THREE.CylinderGeometry(rad * 0.62, rad * 0.62, 5.2, 8), matX.tip);
@@ -1124,7 +1122,7 @@ export function createView3d(canvas, opts = {}) {
     }
 
     /* --- buses ---
-       El mismo criterio que el 2D y que Logisim: un tubo grueso del
+       El mismo criterio que el 2D: un tubo grueso del
        centro de un puerto al del otro, y una derivación corta a cada
        pata. En 3D se nota más que en el 2D: ocho cables de colores
        tapizan la placa, y un cable plano la deja ver. */
@@ -1228,7 +1226,7 @@ export function createView3d(canvas, opts = {}) {
   /* ---------- piezas ----------
      Cada tipo tiene su forma. Antes todas eran la misma caja con una
      palanca, así que un VCC y un interruptor se veían igual, que es
-     justo lo que no puede pasar en un constructor.
+     justo lo que no puede pasar en un montaje.
 
      El nombre va impreso en la cara superior (es lo que se ve desde el
      ángulo de cámara por defecto) y el nivel, en la placa, delante. La
@@ -1362,9 +1360,9 @@ export function createView3d(canvas, opts = {}) {
     /* El 2D pone los LED 36 unidades a la derecha de la placa. */
     g.position.set(bs.w + 36, 0, led.y);
     if (hl) g.add(hlRing(15, 0.9));
-    /* El LED de 5 mm como los `LED1..4` de CRUMB: dos patas de metal que
-       entran en el zócalo, el reborde con el lado plano del cátodo, el
-       cilindro de epoxi y la cúpula. El epoxi es translúcido y por dentro
+    /* El LED de 5 mm: dos patas de metal que entran en el zócalo, el
+       reborde con el lado plano del cátodo, el cilindro de epoxi y la
+       cúpula. El epoxi es translúcido y por dentro
        se ve el dado; encendido, brilla el conjunto. */
     const base = new THREE.Mesh(new THREE.CylinderGeometry(11, 12, 5, 24), mat.dark);
     base.position.y = 2.5;
@@ -1473,9 +1471,9 @@ export function createView3d(canvas, opts = {}) {
   }
 
   /* ---------- Arduino Uno ----------
-     Se monta como CRUMB monta sus piezas: pocas mallas sencillas y
-     reutilizadas (cajas, cilindros) con una textura de serigrafía encima,
-     en vez de una malla de un millón de triángulos. Las cotas son las de
+     Se monta con pocas mallas sencillas y reutilizadas (cajas,
+     cilindros) con una textura de serigrafía encima, en vez de una malla
+     de un millón de triángulos. Las cotas son las de
      `board.js` (las mismas del 2D), así que cada zócalo de la cabecera
      cae donde el 2D pinta su pata. Las alturas, a escala: placa de
      1,6 mm, cabecera hembra de 8,5 mm. */
@@ -1871,9 +1869,9 @@ export function createView3d(canvas, opts = {}) {
     }
   }
 
-  /* Contorno del integrado bajo el puntero (el `QuickOutline` de CRUMB).
-     Es una caja de caras traseras un poco mayor que el cuerpo: sólo se ve
-     el filo que sobresale, que es exactamente el efecto de un contorno. */
+  /* Contorno del integrado bajo el puntero. Es una caja de caras
+     traseras un poco mayor que el cuerpo: sólo se ve el filo que
+     sobresale, que es exactamente el efecto de un contorno. */
   function setChipHover(id) {
     if (hoverChipId === id) return;
     if (hoverChipId && chipOutlines.has(hoverChipId)) {
@@ -1907,10 +1905,10 @@ export function createView3d(canvas, opts = {}) {
     paintRubber();
   }
 
-  /* Huella de la pieza que se arrastra: dónde va a caer. Es la guía de
-     enganche de CRUMB (`SnapGuide`): mientras se mueve un integrado, la
-     vista enseña el rectángulo que ocupará en la placa ANTES de soltarlo,
-     que es lo que evita montarlo una columna corrida. */
+  /* Huella de la pieza que se arrastra: dónde va a caer. Es una guía de
+     enganche: mientras se mueve un integrado, la vista enseña el
+     rectángulo que ocupará en la placa ANTES de soltarlo, que es lo que
+     evita montarlo una columna corrida. */
   function showGhost(chip, col, band) {
     const def = chip ? (chip.def || chipDef(chip.chip)) : null;
     if (!def) return;
@@ -1941,17 +1939,16 @@ export function createView3d(canvas, opts = {}) {
   const hitPoint = new THREE.Vector3();
 
   /* ---------- gizmo de transformación ----------
-     El `TransformHandle` de CRUMB: dos flechas para mover la pieza en el
-     plano de la placa (X y Z, que en la placa son columna y banda) y un
-     anillo para girarla. Sólo se dibuja sobre la pieza elegida.
+     Dos flechas para mover la pieza en el plano de la placa (X y Z, que
+     en la placa son columna y banda) y un anillo para girarla. Sólo se dibuja sobre la pieza elegida.
 
      Los tiradores van en `gizmoMeshes` y se prueban ANTES que el resto:
      el anillo queda por encima del cuerpo del integrado y, si no fuera
      así, el cuerpo se comería el clic y no habría forma de girar.
 
      Se mueve en PASOS DE AGUJERO, no libre: en una protoboard una pata
-     que caiga entre dos columnas no está enchufada en ninguna parte. Es
-     el `RoundTo(vec, val)` de CRUMB. */
+     que caiga entre dos columnas no está enchufada en ninguna parte, así
+     que la posición se redondea al agujero más cercano. */
   function buildGizmo(chip, cx, cz, w, d, H) {
     const y = H + 9;
     const len = 30;
@@ -2286,8 +2283,8 @@ export function createView3d(canvas, opts = {}) {
   /* ---------- cámara ----------
      `viewDir` es la dirección desde la que se mira. Es una variable y no
      una constante porque las vistas de la barra (arriba, frente, lado)
-     la cambian: en CRUMB se mira el montaje desde arriba para comprobar
-     las columnas y en diagonal para montarlo, y tener que orbitar a mano
+     la cambian: se mira el montaje desde arriba para comprobar las
+     columnas y en diagonal para montarlo, y tener que orbitar a mano
      hasta la vertical nunca queda exacta. */
   let viewDir = new THREE.Vector3(0.26, 0.7, 0.66).normalize();
   const FIT_TO = 0.92;
@@ -2314,7 +2311,7 @@ export function createView3d(canvas, opts = {}) {
   }
 
   /* ---------- proyección ortográfica ----------
-     CRUMB deja cambiar entre perspectiva y ortogonal. La ortogonal no es
+     La cámara puede pasar de perspectiva a ortogonal. La ortogonal no es
      un capricho: sin escorzo, dos columnas separadas se ven separadas en
      toda la placa, así que sirve para comprobar de un vistazo que un
      integrado está donde toca. En perspectiva la columna del fondo se
@@ -2858,7 +2855,7 @@ export function createView3d(canvas, opts = {}) {
       return viewMode;
     },
     getViewMode() { return viewMode; },
-    /* Forma de los cables: 'arc' o 'staple' (la «grapa» de CRUMB). */
+    /* Forma de los cables: 'arc' (arco) o 'staple' (grapa). */
     setCableStyle(style) {
       cableStyle = style === 'staple' ? 'staple' : 'arc';
       if (lastBoard) build(lastBoard, lastValues, lastBuildOpts);
@@ -2884,8 +2881,7 @@ export function createView3d(canvas, opts = {}) {
       });
       return showShadows;
     },
-    /* Mover el pivote sin ratón (flechas del teclado). Es el
-       `KeyboardMovePivot` de CRUMB. */
+    /* Mover el pivote sin ratón (flechas del teclado). */
     panBy,
     /* Proyección de una pata a píxeles de página. La usan las sondas para
        pinchar una pata concreta del 3D, donde no hay DOM que consultar.

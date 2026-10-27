@@ -2,8 +2,8 @@
 
 // Run: node tests/lib.test.js
 //
-// Comprueba la biblioteca de componentes del esquemático (estilo Logisim
-// Evolution) sin navegador: buses de varios bits, cableado, plexores,
+// Comprueba la biblioteca de componentes del esquemático sin navegador:
+// buses de varios bits, cableado, plexores,
 // aritmética, memoria y biestables.
 //
 // Cada prueba monta un circuito mínimo, lo resuelve con el mismo motor
@@ -216,11 +216,11 @@ async function run() {
     assert.equal(C.outputsOf(c, {}).outputs.RST, 1, '«Reiniciar» lo vuelve a encender');
   });
 
-  test('el grupo Cableado es el menú Wiring de Logisim, en su orden', () => {
+  test('el grupo Cableado va en el orden del menú de cableado', () => {
     const grupo = L.LIB_GROUPS.find(g => g.name === 'Cableado');
-    /* Al final, la herramienta de texto: en Logisim vive en «Base», pero
-       aquí no hay grupo «Base» y una nota es una ayuda de dibujo más,
-       como el túnel o la sonda. */
+    /* Al final, la herramienta de texto: no es cableado, pero aquí no
+       hay grupo «Base» y una nota es una ayuda de dibujo más, como el
+       túnel o la sonda. */
     assert.deepEqual(grupo.keys, ['pullresistor', 'const', 'tunnel', 'splitter', 'extender',
       'probe', 'clock', 'power', 'ground', 'transistor', 'transmission', 'donotconnect', 'por',
       'note']);
@@ -252,7 +252,7 @@ async function run() {
     assert.equal(C.gateSize(C.addLib(c, 'clock', 0, 0)).w, 92);
   });
 
-  test('el desplazador también rota, como el de Logisim', () => {
+  test('el desplazador también rota', () => {
     const c = C.newCircuit();
     const sh = C.addLib(c, 'shifter', 0, 0, { bits: 4, dir: 'rotar izquierda' });
     const a = input(c, 'A', 4), d = input(c, 'D', 4);
@@ -702,7 +702,7 @@ async function run() {
     assert.equal(C.compareWithTable(c, cells, 2, 1, ['SAL']).ok, true);
   });
 
-  /* ---------- texto libre (herramienta de texto de Logisim) ----------
+  /* ---------- texto libre (la herramienta de texto) ----------
      No tiene patas ni evalúa nada, así que lo que hay que comprobar es
      que no estorba: que el circuito sigue resolviendo con una nota
      dentro y que su caja se mide por el texto, no por 92 px de caja. */

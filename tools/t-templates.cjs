@@ -1,8 +1,11 @@
 /* Sonda de las plantillas de proyecto (plan 03 · R6).
 
-   Abre la portada, pulsa «Plantillas», comprueba que el selector trae las
-   cuatro con su nivel y su tiempo, filtra por nivel, y abre una: tiene que
-   dejar el proyecto cargado en Digitales (tabla con las filas que toca).
+   Abre la portada, pulsa «Plantillas», comprueba que el selector trae
+   todas las de los cuatro entornos (las de `ejemplos/index.json` y las de
+   `ejemplos/entornos.json`: se cuentan de los ficheros, no a mano) con su
+   nivel y su tiempo, filtra por nivel y por entorno, y abre dos: una
+   digital (tabla cargada en Digitales) y una de Análisis de circuitos
+   (el ejemplo cargado en circuitos.html).
 
    Usa `BW_URL` (por defecto el 3000). */
 const { chromium } = require('./_pw.cjs');
@@ -68,21 +71,51 @@ function check(name, cond, info) {
       minutos: [...document.querySelectorAll('.tpl-min')].map(s => s.textContent.trim())
     };
   });
-  check('el selector se abre', cards.abierto, cards);
-  check('con las cuatro plantillas', cards.n === 4, cards);
-  check('cada una con su nivel', cards.niveles.length === 4 && cards.niveles.every(Boolean), cards.niveles);
-  check('y su tiempo estimado', cards.minutos.length === 4 && cards.minutos.every(m => /\d/.test(m)), cards.minutos);
+  /* Lo que debería haber: lo que dicen los dos ficheros de plantillas. */
+  const datos = await page.evaluate(async () => {
+    const leer = async f => ((await (await fetch('ejemplos/' + f, { cache: 'no-cache' })).json()).items || []);
+    const proyectos = (await leer('index.json')).map(it => ({ env: it.kind === 'analog' ? 'traductor' : 'digital', level: it.level }));
+    const enlaces = (await leer('entornos.json')).map(it => ({ env: it.env, level: it.level }));
+    return proyectos.concat(enlaces);
+  });
+  const total = datos.length;
+  const porEntorno = e => datos.filter(d => d.env === e).length;
+  const avanzadas = datos.filter(d => d.level === 'advanced').length;
 
-  /* Filtro por nivel: sólo queda la avanzada. */
+  check('el selector se abre', cards.abierto, cards);
+  check(`con todas las plantillas de los ficheros (${total})`, cards.n === total && total >= 14, { n: cards.n, total });
+  check('de los cuatro entornos', ['traductor', 'digital', 'simulador', 'circuitos'].every(e => porEntorno(e) > 0),
+    ['traductor', 'digital', 'simulador', 'circuitos'].map(e => e + ':' + porEntorno(e)));
+  check('cada una con su nivel', cards.niveles.length === total && cards.niveles.every(Boolean), cards.niveles);
+  check('y su tiempo estimado', cards.minutos.length === total && cards.minutos.every(m => /\d/.test(m)), cards.minutos);
+
+  /* Filtro por nivel: sólo quedan las avanzadas (BCD entre ellas). */
   await page.click('#tplFilter [data-level="advanced"]');
   await page.waitForTimeout(300);
   const filtrado = await page.evaluate(() => ({
     n: document.querySelectorAll('.tpl-card').length,
-    titulo: (document.querySelector('.tpl-title') || {}).textContent || ''
+    niveles: [...document.querySelectorAll('.tpl-lv')].map(s => s.textContent.trim()),
+    titulos: [...document.querySelectorAll('.tpl-title')].map(h => h.textContent.trim())
   }));
-  check('el filtro por nivel deja sólo esa', filtrado.n === 1 && /BCD/i.test(filtrado.titulo), filtrado);
+  check('el filtro por nivel deja sólo las avanzadas',
+    filtrado.n === avanzadas && filtrado.niveles.every(l => l === 'Avanzado') && filtrado.titulos.some(t => /BCD/i.test(t)), { ...filtrado, avanzadas });
 
   await page.click('#tplFilter [data-level="all"]');
+  await page.waitForTimeout(300);
+
+  /* Filtro por entorno: cada botón deja las suyas y sólo las suyas. */
+  const porFiltro = {};
+  for (const e of ['traductor', 'digital', 'simulador', 'circuitos']) {
+    await page.click(`#tplEnv [data-env="${e}"]`);
+    await page.waitForTimeout(200);
+    porFiltro[e] = await page.evaluate(env => {
+      const c = [...document.querySelectorAll('.tpl-card')];
+      return { n: c.length, suyas: c.every(x => x.dataset.env === env) };
+    }, e);
+  }
+  check('el filtro por entorno deja las de cada entorno',
+    Object.entries(porFiltro).every(([e, r]) => r.suyas && r.n === porEntorno(e)), porFiltro);
+  await page.click('#tplEnv [data-env="all"]');
   await page.waitForTimeout(300);
 
   /* Abrir «Semisumador»: navega a Digitales con la tabla cargada. */
@@ -115,6 +148,29 @@ function check(name, cond, info) {
     cargado.nVars === 2 && cargado.nOuts === 2 && cargado.filas === 4, cargado);
   check('y las filas son las del semisumador',
     JSON.stringify(cargado.primera) === '[0,0]' && JSON.stringify(cargado.ultima) === '[0,1]', cargado);
+
+  /* Y una de Análisis de circuitos: abre su entorno con el ejemplo. */
+  await page.goto(BASE + '/home.html', { waitUntil: 'load' });
+  await page.waitForTimeout(800);
+  await page.click('#btnTemplatesMain');
+  await page.waitForTimeout(500);
+  await page.click('#tplEnv [data-env="circuitos"]');
+  await page.waitForTimeout(200);
+  const rlc = await page.evaluate(() => {
+    const card = [...document.querySelectorAll('.tpl-card')].find(c => /RLC/i.test(c.textContent));
+    if (!card) return false;
+    card.querySelector('.tpl-open').click();
+    return true;
+  });
+  check('se puede abrir una plantilla de Análisis de circuitos', rlc === true);
+  await page.waitForURL(/circuitos\.html/, { timeout: 8000 }).catch(() => null);
+  await page.waitForTimeout(1500);
+  const ca = await page.evaluate(() => ({
+    url: location.pathname,
+    ejemplo: (document.getElementById('exampleSel') || {}).value,
+    estado: (document.getElementById('status') || {}).textContent || ''
+  }));
+  check('abre el RLC serie resuelto en CA', /circuitos\.html$/.test(ca.url) && ca.ejemplo === 'rlc' && /CA/.test(ca.estado), ca);
 
   check('0 errores de consola', errs.length === 0, errs.slice(0, 3));
 

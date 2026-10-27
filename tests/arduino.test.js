@@ -10,8 +10,8 @@
 //   · el reloj del micro: delay(), millis() y micros();
 //   · el micro montado en el laboratorio mueve integrados de verdad
 //     (shiftOut al 74HC595) y lee sus salidas (un 74LS08);
-//   · las interrupciones disparan en el flanco que dice su nombre (CRUMB
-//     las tiene al revés: FALLING en subida y RISING en bajada);
+//   · las interrupciones disparan en el flanco que dice su nombre, no al
+//     revés: FALLING en bajada y RISING en subida;
 //   · y los mensajes del compilador están en los tres idiomas.
 
 const assert = require('node:assert/strict');
@@ -181,7 +181,7 @@ async function run() {
     assert.equal(u % 4, 0, 'micros va de 4 en 4 µs, como en el Uno');
     assert.equal(t2, 2251);
   });
-  await test('un delay de más de 32,7 s no se vuelve negativo (CRUMB lo trunca a short)', () => {
+  await test('un delay de más de 32,7 s no se vuelve negativo (un short lo truncaría)', () => {
     const c = compile('void setup() { delay(40000); }\nvoid loop() {}');
     const m = createMcu(c, {});
     m.reset();
@@ -265,7 +265,7 @@ async function run() {
   });
 
   /* ---------- interrupciones ---------- */
-  await test('RISING dispara al subir y FALLING al bajar (CRUMB los tiene al revés): 2, 2 y 4 disparos', () => {
+  await test('RISING dispara al subir y FALLING al bajar: 2, 2 y 4 disparos', () => {
     const contar = mode => {
       const lab = E.createLab();
       const ard = E.addMcu(lab, `volatile int n = 0;
@@ -298,6 +298,38 @@ async function run() {
     assert.match(json, /void setup/);
     assert.doesNotMatch(json, /_mcu/);
     assert.equal(E.pinsOf(ard).length, 26);
+  });
+
+  /* ---------- plan 08 · C-07: bibliotecas que no están ---------- */
+
+  await test('una biblioteca que no está se dice con su nombre, en la línea donde se usa', () => {
+    const casos = [
+      ['#include <Wire.h>\nvoid setup() { Wire.begin(); }\nvoid loop() {}', 'Wire.h', 'Wire', 2],
+      ['#include <Servo.h>\nServo s;\nvoid setup() { s.attach(9); }\nvoid loop() {}', 'Servo.h', 'Servo', 2],
+      ['#include <LiquidCrystal_I2C.h>\nLiquidCrystal_I2C lcd(0x27, 16, 2);\nvoid setup() {}\nvoid loop() {}', 'LiquidCrystal_I2C.h', 'LiquidCrystal_I2C', 2]
+    ];
+    for (const [src, lib, a, line] of casos) {
+      const r = compile(src);
+      assert.equal(r.ok, false, lib);
+      const e = r.errors[0];
+      assert.equal(e.key, 'la biblioteca «{lib}» aún no está en el simulador: «{a}» viene de ella', lib + ': ' + e.msg);
+      assert.deepEqual(e.params, { lib, a });
+      assert.equal(e.line, line);
+    }
+  });
+
+  await test('un error que no viene de la biblioteca no se le achaca', () => {
+    const r = compile('#include <Servo.h>\nvoid setup() { pinMode(13, OUTPUT) }\nvoid loop() {}');
+    assert.equal(r.ok, false);
+    assert.notEqual(r.errors[0].key, 'la biblioteca «{lib}» aún no está en el simulador: «{a}» viene de ella', r.errors[0].msg);
+  });
+
+  await test('la lista pública de compatibilidad recoge todo lo que sabe el compilador', async () => {
+    const { supportedApi } = await at('js/digital/arduino/compiler.js');
+    const doc = fs.readFileSync(path.join(ROOT, 'docs', 'ARDUINO-COMPAT.md'), 'utf8');
+    const api = supportedApi();
+    const faltan = [...api.functions, ...api.libraries].filter(n => !doc.includes('`' + n + '`'));
+    assert.deepEqual(faltan, [], 'docs/ARDUINO-COMPAT.md no las nombra');
   });
 
   console.log(`\nResultado: ${passed} ok, ${failed} fallidos`);

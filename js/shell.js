@@ -49,7 +49,7 @@ export function initShell(opts = {}) {
 
    La guía de uso («Cómo usar breadwire») se cuelga del panel de la
    tuerca sólo si la página la pide con `data-help="1"` en el <body>.
-   El constructor digital la pide: la guía vive dentro de la tuerca, no
+   El entorno digital la pide: la guía vive dentro de la tuerca, no
    como botón de cabecera. */
 if (typeof document !== 'undefined') {
   const wantsHelp = () => !!(document.body && document.body.getAttribute('data-help') === '1');

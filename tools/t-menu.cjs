@@ -1,4 +1,4 @@
-/* Sonda de la barra de menús (paridad con Logisim) y del monoestable 74123.
+/* Sonda de la barra de menús y del monoestable 74123.
 
    Comprueba en Chrome lo que las pruebas de node no pueden: que la barra
    se pinta, que las cinco cabeceras abren su panel, que las filas que no
@@ -36,22 +36,24 @@ function check(name, cond, extra) {
   check('la barra tiene cinco menús', tops.length === 5, 'hay ' + tops.length + ': ' + tops.join(' | '));
 
   const resumen = await page.evaluate(() => window.__bwmenu.summary());
-  check('Archivo tiene 13 entradas', resumen.file.total === 13, JSON.stringify(resumen.file));
+  check('Archivo tiene 9 entradas', resumen.file.total === 9, JSON.stringify(resumen.file));
   check('Edición tiene 17', resumen.edit.total === 17, JSON.stringify(resumen.edit));
-  check('Proyecto tiene 19', resumen.project.total === 19, JSON.stringify(resumen.project));
-  check('Simular tiene 14', resumen.simulate.total === 14, JSON.stringify(resumen.simulate));
-  check('Ayuda tiene 6', resumen.help.total === 6, JSON.stringify(resumen.help));
+  check('Proyecto tiene 15', resumen.project.total === 15, JSON.stringify(resumen.project));
+  check('Simular tiene 12', resumen.simulate.total === 12, JSON.stringify(resumen.simulate));
+  check('Ayuda tiene 5', resumen.help.total === 5, JSON.stringify(resumen.help));
 
   const total = Object.values(resumen).reduce((a, m) => a + m.total, 0);
   const hecho = Object.values(resumen).reduce((a, m) => a + m.hecho, 0);
   const na = Object.values(resumen).reduce((a, m) => a + m.na, 0);
-  check('suman 69 entradas de Logisim', total === 69, 'total ' + total);
-  check('todas están decididas (hecho + no aplica)', hecho + na === 69, hecho + ' + ' + na);
+  check('suman 58 entradas de menú', total === 58, 'total ' + total);
+  check('todas están decididas (hecho + no aplica)', hecho + na === 58, hecho + ' + ' + na);
   check('la mayoría se pueden pulsar', hecho >= 50, hecho + ' hechas, ' + na + ' no aplica');
 
   /* ---------- 2 · abrir cada menú pinta sus filas ---------- */
 
-  for (const [id, esperadas] of Object.entries({ file: 13, edit: 17, project: 19, simulate: 14, help: 6 })) {
+  /* Las filas que tiene que pintar cada menú salen de la propia tabla
+     (`resumen`), no de cifras escritas aquí que se quedan viejas. */
+  for (const [id, { total: esperadas }] of Object.entries(resumen)) {
     await page.click(`#digMenu .mb-menu[data-menu="${id}"] .mb-top`);
     await page.waitForTimeout(120);
     const filas = await page.$$eval(`#digMenu .mb-menu[data-menu="${id}"] .mb-panel .mb-item`, els => els.length);
@@ -61,18 +63,17 @@ function check(name, cond, extra) {
     await page.waitForTimeout(80);
   }
 
-  /* ---------- 3 · lo que no aplica se explica ---------- */
+  /* ---------- 3 · no hay entradas de adorno ----------
+     Cada fila del menú hace algo: ninguna sale apagada. */
 
   await page.click('#digMenu .mb-menu[data-menu="file"] .mb-top');
   await page.waitForTimeout(120);
-  const naFila = await page.evaluate(() => {
-    const b = document.querySelector('#digMenu [data-item="quit"]');
-    if (!b) return null;
-    return { disabled: b.disabled, title: b.getAttribute('title') || '', tag: (b.querySelector('.mb-na') || {}).textContent || '' };
+  const filasArchivo = await page.evaluate(() => {
+    const rows = [...document.querySelectorAll('#digMenu .mb-menu[data-menu="file"] .mb-item')];
+    return { total: rows.length, apagadas: rows.filter(r => r.disabled).map(r => r.dataset.item) };
   });
-  check('«Salir» está deshabilitado', naFila && naFila.disabled === true, JSON.stringify(naFila));
-  check('y dice por qué, no sólo que no', naFila && naFila.title.length > 20, naFila && naFila.title);
-  check('y lleva la etiqueta «no aplica»', naFila && naFila.tag.trim().length > 0, naFila && naFila.tag);
+  check('Archivo pinta sus 9 filas', filasArchivo.total === 9, JSON.stringify(filasArchivo));
+  check('y ninguna está apagada', filasArchivo.apagadas.length === 0, JSON.stringify(filasArchivo.apagadas));
   await page.keyboard.press('Escape');
   await page.waitForTimeout(80);
 
@@ -161,10 +162,10 @@ function check(name, cond, extra) {
     });
     check('el panel dice cuánto dura el pulso en ticks', /tick/i.test(anchoAntes), anchoAntes);
 
-    /* La cuenta es la de Logisim: t = 0,45·R·C, en ticks, mínimo uno. Con
-       los valores por defecto (10 kΩ y 100 nF) y el reloj a 1 Hz el pulso
-       es 1 tick suba lo que suba la R, y eso NO es un fallo: es lo que
-       hace Logisim. Para ver el recálculo hay que dar tiempo de verdad
+    /* La cuenta es la del formato: t = 0,45·R·C, en ticks, mínimo uno.
+       Con los valores por defecto (10 kΩ y 100 nF) y el reloj a 1 Hz el
+       pulso es 1 tick suba lo que suba la R, y eso NO es un fallo: es lo
+       que hace el motor. Para ver el recálculo hay que dar tiempo de verdad
        (1 MΩ × 10 µF = 0,45 s → 5 ticks a 1 Hz). */
     const notaTicks = () => page.evaluate(() => {
       const p = [...document.querySelectorAll('#side .sd-note')].find(e => /tick/i.test(e.textContent));
@@ -176,7 +177,7 @@ function check(name, cond, extra) {
     await page.press('#side [data-rc="r1"]', 'Tab');
     await page.waitForTimeout(250);
     const conR = await notaTicks();
-    check('con 1 MΩ y 100 nF el pulso sigue en un tick, como en Logisim',
+    check('con 1 MΩ y 100 nF el pulso sigue en un tick, como antes',
       numTicks(conR) === 1, conR);
 
     await page.fill('#side [data-rc="c1"]', '10000000');

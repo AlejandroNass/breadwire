@@ -13,6 +13,7 @@
      G · en inglés y en japonés, sin español a la vista
    Uso:  BW_URL=http://127.0.0.1:3001 node tools/t-bot.cjs */
 const { chromium } = require('./_pw.cjs');
+const { esRuidoDeNavegacion } = require('./probe-noise.cjs');
 const BASE = (process.env.BW_URL || 'http://127.0.0.1:3000').replace(/\/+$/, '');
 
 let ok = 0, fallos = 0;
@@ -42,7 +43,7 @@ async function page(browser, lang, answers) {
   const errs = [];
   /* Al navegar entre páginas el navegador aborta la transición de vista y
      lanza este pageerror: es del navegador, no de la app (trampa conocida). */
-  p.on('pageerror', e => { if (!/Transition was aborted/.test(e.message)) errs.push(e.message); });
+  p.on('pageerror', e => { if (!esRuidoDeNavegacion(e.message)) errs.push(e.message); });
   p.on('dialog', d => d.accept());
   const sent = [];
   if (answers) {

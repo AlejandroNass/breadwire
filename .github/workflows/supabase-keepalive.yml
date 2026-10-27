@@ -1,0 +1,46 @@
+# Supabase despierto (plan 07 · E-05)
+#
+# El plan gratuito de Supabase PAUSA el proyecto tras 7 días sin actividad,
+# y entonces el login y «Mis proyectos» dejan de funcionar hasta que alguien
+# lo reactiva a mano. Una consulta al día basta para que no pase.
+#
+# Usa los dos valores PÚBLICOS del proyecto (los mismos de js/auth/config.js),
+# guardados como secretos del repositorio para no repetirlos aquí:
+#   SUPABASE_URL       https://<ref>.supabase.co
+#   SUPABASE_ANON_KEY  la clave «anon» (pública por diseño; RLS protege los datos)
+# Sin esos secretos el trabajo no hace nada y sale en verde: hasta que haya
+# cuenta (plan 01 · L-02), no molesta.
+#
+# Con el plan Pro de Supabase ya no hace falta: se puede borrar este fichero.
+name: Supabase despierto
+
+on:
+  schedule:
+    # 12:00 UTC = 07:00 en Colombia, todos los días.
+    - cron: '0 12 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ping:
+    name: Una consulta mínima
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+    steps:
+      - name: Consultar un proyecto público (o ninguno)
+        run: |
+          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_ANON_KEY" ]; then
+            echo "Sin secretos de Supabase: no hay nada que mantener despierto todavía."
+            exit 0
+          fi
+          code=$(curl -s -o /dev/null -w '%{http_code}' \
+            -H "apikey: $SUPABASE_ANON_KEY" \
+            -H "Authorization: Bearer $SUPABASE_ANON_KEY" \
+            "$SUPABASE_URL/rest/v1/projects?select=id&is_public=eq.true&limit=1")
+          echo "Supabase respondió $code"
+          test "$code" = "200"

@@ -256,6 +256,7 @@ export const EN = {
   'Explícame este circuito paso a paso.': 'Explain this circuit step by step.',
   'Usa la tabla, las piezas y los avisos que ya ha calculado breadwire': 'Uses the table, parts and warnings breadwire has already computed',
   'Has llegado al límite de peticiones de hoy. Vuelve mañana.': 'You have reached today\'s request limit. Come back tomorrow.',
+  'El asistente está muy solicitado hoy. Inténtalo más tarde.': 'The assistant is very busy today. Please try again later.',
   'LED que se enciende de noche con una LDR': 'LED that turns on at night with an LDR',
   'Mayoría de tres votos': 'Three-vote majority',
   'No he conseguido un circuito correcto en tres intentos. Lo último que falló:': 'I could not get a correct circuit in three attempts. What failed last:',
@@ -267,5 +268,31 @@ export const EN = {
   'Sumador de 2 bits': '2-bit adder',
   'Tu texto se envía a un proveedor de IA. No escribas datos personales.': 'Your text is sent to an AI provider. Do not write personal data.',
   'Ver código': 'View code',
-  'Enviar': 'Send'
+  'Enviar': 'Send',
+
+  /* ---------- compartir por enlace (plan 06 · N-10) ---------- */
+  'Copiar enlace': 'Copy link',
+  'Comparte el proyecto con «Copiar enlace»: viaja comprimido y no hace falta cuenta.': 'Share the project with "Copy link": it travels compressed and needs no account.',
+  'Este proyecto está vacío.': 'This project is empty.',
+  'El proyecto no cabe en un enlace; descárgalo como archivo.': 'The project does not fit in a link; download it as a file.',
+  'No se pudo copiar el enlace.': 'Could not copy the link.',
+  'Enlace copiado: cualquiera con él puede ver el circuito.': 'Link copied: anyone with it can see the circuit.',
+
+  /* ---------- lista de la compra (plan 06 · N-05) ---------- */
+  'Precio no disponible': 'Price not available',
+  'Ver los precios en euros': 'Show prices in euros',
+  'Ver los precios en pesos colombianos': 'Show prices in Colombian pesos',
+  'Buscar': 'Search',
+  'Lista de la compra (con margen)': 'Shopping list (with spare parts)',
+  'Precios orientativos; no incluyen envío.': 'Approximate prices; shipping not included.',
+
+  /* ---------- diagnóstico guiado (plan 06 · N-04) ---------- */
+  '¿Por qué no funciona?': 'Why is it not working?',
+  'Revisar otra vez': 'Check again',
+  'El circuito pasa las cinco comprobaciones.': 'The circuit passes all five checks.',
+  '¿Hay una fuente de alimentación?': 'Is there a power source?',
+  '¿Hay algún cortocircuito?': 'Is there a short circuit?',
+  '¿Cada LED lleva su resistencia?': 'Does every LED have its resistor?',
+  '¿Los LED están en el sentido correcto?': 'Are the LEDs the right way round?',
+  '¿Todas las patas están conectadas?': 'Are all the pins connected?'
 };

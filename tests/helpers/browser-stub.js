@@ -2,6 +2,16 @@
 
 // Minimal DOM/storage doubles for module integration tests; not a browser renderer.
 const vm = require('node:vm');
+const { URL: NodeURL, URLSearchParams } = require('node:url');
+
+/* `URL` del navegador para el banco de pruebas: la de Node más los dos
+   métodos de objeto que usa la app (`createObjectURL`). Antes sólo había un
+   objeto con esos métodos, así que `new URLSearchParams(location.search)`
+   —que usa el cargador de ejemplo de `js/editor/main.js`— reventaba la
+   suite con «URLSearchParams is not defined». */
+class BrowserURL extends NodeURL {}
+BrowserURL.createObjectURL = () => 'blob:mock';
+BrowserURL.revokeObjectURL = () => {};
 
 /* Temporizadores. Antes eran `()=>1`: el callback NUNCA se ejecutaba. Con eso,
    cualquier trozo de la app que espere un fotograma (`requestAnimationFrame`)
@@ -61,7 +71,9 @@ function environment() {
     localStorage: {getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,String(v)),removeItem:k=>storage.delete(k)},
     getComputedStyle:()=>({paddingLeft:'0',paddingTop:'0'}),
     navigator: { clipboard: {writeText:()=>Promise.resolve()} },
-    confirm:()=>true, Blob, URL: {createObjectURL:()=> 'blob:mock',revokeObjectURL(){}},
+    confirm:()=>true, Blob, URL: BrowserURL, URLSearchParams,
+    location: { search: '', hash: '', href: 'http://localhost/', pathname: '/', replace() {}, assign() {} },
+    history: { replaceState() {}, pushState() {} },
     FileReader: class { readAsText(file) { this.onload({target:{result:file}}); } },
     addEventListener:(...args)=>get('window').addEventListener(...args)
   };

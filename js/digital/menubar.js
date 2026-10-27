@@ -1,12 +1,11 @@
 /* ============================================================
    Barra de menús del entorno digital
    ------------------------------------------------------------
-   Logisim tiene cinco menús con 69 entradas. breadwire tenía las
-   acciones repartidas en botones sueltos, así que no había forma de
-   ver cuánto de Logisim estaba y cuánto no. Esto pone la barra de
-   verdad: Archivo, Edición, Proyecto, Simular y Ayuda, con la MISMA
-   lista de `logisim-menu.js` —la que se coteja contra el Java del
-   descompilado— y con cada entrada en su sitio.
+   Cinco menús con 58 entradas. Las acciones estaban repartidas en
+   botones sueltos, así que no había forma de ver qué había y qué no.
+   Esto pone la barra de verdad: Archivo, Edición, Proyecto, Simular y
+   Ayuda, con la MISMA lista de `menu-tree.js` y con cada entrada en su
+   sitio.
 
    Regla de honestidad: lo que no aplica a una página web no se
    esconde. Sale en el menú, apagado, con el motivo en el `title`.
@@ -19,7 +18,7 @@
    ============================================================ */
 
 import { t } from '../i18n.js';
-import { MENUS } from './logisim-menu.js';
+import { MENUS } from './menu-tree.js';
 
 const el = (tag, cls, html) => {
   const n = document.createElement(tag);
@@ -164,7 +163,7 @@ export function createMenuBar(host, { run, data }) {
       if (openId === menu.id) {
         const panel = el('div', 'mb-panel');
         panel.setAttribute('role', 'menu');
-        /* Un separador antes de los bloques que en Logisim van aparte:
+        /* Un separador antes de los bloques que van aparte:
            no cambia la cuenta de entradas, sólo la lectura. */
         const sepAfter = new Set(['recent', 'saveAs', 'exportImage', 'prefs',
           'clearHistory', 'paste', 'selectAll', 'lowerBottom',

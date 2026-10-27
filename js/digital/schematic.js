@@ -5,8 +5,7 @@
    izquierda, compuertas por NIVELES (cada columna es una etapa de
    propagación) y la salida a la derecha.
 
-   Los símbolos son los IEEE distintivos, que son los de Floyd y
-   Tocci:
+   Los símbolos son los IEEE distintivos:
      · AND/NAND — cuerpo en «D» (recto atrás, semicírculo delante)
      · OR/NOR   — cuerpo curvo con punta
      · XOR/XNOR — el mismo curvo con un arco extra a la entrada

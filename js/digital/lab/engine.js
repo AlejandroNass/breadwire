@@ -41,12 +41,12 @@ export function createLab() {
     counters: {},       /* un contador por prefijo: U1, U2… sin saltos */
     tick: 0,
     /* Frecuencia de paso en Hz: la lee el 74123 para contar su RC en
-       ticks, igual que la «tick frequency» de Logisim. */
+       ticks: la «tick frequency». */
     tickHz: 1,
     lastPins: new Map(),
     /* Buses de la placa: un grupo de cables que van juntos y se dibujan
        como una sola línea gruesa con derivaciones, que es lo que hace
-       un bus de 8 en Logisim. Eléctricamente no cambia nada: cada bit
+       un bus de 8. Eléctricamente no cambia nada: cada bit
        sigue siendo su cable y su red. */
     buses: [],
     errors: []
@@ -411,10 +411,9 @@ export function addDisplay(lab, name, activeLow = true) {
 /* ---------- Arduino Uno ----------
    El micro es una pieza más de la placa: tiene sus 26 patas (D0–D13 son
    1–14, A0–A5 son 15–20; 21 = 5V, 22/23/26 = GND, 24 = 3V3, 25 = VIN) y
-   su sketch viaja en `code`, como en CRUMB, donde el texto del programa
-   va dentro de la pieza al guardar el montaje. Lo que se ejecuta —el
-   micro con su reloj— vive en `_mcu` y no se guarda (el guion bajo lo
-   deja fuera del archivo). */
+   su sketch viaja en `code`: el texto del programa va dentro de la pieza
+   al guardar el montaje. Lo que se ejecuta —el micro con su reloj— vive
+   en `_mcu` y no se guarda (el guion bajo lo deja fuera del archivo). */
 export const MCU_PWR = { 21: 'VCC', 24: 'VCC', 22: 'GND', 23: 'GND', 26: 'GND' };
 
 export function addMcu(lab, code = '', name = null) {
@@ -428,8 +427,8 @@ export const mcuLabPin = ioPin => ioPin + 1;
 
 /* Nivel que LEE el micro en una pata de entrada: el de la red si alguien
    la mueve; al aire, 1 con INPUT_PULLUP y 0 con INPUT (una entrada CMOS
-   al aire no vale nada fijo; 0 es lo que suele leerse y lo que lee CRUMB,
-   que muestrea 0 V en un nodo sin fuente). */
+   al aire no vale nada fijo; 0 es lo que se lee, que es lo mismo que
+   muestrear 0 V en un nodo sin fuente). */
 export function mcuReadPin(lab, comp, ioPin) {
   const mcu = comp._mcu;
   const net = lab.netOf ? lab.netOf(comp.id, mcuLabPin(ioPin)) : null;
@@ -466,9 +465,9 @@ export function clearLab(lab) {
   return lab;
 }
 
-/* Un cable puede llevar puntos de paso (`via`), que es el `wirePoints`
-   del `WiringTool` de CRUMB: el hilo no va recto del primer agujero al
-   último, sino que se dobla donde el que monta lo ha doblado.
+/* Un cable puede llevar puntos de paso (`via`): el hilo no va recto del
+   primer agujero al último, sino que se dobla donde el que monta lo ha
+   doblado.
 
    Son puntos de PLIEGUE, no conexiones: el cable pasa POR ENCIMA de la
    placa y sólo une sus dos extremos. Un cable que atraviesa un agujero
@@ -916,7 +915,7 @@ export function settle(lab) {
   const tickNo = ++lab.tick;
   /* `tickHz` viaja en el contexto porque hay piezas que cuentan tiempo en
      ticks y necesitan saber a qué frecuencia van: el monoestable 74123
-     calcula el ancho de su pulso así, igual que Logisim. */
+     calcula el ancho de su pulso así. */
   const ctxOf = c => ({ tick: tickNo, prev: prevOf(lab, c), tickHz: lab.tickHz || 1 });
 
   /* Itera hasta que ninguna salida cambie. El orden de `lab.comps` es el
@@ -1019,7 +1018,7 @@ export function settle(lab) {
 
   /* ---------- estado de cada red: 0, 1, E o Z ----------
      Un cable no siempre lleva un nivel. Si dos salidas lo empujan a la
-     vez, el nivel es **E** (error, el rojo de Logisim); si nadie lo
+     vez, el nivel es **E** (error, en rojo); si nadie lo
      empuja —un cable tendido entre dos entradas— es **Z** (alta
      impedancia, el azul). Antes las dos cosas se pintaban como un 1 y
      el circuito parecía funcionar. Ahora se guardan aparte y las vistas
@@ -1074,7 +1073,7 @@ export function tick(lab) {
    El botón «Paso» sigue usando `tick`, que conmuta todos una vez: es lo
    que se espera al avanzar a mano.
 
-   Desde la paridad con Logisim cada reloj lleva además **ciclo de
+   Cada reloj lleva además **ciclo de
    trabajo** (qué parte del periodo está a 1) y **fase** (dónde empieza):
    las dos mitades no miden lo mismo, así que se pregunta a `clockTiming`
    cuánto dura la que toca en vez de dividir el periodo por la mitad. */

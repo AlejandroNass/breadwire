@@ -1,6 +1,6 @@
-/* Sonda de los doce integrados que cerraron la biblioteca TTL de Logisim.
+/* Sonda de los doce integrados que cerraron la familia TTL.
 
-   Los unitarios (`tests/logisim-ttl.test.js`) comprueban la función y las
+   Los unitarios (`tests/ttl-extra.test.js`) comprueban la función y las
    patas; esto comprueba lo que sólo se ve en Chrome: que los doce salen en
    el selector, que al colocarlos en el plano se dibuja su símbolo con su
    nombre y sus patas, y que al montarlos en la placa no revienta nada.
@@ -92,7 +92,7 @@ function check(name, cond, extra) {
 
   /* La captura se toma con los doce ya repartidos por la placa. */
   await page.waitForTimeout(300);
-  await page.screenshot({ path: 'shots/ttl-logisim.png' });
+  await page.screenshot({ path: 'shots/ttl-serie74.png' });
 
   /* 4 · y la tabla sigue cuadrando con el plano */
   await page.click('#tabTable');

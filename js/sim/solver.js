@@ -4,17 +4,13 @@
    Resuelve el punto de trabajo en continua de un circuito lineal con
    diodos y LED (no lineales) por el método de Newton-Raphson.
 
-   TEORÍA (carpeta `libros/` del proyecto):
-     · Ley de Ohm y leyes de Kirchhoff — «Principios de circuitos
-       eléctricos» (Floyd) cap. 2-3 y 9; «Análisis de circuitos en
-       ingeniería» (Hayt) cap. 4.
-     · Análisis nodal / MNA — Floyd cap. 9 (análisis de nodos) y
-       Hayt cap. 4 (análisis nodal y de mallas).
-     · Diodos — «Principios de electrónica» (Malvino) cap. 3: ecuación
-       de Shockley  I = Is·(e^(V/(n·Vt)) − 1)  con Vt ≈ 25,85 mV a 300 K.
-     · LED — Malvino cap. 4 y «Electrónica: teoría de circuitos y
-       dispositivos electrónicos» (Boylestad) cap. 1-2: tensión directa
-       nominal por color (1,8 V rojo … 3,2 V azul) y resistencia serie.
+   TEORÍA:
+     · Ley de Ohm y leyes de Kirchhoff.
+     · Análisis nodal / MNA: tensiones de nodo y corrientes de malla.
+     · Diodos: ecuación de Shockley
+       I = Is·(e^(V/(n·Vt)) − 1)  con Vt ≈ 25,85 mV a 300 K.
+     · LED: tensión directa nominal por color (1,8 V rojo … 3,2 V azul) y
+       resistencia serie.
 
    MNA: incógnitas = tensiones de todos los nodos menos el de
    referencia, más la corriente de cada fuente de tensión. Se plantea

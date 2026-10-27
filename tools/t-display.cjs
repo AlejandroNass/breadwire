@@ -118,7 +118,7 @@ function check(name, cond, info) {
   const pal = await page.evaluate(() => [...document.querySelectorAll('#palette .pal-lib')]
     .filter(b => /segdisp|sevenseg/.test(b.getAttribute('data-lib') || ''))
     .map(b => b.getAttribute('data-lib')));
-  check('la paleta ofrece el display de la placa y el de Logisim',
+  check('la paleta ofrece el display de la placa y el de siete segmentos',
     pal.includes('segdisp') && pal.includes('sevenseg'), pal);
 
   check('sin errores de consola', errs.length === 0, errs.slice(0, 3));

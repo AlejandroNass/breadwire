@@ -9,7 +9,7 @@
 <script>
 /* Aplica el tema guardado antes del primer pintado (evita el parpadeo). */
 (function(){function q(e){var v=e&&e.viewTransition;if(v){v.ready.catch(function(){});v.finished.catch(function(){});v.updateCallbackDone&&v.updateCallbackDone.catch(function(){});}}try{addEventListener('pagereveal',q);addEventListener('pageswap',q);}catch(_){}})();
-(function(){try{var B=['default','toast','dark','midnight','neon','ivory','light','sepia'];var t=JSON.parse(localStorage.getItem('wireboard.theme.v1')||'null')||{};var base=B.indexOf(t.base)>=0?t.base:'default';var accent=(base==='default'||base==='ivory')?'#d97757':base==='toast'?'#00e0ff':(t.accent||'#00e0ff');var hex=String(accent).replace('#','');if(hex.length===3)hex=hex[0]+hex[0]+hex[1]+hex[1]+hex[2]+hex[2];var n=parseInt(hex,16);if(isNaN(n))n=0x00e0ff;var d=document.documentElement;d.setAttribute('data-theme',base);d.style.setProperty('--accent',accent);d.style.setProperty('--accent-rgb',((n>>16)&255)+', '+((n>>8)&255)+', '+(n&255));}catch(_){}})();
+(function(){try{var A={'default':'#ffc83d',toast:'#00e0ff',dark:'#7dd3fc',midnight:'#a78bfa',neon:'#2ffcb4',pcb:'#e0b04a',light:'#e5484d',sepia:'#b87333',ivory:'#d97757',workbuddy:'#12c29b',deepseek:'#4d6bfe',japan:'#e8452c'};var t=JSON.parse(localStorage.getItem('wireboard.theme.v1')||'null')||{};var custom=t.base==='custom'||t.base==='custom-light';var base=(A[t.base]||custom)?t.base:'default';var accent=custom?(t.accent||'#00e0ff'):A[base];var hex=String(accent).replace('#','');if(hex.length===3)hex=hex[0]+hex[0]+hex[1]+hex[1]+hex[2]+hex[2];var n=parseInt(hex,16);if(isNaN(n))n=0x00e0ff;var d=document.documentElement;d.setAttribute('data-theme',base);d.style.setProperty('--accent',accent);d.style.setProperty('--accent-rgb',((n>>16)&255)+', '+((n>>8)&255)+', '+(n&255));}catch(_){}})();
 </script>
 <script>
 /* Idioma guardado, antes del primer pintado: fija <html lang> y, si no es
@@ -40,11 +40,15 @@
 <!-- El arranque del idioma va DESPUÉS del importmap: si se adelantara, el
      navegador lo ignoraría y three.js no se resolvería. -->
 <script type="module" src="js/i18n-boot.js"></script>
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#14110f">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <script type="module" src="./js/pwa.js"></script>
 </head>
 <body data-project-kind="analog">
 <header>
   <a class="brand" href="home.html" title="Ir a la pantalla de inicio">
-  <svg class="mark" viewBox="0 0 48 48" fill="none" aria-hidden="true"><defs><linearGradient id="bwWire" x1="44" y1="36" x2="24" y2="22" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="var(--metal-copper)"/><stop offset=".5" stop-color="var(--metal-solder)"/><stop offset="1" stop-color="var(--accent)"/></linearGradient><filter id="bwSoft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2"/></filter><filter id="bwLed" x="-250%" y="-250%" width="600%" height="600%"><feGaussianBlur stdDeviation="2.4" result="g"/><feMerge><feMergeNode in="g"/><feMergeNode in="g"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><path d="M8,41.5 L8,19 C8,12.4 12.6,7.8 18.2,7.8 C21.6,7.8 23.3,9.9 24,11.6 C24.7,9.9 26.4,7.8 29.8,7.8 C35.4,7.8 40,12.4 40,19 L40,41.5 Z" fill="var(--bread-crumb)" fill-opacity=".12" stroke="var(--bread-crust)" stroke-width="2.4" stroke-linejoin="round"/><g fill="var(--bread-crumb)" fill-opacity=".32"><circle cx="15" cy="17" r="1.15"/><circle cx="24" cy="17" r="1.15"/><circle cx="33" cy="17" r="1.15"/><circle cx="15" cy="34" r="1.15"/><circle cx="24" cy="34" r="1.15"/><circle cx="33" cy="34" r="1.15"/></g><path d="M44,36 L33,36 L33,28 L24,28 L24,22" stroke="var(--accent)" stroke-opacity=".5" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" filter="url(#bwSoft)"/><path d="M44,36 L33,36 L33,28 L24,28 L24,22" stroke="url(#bwWire)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="22" r="3.2" fill="var(--accent)" filter="url(#bwLed)"/><circle cx="24" cy="22" r="1.5" fill="#f2fbff"/></svg>
+  <svg class="mark" viewBox="0 0 48 48" fill="none" aria-hidden="true"><defs><linearGradient id="bwWire" x1="44" y1="36" x2="24" y2="22" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="var(--metal-copper)"/><stop offset=".5" stop-color="var(--metal-solder)"/><stop offset="1" stop-color="var(--accent)"/></linearGradient><filter id="bwSoft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2"/></filter><filter id="bwLed" x="-250%" y="-250%" width="600%" height="600%"><feGaussianBlur stdDeviation="2.4" result="g"/><feMerge><feMergeNode in="g"/><feMergeNode in="g"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><path d="M8,41.5 L8,19 C8,12.4 12.6,7.8 18.2,7.8 C21.6,7.8 23.3,9.9 24,11.6 C24.7,9.9 26.4,7.8 29.8,7.8 C35.4,7.8 40,12.4 40,19 L40,41.5 Z" fill="var(--bread-miga)" fill-opacity=".12" stroke="var(--bread-crust)" stroke-width="2.4" stroke-linejoin="round"/><g fill="var(--bread-miga)" fill-opacity=".32"><circle cx="15" cy="17" r="1.15"/><circle cx="24" cy="17" r="1.15"/><circle cx="33" cy="17" r="1.15"/><circle cx="15" cy="34" r="1.15"/><circle cx="24" cy="34" r="1.15"/><circle cx="33" cy="34" r="1.15"/></g><path d="M44,36 L33,36 L33,28 L24,28 L24,22" stroke="var(--accent)" stroke-opacity=".5" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" filter="url(#bwSoft)"/><path d="M44,36 L33,36 L33,28 L24,28 L24,22" stroke="url(#bwWire)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="22" r="3.2" fill="var(--accent)" filter="url(#bwLed)"/><circle cx="24" cy="22" r="1.5" fill="#f2fbff"/></svg>
   <h1>breadwire</h1>
   </a>
 </header>
@@ -92,13 +96,15 @@
   <label class="check"><input type="checkbox" id="rails" checked> Rieles</label>
   <label class="check"><input type="checkbox" id="cables3d"> Cables</label>
   <span class="sep"></span>
-  <span class="lab">Densidad</span>
-  <input type="range" id="balance" min="10" max="95" value="10" step="5" aria-label="Densidad">
+  <span class="lab" title="Cuánto se separan las piezas en la placa">Montaje</span>
+  <span class="rng-end">Compacto</span>
+  <input type="range" id="balance" min="10" max="95" value="10" step="5" aria-label="Compacto o espaciado" title="Compacto: menos placa · Espaciado: más aire entre piezas">
+  <span class="rng-end">Espaciado</span>
   <span id="balanceVal">10%</span>
-  <label class="check" title="Montaje más fácil: prueba varias formas de colocar las piezas y se queda con la de menos cables, más cortos y sin solapes. Desmarcado, el montaje clásico."><input type="checkbox" id="easiest" checked> Más fácil</label>
+  <label class="check" title="Montaje más fácil: prueba varias formas de colocar las piezas y se queda con la de menos cables, más cortos y sin solapes. Desmarcado, el montaje clásico."><input type="checkbox" id="easiest" checked> Más fácil de montar</label>
   <span class="sep"></span>
-  <button class="tool" id="btnGuide" title="Ver el montaje paso a paso">Guía de montaje</button>
-  <button class="tool" id="resetBats" title="Volver a la posición automática de las fuentes">Reset fuentes</button>
+  <button class="tool tool-main" id="btnGuide" title="Ver el montaje paso a paso">Guía paso a paso</button>
+  <button class="tool" id="resetBats" title="Volver a la posición automática de las fuentes">Recolocar fuentes</button>
   <span class="sep"></span>
   <span id="verifyStatus" class="vbadge" role="status" aria-live="polite"></span>
   <button class="tool" id="btnLock3d" type="button" aria-pressed="false" title="Fijar el circuito: bloquea el esquema y el montaje hasta volver a pulsarlo">
@@ -120,6 +126,10 @@
   <div id="emptyNotice" class="notice" role="status">
     <button class="notice-close" id="emptyNoticeClose" type="button" title="Cerrar aviso" aria-label="Cerrar aviso">×</button>
     <div>La protoboard 3D está vacía<span class="sub" data-i18n-html>Dibuja algo en el <b>Esquema</b> para ver la traducción en 3D</span></div>
+    <div class="empty-acts">
+      <a class="empty-act empty-act-main" href="index.html?ejemplo=led&amp;ir=3d">Ver un ejemplo montado</a>
+      <a class="empty-act" href="index.html">Ir al esquema</a>
+    </div>
   </div>
 
   <div id="zoomWidget" role="group" aria-label="Zoom">
@@ -547,13 +557,19 @@ function makeStageTexture(bg, light){
 const SCENE_THEME = {
   /* `table` = color de la mesa; `sky` = cielo de la luz ambiente (cálido
      en los temas cálidos: un cielo azul enfría la placa blanca). */
-  default : { bg:0x1f1e1d, table:0x2a2826, sky:0xf3e6d8, light:false, exposure:0.84, ambient:0.48, key:1.15, fill:0.28 },
+  default : { bg:0x0b1a33, table:0x142a50, sky:0xdbe7ff, light:false, exposure:0.84, ambient:0.48, key:1.15, fill:0.28 },
   toast   : { bg:0x0c0a09, table:0x1a1614, sky:0xf0dcc4, light:false, exposure:0.78, ambient:0.42, key:1.15, fill:0.28 },
   ivory   : { bg:0xf5f4ef, table:0xe4e1d8, sky:0xfff8ee, light:true,  exposure:1.00, ambient:0.92, key:1.12, fill:0.30 },
-  dark    : { bg:0x070809, table:0x15181d, sky:0xbfd4ff, light:false, exposure:0.74, ambient:0.38, key:1.12, fill:0.26 },
-  midnight: { bg:0x080b1a, table:0x12172a, sky:0xbfd4ff, light:false, exposure:0.78, ambient:0.42, key:1.15, fill:0.30 },
+  dark    : { bg:0x05080f, table:0x101826, sky:0xcfe8ff, light:false, exposure:0.76, ambient:0.40, key:1.12, fill:0.26 },
+  midnight: { bg:0x000000, table:0x0e0c16, sky:0xd6c8ff, light:false, exposure:0.74, ambient:0.38, key:1.15, fill:0.28 },
   neon    : { bg:0x040406, table:0x101014, sky:0xc8b8ff, light:false, exposure:0.70, ambient:0.34, key:1.10, fill:0.24 },
-  light   : { bg:0xefe9df, table:0xdcd5c9, sky:0xfff6ea, light:true,  exposure:1.00, ambient:0.90, key:1.12, fill:0.30 },
+  light   : { bg:0xf6f6f4, table:0xe2e2de, sky:0xffffff, light:true,  exposure:1.00, ambient:0.92, key:1.12, fill:0.30 },
+  pcb     : { bg:0x06231a, table:0x0b3326, sky:0xe6f2dc, light:false, exposure:0.82, ambient:0.46, key:1.15, fill:0.28 },
+  workbuddy:{ bg:0xffffff, table:0xeef2f0, sky:0xffffff, light:true,  exposure:1.00, ambient:0.92, key:1.12, fill:0.30 },
+  japan   : { bg:0x131015, table:0x221b20, sky:0xffe6dc, light:false, exposure:0.80, ambient:0.44, key:1.15, fill:0.28 },
+  deepseek: { bg:0xf5f7ff, table:0xdfe5fb, sky:0xf4f6ff, light:true,  exposure:1.00, ambient:0.92, key:1.12, fill:0.30 },
+  custom  : { bg:0x141416, table:0x222226, sky:0xeeeeee, light:false, exposure:0.80, ambient:0.44, key:1.12, fill:0.28 },
+  'custom-light':{ bg:0xf7f7f8, table:0xe4e4e8, sky:0xffffff, light:true, exposure:1.00, ambient:0.92, key:1.12, fill:0.30 },
   sepia   : { bg:0xf4ead6, table:0xe2d5bb, sky:0xfff1d8, light:true,  exposure:0.98, ambient:0.88, key:1.12, fill:0.30 },
 };
 function applySceneTheme(theme){

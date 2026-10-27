@@ -5,12 +5,10 @@
    suelto, y el solucionador (solver.js) trabaja solo con lo que sale
    de aquí.
 
-   TEORÍA (libros del proyecto, carpeta `libros/`):
-     · «Principios de circuitos eléctricos» (Floyd) — cap. 2-7: voltaje,
-       corriente, resistencia, ley de Ohm, serie/paralelo.
-     · «Principios de circuitos eléctricos» — cap. 9: análisis de nodos.
-     · «Principios de electrónica» (Malvino) — cap. 3: teoría de diodos
-       (ecuación de Shockley) y cap. 4: circuitos con diodos.
+   TEORÍA:
+     · Voltaje, corriente, resistencia y ley de Ohm; serie y paralelo.
+     · Análisis de nodos por tensiones.
+     · Diodos: ecuación de Shockley y circuitos con diodos.
 
    Un NODO es un conjunto de terminales unidas por cables (y por los
    interruptores cerrados). Unir terminales es exactamente lo que hace
@@ -33,7 +31,13 @@ export const DEVICES = {
   capacitor: { pins: 2, prefix: 'C', unit: 'F', def: 100e-6, label: 'Condensador' },
   inductor: { pins: 2, prefix: 'L', unit: 'H', def: 10e-3, label: 'Bobina' },
   fgen: { pins: 2, prefix: 'G', unit: 'V', def: 5, label: 'Generador de funciones' },
-  meter: { pins: 2, prefix: 'XMM', unit: '', def: 0, label: 'Polímetro' }
+  meter: { pins: 2, prefix: 'XMM', unit: '', def: 0, label: 'Polímetro' },
+  /* Entorno «Análisis de circuitos» (análisis fasorial): fuentes de
+     alterna como fasor (magnitud y fase) e impedancia genérica R + jX.
+     El Simulador no las pone en su paleta ni las resuelve. */
+  vac: { pins: 2, prefix: 'V', unit: 'V', def: 120, label: 'Fuente de tensión alterna' },
+  iac: { pins: 2, prefix: 'I', unit: 'A', def: 1, label: 'Fuente de corriente alterna' },
+  impedance: { pins: 2, prefix: 'Z', unit: 'Ω', def: 10, label: 'Impedancia' }
 };
 
 /* Formas de onda del generador. */
@@ -99,6 +103,9 @@ export function addComp(circuit, type, x, y, extra = {}) {
     c.offset = Number(c.offset) || 0;
   }
   if (type === 'meter') c.mode = METER_MODES.includes(c.mode) ? c.mode : 'V';
+  if (type === 'vac' || type === 'iac') c.phase = Number(c.phase) || 0;
+  /* La reactancia va en `reac` (`x` es la posición en el lienzo). */
+  if (type === 'impedance') c.reac = Number.isFinite(Number(c.reac)) ? Number(c.reac) : 5;
   circuit.comps.push(c);
   return c;
 }

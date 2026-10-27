@@ -1,0 +1,294 @@
+{
+  "v": 1,
+  "about": "Plantillas del Traductor, del Simulador y de Análisis de circuitos. No son ficheros de proyecto: cada una abre su entorno con un ejemplo ya cargado (index.html?ejemplo=… y simulador.html?ejemplo=… y circuitos.html?ejemplo=…), por el mismo camino que su menú. Las de Electrónica digital están en index.json.",
+  "items": [
+    {
+      "env": "traductor",
+      "href": "index.html?ejemplo=led&ir=3d",
+      "title": {
+        "es": "LED con resistencia",
+        "en": "LED with a resistor",
+        "ja": "抵抗つき LED"
+      },
+      "level": "beginner",
+      "minutes": 5,
+      "note": {
+        "es": "El primer circuito: pila, resistencia y LED, montado en la protoboard 3D con su guía.",
+        "en": "The first circuit: battery, resistor and LED, assembled on the 3D breadboard with its guide.",
+        "ja": "最初の回路。電池・抵抗・LEDを3Dブレッドボードにガイドつきで組み立てます。"
+      }
+    },
+    {
+      "env": "traductor",
+      "href": "index.html?ejemplo=divisor&ir=2d",
+      "title": {
+        "es": "Divisor de tensión",
+        "en": "Voltage divider",
+        "ja": "分圧回路"
+      },
+      "level": "beginner",
+      "minutes": 10,
+      "note": {
+        "es": "Dos resistencias en serie y la tensión del medio, cableadas en la protoboard 2D.",
+        "en": "Two resistors in series and the voltage between them, wired on the 2D breadboard.",
+        "ja": "直列の抵抗2本と中点の電圧を2Dブレッドボードで配線します。"
+      }
+    },
+    {
+      "env": "simulador",
+      "href": "simulador.html?ejemplo=led",
+      "title": {
+        "es": "Corriente en un LED",
+        "en": "Current through an LED",
+        "ja": "LED を流れる電流"
+      },
+      "level": "beginner",
+      "minutes": 5,
+      "note": {
+        "es": "Mide la corriente y la tensión del LED y mira cómo corre la corriente por los cables.",
+        "en": "Measure the LED's current and voltage and watch the current run through the wires.",
+        "ja": "LEDの電流と電圧を測り、配線を流れる電流を見ます。"
+      }
+    },
+    {
+      "env": "simulador",
+      "href": "simulador.html?ejemplo=divider",
+      "title": {
+        "es": "Divisor de tensión con el polímetro",
+        "en": "Voltage divider with the multimeter",
+        "ja": "マルチメーターで見る分圧回路"
+      },
+      "level": "beginner",
+      "minutes": 5,
+      "note": {
+        "es": "Dos resistencias iguales y la mitad de la tensión en el punto medio.",
+        "en": "Two equal resistors and half the voltage at the midpoint.",
+        "ja": "同じ抵抗2本で、中点の電圧が半分になります。"
+      }
+    },
+    {
+      "env": "simulador",
+      "href": "simulador.html?ejemplo=parallel",
+      "title": {
+        "es": "Dos LED en paralelo",
+        "en": "Two LEDs in parallel",
+        "ja": "並列の2つのLED"
+      },
+      "level": "beginner",
+      "minutes": 10,
+      "note": {
+        "es": "Cada LED con su resistencia: la corriente se reparte entre las dos ramas.",
+        "en": "Each LED with its resistor: the current splits between the two branches.",
+        "ja": "それぞれ抵抗つきのLED。電流が2つの枝に分かれます。"
+      }
+    },
+    {
+      "env": "simulador",
+      "href": "simulador.html?ejemplo=diode",
+      "title": {
+        "es": "Diodo en directa",
+        "en": "Forward-biased diode",
+        "ja": "順方向のダイオード"
+      },
+      "level": "beginner",
+      "minutes": 10,
+      "note": {
+        "es": "La caída de unos 0,7 V del diodo y la corriente que deja pasar.",
+        "en": "The diode's roughly 0.7 V drop and the current it lets through.",
+        "ja": "ダイオードの約0.7 Vの電圧降下と流れる電流。"
+      }
+    },
+    {
+      "env": "simulador",
+      "href": "simulador.html?ejemplo=seriesParallel",
+      "title": {
+        "es": "Serie y paralelo",
+        "en": "Series and parallel",
+        "ja": "直列と並列"
+      },
+      "level": "intermediate",
+      "minutes": 15,
+      "note": {
+        "es": "Cómo se reparten la tensión y la corriente; compruébalo con el polímetro.",
+        "en": "How voltage and current split up; check it with the multimeter.",
+        "ja": "電圧と電流の分かれ方をマルチメーターで確かめます。"
+      }
+    },
+    {
+      "env": "simulador",
+      "href": "simulador.html?ejemplo=rcCharge",
+      "title": {
+        "es": "Carga de un condensador",
+        "en": "Charging a capacitor",
+        "ja": "コンデンサの充電"
+      },
+      "level": "intermediate",
+      "minutes": 15,
+      "note": {
+        "es": "La curva de carga RC en el osciloscopio y la constante de tiempo.",
+        "en": "The RC charging curve on the oscilloscope and the time constant.",
+        "ja": "オシロスコープで見るRC充電カーブと時定数。"
+      }
+    },
+    {
+      "env": "simulador",
+      "href": "simulador.html?ejemplo=lowPass",
+      "title": {
+        "es": "Filtro RC paso bajo",
+        "en": "RC low-pass filter",
+        "ja": "RCローパスフィルタ"
+      },
+      "level": "intermediate",
+      "minutes": 15,
+      "note": {
+        "es": "La señal del generador antes y después del filtro, en los dos canales del osciloscopio.",
+        "en": "The generator signal before and after the filter, on both oscilloscope channels.",
+        "ja": "フィルタ前後の信号をオシロスコープの2チャンネルで比べます。"
+      }
+    },
+    {
+      "env": "simulador",
+      "href": "simulador.html?ejemplo=rectifier",
+      "title": {
+        "es": "Rectificador de media onda",
+        "en": "Half-wave rectifier",
+        "ja": "半波整流回路"
+      },
+      "level": "advanced",
+      "minutes": 20,
+      "note": {
+        "es": "Del generador de funciones a la señal rectificada, con los dos canales del osciloscopio.",
+        "en": "From the function generator to the rectified signal, on both oscilloscope channels.",
+        "ja": "ファンクションジェネレーターから整流後の信号まで、オシロスコープの2チャンネルで。"
+      }
+    },
+    {
+      "env": "circuitos",
+      "href": "circuitos.html?ejemplo=mallas",
+      "title": {
+        "es": "Dos mallas, dos fuentes",
+        "en": "Two meshes, two sources",
+        "ja": "2つの網目と2つの電源"
+      },
+      "level": "beginner",
+      "minutes": 10,
+      "note": {
+        "es": "Corrientes de malla y tensiones de nodo en continua, con el balance de potencias.",
+        "en": "Mesh currents and node voltages in DC, with the power balance.",
+        "ja": "直流での網目電流と節点電圧、電力の収支つき。"
+      }
+    },
+    {
+      "env": "circuitos",
+      "href": "circuitos.html?ejemplo=thevenin",
+      "title": {
+        "es": "Equivalente de Thévenin",
+        "en": "Thevenin equivalent",
+        "ja": "テブナンの等価回路"
+      },
+      "level": "beginner",
+      "minutes": 10,
+      "note": {
+        "es": "Vth y Rth vistos desde la carga, y la resistencia de máxima potencia.",
+        "en": "Vth and Rth seen from the load, and the resistance for maximum power.",
+        "ja": "負荷から見たVthとRth、最大電力となる抵抗。"
+      }
+    },
+    {
+      "env": "circuitos",
+      "href": "circuitos.html?ejemplo=divisor",
+      "title": {
+        "es": "Divisor de tensión en CC",
+        "en": "DC voltage divider",
+        "ja": "直流の分圧回路"
+      },
+      "level": "beginner",
+      "minutes": 5,
+      "note": {
+        "es": "Tensiones de nodo, corrientes y potencias de cada pieza, con el balance.",
+        "en": "Node voltages, currents and the power of each part, with the balance.",
+        "ja": "節点電圧、各部品の電流と電力、収支つき。"
+      }
+    },
+    {
+      "env": "circuitos",
+      "href": "circuitos.html?ejemplo=corriente",
+      "title": {
+        "es": "Divisor de corriente",
+        "en": "Current divider",
+        "ja": "分流回路"
+      },
+      "level": "beginner",
+      "minutes": 10,
+      "note": {
+        "es": "Una fuente de corriente y dos resistencias en paralelo: cómo se reparte.",
+        "en": "A current source and two parallel resistors: how the current splits.",
+        "ja": "電流源と並列抵抗2本で、電流の分かれ方を見ます。"
+      }
+    },
+    {
+      "env": "circuitos",
+      "href": "circuitos.html?ejemplo=rlc",
+      "title": {
+        "es": "RLC serie con fasores",
+        "en": "Series RLC with phasors",
+        "ja": "フェーザで解く直列RLC"
+      },
+      "level": "intermediate",
+      "minutes": 15,
+      "note": {
+        "es": "Impedancia, desfase entre tensión y corriente y triángulo de potencias a 60 Hz.",
+        "en": "Impedance, voltage–current phase shift and power triangle at 60 Hz.",
+        "ja": "60 Hzでのインピーダンス、電圧と電流の位相差、電力三角形。"
+      }
+    },
+    {
+      "env": "circuitos",
+      "href": "circuitos.html?ejemplo=rc",
+      "title": {
+        "es": "Filtro RC en su frecuencia de corte",
+        "en": "RC filter at its cutoff frequency",
+        "ja": "遮断周波数でのRCフィルタ"
+      },
+      "level": "intermediate",
+      "minutes": 15,
+      "note": {
+        "es": "La salida vale 0,707 de la entrada y va 45° atrasada; con el diagrama de Bode.",
+        "en": "The output is 0.707 of the input and lags 45°; with the Bode plot.",
+        "ja": "出力は入力の0.707倍で45°遅れます。ボード線図つき。"
+      }
+    },
+    {
+      "env": "circuitos",
+      "href": "circuitos.html?ejemplo=fp",
+      "title": {
+        "es": "Corrección del factor de potencia",
+        "en": "Power factor correction",
+        "ja": "力率改善"
+      },
+      "level": "advanced",
+      "minutes": 20,
+      "note": {
+        "es": "Un motor de fp 0,8 y el condensador que lo acerca a 1.",
+        "en": "A 0.8 pf motor and the capacitor that brings it close to 1.",
+        "ja": "力率0.8のモーターと、それを1に近づけるコンデンサ。"
+      }
+    },
+    {
+      "env": "circuitos",
+      "href": "circuitos.html?ejemplo=dosfuentes",
+      "title": {
+        "es": "Dos fuentes de alterna desfasadas",
+        "en": "Two phase-shifted AC sources",
+        "ja": "位相の異なる2つの交流電源"
+      },
+      "level": "advanced",
+      "minutes": 20,
+      "note": {
+        "es": "Análisis nodal con fasores cuando las fuentes no están en fase.",
+        "en": "Nodal analysis with phasors when the sources are out of phase.",
+        "ja": "電源の位相がずれているときのフェーザによる節点解析。"
+      }
+    }
+  ]
+}

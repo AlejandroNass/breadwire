@@ -162,8 +162,8 @@ async function run() {
   });
 
   /* ---------- los puntos de control ---------- */
-  /* En Logisim, «Añadir/Quitar punto de control» mete o saca un vértice
-     del trazo que se está dibujando. Aquí el trazo es texto, así que la
+  /* «Añadir/Quitar punto de control» mete o saca un vértice del trazo
+     que se está dibujando. Aquí el trazo es texto, así que la
      prueba mira el TEXTO que sale: si el vértice está, se ve escrito. */
 
   test('los puntos de control son los vértices de line y poly', () => {

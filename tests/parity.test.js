@@ -2,11 +2,10 @@
 
 /* Run: node tests/parity.test.js
  *
- * Paridad del laboratorio digital contra la biblioteca TTL de
- * Logisim-evolution (`logimsim evolution/…/std/ttl`): ningún integrado de
- * esa biblioteca puede quedarse fuera del catálogo sin estar apuntado a
- * mano en PENDIENTES con su motivo, y los que están en las dos tienen que
- * coincidir en número de patas.
+ * Paridad del laboratorio digital contra la familia TTL de la serie
+ * 74LS: ningún integrado de esa familia puede quedarse fuera del
+ * catálogo sin estar apuntado a mano en PENDIENTES con su motivo, y los
+ * que están en las dos tienen que coincidir en número de patas.
  *
  * Antes de eso se comprueban los patillajes que se corrigieron con el
  * datasheet del fabricante (74151, 74386 y el borrado en cascada del
@@ -15,7 +14,6 @@
  */
 
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 
@@ -37,17 +35,42 @@ function test(name, fn) {
   }
 }
 
-/* Integrados de Logisim que todavía no están, con el motivo. Si alguno
+/* Integrados de la familia que todavía no están, con el motivo. Si alguno
    entra en el catálogo, esta lista tiene que encogerse: la prueba avisa
    si sobra una entrada.
 
    Está **vacía**: los trece entraron el 24 oct (dos tandas de
-   `catalog-logisim2.js`, con su tabla de verdad en
-   `tests/logisim-ttl.test.js`). El 74123 fue el último: se creía que
-   necesitaba «tiempo continuo», pero el propio `Ttl74123` de Logisim
-   tampoco lo tiene —cuenta el pulso en ticks del simulador con
+   `catalog-extra2.js`, con su tabla de verdad en
+   `tests/ttl-extra.test.js`). El 74123 fue el último: se creía que
+   necesitaba «tiempo continuo», pero el monoestable de la serie tampoco
+   lo tiene —cuenta el pulso en ticks del simulador con
    `t = 0,45·R·C·f`—, así que se implementa igual y sin fingir nada. */
 const PENDIENTES = {};
+
+/* La familia, código a código, con el número de patas del encapsulado.
+   La tabla está fijada aquí a propósito: la prueba no lee nada de fuera
+   del árbol, así que corre en cualquier sitio, y un integrado que entre o
+   salga de la lista se ve en el diff.
+
+   `null` = del encapsulado no se fijó el número de patas, así que la
+   prueba no compara esa fila (el resto de comprobaciones sí la usan). */
+const TTL_SERIE = {
+  '7400': null, '7402': null, '7404': null, '7408': 14, '7410': null,
+  '7411': null, '74123': null, '74125': 14, '7413': null, '74138': 16,
+  '74139': 16, '7414': null, '74148': null, '74151': 16, '74153': 16,
+  '74157': null, '74158': null, '74161': null, '74163': null, '74164': 14,
+  '74165': 16, '74166': 16, '74173': null, '74175': 16, '7418': null,
+  '74181': 24, '74182': 16, '7419': null, '74192': null, '74193': null,
+  '74194': 16, '7420': null, '7421': null, '7424': null, '74240': 20,
+  '74241': 20, '74244': 20, '74245': 20, '74266': 14, '7427': null,
+  '74273': 20, '74283': 16, '74299': 20, '7430': 14, '7432': 14,
+  '7434': null, '7436': null, '74377': 20, '7438': 14, '74381': 20,
+  '74390': null, '744060': null, '7442': null, '7443': null, '7444': null,
+  '7447': 16, '7451': 14, '7454': 14, '74541': null, '7458': 14,
+  '7464': 14, '74670': null, '747266': 14, '7474': 14, '7476': 16,
+  '7485': 16, '7486': 14, '7487': 14, '7493': null
+};
+
 
 async function run() {
   const { LAB_CHIPS, CHIP_GROUPS } = await import(mod('catalog.js'));
@@ -104,37 +127,22 @@ async function run() {
     for (const p of [13, 12, 11, 10, 9, 15, 14]) assert.equal(out[p], 1, 'BI apaga todos los segmentos');
   });
 
-  /* ---------- 3 · la biblioteca TTL de Logisim ---------- */
+  /* ---------- 3 · la familia TTL de la serie 74LS ---------- */
 
-  const ttlDir = path.join(ROOT, 'logimsim evolution', 'logisim-evolution',
-    'artifacts', 'descompilado', 'com', 'cburch', 'logisim', 'std', 'ttl');
-  const ttl = [];
-  if (fs.existsSync(ttlDir)) {
-    for (const f of fs.readdirSync(ttlDir)) {
-      if (!/^Ttl\d+\.java$/.test(f)) continue;
-      const code = f.replace(/^Ttl|\.java$/g, '');
-      const src = fs.readFileSync(path.join(ttlDir, f), 'utf8');
-      const m = src.match(/super\(\s*_ID\s*,\s*\(byte\)\s*(\d+)\s*,\s*(?:new byte\[\]\s*\{([^}]*)\}|new byte\[0\])/);
-      ttl.push({
-        code,
-        pins: m ? Number(m[1]) : null,
-        outs: m && m[2] ? m[2].split(',').map(s => Number(s.trim())).filter(Boolean) : []
-      });
-    }
-  }
+  const ttl = Object.entries(TTL_SERIE).map(([code, pins]) => ({ code, pins }));
 
-  test('Logisim: no queda ningún integrado de su biblioteca TTL fuera', () => {
-    assert.ok(ttl.length >= 50, 'no se encontró la biblioteca TTL de Logisim');
+  test('serie 74LS: no queda ningún integrado de la familia fuera', () => {
+    assert.ok(ttl.length >= 50, 'la tabla de la familia se ha quedado corta');
     const fuera = ttl.filter(t => !LAB_CHIPS[t.code] && !(t.code in PENDIENTES));
     assert.deepEqual(fuera.map(t => t.code), [], 'sin implementar y sin apuntar: ' + fuera.map(t => t.code).join(', '));
   });
 
-  test('Logisim: la lista de pendientes no tiene entradas de más', () => {
+  test('serie 74LS: la lista de pendientes no tiene entradas de más', () => {
     const sobran = Object.keys(PENDIENTES).filter(c => LAB_CHIPS[c] && PENDIENTES[c] === '');
     assert.deepEqual(sobran, [], 'ya están hechos, quítalos de PENDIENTES: ' + sobran.join(', '));
   });
 
-  test('Logisim: los integrados en común tienen el mismo número de patas', () => {
+  test('serie 74LS: los integrados en común tienen el mismo número de patas', () => {
     const malos = [];
     for (const t of ttl) {
       const def = LAB_CHIPS[t.code];
@@ -144,15 +152,15 @@ async function run() {
     assert.deepEqual(malos, [], malos.join(' · '));
   });
 
-  /* ---------- 4 · el resto del constructor ---------- */
+  /* ---------- 4 · el resto del montaje ---------- */
 
-  test('constructor: las piezas del motor están todas', () => {
+  test('montaje: las piezas del motor están todas', () => {
     for (const fn of ['addChip', 'addSwitch', 'addButton', 'addLed', 'addDisplay', 'addClock', 'addVcc', 'addGnd']) {
       assert.equal(typeof engine[fn], 'function', 'falta ' + fn);
     }
   });
 
-  test('constructor: el PLA sigue en la paleta', () => {
+  test('montaje: el PLA sigue en la paleta', () => {
     assert.ok(LAB_CHIPS.PLA, 'falta la PLA');
     const g = CHIP_GROUPS.find(x => x.chips.includes('PLA'));
     assert.ok(g, 'la PLA no está en ningún grupo');

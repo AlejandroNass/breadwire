@@ -19,11 +19,15 @@
 
 import { T } from './i18n.js';
 import { checkAnalog, checkDigital, countIssues } from './erc.js';
-import { buildBom, buildLabBom, bomCsv, bomCount } from './bom.js';
+import { diagnose } from './diagnose.js';
+import { buildBom, buildLabBom, bomCsv, bomCount, estimateBom, shopUrl, shopLocale, setShopLocale } from './bom.js';
 import { toSpice, toKicad } from './export.js';
 import { buildGuide, labGuide, sheetHtml, LEVEL_TEXT } from './guide.js';
 import { PROJECT_EVENT } from '../project-events.js';
 import { lang } from '../i18n.js';
+import { collectProject } from '../project-model.js';
+import { projectLink } from '../share-url.js';
+import { track } from '../metrics.js';
 
 const ICON = {
   check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
@@ -113,6 +117,12 @@ export function initDesignPanel(opts) {
   let issues = [];
   let timer = 0;
   let sig = '';
+  /* Resultado de «Copiar enlace»: se pinta dentro de la pestaña y se
+     borra al cambiar de pestaña o al repintar por un cambio del circuito. */
+  let shareNote = '';
+  /* Diagnóstico guiado (plan 06 · N-04): se calcula al pulsar, no en cada
+     repintado, y se tira cuando el circuito cambia. */
+  let diagnosis = null;
 
   /* ---------- cálculo ---------- */
   function compute() {
@@ -153,10 +163,26 @@ export function initDesignPanel(opts) {
   }
 
   /* ---------- pestañas ---------- */
+  function paintDiagnose() {
+    if (digital) return '';
+    const refs = list => list.map(r => `<button type="button" class="dz-ref" data-refs="${esc(r)}">${esc(r)}</button>`).join('');
+    let html = `<div class="dz-diag"><button type="button" class="dz-btn" data-act="diagnose">` +
+      `${ICON.review}<span>${esc(T(diagnosis ? 'Revisar otra vez' : '¿Por qué no funciona?'))}</span></button>`;
+    if (diagnosis) {
+      html += `<ul class="dz-diag-list">` + diagnosis.checks.map(c =>
+        `<li class="${c.ok ? 'ok' : 'bad'}">${c.ok ? ICON.check : ICON.warning}` +
+        `<span>${esc(T(c.label))}</span>${refs(c.refs)}</li>`
+      ).join('') + '</ul>';
+      if (diagnosis.ok) html += `<p class="dz-note">${esc(T('El circuito pasa las cinco comprobaciones.'))}</p>`;
+    }
+    return html + '</div>';
+  }
+
   function paintReview() {
     if (empty()) return `<p class="dz-empty">${esc(T('Dibuja un circuito y aquí aparecerá su revisión.'))}</p>`;
+    const diagBox = paintDiagnose();
     if (!issues.length) {
-      return `<div class="dz-allgood">${ICON.check}<div><b>${esc(T('Todo en orden'))}</b><p>${esc(T('Ninguna regla encuentra problemas en este circuito.'))}</p></div></div>`;
+      return diagBox + `<div class="dz-allgood">${ICON.check}<div><b>${esc(T('Todo en orden'))}</b><p>${esc(T('Ninguna regla encuentra problemas en este circuito.'))}</p></div></div>`;
     }
     const groups = [['error', T('Errores')], ['warning', T('Avisos')], ['info', T('Notas')]];
     let html = '';
@@ -171,7 +197,7 @@ export function initDesignPanel(opts) {
       });
       html += '</ul>';
     }
-    return html;
+    return diagBox + html;
   }
 
   function bomRows() {
@@ -186,8 +212,24 @@ export function initDesignPanel(opts) {
     if (empty()) return `<p class="dz-empty">${esc(T('Sin piezas todavía.'))}</p>`;
     const rows = bomRows();
     const body = rows.map(r => `<tr class="${r.kind}"><td class="n">${r.qty}</td><td><b>${esc(T(r.name))}</b>${r.value ? ` <span class="dz-val">${esc(T(r.value))}</span>` : ''}<div class="dz-sub">${esc([r.refs.join(', '), T(r.pkg)].filter(Boolean).join(' · '))}</div>${r.note ? `<div class="dz-note">${esc(T(r.note))}</div>` : ''}</td></tr>`).join('');
-    return `<p class="dz-lead">${esc(T('{n} piezas en {g} grupos.', { n: bomCount(rows), g: rows.filter(r => r.kind === 'part').length }))}</p>
+    const est = estimateBom(rows);
+    const shop = est.lines.map(r => {
+      const label = [r.buy + ' ×', T(r.name), r.value && r.value !== r.name ? esc(T(r.value)) : '']
+        .filter(Boolean).join(' ');
+      const price = r.line == null ? esc(T('Precio no disponible')) : est.money(r.line);
+      return `<li><span>${label}</span><span class="dz-shop-price">${price} · ` +
+        `<a href="${esc(shopUrl({ ...r, name: T(r.name) }))}" target="_blank" rel="noopener">${esc(T('Buscar'))}</a></span></li>`;
+    }).join('');
+    const otraMoneda = est.locale === 'co' ? T('Ver los precios en euros') : T('Ver los precios en pesos colombianos');
+    return `<p class="dz-lead">${esc(T('{n} piezas en {g} grupos.', { n: bomCount(rows), g: rows.filter(r => r.kind === 'part').length }))}` +
+      ` · ≈ ${est.money(est.total)}</p>
       <table class="dz-bom"><tbody>${body}</tbody></table>
+      <details class="dz-shop">
+        <summary>${esc(T('Lista de la compra (con margen)'))} · ≈ ${est.money(est.total)}</summary>
+        <ul>${shop}</ul>
+        <p class="dz-note">${esc(T('Precios orientativos; no incluyen envío.'))}</p>
+        <p class="dz-note"><button type="button" class="dz-link" data-act="shop-locale">${esc(otraMoneda)}</button></p>
+      </details>
       <div class="dz-actions">
         <button type="button" class="dz-btn primary" data-act="csv">${ICON.download}<span>${esc(T('Descargar CSV'))}</span></button>
         <button type="button" class="dz-btn" data-act="csv-supplier" title="${esc(T('Columnas Comment, Designator y Footprint, las que piden los servicios de montaje'))}">${ICON.download}<span>${esc(T('CSV para montaje'))}</span></button>
@@ -215,7 +257,8 @@ export function initDesignPanel(opts) {
       <ol class="dz-steps">${preview}</ol>${more}
       <div class="dz-actions">
         <button type="button" class="dz-btn primary" data-act="sheet">${ICON.open}<span>${esc(T('Abrir hoja del proyecto'))}</span></button>
-      </div>`;
+      </div>
+      <p class="dz-note">${esc(T('Comparte el proyecto con «Copiar enlace»: viaja comprimido y no hace falta cuenta.'))}</p>`;
   }
 
   function paintExport() {
@@ -249,9 +292,11 @@ export function initDesignPanel(opts) {
     const scroll = panel.querySelector('.dz-body');
     const top = scroll && panel.dataset.tab === tab ? scroll.scrollTop : 0;
     panel.innerHTML = `<header class="dz-head"><h2>${esc(T('Diseño'))}</h2>
+        <button type="button" class="dz-x dz-share" data-act="share" title="${esc(T('Copiar enlace'))}" aria-label="${esc(T('Copiar enlace'))}">${ICON.open}</button>
         <button type="button" class="dz-x" data-act="close" title="${esc(T('Cerrar'))}" aria-label="${esc(T('Cerrar'))}">${ICON.close}</button></header>
       <div class="dz-tabs" role="tablist" aria-label="${esc(T('Diseño'))}">${tabs}</div>
-      <div class="dz-body" id="dzBody" role="tabpanel" aria-labelledby="dzTab-${tab}">${body}</div>`;
+      <div class="dz-body" id="dzBody" role="tabpanel" aria-labelledby="dzTab-${tab}">
+        ${shareNote ? `<p class="dz-note dz-share-note" role="status">${esc(shareNote)}</p>` : ''}${body}</div>`;
     panel.dataset.tab = tab;
     const nb = panel.querySelector('.dz-body');
     if (nb) nb.scrollTop = top;
@@ -274,6 +319,7 @@ export function initDesignPanel(opts) {
     const next = signature();
     if (!force && next === sig) return;
     sig = next;
+    diagnosis = null;
     paintChip();
     paintPanel();
   }
@@ -302,6 +348,7 @@ export function initDesignPanel(opts) {
     if (!t || !panel.contains(t)) return;
     if (t.dataset.tab) {
       tab = t.dataset.tab;
+      shareNote = '';
       try { localStorage.setItem('wireboard.design.tab.v1', tab); } catch (_) {}
       paintPanel();
       const cur = panel.querySelector('.dz-tab.on');
@@ -312,18 +359,79 @@ export function initDesignPanel(opts) {
     const act = t.dataset.act;
     if (act === 'close') { setOpen(false); chip.focus(); return; }
     const base = fileBase(title());
-    if (act === 'csv') download(base + '-materiales.csv', bomCsv(bomRows(), 'generic', { label: T }), 'text/csv;charset=utf-8');
-    if (act === 'csv-supplier') download(base + '-bom-montaje.csv', bomCsv(bomRows(), 'supplier', { label: T }), 'text/csv;charset=utf-8');
-    if (act === 'spice') download(base + '.cir', toSpice(data.netlist, { resOhms: values.resOhms, ledVf: values.ledVf, label: T, title: title() }).text);
-    if (act === 'kicad') download(base + '.net', toKicad(data.netlist, { resOhms: values.resOhms, title: title() }).text);
+    if (act === 'csv') { download(base + '-materiales.csv', bomCsv(bomRows(), 'generic', { label: T }), 'text/csv;charset=utf-8'); track('proyecto_exportado', { format: 'csv' }); }
+    if (act === 'csv-supplier') { download(base + '-bom-montaje.csv', bomCsv(bomRows(), 'supplier', { label: T }), 'text/csv;charset=utf-8'); track('proyecto_exportado', { format: 'csv-montaje' }); }
+    if (act === 'spice') { download(base + '.cir', toSpice(data.netlist, { resOhms: values.resOhms, ledVf: values.ledVf, label: T, title: title() }).text); track('proyecto_exportado', { format: 'spice' }); }
+    if (act === 'kicad') { download(base + '.net', toKicad(data.netlist, { resOhms: values.resOhms, title: title() }).text); track('proyecto_exportado', { format: 'kicad' }); }
     if (act === 'sheet') {
       const html = sheetHtml(guide(), { label: T, lang: lang(), issueText });
       const url = URL.createObjectURL(new Blob([html], { type: 'text/html;charset=utf-8' }));
       const w = window.open(url, '_blank');
       if (!w) download(base + '-hoja.html', html, 'text/html;charset=utf-8');
       setTimeout(() => URL.revokeObjectURL(url), 60000);
+      track('proyecto_exportado', { format: 'hoja' });
+    }
+    if (act === 'share') copyShareLink();
+    /* La lista de la compra en pesos colombianos o en euros (N-05,
+       revisión 26 oct): se guarda y se repinta. */
+    if (act === 'shop-locale') {
+      setShopLocale(shopLocale() === 'co' ? 'es' : 'co');
+      paintPanel();
+    }
+    if (act === 'diagnose') {
+      try { diagnosis = diagnose(data.netlist); } catch (_) { diagnosis = null; }
+      paintPanel();
     }
   });
+
+  /* Copiar el enlace del proyecto (plan 06 · N-10). El portapapeles puede
+     faltar (http sin localhost, permisos): se intenta el API moderno y,
+     si no, el `textarea` clásico. Nunca se deja al usuario sin respuesta. */
+  async function copyShareLink() {
+    try {
+      const project = collectProject(digital ? 'digital' : 'analog');
+      if (!project || project.empty) {
+        shareNote = T('Este proyecto está vacío.');
+        paintPanel();
+        return;
+      }
+      const link = await projectLink(project);
+      /* Asa para las sondas y para depurar: el enlace generado, sin
+         depender del permiso del portapapeles. */
+      panel.dataset.shareLink = link;
+      let copied = false;
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(link);
+          copied = true;
+        }
+      } catch (_) { copied = false; }
+      if (!copied) copied = legacyCopy(link);
+      shareNote = copied
+        ? T('Enlace copiado: cualquiera con él puede ver el circuito.')
+        : link;
+    } catch (err) {
+      shareNote = err && err.code === 'TOO_LONG'
+        ? T('El proyecto no cabe en un enlace; descárgalo como archivo.')
+        : T('No se pudo copiar el enlace.');
+    }
+    paintPanel();
+  }
+
+  function legacyCopy(text) {
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      const ok = document.execCommand && document.execCommand('copy');
+      ta.remove();
+      return !!ok;
+    } catch (_) { return false; }
+  }
 
   /* Pulsar el texto de un aviso también lleva a sus piezas. */
   panel.addEventListener('dblclick', e => {

@@ -14,6 +14,7 @@
 import { LED_COLORS } from './model.js';
 import { compValue, compMeasure, resistorBands, fmtV, meterText } from './format.js';
 import { netColor } from './schematic.js';
+import { wireCurrents, flowDuration } from './flow.js';
 
 const BOARD_BG = '#0d4a38';
 const BOARD_BG2 = '#0a3b2d';
@@ -55,7 +56,8 @@ function body2d(comp, lead, reading) {
     case 'isource': {
       out.push(`<path class="ld" d="M${-L} 0h${L - 28}M28 0h${L - 28}"/>`);
       out.push('<circle cx="0" cy="0" r="28" fill="#1f2937" stroke="#4b5563" stroke-width="1.6"/>');
-      out.push('<path d="M-10 0h20M6-6 14 0 6 6" fill="none" stroke="#93c5fd" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>');
+      /* La flecha apunta a la pata 0, por donde sale la corriente. */
+      out.push('<path d="M10 0h-20M-6-6-14 0-6 6" fill="none" stroke="#93c5fd" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>');
       break;
     }
     case 'diode': {
@@ -159,6 +161,11 @@ export function createView2d(svgEl) {
     }
 
     let wires = '';
+    /* La corriente moviéndose por los cables (plan 08 · C-10), igual que
+       en el esquemático: el mismo reparto por cable (flow.js) y el mismo
+       botón «Corriente». */
+    const flows = state.showFlow !== false && res ? wireCurrents(state.circuit, res) : null;
+    let flowOut = '';
     lay.routes.forEach((r, i) => {
       let color = '#8fb8a8';
       if (res && res.nets) {
@@ -167,7 +174,14 @@ export function createView2d(svgEl) {
       }
       wires += `<path d="${pointsToPath(r.points)}" fill="none" stroke="${color}"
         stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" opacity=".95"/>`;
+      const amps = flows ? flows.get(r.wire.id) : undefined;
+      const dur = amps != null ? flowDuration(amps) : 0;
+      if (dur) {
+        const pts = amps >= 0 ? r.points : r.points.slice().reverse();
+        flowOut += `<path class="wire-flow" d="${pointsToPath(pts)}" style="--flow-dur:${dur}s"/>`;
+      }
     });
+    wires += flowOut;
 
     let bodies = '';
     for (const it of lay.items) {

@@ -1,9 +1,9 @@
 /* VHDL del circuito del plano.
 
-   Lo que hace Logisim con «Generar ficheros de simulación VHDL» es escribir
-   una descripción de hardware del circuito para llevarla a un sintetizador
-   (Vivado, Quartus). Esto es lo mismo, con la misma limitación que tiene
-   Logisim: **no todas las piezas se pueden describir**. Un multiplexor o un
+   «Generar ficheros de simulación VHDL» es escribir una descripción de
+   hardware del circuito para llevarla a un sintetizador (Vivado, Quartus).
+   Esto es lo mismo, con la misma limitación de siempre: **no todas las
+   piezas se pueden describir**. Un multiplexor o un
    sumador son una expresión; un registro es un proceso con reloj; un
    integrado TTL de 74 series tendría que traer su propia biblioteca. Aquí se
    traduce lo que se puede traducir y **se dice qué se quedó fuera**, en vez

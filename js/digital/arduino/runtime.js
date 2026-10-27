@@ -7,20 +7,19 @@
    ese reloj y `millis()` lo lee. Así un sketch hace siempre lo mismo,
    vaya rápido o lento la pestaña.
 
-   Lo que se tomó de CRUMB (`MicroController`, `MCElement`) y lo que se
-   cambió a propósito:
+   Cómo se comporta el micro, y en qué se separa de un intérprete de
+   Arduino al uso:
 
-     · Igual: el sketch es una corrutina con un presupuesto de pasos por
-       fotograma (`frameSteps`), para que un `while(1)` no congele la
-       página; los pines de salida mandan sobre su red y los de entrada
-       la leen; D2 y D3 son las dos interrupciones externas.
-     · Distinto: CRUMB cuenta `millis()` con un cronómetro de pared y su
-       `micros()` es `ms·1000` (resolución de 1 ms); aquí los dos salen
-       del reloj del micro (`micros()` de 4 en 4 µs, como el Uno). CRUMB
-       trunca `delay()` a `short` (más de 32,7 s se vuelve negativo);
-       aquí no. Y sus modos FALLING/RISING están invertidos y LOW
-       dispara en alto (`CheckInterrupts`); aquí son los de la hoja de
-       datos y se despachan solos, sin llamar a nada desde el sketch.
+     · La corrutina: el sketch es una corrutina con un presupuesto de
+       pasos por fotograma (`frameSteps`), para que un `while(1)` no
+       congele la página; los pines de salida mandan sobre su red y los
+       de entrada la leen; D2 y D3 son las dos interrupciones externas.
+     · El reloj: un cronómetro de pared daría un `millis()` real y un
+       `micros()` de 1 ms de resolución; aquí los dos salen del reloj del
+       micro (`micros()` de 4 en 4 µs, como el Uno). Tampoco se trunca
+       `delay()` a `short` (más de 32,7 s se volvería negativo). Y los
+       modos FALLING/RISING son los de la hoja de datos —LOW no dispara
+       en alto— y se despachan solos, sin llamar a nada desde el sketch.
 
    El micro no sabe de redes: pide a quien lo monta (`io`) que escriba o
    lea una pata. El laboratorio resuelve el circuito en cada escritura,

@@ -60,7 +60,7 @@ html header .sim-brand + .dig-beta ~ .hdr-settings{margin-left:auto}
 .step-tabs .step-tab:hover{color:var(--text)}
 .step-tabs .step-tab[aria-current="page"]{
   background:linear-gradient(180deg,rgba(var(--accent-rgb),.2),rgba(var(--accent-rgb),.07));
-  color:var(--accent);
+  color:var(--accent-ink);
   box-shadow:inset 0 0 0 1px rgba(var(--accent-rgb),calc(.3 * var(--glow,1)));
 }
 .step-tabs .step-tab:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
@@ -93,3 +93,41 @@ html #toolbar > .step-tabs{position:absolute;right:12px;top:9px}
 @media (max-width:980px){
   #palette > .step-tabs{position:static;margin:10px auto 2px}
 }
+
+/* ============================================================
+   Insertado en otra web (`?embed=1`, js/embed.js)
+   Sólo el circuito: fuera la cabecera, la paleta y los atajos; el
+   enlace «Abrir en breadwire» va abajo a la derecha.
+   ============================================================ */
+html.bw-embed .sim-head,
+html.bw-embed .sim-pal,
+html.bw-embed .sim-status .keys,
+html.bw-embed #btnEmbed{display:none !important}
+html.bw-embed .sim-body{grid-template-columns:minmax(0,1fr) 270px !important}
+@media (max-width:860px){html.bw-embed .sim-body{grid-template-columns:1fr !important}}
+.bw-embed-open{
+  position:fixed;right:12px;bottom:40px;z-index:70;
+  padding:7px 12px;border-radius:999px;text-decoration:none;
+  font:600 12.5px var(--sans);color:var(--on-accent,#fff);background:var(--accent);
+  box-shadow:0 6px 18px rgba(0,0,0,.3);
+}
+.bw-embed-open:hover{filter:brightness(1.08)}
+.bw-embed-dlg{
+  width:min(560px,92vw);padding:18px 20px;border-radius:14px;
+  color:var(--text);background:var(--glass-solid);border:1px solid var(--glass-border-hi);
+  box-shadow:0 24px 60px rgba(0,0,0,.45);
+}
+.bw-embed-dlg::backdrop{background:rgba(0,0,0,.5)}
+.bw-embed-dlg h2{margin:0 0 6px;font:600 17px var(--sans)}
+.bw-embed-dlg p{margin:0 0 10px;font-size:13px;line-height:1.5;color:var(--text-dim)}
+.bw-embed-dlg textarea{
+  width:100%;box-sizing:border-box;padding:10px;border-radius:9px;resize:vertical;
+  font:500 12px var(--mono);color:var(--text);background:var(--canvas-paper);border:1px solid var(--border);
+}
+.bw-embed-note:empty{display:none}
+.bw-embed-acts{display:flex;gap:8px;justify-content:flex-end;margin-top:6px}
+.bw-embed-acts button{
+  min-height:36px;padding:0 14px;border-radius:9px;cursor:pointer;font:600 13px var(--sans);
+  color:var(--text);background:var(--glass-control);border:1px solid var(--glass-border);
+}
+.bw-embed-acts .bw-embed-copy{color:var(--on-accent,#fff);background:var(--accent);border-color:transparent}

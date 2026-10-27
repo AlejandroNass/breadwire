@@ -2,8 +2,7 @@
 
 // Run: node tests/rotate.test.js
 //
-// Giro y espejo de las piezas del esquemático (lo que en Logisim son R,
-// Mayús+R y los dos Flip).
+// Giro y espejo de las piezas del esquemático (R, Mayús+R y los dos Flip).
 //
 // Lo que se comprueba, y por qué:
 //

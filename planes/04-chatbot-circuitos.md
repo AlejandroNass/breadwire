@@ -357,3 +357,4 @@ return best attempt with warnings
   color normalizado y patas ordenadas. Prueba de regresión en
   `tests/bot.test.js` (69 ok). Medido en Chrome con el panel real: verde
   `#6fbf8b`, rojo `#e5675c`, ámbar `#e5b45f`.
+- 2026-10-26 (noche, verificación): B-09 ya no está bloqueado: el puente entre el circuito del Simulador y el netlist existe y está probado (`js/analog/convert.js`, plan 07 · E-03, 15 ok). Sigue sin hacer: `js/bot/facts.js` manda piezas, alimentación y ERC, pero aún no tensiones de nodo. B-10, B-11 y B-12 siguen sin hacer (comprobado: no hay WebLLM ni límite por usuario; el de `api/_lib/store.js` es por día y global).

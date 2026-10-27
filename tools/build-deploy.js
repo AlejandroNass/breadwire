@@ -2,9 +2,9 @@
    breadwire · build para publicar
    ------------------------------------------------------------
    Genera `dist/`: una copia de la aplicación lista para subir a
-   Vercel, con **translator.js ofuscado**. Las fuentes del proyecto
-   no se tocan nunca: el original sigue legible para trabajar y para
-   las pruebas.
+   Vercel, con **translator.js ofuscado si el ofuscador está
+   disponible**. Las fuentes del proyecto no se tocan nunca: el
+   original sigue legible para trabajar y para las pruebas.
 
    Qué hace:
      · ofusca translator.js  →  dist/translator.js
@@ -12,13 +12,19 @@
      · NO copia nada más: ni .workbuddy-ai/, ni tests/, ni bench/,
        ni medidor-desfase/, ni documentación
 
-   Cómo se usa (una vez instalado el ofuscador):
+   Cómo se usa:
 
-     cd <carpeta de trabajo de node>
-     npm install javascript-obfuscator
+     node tools/build-deploy.js          # publica; ofusca si puede
 
-     NODE_PATH=<carpeta de trabajo de node>/node_modules \
-       node tools/build-deploy.js
+   `javascript-obfuscator` es OPCIONAL (plan 05 · U-08): si no está
+   instalado, el build copia `translator.js` tal cual y lo avisa. La
+   ofuscación protege poco —cualquiera puede ejecutar la app y ver qué
+   hace— y no puede ser la razón de que un CI no sepa publicar. Para
+   ofuscar de verdad, con el paquete instalado:
+
+     NODE_PATH=<carpeta de node>/node_modules node tools/build-deploy.js
+
+   `--no-obfuscate` fuerza la copia legible aunque el paquete esté.
 
    Después se sube `dist/` a Vercel (o se arrastra la carpeta).
 
@@ -44,7 +50,11 @@
 
 const fs = require('fs');
 const path = require('path');
-const JavaScriptObfuscator = require('javascript-obfuscator');
+
+/* El ofuscador NO es una dependencia del proyecto: vive en el espacio de
+   trabajo de node de este equipo. Si falta, se publica igual sin él. */
+let JavaScriptObfuscator = null;
+try { JavaScriptObfuscator = require('javascript-obfuscator'); } catch (_) { /* opcional */ }
 
 const root = path.resolve(__dirname, '..');
 const dist = path.join(root, 'dist');
@@ -63,8 +73,9 @@ const dist = path.join(root, 'dist');
    páginas; sin el archivo, «Iniciar sesión» daría 404 en producción.
    `projects.html` y las dos legales, por lo mismo: son destinos enlazados
    desde la cuenta y desde la pantalla de entrada. */
-const FILES = ['start.html','home.html','index.html','protoboard.html','protoboard3d.html','simulador.html','digital.html','login.html','projects.html','privacidad.html','condiciones.html','breadwire-logo.svg','vercel.json','llms.txt','ai-info.md'];
-const DIRS = ['css', 'js', 'vendor', 'api', 'ejemplos'];
+const FILES = ['start.html','home.html','index.html','protoboard.html','protoboard3d.html','simulador.html','digital.html','login.html','projects.html','privacidad.html','condiciones.html','breadwire-logo.svg','vercel.json','llms.txt','ai-info.md','manifest.webmanifest','sw.js'];
+/* `icons/` viaja con el manifest: sin los PNG, la PWA no es instalable. */
+const DIRS = ['css', 'js', 'vendor', 'api', 'ejemplos', 'img', 'icons', 'formato'];
 
 function copyDir(from, to) {
   fs.mkdirSync(to, { recursive: true });
@@ -116,6 +127,7 @@ if (!PERFILES[perfil]) {
    `dist/` (vaciarlo lo deja sin archivos a media faena) y para no tirar
    doscientos archivos que se van a volver a escribir igual. */
 const keep = process.argv.includes('--keep');
+const noObfuscate = process.argv.includes('--no-obfuscate') || !JavaScriptObfuscator;
 
 const OPTIONS = {
   target: 'browser',
@@ -173,18 +185,34 @@ function main() {
     fs.mkdirSync(dist, { recursive: true });
   }
 
-  /* 1) translator.js ofuscado */
+  /* 1) translator.js: ofuscado si se puede, copiado si no */
   const original = fs.readFileSync(path.join(root, 'translator.js'), 'utf8');
-  const obfuscated = JavaScriptObfuscator.obfuscate(original, OPTIONS).getObfuscatedCode();
-  fs.writeFileSync(path.join(dist, 'translator.js'), obfuscated, 'utf8');
+  let published = original;
+  if (noObfuscate) {
+    console.warn('aviso: sin ofuscar translator.js ' +
+      (noObfuscate && JavaScriptObfuscator ? '(--no-obfuscate)' : '(no se encontró javascript-obfuscator)'));
+  } else {
+    published = JavaScriptObfuscator.obfuscate(original, OPTIONS).getObfuscatedCode();
+  }
+  fs.writeFileSync(path.join(dist, 'translator.js'), published, 'utf8');
 
   /* 2) el resto, tal cual */
   FILES.forEach(f => fs.copyFileSync(path.join(root, f), path.join(dist, f)));
   DIRS.forEach(d => copyDir(path.join(root, d), path.join(dist, d)));
 
+  /* 3) la VERSION del service worker sale del contenido publicado:
+     cualquier cambio en dist/ la sube sola, y quien tenga la app
+     instalada recibe el JavaScript nuevo en la siguiente visita, sin
+     que nadie tenga que acordarse de editar sw.js (revisión 26 oct,
+     plan 06 · N-15). */
+  const swv = require('./sw-version.cjs');
+  const swVersion = swv.stamp(path.join(dist, 'sw.js'), swv.deriveVersion(dist));
+
   const kb = n => (n / 1024).toFixed(1) + ' KB';
   console.log('dist/ listo  (perfil: ' + perfil + (keep ? ', sin vaciar' : '') + ')');
-  console.log('  translator.js  ' + kb(Buffer.byteLength(original)) + '  →  ' + kb(Buffer.byteLength(obfuscated)));
+  console.log('  translator.js  ' + kb(Buffer.byteLength(original)) + '  →  ' +
+    kb(Buffer.byteLength(published)) + (noObfuscate ? '  (sin ofuscar)' : '  (ofuscado)'));
+  console.log('  sw.js          VERSION = ' + swVersion + ' (del contenido publicado)');
   console.log('  copiados       ' + FILES.concat(DIRS).join(', '));
   console.log('  excluidos      .workbuddy-ai/, tests/, bench/, medidor-desfase/, docs/, *.md, esquema1.json');
 }

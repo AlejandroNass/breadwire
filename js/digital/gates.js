@@ -11,9 +11,8 @@
       los pines 1, 2 y 3, y un 7402 (que tiene otra disposición) en
       los pines 2, 3 y 1.
 
-   Fuente de los pinouts: Floyd, «Fundamentos de sistemas digitales»,
-   apéndice; Tocci, «Sistemas digitales», cap. 5; y las hojas de
-   datos de Texas Instruments de la serie 74LS.
+   Fuente de los pinouts: la hoja de datos de cada integrado y el
+   patillaje estandar de la serie 74LS.
    ============================================================ */
 
 /* ---------- 1. Compuertas ---------- */

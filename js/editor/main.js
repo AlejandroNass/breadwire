@@ -7,7 +7,9 @@ import { initPalette, renderPalette } from './palette.js';
 import { initPanel } from './panel.js';
 import { initPersistence, load, save } from './persistence.js';
 import { initHelp } from '../help.js';
-import { initI18n } from '../i18n.js';
+import { initI18n, t } from '../i18n.js';
+import { loadDivider, loadExample } from './examples.js';
+import { state } from './state.js';
 import { maybeStartTutorial } from '../tutorial.js';
 import { initTheme } from '../theme.js';
 import { initViewport } from './viewport.js';
@@ -36,10 +38,50 @@ refresh();
 save();
 syncHistoryUI();
 
+/* Entrar con un ejemplo ya cargado (plan 09 · IF-01): la portada enlaza
+   a `index.html?ejemplo=led&ir=3d`. El ejemplo se carga por el mismo
+   camino que el menú «Archivo» (así se guardan el esquema y el netlist)
+   y, con `ir=3d` o `ir=2d`, se salta al montaje (lo usan la portada y
+   la tarjeta de la protoboard vacía, IF-03). Si ya había un esquema, se
+   pregunta antes de pisarlo. */
+const entrada = (() => {
+  const q = new URLSearchParams(location.search);
+  const cargar = { led: loadExample, divisor: loadDivider }[q.get('ejemplo')];
+  if (!cargar) return null;
+  history.replaceState(null, '', location.pathname);
+  if (state.locked) return null;
+  if (state.comps.length && !window.confirm(t('Se reemplazará el proyecto que tienes abierto. ¿Continuar?'))) return null;
+  cargar();
+  save();
+  return { '3d': 'protoboard3d.html', '2d': 'protoboard.html' }[q.get('ir')] || null;
+})();
+if (entrada) location.replace(entrada);
+
+/* Botones de la tarjeta del lienzo vacío (plan 09 · IF-03). */
+const vacia = document.getElementById('emptyStart');
+if (vacia) {
+  vacia.addEventListener('click', ev => {
+    const b = ev.target.closest('[data-empty]');
+    if (!b) return;
+    const accion = b.dataset.empty;
+    if (accion === 'led') loadExample();
+    else if (accion === 'divisor') loadDivider();
+    else if (accion === 'bot') {
+      import('../bot/mount.js').then(m => m.openAssistant()).catch(e => console.warn('[breadwire] asistente:', e && e.message));
+    } else if (accion === 'draw') {
+      state.emptyDismissed = true;
+      refresh();
+      const buscar = document.getElementById('paletteSearch');
+      if (buscar) buscar.focus();
+    }
+  });
+}
+
 /* Tutorial de bienvenida: solo la PRIMERA vez que se entra al traductor
    de esquemático. Se abre al final del arranque, cuando la interfaz ya
-   está montada, para poder señalar los elementos reales. */
-maybeStartTutorial('schematic');
+   está montada, para poder señalar los elementos reales. Si se va a
+   saltar al 3D, no se abre aquí: se vería un instante y desaparecería. */
+if (!entrada) maybeStartTutorial('schematic');
 
 /* Revisión del diseño, materiales y exportar (plan 03). Se carga aparte:
    si fallara, el editor sigue entero. */

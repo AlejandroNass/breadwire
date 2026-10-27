@@ -1,7 +1,7 @@
 /* Sonda de TODAS las entradas de menú del entorno digital, una por una.
 
-   La tabla de `logisim-menu.js` dice en qué estado está cada entrada de
-   Logisim, y `tests/logisim-menus.test.js` comprueba que la tabla está
+   La tabla de `menu-tree.js` dice en qué estado está cada entrada, y
+   `tests/menu-tree.test.js` comprueba que la tabla está
    completa y que cada acción «hecho» tiene su `case` en el despachador.
    Lo que ninguna de las dos puede comprobar es lo que pasa al PULSARLA:
    que la barra la pinte, que el clic llegue, y que no reviente ni
@@ -82,9 +82,9 @@ async function pulsar(page, item) {
   /* ---------- 1 · la tabla y la barra ---------- */
 
   const stats = await page.evaluate(() => window.__bwmenu.stats());
-  check('la tabla tiene las 69 entradas de Logisim', stats.total === 69, JSON.stringify(stats));
-  check('59 se pueden pulsar', stats.hecho === 59, 'son ' + stats.hecho);
-  check('10 no aplican, con su motivo', stats.na === 10, 'son ' + stats.na);
+  check('la tabla tiene las 58 entradas de menú', stats.total === 58, JSON.stringify(stats));
+  check('las 58 se pueden pulsar', stats.hecho === 58, 'son ' + stats.hecho);
+  check('ninguna queda apagada como «no aplica»', stats.na === 0, 'son ' + stats.na);
 
   const items = await page.evaluate(() => window.__bwmenu.items());
   const menus = await page.evaluate(() =>
@@ -115,8 +115,8 @@ async function pulsar(page, item) {
     filas += r ? r.total : 0;
     apagadas += r ? r.na : 0;
   }
-  check('entre los cinco menús salen las 69 filas', filas === 69, 'salen ' + filas);
-  check('y las 10 apagadas son las declaradas', apagadas === 10, 'salen ' + apagadas);
+  check('entre los cinco menús salen las 58 filas', filas === 58, 'salen ' + filas);
+  check('y ninguna sale apagada', apagadas === 0, 'salen ' + apagadas);
 
   /* ---------- 2 · cada entrada «hecho», pulsada ---------- */
 
@@ -138,6 +138,46 @@ async function pulsar(page, item) {
   }
   check(`las ${hechas.length} entradas con acción se pulsan y hacen algo`, rotas.length === 0,
     rotas.join('\n        '));
+
+  /* ---------- 2 bis · «Acerca de» dice qué versión es ---------- */
+
+  /* La versión está en `APP_VERSION`, dentro de `app.js`, y en ningún otro
+     sitio del código. Se lee de ahí —y no se escribe aquí otra vez— para que
+     la sonda no se quede con una copia vieja el día que se suba la versión. */
+  const srcApp = fs.readFileSync(
+    require('node:path').join(__dirname, '..', 'js', 'digital', 'app.js'), 'utf8');
+  const mVer = srcApp.match(/APP_VERSION\s*=\s*'([^']+)'/);
+  check('«APP_VERSION» está declarada una sola vez en app.js', !!mVer,
+    mVer ? '' : 'no encuentro `APP_VERSION = \'…\'`');
+
+  await ir();
+  await abrirMenu(page, 'help');
+  await page.click('#digMenu .mb-item[data-item="about"]');
+  await page.waitForTimeout(200);
+  const about = await page.evaluate(() => {
+    const d = window.__bwmenu && window.__bwmenu.bar && window.__bwmenu.bar.dialog;
+    if (!d || !d.isOpen()) return null;
+    const b = d.body();
+    return {
+      texto: b.textContent || '',
+      filas: b.querySelectorAll('tr').length,
+      vacias: [...b.querySelectorAll('td')].filter(td => !td.textContent.trim()).length
+    };
+  });
+  check('«Acerca de» abre su diálogo', !!about);
+  if (about) {
+    check('el diálogo dice la versión de la app',
+      !!mVer && about.texto.includes(mVer[1]), about.texto.slice(0, 90));
+    /* Cuatro filas: entradas, hechas, integrados y piezas. La de «no
+       aplican» sólo sale si hay alguna (hoy ninguna). */
+    check('y trae la tabla de cobertura sin celdas vacías',
+      about.filas >= 4 && about.vacias === 0,
+      about.filas + ' filas, ' + about.vacias + ' celdas vacías');
+  }
+  await page.evaluate(() => {
+    const d = window.__bwmenu && window.__bwmenu.bar && window.__bwmenu.bar.dialog;
+    if (d && d.isOpen()) d.close();
+  });
 
   /* Los submenús dinámicos: se despliegan y traen filas (o su aviso). */
   await ir();

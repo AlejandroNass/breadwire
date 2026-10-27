@@ -912,15 +912,16 @@ de esquemático») y vive en `simulador.html`. No comparte estado ni código con
 sigue funcionando igual. Lo único que reutiliza es `css/theme.css` (tema y
 acento), `js/i18n.js` (idioma) y el logotipo.
 
-La teoría sale de la carpeta `libros/` del proyecto:
+La teoría son las leyes y los modelos de siempre, sin más fuente que la
+formulación:
 
-| Tema | Libro | Uso en el código |
+| Tema | Formulación | Uso en el código |
 | --- | --- | --- |
-| Ley de Ohm, serie y paralelo | Floyd, *Principios de circuitos eléctricos*, cap. 2-7 | resistencias y medidas de `solver.js` |
-| Análisis de nodos | Floyd cap. 9 · Hayt, *Análisis de circuitos*, cap. 4 | planteamiento MNA |
-| Diodo (Shockley) | Malvino, *Principios de electrónica*, cap. 3 | `diodeI` / `diodeG` |
-| Circuitos con diodos y LED | Malvino cap. 4 | tensión directa por color y `Rs` |
-| Código de colores | Floyd, apéndice A | bandas reales en la vista 2D |
+| Ley de Ohm, serie y paralelo | V = I·R; en serie se suman las R, en paralelo las G | resistencias y medidas de `solver.js` |
+| Análisis de nodos | MNA: A·x = z, Gauss con pivoteo parcial | planteamiento MNA |
+| Diodo | Shockley: I = Is·(e^(V/(n·Vt)) − 1) | `diodeI` / `diodeG` |
+| Circuitos con diodos y LED | tensión directa nominal por color | tensión directa por color y `Rs` |
+| Código de colores | IEC 60062: bandas de valor y tolerancia | bandas reales en la vista 2D |
 
 ```mermaid
 flowchart TB

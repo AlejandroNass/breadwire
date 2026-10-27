@@ -3,6 +3,7 @@ import { autoFitBoard, initConfiguration, loadBoardConfig } from './configuratio
 import { initControls, initNotices, initPointerInteraction } from './interaction.js';
 import { initPersistence } from './persistence.js';
 import { build } from './rendering.js';
+import { state } from './state.js';
 import { initHelp } from '../help.js';
 import { initI18n } from '../i18n.js';
 import { initTheme } from '../theme.js';
@@ -19,6 +20,17 @@ initNotices();
 initViewport();
 initPointerInteraction();
 initAssemblyGuide();
+/* Vista «Sólo conexiones» (plan 08 · C-08): la placa se oculta y cada red
+   pasa a ser una estrella de un color con sus patas. Es un estado de la
+   vista, no del proyecto: no se guarda ni cambia el montaje. */
+const btnNetView = document.getElementById('btnNetView');
+if (btnNetView) {
+  btnNetView.addEventListener('click', () => {
+    state.netView = !state.netView;
+    btnNetView.setAttribute('aria-pressed', String(state.netView));
+    build();
+  });
+}
 initControls();
 initConfiguration();
 

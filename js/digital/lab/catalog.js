@@ -28,12 +28,12 @@
    vive en su propio archivo: es la misma tabla, sólo que partida para
    que cada mitad se pueda leer de una vez. */
 import { MORE_CHIPS } from './catalog-more.js';
-/* Los integrados que sólo tiene la biblioteca TTL de Logisim-evolution.
+/* Los integrados de la biblioteca TTL ampliada.
    Van aparte para no mezclarlos con los 88, que están cotejados con la
    hoja de datos del fabricante. */
-import { LOGISIM_CHIPS } from './catalog-logisim.js';
-/* La segunda tanda de Logisim: los doce que faltaban de verdad. */
-import { LOGISIM2_CHIPS } from './catalog-logisim2.js';
+import { EXTRA_CHIPS } from './catalog-extra.js';
+/* La segunda tanda: los doce que faltaban de verdad. */
+import { EXTRA2_CHIPS } from './catalog-extra2.js';
 /* El patillaje del fabricante, por encima de todo lo anterior (ver
    `datasheet.js`): la lógica no cambia, las patas van donde dice el
    datasheet. */
@@ -121,7 +121,7 @@ const BCD_SEGS = {
 };
 
 /* Decodificador BCD → 7 segmentos activo a 0. El orden de prioridad es el
-   de Logisim (`DisplayDecoder.computeDisplayDecoderOutputs`): BI apaga,
+   del decodificador: BI apaga,
    LT enciende todo y RBI apaga **sólo** cuando el dígito es 0, que es lo
    que encadena el borrado de ceros a la izquierda entre varios dígitos.
    La pata BI/RBO es bidireccional: cuando RBI pide borrar un cero, esa
@@ -192,7 +192,7 @@ const BASE_CHIPS = {
   '7486': { name: '74LS86', title: 'Cuádruple XOR de 2 entradas', ...QUAD2('xor') },
   /* El 74386 no es un 7486 con otro nombre: sus salidas caen en las patas
      3, 4, 10 y 11, no en 3, 6, 8 y 11. Lo dice la hoja de datos del
-     74LS386 y la biblioteca TTL de Logisim. */
+     74LS386 y la biblioteca TTL ampliada. */
   '74386': {
     name: '74LS386', title: 'Cuádruple XOR de 2 entradas',
     pins: 14, vcc: 14, gnd: 7,
@@ -253,7 +253,7 @@ const BASE_CHIPS = {
     pins: 16, vcc: 16, gnd: 8,
     /* El 74151 numera los datos al revés de lo que parece: D0 está en la
        pata 4 y D7 en la 12. Lo confirman el datasheet y la biblioteca TTL
-       de Logisim (`Ttl74151`: D0=4, D1=3, D2=2, D3=1, D4=15, D5=14, D6=13,
+       ampliada (D0=4, D1=3, D2=2, D3=1, D4=15, D5=14, D6=13,
        D7=12), y las salidas son las patas 5 y 6. */
     pinNames: {
       1: 'D3', 2: 'D2', 3: 'D1', 4: 'D0', 5: 'Y', 6: 'W', 7: 'G', 8: 'GND',
@@ -1020,16 +1020,16 @@ export const CHIP_GROUPS = [
     chips: ['7447', '74247']
   },
   {
-    /* Los que están en la biblioteca TTL de Logisim-evolution y no en la
+    /* Los que están en la biblioteca TTL ampliada y no en la
        paleta base: búferes, compuertas conmutadas y las XNOR de colector
        abierto. */
-    name: 'De Logisim',
+    name: 'Complementos',
     chips: [
       '7413', '7414', '7418', '7419', '7424', '7434', '7436', '7438',
       '74266', '747266', '74240', '74241', '74244', '74245', '74541', '74125',
       /* Segunda tanda: los doce que faltaban para tener la biblioteca
-         TTL de Logisim entera, y el 74123 en la tercera (el monoestable
-         con RC, que al final sí cabe: Logisim también lo cuenta en
+         TTL entera, y el 74123 en la tercera (el monoestable
+         con RC, que al final sí cabe: también se cuenta en
          ticks, no en tiempo continuo). */
       '7443', '7444', '7458', '7464', '7476', '7487', '74173', '74182',
       '74299', '74381', '744060', '74670', '74123'
@@ -1051,10 +1051,10 @@ export const CHIP_GROUPS = [
    Se exporta para que la sonda de la migración (`tools/t-migrate.cjs`)
    pueda comprobar el resultado por NOMBRE de pata y no por el número que
    le devuelve la propia migración, que sería comprobarse a sí misma. */
-export const BEFORE_DATASHEET = { ...BASE_CHIPS, ...MORE_CHIPS, ...LOGISIM_CHIPS, ...LOGISIM2_CHIPS };
+export const BEFORE_DATASHEET = { ...BASE_CHIPS, ...MORE_CHIPS, ...EXTRA_CHIPS, ...EXTRA2_CHIPS };
 
 export const LAB_CHIPS = applyDatasheet({
-  ...BASE_CHIPS, ...MORE_CHIPS, ...LOGISIM_CHIPS, ...LOGISIM2_CHIPS, PLA: PLA4, ...FIXED_CHIPS
+  ...BASE_CHIPS, ...MORE_CHIPS, ...EXTRA_CHIPS, ...EXTRA2_CHIPS, PLA: PLA4, ...FIXED_CHIPS
 });
 
 /* integrado → { pata vieja: pata nueva | null } */

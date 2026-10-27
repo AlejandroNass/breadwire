@@ -491,6 +491,129 @@ async function run() {
     assert.ok(p.includes('"R1"'), 'sin la pieza');
   });
 
+  /* ---------- plan 07 · E-04: límites de verdad ---------- */
+
+  /* Un Redis de mentira detrás de la API REST de Upstash: guarda en un
+     Map que NO se borra con resetForTests(), como un almacén compartido
+     que sobrevive a que Vercel arranque otra instancia. */
+  function fakeUpstash() {
+    const db = new Map();
+    let down = false;
+    const calls = { redis: 0, model: 0 };
+    const fetch = async (url, init) => {
+      if (!String(url).startsWith('https://redis.test')) { calls.model++; return okGemini; }
+      calls.redis++;
+      if (down) return { ok: false, status: 503, json: async () => ({}) };
+      const cmds = JSON.parse(init.body);
+      const out = cmds.map(([op, k, v]) => {
+        if (op === 'INCR') { const n = Number(db.get(k) || 0) + 1; db.set(k, String(n)); return { result: n }; }
+        if (op === 'EXPIRE') return { result: 1 };
+        if (op === 'GET') return { result: db.has(k) ? db.get(k) : null };
+        if (op === 'SET') { db.set(k, v); return { result: 'OK' }; }
+        return { error: 'ERR ' + op };
+      });
+      return { ok: true, status: 200, json: async () => out };
+    };
+    return { fetch, db, calls, setDown: d => { down = d; } };
+  }
+  const redisEnv = { GEMINI_API_KEY: 'a', UPSTASH_REDIS_REST_URL: 'https://redis.test/', UPSTASH_REDIS_REST_TOKEN: 't' };
+
+  await test('E-04: la primera pregunta se reconoce aunque cambien mayúsculas, espacios o el punto final', async () => {
+    core.resetForTests();
+    let calls = 0;
+    const env = { GEMINI_API_KEY: 'a', BOT_DAILY_LIMIT: '5' };
+    const fetch = async () => { calls++; return okGemini; };
+    const ask = text => core.handleBot({ messages: [{ role: 'user', content: text }], context: { lang: 'es' } }, { env, ip: '6.6.6.6', fetch });
+    const a = await ask('Semáforo con Arduino');
+    const b = await ask('  semáforo   con arduino. ');
+    const c = await ask('¿Semáforo con Arduino?');
+    assert.equal(a.status, 200);
+    assert.equal(b.body.cached, true);
+    assert.equal(c.body.cached, true);
+    assert.equal(calls, 1, 'el modelo se llama una sola vez');
+    const otra = await ask('Semáforo con Arduino Mega');
+    assert.ok(!otra.body.cached, 'otra pregunta no sale de la caché');
+  });
+
+  await test('E-04: con conversación o con circuito la caché no mezcla peticiones', () => {
+    const base = { lang: 'es', netlist: null, facts: null };
+    const una = core.cacheKey({ messages: [{ role: 'user', content: 'LED' }], context: base });
+    const conCircuito = core.cacheKey({ messages: [{ role: 'user', content: 'LED' }], context: { ...base, netlist: { components: [] } } });
+    const conversacion = core.cacheKey({ messages: [{ role: 'user', content: 'x' }, { role: 'assistant', content: 'y' }, { role: 'user', content: 'LED' }], context: base });
+    assert.notEqual(una, conCircuito);
+    assert.notEqual(una, conversacion);
+    assert.notEqual(core.cacheKey({ messages: [{ role: 'user', content: 'LED' }], context: { ...base, lang: 'en' } }), una, 'el idioma cuenta');
+  });
+
+  await test('E-04: con Upstash el límite se cumple aunque Vercel cambie de instancia', async () => {
+    core.resetForTests();
+    const up = fakeUpstash();
+    const env = { ...redisEnv, BOT_DAILY_LIMIT: '2' };
+    const ask = text => core.handleBot({ messages: [{ role: 'user', content: text }], context: { lang: 'es' } }, { env, ip: '7.7.7.7', fetch: up.fetch });
+    assert.equal((await ask('uno')).status, 200);
+    core.resetForTests();                      /* «instancia nueva»: memoria vacía */
+    assert.equal((await ask('dos')).status, 200);
+    core.resetForTests();
+    const tercera = await ask('tres');
+    assert.equal(tercera.status, 429, 'el contador compartido recuerda las dos anteriores');
+    assert.equal(tercera.body.error, 'daily_limit');
+    assert.ok([...up.db.keys()].some(k => k.startsWith('bw:bot:u:')), 'el contador está en el almacén');
+    assert.ok(![...up.db.keys()].some(k => k.includes('7.7.7.7')), 'la IP no se guarda en claro');
+  });
+
+  await test('E-04: con Upstash la caché también es compartida', async () => {
+    core.resetForTests();
+    const up = fakeUpstash();
+    const req = { messages: [{ role: 'user', content: 'Mayoría de tres votos' }], context: { lang: 'es' } };
+    await core.handleBot(req, { env: redisEnv, ip: '1.2.3.4', fetch: up.fetch });
+    core.resetForTests();
+    const b = await core.handleBot(req, { env: redisEnv, ip: '4.3.2.1', fetch: up.fetch });
+    assert.equal(b.body.cached, true);
+    assert.equal(up.calls.model, 1, 'la segunda instancia no vuelve a llamar al modelo');
+  });
+
+  await test('E-04: si el almacén se cae, el asistente sigue respondiendo (cuenta en memoria)', async () => {
+    core.resetForTests();
+    const up = fakeUpstash();
+    up.setDown(true);
+    const r = await core.handleBot(body, { env: { ...redisEnv, BOT_DAILY_LIMIT: '1' }, ip: '5.4.3.2', fetch: up.fetch });
+    assert.equal(r.status, 200);
+    assert.ok(up.calls.redis > 0, 'lo intentó con el almacén');
+    const r2 = await core.handleBot({ messages: [{ role: 'user', content: 'otra cosa' }], context: { lang: 'es' } },
+      { env: { ...redisEnv, BOT_DAILY_LIMIT: '1' }, ip: '5.4.3.2', fetch: up.fetch });
+    assert.equal(r2.status, 429, 'el límite sigue valiendo con la memoria de respaldo');
+  });
+
+  await test('E-04: el tope global dice «ocupado» antes de gastar la cuota del proveedor', async () => {
+    core.resetForTests();
+    let calls = 0;
+    const env = { GEMINI_API_KEY: 'a', BOT_GLOBAL_DAILY_LIMIT: '2' };
+    const fetch = async () => { calls++; return okGemini; };
+    const warn = console.warn;
+    const avisos = [];
+    console.warn = m => avisos.push(String(m));
+    try {
+      for (const ip of ['1.0.0.1', '1.0.0.2']) {
+        const r = await core.handleBot({ messages: [{ role: 'user', content: 'pregunta ' + ip }], context: { lang: 'es' } }, { env, ip, fetch });
+        assert.equal(r.status, 200);
+      }
+      const r = await core.handleBot({ messages: [{ role: 'user', content: 'una más' }], context: { lang: 'es' } }, { env, ip: '1.0.0.3', fetch });
+      assert.equal(r.status, 503);
+      assert.equal(r.body.error, 'busy');
+    } finally { console.warn = warn; }
+    assert.equal(calls, 2, 'la tercera no llega al proveedor');
+    assert.ok(avisos.some(a => /80 %/.test(a)), 'avisa al 80 %');
+  });
+
+  await test('E-04: el panel tiene texto para «ocupado» en los tres idiomas', () => {
+    const src = fs.readFileSync(path.join(ROOT, 'js/bot/panel.js'), 'utf8');
+    const m = src.match(/busy:\s*'([^']+)'/);
+    assert.ok(m, 'falta ERR_TEXT.busy');
+    for (const f of ['js/design/i18n-en.js', 'js/design/i18n-ja.js']) {
+      assert.ok(fs.readFileSync(path.join(ROOT, f), 'utf8').includes("'" + m[1] + "'"), 'falta la clave en ' + f);
+    }
+  });
+
   console.log('\nResultado: ' + passed + ' ok, ' + failed + ' fallidos');
   if (failed) process.exit(1);
 }

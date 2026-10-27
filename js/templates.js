@@ -15,6 +15,8 @@
 
 import { t, lang } from './i18n.js';
 import { applyProject, isProject, migrateProject } from './project-model.js';
+import { loadChallenges, startChallenge, challengeKind, completedChallenges } from './challenge.js';
+import { track } from './metrics.js';
 
 /* A qué página se va con cada tipo de proyecto. */
 const HOME = {
@@ -34,10 +36,20 @@ const CONTENT = {
 };
 
 const LEVELS = ['beginner', 'intermediate', 'advanced'];
+const LEAD_TPL = 'Proyectos hechos de los tres entornos. Abrir uno sustituye lo que tengas en ese entorno.';
+const LEAD_CH = 'Un enunciado, una tabla que completar y corrección automática. Sin cuenta.';
 
 let items = [];
+let challenges = [];
+let mode = 'templates';   // 'templates' | 'challenges'
 let filter = 'all';
+let envFilter = 'all';   // 'all' | 'traductor' | 'digital' | 'simulador'
 let root = null;
+
+/* El entorno de una plantilla: las de `index.json` son proyectos
+   (digitales), las de `entornos.json` llevan su `env`. */
+const envOf = it => it.env || (it.kind === 'analog' ? 'traductor' : 'digital');
+const ENV_LABEL = { traductor: 'Traductor', digital: 'Digital', simulador: 'Simulador', circuitos: 'Circuitos' };
 
 function hasWork(kind) {
   try {
@@ -66,8 +78,10 @@ function minutesLabel(m) {
    las acciones viven en el listener del contenedor: una tarjeta no
    acumula oyentes cada vez que se repinta la lista. */
 function card(it, i) {
-  return '<article class="tpl-card">' +
+  const env = envOf(it);
+  return '<article class="tpl-card" data-env="' + env + '">' +
     '<div class="tpl-top">' +
+      '<span class="tpl-env tpl-env-' + env + '">' + t(ENV_LABEL[env]) + '</span>' +
       '<span class="tpl-lv tpl-lv-' + it.level + '">' + levelLabel(it.level) + '</span>' +
       '<span class="tpl-min">' + minutesLabel(it.minutes) + '</span>' +
     '</div>' +
@@ -78,17 +92,68 @@ function card(it, i) {
   '</article>';
 }
 
+/* Tarjeta de reto: mismo esqueleto que una plantilla, con «Empezar» en
+   vez de «Abrir» y una marca si ya se resolvió. */
+function challengeCard(ch, i) {
+  const done = completedChallenges().indexOf(ch.id) !== -1;
+  return '<article class="tpl-card' + (done ? ' done' : '') + '" data-challenge="' + i + '">' +
+    '<div class="tpl-top">' +
+      '<span class="tpl-lv tpl-lv-' + ch.level + '">' + levelLabel(ch.level) + '</span>' +
+      '<span class="tpl-min">' + minutesLabel(ch.minutes) + '</span>' +
+    '</div>' +
+    '<h3 class="tpl-title">' + say(ch.title) + '</h3>' +
+    '<p class="tpl-note">' + say(ch.statement) + '</p>' +
+    (done ? '<span class="tpl-done">' + t('Completado') + '</span>' : '') +
+    '<button class="tpl-open" type="button" data-start="' + i + '">' +
+      t('Empezar') + '</button>' +
+  '</article>';
+}
+
 function paint() {
   if (!root) return;
-  const list = filter === 'all' ? items : items.filter(it => it.level === filter);
+  const source = mode === 'challenges' ? challenges : items;
+  const list = source
+    .filter(it => filter === 'all' || it.level === filter)
+    .filter(it => mode === 'challenges' || envFilter === 'all' || envOf(it) === envFilter);
+  /* El índice tiene que ser el de la lista COMPLETA, no el de la
+     filtrada: si no, con el filtro «Principiante» el primer botón abre
+     la cuarta plantilla. Se busca el objeto en su lista original. */
   root.innerHTML = list.length
-    ? list.map(card).join('')
-    : '<p class="tpl-empty">' + t('No hay plantillas de este nivel.') + '</p>';
+    ? list.map(it => (mode === 'challenges'
+      ? challengeCard(it, challenges.indexOf(it))
+      : card(it, items.indexOf(it)))).join('')
+    : '<p class="tpl-empty">' + t(mode === 'challenges' ? 'No hay retos de este nivel.' : 'No hay plantillas de este nivel.') + '</p>';
+  const envBar = document.getElementById('tplEnv');
+  if (envBar) envBar.hidden = mode === 'challenges';
+}
+
+/* Abrir un reto: se escribe su tabla de arranque y se va al entorno
+   digital, donde la barra del reto corrige. Si hay trabajo que perder,
+   se pregunta con la misma clave que una plantilla. */
+function openChallenge(index) {
+  const ch = challenges[index];
+  if (!ch) return;
+  const kind = challengeKind(ch);
+  if (hasWork(kind) && !window.confirm(t('Se reemplazará el proyecto que tienes abierto. ¿Continuar?'))) return;
+  try {
+    track('reto_abierto', { file: ch.id, kind });
+    startChallenge(ch);
+  } catch (e) {
+    const msg = document.getElementById('tplMsg');
+    if (msg) msg.textContent = t('No se pudo abrir el reto: {msg}', { msg: e.message });
+  }
 }
 
 async function open(index) {
   const it = items[index];
   if (!it) return;
+  /* Traductor y Simulador: la página carga el ejemplo y, si hay algo que
+     perder, pregunta ella (con la misma frase). */
+  if (it.href) {
+    track('plantilla_abierta', { file: it.href, kind: envOf(it) });
+    location.href = it.href;
+    return;
+  }
   const kind = it.kind === 'analog' ? 'analog' : 'digital';
   /* Sólo se avisa si hay algo que perder. Preguntar siempre por sistema
      enseña a decir que sí sin leer, que es peor que no preguntar. */
@@ -103,6 +168,7 @@ async function open(index) {
     if (!isProject(p)) throw new Error(t('La plantilla no es un proyecto válido.'));
     const out = applyProject(p);
     if (!out.ok) throw new Error(out.error || t('No se pudo abrir la plantilla.'));
+    track('plantilla_abierta', { file: it.file, kind });
     location.href = HOME[kind] || HOME.digital;
   } catch (e) {
     const msg = document.getElementById('tplMsg');
@@ -118,22 +184,58 @@ export async function mountTemplates() {
   if (!dlg || !box) return false;
   root = box;
 
-  try {
-    const res = await fetch('ejemplos/index.json', { cache: 'no-cache' });
+  const getJson = f => fetch('ejemplos/' + f, { cache: 'no-cache' }).then(res => {
     if (!res.ok) throw new Error('HTTP ' + res.status);
-    const data = await res.json();
-    items = (data && Array.isArray(data.items) ? data.items : [])
-      .filter(it => it && it.file && it.title)
-      .filter(it => LEVELS.indexOf(it.level) !== -1);
-  } catch (_) {
-    items = [];
-  }
-  if (!items.length) {
+    return res.json();
+  });
+  const [tpl, chs, links] = await Promise.allSettled([getJson('index.json'), loadChallenges(), getJson('entornos.json')]);
+  const listOf = r => (r.status === 'fulfilled' && r.value && Array.isArray(r.value.items) ? r.value.items : []);
+  /* Orden: Traductor, Digital, Simulador, como en la portada. */
+  const ORDER = { traductor: 0, digital: 1, simulador: 2, circuitos: 3 };
+  items = [
+    ...listOf(tpl).filter(it => it && it.file && it.title),
+    ...listOf(links).filter(it => it && it.href && it.title && ORDER[it.env] !== undefined && /^(index|simulador|circuitos)\.html\?/.test(it.href))
+  ].filter(it => LEVELS.indexOf(it.level) !== -1)
+    .sort((a, b) => ORDER[envOf(a)] - ORDER[envOf(b)]);
+  challenges = chs.status === 'fulfilled' && Array.isArray(chs.value.items)
+    ? chs.value.items.filter(it => LEVELS.indexOf(it.level) !== -1)
+    : [];
+  if (!items.length && !challenges.length) {
     box.innerHTML = '<p class="tpl-empty">' + t('No hay plantillas disponibles.') + '</p>';
     return true;
   }
 
   paint();
+
+  /* Selector Plantillas / Retos: el mismo diálogo, dos listas. */
+  const modeBar = document.getElementById('tplMode');
+  const lead = document.getElementById('tplLead');
+  const setMode = next => {
+    mode = next === 'challenges' ? 'challenges' : 'templates';
+    if (modeBar) for (const b of modeBar.querySelectorAll('[data-mode]')) {
+      b.setAttribute('aria-pressed', String(b.getAttribute('data-mode') === mode));
+    }
+    if (lead) lead.textContent = t(mode === 'challenges' ? LEAD_CH : LEAD_TPL);
+    filter = 'all';
+    const bar0 = document.getElementById('tplFilter');
+    if (bar0) for (const x of bar0.querySelectorAll('[data-level]')) {
+      x.setAttribute('aria-pressed', String(x.getAttribute('data-level') === 'all'));
+    }
+    paint();
+  };
+  if (modeBar) modeBar.addEventListener('click', ev => {
+    const b = ev.target.closest('[data-mode]');
+    if (b) setMode(b.getAttribute('data-mode'));
+  });
+
+  const envBar = document.getElementById('tplEnv');
+  if (envBar) envBar.addEventListener('click', ev => {
+    const b = ev.target.closest('[data-env]');
+    if (!b) return;
+    envFilter = b.getAttribute('data-env');
+    for (const x of envBar.querySelectorAll('[data-env]')) x.setAttribute('aria-pressed', String(x === b));
+    paint();
+  });
 
   const bar = document.getElementById('tplFilter');
   if (bar) {
@@ -149,7 +251,9 @@ export async function mountTemplates() {
   }
   box.addEventListener('click', ev => {
     const b = ev.target.closest('[data-open]');
-    if (b) open(Number(b.getAttribute('data-open')));
+    if (b) { open(Number(b.getAttribute('data-open'))); return; }
+    const s = ev.target.closest('[data-start]');
+    if (s) openChallenge(Number(s.getAttribute('data-start')));
   });
 
   const opener = document.getElementById('btnTemplates');
@@ -168,5 +272,10 @@ export async function mountTemplates() {
 
 /* Asa para las sondas: la lista cargada, sin tocar el DOM. */
 export function templateItems() {
-  return items.map(it => ({ title: say(it.title), file: it.file, level: it.level, kind: it.kind }));
+  return items.map(it => ({ title: say(it.title), file: it.file, href: it.href, env: envOf(it), level: it.level, kind: it.kind }));
+}
+
+/* Asa para las sondas: los retos cargados. */
+export function challengeItems() {
+  return challenges.map(ch => ({ id: ch.id, title: say(ch.title), level: ch.level }));
 }

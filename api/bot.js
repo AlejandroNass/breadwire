@@ -7,6 +7,10 @@
    variables de entorno del proyecto de Vercel, nunca en git:
      GEMINI_API_KEY, GROQ_API_KEY, BOT_DAILY_LIMIT (30 por defecto)
      GEMINI_MODEL, GROQ_MODEL (opcionales)
+     BOT_GLOBAL_DAILY_LIMIT (opcional): tope del servicio entero al día
+     UPSTASH_REDIS_REST_URL y UPSTASH_REDIS_REST_TOKEN (opcionales):
+       contador y caché compartidos entre instancias (plan 07 · E-04).
+       Sin ellos se cuenta en memoria de cada instancia.
    En desarrollo, `tools/serve.js` sirve esta misma ruta.
    ============================================================ */
 const { handleBot } = require('./_lib/core.js');

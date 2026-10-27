@@ -2,10 +2,10 @@
    Electrónica digital · biblioteca de componentes
    ------------------------------------------------------------
    El catálogo del ESQUEMÁTICO, con la misma idea que la biblioteca
-   «Builtin» de Logisim Evolution: piezas que se colocan, se cablean
+   La biblioteca base: piezas que se colocan, se cablean
    y se simulan con buses de varios bits.
 
-   Cinco familias, como en Logisim:
+   Cinco familias:
 
      Cableado     resistencia de pull, constante, túnel, divisor,
                   extensor, sonda, reloj, VCC, GND, transistor, puerta
@@ -60,7 +60,7 @@ export function toSigned(v, bits) {
   return v >= half ? v - 2 ** bits : v;
 }
 
-/* Etiqueta corta del valor, como la pinta Logisim en los cables. */
+/* Etiqueta corta del valor, como se pinta en los cables. */
 export function valueLabel(v, bits) {
   const m = maskOf(bits);
   /* Los operadores de bits de JavaScript trabajan con 32 bits con signo:
@@ -171,7 +171,7 @@ export function resetLibState(comp) {
 }
 
 /* ---------- flanco de reloj ---------- */
-/* Logisim deja elegir en cada pieza secuencial si dispara con el flanco de
+/* Cada pieza secuencial elige si dispara con el flanco de
    subida o el de bajada («Trigger»). El motor pregunta aquí, así que las
    siete piezas con reloj lo heredan sin repetir la cuenta. */
 export function edgeOf(comp, prev, clk) {
@@ -196,7 +196,7 @@ export function toggleTimer(comp) {
 }
 
 /* ---------- tiempos del reloj ---------- */
-/* Logisim deja elegir frecuencia, **ciclo de trabajo** (qué porcentaje
+/* El reloj deja elegir frecuencia, **ciclo de trabajo** (qué porcentaje
    del periodo está a 1) y **fase** (dónde empieza dentro del periodo).
    Aquí se devuelven los milisegundos de cada mitad, que es lo que
    necesitan los dos motores: el de la placa (tiempo real) y el paso a
@@ -233,7 +233,7 @@ function bitCountFor(n) {
 }
 
 /* Tope de la cuenta. `max` vale −1 (o falta) cuando el contador llega a
-   todos los bits, que es el valor por defecto de Logisim; si se escribe
+   todos los bits, que es el valor por defecto; si se escribe
    un número menor, el contador se da la vuelta ahí: con 4 bits y 9 sale
    un contador de décadas sin una sola compuerta de más. */
 export function counterMax(comp) {
@@ -243,7 +243,7 @@ export function counterMax(comp) {
   return Math.min(Math.floor(v), m);
 }
 
-/* ---------- BFH: de binario a BCD y de BCD a segmentos ---------- */
+/* ---------- Conversión BCD: de binario a BCD y de BCD a segmentos ---------- */
 export const SEG_LETTERS = ['a', 'b', 'c', 'd', 'e', 'f', 'g'];
 
 /* Segmentos que enciende cada dígito, en el orden a…g. Es la tabla del
@@ -305,13 +305,13 @@ export function floatToBits(x) {
   return F32VIEW.getUint32(0);
 }
 
-/* Redondeo al entero más cercano, como el «round» de Logisim. */
+/* Redondeo al entero más cercano. */
 function roundToInt(x) {
   return Math.sign(x) * Math.floor(Math.abs(x) + 0.5);
 }
 
 /* Signos de comparación de coma flotante: cualquier comparación con NaN
-   es falsa, que es lo que hace IEEE 754 y lo que espera Logisim. */
+   es falsa, que es lo que hace IEEE 754. */
 function fpCompare(a, b) {
   const nan = Number.isNaN(a) || Number.isNaN(b);
   return [
@@ -419,8 +419,8 @@ function ttlInputs(sig, ins) {
 /* Índice de palabra de una RAM.
    La dirección cuenta BYTES y cada palabra ocupa `lineSize` bytes, así
    que una dirección que no sea múltiplo de `lineSize` está desalineada y
-   no direcciona ninguna palabra. Es lo mismo que hace Logisim con su
-   «Line Size»: con `lineSize = 2` y 8 bits de datos, las palabras viven
+   no direcciona ninguna palabra. Es lo que hace «Bits por línea»:
+   con `lineSize = 2` y 8 bits de datos, las palabras viven
    en las direcciones pares y las impares no hacen nada. */
 function ramIndex(c, a) {
   const ls = Math.max(1, Math.min(4, Math.round(Number(c.lineSize) || 1)));
@@ -432,8 +432,7 @@ function ramIndex(c, a) {
 /* Los parámetros de memoria que comparten la RAM y la RAM de dos
    puertos. `transparente` decide qué enseña la salida EN EL MISMO
    flanco en que se escribe: el valor nuevo (transparente) o el que
-   había (lectura antes de escribir, como el READBEFOREWRITE de
-   Logisim). */
+   había (lectura antes de escribir). */
 const RAM_PARAMS = [
   { key: 'addrBits', label: 'Bits de dirección', type: 'int', min: 1, max: 10, def: 4 },
   { key: 'dataBits', label: 'Bits de datos', type: 'int', min: 1, max: 31, def: 8 },
@@ -861,7 +860,7 @@ export const LIB_DEFS = {
     cat: 'Aritmética',
     params: [
       { key: 'bits', label: 'Bits', type: 'int', min: 1, max: 31, def: 8 },
-      /* Los cinco modos del Shifter de Logisim: los tres del desplazamiento
+      /* Los cinco modos del shifter: los tres del desplazamiento
          y los dos de rotación (lo que entra por un lado sale por el otro). */
       { key: 'dir', label: 'Dirección', type: 'select', options: ['izquierda', 'derecha', 'aritmética', 'rotar izquierda', 'rotar derecha'], def: 'izquierda' }
     ],
@@ -1164,7 +1163,7 @@ export const LIB_DEFS = {
   },
 
   /* RAM de dos puertos: dos direcciones y dos datos independientes sobre
-     la misma memoria, como la «Dual RAM» de Logisim. Cada puerto escribe
+     la misma memoria, como una RAM de dos puertos. Cada puerto escribe
      en su flanco; las dos lecturas son combinacionales. */
   dualram: {
     key: 'dualram',
@@ -1212,9 +1211,9 @@ export const LIB_DEFS = {
   /* EEPROM: RAM no volátil. Escribe en el flanco de CLK cuando WE y CE
      están activos; la lectura es combinacional. La memoria SOBREVIVE al
      botón «Reiniciar» porque `resetLibState` la respeta (`nonVolatile`).
-     Es la pieza que CRUMB programa con su «EEPROM Programmer» y que
-     breadwire no tenía. No copia nada del juego: es el mismo molde de la
-     RAM con un CE y la memoria persistente. */
+     Es la pieza que se programa con un grabador de EEPROM y que
+     breadwire no tenía: es el mismo molde de la RAM con un CE y la
+     memoria persistente. */
   eeprom: {
     key: 'eeprom',
     label: 'EEPROM',
@@ -1385,7 +1384,7 @@ export const LIB_DEFS = {
     eval: () => []
   },
 
-  /* ============ ENTRADA / SALIDA COMPLETA DE LOGISIM ============ */
+  /* ============ ENTRADA / SALIDA COMPLETA ============ */
   joystick: {
     key: 'joystick',
     label: 'Joystick',
@@ -1621,9 +1620,9 @@ export const LIB_DEFS = {
     }
   },
 
-  reptar: {
-    key: 'reptar',
-    label: 'Bus local Reptar',
+  localbus: {
+    key: 'localbus',
+    label: 'Bus local',
     cat: 'Entrada/Salida',
     params: [{ key: 'bits', label: 'Bits', type: 'int', min: 1, max: 32, def: 8 }],
     pins: c => [IN('D', c.bits), IN('A', 16), IN('WE', 1), OUT('Q', c.bits)],
@@ -1710,19 +1709,19 @@ export const LIB_DEFS = {
     }
   },
 
-  /* ======================= BIBLIOTECA BFH ======================= */
-  /* Las dos piezas que Logisim trae en su biblioteca BFH y que aquí no
-     estaban. Con ellas la biblioteca queda completa: 74 de 74 (Video es
-     de la placa SoC de Logisim, que aquí no existe). */
+  /* ======================= CONVERSIÓN BCD ======================= */
+  /* De binario a BCD y de BCD a siete segmentos: las dos piezas que hacen
+     falta para enseñar un número en un display sin cablear el
+     decodificador a mano. */
 
-  /* Binario → BCD. La función es la del «doble dabble» de los libros
+  /* Binario → BCD. La función es la del «doble dabble»
      (desplazar y sumar 3 a los dígitos que pasan de 4); aquí se calcula
      dividiendo, que da exactamente la misma tabla y no depende de que el
      usuario cablee los sumadores. Los dígitos salen en D0 = unidades. */
   bintobcd: {
     key: 'bintobcd',
     label: 'Bin→BCD',
-    cat: 'BFH',
+    cat: 'Conversión BCD',
     params: [
       { key: 'inBits', label: 'Bits de entrada', type: 'int', min: 1, max: 16, def: 8 }
     ],
@@ -1740,12 +1739,12 @@ export const LIB_DEFS = {
     }
   },
 
-  /* BCD → 7 segmentos, como el decodificador de Logisim y como el 7447:
+  /* BCD → 7 segmentos, como el decodificador 7447:
      activo a 0 por defecto y apaga los códigos que no son dígito. */
   bcd7: {
     key: 'bcd7',
     label: 'BCD→7seg',
-    cat: 'BFH',
+    cat: 'Conversión BCD',
     params: [{ key: 'activeLow', label: 'Activo a 0', type: 'bool', def: true }],
     pins: () => [IN('D', 4), ...SEG_LETTERS.map(n => OUT(n, 1))],
     eval: (c, ins) => {
@@ -1987,7 +1986,7 @@ export const LIB_DEFS = {
   },
 
   /* ---------- texto libre ---------- */
-  /* La «herramienta de texto» de Logisim: una nota escrita sobre el
+  /* La herramienta de texto: una nota escrita sobre el
      plano. No tiene patas, no evalúa nada y no baja a la placa —es una
      ayuda de dibujo—, pero se guarda con el circuito y se imprime en el
      SVG/PDF, que es justo para lo que sirve: rotular («sumador de 4
@@ -2007,20 +2006,20 @@ export const LIB_DEFS = {
 };
 
 /* ---------- símbolos de las piezas de cableado ---------- */
-/* El menú «Wiring» de Logisim no es una lista de cajas: cada pieza tiene
+/* El grupo de cableado no es una lista de cajas: cada pieza tiene
    su propio dibujo (la resistencia, el transistor, la puerta de
    transmisión, la toma de tierra…). Aquí está ese dibujo, en un cuadro
    de 24×24 unidades, para que lo pinten igual el lienzo y la paleta: un
    solo sitio donde cambiarlo. */
 export const LIB_GLYPHS = {
-  /* Resistencia en zigzag, como la pinta Logisim. */
+  /* Resistencia en zigzag, como se pinta en el plano. */
   pullresistor: '<path d="M12 3v3l-4 2 8 3-8 3 8 3-4 2v2"/>',
   /* Constante: la cajita con el valor dentro. */
   const: '<rect x="3.5" y="8" width="17" height="8" rx="2"/><path d="M8 12h8"/>',
   /* Túnel: la etiqueta con punta, que no es un cable. */
   tunnel: '<path d="M3.5 7.5h11l5 4.5-5 4.5h-11z"/><path d="M7 12h7"/>',
-  /* Texto: tres renglones escritos, como el icono de la herramienta de
-     texto de Logisim. */
+  /* Texto: tres renglones escritos, como el icono de la herramienta
+     de texto. */
   note: '<path d="M4 6h16M4 12h16M4 18h9"/>',
   /* Divisor: un bus que se abre en abanico. */
   splitter: '<path d="M3 12h6M9 12l7-6M9 12l7 6M16 6h4M16 18h4M9 12h6"/>',
@@ -2104,7 +2103,7 @@ export function matrixCells(comp, w, h, band) {
 }
 
 /* ---------- familias para la paleta ---------- */
-/* El orden del grupo «Cableado» es el del menú Wiring de Logisim, de
+/* El orden del grupo «Cableado» es el de siempre, de
    arriba abajo: resistencia de pull, constante, túnel, divisor,
    extensor, sonda, reloj, alimentación, tierra, transistor, puerta de
    transmisión, no conectar y POR. */
@@ -2126,13 +2125,13 @@ export const LIB_GROUPS = [
   },
   {
     name: 'Entrada/Salida',
-    keys: ['button', 'dipswitch', 'slider', 'switch2', 'joystick', 'keyboard', 'keypad', 'led', 'ledbar', 'twopinled', 'sevenseg', 'segdisp', 'hexdigit', 'rgbled', 'matrix', 'buzzer', 'oscilloscope', 'tty', 'terminal', 'portio', 'rtc', 'reptar', 'ne555', 'programgen']
+    keys: ['button', 'dipswitch', 'slider', 'switch2', 'joystick', 'keyboard', 'keypad', 'led', 'ledbar', 'twopinled', 'sevenseg', 'segdisp', 'hexdigit', 'rgbled', 'matrix', 'buzzer', 'oscilloscope', 'tty', 'terminal', 'portio', 'rtc', 'localbus', 'ne555', 'programgen']
   },
   {
     name: 'Coma flotante',
     keys: ['fpconst', 'fpadd', 'fpsub', 'fpmul', 'fpdiv', 'fpcmp', 'fpabs', 'fpneg', 'fpminmax', 'fpsqrt', 'fpexp', 'fplog', 'fptrig', 'fpround', 'inttofp', 'fptoint', 'fpclass']
   },
-  { name: 'BFH', keys: ['bintobcd', 'bcd7'] },
+  { name: 'Conversión BCD', keys: ['bintobcd', 'bcd7'] },
   { name: 'Integrados TTL', keys: ['ttl'] }
 ];
 
@@ -2163,7 +2162,7 @@ export function splitterFan(comp) {
   return parts.length ? parts : [1];
 }
 
-/* Qué bits del bus entran en cada rama, como el «Bit X in» de Logisim.
+/* Qué bits del bus entran en cada rama, como el «Bit X in».
    Hay dos formas de decirlo, y la segunda manda si está escrita:
      - `fan`  → reparto en orden («4,4» = bits 0-3 y 4-7);
      - `bits` → mapa explícito («0;1;2-3» = tres ramas, la última de dos

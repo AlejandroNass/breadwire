@@ -1,10 +1,9 @@
 /* ============================================================
    Electrónica digital · osciloscopio de señales digitales
    ------------------------------------------------------------
-   El `ScopeBox` de CRUMB: una ventana flotante que se arrastra por la
-   pantalla, se encoge, se estira y lleva una leyenda por canal con su
-   color y sus medidas (`ScopeTool` añade canales, `ScopeLegend` los
-   rotula).
+   Una ventana flotante que se arrastra por la pantalla, se encoge, se
+   estira y lleva una leyenda por canal con su color y sus medidas (el
+   selector añade canales y la leyenda los rotula).
 
    Aquí NO hay tensiones. El motor es de NIVELES LÓGICOS, así que cada
    canal es una onda cuadrada de 1 y 0 muestreada en cada paso de la
@@ -206,8 +205,7 @@ export function createScope(opts = {}) {
       else if (what === 'fold') setCollapsed(!collapsed);
     });
 
-    /* Arrastrar por la cabecera y estirar por la esquina: es lo que hace
-       `ScopeBox.Drag` / `ScopeBox.ResizeDrag` de CRUMB. El recorte a la
+    /* Arrastrar por la cabecera y estirar por la esquina. El recorte a la
        ventana se hace al soltar y en cada movimiento, o la ventana se
        puede perder fuera de la pantalla y no hay forma de traerla. */
     headEl.addEventListener('pointerdown', ev => {

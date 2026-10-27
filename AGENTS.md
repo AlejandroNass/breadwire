@@ -12,11 +12,16 @@ cometido aquí ya están escritos al final, en «Trampas».
 electrónico dibujado a mano a un montaje real sobre protoboard (2D y 3D), y que
 además incluye un simulador analógico y un entorno de electrónica digital.
 
-- Sin backend, sin base de datos, sin cuentas. Todo vive en el navegador.
+- El proyecto funciona **sin backend, sin base de datos y sin cuenta**: todo
+  vive en `localStorage`. Hay dos capas opcionales que se encienden con
+  configuración: `api/bot.js` (asistente con Gemini/Groq) y Supabase
+  (`js/auth/`, login con Google y proyectos en la nube). Sin claves, ninguno
+  de los dos hace una sola petición.
 - **Sin paso de compilación** para desarrollar: los ficheros del repo son los que
   se sirven. `dist/` es sólo el paquete de publicación.
 - **Sin `package.json` ni `node_modules` en el repo.** Cero dependencias en
-  ejecución. Three.js entra por `importmap` desde CDN en las páginas 3D.
+  ejecución. Three.js y Blockly están **vendorizados** en `vendor/` y se sirven
+  desde el propio sitio: las vistas 3D ya no dependen de un CDN.
 - El idioma **fuente es el español**: los textos se escriben en español y se
   traducen al inglés en `js/i18n.js`.
 
@@ -43,6 +48,13 @@ además incluye un simulador analógico y un entorno de electrónica digital.
 6. **Antes de tocar nada estructural, haz copia** en `backup/<fecha>-<motivo>/`
    (ver §6).
 7. **No borres `.workbuddy-ai/`**: guarda la memoria de trabajo del proyecto.
+8. **Aquí pueden trabajar dos manos a la vez.** El reparto está en
+   `planes/COORDINACION.md` §6: la **interfaz** (páginas, `css/`, `js/editor/`,
+   `js/protoboard/`, `js/sim/`, `js/digital/`, `js/i18n*.js`, `translator.js`)
+   la lleva Claude Code con el dueño; las **herramientas y la verificación**
+   (`tools/`, `tests/`, `docs/VERIFICACION-*.md`, `planes/`) las lleva el otro
+   agente. No se edita la zona del otro: si una prueba falla por la interfaz,
+   se avisa, no se arregla por cuenta propia.
 
 ## 3. Cómo se arranca
 
@@ -61,12 +73,14 @@ Páginas:
 | `protoboard.html` | **Traductor** · montaje 2D (paso 2) |
 | `protoboard3d.html` | **Traductor** · montaje 3D (paso 3) |
 | `simulador.html` | **Simulador** analógico (beta) |
-| `digital.html` | **Digitales** · tabla → esquemático → 2D/3D, constructor y simulador (beta) |
+| `digital.html` | **Digitales** · tabla → esquemático → 2D/3D, editor y simulador (beta) |
 
 ## 4. Mapa del árbol
 
 ```
 translator.js          motor de traducción (script clásico, 111 KB) — NO tocar a la ligera
+api/                   proxy opcional del asistente (`bot.js`) y su lógica (`_lib/`)
+supabase/              migración SQL con tablas, bucket y políticas RLS (plan 01)
 css/theme.css          variables de tema (claro/oscuro), tipografías, cristal
 css/shell.css          cabecera compartida (tuerca) + caja de pasos .step-box
 css/editor.css         editor de esquemático
@@ -75,7 +89,8 @@ css/sim.css            simulador analógico
 css/digital.css        entorno digital
 css/home.css           portada
 
-js/i18n.js             diccionarios ES→EN (672 claves) + t(), initI18n(), setLang()
+js/i18n.js             diccionarios ES→EN + t(), initI18n(), setLang()
+js/i18n-ja.js          diccionario japonés (la clave es la frase española)
 js/i18n-boot.js        arranque temprano del idioma (evita el parpadeo)
 js/theme.js            temas + tuerca (#themeGear dentro de div.hdr-settings)
 js/shell.js            capa común: initShell() → initI18n() + tuerca si falta
@@ -83,32 +98,50 @@ js/lock.js             bloqueo «Fijar» del circuito (compartido)
 js/help.js             ayuda / atajos
 js/tutorial.js         tutorial guiado por pasos (una vez por navegador)
 js/dropdown.js         menús desplegables compartidos
+js/project-model.js    el proyecto como UN objeto (collect/apply/JSON)
+js/templates.js        selector de plantillas y retos de la portada
+js/home-hero.js        la escena animada de la portada (IF-01)
+js/challenge-bar.js    la barra del reto abierto en el entorno digital
+js/challenge.js        retos con corrección automática (plan 06 · N-01)
+js/share-url.js        proyecto comprimido en la URL (plan 06 · N-10)
+js/metrics.js          analítica opcional, sin cookies (plan 05 · U-05)
+js/pwa.js              registro del service worker (plan 06 · N-15)
+sw.js                  service worker (caché de la app; la VERSION la pone el build)
+manifest.webmanifest   manifest de la PWA
+icons/                 iconos 192 y 512 de la PWA
 js/inspector.js        CÓDIGO MUERTO — nadie lo importa; no lo uses de ejemplo
 
 js/editor/             editor de esquemático (22 módulos, 4 409 líneas)
-js/protoboard/         montaje 2D: colocación, jumpers, MCU, exportación (23 módulos, 4 185 líneas)
-js/sim/                motor y vistas del simulador analógico (10 módulos, 2 383 líneas)
-js/digital/            tabla, Quine-McCluskey, compuertas, biblioteca estilo Logisim, netlist, simulación, 2D y 3D (15 módulos)
+js/protoboard/         montaje 2D: colocación, jumpers, MCU, exportación; net-view.js es «Sólo conexiones» (C-08) (24 módulos)
+js/sim/                motor y vistas del simulador analógico; route.js y flow.js son el trazado sin cruces y la corriente por cable (C-10)
+js/analog/             adaptadores entre el circuito del Simulador y el netlist (E-03)
+js/digital/            tabla, Quine-McCluskey, compuertas, biblioteca de componentes, netlist, simulación, 2D y 3D (28 módulos)
 js/digital/lib.js      catálogo de componentes (buses, plexores, aritmética, memoria, E/S) y su semántica
 js/digital/lab/        laboratorio digital: catalog.js + catalog-more.js (88 integrados y la PLA) y engine.js (redes + settle)
-js/digital/arduino/    el Arduino: compiler.js (sketch → JS), runtime.js (el micro), attach.js (micro ↔ laboratorio), ide.js (pestaña), examples.js
+js/digital/arduino/    el Arduino: compiler.js (sketch → JS), runtime.js (el micro), attach.js (micro ↔ laboratorio), ide.js (pestaña), blocks.js (Blockly), examples.js
+js/bot/                asistente de circuitos (plan 04): validate.js, run.js, panel.js, apply.js, facts.js
+js/auth/               cuenta y proyectos en la nube (opcional; sin config.js no se descarga nada)
+js/design/             ERC, BOM y lista de la compra, diagnóstico, guía de montaje, exportación y panel de diseño
+vendor/                three.js, blockly y el cliente de Supabase, servidos desde el sitio
+ejemplos/              plantillas (.breadwire.json) y retos (retos/index.json)
+formato/               JSON Schema del proyecto, publicado
 
-tests/                 9 suites de node (sin dependencias)
-tools/                 serve.js, build-deploy.js, render-multiboard.js, t-*.cjs, shots-pasos.mjs
+tests/                 73 suites de node (sin dependencias)
+tools/                 serve.js, build-deploy.js, render-multiboard.js, t-*.cjs,
+                       _pw.cjs, probe-noise.cjs, sw-version.cjs, shots-pasos.mjs
 docs/                  DIAGRAMA-FLUJO.md (referencia), REVISION-PROYECTO-*.md, PROYECTO.md
 backup/                copias fechadas del árbol completo
 dist/                  paquete de publicación (generado; no editar a mano)
-libros/                material de consulta, 11 GB — nunca entra en `dist/` ni en git
 ```
 
 ## 5. Pruebas
 
 ```bash
-node tools/test.js                    # 44 suites · 1192 ok · ~4,5 min
-node tools/test.js --fast             # 42 suites · 1184 ok · 18 s
+node tools/test.js                    # 73 suites · 1622 ok · ~11 min
+node tools/test.js --fast             # 71 suites · 1614 ok · ~89 s
 node tests/arduino.test.js                          # 27 ok (compilador, micro, laboratorio)
 node tests/logic-proof.test.js                      # 5 ok (QM y placa contra fuerza bruta)
-node tests/datasheet.test.js                        # 19 ok (pinouts y vectores reales si hay fixture)
+node tests/datasheet.test.js                        # 18 ok (pinouts; vectores reales sólo si hay fixture)
 node tests/symbology.test.js                        # 5 ok (plano = 2D = 3D = datasheet)
 node tests/catalog-chips.test.js                    # 29 ok
 node tests/translator.test.js                       # 36 ok
@@ -117,7 +150,7 @@ node tests/lib.test.js        # 37 ok (biblioteca de componentes)
 node tests/lab.test.js                              # 25 ok
 node tests/appearance.test.js                       # 25 ok (símbolo y puntos de control)
 node tests/sub-layout.test.js                       # 12 ok (disposición de patas)
-node tests/logisim-menus.test.js                    # 16 ok (paridad de menús)
+node tests/menu-tree.test.js                    # 17 ok (paridad de menús)
 node tests/chip-595.test.js                         # 13 ok (74HC595 contra el datasheet)
 node tests/vhdl.test.js                             # 14 ok (exportar .vhd)
 node tests/sim-store.test.js                        # 12 ok (guardado del analógico)
@@ -150,7 +183,7 @@ botón que sí existe.
 Para barrer todas de una vez:
 
 ```bash
-node tools/run-probes.cjs            # las 51, en serie, tabla ok/falla
+node tools/run-probes.cjs            # las 64, en serie, tabla ok/falla
 node tools/run-probes.cjs menu 3d    # sólo las que encajen con esos textos
 node tools/run-probes.cjs --list     # qué hay, y con qué URL
 node tools/run-probes.cjs --dist dist  # las del paquete publicado
@@ -159,8 +192,20 @@ node tools/run-probes.cjs --dist dist  # las del paquete publicado
 Cada sonda declara en esa tabla si quiere el **host** o **la página** en
 `BW_URL`; el lanzador levanta los servidores que falten (3000 y, con `--dist`,
 el 3110 sirviendo `dist/`), pone 240 s por sonda y sale con 1 si alguna falla.
+Si el 3000 ya está ocupado, comprueba que el servidor que hay sea **de hoy**
+(que sirva `.webmanifest` con su tipo); si es de una sesión anterior, lo deja
+quieto y levanta el suyo en el primer puerto libre. No hay que matar nada a
+mano: el rojo falso de `t-pwa` del 26 oct fue justo eso, un `serve.js` viejo
+en el 3000 sirviendo el manifest como `application/octet-stream`.
 Si hace falta una sola a mano, sigue valiendo lo de siempre: `BW_URL` con el
 host si compone `BASE + '/algo.html'`, y con la página si la abre tal cual.
+
+**Ruido de navegación**: `css/theme.css` activa las transiciones de vista, así que
+al encadenar páginas Chrome puede soltar `Transition was aborted … ViewTransition
+opt-in disabled` como `pageerror`. Eso **no** es un fallo de la aplicación y se
+filtra con `tools/probe-noise.cjs` (`esRuidoDeNavegacion`), que exige las dos
+frases del mensaje: un error de verdad dentro de una transición sigue contando.
+No copies el regex suelto en una sonda nueva, pide el módulo.
 
 `tools/t-i18n-scan.cjs` es la única que **sale con 1 a propósito** cuando
 encuentra algo: es un barrido de textos sin traducir, no una sonda de interfaz.
@@ -170,17 +215,39 @@ la aplicación tiene un observador del DOM que traduce lo que se inyecta despué
 de cargar, así que un texto que sea clave del diccionario se traduce antes de
 que el barrido lo vea.
 
+### Las cuatro auditorías
+
+Las suites prueban la lógica y las sondas la interfaz. Estas cuatro comprueban
+que **lo declarado se puede usar**, que es otra cosa: que no queda un `import`
+roto, ni una pieza del catálogo que no se pueda colocar, ni una página en
+blanco. Las cuatro salen con 1 si algo falla.
+
+```bash
+node tools/audit-integrity.cjs   # imports/exports, HTML y rutas · 0 fallos
+node tools/audit-catalog.cjs     # 119 piezas colocadas y simuladas, 58 menús, 1870 claves
+node tools/audit-pages.cjs       # las 11 páginas: consola limpia y ningún 404
+node tools/audit-dist.cjs        # dist/ byte a byte contra el árbol
+```
+
+`audit-pages.cjs` levanta su propio servidor en el **3210** y lo apaga al
+terminar; no hace falta tener nada corriendo. `audit-integrity.cjs` resuelve los
+especificadores desnudos contra el `importmap` de los HTML, así que no se queja
+de `three`.
+
 Ejemplo completo y útil: `tools/shots-pasos.mjs` (capturas + comprobación de
 posiciones). Ojo: en bash, `/tmp` es `C:\Users\ALEJAN~1\AppData\Local\Temp`; si
 un script de Python recibe una ruta `/tmp/...` no la encuentra.
 
 ## 6. Recetas
 
-**Publicar** (`dist/`): hace falta el ofuscador, que **no** está en el repo.
+**Publicar** (`dist/`): el ofuscador es opcional. Si `javascript-obfuscator`
+no está instalado, el build **sigue funcionando** y copia `translator.js` sin
+ofuscar con un aviso claro; si está, se usa.
 
 ```bash
+node tools/build-deploy.js            # ofusca si encuentra el paquete
 NODE_PATH="C:/Users/Alejandro/.workbuddy-ai/binaries/node/workspace/node_modules" \
-  node tools/build-deploy.js
+  node tools/build-deploy.js          # fuerza el ofuscador de este equipo
 ```
 
 Copia los 7 `.html`, `css/`, `js/`, el logo y `vercel.json`, y ofusca
@@ -197,7 +264,7 @@ node tools/build-deploy.js --keep
 ```
 
 **Copia de seguridad**: replica la estructura del repo (sin `dist` opcional, sin
-`libros`, sin `.workbuddy-ai`) en `backup/AAAA-MM-DD-motivo/` y anota en la
+`.workbuddy-ai`) en `backup/AAAA-MM-DD-motivo/` y anota en la
 memoria qué cambió.
 
 **Añadir un texto**: escríbelo en español en el HTML/JS y añade
@@ -242,11 +309,9 @@ enlaza `css/theme.css` y `css/shell.css`, añade `js/i18n-boot.js` y
   simula 0 y parece que el circuito está mal.
 - **`board.js` calcula `sw.y`/`led.y`**, no `view2d.js`. Si lo mueves de vuelta al
   2D, el 3D sale vacío cuando el usuario no ha abierto antes el 2D.
-- **`libros/` son 11 GB.** No lo copies a ningún sitio, no lo metas en `dist/` y
-  no lo des de alta en git: el repositorio existe desde el 24 oct y `.gitignore`
-  ya lo deja fuera, igual que `crumb-desencriptado/` (3,1 GB), `dist/`, `backup/`,
-  `shots/`, `.workbuddy-ai/` y `medidor-desfase/`. Un `git add -A` sin mirar se
-  lleva 3 GB por delante.
+- **`.gitignore` deja fuera lo que pesa y no es código.** `dist/`, `backup/`,
+  `shots/`, `bench/`, `medidor-desfase/`, `tmp-*` y `.workbuddy-ai/` no se
+  versionan: un `git add -A` sin mirar se lleva gigas por delante.
 - **`home.html` carga `i18n-boot.js` dos veces** (heredado). Es idempotente, pero
   no lo imites.
 - **Las respuestas de mentira del asistente van sobre el netlist que manda el
@@ -263,18 +328,18 @@ enlaza `css/theme.css` y `css/shell.css`, añade `js/i18n-boot.js` y
   queda sin archivos a media faena). Usa `node tools/build-deploy.js --keep`:
   reescribe encima y quita sólo lo que ya no existe en el origen.
 
-## 8. Estado actual (25 oct 2026)
+## 8. Estado actual (26 oct 2026)
 
-- El esquemático del entorno digital tiene la biblioteca de componentes estilo
-  Logisim Evolution: buses de 1–32 bits, plexores, aritmética, memoria,
-  biestables, contadores, RAM/ROM y E/S. Cobertura y límites: `docs/LOGISIM.md`.
+- El esquemático del entorno digital tiene la biblioteca de componentes: buses
+  de 1–32 bits, plexores, aritmética, memoria, biestables, contadores, RAM/ROM y
+  E/S. Cobertura y límites: `docs/BIBLIOTECA-DIGITAL.md`.
 - La tabla se puede reconstruir desde el circuito dibujado («Tabla desde el
   circuito»), además del camino inverso que ya existía.
 - El esquemático dibujado a mano persiste en `wireboard.digital.circuit.v1` y
   en el JSON de Guardar, con el estado de memorias y biestables.
 - **Sí hay** subcircuitos guardados —y **anidados**, probado con tres niveles y
-  con ida y vuelta por JSON—, hojas múltiples con árbol, editor de apariencia,
-  importación de `.circ` de Logisim y exportación de **VHDL**
+  con ida y vuelta por JSON—, hojas múltiples con árbol, editor de apariencia
+  y exportación de **VHDL**
   (`js/digital/vhdl.js`).
 - **Buses en la placa** (desde el 24 oct, `docs/PROYECTO.md` §4.27): un grupo de
   cables en paralelo se dibuja como una línea gruesa con derivaciones y rótulo
@@ -283,7 +348,7 @@ enlaza `css/theme.css` y `css/shell.css`, añade `js/i18n-boot.js` y
 - **El 3D es un entorno de montaje** (§4.28): las piezas se arrastran de la
   paleta y caen donde se sueltan (`dropAt()` en las dos vistas) y el botón
   derecho abre el menú de la placa (girar, duplicar, borrar, agrupar en bus).
-  CRUMB no se porta: es Unity IL2CPP y sus assets son de un juego de Steam.
+  Las mallas y las texturas son propias: el 3D no carga ningún modelo externo.
 - La placa monta los **119** integrados del catálogo, `74HC595` incluido.
 - El simulador analógico **guarda** en `wireboard.sim.v1` (`js/sim/store.js`).
 - **Arduino Uno** (§4.30 de `docs/PROYECTO.md`): pieza `mcu` de la placa, pestaña
@@ -294,8 +359,17 @@ enlaza `css/theme.css` y `css/shell.css`, añade `js/i18n-boot.js` y
   `tests/logic-proof.test.js` (QM exhaustivo hasta 4 variables contra fuerza
   bruta, cadena tabla → placa → patas y pinouts contra el datasheet).
 
-- 7 páginas sirviendo 200 por HTTP, **0 errores de consola** en Chrome real.
-- **42 suites · 1172 comprobaciones** en verde; `--fast`, 40 · 1164.
+- 11 páginas sirviendo 200 por HTTP, **0 errores de consola** en Chrome real.
+- **73 suites · 1622 comprobaciones** en verde; `--fast`, 71 · 1614 · 89 s.
+- **70 sondas** de Chrome activas (más 2 de `dist/`); el lanzador pone el servidor y la URL de cada una, y
+  la sonda que lo necesita pide su propio tope con `timeout` en la tabla (la
+  auditoría de botones recarga la página por cada botón).
+- **Blockly** en el IDE del Arduino (`vendor/blockly/`, `js/digital/arduino/blocks.js`):
+  los bloques generan el mismo C++ que compila `compiler.js` (`blocks.test.js`, 15).
+- **Asistente de circuitos** (plan 04): `api/bot.js` + `js/bot/`; 69 pruebas +
+  banco de 60 casos (`tools/bot-eval.mjs`). Sin claves, el panel lo dice.
+- **Cuenta y nube** (plan 01): código completo y probado con la nube simulada;
+  `js/auth/config.js` vacío mantiene la app en local y sin peticiones.
 - Sonda del Arduino: `tools/t-arduino.cjs` (24, contra el árbol y contra `dist/`).
 - `t-3d-parity` dice «REVISAR» por 2 px cian sin nada señalado: **ya pasaba antes**
   del 24 oct (comprobado sirviendo `backup/2026-10-24-pre-arduino/`); no es del Arduino.

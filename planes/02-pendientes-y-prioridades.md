@@ -15,16 +15,18 @@ Prioridades: **P0** = urgente (riesgo de perder trabajo), **P1** = importante
 - **Pasos**:
   1. En la raíz de la app: `git init -b main`.
   2. Crear `.gitignore` (si existe, ampliarlo) con: `dist/`, `node_modules/`,
-     `tests/fixtures/`, `shots/`, `backup/`, `*.log`, `.env*`.
-     **No** ignorar `.workbuddy-ai/memory/` si se quiere conservar la memoria.
-  3. Revisar que no se suben: `libros/`, recursos de CRUMB, `tests/fixtures/minipro-vectors.json` (GPL).
+     `shots/`, `backup/`, `*.log`, `.env*`.
+     **No** ignorar `.workbuddy-ai/memory/` si se quiere conservar la memoria,
+     ni `tests/fixtures/` entero: lo que sí se ignora es el volcado que se baja
+     aparte con `tools/fetch-vectors.mjs`.
+  3. Revisar que no se sube nada que no sea código, pruebas o documentación.
   4. `git add -A && git commit -m "Estado inicial: breadwire 2026-10-25"`.
   5. Crear repositorio **privado** en GitHub y `git push -u origin main`.
-- **Aceptación**: `git status` limpio; el remoto tiene el commit; `git ls-files | grep -i -E "libros|crumb|minipro"` vacío.
+- **Aceptación**: `git status` limpio; el remoto tiene el commit; `git ls-files`
+  sólo con código, pruebas y documentación.
 - **Estado (25 oct, verificado)**: pasos 1–4 hechos; **el 5 no**, porque no hay
   remoto (`git remote -v` vacío) y crear el repositorio privado necesita la
-  cuenta del dueño. `git ls-files` no tiene ni `libros/`, ni
-  `crumb-desencriptado/`, ni `tests/fixtures/`, ni `logimsim evolution/`:
+  cuenta del dueño. `git ls-files` sólo tiene código, pruebas y documentación:
   correcto. Lo que falta es sólo el remoto y el `push`.
 
 ### P0-02 · Integración continua ✅
@@ -254,23 +256,25 @@ Prioridades: **P0** = urgente (riesgo de perder trabajo), **P1** = importante
 
 Cada idea tiene su diseño detallado en el plan indicado.
 
-| ID | Idea | Plan | Esfuerzo |
-| --- | --- | --- | --- |
-| P2-01 | Login con Google + proyectos en la nube | 01 | 2 semanas |
-| P2-02 | Comprobador de errores de diseño (sin IA) | 03 §R1 | 3–4 días |
-| P2-03 | Lista de materiales (BOM) + CSV | 03 §R2 | 2 días |
-| P2-04 | Instrumentos: multímetro, osciloscopio, generador, analizador lógico | 03 §R3 | 1–2 semanas |
-| P2-05 | Trazador serie en el IDE Arduino | 03 §T3 | 1–2 días |
-| P2-06 | Bloques (Blockly) para Arduino | 03 §T2 | 1–2 semanas |
-| P2-07 | Galería pública + «Copiar y editar» | 03 §T1 | 3 días tras 01 |
-| P2-08 | Clases para profesores con corrección automática | 03 §T4 | 1–2 semanas |
-| P2-09 | Proyectos guiados (piezas, pines, código, pasos) | 03 §S2 | 1 semana |
-| P2-10 | Chatbot texto → circuito | 04 | 2–4 semanas |
-| P2-11 | Exportar a KiCad (netlist) y SPICE (`.cir`) | 03 §R4 | 3–5 días |
-| P2-12 | Más microcontroladores (ESP32, Pico) en el IDE | 03 §S3 | semanas |
-| P2-13 | PWA instalable y sin conexión | — | 1–2 días |
-| P2-14 | Insertar circuito en otra web (`?embed=1`) | 03 §T5 | 1–2 días |
-| P2-15 | Del protoboard a PCB de una cara | 03 §R5 | semanas |
+La columna **Estado** se añadió el 26 oct (noche) contrastando con el código.
+
+| ID | Idea | Plan | Esfuerzo | Estado |
+| --- | --- | --- | --- | --- |
+| P2-01 | Login con Google + proyectos en la nube | 01 | 2 semanas | ✅ código · 🟠 faltan las claves (`js/auth/config.js` vacío) |
+| P2-02 | Comprobador de errores de diseño (sin IA) | 03 §R1 | 3–4 días | ✅ `js/design/erc.js` |
+| P2-03 | Lista de materiales (BOM) + CSV | 03 §R2 | 2 días | ✅ `js/design/bom.js` |
+| P2-04 | Instrumentos: multímetro, osciloscopio, generador, analizador lógico | 03 §R3 | 1–2 semanas | ✅ `js/sim/` y `js/digital/scope.js` |
+| P2-05 | Trazador serie en el IDE Arduino | 03 §T3 | 1–2 días | ✅ `plotter.test.js` |
+| P2-06 | Bloques (Blockly) para Arduino | 03 §T2 | 1–2 semanas | ✅ `js/digital/arduino/blocks.js` |
+| P2-07 | Galería pública + «Copiar y editar» | 03 §T1 | 3 días tras 01 | ◑ falta moderación; necesita la nube |
+| P2-08 | Clases para profesores con corrección automática | 03 §T4 | 1–2 semanas | ❌ necesita la nube (los retos de N-01 cubren la corrección sin cuenta) |
+| P2-09 | Proyectos guiados (piezas, pines, código, pasos) | 03 §S2 | 1 semana | ✅ `js/design/guide.js` |
+| P2-10 | Chatbot texto → circuito | 04 | 2–4 semanas | ◑ fases 0–2 hechas; B-10, B-11 y B-12 pendientes |
+| P2-11 | Exportar a KiCad (netlist) y SPICE (`.cir`) | 03 §R4 | 3–5 días | ✅ `js/design/export.js` |
+| P2-12 | Más microcontroladores (ESP32, Pico) en el IDE | 03 §S3 | semanas | ❌ sólo Arduino Uno |
+| P2-13 | PWA instalable y sin conexión | — | 1–2 días | ✅ `manifest.webmanifest`, `sw.js` (plan 06 · N-15) |
+| P2-14 | Insertar circuito en otra web (`?embed=1`) | 03 §T5 | 1–2 días | ❌ no hay `?embed=1` en ninguna página |
+| P2-15 | Del protoboard a PCB de una cara | 03 §R5 | semanas | ❌ |
 
 ### P2-13 · PWA (detalle corto, no tiene plan propio)
 - `manifest.webmanifest` (nombre, iconos 192/512 desde el logo, `display: standalone`,
@@ -296,7 +300,7 @@ es leer el plan: es comprobar cada ✅ contra el disco y contra la app.
 
 | ID | Qué se comprobó | Resultado |
 | --- | --- | --- |
-| P0-01 | `git rev-parse`, `git remote -v`, `git ls-files` con el filtro de prohibidos | repo sí, remoto **no**; índice limpio de `libros/`, `crumb-desencriptado/`, `fixtures/` |
+| P0-01 | `git rev-parse`, `git remote -v`, `git ls-files` con el filtro de lo que no debe versionarse | repo sí, remoto **no**; índice limpio |
 | P0-02 | `.github/workflows/test.yml` en disco **y en el índice** | el fichero era correcto pero **no estaba commiteado** |
 | P0-03 | `C://ALEJAN~1//` | vacío |
 | P0-04 | `tools/t-migrate.cjs`; `dist/` regenerado y sus sondas | sonda sí; **el paquete estaba viejo** (ver abajo) |
@@ -436,3 +440,4 @@ comprobaciones · 0 fallos**; las dos lentas en verde; `run-probes --dist`
   además **una vez** en una tanda de ocho sondas y no se ha reproducido en
   cuatro pasadas (ni sola ni detrás de `t-menu`): mismo tratamiento que el fallo
   intermitente de `design-i18n`.
+- 2026-10-26 (noche, verificación): columna «Estado» en la tabla P2, contrastada con el código. P0-01 sigue ◑: `git remote -v` vacío y el árbol con cambios sin commitear. P1-01 sigue ⛔ (el 7477 está en `catalog-more.js` sin datasheet que lo confirme).

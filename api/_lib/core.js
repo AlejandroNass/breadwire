@@ -15,27 +15,45 @@
    dice en vez de fallar en silencio.
 
    Límites: 20 KB por petición, 12 mensajes, BOT_DAILY_LIMIT al día por
-   IP (con hash; la IP no se guarda en claro). El contador y la caché
-   viven en memoria de la instancia: en Vercel cada instancia lleva su
-   cuenta, así que el límite real puede ser algo mayor. Para un límite
-   estricto, un contador en Supabase (tabla bot_usage del plan).
+   usuario o IP (con hash; la IP no se guarda en claro) y, si se pone,
+   BOT_GLOBAL_DAILY_LIMIT para todo el servicio: al pasarlo el asistente
+   dice «ocupado» (503 `busy`) en vez de gastar la cuota gratuita del
+   proveedor; al 80 % se avisa en el registro. Contadores y caché viven
+   en `_lib/store.js`: Upstash Redis si está configurado (compartido entre
+   instancias, plan 07 · E-04) y memoria de la instancia si no.
+
+   Caché: una primera pregunta sin circuito («semáforo con Arduino») se
+   reconoce aunque cambien mayúsculas, espacios o la puntuación del final;
+   con conversación o con circuito, la clave es la petición entera.
 
    `handleBot` es puro (recibe `fetch`, `env` y la hora): lo prueban
    `tests/bot.test.js` (sección «proxy») sin red.
    ============================================================ */
 const crypto = require('node:crypto');
 const { buildSystemPrompt } = require('./prompt.js');
+const { makeStore, resetMemory } = require('./store.js');
 
 const MAX_BYTES = 20 * 1024;
 const MAX_MESSAGES = 12;
 const MAX_CONTENT = 4000;
 const TIMEOUT_MS = 15000;
-const CACHE_MS = 24 * 3600 * 1000;
-
-const usage = new Map();   /* hash(ip)|día → peticiones */
-const cache = new Map();   /* hash(petición) → { at, body } */
+const CACHE_SEC = 24 * 3600;
+const COUNT_SEC = 2 * 24 * 3600;
 
 function hash(s) { return crypto.createHash('sha256').update(String(s)).digest('hex').slice(0, 32); }
+
+/* Clave de la caché. La primera pregunta de una conversación, sin
+   circuito delante, se normaliza: así «Semáforo con Arduino» y
+   «semáforo con arduino.» comparten respuesta. */
+function cacheKey(req) {
+  const c = req.context;
+  if (req.messages.length === 1 && !c.netlist && !c.facts) {
+    const text = req.messages[0].content.toLowerCase().normalize('NFC')
+      .replace(/\s+/g, ' ').replace(/[\s.!?¡¿,;:]+$/u, '').replace(/^[\s¡¿]+/u, '').trim();
+    return hash('q1|' + c.lang + '|' + text);
+  }
+  return hash(JSON.stringify(req));
+}
 
 function sanitize(payload) {
   if (!payload || typeof payload !== 'object') return { error: 'bad_request' };
@@ -129,27 +147,36 @@ async function handleBot(payload, opts = {}) {
   const list = providers(env);
   if (!list.length) return { status: 503, body: { error: 'not_configured' } };
 
-  const key = hash(JSON.stringify(req));
-  const hit = cache.get(key);
-  if (hit && now - hit.at < CACHE_MS) return { status: 200, body: { ...hit.body, cached: true } };
+  const store = opts.store || makeStore({ env, fetch: fetchFn, now: () => now });
+  const key = 'bw:bot:c:' + cacheKey(req);
+  const hit = await store.get(key);
+  if (hit) {
+    try { return { status: 200, body: { ...JSON.parse(hit), cached: true } }; } catch (_) { /* entrada rota: se rehace */ }
+  }
 
   const limit = Number(env.BOT_DAILY_LIMIT) || 30;
   const day = new Date(now).toISOString().slice(0, 10);
   const who = hash((opts.user || opts.ip || 'anon') + '|' + day);
-  const used = usage.get(who) || 0;
-  if (used >= limit) return { status: 429, body: { error: 'daily_limit', limit } };
-  usage.set(who, used + 1);
-  /* La memoria no crece sin fin: se olvidan los días pasados. */
-  if (usage.size > 5000) usage.clear();
-  if (cache.size > 500) cache.clear();
+  const used = await store.incr('bw:bot:u:' + who, COUNT_SEC);
+  if (used > limit) return { status: 429, body: { error: 'daily_limit', limit } };
+
+  /* Tope del servicio entero: protege la cuota gratuita del proveedor. */
+  const globalLimit = Number(env.BOT_GLOBAL_DAILY_LIMIT) || 0;
+  if (globalLimit) {
+    const total = await store.incr('bw:bot:g:' + day, COUNT_SEC);
+    if (total > globalLimit) return { status: 503, body: { error: 'busy' } };
+    if (total === Math.ceil(globalLimit * 0.8)) {
+      console.warn(`[bot] uso del día ${day}: ${total} de ${globalLimit} (80 %)`);
+    }
+  }
 
   const system = buildSystemPrompt(req.context);
   let lastErr = null;
   for (const call of list) {
     try {
       const out = await call(fetchFn, system, req.messages);
-      const body = { json: out.text, provider: out.provider, model: out.model, usage: out.usage, remaining: Math.max(0, limit - used - 1) };
-      cache.set(key, { at: now, body });
+      const body = { json: out.text, provider: out.provider, model: out.model, usage: out.usage, remaining: Math.max(0, limit - used) };
+      await store.set(key, JSON.stringify(body), CACHE_SEC);
       return { status: 200, body };
     } catch (e) {
       lastErr = e;
@@ -161,6 +188,6 @@ async function handleBot(payload, opts = {}) {
   return { status: 502, body: { error: 'provider_failed', provider: lastErr && lastErr.provider, detail: lastErr && lastErr.message } };
 }
 
-function resetForTests() { usage.clear(); cache.clear(); }
+function resetForTests() { resetMemory(); }
 
-module.exports = { handleBot, sanitize, resetForTests, MAX_BYTES, MAX_MESSAGES };
+module.exports = { handleBot, sanitize, cacheKey, resetForTests, MAX_BYTES, MAX_MESSAGES };

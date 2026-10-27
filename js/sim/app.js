@@ -22,6 +22,7 @@ import { createScope } from './scope.js';
 import { T } from '../design/i18n.js';
 import { symbolMarkup, SYM } from './symbols.js';
 import { t } from '../i18n.js';
+import { isEmbed, mountEmbedChrome, mountInsertButton } from '../embed.js';
 
 const $ = sel => document.querySelector(sel);
 
@@ -65,18 +66,27 @@ const PALETTE = [
 /* ------------------------------------------------------------
    Estado
    ------------------------------------------------------------ */
+/* Lo guardado, si lo hay: decide si abrir un ejemplo por la URL tiene
+   que preguntar antes (ver `boot`). */
+/* Insertado en otra web (`?embed=1`): ni se lee ni se escribe el
+   almacén, para no pisar el circuito de quien lo mira. */
+const EMBED = isEmbed();
+const SAVED = EMBED ? null : loadCircuit();
+
 const S = {
   /* Se arranca con lo que hubiera guardado: recargar ya no borra el
      trabajo. Si lo guardado no tiene forma de circuito (versión vieja,
      escritura a medias), `loadCircuit()` devuelve null y se abre el
      ejemplo de siempre. */
-  circuit: loadCircuit() || EXAMPLES[0].build(),
+  circuit: SAVED || EXAMPLES[0].build(),
   result: null,
   sel: null,
   armed: null,
   mode: 'select',
   wireFrom: null,
   showMeasures: true,
+  /* Puntos que corren por los cables (plan 08 · C-10). */
+  showFlow: true,
   view: 'sch',
   add(type, x, y) {
     const c = addComp(S.circuit, type, x, y);
@@ -111,10 +121,12 @@ function render() {
    cerrar la pestaña, que si no se perdería lo de los últimos 400 ms. */
 let guardarTimer = 0;
 function persist() {
+  if (EMBED) return;
   clearTimeout(guardarTimer);
   guardarTimer = setTimeout(() => { saveCircuit(S.circuit); }, 400);
 }
 function persistNow() {
+  if (EMBED) return;
   clearTimeout(guardarTimer);
   saveCircuit(S.circuit);
 }
@@ -130,6 +142,11 @@ function doRender() {
   /* El panel se rehace aquí y no sólo al seleccionar: cualquier cambio
      (mover, girar, tender un cable) puede cambiar la pieza activa. */
   renderPanel();
+  /* Las marcas de las herramientas se sincronizan en cada repintado. Antes
+     sólo se hacían al pulsar un botón, así que al soltar una pieza de la
+     paleta el botón se quedaba encendido aunque ya no hubiera nada armado:
+     parecía que el siguiente clic iba a poner otra. */
+  syncTools();
   persist();
 }
 
@@ -428,6 +445,7 @@ function clearAll() {
 function loadExample(id) {
   const ex = EXAMPLES.find(e => e.id === id) || EXAMPLES[0];
   S.circuit = ex.build();
+  loadedExample = { id: ex.id, sig: JSON.stringify(S.circuit) };
   S.sel = null;
   S.armed = null;
   S.wireFrom = null;
@@ -438,7 +456,13 @@ function loadExample(id) {
 /* ------------------------------------------------------------
    Arranque
    ------------------------------------------------------------ */
+/* Para «Insertar»: el ejemplo cargado, si no se ha tocado. */
+let loadedExample = null;
+const currentExample = () => (loadedExample && JSON.stringify(S.circuit) === loadedExample.sig ? loadedExample.id : null);
+
 function boot() {
+  mountEmbedChrome();
+  mountInsertButton(document.querySelector('.sim-tools'), { page: 'simulador.html', getExample: currentExample });
   sch = createSchematic({
     svg: $('#svgSch'),
     state: S,
@@ -480,10 +504,33 @@ function boot() {
     render();
   });
   $('#btnMeasures').classList.toggle('on', S.showMeasures);
+  const bFlow = $('#btnFlow');
+  if (bFlow) {
+    bFlow.addEventListener('click', () => {
+      S.showFlow = !S.showFlow;
+      bFlow.classList.toggle('on', S.showFlow);
+      bFlow.setAttribute('aria-pressed', S.showFlow ? 'true' : 'false');
+      render();
+    });
+    bFlow.classList.toggle('on', S.showFlow);
+    bFlow.setAttribute('aria-pressed', S.showFlow ? 'true' : 'false');
+  }
 
   const sel = $('#exampleSel');
   sel.innerHTML = EXAMPLES.map(e => `<option value="${e.id}">${T(e.name)}</option>`).join('');
   sel.addEventListener('change', () => loadExample(sel.value));
+
+  /* Entrar con un ejemplo ya cargado: la portada y las plantillas enlazan
+     a `simulador.html?ejemplo=rcCharge`. Si había un circuito guardado,
+     se pregunta antes de pisarlo, con la misma frase que el editor. */
+  const pedido = new URLSearchParams(location.search).get('ejemplo');
+  if (pedido && EXAMPLES.some(e => e.id === pedido)) {
+    history.replaceState(null, '', location.pathname);
+    if (!SAVED || window.confirm(t('Se reemplazará el proyecto que tienes abierto. ¿Continuar?'))) {
+      loadExample(pedido);
+      sel.value = pedido;
+    }
+  }
 
   document.addEventListener('keydown', e => {
     const tag = (e.target && e.target.tagName) || '';

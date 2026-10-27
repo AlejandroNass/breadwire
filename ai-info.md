@@ -17,7 +17,7 @@ breadwire is a free electronics workbench that runs in the browser (static site,
 
 ## Project format
 
-A project is a JSON envelope (`.breadwire.json`, also the row stored in the cloud):
+A project is a JSON envelope (`.breadwire.json`, also the row stored in the cloud). Its JSON Schema is published at `/formato/proyecto.schema.json`:
 
 ```json
 {

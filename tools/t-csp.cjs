@@ -13,8 +13,15 @@
    · que la página pinta algo (un `<body>` con texto, no un lienzo vacío).
 
    Y aparte, que el propio `vercel.json` sigue trayendo las cuatro
-   cabeceras y que la CSP incluye lo que la app necesita de verdad:
-   `'unsafe-eval'` (el compilador de Arduino usa `new Function`),
+   cabeceras y que la CSP incluye lo que la app necesita de verdad.
+
+   Plan 07 · E-08: hay DOS políticas. `'unsafe-eval'` sólo la lleva
+   `digital.html`, que es la única página que ejecuta código generado (el
+   micro de Arduino arranca el sketch con `new Function`); las otras diez
+   van sin él. La cabecera de cada página se elige como lo hará Vercel: la
+   primera regla de `vercel.json` cuyo `source` encaja con la ruta.
+
+   Lo que necesita cada política:
    `'unsafe-inline'` (los arranques de tema e idioma van en línea),
    `blob:` en `img-src` (las exportaciones a PNG pasan por ahí) y el
    dominio de Supabase en `connect-src`.
@@ -39,9 +46,19 @@ function check(nombre, cond, extra) {
 }
 
 const conf = JSON.parse(fs.readFileSync(path.join(ROOT, 'vercel.json'), 'utf8'));
-const headers = (conf.headers && conf.headers[0] && conf.headers[0].headers) || [];
-const hget = k => (headers.find(h => h.key.toLowerCase() === k.toLowerCase()) || {}).value || '';
+/* Las reglas que traen la CSP, en su orden. El `source` de Vercel es una
+   expresión de path-to-regexp; las nuestras son expresiones regulares
+   válidas tal cual. */
+const cspRules = (conf.headers || []).filter(r => (r.headers || []).some(h => h.key.toLowerCase() === 'content-security-policy'));
+const headersFor = page => {
+  const ruta = '/' + page;
+  const r = cspRules.find(x => new RegExp('^' + x.source + '$').test(ruta));
+  return r ? r.headers : [];
+};
+const headers = headersFor('home.html');
+const hget = (k, hs = headers) => (hs.find(h => h.key.toLowerCase() === k.toLowerCase()) || {}).value || '';
 const CSP = hget('Content-Security-Policy');
+const CSP_DIGITAL = hget('Content-Security-Policy', headersFor('digital.html'));
 
 (async () => {
   /* ---------- A · el propio archivo ---------- */
@@ -55,7 +72,13 @@ const CSP = hget('Content-Security-Policy');
   check('la redirección de la raíz sigue', (conf.redirects || []).some(r => r.source === '/'));
 
   /* Lo que la app necesita de verdad, medido en el código, no supuesto. */
-  check('script-src permite eval (compilador de Arduino)', /script-src[^;]*'unsafe-eval'/.test(CSP));
+  check('las páginas sin Arduino NO permiten eval', !/'unsafe-eval'/.test(CSP), (CSP.match(/script-src[^;]*/) || [''])[0]);
+  check('digital.html sí permite eval (el micro de Arduino)', /script-src[^;]*'unsafe-eval'/.test(CSP_DIGITAL));
+  check('y las dos políticas son iguales en todo lo demás', CSP_DIGITAL.replace(" 'unsafe-eval'", '') === CSP);
+  for (const p of PAGES) {
+    const debe = p === 'digital.html';
+    check(p + (debe ? ' lleva' : ' no lleva') + ' unsafe-eval', /'unsafe-eval'/.test(hget('Content-Security-Policy', headersFor(p))) === debe);
+  }
   check('script-src permite en línea (arranques de tema e idioma)', /script-src[^;]*'unsafe-inline'/.test(CSP));
   check('style-src permite en línea', /style-src[^;]*'unsafe-inline'/.test(CSP));
   check('img-src permite blob: (exportar PNG)', /img-src[^;]*blob:/.test(CSP));
@@ -68,7 +91,9 @@ const CSP = hget('Content-Security-Policy');
 
   /* ---------- B · las once páginas con la CSP puesta ---------- */
   const browser = await chromium.launch({ channel: 'chrome' });
-  const ctx = await browser.newContext({ viewport: { width: 1280, height: 860 } });
+  /* Sin service worker: lo que sirve el worker no pasa por `page.route` y
+     la cabecera no llegaría a aplicarse (la prueba no probaría nada). */
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 860 }, serviceWorkers: 'block' });
 
   console.log('\nB · las once páginas con la CSP aplicada');
   for (const p of PAGES) {
@@ -89,7 +114,8 @@ const CSP = hget('Content-Security-Policy');
       try {
         const res = await route.fetch();
         const h = Object.assign({}, res.headers());
-        for (const item of headers) h[item.key.toLowerCase()] = item.value;
+        const nombre = new URL(req.url()).pathname.split('/').pop() || 'home.html';
+        for (const item of headersFor(nombre)) h[item.key.toLowerCase()] = item.value;
         await route.fulfill({ response: res, headers: h });
       } catch (_) { await route.continue(); }
     });
@@ -109,10 +135,12 @@ const CSP = hget('Content-Security-Policy');
     await page.close();
   }
 
-  /* ---------- C · el compilador de Arduino sigue compilando ----------
-     Es el único sitio del proyecto que usa `new Function`: si la CSP se
-     apretara, esto es lo primero que se rompería, y en silencio. */
-  console.log('\nC · el compilador de Arduino bajo CSP');
+  /* ---------- C · el micro de Arduino sigue ARRANCANDO ----------
+     Es el único sitio del proyecto que usa `new Function` (al arrancar el
+     sketch, no al compilarlo): si la CSP de digital.html se apretara, esto
+     es lo primero que se rompería, y en silencio. Por eso aquí se compila
+     Y se ejecuta, y se lee lo que imprime por el puerto serie. */
+  console.log('\nC · el micro de Arduino bajo CSP');
   {
     const page = await ctx.newPage();
     const errs = [];
@@ -124,7 +152,8 @@ const CSP = hget('Content-Security-Policy');
       try {
         const res = await route.fetch();
         const h = Object.assign({}, res.headers());
-        for (const item of headers) h[item.key.toLowerCase()] = item.value;
+        const nombre = new URL(req.url()).pathname.split('/').pop() || 'home.html';
+        for (const item of headersFor(nombre)) h[item.key.toLowerCase()] = item.value;
         await route.fulfill({ response: res, headers: h });
       } catch (_) { await route.continue(); }
     });
@@ -133,13 +162,39 @@ const CSP = hget('Content-Security-Policy');
     const comp = await page.evaluate(async () => {
       try {
         const { compile } = await import('./js/digital/arduino/compiler.js');
-        const res = compile('void setup(){ pinMode(13, OUTPUT); }\nvoid loop(){ digitalWrite(13, HIGH); delay(500); digitalWrite(13, LOW); delay(500); }');
-        return { ok: !!(res && (res.js || res.ok)), why: res && res.error ? String(res.error) : '' };
+        const { createMcu } = await import('./js/digital/arduino/runtime.js');
+        const res = compile('void setup(){ Serial.begin(9600); Serial.println(42); }\nvoid loop(){}');
+        if (!res.ok) return { ok: false, why: JSON.stringify(res.errors) };
+        let out = '';
+        const m = createMcu(res, { serial: s => { out += s; }, read: () => 0 });
+        m.reset();
+        m.run(20);
+        return { ok: out.trim() === '42' && m.state !== 'error', why: m.state === 'error' ? JSON.stringify(m.error) : out };
       } catch (e) { return { ok: false, why: String(e && e.message) }; }
     });
-    check('compila un sketch (usa new Function)', comp.ok, comp.why || '');
+    check('compila y ARRANCA un sketch (new Function) e imprime 42', comp.ok, comp.why || '');
     const refused = errs.filter(e => /Refused to|Content Security Policy/i.test(e));
-    check('sin violaciones al compilar', refused.length === 0, refused[0] || '');
+    check('sin violaciones al compilar y arrancar', refused.length === 0, refused[0] || '');
+    await page.close();
+  }
+
+  /* Y la otra cara: con la política estricta, `new Function` está
+     prohibido de verdad, y con la de digital.html no. Se mide con una
+     página sintética servida con cada cabecera, cuyo propio <script> lo
+     intenta al cargar: el código que mete Playwright (evaluate, o un
+     <script> añadido desde evaluate) cuenta como del depurador y se salta
+     la CSP, así que no serviría para medir esto. */
+  for (const [nombre, hs, espera] of [['estricta', headersFor('home.html'), 'bloqueado'], ['de digital.html', headersFor('digital.html'), 'permitido']]) {
+    const page = await ctx.newPage();
+    const valor = hget('Content-Security-Policy', hs);
+    await page.route('**/csp-prueba.html', route => route.fulfill({
+      status: 200, contentType: 'text/html',
+      headers: { 'content-security-policy': valor },
+      body: "<!doctype html><title>csp</title><script>try { new Function('return 1')(); window.__r = 'permitido'; } catch (e) { window.__r = 'bloqueado'; }</script>"
+    }));
+    await page.goto(BASE + '/csp-prueba.html');
+    const r = await page.evaluate(() => window.__r);
+    check('con la política ' + nombre + ', new Function queda ' + espera, r === espera, r);
     await page.close();
   }
 

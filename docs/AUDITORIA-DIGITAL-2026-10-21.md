@@ -1,8 +1,8 @@
 # Auditoría del entorno digital — 21 oct 2026
 
 Revisión de las diez ausencias señaladas, comprobadas **en el código** y no de
-oídas, más la pregunta de fondo: ¿está de verdad todo lo de Logisim y del
-constructor digital implementado? Todas las cifras de este documento salen de
+oídas, más la pregunta de fondo: ¿está de verdad todo lo que se había prometido
+implementado? Todas las cifras de este documento salen de
 ejecutar el código o de leer la línea que se cita.
 
 ---
@@ -143,7 +143,7 @@ hojas.
 
 ---
 
-## 4. ¿Está todo lo de Logisim? Verificado, no creído
+## 4. ¿Está todo lo prometido? Verificado, no creído
 
 ### 4.1 La biblioteca «Builtin»: completa
 
@@ -164,9 +164,9 @@ falsa de que faltan 52). Cero piezas sin lógica.
 ### 4.3 Lo que queda fuera, y está escrito que queda fuera
 
 Los doce de `PENDIENTES` en `tests/parity.test.js` (74123 por RC; 74173,
-74182, 74299, 74381, 744060, 7443, 7444, 74670 por pinout contradictorio en el
-descompilado; 7458, 7464, 7487 por el desfase de un índice en Logisim). Y lo
-estructural: `.circ`, tercer estado real, simulación por eventos, FPGA/VHDL,
+74182, 74299, 74381, 744060, 7443, 7444, 74670 por pinout contradictorio en la
+tabla; 7458, 7464, 7487 por el desfase de un índice). Y lo
+estructural: tercer estado real, simulación por eventos, FPGA/VHDL,
 E/S reales de teclado y vídeo.
 
 ### 4.4 Las pruebas, hoy
@@ -180,8 +180,8 @@ chip-symbols 19 · bridge 14 · rows 6 · clock 5 · analyze 20
 
 ### 4.5 Donde el documento miente
 
-`docs/LOGISIM.md` se presenta como «cada “sí” tiene su prueba». Tres “sí” no
-la tienen:
+`docs/BIBLIOTECA-DIGITAL.md` se presenta como «cada “sí” tiene su prueba».
+Tres “sí” no la tienen:
 
 | Línea | Dice | Realidad |
 | --- | --- | --- |
@@ -199,14 +199,14 @@ esquemático a mano») era el que estaba viejo.
 
 ---
 
-## 5. Huecos del constructor que no estaban en la lista
+## 5. Huecos del entorno que no estaban en la lista
 
 Verificados por ausencia de código, no por intuición:
 
 - **Sin multiselección ni lazo.** Una pieza, un cable o un integrado a la vez.
-- **Sin etiquetas de texto libres** (Logisim tiene la herramienta de texto). El
+- **Sin etiquetas de texto libres** (no había herramienta de texto). El
   plano sólo pinta el arte del símbolo; no hay forma de anotar «reloj de 1 Hz».
-- **Sin voltear ni espejar** (`Flip Horizontal/Vertical` de Logisim).
+- **Sin voltear ni espejar** (no había `Flip Horizontal/Vertical`).
 - **Sin distribuir cableado** ni auto-routing.
 - **La tabla**: el tope de 6 variables y 4 salidas no es sólo de la rejilla —
   `qm.js:33` y `translate.js:23` lo repiten, y `MAX_PETRICK = 4000` puede

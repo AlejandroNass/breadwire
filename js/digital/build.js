@@ -2,8 +2,7 @@
    Electrónica digital · de la expresión al árbol de compuertas
    ------------------------------------------------------------
    Antes de colocar nada en el plano, la expresión se convierte en un
-   árbol de compuertas con las mismas decisiones que toma Logisim en
-   `std/gates/CircuitDetermination.java`:
+   árbol de compuertas con estas decisiones:
 
      1. COMPUERTAS IGUALES SE FUNDEN. `A·B·C` no son dos AND, es una
         AND de tres entradas. Al recorrer el árbol, si el hijo ya es
@@ -69,9 +68,9 @@ function binary(a, b, type) {
 
   /* Sólo las operaciones ASOCIATIVAS se pueden fundir. NAND, NOR y
      XNOR no lo son (`A ⊼ (B ⊼ C)` no es lo mismo que `(A ⊼ B) ⊼ C`),
-     así que se quedan como compuertas de dos entradas. Logisim funde
-     también la XNOR y luego la convierte en paridad, que da otra
-     función; aquí se prefiere el resultado correcto. */
+     así que se quedan como compuertas de dos entradas. Fundir la XNOR
+     y convertirla en paridad da otra función; aquí se prefiere el
+     resultado correcto. */
   const asociativa = type === 'and' || type === 'or' || type === 'xor';
   if (asociativa && a.k === 'gate' && a.type === type) {
     if (asociativa && b.k === 'gate' && b.type === type) {

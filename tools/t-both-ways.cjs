@@ -1,6 +1,6 @@
 /* Los dos caminos, en Chrome y de punta a punta:
      A · tabla de una AND → esquemático → placa 2D con el 7408 bien puesto
-     B · placa 3D → esquemático y tabla (el mismo constructor que el 2D)
+     B · placa 3D → esquemático y tabla (el mismo montaje que el 2D)
    Es la comprobación que pidió el usuario: que ninguna de las dos direcciones
    se quede a medias. */
 const { chromium } = require('./_pw.cjs');
@@ -81,7 +81,7 @@ const BASE = (process.env.BW_URL || 'http://127.0.0.1:3000').replace(/\/+$/, '')
   const despues = await page.evaluate(() => [...document.querySelectorAll('#dtBody .dt-y')]
     .map(b => b.textContent.trim()));
 
-  /* ---------- B · 3D como constructor ---------- */
+  /* ---------- B · 3D como montaje ---------- */
   await page.click('#tabSch');
   await page.waitForTimeout(300);
   await page.click('#btnNewSheet');

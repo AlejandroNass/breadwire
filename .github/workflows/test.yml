@@ -46,6 +46,10 @@ jobs:
           node-version: '22'
       - name: node tools/test.js --fast
         run: node tools/test.js --fast
+      # Plan 08 · C-05: las plantillas que se publican tienen que pasar la
+      # misma revisión que hace la app (ERC, tabla, montaje, sketches).
+      - name: node tools/bw-check.cjs ejemplos/*.breadwire.json
+        run: node tools/bw-check.cjs ejemplos/*.breadwire.json
 
   completo:
     name: Suites completas (nocturno)

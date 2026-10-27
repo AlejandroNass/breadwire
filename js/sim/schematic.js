@@ -15,6 +15,8 @@
 import { LED_COLORS } from './model.js';
 import { compValue, compMeasure } from './format.js';
 import { pinWorld, symbolMarkup, compBox, SYM, PIN_R } from './symbols.js';
+import { routeWires } from './route.js';
+import { wireCurrents, flowDuration } from './flow.js';
 import { t } from '../i18n.js';
 
 const GRID = 10;
@@ -120,6 +122,13 @@ export function createSchematic(opts) {
     const { circuit, result, sel, wireFrom } = state;
     const nets = result && result.ok ? result.nets : null;
     let out = '';
+    /* Trazado que esquiva piezas y no monta un cable sobre otra red
+       (route.js), y la corriente de cada cable para animarla (flow.js,
+       plan 08 · C-10). Mientras se arrastra no se anima: el dibujo se
+       rehace en cada movimiento y la animación volvería a empezar. */
+    const routes = routeWires(circuit);
+    const flows = state.showFlow !== false && !drag && result && result.ok ? wireCurrents(circuit, result) : null;
+    let flowOut = '';
 
     for (const w of circuit.wires) {
       const ca = circuit.comps.find(c => c.id === w.a.comp);
@@ -127,7 +136,16 @@ export function createSchematic(opts) {
       if (!ca || !cb) continue;
       const a = pinWorld(ca, w.a.pin);
       const b = pinWorld(cb, w.b.pin);
-      const d = pointsToPath(route(a, b));
+      const pts = routes.get(w.id) || route(a, b);
+      const d = pointsToPath(pts);
+      const amps = flows ? flows.get(w.id) : undefined;
+      const dur = amps != null ? flowDuration(amps) : 0;
+      if (dur) {
+        /* Los puntos avanzan en el sentido del trazado: si la corriente va
+           al revés, se dibuja el trazado al revés. */
+        const dir = amps >= 0 ? pts : pts.slice().reverse();
+        flowOut += `<path class="wire-flow" d="${pointsToPath(dir)}" style="--flow-dur:${dur}s"/>`;
+      }
 
       let color = 'var(--wire-ink)';
       if (nets) {
@@ -142,6 +160,8 @@ export function createSchematic(opts) {
         <circle class="wire-node" cx="${b.x}" cy="${b.y}" r="3"/>
       </g>`;
     }
+
+    out += flowOut;
 
     if (wireFrom && hover) {
       const c = circuit.comps.find(x => x.id === wireFrom.comp);

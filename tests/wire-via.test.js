@@ -1,7 +1,7 @@
 'use strict';
 
 // Run: node tests/wire-via.test.js
-// El cable de varios tramos: los `wirePoints` del `WiringTool` de CRUMB.
+// El cable de varios tramos: el cable guarda sus puntos de paso.
 // Comprueba que el modelo guarda los pliegues, que los sanea (un punto
 // NaN o dos seguidos en el mismo sitio rompen la curva de three.js) y
 // que llegan hasta la vista por `labToBoard`, que es por donde pasan el

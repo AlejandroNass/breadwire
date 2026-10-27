@@ -14,7 +14,7 @@
    puedan discrepar.
 
    Las filas van de 0 a 2^n−1 con la variable A como bit más
-   significativo, igual que se escribe en los libros:
+   significativo, como se escribe a mano:
 
        A B C │ Y        m
        0 0 0 │ 0        m0

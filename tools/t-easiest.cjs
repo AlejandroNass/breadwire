@@ -104,17 +104,26 @@ const BASE = (process.env.BW_URL || 'http://127.0.0.1:3000').replace(/\/+$/, '')
   });
 
   /* ---------- 4 · llega el montaje fácil ---------- */
-  /* Se espera hasta 60 s, no 25, y el motivo importa: al abrir la página
-     `main.js` ya pide el montaje fácil para pintarlo, así que el Worker
-     atiende PRIMERO ese pedido y después el del mando —dos cálculos
-     completos en serie—. Con el medidor de desfase en tablero Grande eso
-     son ~35 s medidos aquí (el propio diseño del plan 02 habla de 22 s
-     para uno solo). Con 25 s la sonda salía en rojo por impaciencia, no
-     porque el montaje no llegara. */
+  /* Se espera hasta 150 s, y el motivo importa. Son dos cosas sumadas:
+
+     · al abrir la página `main.js` ya pide el montaje fácil para pintarlo,
+       así que el Worker atiende PRIMERO ese pedido y después el del mando
+       —dos cálculos completos en serie—;
+     · desde el traductor v10 cada variante se **verifica** (huecos
+       repetidos, cortos, patas en dos placas) y se rutea por geometría,
+       así que las seis variantes cuestan más que antes.
+
+     Medido aquí el 26 oct 2026, con el medidor de desfase en tablero
+     Grande (126 columnas): **67,6 s** hasta el aviso. Con el tope de 60 s
+     que había antes la sonda salía en rojo por impaciencia, no porque el
+     montaje no llegara: con 150 s llega y el resto de comprobaciones
+     (arrastrar 0 ms, soltar 5 ms, nada largo mientras calcula) siguen
+     igual de verdes. Si algún día tarda más de 150 s, esto vuelve a
+     fallar a propósito: eso sí sería un problema de verdad. */
   const llego = await page.evaluate(async () => {
     const t0 = performance.now();
     let aviso = '';
-    while (performance.now() - t0 < 60000) {
+    while (performance.now() - t0 < 150000) {
       aviso = (document.getElementById('statusText') || {}).textContent || '';
       if (/más fácil calculado/i.test(aviso)) break;
       await new Promise(r => setTimeout(r, 250));

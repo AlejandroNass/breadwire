@@ -5,8 +5,7 @@
    Cada uno se construye desde cero con las mismas piezas que pone el
    usuario, así que se puede desmontar y cambiar a gusto.
 
-   Los valores son los típicos de las prácticas de los libros de la
-   carpeta `libros/` (Floyd cap. 5-7, Malvino cap. 4).
+   Los valores son los típicos de una práctica de laboratorio.
    ============================================================ */
 
 import { newCircuit, addComp, addWire } from './model.js';
@@ -41,7 +40,7 @@ function dividerCircuit() {
   return c;
 }
 
-/* Dos LED en paralelo: la corriente se reparte (Floyd, cap. 6). */
+/* Dos LED en paralelo: la corriente se reparte entre los dos. */
 function parallelCircuit() {
   const c = newCircuit();
   const g = addComp(c, 'ground', 220, 620);
@@ -58,7 +57,7 @@ function parallelCircuit() {
   return c;
 }
 
-/* Diodo de silicio con polarización directa (Malvino, cap. 4). */
+/* Diodo de silicio con polarización directa. */
 function diodeCircuit() {
   const c = newCircuit();
   const g = addComp(c, 'ground', 200, 560);

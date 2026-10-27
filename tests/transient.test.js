@@ -3,8 +3,8 @@
 // Run: node tests/transient.test.js
 //
 // Análisis transitorio, instrumentos y piezas nuevas del simulador
-// (plan 03 · R3). Cada caso se compara con su solución cerrada de los
-// libros, no con otra simulación: la carga de un RC contra
+// (plan 03 · R3). Cada caso se compara con su solución cerrada, no con otra
+// simulación: la carga de un RC contra
 // V(1 − e^(−t/RC)), un RL contra (V/R)(1 − e^(−tR/L)), un filtro RC en
 // su frecuencia de corte contra 1/√2… Así un error de signo o de factor
 // 2 en un modelo compañero no puede pasar.

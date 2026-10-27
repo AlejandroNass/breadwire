@@ -13,7 +13,7 @@
    LED salen de resolver el montaje, nunca de un estado «de adorno».
 
    El 2D y el 3D no son dibujos: son el LABORATORIO (`lab/engine.js`),
-   un constructor de circuitos. Sobre la placa se pueden poner
+   un taller de circuitos. Sobre la placa se pueden poner
    integrados y piezas (interruptor, pulsador, reloj, LED, VCC, GND),
    tender cables pata a pata y ver el resultado al instante. La misma
    pieza que se toca en el 2D se ve en el 3D.
@@ -58,19 +58,18 @@ import {
   parseVectors, formatVectors, runVectors
 } from './vectors.js';
 import { createEditor } from './schematic-editor.js';
-import { importCirc } from './logisim-import.js';
 import { parseArt, artToSvg, ART_EJEMPLO, ART_W, ART_H, artFit, artControlShapes, artAddControl, artRemoveControl } from './appearance.js';
 import { createView2d } from './view2d.js';
-/* El osciloscopio de señales digitales: la ventana flotante del
-   `ScopeBox` de CRUMB, en 1 y 0. */
+/* El osciloscopio de señales digitales: una ventana flotante con las
+   trazas en 1 y 0. */
 import { createScope, csvOf as scopeCsvOf } from './scope.js';
 import { buildGuide, stepCounter } from './guide.js';
 import { createHistory } from './history.js';
-/* Los menús de Logisim: la tabla (`logisim-menu.js`) y la barra que la
-   pinta (`menubar.js`). La tabla es la que se coteja con el Java del
-   descompilado en `tests/logisim-menus.test.js`. */
+/* La barra de menús: la tabla (`menu-tree.js`) y la barra que la pinta
+   (`menubar.js`). La tabla es la que se comprueba en
+   `tests/menu-tree.test.js`. */
 import { createMenuBar } from './menubar.js';
-import { menuStats, searchActions, allItems as allMenuItems } from './logisim-menu.js';
+import { menuStats, searchActions, allItems as allMenuItems } from './menu-tree.js';
 import { exportSvgFile, exportPngFile, exportPdfFile, tableCsv, scopeCsv, downloadText, downloadBlob } from './export-files.js';
 import { toVhdl, vhdlFileName } from './vhdl.js';
 import { buildBoard, BOARD, MAX_BANDS, holeXY, railXY } from './board.js';
@@ -82,7 +81,7 @@ import { PINMAP_VERSION, migrateLabData, migrateCircuitData } from './lab/pinmap
 import { announceChange, registerProjectSnapshot } from '../project-events.js';
 /* La fórmula del ancho de pulso del 74123 vive con el modelo: aquí sólo se
    enseña. Dos copias de la misma cuenta acabarían diciendo cosas distintas. */
-import { widthTicks } from './lab/catalog-logisim2.js';
+import { widthTicks } from './lab/catalog-extra2.js';
 /* La guía de uso del panel de la tuerca es la misma para toda la casa,
    pero los pasos cambian según la vista. Hay que decírselo ANTES de que
    `shell.js` monte la tuerca: el grupo nace con los pasos que toquen. */
@@ -108,6 +107,11 @@ import { netLoad, maxLoad } from './lab/analysis.js';
 import { labToCircuit } from './lab/tocircuit.js';
 /* La voz del zumbador: `AudioContext`, una nota por pieza. */
 import { initAudio, updateBuzzers, updateBuzzersLab, soundEnabled, toggleSound } from './audio.js';
+
+/* Versión de la aplicación. Ésta es la única copia que hay en el código: la
+   enseña «Acerca de» y, al subirla, se cambian también `docs/PROYECTO.md`
+   (línea de versión y §9) y la primera sección de `CHANGELOG.md`. */
+const APP_VERSION = '1.0.0-beta.3';
 
 /* ---------- ejemplos ---------- */
 function cellsFrom(minterms, nVars, nOuts = 1) {
@@ -155,7 +159,7 @@ const S = {
   artDraft: null,
   artSel: null,           /* { line, i }: el punto de control elegido */
   artTab: 'art',          /* 'art' (apariencia) | 'lay' (disposición) */
-  /* Hojas del proyecto, como en Logisim: cada una es un circuito y una
+  /* Hojas del proyecto: cada una es un circuito y una
      de ellas es la principal. La hoja ABIERTA no está en `sheets`: su
      circuito es `S.circuit`. Así sólo hay un sitio donde vive lo que se
      está editando, que es lo que evita que se pierda un cambio. */
@@ -184,9 +188,9 @@ const S = {
   selBus: null,           /* bus de la placa elegido (ocho cables en uno) */
   drag: null,             /* pieza de la paleta que se está arrastrando */
   pendingPin: null,       /* primer extremo del cable que se está tendiendo */
-  /* Puntos de paso del cable que se tiende, en coordenadas de placa: los
-     `wirePoints` del `WiringTool` de CRUMB. El cable se dobla donde se
-     pulsa un agujero y sigue hasta que se cierra en una pata. */
+  /* Puntos de paso del cable que se tiende, en coordenadas de placa. El
+     cable se dobla donde se pulsa un agujero y sigue hasta que se cierra
+     en una pata. */
   wireVia: [],
   /* Guía de montaje: la lista de pasos, por dónde va y la red que
      enciende el paso actual en las dos vistas de la placa. */
@@ -206,7 +210,7 @@ const S = {
      reloj apagado se propaga, pero los relojes no conmutan. */
   tickHz: 1,
   tickOff: false,
-  /* Pila de estados de la simulación, como la de Logisim: cada paso
+  /* Pila de estados de la simulación: cada paso
      guarda una foto y se puede subir y bajar por ella. */
   simStack: [],
   simPos: -1,
@@ -957,8 +961,8 @@ const PAL_ICONS = {
 };
 
 /* Un botón de la biblioteca en la paleta. Si la pieza tiene símbolo
-   propio —las trece de cableado, que en Logisim viven en el menú
-   Wiring— se dibuja el símbolo; si no, la etiqueta de tres letras. */
+   propio —las trece de cableado— se dibuja el símbolo; si no, la
+   etiqueta de tres letras. */
 function libPalItem(key) {
   const def = LIB_DEFS[key];
   if (!def) return '';
@@ -1012,10 +1016,10 @@ function renderPalette() {
         `<span class="pal-name">${GATES[type].label}</span></button>`;
     }
 
-    /* La biblioteca completa, agrupada como en Logisim. Las compuertas
+    /* La biblioteca completa, agrupada por familias. Las compuertas
        básicas ya están arriba con su símbolo; en su grupo sólo se suman
        las piezas que no tienen símbolo propio. Las de cableado llevan el
-       dibujo de Logisim (resistencia, transistor, tierra…), que es el
+       dibujo del plano (resistencia, transistor, tierra…), que es el
        mismo que se pinta en el lienzo. */
     let libs = '';
     for (const group of LIB_GROUPS) {
@@ -1067,7 +1071,7 @@ function renderPalette() {
     const items = group.chips.filter(id => chipDef(id)).map(id => {
       const def = chipDef(id);
       /* `draggable` + `data-drag-*`: la pieza se puede arrastrar de la
-         paleta a la placa y caer donde se suelta, como en CRUMB. El clic
+         paleta a la placa y caer donde se suelta. El clic
          sigue funcionando y la deja en el primer hueco libre. */
       return `<button class="pal-item pal-chip" type="button" data-chip="${id}" ` +
         `draggable="true" data-drag-kind="chip" data-drag-id="${id}" ` +
@@ -1311,7 +1315,7 @@ function subArtText(comp) {
 }
 
 /* El dibujo y sus tiradores, en el mismo SVG. Los tiradores son los
-   puntos de control de Logisim: un círculo en cada vértice del trazo
+   puntos de control: un círculo en cada vértice del trazo
    elegido y una cruz tenue en el medio de cada segmento, que es donde
    «Añadir punto de control» mete el vértice nuevo. */
 function artPreviewMarkup(text, sel) {
@@ -1393,7 +1397,7 @@ function setSubArt(name, text) {
 }
 
 /* ---------- la disposición del símbolo ----------
-   En Logisim, la «disposición» (layout) y la «apariencia» son las dos
+   La «disposición» (layout) y la «apariencia» son las dos
    caras del símbolo de una hoja: la disposición dice dónde cae cada pata
    y la apariencia cómo se dibuja. Aquí son dos pestañas del mismo panel, y
    «Alternar disposición y apariencia» salta de una a otra.
@@ -1607,7 +1611,7 @@ function renderSide() {
         `<div class="sd-check bad">${escapeHtml(sel.message)}</div></section>`;
     } else if (sel && sel.kind === 'gate') {
       /* El número de entradas se puede cambiar después de colocarla,
-         como en Logisim: al reducir, los cables de las patas que sobran
+         como en la placa: al reducir, los cables de las patas que sobran
          se podan (los quita el modelo, no el dibujo). */
       selHtml = `<section class="sd-sec"><div class="sd-h">${t('Compuerta')}</div>` +
         `<p class="sd-note">${gateLabel(sel.type, sel.nIns)}</p>` +
@@ -1949,9 +1953,9 @@ function togglePlaOut(comp, def, i, j) {
 /* ============================================================
    Editor del monoestable 74123
    ------------------------------------------------------------
-   Su ancho de pulso no es un número de patas: sale de R·C. Logisim no
-   simula el condensador —lo dice su propio `Ttl74123`— y cuenta el pulso
-   en ticks del simulador con `t = 0,45·R·C·f`. Aquí se hace lo mismo, así
+   Su ancho de pulso no es un número de patas: sale de R·C. El
+   condensador no se simula y el pulso se cuenta en ticks del simulador
+   con `t = 0,45·R·C·f`. Aquí se hace lo mismo, así
    que el panel enseña las dos cosas: lo que se escribe (kΩ y pF) y lo que
    va a durar de verdad (ticks), que es lo único que el motor mira. Sin
    ese segundo número, cambiar R y no ver nada moverse parece un fallo.
@@ -1983,7 +1987,7 @@ function renderRc(comp, def) {
 
   return `<section class="sd-sec"><div class="sd-h">${t('Temporización RC')}</div>` +
     mitad(1, 'r1', 'c1') + mitad(2, 'r2', 'c2') +
-    `<div class="sd-hint">${t('Logisim no simula el RC: cuenta el pulso en ticks. t = 0,45 · R · C · f, con R en kΩ, C en pF y f en hercios.')}</div>` +
+    `<div class="sd-hint">${t('El RC no se simula: se cuenta el pulso en ticks. t = 0,45 · R · C · f, con R en kΩ, C en pF y f en hercios.')}</div>` +
     `</section>`;
 }
 
@@ -2060,7 +2064,7 @@ function highlightNet() {
 
 function renderViews() {
   /* `advance` y no `evaluate`: así un cambio de entrada que alimenta
-     un reloj también produce su flanco, como en Logisim. Los tres
+     un reloj también produce su flanco. Los tres
      lienzos reciben la misma foto de valores. Las redes se piden aquí
      una vez y se comparten con el zumbador, que si no tendría que
      rehacerlas para saber qué pata está conectada. */
@@ -2220,7 +2224,7 @@ function setStatus(msg, isErr) {
 }
 
 /* ---------- registro ---------- */
-/* El «log» de Logisim, sin ventana flotante: las últimas 40 líneas del
+/* El registro, sin ventana flotante: las últimas 40 líneas del
    panel, con la hora. Se descartan las repeticiones seguidas, porque
    arrastrar una pieza dice lo mismo veinte veces. */
 export const LOG_MAX = 40;
@@ -2703,7 +2707,7 @@ function stepLab() {
 /* Simulación continua: cada `ms` se avanza el tiempo del laboratorio y
    cada reloj conmuta según su propia frecuencia. El botón está en el 2D,
    en el 3D y en el esquemático; el del plano avanza el reloj del dibujo
-   (`pulseClock`), que es lo que hace el «Simular» de Logisim. */
+   (`pulseClock`), que es lo que hace «Simular». */
 const runButtons = () => [$('btnRun'), $('btnRun3'), $('btnRunSch')].filter(Boolean);
 
 const SPEEDS = [1200, 600, 300, 150, 60];
@@ -2743,9 +2747,8 @@ function stopRun() {
 }
 
 /* Punto de paso del cable que se está tendiendo: el agujero pulsado se
-   guarda como pliegue y el cable sigue. Es el gesto del `WiringTool` de
-   CRUMB, donde cada clic añade un punto a `wirePoints` en vez de cerrar
-   el cable.
+   guarda como pliegue y el cable sigue; cada clic añade un punto de paso
+   en vez de cerrar el cable.
 
    Se guarda en coordenadas de PLACA y no como agujero: el pliegue es un
    doblez del hilo, no una conexión. El cable pasa por encima del agujero
@@ -2918,7 +2921,7 @@ function ungroupSelectedBus(id = null) {
 }
 
 /* ---------- menú contextual de la placa ----------
-   Lo que en CRUMB se hace con el botón derecho: girar, duplicar, borrar,
+   Lo que se hace con el botón derecho: girar, duplicar, borrar,
    agrupar. Se crea una sola vez y se rellena por uso; las acciones viven
    en el elemento (`_items`) y no en el cierre del `click`, para no ir
    acumulando oyentes cada vez que se abre. */
@@ -3164,10 +3167,10 @@ function saveToFile(name) {
 }
 
 /* Exportar el proyecto: un solo archivo con TODAS las hojas, que es lo
-   que hace «Archivo → Exportar proyecto» en Logisim (allí un .jar con
-   todos los circuitos; aquí un JSON, que es lo que el navegador puede
-   leer y volver a abrir). Al abrirlo se recuperan las hojas, cuál era la
-   principal y cuál estaba abierta. */
+   que hace «Archivo → Exportar proyecto» (un JSON con todos los
+   circuitos, que es lo que el navegador puede leer y volver a abrir). Al
+   abrirlo se recuperan las hojas, cuál era la principal y cuál estaba
+   abierta. */
 function projectSnapshot() {
   const sheets = {};
   for (const [name, s] of Object.entries(S.sheets || {})) {
@@ -3214,7 +3217,7 @@ function exportProjectFile(name) {
 }
 
 /* ---------- VHDL del circuito abierto ----------
-   Lo que en Logisim es «Generar ficheros de simulación VHDL»: un `.vhd`
+   «Generar ficheros de simulación VHDL»: un `.vhd`
    con la entidad y la arquitectura del plano, para llevarlo a Vivado o a
    Quartus. Se traduce lo que se puede traducir y se dice lo que no: un
    fichero que parece completo y no lo es cuesta una tarde en el
@@ -3592,7 +3595,7 @@ function openFromFile(file) {
     }
     /* Abrir un archivo es un paso del historial, como cualquier otro
        cambio: si no, lo que había antes se perdía sin vuelta atrás. */
-    commit('circ');
+    commit('open');
     rememberRecent(file.name, data);
     setStatus(t('Circuito abierto: {n} integrados y {c} cables.',
       { n: S.lab.comps.length, c: S.lab.wires.length }));
@@ -3839,7 +3842,7 @@ function saveAsSub() {
 }
 
 /* ---------- hojas ---------- */
-/* Un proyecto tiene varias hojas, como un `.circ` de Logisim, y una de
+/* Un proyecto tiene varias hojas, y una de
    ellas es la principal: la que se exporta y la que se mira primero.
 
    La hoja abierta vive en `S.circuit` y NO en `S.sheets`. Es a propósito:
@@ -3995,106 +3998,6 @@ function sheetsPanel() {
     (S.sheetName === S.mainSheet ? ''
       : `<button class="sd-btn" type="button" data-sheet-main="1">${t('Marcar principal')}</button>`) +
     `</div></section>`;
-}
-
-/* ---------- importar de Logisim ---------- */
-/* Un `.circ` es el formato de Logisim. Se convierte a nuestro modelo y, si
-   el fichero trae varias hojas, las que no son la principal se guardan
-   como subcircuitos para poder colocarlas.
-
-   Las entradas se renombran A, B, C… porque el resto de la aplicación
-   —la tabla, la comprobación fila por fila, el montaje— habla ese idioma:
-   con los nombres de Logisim (`Input1`, `Carry_in`) la tabla saldría toda
-   a cero sin que nadie supiera por qué. Las salidas sí conservan su
-   nombre, que es lo que se lee en la tabla. */
-function importCircText(text, fileName) {
-  let res = null;
-  try {
-    res = importCirc(text);
-  } catch (err) {
-    setStatus(t('No se pudo leer «{name}»: {msg}', { name: fileName || '.circ', msg: err.message }), true);
-    return;
-  }
-  if (!res || !res.sheets.length) {
-    setStatus(t('El fichero no tiene ningún circuito.'), true);
-    return;
-  }
-
-  const main = res.sheets.find(s => s.name === res.main) || res.sheets[0];
-  let subs = 0;
-  for (const s of res.sheets) {
-    if (s.name === main.name) continue;
-    S.subs[s.name] = { name: s.name, inputs: s.inputs, outputs: s.outputs, circuit: s.circuit };
-    subs++;
-  }
-  if (subs) saveSubs();
-
-  /* Las demás hojas del fichero entran como hojas del proyecto, no sólo
-     como piezas: así se pueden abrir, editar y marcar como principal.
-     La hoja que estaba abierta se guarda antes de que la sustituya. */
-  S.sheets[S.sheetName] = { name: S.sheetName, circuit: snapshotCircuit() };
-  for (const s of res.sheets) {
-    if (s === main) continue;
-    S.sheets[s.name] = { name: s.name, circuit: JSON.parse(JSON.stringify(s.circuit)) };
-  }
-  S.sheetName = main.name;
-  S.mainSheet = main.name;
-  saveSheets();
-
-  S.circuit = main.circuit;
-  S.custom = true;
-  S.chipCols = {};
-  S.selComp = null;
-  S.selChip = null;
-  S.selWire = null;
-  S.pendingPin = null;
-  S.labCustom = false;
-  stopRun();
-
-  const ins = S.circuit.comps.filter(c => c.kind === 'in');
-  const outs = S.circuit.comps.filter(c => c.kind === 'out');
-  ins.forEach((c, i) => { c.name = VAR_NAMES[i] || c.name; });
-
-  if (ins.length && outs.length && ins.length <= MAX_VARS) {
-    S.nVars = ins.length;
-    S.nOuts = Math.min(MAX_OUTS, outs.length);
-    const outNames = outs.slice(0, S.nOuts).map(o => o.name);
-    S.cells = tableFromCircuit(S.circuit, S.nVars, S.nOuts, outNames, VAR_NAMES.slice(0, S.nVars));
-    S.exprs = new Array(S.nOuts).fill('');
-    for (let o = 0; o < S.nOuts; o++) {
-      S.exprs[o] = expressionOf(S.cells, o, S.nVars, exprFormat()).expression;
-    }
-    el.varSel.value = String(S.nVars);
-    el.outSel.value = String(S.nOuts);
-  }
-
-  recalc();
-  renderAll();
-  renderPalette();
-  if (editor) { editor.render(); editor.fit(); }
-  setView('sch');
-  commit('circ');
-
-  /* El parte, en una línea: qué entró, qué no, y por qué. */
-  const piezas = main.stats.comps;
-  const cables = main.stats.wires;
-  const fuera = Object.entries(res.skipped);
-  const trozos = [t('Esquemático importado: {n} piezas y {w} cables.', { n: piezas, w: cables })];
-  if (subs) trozos.push(t('{n} hojas más guardadas como subcircuitos.', { n: subs }));
-  if (ins.length) trozos.push(t('Las entradas se han renombrado {list}.', { list: VAR_NAMES.slice(0, Math.min(ins.length, MAX_VARS)).join(', ') }));
-  if (fuera.length) {
-    trozos.push(t('Sin colocar: {list}.', {
-      list: fuera.map(([k, n]) => (n > 1 ? k + ' ×' + n : k)).join(', ')
-    }));
-  }
-  setStatus(trozos.join(' '), fuera.length > 0);
-}
-
-function pickCircFile() {
-  const input = $('circFile');
-  if (!input) return;
-  input.value = '';
-  input.click();
 }
 
 /* ---------- exportar ---------- */
@@ -4395,18 +4298,6 @@ function bind() {
   $('btnSubSave').addEventListener('click', saveAsSub);
   $('btnNewSheet').addEventListener('click', newSheet);
 
-  /* Importar un `.circ` de Logisim: se elige el fichero y se lee como
-     texto. `FileReader` en vez de `file.text()` para no depender de
-     versiones nuevas del navegador. */
-  $('btnCircImport').addEventListener('click', pickCircFile);
-  $('circFile').addEventListener('change', ev => {
-    const file = ev.target.files && ev.target.files[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => importCircText(String(reader.result || ''), file.name);
-    reader.onerror = () => setStatus(t('No se pudo leer «{name}»: {msg}', { name: file.name, msg: 'FileReader' }), true);
-    reader.readAsText(file);
-  });
   $('btnSchSvg').addEventListener('click', () => exportDrawing(el.svgSch, 'svg', 'esquematico'));
   $('btnSchPng').addEventListener('click', () => exportDrawing(el.svgSch, 'png', 'esquematico'));
   $('btnSchPdf').addEventListener('click', () => exportDrawing(el.svgSch, 'pdf', 'esquematico', t('Esquemático lógico')));
@@ -4427,8 +4318,7 @@ function bind() {
   });
 
   /* Camino inverso al de «Generar circuito»: la tabla se reconstruye
-     evaluando el esquemático dibujado. Es el «Analyze Circuit» de
-     Logisim, pero sin salir del entorno. */
+     evaluando el esquemático dibujado, sin salir del entorno. */
   const tableFromSch = $('btnTableFromSch');
   if (tableFromSch) tableFromSch.addEventListener('click', () => {
     const ins = S.circuit.comps.filter(c => c.kind === 'in')
@@ -4579,7 +4469,7 @@ function bind() {
   for (const id of ['btnAddUno', 'btnAddUno3']) {
     const b = $(id); if (b) b.addEventListener('click', () => addPart('uno'));
   }
-  /* Forma de los cables del 3D: arco (la de siempre) o grapa (la de CRUMB). */
+  /* Forma de los cables del 3D: arco (la de siempre) o grapa. */
   const cab3 = $('cable3Sel');
   if (cab3) {
     cab3.addEventListener('change', () => {
@@ -4717,8 +4607,8 @@ function bind() {
   }
 
   /* ---------- análisis del 3D (Voltaje / Corriente) ----------
-     CRUMB tiene un `AnalysisTool` que apaga el suelo y colorea por tensión
-     o por corriente. Aquí el dato lo pone `netLoad()` y la vista sólo
+     El modo de análisis apaga el suelo y colorea por tensión o por
+     corriente. El dato lo pone `netLoad()` y la vista sólo
      pinta; por eso el desplegable cambia el modo, repinta y actualiza la
      leyenda, que es lo único que explica el color. */
   const vm3 = $('viewMode3Sel');
@@ -5164,7 +5054,7 @@ function bind() {
       /* Ctrl+S y Ctrl+O, los mismos atajos del traductor. */
       if (k === 's') { ev.preventDefault(); saveToFile(); return; }
       if (k === 'o') { ev.preventDefault(); $('btnOpenFile').click(); return; }
-      /* Ctrl+K es «Buscar una acción» en el menú de Logisim. */
+      /* Ctrl+K es «Buscar una acción». */
       if (k === 'k') { ev.preventDefault(); openSearch(); return; }
       /* Ctrl+D sobre la placa duplica el integrado; en el plano lo
          atiende el editor, que sabe qué pieza hay seleccionada. */
@@ -5305,9 +5195,9 @@ function initViews() {
     }
   });
   /* --- arrastrar y soltar: de la paleta a la placa --- */
-  /* En CRUMB se coge la pieza del estante y se suelta en la placa. Aquí
-     igual, en el 2D y en el 3D: la paleta dice QUÉ se arrastra y la
-     vista dice DÓNDE cae (`dropAt`). El clic sigue funcionando y la deja
+  /* Se coge la pieza de la paleta y se suelta en la placa, en el 2D y en
+     el 3D: la paleta dice QUÉ se arrastra y la vista dice DÓNDE cae
+     (`dropAt`). El clic sigue funcionando y la deja
      en el primer hueco libre, que es más rápido cuando no importa dónde. */
   if (el.palette) {
     el.palette.addEventListener('dragstart', ev => {
@@ -5362,15 +5252,15 @@ function syncZone3d(on) {
 }
 
 /* ============================================================
-   8 · Los menús de Logisim
+   8 · La barra de menús
    ------------------------------------------------------------
-   Los cinco menús de Logisim con sus 68 entradas, en una barra de
-   verdad (`menubar.js`) alimentada por la tabla de `logisim-menu.js`,
-   que es la que se coteja contra el Java del descompilado.
+   Los cinco menús con sus entradas, en una barra de
+   verdad (`menubar.js`) alimentada por la tabla de `menu-tree.js`,
+   que es la que se coteja con la lista fijada en `tests/menu-tree.test.js`.
 
    Aquí viven las ACCIONES. Las que ya existían se llaman tal cual
    (guardar, abrir, deshacer…); las que faltaban están en este bloque:
-   proyecto nuevo, fusionar dos `.circ`, guardar como, archivos
+   proyecto nuevo, guardar como, archivos
    recientes, cortar, seleccionar todo, subir/bajar un paso, mover y
    quitar hojas, revertir la apariencia, medio paso y paso completo,
    frecuencia del reloj, estados arriba/abajo, buscar, referencia de la
@@ -5408,7 +5298,7 @@ const HIST_LABEL = {
   impl: 'Cambiar la implementación',
   gen: 'Generar el circuito',
   example: 'Cargar un ejemplo',
-  circ: 'Importar un .circ',
+  open: 'Abrir un archivo',
   art: 'Cambiar la apariencia',
   tidy: 'Ordenar la placa',
   paste: 'Pegar',
@@ -5434,7 +5324,7 @@ function menuData() {
 /* ---------- archivo ---------- */
 
 /* Proyecto nuevo: tabla en blanco, circuito vacío, montaje vacío y sin
-   hojas guardadas. Es lo que hace «Archivo → Nuevo» en Logisim, y es la
+   hojas guardadas. Es lo que hace «Archivo → Nuevo», y es la
    única forma de empezar de cero sin borrar pieza a pieza. */
 function newProject() {
   if (lockedOut()) return;
@@ -5477,7 +5367,7 @@ function newProject() {
   setStatus(t('Proyecto nuevo: tabla en blanco y circuito vacío.'));
 }
 
-/* Archivos recientes. Logisim tiene «Abrir reciente» con una lista; aquí
+/* Archivos recientes. Hay «Abrir reciente» con una lista; aquí
    la lista se guarda en el navegador con la última copia de cada
    circuito, así que se puede reabrir sin volver a buscar el archivo. */
 const RECENT_KEY = 'wireboard.digital.recent.v1';
@@ -5499,7 +5389,7 @@ function openRecentFile(i) {
   const r = recentList()[i];
   if (!r || !r.data) { setStatus(t('Ese archivo reciente ya no está.'), true); return; }
   if (!applySnapshot(r.data)) { setStatus(t('Ese archivo no es un circuito de breadwire.'), true); return; }
-  commit('circ');
+  commit('open');
   setStatus(t('Circuito abierto: {n} integrados y {c} cables.',
     { n: S.lab.comps.length, c: S.lab.wires.length }));
 }
@@ -5511,59 +5401,6 @@ function saveAsFile(name) {
   saveToFile(clean);
   const dlg = menuBar && menuBar.dialog;
   if (dlg) dlg.close();
-}
-
-/* Fusionar: trae las hojas de otro `.circ` al proyecto que ya está
-   abierto, sin pisar nada. Es lo que hace «Archivo → Fusionar» de
-   Logisim con dos ficheros; aquí, además, cada hoja traída queda
-   disponible como subcircuito para colocarla. */
-function mergeCircText(text, fileName) {
-  let res = null;
-  try { res = importCirc(text); } catch (err) {
-    setStatus(t('No se pudo leer «{name}»: {msg}', { name: fileName || '.circ', msg: err.message }), true);
-    return;
-  }
-  if (!res || !res.sheets.length) { setStatus(t('El fichero no tiene ningún circuito.'), true); return; }
-
-  S.sheets[S.sheetName] = { name: S.sheetName, circuit: snapshotCircuit() };
-  let added = 0;
-  for (const s of res.sheets) {
-    /* Un nombre que ya existe se numera en vez de sobrescribirse: fundir
-       no puede borrar una hoja del proyecto que se está editando. */
-    let name = s.name;
-    let n = 2;
-    while (S.sheets[name] || name === S.sheetName) name = s.name + ' (' + (n++) + ')';
-    S.sheets[name] = { name, circuit: JSON.parse(JSON.stringify(s.circuit)) };
-    S.subs[name] = { name, inputs: s.inputs, outputs: s.outputs, circuit: JSON.parse(JSON.stringify(s.circuit)) };
-    added++;
-  }
-  saveSheets();
-  saveSubs();
-  S.sheetOrder = sheetNames();
-  renderAll();
-  renderPalette();
-  renderSide();
-  commit('circ');
-  setStatus(t('{n} hojas traídas de «{name}».', { n: added, name: fileName || '.circ' }));
-}
-
-/* Abrir un fichero del disco sin `<input>` fijo en el HTML: el mismo
-   patrón para fusionar y para lo que haga falta después. */
-function pickTextFile(accept, cb) {
-  const inp = document.createElement('input');
-  inp.type = 'file';
-  inp.accept = accept;
-  inp.style.display = 'none';
-  document.body.append(inp);
-  inp.addEventListener('change', () => {
-    const f = inp.files && inp.files[0];
-    if (!f) { inp.remove(); return; }
-    const r = new FileReader();
-    r.onload = () => { try { cb(String(r.result || ''), f.name); } finally { inp.remove(); } };
-    r.onerror = () => { inp.remove(); setStatus(t('No se pudo leer el archivo.'), true); };
-    r.readAsText(f);
-  });
-  inp.click();
 }
 
 /* Exportar la imagen de lo que se está viendo. En el plano, el
@@ -5582,7 +5419,7 @@ function printCurrent() {
 }
 
 /* Preferencias: el panel de la tuerca, que es donde viven el tema y el
-   idioma. Se abre desde aquí porque el menú de Logisim también las
+   idioma. Se abre desde aquí porque el menú también las
    tiene en Archivo. */
 function openPreferences() {
   const gear = $('themeGear');
@@ -5640,7 +5477,7 @@ function moveSheet(dir) {
   setStatus(t('Hoja «{name}» movida.', { name: S.sheetName }));
 }
 
-/* Quitar la hoja abierta y abrir otra. Logisim no deja quedarse sin
+/* Quitar la hoja abierta y abrir otra. No se puede uno quedar sin
    circuitos y aquí tampoco: con una sola hoja, no se hace nada. */
 function removeSheet() {
   if (lockedOut()) return;
@@ -5694,7 +5531,7 @@ function selectedSub() {
 }
 
 /* ---------- puntos de control del símbolo ----------
-   Lo mismo que «Añadir/Quitar punto de control» de Logisim, sobre el
+   Lo mismo que «Añadir/Quitar punto de control», sobre el
    texto del dibujo. Se trabaja sobre un borrador (`S.artDraft`) para que
    pinchar un tirador no borre lo que hay escrito sin aplicar: el panel se
    repinta entero y el textarea se rellena del borrador. */
@@ -5750,7 +5587,7 @@ function openAppearanceEditor() {
 }
 
 /* Cargar una biblioteca: deja la paleta filtrada por esa familia. Es lo
-   que en Logisim es «Cargar biblioteca incorporada», con las familias
+   que es «Cargar biblioteca incorporada», con las familias
    que aquí existen de verdad. */
 function loadLibrary(name) {
   S.palGroup = name || '';
@@ -5767,7 +5604,7 @@ function unloadLibraries() {
 
 /* ---------- simular ---------- */
 
-/* «Paso» en Logisim propaga sin mover el reloj. Es lo que aquí se hace
+/* «Paso» propaga sin mover el reloj. Es lo que aquí se hace
    con `settle`; mover los relojes es «medio paso». */
 function stepPropagate() {
   if (S.view === 'sch') { renderAll(); }
@@ -5800,7 +5637,7 @@ function tickFullStep() {
 }
 
 /* ---------- pila de estados de la simulación ----------
-   Logisim guarda un estado por tick y deja subir y bajar por ellos
+   Se guarda un estado por tick y se puede subir y bajar por ellos
    («Subir un estado» / «Bajar un estado»). Aquí se guarda la foto de lo
    que puede cambiar al simular —el estado de los biestables, los
    relojes y los interruptores—, no el circuito: deshacer un tick no
@@ -5862,14 +5699,14 @@ function stateDown() {
   setStatus(t('Estado {n} de {total}.', { n: S.simPos + 1, total: S.simStack.length }));
 }
 
-/* Frecuencia del reloj de la simulación. Logisim la llama «tick
+/* Frecuencia del reloj de la simulación: el «tick
    frequency» y va de 0,25 Hz a 2 MHz; aquí el rango es el que se puede
    ver en pantalla (de 0,25 a 64 Hz). */
 function setTickHz(hz) {
   const f = Number(hz) || 1;
   S.tickHz = f;
   /* El laboratorio también: el 74123 cuenta su pulso en ticks de esta
-     frecuencia, como la «tick frequency» de Logisim. */
+     frecuencia. */
   S.lab.tickHz = f;
   /* Y el plano, que tiene su propio contador de pasos. */
   S.circuit.tickHz = f;
@@ -5890,7 +5727,7 @@ function setTickHz(hz) {
 
 /* Habilitar o deshabilitar el reloj: con el reloj apagado, «Simular»
    sigue propagando pero los relojes no conmutan, que es lo que hace
-   «Ticks Enabled» desmarcado en Logisim. */
+   «Ticks Enabled» desmarcado. */
 function toggleTickEnable() {
   S.tickOff = !S.tickOff;
   setStatus(S.tickOff ? t('Reloj detenido: los biestables no cambian solos.')
@@ -5937,7 +5774,7 @@ const MENU_NAMES = { file: 'Archivo', edit: 'Edición', project: 'Proyecto', sim
 const menuName = id => MENU_NAMES[id] || id;
 
 /* Referencia de la biblioteca: qué piezas hay, agrupadas como en la
-   paleta. Es el «Library Reference» de la ayuda de Logisim, con lo que
+   paleta. Es el «Library Reference» de la ayuda, con lo que
    aquí existe de verdad. */
 function openLibraryReference() {
   if (!menuBar) return;
@@ -5957,22 +5794,21 @@ function openLibraryReference() {
     libRows + chipRows);
 }
 
-/* Acerca de: las cifras del proyecto y la paridad con Logisim, que es lo
+/* Acerca de: las cifras del proyecto y la cobertura de menús, que es lo
    que se viene a mirar cuando alguien pregunta «¿esto está acabado?». */
 function openAbout() {
   if (!menuBar) return;
   const st = menuStats();
   const chips = CHIP_GROUPS.reduce((n, g) => n + g.chips.filter(id => chipDef(id)).length, 0);
   menuBar.dialog.open(t('Acerca de breadwire'),
-    `<p><b>breadwire</b> · ${escapeHtml(t('entorno de electrónica digital'))}</p>` +
+    `<p><b>breadwire</b> <span class="mb-na-txt">${escapeHtml(APP_VERSION)}</span> · ${escapeHtml(t('entorno de electrónica digital'))}</p>` +
     `<p>${escapeHtml(t('Traduce un esquemático a un montaje en protoboard (2D y 3D) y simula lo que monta.'))}</p>` +
-    `<h3>${escapeHtml(t('Paridad con Logisim'))}</h3>` +
+    `<h3>${escapeHtml(t('Los menús, entrada por entrada'))}</h3>` +
     `<table><tr><th>${escapeHtml(t('Entradas de menú'))}</th><td>${st.total}</td></tr>` +
     `<tr><th>${escapeHtml(t('Hechas aquí'))}</th><td class="mb-ok">${st.hecho}</td></tr>` +
-    `<tr><th>${escapeHtml(t('No aplican a una página web'))}</th><td class="mb-na-txt">${st.na}</td></tr>` +
+    (st.na ? `<tr><th>${escapeHtml(t('No aplican a una página web'))}</th><td class="mb-na-txt">${st.na}</td></tr>` : '') +
     `<tr><th>${escapeHtml(t('Integrados en la paleta'))}</th><td>${chips}</td></tr>` +
-    `<tr><th>${escapeHtml(t('Piezas de biblioteca'))}</th><td>${Object.keys(LIB_DEFS).length}</td></tr></table>` +
-    `<p class="mb-na-txt">${escapeHtml(t('Las entradas que no aplican se quedan en el menú, apagadas y con su motivo: esconderlas daría a entender que no existen.'))}</p>`);
+    `<tr><th>${escapeHtml(t('Piezas de biblioteca'))}</th><td>${Object.keys(LIB_DEFS).length}</td></tr></table>`);
 }
 
 /* Analizar el circuito: la expresión mínima de cada salida y los
@@ -6028,7 +5864,6 @@ function runMenuAction(act, arg) {
   switch (act) {
     /* Archivo */
     case 'new': newProject(); break;
-    case 'merge': pickTextFile('.circ,.xml,text/xml,application/xml', mergeCircText); break;
     case 'open': if (el.btnOpenFile) el.btnOpenFile.click(); break;
     case 'openRecent': openRecentFile(a.n || 0); break;
     case 'save': saveToFile(); break;
@@ -6180,7 +6015,7 @@ function boot() {
   setView('table');
   renderAll();
   /* El registro arranca con una línea de verdad —cuántas piezas y redes
-     tiene lo que se acaba de abrir—, como la ventana de log de Logisim al
+     tiene lo que se acaba de abrir—, como la ventana de registro al
      cargar: un panel que abre en blanco parece roto. */
   if (S.circuit && S.circuit.comps) {
     const n0 = buildNets(S.circuit);

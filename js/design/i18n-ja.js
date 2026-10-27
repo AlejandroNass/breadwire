@@ -253,6 +253,7 @@ export const JA = {
   'Explícame este circuito paso a paso.': 'この回路を順を追って説明してください。',
   'Usa la tabla, las piezas y los avisos que ya ha calculado breadwire': 'breadwire が計算済みの表・部品・警告を使います',
   'Has llegado al límite de peticiones de hoy. Vuelve mañana.': '本日のリクエスト上限に達しました。明日またお試しください。',
+  'El asistente está muy solicitado hoy. Inténtalo más tarde.': '本日はアシスタントが混み合っています。しばらくしてからもう一度お試しください。',
   'LED que se enciende de noche con una LDR': 'LDR で夜に点灯する LED',
   'Mayoría de tres votos': '3 入力の多数決',
   'No he conseguido un circuito correcto en tres intentos. Lo último que falló:': '3 回試しましたが正しい回路にできませんでした。最後のエラー:',
@@ -264,5 +265,31 @@ export const JA = {
   'Sumador de 2 bits': '2 ビット加算器',
   'Tu texto se envía a un proveedor de IA. No escribas datos personales.': '入力した文章は AI プロバイダーに送信されます。個人情報は書かないでください。',
   'Ver código': 'コードを見る',
-  'Enviar': '送信'
+  'Enviar': '送信',
+
+  /* ---------- リンクで共有 (plan 06 · N-10) ---------- */
+  'Copiar enlace': 'リンクをコピー',
+  'Comparte el proyecto con «Copiar enlace»: viaja comprimido y no hace falta cuenta.': '「Copiar enlace」でプロジェクトを共有できます。圧縮されて移動し、アカウントは不要です。',
+  'Este proyecto está vacío.': 'このプロジェクトは空です。',
+  'El proyecto no cabe en un enlace; descárgalo como archivo.': 'プロジェクトがリンクに収まりません。ファイルとして保存してください。',
+  'No se pudo copiar el enlace.': 'リンクをコピーできませんでした。',
+  'Enlace copiado: cualquiera con él puede ver el circuito.': 'リンクをコピーしました。リンクを知っている人は誰でも回路を見られます。',
+
+  /* ---------- 買い物リスト (plan 06 · N-05) ---------- */
+  'Precio no disponible': '価格不明',
+  'Ver los precios en euros': '価格をユーロで表示',
+  'Ver los precios en pesos colombianos': '価格をコロンビアペソで表示',
+  'Buscar': '検索',
+  'Lista de la compra (con margen)': '買い物リスト(予備込み)',
+  'Precios orientativos; no incluyen envío.': '価格は目安です。送料は含みません。',
+
+  /* ---------- 診断ガイド (plan 06 · N-04) ---------- */
+  '¿Por qué no funciona?': 'なぜ動かないの?',
+  'Revisar otra vez': 'もう一度チェック',
+  'El circuito pasa las cinco comprobaciones.': '回路は 5 つのチェックをすべて通過しました。',
+  '¿Hay una fuente de alimentación?': '電源はありますか?',
+  '¿Hay algún cortocircuito?': 'ショートはありませんか?',
+  '¿Cada LED lleva su resistencia?': '各 LED に抵抗がありますか?',
+  '¿Los LED están en el sentido correcto?': 'LED の向きは正しいですか?',
+  '¿Todas las patas están conectadas?': 'すべてのピンは接続されていますか?'
 };

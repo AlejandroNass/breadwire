@@ -1,4 +1,4 @@
-/* Sonda del osciloscopio de señales digitales (el `ScopeBox` de CRUMB).
+/* Sonda del osciloscopio de señales digitales.
 
    Monta dos 7400 con un cable entre ellos y, en el 2D:
      1. botón derecho sobre el cable → «Añadir al osciloscopio»;

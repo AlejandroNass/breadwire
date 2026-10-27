@@ -9,9 +9,9 @@
    Por qué generadores: `delay()` tiene que poder PARAR el programa sin
    parar la página. Cada función del sketch se vuelve un `function*` y
    cada llamada un `yield*`, así que `delay(500)` cede el turno y la
-   placa sigue simulando mientras tanto. Es la misma idea que la
-   corrutina `MicroController._Run` de CRUMB, pero con el reloj del
-   microcontrolador (virtual y determinista) en vez del reloj de pared.
+   placa sigue simulando mientras tanto. La idea es la de una corrutina,
+   pero con el reloj del microcontrolador (virtual y determinista) en vez
+   del reloj de pared.
 
    Lo que importa de verdad es la ARITMÉTICA. En un Uno (ATmega328P):
 
@@ -22,8 +22,8 @@
      · la división entre enteros trunca hacia cero.
 
    Cada expresión lleva su tipo y cada asignación lo convierte, así que
-   un sketch da en el simulador lo mismo que en la placa. CRUMB no lo
-   hace (su intérprete no comprueba tipos ni aridad).
+   un sketch da en el simulador lo mismo que en la placa. Un intérprete
+   suelto no lo hace: no comprueba tipos ni aridad.
 
    No hay punteros, ni estructuras, ni clases propias, ni plantillas:
    se avisa con un error claro en vez de hacer como que funciona.
@@ -740,6 +740,36 @@ const BUILTINS = {
 /* ---------- 5. generación de código ---------- */
 const RESERVED_JS = new Set(['arguments', 'eval']);
 
+/* Lo que el simulador sabe hacer, para la lista pública de
+   compatibilidad (plan 08 · C-07, `docs/ARDUINO-COMPAT.md`). */
+export function supportedApi() {
+  return { functions: Object.keys(BUILTINS), libraries: [...KNOWN_INCLUDES] };
+}
+
+/* Bibliotecas que el sketch incluye y el simulador no tiene. */
+function missingLibraries(src) {
+  const out = [];
+  const re = /^\s*#\s*include\s*[<"]([^>"]+)[>"]/gm;
+  let m;
+  while ((m = re.exec(String(src || '')))) if (!KNOWN_INCLUDES.has(m[1])) out.push(m[1]);
+  return out;
+}
+
+/* Si un error nace de un nombre de una biblioteca que no está (`Wire`,
+   `Servo`, `LiquidCrystal`…), el mensaje de verdad es ése: «se esperaba
+   una declaración antes de Servo» no le dice nada a quien empieza. */
+function libraryError(err, src) {
+  const a = err.params && err.params.a;
+  if (!a) return null;
+  const lib = missingLibraries(src).find(l => {
+    const stem = l.replace(/\.h$/i, '').split('/').pop();
+    return a === stem || a.startsWith(stem + '_');
+  });
+  if (!lib) return null;
+  const key = 'la biblioteca «{lib}» aún no está en el simulador: «{a}» viene de ella';
+  return { line: err.line, col: err.col, msg: fill(key, { lib, a }), key, params: { lib, a } };
+}
+
 export function compile(src) {
   const warnings = [];
   try {
@@ -750,7 +780,8 @@ export function compile(src) {
     return { ok: true, js, warnings, errors: [], functions: [...gen.funcs.keys()], ram: gen.ram };
   } catch (e) {
     if (!(e instanceof CompileError)) throw e;
-    return { ok: false, errors: [{ line: e.line, col: e.col, msg: e.message, key: e.key, params: e.params }], warnings, js: null };
+    const base = { line: e.line, col: e.col, msg: e.message, key: e.key, params: e.params };
+    return { ok: false, errors: [libraryError(base, src) || base], warnings, js: null };
   }
 }
 

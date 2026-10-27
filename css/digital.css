@@ -129,7 +129,7 @@
 
 /* En japonés cada carácter ocupa el doble: con dos columnas los nombres
    se quedan en «バスス…» y no hay quién los distinga. Una sola columna,
-   como el árbol de componentes de Logisim, y se leen enteros. */
+   como el árbol de componentes, y se leen enteros. */
 html[lang="ja"] .pal-grid{grid-template-columns:minmax(0,1fr)}
 .pal-row{display:flex;flex-wrap:wrap;gap:4px}
 .pal-col{display:flex;flex-direction:column;gap:4px}
@@ -143,13 +143,13 @@ html[lang="ja"] .pal-grid{grid-template-columns:minmax(0,1fr)}
   color:var(--text-dim);
 }
 .pal-item .pal-ico svg{width:24px;height:22px;display:block}
-.pal-item:hover .pal-ico,.pal-item.on .pal-ico{color:var(--accent)}
+.pal-item:hover .pal-ico,.pal-item.on .pal-ico{color:var(--accent-ink)}
 
 .pal-name{
   font:500 11px var(--sans);color:var(--text);
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
 }
-.pal-item.on .pal-name{color:var(--accent)}
+.pal-item.on .pal-name{color:var(--accent-ink)}
 
 /* Botones de una letra (entradas A…F, salidas Y0…Y3). */
 .pal-mini{
@@ -159,7 +159,7 @@ html[lang="ja"] .pal-grid{grid-template-columns:minmax(0,1fr)}
   background:var(--glass-control);border:1px solid var(--glass-border);
   border-radius:7px;
 }
-.pal-mini:hover{color:var(--accent);border-color:rgba(var(--accent-rgb),.4);background:rgba(var(--accent-rgb),.08)}
+.pal-mini:hover{color:var(--accent-ink);border-color:rgba(var(--accent-rgb),.4);background:rgba(var(--accent-rgb),.08)}
 
 /* Selector de entradas de la compuerta (2 · 3 · 4). */
 .pal-ins{margin-left:auto;display:inline-flex;gap:2px}
@@ -171,13 +171,13 @@ html[lang="ja"] .pal-grid{grid-template-columns:minmax(0,1fr)}
 }
 .pal-n2:hover,.pal-n3:hover,.pal-n4:hover{color:var(--text)}
 .pal-n2.on,.pal-n3.on,.pal-n4.on{
-  color:var(--accent);border-color:rgba(var(--accent-rgb),.5);
+  color:var(--accent-ink);border-color:rgba(var(--accent-rgb),.5);
   background:rgba(var(--accent-rgb),.14);
 }
 
 /* Integrados del catálogo. */
 .pal-chip{flex-direction:column;align-items:flex-start;gap:0}
-.pal-chipname{font:700 12px var(--mono);color:var(--accent);line-height:1.35}
+.pal-chipname{font:700 12px var(--mono);color:var(--accent-ink);line-height:1.35}
 .pal-chiptitle{
   font:400 10.5px var(--sans);color:var(--text-mute);line-height:1.35;
   max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
@@ -220,7 +220,7 @@ html[lang="ja"] .pal-grid{grid-template-columns:minmax(0,1fr)}
 /* Pinout en vivo del integrado seleccionado. */
 .sd-pins{max-height:240px;overflow:auto}
 .sd-pins li{font:500 10.5px var(--mono)}
-.sd-list li.on{background:rgba(var(--accent-rgb),.11);color:var(--accent)}
+.sd-list li.on{background:rgba(var(--accent-rgb),.11);color:var(--accent-ink)}
 
 /* La tabla de verdad dentro del panel: compacta, legible en los cinco
    temas y con la fila activa marcada. Es la misma tabla de la primera
@@ -235,10 +235,10 @@ html[lang="ja"] .pal-grid{grid-template-columns:minmax(0,1fr)}
 }
 .sd-tt tbody tr{cursor:pointer}
 .sd-tt tbody tr:hover{background:rgba(var(--accent-rgb),.07)}
-.sd-tt tbody tr.on{background:rgba(var(--accent-rgb),.16);color:var(--accent)}
+.sd-tt tbody tr.on{background:rgba(var(--accent-rgb),.16);color:var(--accent-ink)}
 .sd-tt tbody tr.bad td{color:var(--err)}
 .sd-tt tbody tr:last-child td{border-bottom:none}
-.sd-list li.on b{color:var(--accent)}
+.sd-list li.on b{color:var(--accent-ink)}
 .sd-list li.sel{box-shadow:inset 0 0 0 1px rgba(var(--warn-rgb),.55)}
 .sd-list li.empty{color:var(--text-mute);cursor:default}
 
@@ -262,10 +262,10 @@ html[lang="ja"] .pal-grid{grid-template-columns:minmax(0,1fr)}
 /* El botón que ejecuta (vectores, comprobar): el mismo acento que el
    botón principal de la barra, para que se vea cuál es la acción. */
 .sd-btn.accent{
-  color:var(--accent);border-color:rgba(var(--accent-rgb),.5);
+  color:var(--accent-ink);border-color:rgba(var(--accent-rgb),.5);
   background:rgba(var(--accent-rgb),.1);
 }
-.sd-btn.accent:hover{color:var(--accent);border-color:var(--accent);background:rgba(var(--accent-rgb),.18)}
+.sd-btn.accent:hover{color:var(--accent-ink);border-color:var(--accent);background:rgba(var(--accent-rgb),.18)}
 
 /* Vectores de prueba: una fila por caso, en mono y sin corrector. */
 .sd-vectors{
@@ -328,7 +328,7 @@ html[lang="ja"] .pal-grid{grid-template-columns:minmax(0,1fr)}
 }
 .dt-exprs[hidden]{display:none}
 .dt-exprrow{display:flex;align-items:center;gap:9px}
-.dt-exprname{flex:none;font:700 12.5px var(--mono);color:var(--accent)}
+.dt-exprname{flex:none;font:700 12.5px var(--mono);color:var(--accent-ink)}
 .dt-exprinput{
   flex:1;min-width:0;
   font:500 13px var(--mono);color:var(--text);
@@ -365,7 +365,7 @@ html[lang="ja"] .pal-grid{grid-template-columns:minmax(0,1fr)}
 .dt-table tbody tr:hover{background:rgba(var(--accent-rgb),.05)}
 .dt-m{font-size:11px;color:var(--text-mute)}
 .dt-bit{font-variant-numeric:tabular-nums;color:var(--text-mute)}
-.dt-bit.one{color:var(--accent);font-weight:700}
+.dt-bit.one{color:var(--accent-ink);font-weight:700}
 
 /* La celda de salida es un botón: 0 → 1 → X → 0. */
 .dt-y{
@@ -402,7 +402,7 @@ html[lang="ja"] .pal-grid{grid-template-columns:minmax(0,1fr)}
   font:500 12px var(--mono);
 }
 .dt-fn+.dt-fn{border-top:1px solid var(--border)}
-.dt-fn-name{flex:none;font-weight:700;color:var(--accent)}
+.dt-fn-name{flex:none;font-weight:700;color:var(--accent-ink)}
 .dt-fn-expr{font:600 12.5px var(--mono);color:var(--text);word-break:break-word}
 .dt-fn-approx{
   flex:none;font:500 9.5px var(--sans);letter-spacing:.02em;
@@ -439,7 +439,7 @@ html[lang="ja"] .pal-grid{grid-template-columns:minmax(0,1fr)}
 }
 .dg-wire.sel{stroke:var(--warn);stroke-opacity:1;stroke-width:2.6}
 /* Dos salidas en la misma red: el cable va en rojo y con una «E», el
-   valor de error de Logisim. Se pinta por encima del nivel lógico porque
+   valor de error. Se pinta por encima del nivel lógico porque
    un conflicto no es un 1. */
 .dg-wire.err{stroke:#e05252;stroke-opacity:1;stroke-width:2.4}
 .dg-wireerr{
@@ -564,7 +564,7 @@ html[lang="ja"] .pal-grid{grid-template-columns:minmax(0,1fr)}
 .d2-wires path{fill:none;stroke-linecap:round}
 .d2-power .d2-bridge{fill:none;stroke-width:2;stroke-linecap:round;opacity:.5}
 
-/* Pata del integrado: es el anclaje del constructor (clic = cable).
+/* Pata del integrado: es el anclaje del montaje (clic = cable).
    La zona es transparente; el cursor y el realce avisan de que se puede
    pulsar. */
 .d2-pin{cursor:crosshair}
@@ -573,7 +573,7 @@ html[lang="ja"] .pal-grid{grid-template-columns:minmax(0,1fr)}
 .d2-wirehit{cursor:pointer}
 
 /* Bus de la placa: una línea gruesa con una derivación corta a cada
-   pata. Es lo que en Logisim es un cable de 8 bits; aquí no cambia la
+   pata. Es lo que sería un cable de 8 bits; aquí no cambia la
    electricidad, cambia que se ve el cable plano en vez de ocho cables. */
 .d2-bus{cursor:pointer}
 .d2-bustrunk{stroke-linecap:round;transition:stroke-width .12s ease, opacity .12s ease}
@@ -655,7 +655,7 @@ html[lang="ja"] .pal-grid{grid-template-columns:minmax(0,1fr)}
   touch-action:none;cursor:grab;
 }
 #threeD:active{cursor:grabbing}
-[data-theme="light"] #threeD,[data-theme="sepia"] #threeD,[data-theme="ivory"] #threeD{
+[data-theme="light"] #threeD,[data-theme="sepia"] #threeD,[data-theme="ivory"] #threeD,[data-theme="deepseek"] #threeD,[data-theme="custom-light"] #threeD,[data-theme="workbuddy"] #threeD{
   background:radial-gradient(ellipse at 50% 0%, #f4f0e6 0%, #d8d2c4 75%);
 }
 
@@ -768,7 +768,7 @@ html[lang="ja"] .pal-grid{grid-template-columns:minmax(0,1fr)}
 .pla-cell.any{color:var(--text-mute);background:transparent}
 .pla-cell.pos{color:var(--text);background:rgba(var(--accent-rgb),.14);border-color:rgba(var(--accent-rgb),.45)}
 .pla-cell.neg{
-  color:var(--accent);background:rgba(var(--accent-rgb),.07);
+  color:var(--accent-ink);background:rgba(var(--accent-rgb),.07);
   border-color:rgba(var(--accent-rgb),.3);
   text-decoration:overline;
 }
@@ -778,7 +778,7 @@ html[lang="ja"] .pal-grid{grid-template-columns:minmax(0,1fr)}
   background:rgba(var(--ok-rgb),.15);font-weight:700;
 }
 .sd-pla-sums li{font:400 10px var(--mono)}
-.sd-pla-sums li b{font-weight:500;color:var(--accent);font-size:10px}
+.sd-pla-sums li b{font-weight:500;color:var(--accent-ink);font-size:10px}
 
 /* ---------- guardar / abrir ----------
    Va en la barra de herramientas pero fuera de los bloques dig-ctx: el
@@ -801,7 +801,7 @@ html[lang="ja"] .pal-grid{grid-template-columns:minmax(0,1fr)}
 .sim-speed select{max-width:74px}
 
 /* ============================================================
-   9 · BIBLIOTECA DE COMPONENTES (estilo Logisim)
+   9 · BIBLIOTECA DE COMPONENTES
    ------------------------------------------------------------
    La paleta suma grupos nuevos y el esquemático dibuja cajas con
    cabecera y una fila por pata. Los colores salen del tema, así que
@@ -816,7 +816,7 @@ html[lang="ja"] .pal-grid{grid-template-columns:minmax(0,1fr)}
   border:1px solid var(--glass-border);border-radius:5px;
 }
 .pal-item:hover .pal-tag,.pal-item.on .pal-tag{
-  color:var(--accent);border-color:rgba(var(--accent-rgb),.45);
+  color:var(--accent-ink);border-color:rgba(var(--accent-rgb),.45);
 }
 .pal-item.pal-lib{padding:5px 7px}
 
@@ -838,7 +838,7 @@ html[lang="ja"] .pal-grid{grid-template-columns:minmax(0,1fr)}
 .dg-libw{
   font:500 8.5px var(--mono);fill:var(--canvas-ink2);pointer-events:none;
 }
-/* Texto libre sobre el plano (la herramienta de texto de Logisim). El
+/* Texto libre sobre el plano. El
    `cursor` lo pone el grupo, no la letra: el hueco entre dos palabras
    también tiene que agarrarse, o arrastrar la nota se vuelve un juego. */
 .dg-note{cursor:move}
@@ -1055,7 +1055,7 @@ html[lang="ja"] .pal-grid{grid-template-columns:minmax(0,1fr)}
 /* Hojas del proyecto: una lista de nombres donde el que está abierto se
    ve como una pestaña y el principal lleva su etiqueta. Los dos datos
    —abierta y principal— son distintos a propósito: se puede editar una
-   hoja sin que sea la principal, que es justo lo que hace Logisim. */
+   hoja sin que sea la principal. */
 .sd-sheets{gap:2px}
 .sd-sheet{display:flex;align-items:center;gap:6px}
 .sd-sheet-open{
@@ -1072,7 +1072,7 @@ html[lang="ja"] .pal-grid{grid-template-columns:minmax(0,1fr)}
 }
 .sd-sheet-main{
   flex:none;font:600 9px var(--sans);letter-spacing:.04em;
-  text-transform:uppercase;color:var(--accent);
+  text-transform:uppercase;color:var(--accent-ink);
   opacity:.85;
 }
 
@@ -1269,7 +1269,7 @@ html[lang="ja"] .pal-grid{grid-template-columns:minmax(0,1fr)}
 }
 .dg-guide-btn:hover:not(:disabled){border-color:var(--accent)}
 .dg-guide-btn:disabled{opacity:.4;cursor:default}
-.dg-guide-btn.accent{border-color:var(--accent);color:var(--accent)}
+.dg-guide-btn.accent{border-color:var(--accent);color:var(--accent-ink)}
 
 /* ---------- Nivel lógico en las patas (placa 2D) ----------
    Un punto por pata: apagado cuando la red está a 0, encendido con el
@@ -1359,7 +1359,7 @@ html[lang="ja"] .pal-grid{grid-template-columns:minmax(0,1fr)}
 .lock-ico{width:14px;height:14px;display:block;pointer-events:none}
 .sim-tool.lock-btn[aria-pressed="true"]{
   background:linear-gradient(180deg,rgba(var(--accent-rgb),.24),rgba(var(--accent-rgb),.08));
-  border-color:rgba(var(--accent-rgb),.5);color:var(--accent);
+  border-color:rgba(var(--accent-rgb),.5);color:var(--accent-ink);
 }
 #digBody.locked .dig-pal{opacity:.42;pointer-events:none}
 #digBody.locked .dt-y{cursor:default}
@@ -1414,16 +1414,15 @@ html[lang="ja"] .pal-grid{grid-template-columns:minmax(0,1fr)}
 }
 
 /* ============================================================
-   Barra de menús (paridad con Logisim)
+   Barra de menús
    ------------------------------------------------------------
-   Los cinco menús de Logisim con sus 68 entradas. La barra va debajo de
+   Los cinco menús con sus entradas. La barra va debajo de
    la cabecera y encima de la barra de herramientas, y se come el ancho
    entero: es la primera cosa que se mira para saber qué hay.
 
    Una entrada que no aplica se queda en el menú, apagada y con su
-   motivo en el `title`. Esconderla daría a entender que no existe en
-   Logisim, y el objetivo de esta barra es justo el contrario: que se
-   pueda contar.
+   motivo en el `title`. Esconderla daría a entender que no existe, y el
+   objetivo de esta barra es justo el contrario: que se pueda contar.
    ============================================================ */
 .dig-menubar{
   flex:none;position:relative;z-index:40;
@@ -1440,9 +1439,9 @@ html[lang="ja"] .pal-grid{grid-template-columns:minmax(0,1fr)}
   color:var(--text-dim);font:500 12.5px var(--sans);border-radius:6px;
   transition:background .15s,color .15s;
 }
-.mb-top:hover{color:var(--accent);background:rgba(var(--accent-rgb),.07)}
+.mb-top:hover{color:var(--accent-ink);background:rgba(var(--accent-rgb),.07)}
 .mb-menu.open .mb-top{
-  color:var(--accent);background:rgba(var(--accent-rgb),.13);
+  color:var(--accent-ink);background:rgba(var(--accent-rgb),.13);
   box-shadow:inset 0 -2px 0 var(--accent);
 }
 
@@ -1460,7 +1459,7 @@ html[lang="ja"] .pal-grid{grid-template-columns:minmax(0,1fr)}
   padding:6px 9px;border:0;border-radius:6px;background:transparent;
   color:var(--text);font:500 12.5px var(--sans);text-align:left;cursor:pointer;
 }
-.mb-item:hover:not(:disabled){background:rgba(var(--accent-rgb),.12);color:var(--accent)}
+.mb-item:hover:not(:disabled){background:rgba(var(--accent-rgb),.12);color:var(--accent-ink)}
 .mb-lbl{flex:1 1 auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mb-item kbd{
   font:500 10px var(--mono);padding:0 4px;border:1px solid var(--border);
@@ -1474,7 +1473,7 @@ html[lang="ja"] .pal-grid{grid-template-columns:minmax(0,1fr)}
   padding:1px 4px;flex:none;
 }
 .mb-arrow{color:var(--text-mute);font-size:10px;flex:none}
-.mb-item.has-sub.open{background:rgba(var(--accent-rgb),.10);color:var(--accent)}
+.mb-item.has-sub.open{background:rgba(var(--accent-rgb),.10);color:var(--accent-ink)}
 
 .mb-subpanel{
   margin:2px 0 4px 12px;padding:3px 0 3px 8px;
@@ -1483,7 +1482,7 @@ html[lang="ja"] .pal-grid{grid-template-columns:minmax(0,1fr)}
   max-height:280px;overflow:auto;
 }
 .mb-subitem{padding:4px 8px;font-weight:400;font-size:12px}
-.mb-subitem.on{color:var(--accent);background:rgba(var(--accent-rgb),.10)}
+.mb-subitem.on{color:var(--accent-ink);background:rgba(var(--accent-rgb),.10)}
 .mb-empty{padding:5px 9px;color:var(--text-mute);font:400 12px var(--sans)}
 .mb-sep{height:1px;margin:4px 6px;background:var(--border)}
 
@@ -1507,7 +1506,7 @@ html[lang="ja"] .pal-grid{grid-template-columns:minmax(0,1fr)}
   border:0;background:transparent;color:var(--text-dim);cursor:pointer;
   font:400 20px/1 var(--sans);padding:2px 6px;border-radius:6px;
 }
-.mb-dialog-close:hover{color:var(--accent);background:rgba(var(--accent-rgb),.1)}
+.mb-dialog-close:hover{color:var(--accent-ink);background:rgba(var(--accent-rgb),.1)}
 .mb-dialog-body{padding:14px 16px;overflow:auto;font:400 13px var(--sans);color:var(--text-dim)}
 .mb-dialog-body h3{margin:14px 0 6px;font:600 13px var(--sans);color:var(--text)}
 .mb-dialog-body h3:first-child{margin-top:0}
@@ -1539,13 +1538,13 @@ html[lang="ja"] .pal-grid{grid-template-columns:minmax(0,1fr)}
   border:0;border-radius:6px;background:transparent;color:var(--text);
   font:400 12.5px var(--sans);text-align:left;cursor:pointer;
 }
-.mb-result:hover{background:rgba(var(--accent-rgb),.12);color:var(--accent)}
+.mb-result:hover{background:rgba(var(--accent-rgb),.12);color:var(--accent-ink)}
 .mb-result .mb-where{font:500 10px var(--mono);color:var(--text-mute);text-transform:uppercase;letter-spacing:.06em}
 .mb-result[disabled]{opacity:.55;cursor:default}
 
 /* ---------- Menú contextual de la placa (botón derecho) ---------- */
-/* Lo que en CRUMB se hace con el botón derecho: girar, duplicar, borrar,
-   agrupar cables. Va en `position:fixed` porque se coloca con las
+/* Menú del botón derecho: girar, duplicar, borrar, agrupar cables. Va
+   en `position:fixed` porque se coloca con las
    coordenadas del puntero y no debe moverse al desplazar la página. */
 .ctx-menu{
   position:fixed;z-index:90;min-width:172px;padding:5px;border-radius:9px;
@@ -1657,14 +1656,14 @@ html[lang="ja"] .pal-grid{grid-template-columns:minmax(0,1fr)}
 .ide-k2{color:#b4cf3a;font-weight:600}
 .ide-f{color:#f39c4b}
 .ide-q{color:#4fd6dc}
-html[data-theme="light"] .ide-c,html[data-theme="sepia"] .ide-c,html[data-theme="ivory"] .ide-c{color:#95a5a6}
-html[data-theme="light"] .ide-s,html[data-theme="sepia"] .ide-s,html[data-theme="ivory"] .ide-s{color:#005c5f}
-html[data-theme="light"] .ide-p,html[data-theme="sepia"] .ide-p,html[data-theme="ivory"] .ide-p,
-html[data-theme="light"] .ide-k2,html[data-theme="sepia"] .ide-k2,html[data-theme="ivory"] .ide-k2{color:#728e00}
-html[data-theme="light"] .ide-n,html[data-theme="sepia"] .ide-n,html[data-theme="ivory"] .ide-n{color:#8a3aa6}
-html[data-theme="light"] .ide-k,html[data-theme="sepia"] .ide-k,html[data-theme="ivory"] .ide-k{color:#00979d}
-html[data-theme="light"] .ide-f,html[data-theme="sepia"] .ide-f,html[data-theme="ivory"] .ide-f{color:#d35400}
-html[data-theme="light"] .ide-q,html[data-theme="sepia"] .ide-q,html[data-theme="ivory"] .ide-q{color:#0ca1a6}
+html[data-theme="light"] .ide-c,html[data-theme="sepia"] .ide-c,html[data-theme="ivory"] .ide-c,html[data-theme="deepseek"] .ide-c,html[data-theme="custom-light"] .ide-c,html[data-theme="workbuddy"] .ide-c{color:#95a5a6}
+html[data-theme="light"] .ide-s,html[data-theme="sepia"] .ide-s,html[data-theme="ivory"] .ide-s,html[data-theme="deepseek"] .ide-s,html[data-theme="custom-light"] .ide-s,html[data-theme="workbuddy"] .ide-s{color:#005c5f}
+html[data-theme="light"] .ide-p,html[data-theme="sepia"] .ide-p,html[data-theme="ivory"] .ide-p,html[data-theme="deepseek"] .ide-p,html[data-theme="custom-light"] .ide-p,html[data-theme="workbuddy"] .ide-p,
+html[data-theme="light"] .ide-k2,html[data-theme="sepia"] .ide-k2,html[data-theme="ivory"] .ide-k2,html[data-theme="deepseek"] .ide-k2,html[data-theme="custom-light"] .ide-k2,html[data-theme="workbuddy"] .ide-k2{color:#728e00}
+html[data-theme="light"] .ide-n,html[data-theme="sepia"] .ide-n,html[data-theme="ivory"] .ide-n,html[data-theme="deepseek"] .ide-n,html[data-theme="custom-light"] .ide-n,html[data-theme="workbuddy"] .ide-n{color:#8a3aa6}
+html[data-theme="light"] .ide-k,html[data-theme="sepia"] .ide-k,html[data-theme="ivory"] .ide-k,html[data-theme="deepseek"] .ide-k,html[data-theme="custom-light"] .ide-k,html[data-theme="workbuddy"] .ide-k{color:#00979d}
+html[data-theme="light"] .ide-f,html[data-theme="sepia"] .ide-f,html[data-theme="ivory"] .ide-f,html[data-theme="deepseek"] .ide-f,html[data-theme="custom-light"] .ide-f,html[data-theme="workbuddy"] .ide-f{color:#d35400}
+html[data-theme="light"] .ide-q,html[data-theme="sepia"] .ide-q,html[data-theme="ivory"] .ide-q,html[data-theme="deepseek"] .ide-q,html[data-theme="custom-light"] .ide-q,html[data-theme="workbuddy"] .ide-q{color:#0ca1a6}
 /* Sin ligaduras: «==» tiene que verse como dos signos, no como uno. */
 .ide-hl,.ide-ta{font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
 
@@ -1773,8 +1772,8 @@ html[data-theme="light"] .ide-q,html[data-theme="sepia"] .ide-q,html[data-theme=
 /* ============================================================
    Osciloscopio de señales digitales (la ventana flotante)
    ------------------------------------------------------------
-   El `ScopeBox` de CRUMB: se arrastra por la cabecera, se encoge y se
-   estira por la esquina. Flota sobre la vista que esté abierta, así que
+   Se arrastra por la cabecera, se encoge y se estira por la esquina.
+   Flota sobre la vista que esté abierta, así que
    va con `position:fixed` y por encima de los paneles.
    ============================================================ */
 .dg-scope-win{
@@ -1863,3 +1862,36 @@ html[data-theme="light"] .ide-q,html[data-theme="sepia"] .ide-q,html[data-theme=
 /* El resaltado del código generado no se toca, pero en modo bloques el
    textarea está de sólo lectura: que se note. */
 .ide-ta[readonly]{opacity:.92;cursor:default}
+
+/* ============================================================
+   Barra del reto (plan 06 · N-01) · js/challenge-bar.js
+   ============================================================ */
+.ch-bar{position:fixed;left:16px;bottom:16px;z-index:80;width:min(360px,calc(100vw - 32px));
+  max-height:min(62vh,540px);overflow:auto;padding:13px 15px 15px;border-radius:14px;
+  background:var(--glass);backdrop-filter:blur(14px);border:1px solid var(--glass-border);
+  box-shadow:0 18px 48px rgba(0,0,0,.35);font:13px/1.5 var(--sans);color:var(--text,inherit)}
+.ch-head{display:flex;align-items:center;gap:8px}
+.ch-head strong{flex:1;font-size:13.5px;line-height:1.3}
+.ch-tag{font:600 10px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--accent-ink);
+  border:1px solid rgba(var(--accent-rgb),.45);background:rgba(var(--accent-rgb),.12);
+  border-radius:999px;padding:2px 7px}
+.ch-x{border:0;background:none;color:var(--text-dim);font-size:18px;line-height:1;cursor:pointer;padding:0 2px}
+.ch-x:hover{color:var(--text,inherit)}
+.ch-stmt{margin:9px 0 12px;color:var(--text-dim);font-size:12.5px}
+.ch-actions{display:flex;gap:8px;align-items:center}
+.ch-check{border:1px solid rgba(var(--accent-rgb),.6);background:rgba(var(--accent-rgb),.18);
+  color:var(--accent-ink);border-radius:9px;padding:6px 12px;font:600 12px var(--sans);cursor:pointer}
+.ch-check:hover{background:rgba(var(--accent-rgb),.3)}
+.ch-hint{border:1px solid var(--glass-border);background:var(--glass-control);color:var(--text-dim);
+  border-radius:9px;padding:6px 10px;font:500 12px var(--sans);cursor:pointer}
+.ch-hint:disabled{opacity:.55;cursor:default}
+.ch-out{margin-top:9px}
+.ch-pass{color:var(--ok);margin:0}
+.ch-fail{color:var(--warn);margin:0}
+.ch-faults{margin:6px 0 0;padding-left:17px;color:var(--text-dim);font-size:12px}
+.ch-faults li{margin:2px 0}
+.ch-hints{margin:10px 0 0;padding-left:17px;color:var(--text-dim);font-size:12px}
+.ch-hints b{color:var(--accent-ink);font-weight:600}
+@media (max-width:640px){
+  .ch-bar{left:10px;right:10px;width:auto;bottom:10px;max-height:46vh}
+}

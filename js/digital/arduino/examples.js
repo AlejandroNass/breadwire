@@ -1,9 +1,9 @@
 /* ============================================================
    Arduino · sketches de ejemplo
    ------------------------------------------------------------
-   Escritos para breadwire (no copiados de CRUMB ni de los ejemplos de
-   Arduino). Cada uno dice en su cabecera cómo se cablea en la placa:
-   la pata del Uno, a qué va y con qué pieza del laboratorio.
+   Escritos para breadwire, no copiados de los ejemplos de Arduino. Cada
+   uno dice en su cabecera cómo se cablea en la placa: la pata del Uno, a
+   qué va y con qué pieza del laboratorio.
 
    Ojo con el pulsador del laboratorio: es una FUENTE lógica (da 1 al
    pulsarlo y 0 al soltarlo), como un pulsador con su resistencia de
@@ -110,7 +110,7 @@ void loop() {
 //   D11 → SER (pata 14)    D12 → SRCLK (pata 11)    D8 → RCLK (pata 12)
 //   GND → OE (pata 13)     VCC → SRCLR (pata 10)
 //   QA (15), QB (1) … QH (7) → ocho LED.
-// Es el mismo integrado que usa CRUMB en su ejemplo de registro.
+// Es el registro de desplazamiento de 8 bits de la serie 74HC.
 
 const int DATOS = 11;
 const int RELOJ = 12;

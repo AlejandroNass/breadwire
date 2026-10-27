@@ -7,7 +7,7 @@
    Tres reglas que valen la pena:
 
      · **Sin cable no suena.** El motor deja una entrada al aire en 1
-       (regla de Logisim), así que un zumbador recién soltado, sin
+       (regla del motor), así que un zumbador recién soltado, sin
        nada conectado, chillaría para siempre. Sólo suena si la pata
        está en una red de verdad y esa red vale 1.
 

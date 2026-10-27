@@ -1,7 +1,7 @@
 /* ============================================================
    Vectores de prueba
    ------------------------------------------------------------
-   Es el «Test Vector» de Logisim: una lista de casos, cada uno con el
+   Es un «test vector»: una lista de casos, cada uno con el
    valor de las entradas y el que deben dar las salidas. Se ejecutan
    todos de una vez contra el esquemático y se dice, fila por fila,
    cuáles pasan y cuáles no.
@@ -48,7 +48,7 @@ export function vectorWidths(circuit) {
 
 /* Tabla de verdad → vectores. `cells` son las filas de `makeCells`: sólo
    llevan las salidas, porque las entradas van implícitas en el número de
-   fila (A es el bit más significativo, como en los libros). */
+   fila (A es el bit más significativo). */
 export function vectorsFromTable(cells, nVars, nOuts) {
   const rows = [];
   (cells || []).forEach((cell, r) => {
@@ -137,7 +137,7 @@ export function formatVectors(rows, widths) {
 
 /* ---------- ejecución ---------- */
 /* Pasa cada fila por el circuito y compara. `expect[j] === null` es un
-   «no importa»: esa salida no se mira, como la x de Logisim. */
+   «no importa»: esa salida no se mira. */
 export function runVectors(circuit, rows) {
   const { ins, outs } = vectorComps(circuit);
   const nIn = ins.length;

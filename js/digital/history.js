@@ -16,7 +16,7 @@
 
    Cada entrada lleva además su ETIQUETA, que es el nombre de la acción
    que la dejó ahí («cable», «place», «param»…). Con eso se puede hacer
-   lo que hace Logisim en Edición: un desplegable con los pasos y
+   un desplegable con los pasos y
    saltar directamente a uno (`undoSteps` / `redoSteps`), en vez de
    pulsar deshacer nueve veces.
    ============================================================ */

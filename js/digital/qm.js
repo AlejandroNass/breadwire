@@ -3,9 +3,7 @@
    ------------------------------------------------------------
    Quine-McCluskey con tabla de implicantes primos, reducción de
    filas y columnas, y método de Petrick para la cobertura EXACTA.
-   Es el mismo procedimiento que usa Logisim-evolution en su módulo
-   de análisis (`analyze/model/Implicant.computeMinimal`), portado a
-   JavaScript:
+   Es el procedimiento clásico, escrito aquí paso a paso en JavaScript:
 
      1. se agrupan los minterms por número de unos;
      2. se combinan grupos contiguos que difieren en un bit;
@@ -296,7 +294,7 @@ function chooseCover(primes, ones, nVars = 0) {
   }
 
   /* De las coberturas mínimas, la que usa menos literales (más bits
-     «no importa»), que es el desempate de Logisim. */
+     «no importa»), que es el desempate. */
   let bestSet = null;
   let bestScore = Infinity;
   for (const p of products) {

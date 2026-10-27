@@ -76,7 +76,7 @@ function stepsFor(view) {
   };
 
   if (view === 'digital') {
-    /* La guía del constructor digital: la tabla genera el circuito, el
+    /* La guía del entorno digital: la tabla genera el circuito, el
        laboratorio es la placa y ahí se cablea, se programa la PLA y se
        hace correr. */
     return [
@@ -90,7 +90,7 @@ function stepsFor(view) {
       },
       {
         title: t('Elige el integrado'),
-        desc: t('La paleta agrupa los 88 integrados por familias, más los que sólo tiene Logisim (búferes, compuertas conmutadas y XNOR) y la PLA. Pulsa uno y se coloca en la placa; también puedes añadirlo desde el desplegable de la barra.')
+        desc: t('La paleta agrupa los 88 integrados por familias, más los complementos (búferes, compuertas conmutadas y XNOR) y la PLA. Pulsa uno y se coloca en la placa; también puedes añadirlo desde el desplegable de la barra.')
       },
       {
         title: t('Cablea pata con pata'),

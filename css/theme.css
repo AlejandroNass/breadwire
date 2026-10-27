@@ -39,29 +39,30 @@ html.i18n-pending body > *{visibility:hidden}
 html{overflow-x:clip}
 
 :root{
-  /* «Arcilla» (predeterminado, 25 oct 2026): el lenguaje de Claude —
-     carbón cálido, texto marfil, un único acento arcilla y superficies
-     planas con bordes finos— en lugar del vidrio con resplandor cian.
-     Los nombres de las variables no cambian: solo sus valores. */
-  --bg:#1f1e1d; --bg2:#262624; --surface:#2b2a27;
-  --border:#3a3935; --border-hi:#4b4945;
-  --text:#f5f4ef; --text-dim:#c2bfb5; --text-mute:#97948b;
-  --accent:#d97757; --accent-rgb:217,119,87; --accent-2-rgb:184,115,51;
-  --ok:#6fbf8b; --ok-rgb:111,191,139;
-  --warn:#e5b45f; --warn-rgb:229,180,95;
-  --err:#e5675c; --err-rgb:229,103,92;
-  --info:#7f9cf5; --float:#4f4c47;
-  --canvas-bg:#1a1917; --canvas-grid:#2e2d2a;
-  --canvas-ink:#f0eee6; --canvas-ink2:#a9a69c; --canvas-paper:#1a1917;
-  --wire-ink:#a39f95;
-  --panel-rgb:31,30,29;
-  --panel2-rgb:38,38,36;
+  /* «breadwire» (predeterminado, 26 oct): el azul de un plano técnico
+     con el amarillo de las marcas de cota. Azul en las superficies,
+     amarillo como único acento; el texto sobre el acento va en azul
+     marino (--on-accent), porque el blanco sobre amarillo no se lee. */
+  --bg:#0b1a33; --bg2:#0f2140; --surface:#13284d;
+  --border:#1f3a66; --border-hi:#2d4f85;
+  --text:#eef3ff; --text-dim:#aebddb; --text-mute:#8798bd;
+  --accent:#ffc83d; --accent-rgb:255,200,61; --accent-2-rgb:77,141,255;
+  --on-accent:#0b1a33;
+  --ok:#4ade80; --ok-rgb:74,222,128;
+  --warn:#ff9f43; --warn-rgb:255,159,67;
+  --err:#ff6b6b; --err-rgb:255,107,107;
+  --info:#6ea8ff; --float:#2b4675;
+  --canvas-bg:#0a1730; --canvas-grid:#1a2f55;
+  --canvas-ink:#eef3ff; --canvas-ink2:#aebddb; --canvas-paper:#0a1730;
+  --wire-ink:#9fb3d6;
+  --panel-rgb:11,26,51;
+  --panel2-rgb:15,33,64;
   --hair-rgb:255,255,255;
-  --stage-bg:radial-gradient(ellipse at center, #262624 0%, #171615 100%);
-  --body-glow:radial-gradient(ellipse 70% 50% at 50% -20%, rgba(var(--accent-rgb),.05), transparent 60%);
-  --code-bg:#181716; --code-fg:#e9c5b3;
-  --head-grad-a:#f5f4ef; --head-grad-b:var(--accent);
-  --shadow:rgba(0,0,0,.45);
+  --stage-bg:radial-gradient(ellipse at center, #16305c 0%, #071226 100%);
+  --body-glow:radial-gradient(ellipse 70% 50% at 50% -20%, rgba(77,141,255,.22), transparent 60%),radial-gradient(ellipse 50% 40% at 100% 100%, rgba(var(--accent-rgb),.07), transparent 60%);
+  --code-bg:#071226; --code-fg:#ffe08a;
+  --head-grad-a:#eef3ff; --head-grad-b:var(--accent);
+  --shadow:rgba(2,8,20,.55);
   --accent-ink:var(--accent);
   --sans:'Familjen Grotesk','Segoe UI',system-ui,-apple-system,sans-serif;
   --mono:'JetBrains Mono','DM Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
@@ -73,9 +74,9 @@ html{overflow-x:clip}
   /* ---------- Escala de superficies ----------
      Tres alturas: panel, barra y flotante. En «Arcilla» son casi
      opacas: el vidrio translúcido es bonito pero resta legibilidad. */
-  --glass-1:rgba(38,38,36,.92);
-  --glass-2:rgba(43,42,39,.94);
-  --glass-3:rgba(48,47,44,.97);
+  --glass-1:rgba(15,33,64,.92);
+  --glass-2:rgba(19,40,77,.94);
+  --glass-3:rgba(24,48,90,.97);
   --glass-border:rgba(255,255,255,.08);
   --glass-border-hi:rgba(255,255,255,.14);
   --glass-specular:inset 0 1px 0 rgba(255,255,255,.04);
@@ -83,7 +84,7 @@ html{overflow-x:clip}
   --blur-1:8px; --blur-2:14px; --blur-3:24px;
   --glass-control:rgba(255,255,255,.045);
   --glass-control-hi:rgba(255,255,255,.085);
-  --glass-solid:rgba(43,42,39,.98);
+  --glass-solid:rgba(19,40,77,.98);
   /* Alias de la altura «barra». login/projects/legal lo pedían y no
      existía: sus tarjetas salían sin fondo. Se resuelve contra el
      `--glass-2` de cada tema. */
@@ -92,7 +93,7 @@ html{overflow-x:clip}
   /* ---------- Metales y pan ---------- */
   --metal-copper:#b87333;
   --metal-solder:#d4af37;
-  --bread-crumb:#f2e8d5;
+  --bread-miga:#f2e8d5;
   --bread-crust:#c08a4e;
   --mask-green:#0f6e56;
 
@@ -154,7 +155,7 @@ html[data-theme="toast"]
   /* ---------- Metales y pan ---------- */
   --metal-copper:#b87333;
   --metal-solder:#d4af37;
-  --bread-crumb:#f2e8d5;
+  --bread-miga:#f2e8d5;
   --bread-crust:#c08a4e;
   --mask-green:#0f6e56;
 
@@ -215,6 +216,7 @@ html[data-theme="light"]{
    claro un canto blanco no se ve) y sombras muy suaves. */
 html[data-theme="ivory"]{
   --glow:.22;
+  --on-accent:#ffffff;
   --bg:#f5f4ef; --bg2:#ecebe4; --surface:#ffffff;
   --border:#e1ded4; --border-hi:#cdc9bc;
   --text:#1f1e1d; --text-dim:#5d5a53; --text-mute:#77746c;
@@ -396,6 +398,312 @@ html[data-theme="sepia"]{
 }
 
 /* ============================================================
+   Temas nuevos y renovados (26 oct)
+   ------------------------------------------------------------
+   Regla: ningún tema se parece a otro. Cada uno cambia fondo,
+   superficies, metal y acento a la vez (el acento lo pone js/theme.js
+   desde THEME_ACCENT; aquí sólo hace falta para el arranque sin JS).
+   ============================================================ */
+
+/* ---------- «Noche azul»: azul marino de verdad ----------
+   Antes era casi negro y se confundía con Medianoche y Neón. */
+html[data-theme="dark"]{
+  --bg:#05080f; --bg2:#090e18; --surface:#0e1522;
+  --border:#1a2434; --border-hi:#2a3850;
+  --text:#e8f1fa; --text-dim:#9cb0c6; --text-mute:#7a8ea6;
+  --info:#7dd3fc; --float:#22304a;
+  --canvas-bg:#04070d; --canvas-grid:#121b2b;
+  --canvas-ink:#e8f1fa; --canvas-ink2:#9cb0c6; --canvas-paper:#04070d;
+  --wire-ink:#8ea4bf;
+  --panel-rgb:5,8,15; --panel2-rgb:9,14,24;
+  --stage-bg:radial-gradient(ellipse at center, #0f1a2c 0%, #020408 100%);
+  --body-glow:radial-gradient(ellipse 80% 60% at 50% -20%, rgba(var(--accent-rgb),.10), transparent 60%),radial-gradient(ellipse 50% 40% at 0% 100%, rgba(125,211,252,.06), transparent 60%);
+  --glass-1:rgba(5,8,15,.62); --glass-2:rgba(9,14,24,.7); --glass-3:rgba(14,21,34,.82);
+  --glass-solid:rgba(9,14,24,.97);
+  --metal-copper:#9fc6e0; --metal-solder:#d6e8f5;
+  --on-accent:#05202e;
+}
+
+/* ---------- «Medianoche»: negro total y violeta ----------
+   Pensado para pantallas OLED: el fondo es negro de verdad. */
+html[data-theme="midnight"]{
+  --bg:#000000; --bg2:#07060b; --surface:#0d0b14;
+  --border:#1d1a29; --border-hi:#2e2944;
+  --text:#f1edff; --text-dim:#a7a0c4; --text-mute:#857ea6;
+  --ok:#5eead4; --ok-rgb:94,234,212;
+  --warn:#fbbf24; --warn-rgb:251,191,36;
+  --err:#fb7185; --err-rgb:251,113,133;
+  --info:#a78bfa; --float:#2a2540;
+  --canvas-bg:#000000; --canvas-grid:#16131f;
+  --canvas-ink:#f1edff; --canvas-ink2:#a7a0c4; --canvas-paper:#000000;
+  --wire-ink:#9b93bd;
+  --panel-rgb:0,0,0; --panel2-rgb:9,8,14;
+  --stage-bg:radial-gradient(ellipse at center, #120e20 0%, #000000 100%);
+  --body-glow:radial-gradient(ellipse 70% 55% at 50% -20%, rgba(var(--accent-rgb),.12), transparent 60%);
+  --code-bg:#000000; --code-fg:#c4b5fd;
+  --glass-1:rgba(0,0,0,.6); --glass-2:rgba(9,8,14,.7); --glass-3:rgba(16,14,24,.82);
+  --glass-solid:rgba(9,8,14,.97);
+  --metal-copper:#b9a7e8; --metal-solder:#d9cdfa;
+}
+
+/* ---------- «Neón»: alto contraste con un segundo tono magenta ---------- */
+html[data-theme="neon"]{
+  --accent-2-rgb:255,61,180;
+  --body-glow:radial-gradient(ellipse 80% 60% at 50% -20%, rgba(var(--accent-rgb),.16), transparent 60%),radial-gradient(ellipse 60% 50% at 100% 100%, rgba(255,61,180,.12), transparent 60%);
+}
+
+/* ---------- «Placa»: máscara de soldadura verde y cobre ----------
+   El tema de la casa para quien monta: el fondo es una PCB. */
+html[data-theme="pcb"]{
+  --glow:1;
+  --bg:#06231a; --bg2:#0a2c21; --surface:#0d3326;
+  --border:#1b4a39; --border-hi:#2a614c;
+  --text:#ecf5ee; --text-dim:#a6c4b2; --text-mute:#86a895;
+  --accent:#e0b04a; --accent-rgb:224,176,74; --accent-2-rgb:200,120,60;
+  --ok:#7ee0a1; --ok-rgb:126,224,161;
+  --warn:#f2c14e; --warn-rgb:242,193,78;
+  --err:#ff6b5e; --err-rgb:255,107,94;
+  --info:#78c4e8; --float:#24503f;
+  --canvas-bg:#051c15; --canvas-grid:#0f3729;
+  --canvas-ink:#ecf5ee; --canvas-ink2:#a6c4b2; --canvas-paper:#051c15;
+  --wire-ink:#9cc0aa;
+  --panel-rgb:6,30,22; --panel2-rgb:10,40,30;
+  --hair-rgb:255,255,255;
+  --stage-bg:radial-gradient(ellipse at center, #0f3a2b 0%, #03140e 100%);
+  --body-glow:radial-gradient(ellipse 80% 60% at 50% -20%, rgba(var(--accent-rgb),.10), transparent 60%),radial-gradient(ellipse 60% 50% at 100% 100%, rgba(126,224,161,.08), transparent 60%);
+  --code-bg:#031510; --code-fg:#f2d48a;
+  --head-grad-a:#ecf5ee; --head-grad-b:var(--accent);
+  --shadow:rgba(0,10,6,.7);
+  --accent-ink:var(--accent);
+  --glass-1:rgba(6,30,22,.6); --glass-2:rgba(10,40,30,.7); --glass-3:rgba(14,50,38,.82);
+  --glass-border:rgba(255,255,255,.10); --glass-border-hi:rgba(255,255,255,.18);
+  --glass-specular:inset 0 1px 0 rgba(255,255,255,.08);
+  --glass-shadow:0 18px 44px rgba(0,12,8,.6);
+  --glass-control:rgba(255,255,255,.05); --glass-control-hi:rgba(255,255,255,.10);
+  --glass-solid:rgba(10,40,30,.97);
+  --metal-copper:#d08a3c; --metal-solder:#e9c46a;
+  --mask-green:#0f6e56;
+  --notice-hi:#f2d48a; --notice-sub:#d9b25e;
+}
+
+/* ---------- «Papel»: blanco limpio y tinta roja ----------
+   Antes era beige y se parecía a Sepia; ahora es papel de imprenta. */
+html[data-theme="light"]{
+  --bg:#f6f6f4; --bg2:#eeeeeb; --surface:#ffffff;
+  --border:#dcdcd7; --border-hi:#c4c4bd;
+  --text:#18181a; --text-dim:#55555c; --text-mute:#717178;
+  --canvas-bg:#ffffff; --canvas-grid:#e6e6e2;
+  --canvas-ink:#18181a; --canvas-ink2:#55555c; --canvas-paper:#ffffff;
+  --wire-ink:#66666e;
+  --hair-rgb:24,24,26;
+  --stage-bg:radial-gradient(ellipse at center, #ffffff 0%, #e9e9e5 100%);
+  --body-glow:radial-gradient(ellipse 80% 60% at 50% -20%, rgba(var(--accent-rgb),.06), transparent 60%);
+  --code-bg:#f3f3f0; --code-fg:#7a1f22;
+  --head-grad-a:#18181a;
+  --accent-ink:#b4232a;
+  --glass-border:rgba(24,24,26,.08); --glass-border-hi:rgba(24,24,26,.16);
+  --glass-shadow:0 12px 30px rgba(20,20,24,.10);
+  --glass-control:rgba(24,24,26,.035); --glass-control-hi:rgba(24,24,26,.07);
+}
+
+/* ---------- «Color propio»: fondos neutros para el color elegido ----------
+   Grafito sin tinte y blanco sin tinte: el color lo pone quien elige. */
+html[data-theme="custom"]{
+  --glow:.6;
+  --bg:#141416; --bg2:#1a1a1d; --surface:#202024;
+  --border:#2e2e33; --border-hi:#414148;
+  --text:#f2f2f4; --text-dim:#b0b0b8; --text-mute:#8c8c95;
+  --accent-2-rgb:150,150,160;
+  --ok:#4ade80; --ok-rgb:74,222,128;
+  --warn:#fbbf24; --warn-rgb:251,191,36;
+  --err:#f87171; --err-rgb:248,113,113;
+  --info:#93c5fd; --float:#3a3a40;
+  --canvas-bg:#111113; --canvas-grid:#26262a;
+  --canvas-ink:#f2f2f4; --canvas-ink2:#b0b0b8; --canvas-paper:#111113;
+  --wire-ink:#a0a0a8;
+  --panel-rgb:20,20,22; --panel2-rgb:26,26,29;
+  --hair-rgb:255,255,255;
+  --stage-bg:radial-gradient(ellipse at center, #1f1f23 0%, #0c0c0d 100%);
+  --body-glow:radial-gradient(ellipse 80% 60% at 50% -20%, rgba(var(--accent-rgb),.10), transparent 60%);
+  --code-bg:#0e0e10; --code-fg:#d4d4d8;
+  --head-grad-a:#f2f2f4; --head-grad-b:var(--accent);
+  --shadow:rgba(0,0,0,.6);
+  --accent-ink:var(--accent);
+  --glass-1:rgba(20,20,22,.9); --glass-2:rgba(26,26,29,.93); --glass-3:rgba(32,32,36,.96);
+  --glass-border:rgba(255,255,255,.09); --glass-border-hi:rgba(255,255,255,.16);
+  --glass-specular:inset 0 1px 0 rgba(255,255,255,.05);
+  --glass-shadow:0 14px 36px rgba(0,0,0,.5);
+  --glass-control:rgba(255,255,255,.05); --glass-control-hi:rgba(255,255,255,.09);
+  --glass-solid:rgba(26,26,29,.98);
+}
+html[data-theme="custom-light"]{
+  --glow:.4;
+  --bg:#f7f7f8; --bg2:#efeff1; --surface:#ffffff;
+  --border:#dedee3; --border-hi:#c8c8cf;
+  --text:#17171a; --text-dim:#55555e; --text-mute:#70707a;
+  --accent-2-rgb:120,120,130;
+  --ok:#15803d; --ok-rgb:21,128,61;
+  --warn:#92400e; --warn-rgb:146,64,14;
+  --err:#b91c1c; --err-rgb:185,28,28;
+  --info:#1d4ed8; --float:#a1a1aa;
+  --canvas-bg:#ffffff; --canvas-grid:#e7e7eb;
+  --canvas-ink:#17171a; --canvas-ink2:#55555e; --canvas-paper:#ffffff;
+  --wire-ink:#6b6b75;
+  --panel-rgb:255,255,255; --panel2-rgb:250,250,251;
+  --hair-rgb:23,23,26;
+  --stage-bg:radial-gradient(ellipse at center, #ffffff 0%, #ebebee 100%);
+  --body-glow:radial-gradient(ellipse 80% 60% at 50% -20%, rgba(var(--accent-rgb),.07), transparent 60%);
+  --code-bg:#f2f2f4; --code-fg:#27272a;
+  --head-grad-a:#17171a; --head-grad-b:var(--accent);
+  --shadow:rgba(20,20,30,.12);
+  --glass-1:rgba(255,255,255,.95); --glass-2:rgba(255,255,255,.97); --glass-3:rgba(255,255,255,.99);
+  --glass-border:rgba(23,23,26,.09); --glass-border-hi:rgba(23,23,26,.16);
+  --glass-specular:inset 0 1px 0 rgba(255,255,255,.8);
+  --glass-shadow:0 10px 28px rgba(20,20,30,.10);
+  --glass-control:rgba(23,23,26,.04); --glass-control-hi:rgba(23,23,26,.08);
+  --glass-solid:rgba(255,255,255,.98);
+  --notice-hi:#92400e; --notice-sub:#78350f;
+}
+
+/* ============================================================
+   Temas secretos (Neón → Medianoche → Noche azul)
+   ============================================================ */
+
+/* «WorkBuddy»: ciruela oscura y coral. */
+html[data-theme="workbuddy"]{
+  --glow:.35;
+  --bg:#ffffff; --bg2:#f7f7f8; --surface:#ffffff;
+  --border:#e6e6e8; --border-hi:#d2d2d6;
+  --text:#111111; --text-dim:#4f4f55; --text-mute:#76767c;
+  --accent:#12c29b; --accent-rgb:18,194,155; --accent-2-rgb:126,213,111;
+  --on-accent:#ffffff;
+  --ok:#0e9f6e; --ok-rgb:14,159,110;
+  --warn:#a15c00; --warn-rgb:161,92,0;
+  --err:#d92d43; --err-rgb:217,45,67;
+  --info:#2563eb; --float:#b4b4ba;
+  --canvas-bg:#ffffff; --canvas-grid:#ececee;
+  --canvas-ink:#111111; --canvas-ink2:#4f4f55; --canvas-paper:#ffffff;
+  --wire-ink:#5f5f66;
+  --panel-rgb:255,255,255; --panel2-rgb:247,247,248;
+  --hair-rgb:17,17,17;
+  --stage-bg:radial-gradient(ellipse at center, #ffffff 0%, #eef8f4 100%);
+  --body-glow:radial-gradient(ellipse 70% 50% at 50% -20%, rgba(var(--accent-rgb),.10), transparent 60%),radial-gradient(ellipse 50% 40% at 100% 100%, rgba(126,213,111,.10), transparent 60%);
+  --code-bg:#f5f5f6; --code-fg:#0b6b55;
+  --head-grad-a:#111111; --head-grad-b:var(--accent);
+  --shadow:rgba(0,0,0,.08);
+  --accent-ink:#0a8569;
+  --glass-1:rgba(255,255,255,.96); --glass-2:rgba(255,255,255,.97); --glass-3:rgba(255,255,255,.99);
+  --glass-border:rgba(17,17,17,.08); --glass-border-hi:rgba(17,17,17,.15);
+  --glass-specular:inset 0 1px 0 rgba(255,255,255,.9);
+  --glass-shadow:0 10px 30px rgba(0,0,0,.08);
+  --glass-control:rgba(17,17,17,.035); --glass-control-hi:rgba(17,17,17,.07);
+  --glass-solid:rgba(255,255,255,.98);
+  --metal-copper:#12c29b; --metal-solder:#7ed56f;
+  --notice-hi:#a15c00; --notice-sub:#7a4600;
+}
+
+/* «DeepSeek»: blanco con un velo azul y el azul ballena. */
+html[data-theme="deepseek"]{
+  --glow:.5;
+  --bg:#f5f7ff; --bg2:#ecf0ff; --surface:#ffffff;
+  --border:#dbe2fb; --border-hi:#c2ccf3;
+  --text:#121735; --text-dim:#4b5378; --text-mute:#6a7293;
+  --accent:#4d6bfe; --accent-rgb:77,107,254; --accent-2-rgb:99,179,237;
+  --ok:#0f8a5f; --ok-rgb:15,138,95;
+  --warn:#9a5b00; --warn-rgb:154,91,0;
+  --err:#c62a4a; --err-rgb:198,42,74;
+  --info:#4d6bfe; --float:#a3acd6;
+  --canvas-bg:#ffffff; --canvas-grid:#e3e8fb;
+  --canvas-ink:#121735; --canvas-ink2:#4b5378; --canvas-paper:#ffffff;
+  --wire-ink:#5f6890;
+  --panel-rgb:255,255,255; --panel2-rgb:248,250,255;
+  --hair-rgb:18,23,53;
+  --stage-bg:radial-gradient(ellipse at center, #ffffff 0%, #e6ebff 100%);
+  --body-glow:radial-gradient(ellipse 80% 60% at 50% -20%, rgba(var(--accent-rgb),.12), transparent 60%);
+  --code-bg:#eef2ff; --code-fg:#1e2a78;
+  --head-grad-a:#121735; --head-grad-b:var(--accent);
+  --shadow:rgba(30,40,110,.12);
+  --accent-ink:#2f4be0;
+  --glass-1:rgba(255,255,255,.92); --glass-2:rgba(255,255,255,.95); --glass-3:rgba(255,255,255,.98);
+  --glass-border:rgba(18,23,53,.08); --glass-border-hi:rgba(18,23,53,.15);
+  --glass-specular:inset 0 1px 0 rgba(255,255,255,.8);
+  --glass-shadow:0 12px 30px rgba(30,40,110,.10);
+  --glass-control:rgba(77,107,254,.05); --glass-control-hi:rgba(77,107,254,.10);
+  --glass-solid:rgba(255,255,255,.98);
+  --metal-copper:#7f93ff; --metal-solder:#b7c3ff;
+  --notice-hi:#9a5b00; --notice-sub:#7a4700;
+}
+
+/* «Japón» (secreto): tinta sumi, bermellón de torii, oro y un velo de
+   ondas seigaiha que sólo se pinta una vez (fondo fijo, sin animar). */
+html[data-theme="japan"]{
+  --glow:.8;
+  --bg:#131015; --bg2:#19151a; --surface:#1d181d;
+  --border:#2f272d; --border-hi:#453a41;
+  --text:#f6efe6; --text-dim:#c9bbb0; --text-mute:#a3958b;
+  --accent:#e8452c; --accent-rgb:232,69,44; --accent-2-rgb:244,167,185;
+  --on-accent:#ffffff;
+  --ok:#8fd19e; --ok-rgb:143,209,158;
+  --warn:#e9b949; --warn-rgb:233,185,73;
+  --err:#ff6f6f; --err-rgb:255,111,111;
+  --info:#9ab8ff; --float:#3b3138;
+  --canvas-bg:#100d11; --canvas-grid:#251f25;
+  --canvas-ink:#f6efe6; --canvas-ink2:#c9bbb0; --canvas-paper:#100d11;
+  --wire-ink:#bba99d;
+  --panel-rgb:19,16,21; --panel2-rgb:25,21,26;
+  --hair-rgb:255,255,255;
+  --stage-bg:radial-gradient(ellipse at center, #241c22 0%, #0a080b 100%);
+  --body-glow:radial-gradient(circle at 85% 12%, rgba(var(--accent-rgb),.16) 0, rgba(var(--accent-rgb),.05) 9%, transparent 22%),radial-gradient(ellipse 60% 45% at 0% 100%, rgba(244,167,185,.08), transparent 60%);
+  --code-bg:#0d0a0d; --code-fg:#f4a7b9;
+  --head-grad-a:#f6efe6; --head-grad-b:var(--accent);
+  --shadow:rgba(0,0,0,.6);
+  --accent-ink:#ff6a50;
+  --glass-1:rgba(19,16,21,.9); --glass-2:rgba(25,21,26,.93); --glass-3:rgba(32,27,33,.96);
+  --glass-border:rgba(255,255,255,.09); --glass-border-hi:rgba(255,255,255,.17);
+  --glass-specular:inset 0 1px 0 rgba(255,255,255,.06);
+  --glass-shadow:0 16px 40px rgba(0,0,0,.55);
+  --glass-control:rgba(255,255,255,.05); --glass-control-hi:rgba(255,255,255,.1);
+  --glass-solid:rgba(25,21,26,.98);
+  --metal-copper:#c9a64b; --metal-solder:#e6cf87;
+  --notice-hi:#f2c879; --notice-sub:#d9ab55;
+}
+html[data-theme="japan"] body{
+  background-image:var(--body-glow),
+    radial-gradient(circle at 50% 100%, transparent 38%, rgba(232,69,44,.045) 39%, rgba(232,69,44,.045) 44%, transparent 45%, transparent 58%, rgba(244,167,185,.035) 59%, rgba(244,167,185,.035) 64%, transparent 65%);
+  background-size:auto, 56px 28px;
+}
+
+/* Sin desenfoque de fondo (o con transparencia reducida) las tres alturas
+   tienen que ser casi opacas también en los temas nuevos. */
+@supports not ((backdrop-filter:blur(2px)) or (-webkit-backdrop-filter:blur(2px))){
+  html[data-theme="pcb"]{--glass-1:rgba(6,30,22,.96);--glass-2:rgba(10,40,30,.96);--glass-3:rgba(14,50,38,.97)}
+  html[data-theme="workbuddy"]{--glass-1:rgba(255,255,255,.98);--glass-2:rgba(255,255,255,.98);--glass-3:rgba(255,255,255,.99)}
+  html[data-theme="deepseek"],html[data-theme="custom-light"]{--glass-1:rgba(255,255,255,.98);--glass-2:rgba(255,255,255,.98);--glass-3:rgba(255,255,255,.99)}
+}
+@media (prefers-reduced-transparency:reduce){
+  html[data-theme="pcb"]{--glass-1:rgba(6,30,22,.96);--glass-2:rgba(10,40,30,.96);--glass-3:rgba(14,50,38,.97)}
+  html[data-theme="workbuddy"]{--glass-1:rgba(255,255,255,.98);--glass-2:rgba(255,255,255,.98);--glass-3:rgba(255,255,255,.99)}
+  html[data-theme="deepseek"],html[data-theme="custom-light"]{--glass-1:rgba(255,255,255,.98);--glass-2:rgba(255,255,255,.98);--glass-3:rgba(255,255,255,.99)}
+}
+
+/* ---------- Panel de temas: Temas | Color propio, y los secretos ---------- */
+.sp-mode button{flex:1;justify-content:center}
+.sp-pane[hidden]{display:none}
+.sp-themes .sp-theme{min-height:38px}
+.sp-secret{margin-top:12px;padding-top:10px;border-top:1px dashed rgba(var(--accent-rgb),.45)}
+.sp-secret[hidden]{display:none}
+.sp-secret-t{display:flex;align-items:center;gap:6px;color:var(--accent-ink) !important}
+.sp-secret-t::before{content:"✦"}
+@media (prefers-reduced-motion:no-preference){
+  .sp-secret-new{animation:spSecret .7s cubic-bezier(.34,1.56,.64,1) both}
+  .sp-secret-new .sp-theme{animation:spSecretCard .5s cubic-bezier(.34,1.56,.64,1) both}
+  .sp-secret-new .sp-theme:nth-child(2){animation-delay:.08s}
+  .sp-secret-new .sp-theme:nth-child(3){animation-delay:.16s}
+}
+@keyframes spSecret{from{transform:scale(.96)}to{transform:none}}
+@keyframes spSecretCard{from{transform:translateY(8px) scale(.9)}to{transform:none}}
+
+/* ============================================================
    Degradación del vidrio
    ------------------------------------------------------------
    Sin `backdrop-filter` el cristal translúcido deja el texto
@@ -404,9 +712,9 @@ html[data-theme="sepia"]{
    ============================================================ */
 @supports not ((backdrop-filter:blur(2px)) or (-webkit-backdrop-filter:blur(2px))){
   :root{
-    --glass-1:rgba(38,38,36,.98);
-    --glass-2:rgba(43,42,39,.98);
-    --glass-3:rgba(48,47,44,.99);
+    --glass-1:rgba(15,33,64,.98);
+    --glass-2:rgba(19,40,77,.98);
+    --glass-3:rgba(24,48,90,.99);
   }
   html[data-theme="dark"]{
     --glass-1:rgba(9,10,12,.96);
@@ -441,9 +749,9 @@ html[data-theme="sepia"]{
 }
 @media (prefers-reduced-transparency:reduce){
   :root{
-    --glass-1:rgba(38,38,36,.98);
-    --glass-2:rgba(43,42,39,.98);
-    --glass-3:rgba(48,47,44,.99);
+    --glass-1:rgba(15,33,64,.98);
+    --glass-2:rgba(19,40,77,.98);
+    --glass-3:rgba(24,48,90,.99);
     --glass-specular:none;
   }
   html[data-theme="dark"]{
@@ -504,7 +812,7 @@ html .tool:hover{
 html .tool.on{
   background:linear-gradient(180deg,rgba(var(--accent-rgb),.24),rgba(var(--accent-rgb),.10));
   border-color:rgba(var(--accent-rgb),.5);
-  color:var(--accent);
+  color:var(--accent-ink);
   box-shadow:var(--glass-specular), 0 0 16px rgba(var(--accent-rgb),calc(.22 * var(--glow,1)));
 }
 html .tool.warn-armed{
@@ -568,10 +876,10 @@ html .dd-item{
 }
 html .dd-item .dd-ico{color:var(--text-mute);transition:color .15s ease}
 html .dd-item:hover,html .dd-item:focus-visible{
-  background:rgba(var(--accent-rgb),.10);color:var(--accent);
+  background:rgba(var(--accent-rgb),.10);color:var(--accent-ink);
   border-color:rgba(var(--accent-rgb),.22);
 }
-html .dd-item:hover .dd-ico,html .dd-item:focus-visible .dd-ico{color:var(--accent)}
+html .dd-item:hover .dd-ico,html .dd-item:focus-visible .dd-ico{color:var(--accent-ink)}
 html .dd-sep{height:1px;margin:5px 4px;background:var(--glass-border)}
 /* El selector de idioma ya no cuelga de la cabecera: es un grupo dentro
    del panel de configuración (ver `.sp-group` más abajo). */
@@ -610,13 +918,13 @@ html .dd-item.sizeitem{
 }
 html .sizeitem .sz-name{grid-area:1/1;font:500 13px var(--sans)}
 html .sizeitem .sz-pts{grid-area:1/2;font:600 11.5px var(--mono);color:var(--accent-ink);opacity:.85;white-space:nowrap}
-html .sizeitem .sz-check{grid-area:1/3;width:12px;text-align:right;color:var(--accent);opacity:0;font-weight:700;transition:opacity .15s ease}
+html .sizeitem .sz-check{grid-area:1/3;width:12px;text-align:right;color:var(--accent-ink);opacity:0;font-weight:700;transition:opacity .15s ease}
 html .sizeitem .sz-note{grid-area:2/1/3/3;font-size:11px;color:var(--text-mute);line-height:1.3}
 html .dd-item.sizeitem:hover .sz-note{color:var(--text-dim)}
 html .dd-item.sizeitem.on{
   background:rgba(var(--accent-rgb),.08);
   border-color:rgba(var(--accent-rgb),.28);
-  color:var(--accent);
+  color:var(--accent-ink);
 }
 html .dd-item.sizeitem.on .sz-check{opacity:1}
 
@@ -631,7 +939,7 @@ html .sz-custom .dd-back{
   display:flex;align-items:center;gap:6px;
   font-weight:600;color:var(--text-dim);
 }
-html .sz-custom .dd-back .dd-ico{font:700 15px/1 var(--mono);color:var(--accent)}
+html .sz-custom .dd-back .dd-ico{font:700 15px/1 var(--mono);color:var(--accent-ink)}
 html .sz-custom .sz-row{
   display:flex;align-items:center;gap:6px;
   padding:0 2px;
@@ -658,7 +966,7 @@ html #statusbar .sb-close{
   font:700 14px/1 var(--mono);opacity:.6;
   transition:opacity .15s ease, background .15s ease, border-color .15s ease, color .15s ease;
 }
-html #statusbar .sb-close:hover{opacity:1;background:rgba(var(--accent-rgb),.12);border-color:rgba(var(--accent-rgb),.35);color:var(--accent)}
+html #statusbar .sb-close:hover{opacity:1;background:rgba(var(--accent-rgb),.12);border-color:rgba(var(--accent-rgb),.35);color:var(--accent-ink)}
 
 /* ---------- Widget de zoom (las tres vistas) ----------
    Cuatro lupas: acercar, alejar, ajustar/centrar (recuadro) y zoom a
@@ -684,14 +992,14 @@ html #zoomWidget button{
   font:500 13px var(--mono);line-height:1;
   transition:all .15s ease;
 }
-html #zoomWidget button:hover{background:rgba(var(--accent-rgb),.08);color:var(--accent);border-color:rgba(var(--accent-rgb),.25);box-shadow:0 0 8px rgba(var(--accent-rgb),calc(.15 * var(--glow,1)))}
+html #zoomWidget button:hover{background:rgba(var(--accent-rgb),.08);color:var(--accent-ink);border-color:rgba(var(--accent-rgb),.25);box-shadow:0 0 8px rgba(var(--accent-rgb),calc(.15 * var(--glow,1)))}
 html #zoomWidget button:active{transform:scale(.94)}
 html #zoomWidget button.on{
   background:linear-gradient(180deg,rgba(var(--accent-rgb),.22),rgba(var(--accent-rgb),.08));
-  color:var(--accent);border-color:rgba(var(--accent-rgb),.45);
+  color:var(--accent-ink);border-color:rgba(var(--accent-rgb),.45);
 }
 html #zoomWidget .zi{width:15px;height:15px;display:block;pointer-events:none}
-html #zoomWidget .zoom-level{display:inline-flex;align-items:center;justify-content:center;padding:0 6px;height:26px;min-width:40px;font:500 10.5px var(--mono);color:var(--accent);text-shadow:0 0 5px rgba(var(--accent-rgb),calc(.5 * var(--glow,1)));letter-spacing:.02em}
+html #zoomWidget .zoom-level{display:inline-flex;align-items:center;justify-content:center;padding:0 6px;height:26px;min-width:40px;font:500 10.5px var(--mono);color:var(--accent-ink);text-shadow:0 0 5px rgba(var(--accent-rgb),calc(.5 * var(--glow,1)));letter-spacing:.02em}
 html #zoomWidget .divider{width:1px;height:16px;background:var(--border);margin:0 2px}
 /* Recuadro que se arrastra para el zoom por zona (protoboards: es un
    div sobre el lienzo; el esquema lo dibuja dentro del SVG). */
@@ -715,7 +1023,7 @@ html header nav a:hover{
 html header nav a[aria-current]{
   background:linear-gradient(180deg,rgba(var(--accent-rgb),.22),rgba(var(--accent-rgb),.08));
   border-color:rgba(var(--accent-rgb),.45);
-  color:var(--accent);
+  color:var(--accent-ink);
   box-shadow:var(--glass-specular), 0 0 20px rgba(var(--accent-rgb),calc(.16 * var(--glow,1)));
 }
 /* La marca (miga + «breadwire») es un enlace a la pantalla de inicio.
@@ -816,7 +1124,7 @@ html .copy{
   border-radius:9px;
   box-shadow:var(--glass-specular);
 }
-html .copy:hover{background:var(--glass-control-hi);border-color:var(--accent);color:var(--accent)}
+html .copy:hover{background:var(--glass-control-hi);border-color:var(--accent);color:var(--accent-ink)}
 html #guideBar button,html #zoomWidget button{border-radius:7px}
 html #guideBar button:hover:not(:disabled),html #zoomWidget button:hover{
   background:var(--glass-control-hi);
@@ -953,7 +1261,9 @@ html #themeGear{
   background:rgba(12,10,9,.84);
   border:1px solid rgba(255,255,255,.16);
   border-radius:9px;
-  color:var(--accent);
+  /* La pastilla del engranaje es oscura en todos los temas: el icono
+     va en el acento, o en blanco si el acento es demasiado oscuro. */
+  color:var(--accent-on-dark,var(--accent));
   cursor:pointer;
   /* Brillo y borde FIJOS, no los del tema: la pastilla es oscura en los
      dos temas, y con los tokens del tema claro (blancos) el canto se
@@ -1011,7 +1321,7 @@ html header .settings-pop{
   font:600 12.5px var(--sans);letter-spacing:.01em;
   transition:color .15s ease;
 }
-.sp-group-head:hover{color:var(--accent)}
+.sp-group-head:hover{color:var(--accent-ink)}
 .sp-group-head .dd-ico{width:14px;height:14px;flex:none;opacity:.8}
 .sp-group-head .sp-chev{margin-left:auto;color:var(--text-mute);transition:transform .18s ease}
 .sp-group.open .sp-group-head .sp-chev{transform:rotate(180deg)}
@@ -1051,7 +1361,7 @@ html header .settings-pop{
 .sp-theme:hover{color:var(--text);border-color:var(--glass-border-hi);background:var(--glass-control-hi)}
 .sp-theme.on{
   background:linear-gradient(180deg,rgba(var(--accent-rgb),.22),rgba(var(--accent-rgb),.08));
-  color:var(--accent);border-color:var(--accent);
+  color:var(--accent-ink);border-color:var(--accent);
   box-shadow:var(--glass-specular), 0 0 12px rgba(var(--accent-rgb),calc(.22 * var(--glow,1)));
 }
 .sp-theme-dots{display:inline-flex;flex:0 0 auto;align-items:center}
@@ -1068,7 +1378,7 @@ html header .settings-pop{
 .sp-seg button:hover{color:var(--text);border-color:var(--glass-border-hi);background:var(--glass-control-hi)}
 .sp-seg button.on{
   background:linear-gradient(180deg,rgba(var(--accent-rgb),.22),rgba(var(--accent-rgb),.08));
-  color:var(--accent);border-color:var(--accent);
+  color:var(--accent-ink);border-color:var(--accent);
   box-shadow:var(--glass-specular), 0 0 12px rgba(var(--accent-rgb),calc(.22 * var(--glow,1)));
 }
 .sp-swatches{display:grid;grid-template-columns:repeat(8,1fr);gap:6px}
@@ -1094,7 +1404,7 @@ html header .settings-pop{
 }
 .sp-acc-av-txt{
   display:flex;align-items:center;justify-content:center;
-  font:700 14px var(--sans);color:var(--accent);
+  font:700 14px var(--sans);color:var(--accent-ink);
 }
 .sp-acc-txt{display:flex;flex-direction:column;min-width:0;line-height:1.25}
 .sp-acc-txt b{font:600 12.5px var(--sans);color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -1117,7 +1427,7 @@ html header .settings-pop{
 .sp-acc-btn:hover,.sp-act:hover{color:var(--text);border-color:var(--glass-border-hi);background:var(--glass-control-hi)}
 .sp-acc-btn.on,.sp-act.on{
   background:linear-gradient(180deg,rgba(var(--accent-rgb),.22),rgba(var(--accent-rgb),.08));
-  color:var(--accent);border-color:var(--accent);
+  color:var(--accent-ink);border-color:var(--accent);
 }
 .sp-acc-btn:disabled,.sp-act:disabled{opacity:.5;cursor:progress}
 /* Borrar la cuenta es irreversible: no puede tener el mismo color que
@@ -1155,7 +1465,7 @@ html header .settings-pop{
 .bw-cloud span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .bw-cloud svg{width:13px;height:13px;flex:none}
 .bw-cloud.saved{color:var(--ok);border-color:rgba(var(--ok-rgb),.42)}
-.bw-cloud.saving{color:var(--accent);border-color:rgba(var(--accent-rgb),.45)}
+.bw-cloud.saving{color:var(--accent-ink);border-color:rgba(var(--accent-rgb),.45)}
 .bw-cloud.offline{color:var(--warn);border-color:rgba(var(--warn-rgb),.42)}
 .bw-cloud.error,.bw-cloud.conflict{color:var(--err);border-color:rgba(var(--err-rgb),.45)}
 .bw-cloud.spin svg{animation:bw-cloud-spin 1s linear infinite}
@@ -1182,7 +1492,7 @@ html header .settings-pop{
 }
 .bw-cloud-acts button:hover{color:var(--text);border-color:var(--glass-border-hi);background:var(--glass-control-hi)}
 .bw-cloud-acts button.primary{
-  color:var(--accent);border-color:var(--accent);
+  color:var(--accent-ink);border-color:var(--accent);
   background:linear-gradient(180deg,rgba(var(--accent-rgb),.2),rgba(var(--accent-rgb),.07));
 }
 
@@ -1219,55 +1529,69 @@ html body.locked #canvasWrap{cursor:not-allowed}
    Solo se aplica a los dos temas de esta familia; los demás temas no
    cambian (su `--glow` vale 1).
    ============================================================ */
-:is(html[data-theme="default"],html[data-theme="ivory"]) :is(.lnd-name,.lnd-card h2,.ptitle h2,.bw-tour-title,.dt-head h2,.sp-head h2,.lgn-title,.pj-gate h2,.pj-titles h2,.pj-public h2,.lgl-title){
+html[data-theme="ivory"] :is(.lnd-name,.lnd-card h2,.ptitle h2,.bw-tour-title,.dt-head h2,.sp-head h2,.lgn-title,.pj-gate h2,.pj-titles h2,.pj-public h2,.lgl-title){
   font-family:var(--serif);font-weight:500;letter-spacing:-.005em;text-transform:none;
 }
-:is(html[data-theme="default"],html[data-theme="ivory"]) .lnd-name{
+html[data-theme="ivory"] .lnd-name{
   font-size:clamp(42px,7.4vw,70px);letter-spacing:-.015em;
   background:none;color:var(--text);-webkit-text-fill-color:currentColor;
 }
-:is(html[data-theme="default"],html[data-theme="ivory"]) .lnd-mark{filter:none}
-:is(html[data-theme="default"],html[data-theme="ivory"]) .lnd-play{
-  background:var(--accent);color:#fff;border:0;
+html[data-theme="ivory"] .lnd-mark{filter:none}
+html[data-theme="ivory"] .lnd-play{
+  /* Plano y del color de acento, como pide el tema; el borde de 2 px
+     por el que corre la corriente (plan 09 · IF-01) se queda, con el
+     mismo degradado cónico de `home.css` encima del relleno plano. */
+  background:
+    linear-gradient(var(--accent),var(--accent)) padding-box,
+    conic-gradient(from var(--ang,0deg),rgba(255,255,255,.08) 0deg,rgba(255,255,255,.95) 40deg,rgba(255,255,255,.35) 80deg,rgba(255,255,255,.08) 140deg,rgba(255,255,255,.08) 360deg) border-box,
+    linear-gradient(var(--accent),var(--accent)) border-box;
+  color:var(--on-accent,#fff);border:2px solid transparent;
   box-shadow:0 1px 2px rgba(0,0,0,.18),0 6px 18px rgba(var(--accent-rgb),.22);
   padding:13px 16px 13px 28px;
 }
 /* La flecha va detrás del texto («Empezar →») y se adelanta un poco
    al pasar por encima; la coletilla «Pulsa para empezar» repetía el
    botón y sobra. */
-:is(html[data-theme="default"],html[data-theme="ivory"]) .lnd-play-ico{
+html[data-theme="ivory"] .lnd-play-ico{
   order:2;background:rgba(255,255,255,.16);
   transition:transform var(--dur-2,.2s) var(--ease-out,ease);
 }
-:is(html[data-theme="default"],html[data-theme="ivory"]) .lnd-play:hover .lnd-play-ico{transform:translateX(3px)}
-:is(html[data-theme="default"],html[data-theme="ivory"]) .lnd-hint{visibility:hidden}
-:is(html[data-theme="default"],html[data-theme="ivory"]) .lnd-play:hover{
-  transform:translateY(-1px);filter:brightness(1.05);
+html[data-theme="ivory"] .lnd-play:hover .lnd-play-ico{transform:translateX(3px)}
+html[data-theme="ivory"] .lnd-hint{visibility:hidden}
+html[data-theme="ivory"] .lnd-play:hover{
+  transform:translate(var(--tx,0px),calc(var(--ty,0px) - 1px)) scale(1.03);filter:brightness(1.05);
   box-shadow:0 2px 4px rgba(0,0,0,.2),0 10px 26px rgba(var(--accent-rgb),.28);
 }
-:is(html[data-theme="default"],html[data-theme="ivory"]) .lnd-play-ico{background:rgba(255,255,255,.2)}
-:is(html[data-theme="default"],html[data-theme="ivory"]) .ptitle h2{font-size:19px}
-:is(html[data-theme="default"],html[data-theme="ivory"]) .bw-tour-title{font-size:19px;line-height:1.3}
-:is(html[data-theme="default"],html[data-theme="ivory"]) .bw-tour-kicker{font-family:var(--sans);letter-spacing:.04em}
-:is(html[data-theme="default"],html[data-theme="ivory"]) .bw-tour-btn.primary{color:#fff;background:var(--accent)}
-:is(html[data-theme="default"],html[data-theme="ivory"]) .bw-tour-fill{background:var(--accent)}
+html[data-theme="ivory"] .lnd-play-ico{background:rgba(255,255,255,.2)}
+html[data-theme="default"] .lnd-play-ico{background:rgba(11,26,51,.14)}
+html[data-theme="ivory"] .ptitle h2{font-size:19px}
+html[data-theme="ivory"] .bw-tour-title{font-size:19px;line-height:1.3}
+html[data-theme="ivory"] .bw-tour-kicker{font-family:var(--sans);letter-spacing:.04em}
+html[data-theme="ivory"] .bw-tour-btn.primary{color:var(--on-accent,#fff);background:var(--accent)}
+html[data-theme="ivory"] .bw-tour-fill{background:var(--accent)}
 /* En claro, el acento de relleno se oscurece un punto para que el texto
    blanco encima pase AA (el arcilla de Claude en claro es #c96442). */
-html[data-theme="ivory"] :is(.lnd-play,.bw-tour-btn.primary){background:#c96442}
+html[data-theme="ivory"] .bw-tour-btn.primary{background:#c96442}
+html[data-theme="ivory"] .lnd-play{
+  background:
+    linear-gradient(#c96442,#c96442) padding-box,
+    conic-gradient(from var(--ang,0deg),rgba(255,255,255,.08) 0deg,rgba(255,255,255,.95) 40deg,rgba(255,255,255,.35) 80deg,rgba(255,255,255,.08) 140deg,rgba(255,255,255,.08) 360deg) border-box,
+    linear-gradient(#c96442,#c96442) border-box;
+}
 /* Selección de texto y barra de desplazamiento a juego. */
-:is(html[data-theme="default"],html[data-theme="ivory"]) ::selection{background:rgba(var(--accent-rgb),.28)}
-:is(html[data-theme="default"],html[data-theme="ivory"]) *{scrollbar-color:rgba(var(--hair-rgb),.18) transparent}
+html[data-theme="ivory"] ::selection{background:rgba(var(--accent-rgb),.28)}
+html[data-theme="ivory"] *{scrollbar-color:rgba(var(--hair-rgb),.18) transparent}
 /* El engranaje: la pastilla oscura existía para que el cian se leyera
    sobre la cabecera blanca; con el arcilla basta un botón plano más. */
-:is(html[data-theme="default"],html[data-theme="ivory"]) #themeGear{
+html[data-theme="ivory"] #themeGear{
   background:var(--glass-control);border-color:var(--glass-border);
   color:var(--text-dim);box-shadow:none;
 }
-:is(html[data-theme="default"],html[data-theme="ivory"]) #themeGear:hover,
-:is(html[data-theme="default"],html[data-theme="ivory"]) #themeGear[aria-expanded="true"]{
+html[data-theme="ivory"] #themeGear:hover,
+html[data-theme="ivory"] #themeGear[aria-expanded="true"]{
   background:var(--glass-control-hi);border-color:rgba(var(--accent-rgb),.45);color:var(--accent-ink);box-shadow:none;
 }
-:is(html[data-theme="default"],html[data-theme="ivory"]) #themeGear svg{filter:none}
+html[data-theme="ivory"] #themeGear svg{filter:none}
 
 /* ============================================================
    Movimiento (25 oct 2026)
@@ -1385,7 +1709,9 @@ html .dd-pop.bw-pop-in,html .settings-pop.bw-pop-in{
   html .lnd-ic,
   html #zoomWidget button{min-width:40px}
   html #themeGear{width:40px;height:40px}
-  html .lnd-ic{width:40px;height:40px}
+  /* Alto fijo y ancho mínimo: en una tableta ancha el icono lleva su
+     rótulo («Qué es», «Contacto»), y un ancho fijo lo cortaba. */
+  html .lnd-ic{height:40px}
   /* Los hijos de `body` son ítems de un flex en columna y, por defecto, no
      bajan de su ancho `min-content` (`min-width:auto`). La barra del Esquema
      no cabe en 390 px y ensanchaba la página entera 12 px —scroll horizontal
@@ -1397,3 +1723,60 @@ html .dd-pop.bw-pop-in,html .settings-pop.bw-pop-in{
      zona que responde al dedo. */
   html input[type="range"]{height:40px}
 }
+
+/* ---------- Selector de color de «Color propio» ----------
+   Cuadro de saturación (horizontal) y brillo (vertical) sobre el tono
+   de la barra; todo son degradados CSS, sin lienzo. */
+.sp-picker{display:flex;flex-direction:column;gap:9px}
+.sp-sv{
+  --hue:190;
+  position:relative;height:132px;border-radius:10px;cursor:crosshair;touch-action:none;
+  background:linear-gradient(to top,#000,transparent),linear-gradient(to right,#fff,hsl(var(--hue) 100% 50%));
+  box-shadow:inset 0 0 0 1px rgba(var(--hair-rgb),.12);
+}
+.sp-sv:focus-visible{outline:2px solid var(--accent-ink);outline-offset:2px}
+.sp-sv-knob{
+  position:absolute;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;pointer-events:none;
+  border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.45),0 2px 6px rgba(0,0,0,.35);
+}
+html .sp-picker input.sp-hue{
+  -webkit-appearance:none;appearance:none;width:100%;height:14px;border-radius:999px;margin:0;cursor:pointer;
+  background:linear-gradient(to right,#f00,#ff0 17%,#0f0 33%,#0ff 50%,#00f 67%,#f0f 83%,#f00);
+  box-shadow:inset 0 0 0 1px rgba(var(--hair-rgb),.12);
+  min-height:14px;
+}
+html .sp-picker input.sp-hue::-webkit-slider-runnable-track{background:transparent;height:14px}
+html .sp-picker input.sp-hue::-moz-range-track{background:transparent}
+html .sp-picker input.sp-hue::-webkit-slider-thumb{-webkit-appearance:none;margin-top:-2px;width:18px;height:18px;border-radius:50%;background:#fff;border:0;box-shadow:0 0 0 1px rgba(0,0,0,.4),0 2px 6px rgba(0,0,0,.35)}
+html .sp-picker input.sp-hue::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:#fff;border:0;box-shadow:0 0 0 1px rgba(0,0,0,.4)}
+.sp-hue:focus-visible{outline:2px solid var(--accent-ink);outline-offset:3px}
+.sp-pick-row{display:flex;align-items:center;gap:8px}
+.sp-pick-chip{width:34px;height:34px;border-radius:9px;flex:none;box-shadow:inset 0 0 0 1px rgba(var(--hair-rgb),.18)}
+.sp-hex{
+  flex:1;min-width:0;height:34px;padding:0 10px;border-radius:9px;box-sizing:border-box;
+  font:600 13px var(--mono);letter-spacing:.04em;text-transform:uppercase;color:var(--text);
+  background:var(--glass-control);border:1px solid var(--glass-border);
+}
+.sp-hex:focus{outline:2px solid var(--accent-ink);outline-offset:1px}
+.sp-picker .sp-swatches{grid-template-columns:repeat(10,1fr)}
+
+/* ============================================================
+   Tipografía de los temas secretos (26 oct)
+   ------------------------------------------------------------
+   Los temas base comparten la misma letra (la de la app). Los secretos
+   cambian la de los títulos según en qué se inspiran. Sólo fuentes del
+   sistema: la política de seguridad no deja descargar ninguna.
+   · Claude («ivory»): serifa clásica (arriba, en su bloque).
+   · WorkBuddy: palo seco muy negro y geométrico, como su logotipo.
+   · DeepSeek: geométrica técnica y limpia.
+   · Japón: mincho (la serifa japonesa).
+   ============================================================ */
+html[data-theme="workbuddy"]{--display:'Segoe UI Black','Arial Black','Helvetica Neue',Arial,sans-serif}
+html[data-theme="deepseek"]{--display:Bahnschrift,'DIN Alternate','Segoe UI Variable Display','Segoe UI',system-ui,sans-serif}
+html[data-theme="japan"]{--display:'Yu Mincho','YuMincho','Hiragino Mincho ProN','Hiragino Mincho Pro','MS PMincho','Noto Serif JP',serif}
+:is(html[data-theme="workbuddy"],html[data-theme="deepseek"],html[data-theme="japan"]) :is(.lnd-name,.lnd-lead,.lnd-h2,.lnd-guide-env h3,.lnd-card h2,.ptitle h2,.bw-tour-title,.dt-head h2,.sp-head h2,.lgn-title,.pj-gate h2,.pj-titles h2,.pj-public h2,.lgl-title,.bot-head h2,.dz-head h2,.osc-head h2){
+  font-family:var(--display);
+}
+html[data-theme="workbuddy"] :is(.lnd-name,.lnd-lead,.lnd-h2){font-weight:900;letter-spacing:-.01em}
+html[data-theme="deepseek"] :is(.lnd-name,.lnd-lead,.lnd-h2){font-weight:600;letter-spacing:-.005em}
+html[data-theme="japan"] :is(.lnd-name,.lnd-lead,.lnd-h2){font-weight:600;letter-spacing:.02em}

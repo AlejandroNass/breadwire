@@ -7,20 +7,22 @@
    Prefijo de clases: lnd- (landing).
    ============================================================ */
 
-html,body{height:100%;margin:0}
+html{min-height:100%}
 body{
+  margin:0;min-height:100%;
   font-family:var(--sans);
   color:var(--text);
   background:var(--bg);
   background-image:var(--body-glow);
-  overflow:hidden;
   -webkit-font-smoothing:antialiased;
 }
 
 /* ---------- Cabecera: iconos + tuerca de configuración ----------
    La tuerca la cuelga js/theme.js de este <header>; queda a la derecha
    de los dos iconos. La barra es transparente para no competir con la
-   portada, y solo captura clics en sus controles. */
+   portada, y solo captura clics en sus controles. En escritorio los
+   iconos llevan su rótulo (plan 09 · I-5: un birrete solo no se
+   entiende). */
 .lnd-head{
   position:fixed;top:0;left:0;right:0;z-index:35;
   display:flex;align-items:center;justify-content:flex-end;gap:10px;
@@ -29,68 +31,343 @@ body{
 .lnd-head .hdr-settings{pointer-events:auto}
 .lnd-icons{display:flex;gap:10px;pointer-events:auto}
 .lnd-ic{
-  width:42px;height:42px;padding:0;
-  display:inline-flex;align-items:center;justify-content:center;
+  min-width:42px;height:42px;padding:0 10px;
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
   border-radius:12px;cursor:pointer;
+  font:500 13px var(--sans);
   color:var(--text-dim);
   background:var(--glass-2);
   border:1px solid var(--glass-border);
   box-shadow:var(--glass-specular);
-  backdrop-filter:blur(var(--blur-2));-webkit-backdrop-filter:blur(var(--blur-2));
   transition:color .2s,border-color .2s,transform .15s,background .2s;
 }
-.lnd-ic svg{width:22px;height:22px;display:block}
+.lnd-ic svg{width:22px;height:22px;display:block;flex:none}
 .lnd-ic:hover{
-  color:var(--accent);border-color:rgba(var(--accent-rgb),.45);
+  color:var(--accent-ink);border-color:rgba(var(--accent-rgb),.45);
   background:var(--glass-3);transform:translateY(-1px);
 }
 .lnd-ic:focus-visible{outline:2px solid var(--accent-ink);outline-offset:2px}
+@media (max-width:760px){.lnd-ic-txt{display:none}.lnd-ic{padding:0}}
 
-/* ---------- Héroe: logo grande + nombre + botón play ---------- */
-.lnd-hero{
-  position:absolute;inset:0;
-  display:flex;flex-direction:column;align-items:center;justify-content:center;
-  gap:6px;padding:24px;text-align:center;
-  animation:lndIn .5s ease both;
+/* ---------- Fondo vivo ----------
+   RENDIMIENTO: la rejilla de huecos es una imagen CSS fija (se pinta una
+   vez); el lienzo sólo lleva los pulsos de corriente, sin máscara; el foco
+   del ratón es un círculo que se mueve con `transform` (no repinta la
+   pantalla). Nada de desenfoques de fondo encima del lienzo animado. */
+body::before{
+  content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+  background-image:radial-gradient(circle,rgba(var(--accent-rgb),.16) 1.3px,transparent 1.7px);
+  background-size:28px 28px;background-position:0 0;
+  -webkit-mask-image:radial-gradient(ellipse 75% 65% at 50% 40%,rgba(0,0,0,.25),#000 85%);
+          mask-image:radial-gradient(ellipse 75% 65% at 50% 40%,rgba(0,0,0,.25),#000 85%);
 }
-@keyframes lndIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
-@media (prefers-reduced-motion:reduce){.lnd-hero{animation:none}}
+.lnd-bg{
+  position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;
+  opacity:0;transition:opacity 1.2s ease;
+}
+.lnd-bg.ready{opacity:.75}
+.lnd-spot{
+  position:fixed;left:-300px;top:-300px;width:600px;height:600px;z-index:0;pointer-events:none;
+  border-radius:50%;
+  background:radial-gradient(circle,rgba(var(--accent-rgb),.10),transparent 62%);
+  transform:translate3d(70vw,35vh,0);will-change:transform;
+}
+
+
+.lnd-page{
+  position:relative;z-index:1;
+  max-width:1180px;margin:0 auto;
+  padding:4px 24px 28px;
+  box-sizing:border-box;
+}
+
+/* ---------- Héroe: texto a la izquierda, escena a la derecha ----------
+   El texto NO tiene animación de entrada: si la pestaña nace oculta las
+   animaciones no corren, y un texto que entra desde opacidad 0 se queda
+   invisible. Lo que se mueve es decorativo. */
+.lnd-hero{
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);
+  align-items:start;gap:40px;
+  padding-top:8px;
+}
+.lnd-copy{display:flex;flex-direction:column;align-items:flex-start;gap:8px;min-width:0}
 
 .lnd-mark{
-  width:min(180px,38vw);height:min(180px,38vw);
-  filter:drop-shadow(0 0 26px rgba(var(--accent-rgb),calc(.45 * var(--glow,1))));
+  width:72px;height:72px;margin-bottom:4px;
+  filter:drop-shadow(0 0 22px rgba(var(--accent-rgb),calc(.45 * var(--glow,1))));
 }
+/* El cable del logo se tiende al cargar y el LED respira. Si la animación
+   no corre, el cable se queda tendido: el estado de partida es el final. */
+@media (prefers-reduced-motion:no-preference){
+  .lnd-mark-wire{animation:lndWire 1.1s .3s ease-out backwards}
+  .lnd-mark-led{transform-box:fill-box;transform-origin:center;animation:lndLed 2.8s 1.2s ease-in-out infinite}
+}
+.lnd-mark-wire{stroke-dasharray:1}
+@keyframes lndWire{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes lndLed{0%,100%{opacity:.78;transform:scale(.92)}50%{opacity:1;transform:scale(1.12)}}
+
+/* El nombre: el degradado de siempre debajo y un destello que lo cruza
+   encima. Las dos capas van recortadas al texto, así que aunque el
+   destello no se mueva, el nombre se lee. */
 .lnd-name{
-  margin:2px 0 0;font-size:clamp(38px,7vw,64px);font-weight:600;letter-spacing:.02em;
-  line-height:1.05;
-  background:linear-gradient(90deg,var(--head-grad-a),var(--head-grad-b));
+  margin:0;font-size:clamp(44px,6.4vw,76px);font-weight:600;letter-spacing:.01em;
+  line-height:1;
+  background-image:
+    linear-gradient(105deg,transparent 40%,rgba(255,255,255,.75) 50%,transparent 60%),
+    linear-gradient(90deg,var(--head-grad-a),var(--head-grad-b));
+  background-size:250% 100%,100% 100%;
+  background-position:120% 0,0 0;
+  background-repeat:no-repeat;
   -webkit-background-clip:text;background-clip:text;color:transparent;
 }
+@media (prefers-reduced-motion:no-preference){
+  .lnd-name{animation:lndNameShine 7s 1.6s ease-in-out infinite}
+}
+@keyframes lndNameShine{0%{background-position:120% 0,0 0}22%,100%{background-position:-20% 0,0 0}}
+
+.lnd-lead{
+  margin:0;max-width:20ch;
+  font-size:clamp(22px,2.9vw,34px);font-weight:600;line-height:1.16;letter-spacing:-.01em;
+  color:var(--text);text-wrap:balance;
+}
 .lnd-tag{
-  margin:0;max-width:32ch;font-size:clamp(13px,2.4vw,15px);
-  color:var(--text-dim);line-height:1.5;
+  margin:0;max-width:44ch;font-size:clamp(14px,1.5vw,16px);
+  color:var(--text-dim);line-height:1.55;
 }
+.lnd-ctas{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:18px}
+
+/* ---------- Escena: del esquema a la protoboard ---------- */
+.lnd-stage-wrap{min-width:0;position:relative;padding-top:104px}
+.lnd-stage{display:block;width:100%;height:auto;overflow:visible;transition:opacity .5s}
+.lnd-stage.out{opacity:0}
+.lnd-stage.reset,.lnd-stage.reset *{transition:none !important}
+.lnd-stage .ls-draw{
+  stroke:var(--text-dim);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;
+  stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset .9s ease-out;
+}
+.lnd-stage .ls-d2{transition-delay:.25s}
+.lnd-stage .ls-d3{transition-delay:.45s}
+.lnd-stage .ls-arrows{stroke:#ff5a4a;stroke-width:1.6}
+.lnd-stage .ls-node{fill:var(--text-dim);opacity:0;transition:opacity .3s .8s}
+.lnd-stage .ls-lbl{fill:var(--text-mute);font:600 14px var(--mono);text-anchor:middle;opacity:0;transition:opacity .4s .6s}
+.lnd-stage.on1 .ls-draw{stroke-dashoffset:0}
+.lnd-stage.on1 .ls-node,.lnd-stage.on1 .ls-lbl{opacity:1}
+
+.lnd-stage .ls-hop{opacity:0;transition:opacity .4s}
+.lnd-stage .ls-hop-line{stroke:var(--text-mute);stroke-width:2;stroke-dasharray:4 5}
+.lnd-stage .ls-hop-head{stroke:var(--accent);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.lnd-stage .ls-hop-pulse{stroke:var(--accent);stroke-width:4;stroke-linecap:round;stroke-dasharray:.22 1.4;stroke-dashoffset:.22;
+  filter:drop-shadow(0 0 5px rgba(var(--accent-rgb),.9))}
+.lnd-stage.on2 .ls-hop{opacity:1}
+
+.lnd-stage .ls-board{opacity:0;transform:translateY(10px);transition:opacity .6s,transform .6s cubic-bezier(.22,.61,.36,1)}
+.lnd-stage.on2 .ls-board{opacity:1;transform:none}
+.lnd-stage .ls-rail-lbl{font:700 11px var(--mono);text-anchor:end;fill:var(--text-mute)}
+
+/* Las piezas caen con un rebote corto, como al clavarlas en la placa. */
+.lnd-stage .ls-part{opacity:0;transform:translateY(-38px);transition:opacity .25s,transform .55s cubic-bezier(.34,1.56,.64,1)}
+.lnd-stage .ls-led{transition-delay:.22s}
+.lnd-stage.on3 .ls-part{opacity:1;transform:none}
+.lnd-stage .ls-led-dome{fill:#c9302c;fill-opacity:.85;stroke:#8f1d1a;stroke-width:1;transition:fill .3s}
+.lnd-stage .ls-led-rim{fill:#a8231f}
+.lnd-stage .ls-led-glow{opacity:0;transform-box:fill-box;transform-origin:center;transition:opacity .5s}
+
+.lnd-stage .ls-wire{stroke-width:3.6;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset .8s ease-in-out}
+.lnd-stage .ls-w-red{stroke:#e5484d}
+.lnd-stage .ls-w-blk{stroke:#3a3f47;transition-delay:.3s}
+.lnd-stage .ls-pin{fill:#b8bcc2;opacity:0;transition:opacity .2s .7s}
+.lnd-stage.on4 .ls-wire{stroke-dashoffset:0}
+.lnd-stage.on4 .ls-pin{opacity:1}
+/* La corriente: guiones que corren por los cables con el LED encendido. */
+.lnd-stage .ls-flow{stroke:#fff6c2;stroke-width:1.8;stroke-linecap:round;stroke-dasharray:.03 .09;opacity:0;transition:opacity .4s}
+.lnd-stage.on5 .ls-flow{opacity:.9}
+.lnd-stage.on5 .ls-led-dome{fill:#ff6b5b;fill-opacity:1}
+.lnd-stage.on5 .ls-led-glow{opacity:1}
+
+.lnd-stage .ls-ok circle{fill:var(--ok)}
+.lnd-stage .ls-ok path{stroke:#fff;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.lnd-stage .ls-ok{opacity:0;transform-box:fill-box;transform-origin:center;transform:scale(.3);transition:opacity .3s .35s,transform .45s .35s cubic-bezier(.34,1.56,.64,1)}
+.lnd-stage.on5 .ls-ok{opacity:1;transform:none}
+
+@media (prefers-reduced-motion:no-preference){
+  .lnd-stage.on2 .ls-hop-pulse{animation:lsHop 1s linear infinite}
+  .lnd-stage.on5 .ls-flow{animation:lsFlow 1.4s linear infinite}
+  .lnd-stage.on5 .ls-led-glow{animation:lsGlow 1.8s ease-in-out infinite}
+}
+@keyframes lsHop{to{stroke-dashoffset:-1.4}}
+@keyframes lsFlow{to{stroke-dashoffset:-.12}}
+@keyframes lsGlow{0%,100%{transform:scale(.92)}50%{transform:scale(1.08)}}
+
+/* Tira de pasos bajo la escena: se enciende el paso en curso. */
+.lnd-steps-bar{
+  list-style:none;margin:10px auto 0;padding:0;
+  display:flex;justify-content:center;align-items:center;gap:6px;flex-wrap:wrap;
+  font:500 11.5px var(--mono);letter-spacing:.08em;text-transform:uppercase;
+}
+.lnd-steps-bar li{
+  padding:4px 10px;border-radius:999px;color:var(--text-mute);
+  border:1px solid var(--glass-border);background:var(--glass-control);
+  transition:color .3s,border-color .3s,background .3s,box-shadow .3s;
+}
+.lnd-steps-bar li.on{color:var(--accent-ink);border-color:rgba(var(--accent-rgb),.55);background:rgba(var(--accent-rgb),.14)}
+.lnd-steps-bar li.now{box-shadow:0 0 0 3px rgba(var(--accent-rgb),.18)}
+.lnd-steps-bar li[data-s="5"].on{color:var(--ok);border-color:rgba(var(--ok-rgb),.55);background:rgba(var(--ok-rgb),.14)}
+
+/* ---------- Botón «Empezar» ----------
+   Un borde por el que corre la corriente (un degradado cónico que gira),
+   dos ondas que salen de él para llamar la vista, un brillo que lo cruza
+   al pasar el ratón y una onda donde se pulsa. El ratón lo atrae un poco
+   (--tx/--ty, js/home-hero.js). */
+@property --ang{syntax:'<angle>';initial-value:0deg;inherits:false}
+.lnd-play-wrap{position:relative;display:inline-block;border-radius:999px}
 .lnd-play{
-  margin-top:26px;
-  display:inline-flex;align-items:center;gap:12px;
-  padding:14px 30px 14px 20px;border-radius:999px;
-  cursor:pointer;border:1px solid rgba(var(--accent-rgb),.5);
-  color:#04121a;
-  font:600 17px var(--sans);letter-spacing:.01em;
-  background:radial-gradient(circle at 32% 25%,rgba(var(--accent-rgb),1),rgba(var(--accent-rgb),.82));
-  box-shadow:0 0 0 1px rgba(255,255,255,.14) inset,0 14px 40px rgba(var(--accent-rgb),.35);
-  transition:transform .18s,box-shadow .25s,filter .2s;
+  --tx:0px;--ty:0px;
+  position:relative;isolation:isolate;overflow:hidden;
+  display:inline-flex;align-items:center;gap:14px;
+  padding:16px 36px 16px 20px;border-radius:999px;
+  cursor:pointer;border:2px solid transparent;
+  color:var(--on-accent,#04121a);
+  font:650 18px var(--sans);letter-spacing:.01em;
+  background:
+    radial-gradient(circle at 32% 25%,rgba(var(--accent-rgb),1),rgba(var(--accent-rgb),.84)) padding-box,
+    conic-gradient(from var(--ang),rgba(var(--accent-rgb),.35) 0deg,#fff 40deg,rgba(var(--accent-rgb),.9) 80deg,rgba(var(--accent-rgb),.35) 140deg,rgba(var(--accent-rgb),.35) 360deg) border-box;
+  box-shadow:0 0 0 1px rgba(255,255,255,.14) inset,0 14px 40px rgba(var(--accent-rgb),.38);
+  transform:translate(var(--tx),var(--ty));
+  transition:transform .25s cubic-bezier(.22,.61,.36,1),box-shadow .25s,filter .2s;
 }
-.lnd-play-ico{width:30px;height:30px;flex:none;display:inline-flex;align-items:center;justify-content:center;
-  border-radius:50%;background:rgba(255,255,255,.22)}
-.lnd-play-ico svg{width:19px;height:19px;display:block}
+.lnd-play-glow{
+  position:absolute;inset:0;z-index:-1;border-radius:inherit;pointer-events:none;
+  background:linear-gradient(105deg,transparent 30%,rgba(255,255,255,.55) 48%,transparent 66%);
+  transform:translateX(-120%);
+}
+.lnd-play-ico{width:32px;height:32px;flex:none;display:inline-flex;align-items:center;justify-content:center;
+  border-radius:50%;background:rgba(255,255,255,.24);transition:transform .25s}
+.lnd-play-ico svg{width:20px;height:20px;display:block}
 .lnd-play-txt{white-space:nowrap}
-.lnd-play:hover{transform:scale(1.05);box-shadow:0 0 0 1px rgba(255,255,255,.2) inset,0 18px 54px rgba(var(--accent-rgb),.5)}
-.lnd-play:active{transform:scale(.98)}
-.lnd-play:focus-visible{outline:2px solid var(--accent-ink);outline-offset:4px}
+.lnd-play:hover{
+  transform:translate(var(--tx),var(--ty)) scale(1.06);
+  box-shadow:0 0 0 1px rgba(255,255,255,.2) inset,0 18px 60px rgba(var(--accent-rgb),.6),0 0 0 6px rgba(var(--accent-rgb),.12);
+}
+.lnd-play:hover .lnd-play-ico{transform:translateX(4px) rotate(-8deg)}
+.lnd-play:active{transform:translate(var(--tx),var(--ty)) scale(.97)}
+.lnd-play:focus-visible{outline:2px solid var(--accent-ink);outline-offset:5px}
 .lnd-play[aria-expanded="true"]{filter:brightness(.92)}
-.lnd-hint{margin:14px 0 0;font-size:12.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--text-mute)}
-.lnd-hint b{color:var(--accent-ink);font-weight:600}
+.lnd-ripple{
+  position:absolute;border-radius:50%;pointer-events:none;z-index:-1;
+  width:16px;height:16px;margin:-8px 0 0 -8px;
+  background:rgba(255,255,255,.65);
+  animation:lndRipple .65s ease-out forwards;
+}
+@keyframes lndRipple{to{transform:scale(28);opacity:0}}
+@media (prefers-reduced-motion:no-preference){
+  .lnd-play{animation:lndSpin 3.2s linear infinite}
+  .lnd-play:hover .lnd-play-glow{animation:lndSheen .9s ease-out}
+  .lnd-play-wrap::before,.lnd-play-wrap::after{
+    content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+    border:2px solid rgba(var(--accent-rgb),.55);
+    animation:lndRing 2.8s cubic-bezier(.2,.6,.3,1) infinite;
+  }
+  .lnd-play-wrap::after{animation-delay:1.4s}
+  .lnd-play-wrap:hover::before,.lnd-play-wrap:hover::after,
+  .lnd-play-wrap:has([aria-expanded="true"])::before,
+  .lnd-play-wrap:has([aria-expanded="true"])::after{animation:none;opacity:0}
+}
+@keyframes lndSpin{to{--ang:360deg}}
+@keyframes lndSheen{to{transform:translateX(120%)}}
+@keyframes lndRing{0%{transform:scale(1);opacity:.85}80%,100%{transform:scale(1.3,1.8);opacity:0}}
+
+/* «Probar con un ejemplo»: el segundo botón, de cristal. */
+.lnd-try{
+  display:inline-flex;align-items:center;gap:10px;
+  min-height:48px;padding:0 20px;border-radius:999px;box-sizing:border-box;
+  font:550 15px var(--sans);color:var(--text);text-decoration:none;
+  background:var(--glass-2);border:1px solid var(--glass-border);
+  box-shadow:var(--glass-specular);
+  transition:border-color .2s,color .2s,transform .15s,background .2s;
+}
+.lnd-try svg{width:19px;height:19px;flex:none;color:var(--accent-ink)}
+.lnd-try:hover{border-color:rgba(var(--accent-rgb),.55);background:var(--glass-3);transform:translateY(-1px)}
+.lnd-try:focus-visible{outline:2px solid var(--accent-ink);outline-offset:3px}
+
+/* ---------- Los tres entornos ---------- */
+.lnd-h2{margin:0;font-size:clamp(20px,2.2vw,26px);font-weight:600;letter-spacing:-.01em;color:var(--text)}
+.lnd-envs{margin-top:28px}
+.lnd-env-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:16px}
+.lnd-env{
+  --tone:var(--accent-rgb);
+  display:flex;flex-direction:column;overflow:hidden;
+  border-radius:16px;text-decoration:none;color:var(--text);
+  background:var(--glass-2);border:1px solid var(--glass-border);
+  box-shadow:var(--glass-specular);
+  transition:transform .25s cubic-bezier(.22,.61,.36,1),border-color .25s,box-shadow .25s;
+}
+.lnd-env-digital{--tone:var(--ok-rgb)}
+.lnd-env-main .lnd-env-more{color:var(--accent-ink)}
+.lnd-env-beta{--tone:var(--warn-rgb)}
+.lnd-env img{
+  display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;
+  border-bottom:1px solid var(--glass-border);background:var(--bg2);
+  transition:transform .5s cubic-bezier(.22,.61,.36,1);
+}
+.lnd-env-txt{display:flex;flex-direction:column;gap:4px;padding:14px 16px 16px;border-top:2px solid rgba(var(--tone),.55)}
+.lnd-env-t{font-size:15.5px;font-weight:600;line-height:1.25}
+.lnd-env-s{font-size:13px;color:var(--text-dim);line-height:1.45}
+.lnd-env:hover{transform:translateY(-4px);border-color:rgba(var(--tone),.5);box-shadow:0 18px 44px rgba(var(--tone),.16)}
+.lnd-env:hover img{transform:scale(1.03)}
+.lnd-env:focus-visible{outline:2px solid var(--accent-ink);outline-offset:3px}
+
+/* Aparecer al bajar: sólo un pequeño desplazamiento, nunca desde
+   invisible (si el observador no salta, la tarjeta ya está ahí). */
+@media (prefers-reduced-motion:no-preference){
+  .lnd-env.in,.lnd-tpls.in{animation:lndRise .6s cubic-bezier(.22,.61,.36,1) both}
+  .lnd-env-grid .lnd-env:nth-child(2).in{animation-delay:.08s}
+  .lnd-env-grid .lnd-env:nth-child(3).in{animation-delay:.16s}
+}
+@keyframes lndRise{from{transform:translateY(16px)}to{transform:none}}
+
+/* ---------- Plantillas ---------- */
+.lnd-tpls{
+  display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;
+  margin-top:20px;padding:18px 20px;border-radius:16px;
+  background:var(--glass-2);border:1px solid var(--glass-border);box-shadow:var(--glass-specular);
+}
+.lnd-tpls-txt p{margin:4px 0 0;color:var(--text-dim);font-size:14px}
+.lnd-tpls-btn{
+  min-height:44px;padding:0 18px;border-radius:999px;cursor:pointer;
+  font:550 14px var(--sans);color:var(--accent-ink);
+  background:rgba(var(--accent-rgb),.14);border:1px solid rgba(var(--accent-rgb),.6);
+  transition:background .2s,transform .15s;
+}
+.lnd-tpls-btn:hover{background:rgba(var(--accent-rgb),.24);transform:translateY(-1px)}
+.lnd-tpls-btn:focus-visible{outline:2px solid var(--accent-ink);outline-offset:3px}
+
+/* ---------- Pie ---------- */
+.lnd-foot{
+  display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap;
+  margin-top:28px;padding-top:16px;border-top:1px solid var(--glass-border);
+  font-size:12px;color:var(--text-mute);text-align:center;
+}
+.lnd-foot a{display:inline-flex;align-items:center;min-height:40px;color:var(--text-dim);text-decoration:none}
+.lnd-foot a:hover{color:var(--accent-ink)}
+
+/* ---------- Pantallas estrechas: una columna, centrada ---------- */
+@media (max-width:900px){
+  .lnd-hero{grid-template-columns:minmax(0,1fr);gap:24px;min-height:0;padding-top:12px}
+  .lnd-copy{align-items:center;text-align:center}
+  .lnd-lead,.lnd-tag{margin-left:auto;margin-right:auto}
+  .lnd-lead-btn{text-align:center}
+  .lnd-ctas,.lnd-envtabs{justify-content:center}
+  .lnd-rot{align-items:center}
+  .lnd-guide-grid{grid-template-columns:minmax(0,1fr)}
+  .lnd-gfeats{grid-template-columns:minmax(0,1fr)}
+  .lnd-env-grid{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:520px){
+  .lnd-page{padding:4px 16px 24px}
+  .lnd-mark{width:56px;height:56px}
+  .lnd-play{padding:13px 26px 13px 16px;font-size:16px}
+  .lnd-tpls{flex-direction:column;align-items:stretch;text-align:center}
+}
 
 /* ---------- Menú lateral izquierdo ---------- */
 .lnd-scrim{
@@ -144,7 +421,7 @@ body{
 .lnd-item-main .lnd-ico{
   width:34px;height:34px;flex:none;border-radius:9px;
   display:inline-flex;align-items:center;justify-content:center;
-  color:var(--accent);background:rgba(var(--accent-rgb),.14);
+  color:var(--accent-ink);background:rgba(var(--accent-rgb),.14);
 }
 .lnd-item-main .lnd-ico svg{width:20px;height:20px;display:block}
 
@@ -270,16 +547,8 @@ body{
   .lnd-acc.open .lnd-acc-body > *:nth-child(3){animation-delay:.12s}
   .lnd-acc.open .lnd-acc-body > *:nth-child(4){animation-delay:.17s}
   .lnd-acc.open .lnd-acc-body > *:nth-child(5){animation-delay:.22s}
-  /* Latido suave alrededor del botón «Let's build». */
-  .lnd-play{position:relative}
-  .lnd-play::after{
-    content:'';position:absolute;inset:-3px;border-radius:999px;
-    border:2px solid rgba(var(--accent-rgb),.45);
-    animation:lndPulse 2.6s ease-out infinite;pointer-events:none;
-  }
 }
 @keyframes lndItem{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:none}}
-@keyframes lndPulse{0%{transform:scale(1);opacity:.55}70%{transform:scale(1.34);opacity:0}100%{opacity:0}}
 @keyframes lndShine{to{transform:translateX(420%)}}
 
 /* ---------- Modales ---------- */
@@ -325,7 +594,7 @@ body{
 .lnd-card-wide{width:min(640px,100%)}
 .lnd-about-lead{margin-bottom:16px}
 /* Fila de botones de paso: cada uno enciende su panel. */
-.lnd-steps{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px}
+.lnd-steps{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:14px}
 .lnd-step-btn{
   display:flex;flex-direction:column;align-items:flex-start;gap:6px;
   padding:10px 11px;border-radius:11px;cursor:pointer;text-align:left;
@@ -384,14 +653,13 @@ kbd{
   font-size:11.5px;color:var(--text-mute);
 }
 .lnd-legal-links a{color:var(--text-dim);text-decoration:none;border-bottom:1px solid transparent}
-.lnd-legal-links a:hover{color:var(--accent);border-bottom-color:rgba(var(--accent-rgb),.5)}
+.lnd-legal-links a:hover{color:var(--accent-ink);border-bottom-color:rgba(var(--accent-rgb),.5)}
 
 @media (max-width:520px){
   .lnd-head{padding:10px 12px}
-  .lnd-ic{width:38px;height:38px}
+  .lnd-ic{min-width:38px;height:38px}
   .lnd-card{padding:22px 18px}
   .lnd-steps{grid-template-columns:repeat(2,1fr)}
-  .lnd-play{padding:12px 24px 12px 16px;font-size:16px}
 }
 
 /* ============================================================
@@ -416,6 +684,12 @@ kbd{
   display:flex;align-items:center;gap:12px;padding:16px 18px 0;
 }
 .tpl-head h2{margin:0;font-size:19px;font-weight:600;flex:1}
+.tpl-mode{display:flex;gap:6px;padding:12px 18px 0}
+.tpl-mode button{
+  border:1px solid var(--glass-border);background:var(--glass-control);color:var(--text-dim);
+  border-radius:999px;padding:5px 12px;font:600 11.5px var(--mono);letter-spacing:.04em;cursor:pointer;
+}
+.tpl-mode button[aria-pressed="true"]{color:var(--accent-ink);border-color:rgba(var(--accent-rgb),.55);background:rgba(var(--accent-rgb),.14)}
 .tpl-lead{margin:6px 18px 0;color:var(--text-dim);font-size:13px;line-height:1.55}
 .tpl-filter{display:flex;flex-wrap:wrap;gap:6px;padding:14px 18px 0}
 .tpl-filter button{
@@ -455,5 +729,649 @@ kbd{
   border-radius:8px;padding:6px 12px;align-self:flex-start;
 }
 .tpl-open:hover{background:rgba(var(--accent-rgb),.24)}
+.tpl-card.done{border-color:rgba(var(--ok-rgb),.45)}
+.tpl-done{font:600 10.5px var(--mono);letter-spacing:.06em;color:var(--ok);text-transform:uppercase}
+.tpl-card[data-challenge] .tpl-note{min-height:2.6em}
 .tpl-empty{margin:8px 0;color:var(--text-mute);font-size:13px}
 .tpl-msg{margin:0 18px 16px;font-size:12px;color:var(--err);min-height:1em}
+
+/* ============================================================
+   Portada con tres entornos (26 oct, segunda versión)
+   ------------------------------------------------------------
+   Titular, resumen, escena y pastillas existen tres veces en el HTML
+   y se apilan en la misma celda; sólo se ve el del entorno activo
+   (`data-env` en #lndRot y #lndStageWrap, js/home-hero.js). Sin JS se
+   queda el Traductor, que es el que marca el HTML.
+   ============================================================ */
+.lnd-rot{display:flex;flex-direction:column;align-items:flex-start;gap:8px;margin-top:10px;min-width:0;width:100%}
+.lnd-lead-btn{
+  display:grid;margin:0;padding:0;border:0;background:none;color:inherit;font:inherit;
+  text-align:left;cursor:pointer;border-radius:10px;
+}
+.lnd-lead-btn:focus-visible{outline:2px solid var(--accent-ink);outline-offset:6px}
+.lnd-lead-btn .lnd-lead,.lnd-tags .lnd-tag{grid-area:1/1}
+.lnd-tags{display:grid}
+.lnd-lead-btn .lnd-lead,.lnd-tags .lnd-tag{
+  opacity:0;visibility:hidden;transform:translateY(8px);
+  transition:opacity .45s ease,transform .45s cubic-bezier(.22,.61,.36,1),visibility 0s .45s;
+}
+.lnd-rot[data-env="traductor"] [data-env="traductor"],
+.lnd-rot[data-env="digital"] [data-env="digital"],
+.lnd-rot[data-env="simulador"] [data-env="simulador"]{
+  opacity:1;visibility:visible;transform:none;
+  transition:opacity .45s ease .12s,transform .45s cubic-bezier(.22,.61,.36,1) .12s,visibility 0s;
+}
+.lnd-lead-btn:hover .lnd-lead{text-decoration:underline;text-decoration-color:rgba(var(--accent-rgb),.5);text-underline-offset:6px;text-decoration-thickness:2px}
+
+/* Pestañas de entorno, bajo el resumen */
+.lnd-envtabs{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.lnd-envtabs button{
+  min-height:40px;padding:0 15px;border-radius:999px;cursor:pointer;
+  font:550 13px var(--sans);color:var(--text-dim);
+  background:var(--glass-control);border:1px solid var(--glass-border);
+  transition:color .2s,border-color .2s,background .2s;
+}
+.lnd-envtabs button:hover{color:var(--text);border-color:var(--border-hi)}
+.lnd-envtabs button[aria-selected="true"]{color:var(--accent-ink);border-color:rgba(var(--accent-rgb),.6);background:rgba(var(--accent-rgb),.14)}
+.lnd-envtabs button:focus-visible{outline:2px solid var(--accent-ink);outline-offset:2px}
+.lnd-envtabs button[data-env="digital"][aria-selected="true"]{color:var(--ok);border-color:rgba(var(--ok-rgb),.6);background:rgba(var(--ok-rgb),.14)}
+.lnd-envtabs button[data-env="simulador"][aria-selected="true"]{color:var(--warn);border-color:rgba(var(--warn-rgb),.6);background:rgba(var(--warn-rgb),.14)}
+
+/* Escenas apiladas */
+.lnd-scenes{display:grid}
+.lnd-scenes .lnd-scene{grid-area:1/1;opacity:0;visibility:hidden;transition:opacity .5s,visibility 0s .5s}
+.lnd-scenes .lnd-scene.is-on{opacity:1;visibility:visible;transition:opacity .5s}
+.lnd-scenes .lnd-scene.is-on.out{opacity:0}
+
+/* Pastillas: un rótulo por entorno */
+.lnd-steps-bar span{display:none}
+[data-env="traductor"] .lnd-steps-bar span[data-env="traductor"],
+[data-env="digital"] .lnd-steps-bar span[data-env="digital"],
+[data-env="simulador"] .lnd-steps-bar span[data-env="simulador"]{display:inline}
+
+/* --- Escena Digital: la tabla de verdad --- */
+.lnd-stage .ls-tbl{fill:var(--glass-2);stroke:var(--glass-border);opacity:0;transition:opacity .4s}
+.lnd-stage .ls-th{fill:var(--text-dim);font:700 15px var(--mono);text-anchor:middle;opacity:0;transition:opacity .4s .2s}
+.lnd-stage .ls-th-out{fill:var(--ok)}
+.lnd-stage .ls-row text{fill:var(--text);font:600 15px var(--mono);text-anchor:middle}
+.lnd-stage .ls-row .ls-y{fill:var(--ok)}
+.lnd-stage .ls-row{opacity:0;transform:translateX(-10px);transition:opacity .3s,transform .3s}
+.lnd-stage .ls-r2{transition-delay:.15s}.lnd-stage .ls-r3{transition-delay:.3s}.lnd-stage .ls-r4{transition-delay:.45s}
+.lnd-stage .ls-row-hi rect{fill:rgba(var(--ok-rgb),.0);transition:fill .4s}
+.lnd-stage.on1 .ls-tbl,.lnd-stage.on1 .ls-th,.lnd-stage.on1 .ls-row{opacity:1;transform:none}
+.lnd-stage.on5 .ls-row-hi rect{fill:rgba(var(--ok-rgb),.18)}
+.lnd-stage .ls-chip-txt{fill:#e9ecf1;font:700 12px var(--mono);text-anchor:middle;letter-spacing:.06em}
+.lnd-stage .ls-knob{transition:transform .35s cubic-bezier(.34,1.56,.64,1)}
+.lnd-stage.on5 .ls-knob{transform:translateY(-14px)}
+.lnd-stage .ls-w-yel{stroke:#f5c518}
+.lnd-stage .ls-w-grn{stroke:#2fb36b;transition-delay:.15s}
+.lnd-stage .ls-w-blu{stroke:#3e8ed0;transition-delay:.3s}
+.lnd-stage .ls-w-red{transition-delay:.45s}
+
+/* --- Escena Simulador: valores, osciloscopio y polímetro --- */
+.lnd-stage .ls-val{fill:var(--text-dim);font:600 13px var(--mono);text-anchor:middle;opacity:0;transition:opacity .4s .7s}
+.lnd-stage .ls-val-hot{fill:var(--warn);font-weight:700;text-anchor:start;transition-delay:0s}
+.lnd-stage.on1 .ls-val:not(.ls-val-hot){opacity:1}
+.lnd-stage.on2 .ls-val-hot{opacity:1}
+.lnd-stage.on2 .ls-flow-sch{opacity:.9}
+.lnd-stage .ls-scope-lbl{fill:#4ade80;font:700 10px var(--mono)}
+.lnd-stage .ls-trace{transform:none;opacity:1}
+.lnd-stage .ls-wave{stroke:#4ade80;stroke-width:2.2;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 1.1s ease-in-out}
+.lnd-stage.on3 .ls-wave{stroke-dashoffset:0}
+.lnd-stage .ls-w-charge{stroke:#facc15;stroke-width:2.6;transition-duration:1.1s}
+.lnd-stage .ls-meter-txt{fill:#facc15;font:700 15px var(--mono);text-anchor:middle;letter-spacing:.04em}
+@media (prefers-reduced-motion:no-preference){
+  .lnd-stage.on2 .ls-flow-sch{animation:lsFlow 1.4s linear infinite}
+}
+
+/* ============================================================
+   La mascota: el pan con ojos binarios. Arriba a la derecha de la
+   escena, de pie sobre la placa.
+   · Sigue la escena: mira el esquema, salta con el pulso, señala las
+     piezas, levanta los brazos con los cables y lo celebra («0 1» →
+     «1 1», su LED se enciende y salen chispas).
+   · Cambia con el tema: colores propios y un accesorio por tema
+     (máscara de WorkBuddy, capucha de tiburón en DeepSeek, la chispa de
+     Claude como antena, hachimaki en Japón…).
+   · Los ojos siguen al ratón; al pulsarla salta y da un consejo; a veces
+     sale con sombrero y su fusil electrónico de oro.
+   Todo es transform/opacity; nada de filtros sobre lo que se mueve.
+   ============================================================ */
+.lnd-mascot{
+  --mc-line:#f39a2b; --mc-fill:#24170f; --mc-eye:#ffd43b; --mc-crumb:#f6c58a; --mc-led-on:#ffe066;
+  --ex:0px; --ey:0px;
+  position:absolute;top:-6px;right:3%;z-index:2;
+  width:150px;height:150px;padding:0;margin:0;border:0;cursor:pointer;
+  background:radial-gradient(closest-side,rgba(var(--accent-rgb),.16),transparent 72%);
+  border-radius:50%;
+}
+.lnd-mascot:focus-visible{outline:2px solid var(--accent-ink);outline-offset:4px}
+.lnd-mascot svg{display:block;width:100%;height:100%;overflow:visible}
+
+/* Colores por tema */
+html[data-theme="default"] .lnd-mascot{--mc-line:#ffc83d;--mc-fill:#10264d;--mc-eye:#ffe48a;--mc-crumb:#6ea8ff}
+html[data-theme="dark"] .lnd-mascot{--mc-line:#7dd3fc;--mc-fill:#0b1424;--mc-eye:#e0f4ff;--mc-crumb:#7dd3fc}
+html[data-theme="midnight"] .lnd-mascot{--mc-line:#a78bfa;--mc-fill:#120e1f;--mc-eye:#f0e9ff;--mc-crumb:#c4b5fd}
+html[data-theme="neon"] .lnd-mascot{--mc-line:#2ffcb4;--mc-fill:#06120e;--mc-eye:#eafff7;--mc-crumb:#ff3db4}
+html[data-theme="pcb"] .lnd-mascot{--mc-line:#e0b04a;--mc-fill:#0b3326;--mc-eye:#ffe9a8;--mc-crumb:#7ee0a1}
+html[data-theme="light"] .lnd-mascot{--mc-line:#e5484d;--mc-fill:#ffffff;--mc-eye:#b4232a;--mc-crumb:#e5484d;--mc-led-on:#e5484d}
+html[data-theme="sepia"] .lnd-mascot{--mc-line:#b87333;--mc-fill:#fbf3e3;--mc-eye:#7a4517;--mc-crumb:#c08a4e;--mc-led-on:#e0912f}
+html[data-theme="ivory"] .lnd-mascot{--mc-line:#d97757;--mc-fill:#fffaf2;--mc-eye:#a9502f;--mc-crumb:#d97757;--mc-led-on:#d97757}
+html[data-theme="workbuddy"] .lnd-mascot{--mc-line:#12c29b;--mc-fill:#ffffff;--mc-eye:#0a8569;--mc-crumb:#7ed56f;--mc-led-on:#12c29b}
+html[data-theme="deepseek"] .lnd-mascot{--mc-line:#4d6bfe;--mc-fill:#ffffff;--mc-eye:#2f4be0;--mc-crumb:#9fb0ff;--mc-led-on:#4d6bfe}
+html[data-theme="japan"] .lnd-mascot{--mc-line:#e8452c;--mc-fill:#1d1418;--mc-eye:#ffd7a8;--mc-crumb:#f4a7b9}
+:is(html[data-theme="custom"],html[data-theme="custom-light"]) .lnd-mascot{--mc-line:var(--accent-ink);--mc-fill:var(--surface);--mc-eye:var(--accent-ink);--mc-crumb:var(--accent-ink);--mc-led-on:var(--accent-ink)}
+
+.lnd-mascot :is(.mc-arm,.mc-leg,.mc-circuit) > :is(path,circle){stroke:var(--mc-line);stroke-linecap:round;stroke-linejoin:round}
+.lnd-mascot .mc-shell{fill:var(--mc-fill);stroke:var(--mc-line);stroke-linejoin:round}
+.lnd-mascot .mc-leg-r path:last-child,.lnd-mascot .mc-arm > circle{fill:var(--mc-fill)}
+.lnd-mascot .mc-crumbs circle{fill:var(--mc-crumb);opacity:.5}
+.lnd-mascot .mc-eyes text{fill:var(--mc-eye);font:800 17px var(--mono);text-anchor:middle}
+.lnd-mascot .mc-eyes-b{opacity:0}
+.lnd-mascot .mc-circuit circle:first-child{fill:none}
+.lnd-mascot .mc-led{fill:var(--mc-fill);stroke:var(--mc-line);stroke-width:1.4;transition:fill .3s}
+.lnd-mascot .mc-shadow{fill:rgba(0,0,0,.28);transform-box:fill-box;transform-origin:center}
+.lnd-mascot .mc-face{transform:translate(var(--ex),var(--ey));transition:transform .25s ease-out}
+.lnd-mascot .mc-body{transform-box:fill-box;transform-origin:50% 100%;transition:transform .45s cubic-bezier(.34,1.56,.64,1)}
+.lnd-mascot .mc-arm{transform-box:fill-box;transition:transform .4s cubic-bezier(.34,1.56,.64,1)}
+.lnd-mascot .mc-arm-l{transform-origin:100% 0}
+.lnd-mascot .mc-arm-r{transform-origin:0 0}
+.lnd-mascot .mc-eyes{transition:opacity .2s}
+
+/* Accesorios: ninguno a la vista salvo el de su tema */
+.lnd-mascot :is(.mc-acc,.mc-out,.mc-gun,.mc-radio){display:none}
+html[data-theme="default"] .lnd-mascot .mc-acc-default,
+html[data-theme="workbuddy"] .lnd-mascot .mc-acc-wb,
+html[data-theme="deepseek"] .lnd-mascot .mc-acc-ds,
+html[data-theme="ivory"] .lnd-mascot .mc-acc-claude,
+html[data-theme="japan"] .lnd-mascot .mc-acc-jp,
+html[data-theme="neon"] .lnd-mascot .mc-acc-neon,
+html[data-theme="pcb"] .lnd-mascot .mc-acc-pcb,
+html[data-theme="midnight"] .lnd-mascot .mc-acc-night,
+html[data-theme="light"] .lnd-mascot .mc-acc-paper,
+html[data-theme="sepia"] .lnd-mascot .mc-acc-sepia{display:inline}
+.lnd-mascot .mc-cap-b{fill:#10264d;font:800 9px var(--sans);text-anchor:middle}
+/* Con la máscara puesta, los ojos binarios quedan debajo. */
+html[data-theme="workbuddy"] .lnd-mascot .mc-face{display:none}
+
+/* Sombrero y fusil: tapan el accesorio del tema mientras duran */
+.lnd-mascot.gag .mc-acc{display:none}
+html[data-theme="workbuddy"] .lnd-mascot.gag .mc-face{display:inline}
+/* Modo secreto: un vestuario por activación (js/home-hero.js). */
+.lnd-mascot.gag-heis :is(.mc-out-heis,.mc-gun),
+.lnd-mascot.gag-vaquero .mc-out-vaquero,
+.lnd-mascot.gag-radio :is(.mc-out-radio,.mc-radio),
+.lnd-mascot.gag-bigote .mc-out-bigote,
+.lnd-mascot.gag-explorador .mc-out-explorador{display:inline}
+.lnd-stage-wrap .lnd-mascot.gag-heis .mc-arm-r{transform:rotate(-24deg)}
+.lnd-stage-wrap .lnd-mascot.gag-heis .mc-arm-l{transform:rotate(30deg)}
+.lnd-stage-wrap .lnd-mascot.gag-radio .mc-arm-r{transform:rotate(-42deg)}
+.lnd-stage-wrap .lnd-mascot.gag :is(.mc-crumbs,.mc-circuit){opacity:0}
+.lnd-mascot .mc-gun-led-a{fill:#ff4d4d}
+.lnd-mascot .mc-gun-led-b{fill:#4ade80}
+.lnd-mascot .mc-gun-glint{opacity:0;transform-box:fill-box;transform-origin:center}
+
+/* Chispas al celebrar */
+.lnd-mascot .mc-spark path{opacity:0;transform-box:fill-box;transform-origin:center;transform:scale(.2)}
+
+/* Poses según el paso de la escena */
+[data-step="0"] > .lnd-mascot,[data-step="1"] > .lnd-mascot,[data-step="2"] > .lnd-mascot,
+[data-step="3"] > .lnd-mascot,[data-step="4"] > .lnd-mascot{--ex:-2.5px}
+[data-step="0"] > .lnd-mascot .mc-body,
+[data-step="1"] > .lnd-mascot .mc-body{transform:translateX(-3px) rotate(-6deg)}
+[data-step="1"] > .lnd-mascot .mc-arm-l{transform:rotate(28deg)}
+[data-step="2"] > .lnd-mascot .mc-body{transform:translateY(-10px)}
+[data-step="3"] > .lnd-mascot .mc-arm-l{transform:rotate(38deg)}
+[data-step="3"] > .lnd-mascot .mc-body{transform:rotate(-4deg)}
+[data-step="4"] > .lnd-mascot .mc-arm-l{transform:rotate(58deg)}
+[data-step="4"] > .lnd-mascot .mc-arm-r{transform:rotate(-58deg)}
+[data-step="5"] > .lnd-mascot .mc-arm-l{transform:rotate(80deg)}
+[data-step="5"] > .lnd-mascot .mc-arm-r{transform:rotate(-80deg)}
+[data-step="5"] > .lnd-mascot .mc-eyes-a{opacity:0}
+[data-step="5"] > .lnd-mascot .mc-eyes-b{opacity:1}
+[data-step="5"] > .lnd-mascot .mc-led{fill:var(--mc-led-on)}
+
+@media (prefers-reduced-motion:no-preference){
+  .lnd-mascot svg{animation:mcBob 3.2s ease-in-out infinite}
+  .lnd-mascot .mc-shadow{animation:mcShadow 3.2s ease-in-out infinite}
+  [data-step="5"] > .lnd-mascot svg{animation:mcJoy .8s ease-in-out infinite}
+  [data-step="5"] > .lnd-mascot .mc-shadow{animation:mcShadow .8s ease-in-out infinite}
+  [data-step="5"] > .lnd-mascot .mc-spark path{animation:mcSpark 1.6s ease-out infinite}
+  [data-step="5"] > .lnd-mascot .mc-spark path:nth-child(2){animation-delay:.5s}
+  [data-step="5"] > .lnd-mascot .mc-spark path:nth-child(3){animation-delay:1s}
+  .lnd-mascot .mc-eyes-a{animation:mcBlink 4.6s 2s infinite}
+  /* Una animación gana a cualquier regla: sin esto el parpadeo dejaba
+     los ojos en «0 1» también al celebrar. */
+  [data-step="5"] > .lnd-mascot .mc-eyes-a{animation:none}
+  .lnd-mascot.wave .mc-arm-r{animation:mcWave .42s ease-in-out 3}
+  .lnd-mascot.hop svg{animation:mcHop .6s cubic-bezier(.3,.7,.4,1)}
+  .lnd-mascot:hover .mc-body{transform:rotate(-5deg) scale(1.03)}
+  .lnd-mascot .mc-claude-spark{transform-box:fill-box;transform-origin:center;animation:mcSpin 6s linear infinite}
+  .lnd-mascot.gag svg{animation:mcSwag 1.1s ease-in-out infinite}
+  .lnd-mascot.gag .mc-gun-glint{animation:mcGlint 1.4s ease-in-out infinite}
+  .lnd-mascot.gag .mc-gun-led-a{animation:mcLed .5s steps(2) infinite}
+  .lnd-mascot.gag .mc-gun-led-b{animation:mcLed .5s .25s steps(2) infinite}
+  .lnd-mascot.gag .mc-out{transform-box:fill-box;transform-origin:50% 100%;animation:mcHat .5s cubic-bezier(.34,1.56,.64,1) both}
+  .lnd-mascot.gag-radio .mc-radio rect:nth-of-type(2){animation:mcLed .8s steps(2) infinite}
+  html.lnd-hero-off .lnd-mascot *,
+  html.lnd-hero-off .lnd-play,
+  html.lnd-hero-off .lnd-play-wrap::before,
+  html.lnd-hero-off .lnd-play-wrap::after{animation-play-state:paused}
+}
+/* ---------- Lo que le pasa a la mascota ----------
+   .zap (descarga al cablear), .burn (queda chamuscada y echa humo),
+   .crazy (ojos locos), .think (se le enciende la bombilla) y, con el
+   circuito funcionando, se sonroja y le salen corazones. */
+.lnd-mascot .mc-eyes-x,.lnd-mascot .mc-eyes-o{opacity:0}
+.lnd-mascot .mc-fx{opacity:0;pointer-events:none}
+.lnd-mascot .mc-bolts{fill:#ffe14d;stroke:#fff8c4;stroke-width:.6}
+.lnd-mascot .mc-smoke{fill:#9aa0a8}
+.lnd-mascot .mc-hearts{fill:#ff5c8a}
+.lnd-mascot .mc-idea{fill:var(--mc-eye);font:700 9px var(--mono)}
+.lnd-mascot .mc-blush{fill:#ff7a9a;opacity:0;transition:opacity .4s}
+.lnd-mascot .mc-shell,.lnd-mascot .mc-crumbs circle{transition:fill .5s,stroke .3s}
+[data-step="5"] > .lnd-mascot .mc-blush{opacity:.55}
+.lnd-mascot.zap :is(.mc-eyes-a,.mc-eyes-b),.lnd-mascot.burn :is(.mc-eyes-a,.mc-eyes-b){opacity:0;animation:none}
+.lnd-mascot.zap .mc-eyes-x{opacity:1}
+.lnd-mascot.burn .mc-eyes-o{opacity:1}
+.lnd-mascot.zap .mc-bolts{opacity:1}
+.lnd-mascot.zap .mc-shell{stroke:#fff6b0}
+.lnd-stage-wrap .lnd-mascot.burn{--mc-fill:#1c1a19}
+.lnd-mascot.burn .mc-shell{stroke:#5b524c}
+.lnd-mascot.burn .mc-crumbs circle{fill:#3a3532}
+.lnd-mascot.think .mc-bulb{opacity:1}
+.lnd-mascot.think{--ey:-2.5px}
+.lnd-stage-wrap .lnd-mascot.zap .mc-arm-l{transform:rotate(95deg)}
+.lnd-stage-wrap .lnd-mascot.zap .mc-arm-r{transform:rotate(-95deg)}
+@media (prefers-reduced-motion:no-preference){
+  .lnd-mascot.zap svg{animation:mcZap .1s steps(2) infinite}
+  .lnd-mascot.zap .mc-bolts{animation:mcFlick .16s steps(2) infinite}
+  .lnd-mascot.burn .mc-smoke{animation:mcSmoke 1.3s ease-out infinite}
+  .lnd-mascot.burn .mc-smoke circle{transform-box:fill-box;transform-origin:center}
+  .lnd-mascot.burn svg{animation:mcDaze 1.3s ease-in-out infinite}
+  .lnd-mascot.crazy .mc-face{animation:mcDizzy .5s ease-in-out infinite}
+  .lnd-mascot.think .mc-bulb{animation:mcBulb 1.2s ease-in-out infinite}
+  [data-step="5"] > .lnd-mascot .mc-hearts{animation:mcHearts 2.4s ease-out infinite}
+  [data-step="5"] > .lnd-mascot .mc-hearts path:last-child{animation:inherit;animation-delay:.6s}
+}
+@keyframes mcZap{0%{transform:translate(-2px,1px)}50%{transform:translate(2px,-1px)}100%{transform:translate(-1px,-2px)}}
+@keyframes mcFlick{50%{opacity:.15}}
+@keyframes mcSmoke{0%{opacity:0;transform:translateY(6px)}30%{opacity:.75}100%{opacity:0;transform:translateY(-18px)}}
+@keyframes mcDaze{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
+@keyframes mcDizzy{0%,100%{transform:translate(var(--ex),var(--ey)) rotate(-8deg)}50%{transform:translate(var(--ex),var(--ey)) rotate(8deg)}}
+@keyframes mcBulb{0%,100%{opacity:.75}50%{opacity:1}}
+@keyframes mcHearts{0%{opacity:0;transform:translateY(8px)}25%{opacity:1}100%{opacity:0;transform:translateY(-16px)}}
+@keyframes mcBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+@keyframes mcShadow{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(.85);opacity:.7}}
+@keyframes mcJoy{0%,100%{transform:translateY(0) rotate(0)}30%{transform:translateY(-9px) rotate(-3deg)}60%{transform:translateY(-4px) rotate(3deg)}}
+@keyframes mcHop{0%{transform:translateY(0) scale(1,1)}20%{transform:translateY(2px) scale(1.08,.9)}50%{transform:translateY(-18px) scale(.94,1.08) rotate(-6deg)}80%{transform:translateY(0) scale(1.06,.94)}100%{transform:none}}
+@keyframes mcBlink{0%,94%,100%{opacity:1}96%{opacity:0}}
+@keyframes mcWave{0%,100%{transform:rotate(-70deg)}50%{transform:rotate(-115deg)}}
+@keyframes mcSpark{0%{opacity:0;transform:scale(.2) rotate(0)}30%{opacity:1;transform:scale(1.1) rotate(45deg)}100%{opacity:0;transform:scale(.4) rotate(90deg)}}
+@keyframes mcSpin{to{transform:rotate(360deg)}}
+@keyframes mcSwag{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(3deg) translateY(-3px)}}
+@keyframes mcGlint{0%,60%,100%{opacity:0;transform:scale(.3)}75%{opacity:1;transform:scale(1.3)}}
+@keyframes mcLed{50%{opacity:.25}}
+@keyframes mcHat{from{transform:translateY(-26px) rotate(-12deg);opacity:0}to{transform:none;opacity:1}}
+
+/* El bocadillo */
+.lnd-bubble{
+  position:absolute;right:calc(100% + 6px);top:4px;
+  width:max-content;max-width:230px;padding:9px 12px;border-radius:14px 14px 4px 14px;
+  font:500 13px/1.45 var(--sans);color:var(--text);text-align:left;
+  background:var(--bg2);border:1px solid rgba(var(--accent-rgb),.45);
+  box-shadow:0 10px 28px rgba(0,0,0,.28);
+}
+.lnd-bubble[hidden]{display:none}
+@media (prefers-reduced-motion:no-preference){
+  .lnd-bubble{animation:lndPop .25s ease both}
+}
+
+/* ============================================================
+   Guía de entornos: la tarjeta abre su explicación aquí debajo; el
+   botón de la guía es el que lleva al entorno.
+   ============================================================ */
+.lnd-sub{margin:6px 0 0;color:var(--text-dim);font-size:14px}
+.lnd-env{cursor:pointer}
+.lnd-env-more{
+  display:inline-flex;align-items:center;gap:6px;margin-top:6px;
+  font:600 12.5px var(--sans);color:rgb(var(--tone));
+}
+.lnd-env-more::after{content:"";width:7px;height:7px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg) translateY(-2px);transition:transform .25s}
+.lnd-env.is-open{border-color:rgba(var(--tone),.75);box-shadow:0 0 0 3px rgba(var(--tone),.18)}
+.lnd-env.is-open .lnd-env-more::after{transform:rotate(-135deg) translateY(-2px)}
+
+.lnd-guide{
+  position:relative;margin-top:16px;padding:48px 24px 20px;border-radius:16px;
+  background:var(--glass-2);border:1px solid var(--glass-border);box-shadow:var(--glass-specular);
+}
+.lnd-guide[hidden]{display:none}
+@media (prefers-reduced-motion:no-preference){
+  .lnd-guide:not([hidden]){animation:lndPanel .3s ease both}
+}
+.lnd-guide-x{position:absolute;top:12px;right:12px}
+.lnd-guide-env h3{margin:0 40px 8px 0;font-size:18px;font-weight:600;color:var(--text)}
+.lnd-guide-env p{margin:0 0 10px;font-size:14.5px;line-height:1.6;color:var(--text-dim);max-width:78ch}
+/* Guía interactiva: texto y pasos a la izquierda, capturas reales a la
+   derecha. Los pasos avanzan solos (barra de progreso) y se pueden
+   pulsar; pasar el ratón por la captura la detiene. */
+.lnd-guide-grid{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.15fr);gap:24px;align-items:start}
+.lnd-guide-h{margin:14px 0 8px;font:600 11.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--text-mute)}
+.lnd-gsteps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.lnd-gsteps button{
+  display:flex;align-items:flex-start;gap:12px;width:100%;padding:10px 12px;border-radius:12px;cursor:pointer;
+  text-align:left;font:inherit;color:var(--text-dim);background:transparent;border:1px solid transparent;
+  transition:background .25s,border-color .25s,color .25s,transform .2s;
+}
+.lnd-gsteps button:hover{background:var(--glass-control);transform:translateX(2px)}
+.lnd-gsteps button[aria-selected="true"]{color:var(--text);background:rgba(var(--accent-rgb),.10);border-color:rgba(var(--accent-rgb),.45)}
+.lnd-gsteps button:focus-visible{outline:2px solid var(--accent-ink);outline-offset:2px}
+.lnd-gn{
+  flex:none;width:28px;height:28px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;
+  font:700 13px var(--mono);color:var(--text-mute);border:1.5px solid var(--glass-border-hi);transition:all .25s;
+}
+.lnd-gsteps button[aria-selected="true"] .lnd-gn{color:var(--on-accent,#fff);background:var(--accent);border-color:var(--accent)}
+.lnd-gt{display:flex;flex-direction:column;gap:2px;min-width:0}
+.lnd-gt b{font-size:14.5px;font-weight:600;color:inherit}
+.lnd-gt small{font-size:13px;line-height:1.45;color:var(--text-dim)}
+.lnd-gshots{
+  margin:0;position:relative;border-radius:14px;overflow:hidden;
+  background:var(--bg2);border:1px solid var(--glass-border-hi);
+  box-shadow:0 22px 50px rgba(0,0,0,.28);
+}
+.lnd-gchrome{display:flex;align-items:center;gap:6px;padding:8px 12px;background:var(--glass-3);border-bottom:1px solid var(--glass-border)}
+.lnd-gchrome i{width:9px;height:9px;border-radius:50%;background:#ff5f57}
+.lnd-gchrome i:nth-child(2){background:#febc2e}
+.lnd-gchrome i:nth-child(3){background:#28c840}
+.lnd-gchrome span{margin-left:10px;padding:2px 12px;border-radius:999px;font:500 11px var(--mono);color:var(--text-mute);background:var(--glass-control)}
+.lnd-gimgs{position:relative;aspect-ratio:5/3;overflow:hidden}
+.lnd-gimgs img{
+  position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top left;
+  opacity:0;transform:scale(1.06);transition:opacity .6s ease,transform 4.8s ease-out;
+}
+.lnd-gimgs img.on{opacity:1;transform:scale(1)}
+.lnd-gbar{height:3px;background:var(--glass-control)}
+.lnd-gbar span{display:block;height:100%;width:0;background:var(--accent)}
+.lnd-gshots.run .lnd-gbar span{animation:lndGbar var(--gdur,5s) linear forwards}
+.lnd-gshots:hover .lnd-gbar span{animation-play-state:paused}
+@keyframes lndGbar{to{width:100%}}
+.lnd-gfeats{list-style:none;margin:16px 0 12px;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.lnd-gfeats li{
+  position:relative;padding:9px 12px 9px 32px;border-radius:10px;font-size:13.5px;line-height:1.45;color:var(--text-dim);
+  background:var(--glass-control);border:1px solid var(--glass-border);
+}
+.lnd-gfeats li::before{
+  content:"";position:absolute;left:12px;top:14px;width:9px;height:9px;border-radius:2px;
+  background:var(--accent);box-shadow:0 0 0 3px rgba(var(--accent-rgb),.18);
+}
+@media (prefers-reduced-motion:no-preference){
+  .lnd-guide-env:not([hidden]) .lnd-guide-text{animation:lndSlideR .45s cubic-bezier(.22,.61,.36,1) both}
+  .lnd-guide-env:not([hidden]) .lnd-gshots{animation:lndSlideL .5s .06s cubic-bezier(.22,.61,.36,1) both}
+  .lnd-guide-env:not([hidden]) .lnd-gfeats li{animation:lndPop .4s cubic-bezier(.34,1.56,.64,1) both}
+  .lnd-guide-env:not([hidden]) .lnd-gfeats li:nth-child(2){animation-delay:.06s}
+  .lnd-guide-env:not([hidden]) .lnd-gfeats li:nth-child(3){animation-delay:.12s}
+  .lnd-guide-env:not([hidden]) .lnd-gfeats li:nth-child(4){animation-delay:.18s}
+}
+@keyframes lndSlideR{from{transform:translateX(-14px)}to{transform:none}}
+@keyframes lndSlideL{from{transform:translateX(14px)}to{transform:none}}
+@media (prefers-reduced-motion:reduce){.lnd-gimgs img{transition:none;transform:none}}
+.lnd-guide-start{
+  padding:10px 12px;border-radius:10px;border-left:3px solid var(--accent);
+  background:rgba(var(--accent-rgb),.08);color:var(--text) !important;
+}
+.lnd-guide-acts{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:6px}
+.lnd-guide-go{
+  display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 20px;border-radius:999px;
+  font:600 14.5px var(--sans);text-decoration:none;color:var(--on-accent,#fff);background:var(--accent);
+  transition:transform .15s,filter .2s;
+}
+.lnd-guide-go:hover{transform:translateY(-1px);filter:brightness(1.08)}
+.lnd-guide-alt{
+  display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:999px;
+  font:550 14px var(--sans);text-decoration:none;color:var(--text);
+  border:1px solid var(--glass-border);background:var(--glass-control);
+}
+.lnd-guide-alt:hover{border-color:rgba(var(--accent-rgb),.55)}
+.lnd-guide-go:focus-visible,.lnd-guide-alt:focus-visible{outline:2px solid var(--accent-ink);outline-offset:3px}
+.lnd-guide[data-env="digital"] .lnd-guide-start{border-left-color:var(--ok);background:rgba(var(--ok-rgb),.08)}
+.lnd-guide[data-env="simulador"] .lnd-guide-start{border-left-color:var(--warn);background:rgba(var(--warn-rgb),.08)}
+
+@media (max-width:900px){
+  .lnd-stage-wrap{padding-top:84px}
+  .lnd-mascot{width:122px;height:122px;right:2%}
+}
+@media (max-width:520px){
+  .lnd-stage-wrap{padding-top:70px}
+  .lnd-mascot{width:100px;height:100px}
+  .lnd-bubble{max-width:180px;font-size:12px}
+  .lnd-guide{padding:18px 16px}
+}
+
+/* Plantillas de los tres entornos: filtro y etiqueta de entorno */
+.tpl-envbar{padding-top:10px}
+.tpl-envbar[hidden]{display:none}
+.tpl-env{
+  font:600 10px var(--mono);letter-spacing:.06em;text-transform:uppercase;
+  padding:2px 7px;border-radius:999px;border:1px solid currentColor;
+}
+.tpl-env-traductor{color:var(--accent-ink)}
+.tpl-env-digital{color:var(--ok)}
+.tpl-env-simulador{color:var(--warn)}
+
+/* ---------- Movimiento de la página (26 oct) ----------
+   Todo con transform/opacity: el compositor lo mueve sin repintar. */
+.lnd-scenes{transition:transform .5s cubic-bezier(.22,.61,.36,1);will-change:transform}
+.lnd-try svg{transition:transform .5s cubic-bezier(.34,1.56,.64,1)}
+.lnd-try:hover svg{transform:rotate(-20deg) scale(1.12)}
+@media (prefers-reduced-motion:no-preference){
+  .lnd-h2.in,.lnd-sub.in{animation:lndRise .6s cubic-bezier(.22,.61,.36,1) both}
+  .lnd-sub.in{animation-delay:.08s}
+  .lnd-steps-bar li.now{animation:lndNow 1.6s ease-in-out infinite}
+  html.lnd-hero-off .lnd-steps-bar li.now{animation-play-state:paused}
+}
+@keyframes lndNow{0%,100%{box-shadow:0 0 0 3px rgba(var(--accent-rgb),.18)}50%{box-shadow:0 0 0 6px rgba(var(--accent-rgb),.06)}}
+@media (prefers-reduced-motion:reduce){.lnd-scenes{transition:none}}
+
+/* ---------- Cuarto entorno: Análisis de circuitos ---------- */
+.lnd-env-circ{--tone:var(--circ-rgb)}
+@media (max-width:1180px){.lnd-env-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* Su color es el violeta: cada entorno tiene el suyo (Traductor el del
+   tema, Digital verde, Simulador ámbar, Análisis violeta). */
+:root{--circ:#a78bfa;--circ-rgb:167,139,250}
+html:is([data-theme="light"],[data-theme="sepia"],[data-theme="ivory"],[data-theme="deepseek"],[data-theme="workbuddy"],[data-theme="custom-light"]){--circ:#6d4fd8;--circ-rgb:109,79,216}
+.lnd-item-circ{
+  flex-direction:row;align-items:center;gap:12px;
+  border-color:rgba(var(--circ-rgb),.28);
+  background:linear-gradient(180deg,rgba(var(--circ-rgb),.10),rgba(var(--circ-rgb),.03));
+}
+.lnd-item-circ:hover{border-color:rgba(var(--circ-rgb),.55)}
+.lnd-item-circ .lnd-ico{
+  width:34px;height:34px;flex:none;border-radius:9px;
+  display:inline-flex;align-items:center;justify-content:center;
+  color:var(--circ);background:rgba(var(--circ-rgb),.14);
+}
+.lnd-item-circ .lnd-ico svg{width:20px;height:20px;display:block}
+.lnd-item-circ .lnd-item-txt{flex:1}
+.circ-beta{
+  font:600 9px var(--mono);letter-spacing:.13em;text-transform:uppercase;
+  padding:2px 6px;margin-left:5px;border-radius:4px;vertical-align:2px;
+  color:var(--circ);border:1px solid rgba(var(--circ-rgb),.45);
+  background:rgba(var(--circ-rgb),.12);
+}
+
+/* Las cuatro tarjetas, iguales: misma altura, el título en una línea con
+   su etiqueta y «Qué es y cómo se usa» siempre abajo. */
+.lnd-env-txt{flex:1}
+.lnd-env-t{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+.lnd-env-t :is(.lnd-beta,.dig-beta,.circ-beta){margin-left:0;vertical-align:0}
+.lnd-env-more{margin-top:auto;padding-top:8px}
+.lnd-envtabs button[data-env="circuitos"][aria-selected="true"]{color:var(--circ);border-color:rgba(var(--circ-rgb),.6);background:rgba(var(--circ-rgb),.14)}
+[data-env="circuitos"] .lnd-steps-bar span[data-env="circuitos"]{display:inline}
+.lnd-rot[data-env="circuitos"] [data-env="circuitos"]{
+  opacity:1;visibility:visible;transform:none;
+  transition:opacity .45s ease .12s,transform .45s cubic-bezier(.22,.61,.36,1) .12s,visibility 0s;
+}
+.lnd-guide[data-env="circuitos"] .lnd-guide-start{border-left-color:var(--circ);background:rgba(var(--circ-rgb),.08)}
+.tpl-env-circuitos{color:var(--circ)}
+
+/* Escena: el plano de fasores */
+.lnd-stage .ls-z{fill:#c9d6ee;font:600 12px var(--mono)}
+.lnd-stage .ls-z-s{font-size:8px;baseline-shift:sub}
+.lnd-stage .ls-z-t{fill:#ffc83d;font-weight:700}
+.lnd-stage .ls-ax{fill:#6b82ad}
+.lnd-stage .ls-zs{transform:none}
+.lnd-stage .ls-zs text{opacity:0;transition:opacity .35s}
+.lnd-stage .ls-zs text:nth-child(2){transition-delay:.15s}
+.lnd-stage .ls-zs text:nth-child(3){transition-delay:.3s}
+.lnd-stage .ls-zs text:nth-child(4){transition-delay:.5s}
+.lnd-stage.on3 .ls-zs text{opacity:1}
+.lnd-stage .ls-wire.ls-ph-v{stroke:#ffc83d;stroke-width:3}
+.lnd-stage .ls-wire.ls-ph-i{stroke:#5b8cff;stroke-width:3;transition-delay:.25s}
+.lnd-stage .ls-wire.ls-ph-l{stroke:#2fd39a;transition-delay:.5s}
+.lnd-stage .ls-wire.ls-ph-c{stroke:#ff6b9a;transition-delay:.7s}
+.lnd-stage .ls-heads path{stroke:none}
+.lnd-stage .ls-heads .ls-ph-v{fill:#ffc83d}.lnd-stage .ls-heads .ls-ph-i{fill:#5b8cff}
+.lnd-stage .ls-heads .ls-ph-l{fill:#2fd39a}.lnd-stage .ls-heads .ls-ph-c{fill:#ff6b9a}
+.lnd-stage .ls-heads{opacity:0;transition:opacity .3s 1.1s}
+.lnd-stage.on4 .ls-heads{opacity:1}
+.lnd-stage .ls-res{font-size:13px}
+
+/* ============================================================
+   Más vida para la mascota (26 oct)
+   ------------------------------------------------------------
+   · .walk   camina por la placa y vuelve.
+   · .jet    jetpack: despega, vuela y se estrella contra la pantalla
+             (js/home-hero.js pinta la grieta en el cristal).
+   · .dive   gafas y tubo: bucea en un mar de ceros y unos.
+   · .dance  baila cuando el circuito funciona (notas y LED de colores).
+   · .nap    se duerme si nadie toca nada un rato.
+   Todo es transform/opacity; el mar sólo se anima mientras se bucea.
+   ============================================================ */
+.lnd-mascot :is(.mc-jet,.mc-dive,.mc-zzz,.mc-notes){display:none}
+.lnd-mascot.jet .mc-jet,.lnd-mascot.dive .mc-dive,.lnd-mascot.nap .mc-zzz,.lnd-mascot.dance .mc-notes{display:inline}
+.lnd-mascot .mc-zzz text{fill:var(--mc-eye);font:800 13px var(--mono)}
+.lnd-mascot .mc-notes text{fill:var(--mc-line);font:700 18px var(--sans)}
+.lnd-mascot.nap :is(.mc-eyes-a,.mc-eyes-b){opacity:0;animation:none}
+.lnd-mascot.nap .mc-eyes-o{opacity:1}
+.lnd-mascot.dive .mc-face{transform:none}
+.lnd-mascot :is(.mc-leg,.mc-flame){transform-box:fill-box}
+.lnd-mascot .mc-leg{transform-origin:50% 0}
+.lnd-mascot .mc-flame{transform-origin:50% 0}
+
+@media (prefers-reduced-motion:no-preference){
+  /* Caminar */
+  .lnd-mascot.walk{animation:mcWalk 4.4s ease-in-out}
+  .lnd-mascot.walk .mc-leg-l{animation:mcStep .34s ease-in-out infinite alternate}
+  .lnd-mascot.walk .mc-leg-r{animation:mcStep .34s ease-in-out infinite alternate-reverse}
+  /* Jetpack */
+  .lnd-mascot.jet{animation:mcJet 4.2s cubic-bezier(.45,.05,.55,.95) both;z-index:40}
+  .lnd-mascot.jet .mc-flame{animation:mcFlame .09s ease-in-out infinite alternate}
+  .lnd-mascot.jet .mc-arm-l{animation:mcFlap .25s ease-in-out infinite alternate}
+  /* Buceo */
+  .lnd-mascot.dive{animation:mcDive 6.2s ease-in-out both;z-index:3}
+  .lnd-mascot.dive .mc-arm-l{animation:mcSwim .6s ease-in-out infinite alternate}
+  .lnd-mascot.dive .mc-arm-r{animation:mcSwim .6s .3s ease-in-out infinite alternate}
+  /* Baile */
+  .lnd-mascot.dance svg{animation:mcDance .44s ease-in-out infinite alternate}
+  .lnd-mascot.dance .mc-arm-l{animation:mcFlap .44s ease-in-out infinite alternate}
+  .lnd-mascot.dance .mc-arm-r{animation:mcFlap .44s .22s ease-in-out infinite alternate}
+  .lnd-mascot.dance .mc-led{animation:mcDisco .9s steps(1) infinite}
+  .lnd-mascot.dance .mc-notes text{animation:mcNote 1.4s ease-out infinite}
+  .lnd-mascot.dance .mc-notes text:nth-child(2){animation-delay:.45s}
+  .lnd-mascot.dance .mc-notes text:nth-child(3){animation-delay:.9s}
+  /* Siesta */
+  .lnd-mascot.nap svg{animation:mcBreath 3.6s ease-in-out infinite}
+  .lnd-mascot.nap .mc-zzz text{animation:mcZ 2.4s ease-out infinite}
+  .lnd-mascot.nap .mc-zzz text:nth-child(2){animation-delay:.8s}
+  .lnd-mascot.nap .mc-zzz text:nth-child(3){animation-delay:1.6s}
+  .lnd-mascot :is(.mc-zzz,.mc-notes) text{transform-box:fill-box;transform-origin:center}
+}
+@keyframes mcWalk{0%{transform:none}45%,55%{transform:translateX(-170px)}100%{transform:none}}
+@keyframes mcStep{from{transform:rotate(-14deg)}to{transform:rotate(14deg)}}
+@keyframes mcJet{
+  0%{transform:none}
+  12%{transform:translate(0,-36px) rotate(-4deg)}
+  40%{transform:translate(-300px,-150px) rotate(-16deg)}
+  58%{transform:translate(-230px,-40px) scale(1.6) rotate(6deg)}
+  62%{transform:translate(-210px,20px) scale(2.8)}
+  66%{transform:translate(-210px,20px) scale(2.9,2.5)}
+  80%{transform:translate(-210px,120px) scale(2.7) rotate(12deg)}
+  90%{transform:translate(-210px,300px) scale(2.4) rotate(20deg);opacity:0}
+  91%{transform:translate(0,-60px) scale(.6);opacity:0}
+  100%{transform:none;opacity:1}
+}
+@keyframes mcFlame{from{transform:scaleY(.7)}to{transform:scaleY(1.25)}}
+@keyframes mcFlap{from{transform:rotate(10deg)}to{transform:rotate(70deg)}}
+@keyframes mcDive{
+  0%{transform:none}
+  12%{transform:translate(-30px,-30px) rotate(-25deg)}
+  24%{transform:translate(-90px,140px) rotate(160deg)}
+  40%{transform:translate(-200px,175px) rotate(195deg)}
+  58%{transform:translate(-320px,150px) rotate(170deg)}
+  74%{transform:translate(-160px,185px) rotate(190deg)}
+  88%{transform:translate(-40px,30px) rotate(350deg)}
+  100%{transform:rotate(360deg)}
+}
+@keyframes mcSwim{from{transform:rotate(-20deg)}to{transform:rotate(60deg)}}
+@keyframes mcDance{0%{transform:translateY(0) rotate(-9deg)}100%{transform:translateY(-7px) rotate(9deg)}}
+@keyframes mcDisco{0%{fill:#ff4d6d}25%{fill:#ffe066}50%{fill:#4ade80}75%{fill:#5b8cff}}
+@keyframes mcNote{0%{opacity:0;transform:translateY(6px)}30%{opacity:1}100%{opacity:0;transform:translateY(-18px) rotate(14deg)}}
+@keyframes mcBreath{0%,100%{transform:scale(1,1)}50%{transform:scale(1.02,.97) translateY(2px)}}
+@keyframes mcZ{0%{opacity:0;transform:translate(0,4px) scale(.6)}30%{opacity:1}100%{opacity:0;transform:translate(8px,-14px) scale(1.2)}}
+
+/* La grieta del cristal cuando se estrella (la pone home-hero.js). */
+.lnd-crack{position:fixed;z-index:80;pointer-events:none;width:260px;height:260px;margin:-130px 0 0 -130px}
+.lnd-crack path{fill:none;stroke:rgba(255,255,255,.85);stroke-width:1.6;stroke-linecap:round}
+.lnd-crack .thin{stroke-width:.9;stroke:rgba(255,255,255,.6)}
+.lnd-crack circle{fill:rgba(255,255,255,.22)}
+@media (prefers-reduced-motion:no-preference){
+  .lnd-crack{animation:lndCrack 1.9s ease-out forwards}
+  .lnd-hero.lnd-shake{animation:lndShake .38s cubic-bezier(.36,.07,.19,.97)}
+}
+@keyframes lndCrack{0%{opacity:0;transform:scale(.6)}8%{opacity:1;transform:scale(1)}70%{opacity:1}100%{opacity:0}}
+@keyframes lndShake{10%,90%{transform:translateX(-2px)}20%,80%{transform:translateX(4px)}30%,50%,70%{transform:translateX(-7px)}40%,60%{transform:translateX(7px)}}
+
+/* El mar de ceros y unos (lo crea home-hero.js dentro de la escena). */
+.lnd-sea{
+  position:absolute;left:-3%;right:-3%;top:96px;bottom:42px;z-index:1;overflow:hidden;
+  border-radius:16px;pointer-events:none;opacity:0;visibility:hidden;
+  background:linear-gradient(180deg,rgba(30,120,200,.55),rgba(6,30,70,.9));
+  transition:opacity .7s,visibility 0s .7s;
+}
+.diving .lnd-sea{opacity:1;visibility:visible;transition:opacity .7s}
+.lnd-sea-cols{position:absolute;inset:0;display:flex;justify-content:space-around}
+.lnd-sea-col{white-space:pre;font:600 13px/1.25 var(--mono);color:rgba(125,211,252,.55);text-align:center}
+.lnd-sea-wave{position:absolute;left:0;top:-6px;width:200%;height:22px}
+.lnd-sea-wave path{fill:rgba(125,211,252,.35)}
+.lnd-sea i{position:absolute;bottom:-12px;width:9px;height:9px;border-radius:50%;border:1.5px solid rgba(200,240,255,.7)}
+@media (prefers-reduced-motion:no-preference){
+  .diving .lnd-sea-col{animation:seaFlow var(--d,6s) linear infinite}
+  .diving .lnd-sea-wave{animation:seaWave 2.4s linear infinite}
+  .diving .lnd-sea i{animation:seaBubble var(--d,3s) ease-in var(--w,0s) infinite}
+}
+@keyframes seaFlow{from{transform:translateY(0)}to{transform:translateY(-50%)}}
+@keyframes seaWave{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@keyframes seaBubble{0%{transform:translateY(0);opacity:0}15%{opacity:1}100%{transform:translateY(-260px) translateX(12px);opacity:0}}
+
+/* ---------- Para colegios y docentes (C-03) ---------- */
+.lnd-school{
+  margin-top:20px;padding:20px 22px;border-radius:16px;
+  background:var(--glass-2);border:1px solid var(--glass-border);box-shadow:var(--glass-specular);
+}
+.lnd-school-grid{list-style:none;margin:14px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.lnd-school-grid li{
+  position:relative;display:flex;flex-direction:column;gap:3px;padding:12px 14px 12px 40px;border-radius:12px;
+  background:var(--glass-control);border:1px solid var(--glass-border);
+}
+.lnd-school-grid li::before{
+  content:"✓";position:absolute;left:13px;top:11px;width:18px;height:18px;border-radius:50%;
+  display:grid;place-items:center;font:800 11px var(--sans);
+  color:var(--on-accent,#0b1a33);background:var(--ok);
+}
+.lnd-school-grid b{font-size:14px;color:var(--text)}
+.lnd-school-grid span{font-size:13px;line-height:1.5;color:var(--text-dim)}
+.lnd-school-foot{margin:12px 0 0;font-size:12.5px;color:var(--text-mute)}
+.lnd-school-foot a{color:var(--accent-ink);text-decoration:none;border-bottom:1px solid rgba(var(--accent-rgb),.35)}
+@media (max-width:900px){.lnd-school-grid{grid-template-columns:minmax(0,1fr)}}
+@media (prefers-reduced-motion:no-preference){.lnd-school.in{animation:lndRise .6s cubic-bezier(.22,.61,.36,1) both}}
+

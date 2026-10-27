@@ -9,7 +9,7 @@
 //   1. Minimización (qm.js) contra un buscador exhaustivo propio: TODAS
 //      las funciones de 1–3 variables con 0/1/X y las 65 536 de 4. Da
 //      una forma correcta y además mínima (en términos y, a igualdad, en
-//      literales, que es el desempate de Logisim).
+//      literales, que es el desempate habitual).
 //   2. Cadena entera: tabla → esquemático → placa (lo que dibujan el 2D
 //      y el 3D) → simulación PATA A PATA con el pinout del catálogo → la
 //      tabla otra vez, en los cuatro modos.

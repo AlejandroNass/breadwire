@@ -1,0 +1,74 @@
+# Arduino en breadwire: qué funciona y qué no
+
+Plan 08 · C-07 · 26 oct 2026. El IDE de breadwire no usa `avr-gcc`: tiene un
+compilador propio del C++ de un sketch (`js/digital/arduino/compiler.js`) y
+un micro simulado con reloj virtual. Por eso no sirve **cualquier** sketch:
+sirve el subconjunto de esta página. Lo que no está, el IDE lo dice con un
+mensaje claro («la biblioteca «Servo.h» aún no está en el simulador»), no con
+un error de sintaxis que despiste.
+
+La lista de abajo sale del propio compilador (`supportedApi()`) y
+`tests/arduino.test.js` comprueba que esta página la recoge entera: si el
+compilador gana una función y aquí no se apunta, la prueba falla.
+
+## Placa
+
+- **Arduino Uno** (ATmega328P): pines D0–D13 y A0–A5, PWM en 3, 5, 6, 9, 10
+  y 11, interrupciones externas en 2 y 3. Tipos con el tamaño del AVR (`int`
+  de 16 bits, `long` de 32, `double` = `float`).
+
+## Lenguaje
+
+- Tipos `bool`/`boolean`, `char`, `byte`, `int`, `unsigned int`, `long`,
+  `unsigned long`, `float`/`double`, `String`, `const char*`, `uint8_t`…
+- Variables globales y locales, arrays, `const`, funciones propias con
+  parámetros y valor de vuelta, `if`/`else`, `switch`, `for`, `while`,
+  `do…while`, `break`/`continue`, operadores aritméticos, lógicos y de bits.
+- Preprocesador: `#include` (de las bibliotecas de abajo), `#define` de
+  objeto y de función, `#undef`, `#if 0/1`, `#ifdef`, `#ifndef`, `#else`,
+  `#endif`, `#pragma` (se ignora).
+
+## Funciones del núcleo
+
+| Grupo | Funciones |
+| --- | --- |
+| Pines | `pinMode`, `digitalWrite`, `digitalRead`, `analogRead`, `analogWrite`, `analogReference` |
+| Tiempo | `delay`, `delayMicroseconds`, `millis`, `micros` |
+| Sonido | `tone`, `noTone` |
+| Registros de desplazamiento | `shiftOut`, `shiftIn` |
+| Pulsos | `pulseIn` |
+| Interrupciones | `attachInterrupt`, `detachInterrupt`, `digitalPinToInterrupt`, `interrupts`, `noInterrupts` |
+| Números | `random`, `randomSeed`, `map`, `constrain`, `min`, `max`, `abs`, `sq`, `sqrt`, `pow`, `sin`, `cos`, `tan`, `floor`, `ceil`, `round`, `fabs` |
+| Bits y bytes | `bitRead`, `bitSet`, `bitClear`, `bitWrite`, `bit`, `lowByte`, `highByte` |
+| Caracteres | `isDigit`, `isAlpha`, `isSpace`, `isUpperCase`, `isLowerCase`, `isAlphaNumeric` |
+| Puerto serie | `Serial.begin`, `Serial.end`, `Serial.print`, `Serial.println`, `Serial.write`, `Serial.available`, `Serial.read`, `Serial.peek`, `Serial.flush`, `Serial.parseInt` |
+
+Constantes: `HIGH`, `LOW`, `INPUT`, `OUTPUT`, `INPUT_PULLUP`, `LED_BUILTIN`,
+`A0`–`A5`, `LSBFIRST`, `MSBFIRST`, `CHANGE`, `FALLING`, `RISING`, `DEC`,
+`HEX`, `OCT`, `BIN`, `PI`, `HALF_PI`, `TWO_PI`, `DEG_TO_RAD`, `RAD_TO_DEG` y
+las notas de `pitches.h` (`NOTE_C4`…).
+
+El monitor serie tiene **trazador**: si cada línea son números separados por
+comas o espacios, se dibujan como gráfica.
+
+## Bibliotecas
+
+| Biblioteca | Estado |
+| --- | --- |
+| `Arduino.h`, `stdint.h`, `stdlib.h`, `math.h`, `string.h`, `avr/pgmspace.h` | Se aceptan (lo que traen ya está dentro) |
+| `pitches.h` | Se acepta: las notas están calculadas |
+| `SPI.h` | Se acepta el `#include`; las funciones de `SPI` todavía no |
+| `Wire.h` (I²C), `Servo.h`, `LiquidCrystal.h`, `LiquidCrystal_I2C.h`, `Adafruit_NeoPixel.h`, `DHT.h`… | **Todavía no.** El IDE avisa en la línea donde se usa la primera cosa de la biblioteca |
+
+Las piezas con modelo propio (servo, sensor ultrasónico, DHT11, LCD por I²C,
+tira de LED…) están en el plan 06 · N-08. Cuando una entre, su biblioteca
+pasa de la última fila a la de arriba.
+
+## Cómo comprobar un sketch sin abrir la app
+
+```bash
+node tools/bw-check.cjs proyecto.breadwire.json
+```
+
+Compila cada sketch del proyecto con el mismo compilador del IDE y dice la
+línea de cada error.

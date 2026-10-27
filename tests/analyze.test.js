@@ -2,7 +2,7 @@
 
 // Run: node --experimental-vm-modules tests/analyze.test.js
 //
-// Comprueba lo que se portó de Logisim-evolution al módulo de análisis:
+// Comprueba el módulo de análisis, de la minimización al esquemático:
 //
 //   · minimización EXACTA (Petrick), en suma de productos y en producto
 //     de sumas, comparada contra fuerza bruta;
@@ -145,7 +145,7 @@ async function run() {
   /* ============================================================
      2 · Analizador de expresiones
      ============================================================ */
-  test('expresión: los símbolos de Logisim significan lo mismo', () => {
+  test('expresión: los dos juegos de símbolos significan lo mismo', () => {
     const pairs = [
       ['A & B', 'A·B'],
       ['A | B', 'A+B'],

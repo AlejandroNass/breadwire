@@ -1,7 +1,7 @@
 /* Sonda de la vista 3D del entorno digital: comprueba que la escena se
    construye, que no hay errores de consola y que la selección (integrado
    y cable) viaja entre el 2D y el 3D, que es lo que hace que las dos
-   vistas sean el mismo constructor y no dos dibujos distintos.
+   vistas sean el mismo montaje y no dos dibujos distintos.
 
    Las señales que se miran son del DOM del panel y no del idioma: el
    panel del integrado es el único que trae `.sd-pins`. */
@@ -9,7 +9,11 @@ const { chromium } = require('./_pw.cjs');
 const BASE = (process.env.BW_URL || 'http://localhost:3310').replace(/\/+$/, '');
 
 const B = BASE + '/digital.html';
-const OUT = 'C:/Users/Alejandro/Documents/Algoritmos/WireBoard/breadwire/breadwire/breadwire/tmp-3d';
+/* Las capturas van a `shots/`, que las sondas rehacen: la raíz del repo
+   sólo lleva páginas, código y documentos (plan 05 · U-09). */
+const path = require('node:path');
+const fs = require('node:fs');
+const OUT = path.join(__dirname, '..', 'shots', 'bw-3d');
 
 const estado = page => page.evaluate(() => {
   const li = document.querySelector('#side li.sel');

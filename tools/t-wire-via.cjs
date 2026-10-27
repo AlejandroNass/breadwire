@@ -1,4 +1,4 @@
-/* Sonda del cable de varios tramos (el `WiringTool` de CRUMB).
+/* Sonda del cable de varios tramos.
 
    Monta un 7400 y otro 7400 en la placa, y en el 2D:
      1. pulsa la pata 1 del primero  → primer extremo;

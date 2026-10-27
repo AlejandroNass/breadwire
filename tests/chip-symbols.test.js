@@ -80,7 +80,7 @@ async function run() {
 
   /* ---------- 1 · todos tienen símbolo propio ---------- */
   test('el catálogo tiene 119 integrados y todos tienen símbolo', () => {
-    assert.equal(ids.length, 119, 'son los 88 del catálogo, los 30 de Logisim y la PLA');
+    assert.equal(ids.length, 119, 'son los 88 del catálogo, los 30 complementos y la PLA');
     const sin = ids.filter(id => !meta(id));
     assert.deepEqual(sin, [], 'ninguno se queda sin meta');
   });

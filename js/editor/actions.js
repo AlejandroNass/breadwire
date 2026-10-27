@@ -8,6 +8,7 @@ import { save } from './persistence.js';
 import { renderCanvas } from './rendering.js';
 import { state } from './state.js';
 import { setPanMode, setZoomMode } from './viewport.js';
+import { t as tr } from '../i18n.js';
 import { clampC } from './wiring.js';
 
 export const HINTS = {
@@ -19,13 +20,28 @@ export const HINTS = {
   locked: 'Circuito fijado: el esquema y el montaje están bloqueados. Pulsa «Fijado» en la barra para poder editarlo otra vez.'
 };
 
+/* Lo que se lee en la barra de estado: una frase corta (plan 09 · IF-05).
+   La explicación entera de `HINTS` sigue ahí, en el `title` de la barra:
+   sale al pasar el ratón por encima. */
+export const HINTS_SHORT = {
+  select: 'Arrastra para mover · Supr borra',
+  wire0: 'Pulsa una pata para empezar el cable',
+  wire1: 'Clic fija una esquina · Esc cancela',
+  place: 'Clic para colocar · R gira · Esc termina',
+  idle: 'Pulsa V para volver a seleccionar',
+  locked: 'Circuito fijado: pulsa «Fijado» para editar'
+};
+
 export function updateHint() {
   const t = state.tool;
-  document.getElementById('hint').textContent = state.locked ? HINTS.locked
-    : t === 'select' ? HINTS.select
-      : t === 'wire' ? (state.draft ? HINTS.wire1 : HINTS.wire0)
-        : (t && t in DEFS) ? HINTS.place
-          : HINTS.idle;
+  const key = state.locked ? 'locked'
+    : t === 'select' ? 'select'
+      : t === 'wire' ? (state.draft ? 'wire1' : 'wire0')
+        : (t && t in DEFS) ? 'place'
+          : 'idle';
+  const el = document.getElementById('hint');
+  el.textContent = HINTS_SHORT[key];
+  el.title = tr(HINTS[key]);
   document.getElementById('coords').textContent = state.cur.in ? `columna ${state.cur.x}, fila ${state.cur.y}` : '';
 }
 

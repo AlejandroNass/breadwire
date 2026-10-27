@@ -1,8 +1,7 @@
 /* ============================================================
    breadwire · tema compartido (Esquema, Protoboard 2D y 3D)
    ------------------------------------------------------------
-   Guarda el tema base (Predeterminado / Claro / Oscuro) y el color
-   de acento en localStorage, los aplica como variables CSS sobre
+   Guarda el tema (o el «Color propio» con su color) en localStorage, los aplica como variables CSS sobre
    <html> y sincroniza las pestañas abiertas vía eventos `storage`.
 
    `initTheme()` construye además el engranaje en la cabecera (a la
@@ -28,66 +27,85 @@ export const ACCENT_PALETTE = [
 ];
 
 export const DEFAULT_ACCENT = '#00e0ff';
-/* Acento fijo de los temas estilo Claude («Arcilla» y «Marfil»). */
+/* Acento del tema secreto «Claude». */
 export const CLAY = '#D97757';
-/* Temas base. Tres oscuros cálidos/fríos y dos claros:
-   · default  — charcoal cálido (la «miga»), ignora el acento.
-   · dark     — negro azulado, vidrio frío.
-   · midnight — azul profundo.
-   · neon     — negro puro, alto contraste.
-   · light    — papel blanco.
-   · sepia    — papel cálido. */
-export const BASE_THEMES = ['default', 'toast', 'dark', 'midnight', 'neon', 'ivory', 'light', 'sepia'];
-/* Los seis temas base se agrupan por APARIENCIA. El usuario eligió el
-   programa por un interruptor claro/oscuro, así que el panel empieza por
-   esa decisión gruesa (Claro · Oscuro · Predeterminado) y deja los seis
-   temas como afinado fino. `APPEARANCE` define a qué apariencia
-   pertenece cada base; `SET_OF[apariencia]` es el tema base que se
-   aplica al pulsarla (el primero de la lista). */
-export const APPEARANCE = {
-  default: 'default', toast: 'dark', dark: 'dark', midnight: 'dark', neon: 'dark',
-  ivory: 'light', light: 'light', sepia: 'light'
-};
-/* Tema base que se aplica al elegir una apariencia. Claro → `light`
-   (papel blanco), Oscuro → `dark` (negro azulado), Predeterminado →
-   `default` (charcoal cálido, que además ignora el acento). */
-export const APPEARANCE_DEFAULT = { light: 'ivory', dark: 'dark', default: 'default' };
-export const APPEARANCES = ['default', 'light', 'dark'];
-export function appearanceOf(base) { return APPEARANCE[base] || 'default'; }
 
-/* Nombres de las seis tarjetas de tema. NO son «Default / Claro /
-   Oscuro» a propósito: esos tres son las etiquetas del interruptor de
-   APARIENCIA de arriba (`APPEARANCE_LABELS`), y repetirlas abajo
-   confundía (parecían el mismo control dos veces). Cada tarjeta lleva
-   un nombre propio que describe su carácter, sin invadir el
-   vocabulario de la apariencia. */
-const LABELS = {
-  default: 'Arcilla', toast: 'Tostado', dark: 'Noche azul', midnight: 'Medianoche',
-  neon: 'Neón', ivory: 'Marfil', light: 'Papel', sepia: 'Sepia'
+/* ============================================================
+   Dos formas de vestir la app (26 oct, a petición del dueño):
+   · **Tema**: cada tema trae SU color y no se toca. Elegir un tema
+     apaga el selector de color.
+   · **Color propio**: un fondo neutro (oscuro o claro) con el color
+     que se elija. Elegir un color quita el tema.
+   Nunca las dos cosas a la vez: así no hay combinaciones feas ni temas
+   que parezcan el mismo con otro acento.
+
+   Los siete temas base son distintos de verdad (fondo, superficies,
+   metal y acento propios); los secretos sólo aparecen al pulsar Neón →
+   Medianoche → Noche azul, en ese orden, y siguen a la vista mientras
+   el panel esté abierto: se esconden al cerrarlo (hay que repetir la
+   combinación para volver a verlos).
+   ============================================================ */
+export const BASE_THEMES = ['default', 'dark', 'midnight', 'neon', 'pcb', 'light', 'sepia'];
+export const SECRET_THEMES = ['workbuddy', 'deepseek', 'ivory', 'japan'];
+export const CUSTOM_THEMES = ['custom', 'custom-light'];
+/* «Tostado» ya no sale en el panel (era casi igual que el
+   predeterminado), pero quien lo tuviera guardado lo sigue viendo. */
+const LEGACY_THEMES = ['toast'];
+const VALID_THEMES = BASE_THEMES.concat(SECRET_THEMES, CUSTOM_THEMES, LEGACY_THEMES);
+/* La combinación que abre los temas secretos. */
+const SECRET_COMBO = ['neon', 'midnight', 'dark'];
+
+/* El color de cada tema. Los de «Color propio» usan el elegido. */
+export const THEME_ACCENT = {
+  default: '#FFC83D', toast: '#00E0FF', dark: '#7DD3FC', midnight: '#A78BFA',
+  neon: '#2FFCB4', pcb: '#E0B04A', light: '#E5484D', sepia: '#B87333',
+  ivory: CLAY, workbuddy: '#12C29B', deepseek: '#4D6BFE', japan: '#E8452C'
 };
-const APPEARANCE_LABELS = { default: 'Predeterminado', light: 'Claro', dark: 'Oscuro' };
-/* Iconos del interruptor de apariencia: sol, luna y chispa. Trazo fino,
-   en la misma línea que el resto de iconos del panel. */
+export function isCustom(base) { return CUSTOM_THEMES.indexOf(base) >= 0; }
+
+const LABELS = {
+  default: 'breadwire', toast: 'Tostado', dark: 'Noche azul', midnight: 'Medianoche',
+  neon: 'Neón', pcb: 'Placa', light: 'Papel', sepia: 'Sepia',
+  ivory: 'Claude', workbuddy: 'WorkBuddy', deepseek: 'DeepSeek', japan: 'Japón'
+};
+/* Una línea por tema: lo que lo hace distinto. */
+const NOTES = {
+  default: 'Azul plano y amarillo',
+  dark: 'Noche profunda y azul hielo',
+  midnight: 'Negro total y violeta',
+  neon: 'Alto contraste, verde eléctrico',
+  pcb: 'Máscara verde y cobre dorado',
+  light: 'Papel blanco y tinta roja',
+  sepia: 'Papel viejo y cobre',
+  ivory: 'Marfil y arcilla, con serifa',
+  workbuddy: 'Blanco limpio y verde menta',
+  deepseek: 'Azul ballena sobre blanco',
+  japan: 'Tinta sumi, bermellón y sakura'
+};
+/* Apariencia: sólo cuenta en «Color propio» (fondo oscuro o claro). */
+export function appearanceOf(base) { return isLightBase(base) ? 'light' : 'dark'; }
 const AP_Icons = {
   light: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.6M12 18.8v2.6M2.6 12h2.6M18.8 12h2.6M5.4 5.4l1.9 1.9M16.7 16.7l1.9 1.9M18.6 5.4l-1.9 1.9M7.3 16.7l-1.9 1.9"/></svg>',
-  dark: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.6A8.6 8.6 0 0 1 9.4 3.5a8.6 8.6 0 1 0 11.1 11.1z"/></svg>',
-  default: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.2l1.6 4.6 4.6 1.6-4.6 1.6L12 15.6l-1.6-4.6L5.8 9.4l4.6-1.6z"/><path d="M18.4 15.2l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/></svg>'
+  dark: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.6A8.6 8.6 0 0 1 9.4 3.5a8.6 8.6 0 1 0 11.1 11.1z"/></svg>'
 };
 /* Los temas claros necesitan el acento oscurecido para leerse como texto
    (ver `accentInk`). */
-const LIGHT_BASES = new Set(['ivory', 'light', 'sepia']);
+const LIGHT_BASES = new Set(['ivory', 'light', 'sepia', 'deepseek', 'workbuddy', 'custom-light']);
 export function isLightBase(base) { return LIGHT_BASES.has(base); }
-/* Vista previa del selector: [fondo, superficie, metal]. Es solo la
-   muestra de color de la tarjeta; los valores reales viven en theme.css. */
+/* Muestra de la tarjeta: [fondo, superficie, acento]. Los valores
+   reales viven en theme.css. */
 const PREVIEW = {
-  default: ['#1f1e1d', '#2b2a27', '#d97757'],
-  toast: ['#0c0a09', '#1a1614', '#c08a4e'],
-  ivory: ['#f5f4ef', '#ffffff', '#d97757'],
-  dark: ['#070809', '#131619', '#5b8cff'],
-  midnight: ['#080b1a', '#111838', '#7aa2ff'],
+  default: ['#0b1a33', '#13284d', '#ffc83d'],
+  dark: ['#05080f', '#0e1522', '#7dd3fc'],
+  midnight: ['#000000', '#0d0b14', '#a78bfa'],
   neon: ['#040406', '#0e0e16', '#2ffcb4'],
-  light: ['#efe9df', '#ffffff', '#00e0ff'],
-  sepia: ['#f4ead6', '#fbf5e9', '#b87333']
+  pcb: ['#06231a', '#0d3326', '#e0b04a'],
+  light: ['#fbfbfa', '#ffffff', '#e5484d'],
+  sepia: ['#f4ead6', '#fbf5e9', '#b87333'],
+  ivory: ['#f5f4ef', '#ffffff', '#d97757'],
+  workbuddy: ['#ffffff', '#f4f5f6', '#12c29b'],
+  deepseek: ['#f5f7ff', '#ffffff', '#4d6bfe'],
+  japan: ['#131015', '#1d181d', '#e8452c']
 };
 
 const listeners = new Set();
@@ -114,9 +132,9 @@ const THEME_SVG =
 function rootEl() { return document.documentElement || null; }
 
 function normalize(theme) {
-  const base = theme && BASE_THEMES.indexOf(theme.base) >= 0 ? theme.base : 'default';
+  const base = theme && VALID_THEMES.indexOf(theme.base) >= 0 ? theme.base : 'default';
   let accent = theme && typeof theme.accent === 'string' ? theme.accent.toUpperCase() : DEFAULT_ACCENT;
-  if (ACCENT_PALETTE.indexOf(accent) < 0) accent = DEFAULT_ACCENT;
+  if (!/^#[0-9A-F]{6}$/.test(accent)) accent = DEFAULT_ACCENT;
   return { base, accent };
 }
 
@@ -157,8 +175,15 @@ function relativeLuminance(r, g, b) {
 const INK_MAX_LUMINANCE = 0.16;
 export function accentInk(theme = current) {
   const accent = effectiveAccent(theme);
-  if (!isLightBase(theme.base)) return accent;
   const { r, g, b } = hexToRgb(accent);
+  const lum = relativeLuminance(r, g, b);
+  /* «Color propio»: el color es el que se eligió, pero el TEXTO de ese
+     color tiene que leerse. Si contra el fondo no llega a 3:1, el texto
+     pasa a blanco (color muy oscuro sobre fondo oscuro) o a negro (color
+     muy claro sobre fondo claro). Los rellenos siguen con el elegido. */
+  if (theme.base === 'custom') return lum < 0.12 ? '#FFFFFF' : accent;
+  if (theme.base === 'custom-light') return lum > 0.27 ? '#111111' : accent;
+  if (!isLightBase(theme.base)) return accent;
   let cr = r, cg = g, cb = b;
   for (let i = 0; i < 32 && relativeLuminance(cr, cg, cb) > INK_MAX_LUMINANCE; i++) {
     cr *= 0.9; cg *= 0.9; cb *= 0.9;
@@ -166,11 +191,10 @@ export function accentInk(theme = current) {
   return rgbToHex(cr, cg, cb);
 }
 
-/* El tema "Predeterminado" ignora el acento y mantiene el color original. */
+/* Un tema lleva su color; sólo «Color propio» usa el elegido. */
 export function effectiveAccent(theme = current) {
-  if (theme.base === 'default' || theme.base === 'ivory') return CLAY;
-  if (theme.base === 'toast') return DEFAULT_ACCENT;
-  return theme.accent;
+  if (isCustom(theme.base)) return theme.accent;
+  return THEME_ACCENT[theme.base] || THEME_ACCENT.default;
 }
 
 function setRootVar(name, value) {
@@ -187,7 +211,15 @@ export function applyThemeVars() {
   const { r, g, b } = hexToRgb(accent);
   setRootVar('--accent', accent);
   setRootVar('--accent-rgb', `${r}, ${g}, ${b}`);
-  setRootVar('--accent-ink', accentInk());
+  const ink = accentInk();
+  setRootVar('--accent-ink', ink);
+  /* El degradado de los títulos acaba en la tinta, no en el acento: con
+     un color propio muy oscuro, el nombre ya no se pierde en el fondo. */
+  setRootVar('--head-grad-b', ink);
+  setRootVar('--accent-on-dark', relativeLuminance(r, g, b) < 0.12 ? '#FFFFFF' : accent);
+  /* Texto encima del acento (botones rellenos): oscuro sobre un acento
+     claro (el amarillo, el menta, el oro), blanco sobre uno oscuro. */
+  setRootVar('--on-accent', relativeLuminance(r, g, b) > 0.42 ? '#0b1a33' : '#ffffff');
 }
 
 function notify() {
@@ -204,7 +236,10 @@ export function onThemeChange(cb) {
   return () => listeners.delete(cb);
 }
 
+let lastTheme = null;
+
 export function setTheme(next) {
+  if (!isCustom(current.base)) lastTheme = current.base;
   current = normalize({ ...current, ...(next || {}) });
   try { localStorage.setItem(THEME_KEY, JSON.stringify(current)); } catch (_) {}
   applyThemeVars();
@@ -227,6 +262,56 @@ export function setAccent(accent) { setTheme({ accent }); }
    construye `js/i18n.js`). Los grupos comparten el mismo acordeón, así
    que cualquier grupo que se cuelgue aquí dentro funciona sin tocar
    nada más, y todos nacen PLEGADOS. */
+function themeCard(b) {
+  const p = PREVIEW[b] || PREVIEW.default;
+  return `<button type="button" class="sp-theme" data-base="${b}" role="radio" aria-checked="false" title="${NOTES[b] || ''}">` +
+    `<span class="sp-theme-dots" aria-hidden="true">` +
+    p.map(c => `<i style="background:${c}"></i>`).join('') +
+    `</span><span class="sp-theme-name">${LABELS[b]}</span></button>`;
+}
+
+/* Últimos temas pulsados, para la combinación secreta. */
+const lastPicks = [];
+
+function hideSecret(pop) {
+  const box = pop && typeof pop.querySelector === 'function' ? pop.querySelector('#spSecret') : null;
+  if (box) box.hidden = true;
+  lastPicks.length = 0;
+}
+
+/* ---------- color: hex ↔ HSV ---------- */
+function hexToHsv(hex) {
+  const { r, g, b } = hexToRgb(hex);
+  const R = r / 255, G = g / 255, B = b / 255;
+  const max = Math.max(R, G, B), min = Math.min(R, G, B), d = max - min;
+  let h = 0;
+  if (d) {
+    if (max === R) h = ((G - B) / d) % 6;
+    else if (max === G) h = (B - R) / d + 2;
+    else h = (R - G) / d + 4;
+    h *= 60; if (h < 0) h += 360;
+  }
+  return { h, s: max ? d / max : 0, v: max };
+}
+function hsvToHex(h, s, v) {
+  const c = v * s, x = c * (1 - Math.abs((h / 60) % 2 - 1)), m = v - c;
+  const [r, g, b] = h < 60 ? [c, x, 0] : h < 120 ? [x, c, 0] : h < 180 ? [0, c, x]
+    : h < 240 ? [0, x, c] : h < 300 ? [x, 0, c] : [c, 0, x];
+  return rgbToHex((r + m) * 255, (g + m) * 255, (b + m) * 255).toUpperCase();
+}
+const QUICK = ['#FFC83D', '#FF6B35', '#E63946', '#F72585', '#7209B7', '#4361EE', '#4CC9F0', '#2A9D8F', '#52B788', '#94A3B8'];
+
+function revealSecret(pop, celebrate) {
+  const box = pop && typeof pop.querySelector === 'function' ? pop.querySelector('#spSecret') : null;
+  if (!box) return;
+  box.hidden = false;
+  if (celebrate && box.classList) {
+    box.classList.remove('sp-secret-new');
+    void box.offsetWidth;
+    box.classList.add('sp-secret-new');
+  }
+}
+
 function buildUI(opts) {
   const header = typeof document.querySelector === 'function' ? document.querySelector('header') : null;
   if (!header || typeof header.appendChild !== 'function') return null;
@@ -261,26 +346,38 @@ function buildUI(opts) {
     '<span>Tema</span><span class="sp-chev" aria-hidden="true">▾</span>' +
     '</button>' +
     '<div class="sp-group-body">' +
-    '<div class="sp-sec"><label>Apariencia</label>' +
-    '<div class="sp-seg sp-appearance" role="radiogroup" aria-label="Apariencia">' +
-    APPEARANCES.map(a =>
-      `<button type="button" data-appearance="${a}" role="radio" aria-checked="false">` +
-      AP_Icons[a] + `<span>${APPEARANCE_LABELS[a]}</span></button>`).join('') +
-    '</div>' +
-    '<p class="sp-hint">Claro u oscuro de un toque; abajo están todos los temas.</p></div>' +
-    '<div class="sp-sec"><label>Tema base</label>' +
-    '<div class="sp-themes" role="radiogroup" aria-label="Tema base">' +
-    BASE_THEMES.map(b => {
-      const p = PREVIEW[b] || PREVIEW.default;
-      return `<button type="button" class="sp-theme" data-base="${b}" role="radio">` +
-        `<span class="sp-theme-dots" aria-hidden="true">` +
-        p.map(c => `<i style="background:${c}"></i>`).join('') +
-        `</span><span class="sp-theme-name">${LABELS[b]}</span></button>`;
-    }).join('') +
+    '<div class="sp-sec"><div class="sp-seg sp-mode" role="radiogroup" aria-label="Cómo elegir">' +
+    '<button type="button" data-mode="theme" role="radio" aria-checked="true"><span>Temas</span></button>' +
+    '<button type="button" data-mode="custom" role="radio" aria-checked="false"><span>Color propio</span></button>' +
     '</div></div>' +
-    '<div class="sp-sec sp-accents" id="spAccents"><label>Color de acento</label>' +
-    '<div class="sp-swatches"></div>' +
-    '<p class="sp-hint">El acento no se aplica a Arcilla, Marfil ni Tostado: llevan el suyo.</p></div>' +
+    '<div class="sp-pane" data-pane="theme">' +
+    '<div class="sp-themes" role="radiogroup" aria-label="Tema">' +
+    BASE_THEMES.map(themeCard).join('') +
+    '</div>' +
+    '<p class="sp-hint">Cada tema trae su color. Para elegir el tuyo, «Color propio».</p>' +
+    '<div class="sp-secret" id="spSecret" hidden>' +
+    '<label class="sp-secret-t">Temas secretos</label>' +
+    '<div class="sp-themes" role="radiogroup" aria-label="Temas secretos">' +
+    SECRET_THEMES.map(themeCard).join('') +
+    '</div></div>' +
+    '</div>' +
+    '<div class="sp-pane" data-pane="custom" hidden>' +
+    '<div class="sp-sec"><label>Fondo</label>' +
+    '<div class="sp-seg sp-appearance" role="radiogroup" aria-label="Fondo">' +
+    ['dark', 'light'].map(a =>
+      `<button type="button" data-appearance="${a}" role="radio" aria-checked="false">` +
+      AP_Icons[a] + `<span>${a === 'dark' ? 'Oscuro' : 'Claro'}</span></button>`).join('') +
+    '</div></div>' +
+    '<div class="sp-sec sp-accents" id="spAccents"><label>Color</label>' +
+    '<div class="sp-picker">' +
+    '<div class="sp-sv" role="slider" tabindex="0" aria-label="Saturación y brillo" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><span class="sp-sv-knob"></span></div>' +
+    '<input class="sp-hue" type="range" min="0" max="360" step="1" value="190" aria-label="Tono">' +
+    '<div class="sp-pick-row"><span class="sp-pick-chip" aria-hidden="true"></span>' +
+    '<input class="sp-hex" type="text" maxlength="7" spellcheck="false" autocomplete="off" aria-label="Código de color"></div>' +
+    '<div class="sp-swatches" aria-label="Colores rápidos"></div>' +
+    '</div>' +
+    '<p class="sp-hint">Un fondo neutro con el color que elijas. Al elegir un tema, se usa el del tema.</p></div>' +
+    '</div>' +
     '</div></div>';
 
   /* El grupo de idioma lo aporta i18n: así su lista y sus manejadores
@@ -322,25 +419,98 @@ function buildUI(opts) {
     head.setAttribute('aria-expanded', String(open));
   }));
 
-  const segBtns = typeof pop.querySelectorAll === 'function'
-    ? Array.prototype.slice.call(pop.querySelectorAll('.sp-themes [data-base]')) : [];
-  segBtns.forEach(btn => btn.addEventListener('click', () => setBase(btn.getAttribute('data-base'))));
+  const all = sel => (typeof pop.querySelectorAll === 'function'
+    ? Array.prototype.slice.call(pop.querySelectorAll(sel)) : []);
 
-  /* Interruptor de apariencia (Claro / Oscuro / Predeterminado): elige el
-     tema base representativo de esa apariencia. `Predeterminado` vuelve
-     al charcoal cálido de siempre. */
-  const appBtns = typeof pop.querySelectorAll === 'function'
-    ? Array.prototype.slice.call(pop.querySelectorAll('.sp-appearance [data-appearance]')) : [];
-  appBtns.forEach(btn => btn.addEventListener('click', () => {
-    const app = btn.getAttribute('data-appearance');
-    const base = APPEARANCE_DEFAULT[app];
-    if (base) setBase(base);
+  /* Tarjetas de tema (base y secretas). Cada pulsación entra en la
+     cola de la combinación Neón → Medianoche → Noche azul. */
+  const segBtns = all('.sp-themes [data-base]');
+  segBtns.forEach(btn => btn.addEventListener('click', () => {
+    const b = btn.getAttribute('data-base');
+    setBase(b);
+    lastPicks.push(b);
+    if (lastPicks.length > SECRET_COMBO.length) lastPicks.shift();
+    if (lastPicks.join() === SECRET_COMBO.join()) revealSecret(pop, true);
   }));
 
-  const swatchHost = typeof pop.querySelector === 'function' ? pop.querySelector('.sp-swatches') : null;
+  /* Temas | Color propio. Pasar a «Color propio» aplica ya un fondo
+     neutro con el último color elegido; volver a «Temas» deja el tema
+     que hubiera antes (o el predeterminado). */
+  const modeBtns = all('.sp-mode [data-mode]');
+  modeBtns.forEach(btn => btn.addEventListener('click', () => {
+    const m = btn.getAttribute('data-mode');
+    if (m === 'custom' && !isCustom(current.base)) {
+      setTheme({ base: isLightBase(current.base) ? 'custom-light' : 'custom' });
+      fromAccent();
+    } else if (m === 'theme' && isCustom(current.base)) {
+      setTheme({ base: lastTheme || 'default' });
+    }
+  }));
+
+  /* Fondo oscuro o claro del «Color propio». */
+  const appBtns = all('.sp-appearance [data-appearance]');
+  appBtns.forEach(btn => btn.addEventListener('click', () => {
+    setBase(btn.getAttribute('data-appearance') === 'light' ? 'custom-light' : 'custom');
+  }));
+
+  /* Selector de color: un cuadro de saturación y brillo, una barra de
+     tono, el código y unos colores rápidos. Cualquier color vale; elegir
+     uno es elegir «Color propio». Mientras se arrastra se aplica a cada
+     fotograma (requestAnimationFrame), no en cada evento. */
+  const one = sel => (typeof pop.querySelector === 'function' ? pop.querySelector(sel) : null);
+  const sv = one('.sp-sv'), knob = one('.sp-sv-knob'), hue = one('.sp-hue'), hexIn = one('.sp-hex'), chip = one('.sp-pick-chip');
+  const swatchHost = one('.sp-swatches');
   const swBtns = [];
+  const pick = { h: 190, s: 1, v: 1 };
+  let queued = null;
+  const pushColor = hex => {
+    queued = hex;
+    requestAnimationFrame(() => {
+      if (!queued) return;
+      const h = queued; queued = null;
+      setTheme({ accent: h, base: isCustom(current.base) ? current.base : (isLightBase(current.base) ? 'custom-light' : 'custom') });
+    });
+  };
+  const paintPicker = () => {
+    const hex = hsvToHex(pick.h, pick.s, pick.v);
+    if (sv) sv.style.setProperty('--hue', String(Math.round(pick.h)));
+    if (knob) { knob.style.left = (pick.s * 100) + '%'; knob.style.top = ((1 - pick.v) * 100) + '%'; }
+    if (hue) hue.value = String(Math.round(pick.h));
+    if (chip) chip.style.background = hex;
+    if (hexIn && document.activeElement !== hexIn) hexIn.value = hex;
+    if (sv) sv.setAttribute('aria-valuetext', hex);
+    return hex;
+  };
+  const fromAccent = () => { Object.assign(pick, hexToHsv(current.accent)); paintPicker(); };
+  if (sv) {
+    const at = e => {
+      const r = sv.getBoundingClientRect();
+      pick.s = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width));
+      pick.v = 1 - Math.min(1, Math.max(0, (e.clientY - r.top) / r.height));
+      pushColor(paintPicker());
+    };
+    sv.addEventListener('pointerdown', e => { sv.setPointerCapture(e.pointerId); at(e); });
+    sv.addEventListener('pointermove', e => { if (sv.hasPointerCapture(e.pointerId)) at(e); });
+    sv.addEventListener('keydown', e => {
+      const k = { ArrowLeft: [-0.05, 0], ArrowRight: [0.05, 0], ArrowUp: [0, 0.05], ArrowDown: [0, -0.05] }[e.key];
+      if (!k) return;
+      e.preventDefault();
+      pick.s = Math.min(1, Math.max(0, pick.s + k[0]));
+      pick.v = Math.min(1, Math.max(0, pick.v + k[1]));
+      pushColor(paintPicker());
+    });
+  }
+  if (hue) hue.addEventListener('input', () => { pick.h = Number(hue.value) % 360; pushColor(paintPicker()); });
+  if (hexIn) hexIn.addEventListener('change', () => {
+    let v = hexIn.value.trim().toUpperCase();
+    if (!v.startsWith('#')) v = '#' + v;
+    if (/^#[0-9A-F]{3}$/.test(v)) v = '#' + v[1] + v[1] + v[2] + v[2] + v[3] + v[3];
+    if (!/^#[0-9A-F]{6}$/.test(v)) { paintPicker(); return; }
+    Object.assign(pick, hexToHsv(v));
+    pushColor(paintPicker());
+  });
   if (swatchHost && typeof swatchHost.appendChild === 'function') {
-    ACCENT_PALETTE.forEach(hex => {
+    QUICK.forEach(hex => {
       const sw = document.createElement('button');
       sw.type = 'button';
       sw.className = 'sp-swatch';
@@ -348,11 +518,12 @@ function buildUI(opts) {
       sw.title = hex;
       sw.setAttribute('aria-label', 'Acento ' + hex);
       sw.style.background = hex;
-      sw.addEventListener('click', () => setAccent(hex));
+      sw.addEventListener('click', () => { Object.assign(pick, hexToHsv(hex)); paintPicker(); pushColor(hex); });
       swatchHost.appendChild(sw);
       swBtns.push(sw);
     });
   }
+  fromAccent();
 
   const closeBtn = typeof pop.querySelector === 'function' ? pop.querySelector('.sp-close') : null;
   if (closeBtn) closeBtn.addEventListener('click', () => togglePop(false));
@@ -366,7 +537,7 @@ function buildUI(opts) {
   window.addEventListener('click', () => togglePop(false));
   window.addEventListener('keydown', e => { if (e && e.key === 'Escape') togglePop(false); });
 
-  return { gear, pop, segBtns, appBtns, swBtns, accents: typeof pop.querySelector === 'function' ? pop.querySelector('.sp-accents') : null };
+  return { gear, pop, segBtns, appBtns, swBtns, modeBtns, panes: all('.sp-pane'), fromAccent };
 }
 
 /* ---------- grupos de fuera ----------
@@ -398,6 +569,7 @@ export function registerSettingsSection(build) {
 function togglePop(open) {
   if (!ui || !ui.pop) return;
   ui.pop.hidden = !open;
+  if (!open) hideSecret(ui.pop);
   /* Animación de aparición: se reaplica la clase (quitándola primero)
      para que el navegador reinicie la animación en cada apertura. */
   if (open && ui.pop.classList) {
@@ -410,19 +582,26 @@ function togglePop(open) {
 
 function syncUI() {
   if (!ui) return;
-  ui.segBtns.forEach(btn => btn.classList.toggle('on', btn.getAttribute('data-base') === current.base));
-  /* El interruptor de apariencia se marca según la FAMILIA del tema base
-     actual (light/sepia → Claro; dark/midnight/neon → Oscuro; default →
-     Predeterminado), no según el tema exacto. */
-  const app = appearanceOf(current.base);
-  if (ui.appBtns) ui.appBtns.forEach(btn => {
-    const on = btn.getAttribute('data-appearance') === app;
+  const custom = isCustom(current.base);
+  ui.segBtns.forEach(btn => {
+    const on = !custom && btn.getAttribute('data-base') === current.base;
     btn.classList.toggle('on', on);
     btn.setAttribute('aria-checked', String(on));
   });
-  ui.swBtns.forEach(btn => btn.classList.toggle('on',
+  if (ui.modeBtns) ui.modeBtns.forEach(btn => {
+    const on = (btn.getAttribute('data-mode') === 'custom') === custom;
+    btn.classList.toggle('on', on);
+    btn.setAttribute('aria-checked', String(on));
+  });
+  if (ui.panes) ui.panes.forEach(p => { p.hidden = (p.getAttribute('data-pane') === 'custom') !== custom; });
+  const app = current.base === 'custom-light' ? 'light' : 'dark';
+  if (ui.appBtns) ui.appBtns.forEach(btn => {
+    const on = custom && btn.getAttribute('data-appearance') === app;
+    btn.classList.toggle('on', on);
+    btn.setAttribute('aria-checked', String(on));
+  });
+  ui.swBtns.forEach(btn => btn.classList.toggle('on', custom &&
     (btn.getAttribute('data-accent') || '').toUpperCase() === current.accent.toUpperCase()));
-  if (ui.accents) ui.accents.classList.toggle('off', ['default', 'ivory', 'toast'].indexOf(current.base) >= 0);
 }
 
 /* ---------- la cuenta, si está configurada ----------

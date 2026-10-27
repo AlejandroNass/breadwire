@@ -20,6 +20,12 @@
    3000 y, si se piden las del paquete, `dist/` en el 3110) y los apaga al
    terminar, pone un tiempo máximo por sonda y devuelve 1 si alguna falla.
 
+   Si el 3000 ya está ocupado, **se comprueba que el que está sea de hoy**
+   (que sirva `.webmanifest` con su tipo). Si es un servidor de una sesión
+   anterior —vivo pero con el mapa MIME de ayer— se deja quieto y se levanta
+   el nuestro en el primer puerto libre. Así una tanda completa no se cae por
+   un servidor olvidado, que fue justo el rojo falso de `t-pwa` del 26 oct.
+
    Uso:
      node tools/run-probes.cjs                  todas las del repositorio
      node tools/run-probes.cjs --dist           + las del paquete `dist/`
@@ -28,16 +34,25 @@
      node tools/run-probes.cjs --timeout 300    segundos por sonda (240 por defecto)
      node tools/run-probes.cjs -v               además, la salida de cada sonda
 
+   Una sonda puede pedir su propio tope en la tabla (`timeout: 900`, en
+   segundos): la auditoría de botones recarga la página por cada botón y no
+   cabe en el general, así que lo lleva escrito al lado en vez de quedar
+   partida en dos sondas artificiales.
+
    Requiere Playwright y un Chrome instalado (ver `tools/_pw.cjs`).
    ============================================================ */
 const { spawn } = require('node:child_process');
 const http = require('node:http');
+const net = require('node:net');
 const path = require('node:path');
 const fs = require('node:fs');
 
 const RAIZ = path.resolve(__dirname, '..');
-const PUERTO = Number(process.env.BW_PORT || 3000);
-const PUERTO_DIST = Number(process.env.BW_DIST_PORT || 3110);
+/* `let`: si el 3000 lo tiene un servidor de otra sesión —con los tipos MIME
+   de antes—, el lanzador se muda a otro puerto en vez de medir contra él.
+   Ver `prepararServidores`. */
+let PUERTO = Number(process.env.BW_PORT || 3000);
+let PUERTO_DIST = Number(process.env.BW_DIST_PORT || 3110);
 
 /* La tabla. `page` = la sonda abre `BW_URL` tal cual (hay que darle la
    página); sin `page` = compone `BASE + '/algo.html'` (hay que darle el
@@ -48,18 +63,19 @@ const PROBES = [
   { file: 't-fonts.cjs' },
   { file: 't-csp.cjs' },
   { file: 't-file.cjs' },
-  { file: 't-circ.cjs' },
   { file: 't-rotate.cjs' },
   { file: 't-splitter.cjs' },
   { file: 't-note.cjs' },
   { file: 't-guide.cjs' },
-  { file: 't-crumb.cjs' },
+  { file: 't-mount-2d.cjs' },
   { file: 't-wire-via.cjs' },
   { file: 't-scope.cjs' },
   { file: 't-gizmo.cjs' },
   { file: 't-templates.cjs' },
+  { file: 't-home.cjs' },
+  { file: 't-empty.cjs' },
   { file: 't-blocks.cjs' },
-  { file: 't-crumb3d.cjs' },
+  { file: 't-mount-3d.cjs' },
   { file: 't-3d.cjs' },
   { file: 't-3d-edit.cjs' },
   { file: 't-3d-parity.cjs' },
@@ -70,10 +86,21 @@ const PROBES = [
   { file: 't-zorder.cjs', page: '/digital.html' },
   { file: 't-rails-freeze.cjs' },
   { file: 't-easiest.cjs' },
+  { file: 't-netview.cjs' },
   { file: 't-translator-v10.cjs' },
   { file: 't-a11y.cjs' },
   { file: 't-mobile.cjs' },
+  { file: 't-buttons.cjs', timeout: 900 },
+  { file: 't-buttons-digital.cjs', timeout: 600 },
+  { file: 't-buttons-digital2.cjs', timeout: 600 },
+  { file: 't-gear.cjs', timeout: 600 },
+  { file: 't-models-all.cjs', timeout: 480 },
+  { file: 't-visual.cjs' },
   { file: 't-bot.cjs' },
+  { file: 't-share.cjs' },
+  { file: 't-shopping.cjs' },
+  { file: 't-challenge.cjs' },
+  { file: 't-pwa.cjs' },
   { file: 't-i18n-scan.cjs' },
 
   /* --- entorno digital --- */
@@ -85,13 +112,13 @@ const PROBES = [
   { file: 't-clock.cjs' },
   { file: 't-pla.cjs' },
   { file: 't-ttl.cjs', page: '/digital.html' },
-  { file: 't-logisim-parity.cjs' },
+  { file: 't-menu-parity.cjs' },
   { file: 't-digital-bands.cjs' },
   { file: 't-digital-rows.cjs' },
   { file: 't-menu.cjs', page: '/digital.html' },
   { file: 't-menu-all.cjs', page: '/digital.html' },
   { file: 't-chips.cjs', page: '/digital.html' },
-  { file: 't-all-chips.cjs' },
+  { file: 't-digital-symbols.cjs', timeout: 600 },
   { file: 't-catalog-ui.cjs' },
   { file: 't-mute-parts.cjs' },
   { file: 't-audit-features.cjs', page: '/digital.html' },
@@ -102,6 +129,7 @@ const PROBES = [
 
   /* --- simulador analógico --- */
   { file: 't-sim-store.cjs' },
+  { file: 't-sim-buttons.cjs', timeout: 480 },
 
   /* --- datos guardados: migración de patillaje (plan 02 · P0-04) --- */
   { file: 't-migrate.cjs' },
@@ -162,6 +190,51 @@ function responde(puerto, ruta) {
   });
 }
 
+/* ---------- ¿el servidor que ya está es el de hoy? ----------
+
+   Trampa que costó un rojo falso (26 oct 2026): en el 3000 seguía vivo un
+   `serve.js` de una sesión anterior. Servía los ficheros de hoy —los lee del
+   disco en cada petición— pero **el mapa de tipos MIME lo tenía en memoria
+   de cuando se arrancó**, de antes de que existiera `.webmanifest`. Así que
+   `manifest.webmanifest` salía como `application/octet-stream` y `t-pwa`
+   fallaba por algo que no era la aplicación.
+
+   Se pregunta por ese fichero exacto, que es el que distingue un servidor de
+   hoy de uno de ayer: si contesta 200 con `application/manifest+json`, el
+   servidor es de fiar. Si no, se busca otro puerto libre y se levanta uno
+   nuevo; nunca se mata el servidor de nadie. */
+function tipoDe(puerto, ruta) {
+  return new Promise(resolve => {
+    const req = http.get({ host: '127.0.0.1', port: puerto, path: ruta, timeout: 1500 }, res => {
+      res.resume();
+      resolve({ code: res.statusCode, type: String(res.headers['content-type'] || '') });
+    });
+    req.on('error', () => resolve(null));
+    req.on('timeout', () => { req.destroy(); resolve(null); });
+  });
+}
+
+async function sirveLosTiposDeHoy(puerto) {
+  const m = await tipoDe(puerto, '/manifest.webmanifest');
+  return !!m && m.code === 200 && /manifest\+json/.test(m.type);
+}
+
+/* Un puerto en el que no escuche nadie (ni el nuestro ni uno ajeno). */
+function ocupado(puerto) {
+  return new Promise(resolve => {
+    const s = net.connect({ host: '127.0.0.1', port: puerto });
+    const fin = v => { s.destroy(); resolve(v); };
+    s.on('connect', () => fin(true));
+    s.on('error', () => fin(false));
+    s.setTimeout(800, () => fin(false));
+  });
+}
+
+async function puertoLibre(desde) {
+  for (let p = desde; p < desde + 20; p++) if (!(await ocupado(p))) return p;
+  throw new Error(`no hay ningún puerto libre entre el ${desde} y el ${desde + 19}`);
+}
+
 const servidores = [];
 
 function levantar(puerto, root) {
@@ -191,7 +264,17 @@ function levantar(puerto, root) {
 
 async function prepararServidores() {
   if (await responde(PUERTO, '/home.html')) {
-    console.log(`· ya hay un servidor en el ${PUERTO} (se usa ése)`);
+    if (await sirveLosTiposDeHoy(PUERTO)) {
+      console.log(`· ya hay un servidor en el ${PUERTO} (se usa ése)`);
+    } else {
+      /* Está vivo pero no es el de hoy: se deja en paz y se mide en otro
+         puerto. Así una tanda completa no se cae por un servidor olvidado. */
+      const viejo = PUERTO;
+      PUERTO = await puertoLibre(PUERTO + 1);
+      console.log(`· el ${viejo} lo ocupa un servidor de otra sesión (sirve ` +
+        '`.webmanifest` sin su tipo); se deja quieto y se usa el ' + PUERTO);
+      await levantar(PUERTO, null);
+    }
   } else {
     console.log(`· levantando el servidor del repositorio en el ${PUERTO}…`);
     await levantar(PUERTO, null);
@@ -207,7 +290,15 @@ async function prepararServidores() {
   }
 
   if (await responde(PUERTO_DIST, '/home.html')) {
-    console.log(`· ya hay un servidor en el ${PUERTO_DIST} (se usa ése)`);
+    if (await sirveLosTiposDeHoy(PUERTO_DIST)) {
+      console.log(`· ya hay un servidor en el ${PUERTO_DIST} (se usa ése)`);
+    } else {
+      const viejo = PUERTO_DIST;
+      PUERTO_DIST = await puertoLibre(PUERTO_DIST + 1);
+      console.log(`· el ${viejo} lo ocupa un servidor de otra sesión; ` +
+        'se deja quieto y `dist/` se sirve en el ' + PUERTO_DIST);
+      await levantar(PUERTO_DIST, 'dist');
+    }
   } else {
     console.log(`· levantando \`dist/\` en el ${PUERTO_DIST}…`);
     await levantar(PUERTO_DIST, 'dist');
@@ -236,11 +327,15 @@ function correr(p) {
     const base = `http://127.0.0.1:${p.dist ? PUERTO_DIST : PUERTO}`;
     const url = p.page ? base + p.page : base;
     const t0 = Date.now();
+    /* Una sonda puede pedir más tiempo que el general (`timeout`, en
+       segundos): la auditoría de botones recarga la página por cada botón y
+       necesita el suyo, y así no hay que trocearla en sondas artificiales. */
+    const suyo = p.timeout ? p.timeout * 1000 : tiempoMax;
     const hijo = spawn(process.execPath, [path.join(__dirname, p.file)], {
       cwd: RAIZ,
       env: { ...process.env, BW_URL: url },
       stdio: ['ignore', 'pipe', 'pipe'],
-      timeout: tiempoMax,
+      timeout: suyo,
       killSignal: 'SIGKILL'
     });
     let salida = '';
@@ -250,6 +345,7 @@ function correr(p) {
       resolve({
         file: p.file, url, code, senal,
         seg: (Date.now() - t0) / 1000,
+        tope: suyo,
         ...contar(salida),
         salida
       });
@@ -268,7 +364,7 @@ process.on('SIGINT', () => { apagarServidores(); process.exit(130); });
     for (const p of elegidas) {
       const r = await correr(p);
       res.push(r);
-      const tiempo = r.senal === 'SIGKILL' ? `TIEMPO (${tiempoMax / 1000} s)` : null;
+      const tiempo = r.senal === 'SIGKILL' ? `TIEMPO (${r.tope / 1000} s)` : null;
       const marca = r.code === 0 ? '  ok  ' : ' FALLA';
       const cuentaLinea = r.ok ? ` ${String(r.ok).padStart(3)} ok${r.ko ? ' · ' + r.ko + ' mal' : ''}` : '';
       console.log(`${marca} ${r.file.padEnd(24)}${cuentaLinea.padEnd(14)} ${r.seg.toFixed(1).padStart(6)} s${tiempo ? '  ' + tiempo : ''}`);

@@ -1,0 +1,215 @@
+{
+  "v": 1,
+  "items": [
+    {
+      "id": "and-2",
+      "level": "beginner",
+      "minutes": 5,
+      "title": { "es": "Puerta AND de 2 entradas", "en": "2-input AND gate", "ja": "2 入力 AND ゲート" },
+      "statement": {
+        "es": "Enciende la salida sólo cuando A y B estén a 1. Completa la tabla.",
+        "en": "Turn the output on only when both A and B are 1. Complete the table.",
+        "ja": "A と B が両方 1 のときだけ出力を 1 にします。真理値表を完成させてください。"
+      },
+      "check": {
+        "type": "table",
+        "nVars": 2,
+        "nOuts": 1,
+        "cells": [[0], [0], [0], [1]]
+      },
+      "hints": [
+        { "es": "Sólo hay una fila con las dos entradas a 1.", "en": "Only one row has both inputs at 1.", "ja": "両方の入力が 1 の行は 1 つだけです。" },
+        { "es": "Es la función AND: 1 · 1 = 1.", "en": "It is AND: 1 · 1 = 1.", "ja": "AND です:1 · 1 = 1。" }
+      ]
+    },
+    {
+      "id": "or-2",
+      "level": "beginner",
+      "minutes": 5,
+      "title": { "es": "Puerta OR de 2 entradas", "en": "2-input OR gate", "ja": "2 入力 OR ゲート" },
+      "statement": {
+        "es": "La salida vale 1 si al menos una entrada está a 1.",
+        "en": "The output is 1 when at least one input is 1.",
+        "ja": "入力の少なくとも一方が 1 のとき出力を 1 にします。"
+      },
+      "check": {
+        "type": "table",
+        "nVars": 2,
+        "nOuts": 1,
+        "cells": [[0], [1], [1], [1]]
+      },
+      "hints": [
+        { "es": "Sólo la fila 00 queda a 0.", "en": "Only row 00 stays at 0.", "ja": "0 になるのは 00 の行だけです。" },
+        { "es": "Con una entrada alta basta.", "en": "One high input is enough.", "ja": "入力が 1 つでも 1 なら十分です。" }
+      ]
+    },
+    {
+      "id": "xor-2",
+      "level": "beginner",
+      "minutes": 8,
+      "title": { "es": "Puerta XOR de 2 entradas", "en": "2-input XOR gate", "ja": "2 入力 XOR ゲート" },
+      "statement": {
+        "es": "La salida vale 1 cuando las entradas son distintas.",
+        "en": "The output is 1 when the inputs differ.",
+        "ja": "入力が異なるとき出力を 1 にします。"
+      },
+      "check": {
+        "type": "table",
+        "nVars": 2,
+        "nOuts": 1,
+        "cells": [[0], [1], [1], [0]]
+      },
+      "hints": [
+        { "es": "Las filas 01 y 10 son las distintas.", "en": "Rows 01 and 10 are the different ones.", "ja": "異なるのは 01 と 10 の行です。" },
+        { "es": "Es la suma módulo 2: 1 + 1 = 0.", "en": "It is addition modulo 2: 1 + 1 = 0.", "ja": "2 を法とする和です:1 + 1 = 0。" }
+      ]
+    },
+    {
+      "id": "nand-2",
+      "level": "beginner",
+      "minutes": 8,
+      "title": { "es": "Puerta NAND de 2 entradas", "en": "2-input NAND gate", "ja": "2 入力 NAND ゲート" },
+      "statement": {
+        "es": "La salida es 0 sólo cuando A y B son 1.",
+        "en": "The output is 0 only when A and B are both 1.",
+        "ja": "A と B がともに 1 のときだけ出力が 0 になります。"
+      },
+      "check": {
+        "type": "table",
+        "nVars": 2,
+        "nOuts": 1,
+        "cells": [[1], [1], [1], [0]]
+      },
+      "hints": [
+        { "es": "Es lo contrario de AND.", "en": "It is the opposite of AND.", "ja": "AND の反対です。" },
+        { "es": "Sólo la fila 11 da 0.", "en": "Only row 11 gives 0.", "ja": "0 になるのは 11 の行だけです。" }
+      ]
+    },
+    {
+      "id": "mayoria-3",
+      "level": "intermediate",
+      "minutes": 15,
+      "title": { "es": "Detector de mayoría de 3", "en": "3-input majority detector", "ja": "3 入力多数決検出器" },
+      "statement": {
+        "es": "Con tres entradas, enciende cuando dos o más estén a 1.",
+        "en": "With three inputs, turn on when two or more are 1.",
+        "ja": "3 入力のうち 2 つ以上が 1 のとき出力を 1 にします。"
+      },
+      "check": {
+        "type": "table",
+        "nVars": 3,
+        "nOuts": 1,
+        "cells": [[0], [0], [0], [1], [0], [1], [1], [1]]
+      },
+      "hints": [
+        { "es": "Cuenta los unos de cada fila.", "en": "Count the ones in each row.", "ja": "各行の 1 の数を数えます。" },
+        { "es": "000, 001, 010 y 100 dan 0.", "en": "000, 001, 010 and 100 give 0.", "ja": "000、001、010、100 は 0 です。" }
+      ]
+    },
+    {
+      "id": "semisumador",
+      "level": "intermediate",
+      "minutes": 20,
+      "title": { "es": "Semisumador de 2 bits", "en": "2-bit half adder", "ja": "2 ビット半加算器" },
+      "statement": {
+        "es": "Dos salidas: S es la suma sin acarreo y C el acarreo. A y B son los bits que se suman.",
+        "en": "Two outputs: S is the sum without carry and C is the carry. A and B are the bits being added.",
+        "ja": "出力は 2 つ。S は繰り上げなしの和、C は繰り上げです。A と B が足すビットです。"
+      },
+      "check": {
+        "type": "table",
+        "nVars": 2,
+        "nOuts": 2,
+        "cells": [[0, 0], [1, 0], [1, 0], [0, 1]]
+      },
+      "hints": [
+        { "es": "S es XOR y C es AND.", "en": "S is XOR and C is AND.", "ja": "S は XOR、C は AND です。" },
+        { "es": "En 11, S = 0 y C = 1.", "en": "For 11, S = 0 and C = 1.", "ja": "11 では S = 0、C = 1 です。" }
+      ]
+    },
+    {
+      "id": "decoder-2a4",
+      "level": "intermediate",
+      "minutes": 20,
+      "title": { "es": "Decodificador de 2 a 4", "en": "2-to-4 decoder", "ja": "2→4 デコーダ" },
+      "statement": {
+        "es": "Cuatro salidas: sólo se enciende la que corresponde al número binario AB (00→O0, 01→O1, 10→O2, 11→O3).",
+        "en": "Four outputs: only the one matching the binary number AB turns on (00→O0, 01→O1, 10→O2, 11→O3).",
+        "ja": "出力は 4 つ。2 進数 AB に対応する 1 つだけが点灯します(00→O0、01→O1、10→O2、11→O3)。"
+      },
+      "check": {
+        "type": "table",
+        "nVars": 2,
+        "nOuts": 4,
+        "cells": [[1, 0, 0, 0], [0, 1, 0, 0], [0, 0, 1, 0], [0, 0, 0, 1]]
+      },
+      "hints": [
+        { "es": "Cada fila enciende una salida distinta.", "en": "Each row turns on a different output.", "ja": "各行で異なる出力が 1 つだけ点灯します。" },
+        { "es": "La fila 00 enciende O0; la 11 enciende O3.", "en": "Row 00 turns on O0; row 11 turns on O3.", "ja": "00 の行は O0、11 の行は O3 を点灯します。" }
+      ]
+    },
+    {
+      "id": "mux-2a1",
+      "level": "intermediate",
+      "minutes": 20,
+      "title": { "es": "Multiplexor de 2 a 1", "en": "2-to-1 multiplexer", "ja": "2→1 マルチプレクサ" },
+      "statement": {
+        "es": "Salida = B si S = 1; si S = 0, salida = A. Las variables van en orden S, A, B.",
+        "en": "Output = B when S = 1; when S = 0, output = A. Variables are in the order S, A, B.",
+        "ja": "S = 1 なら出力 = B、S = 0 なら出力 = A。変数の順番は S、A、B です。"
+      },
+      "check": {
+        "type": "table",
+        "nVars": 3,
+        "nOuts": 1,
+        "cells": [[0], [0], [1], [1], [0], [1], [0], [1]]
+      },
+      "hints": [
+        { "es": "Con S = 1 se copia B; con S = 0 se copia A.", "en": "With S = 1 copy B; with S = 0 copy A.", "ja": "S = 1 なら B、S = 0 なら A をそのまま出します。" },
+        { "es": "Las cuatro primeras filas (S = 0) copian A.", "en": "The first four rows (S = 0) copy A.", "ja": "最初の 4 行 (S = 0) は A をそのまま出します。" }
+      ]
+    },
+    {
+      "id": "paridad-3",
+      "level": "advanced",
+      "minutes": 25,
+      "title": { "es": "Paridad impar de 3 bits", "en": "3-bit odd parity", "ja": "3 ビット奇数パリティ" },
+      "statement": {
+        "es": "La salida vale 1 cuando el número de unos es impar.",
+        "en": "The output is 1 when the number of ones is odd.",
+        "ja": "1 の数が奇数のとき出力を 1 にします。"
+      },
+      "check": {
+        "type": "table",
+        "nVars": 3,
+        "nOuts": 1,
+        "cells": [[0], [1], [1], [0], [1], [0], [0], [1]]
+      },
+      "hints": [
+        { "es": "Cuenta los unos: 1 es impar y 2 es par.", "en": "Count the ones: 1 is odd and 2 is even.", "ja": "1 の数を数えます。1 個は奇数、2 個は偶数です。" },
+        { "es": "000 tiene cero unos (0); 111 tiene tres (1).", "en": "000 has zero ones (0); 111 has three (1).", "ja": "000 は 0 個なので 0、111 は 3 個なので 1 です。" }
+      ]
+    },
+    {
+      "id": "bcd-invalido",
+      "level": "advanced",
+      "minutes": 25,
+      "title": { "es": "Detector de BCD inválido", "en": "Invalid BCD detector", "ja": "不正 BCD 検出器" },
+      "statement": {
+        "es": "Salida 1 para los códigos BCD que no son dígito (10 a 15); 0 para 0 a 9.",
+        "en": "Output 1 for BCD codes that are not digits (10 to 15); 0 for 0 to 9.",
+        "ja": "数字でない BCD コード (10〜15) は 1、0〜9 は 0 を出力します。"
+      },
+      "check": {
+        "type": "table",
+        "nVars": 4,
+        "nOuts": 1,
+        "cells": [[0], [0], [0], [0], [0], [0], [0], [0], [0], [0], [1], [1], [1], [1], [1], [1]]
+      },
+      "hints": [
+        { "es": "De 0 a 9 la salida es 0.", "en": "From 0 to 9 the output is 0.", "ja": "0〜9 では出力は 0 です。" },
+        { "es": "Los códigos 1010 a 1111 son inválidos.", "en": "Codes 1010 to 1111 are invalid.", "ja": "1010〜1111 のコードは不正です。" }
+      ]
+    }
+  ]
+}

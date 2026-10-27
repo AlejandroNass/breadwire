@@ -30,7 +30,7 @@ body{
 .pj-brand:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 .pj-brand svg{width:27px;height:27px;flex:none}
 .pj-brand h1{margin:0;font:600 15px var(--sans);letter-spacing:.01em}
-.pj-brand:hover h1{color:var(--accent)}
+.pj-brand:hover h1{color:var(--accent-ink)}
 
 /* ---------- armazón ---------- */
 .pj-wrap{
@@ -45,7 +45,7 @@ body{
   background:var(--glass);border:1px solid var(--glass-border);border-radius:18px;
   box-shadow:var(--glass-specular),0 18px 50px rgba(0,0,0,.22);
 }
-.pj-gate-ico{width:42px;height:42px;color:var(--accent);opacity:.9}
+.pj-gate-ico{width:42px;height:42px;color:var(--accent-ink);opacity:.9}
 .pj-gate h2{margin:12px 0 6px;font:600 20px var(--sans);letter-spacing:-.01em}
 .pj-gate p{margin:0 0 20px;font-size:12.5px;line-height:1.55;color:var(--text-dim)}
 .pj-gate-btn{
@@ -53,7 +53,7 @@ body{
   min-width:180px;height:40px;padding:0 18px;
   background:rgba(var(--accent-rgb),.14);
   border:1px solid rgba(var(--accent-rgb),.5);border-radius:9px;
-  color:var(--accent);text-decoration:none;
+  color:var(--accent-ink);text-decoration:none;
   font:600 13px var(--sans);
   transition:background .15s ease,border-color .15s ease;
 }
@@ -82,7 +82,7 @@ body{
 .pj-new-btn svg{width:14px;height:14px;flex:none}
 .pj-new-btn:hover{color:var(--text);border-color:var(--glass-border-hi);background:var(--glass-control-hi)}
 .pj-new-btn.primary{
-  color:var(--accent);border-color:rgba(var(--accent-rgb),.45);
+  color:var(--accent-ink);border-color:rgba(var(--accent-rgb),.45);
   background:rgba(var(--accent-rgb),.1);
 }
 .pj-new-btn.primary:hover{background:rgba(var(--accent-rgb),.18);border-color:rgba(var(--accent-rgb),.7)}
@@ -135,7 +135,7 @@ body{
 }
 .pj-folders button:hover{color:var(--text);border-color:var(--glass-border-hi)}
 .pj-folders button.on{
-  color:var(--accent);border-color:rgba(var(--accent-rgb),.55);
+  color:var(--accent-ink);border-color:rgba(var(--accent-rgb),.55);
   background:rgba(var(--accent-rgb),.1);
 }
 
@@ -209,7 +209,7 @@ body{
   font:600 9.5px var(--sans);letter-spacing:.04em;text-transform:uppercase;
   padding:2px 6px;border-radius:5px;white-space:nowrap;
 }
-.pj-kind.analog{color:var(--accent);background:rgba(var(--accent-rgb),.12)}
+.pj-kind.analog{color:var(--accent-ink);background:rgba(var(--accent-rgb),.12)}
 .pj-kind.digital{color:var(--info);background:rgba(127,156,245,.14)}
 .pj-pub{
   font:600 9.5px var(--sans);letter-spacing:.04em;text-transform:uppercase;
@@ -288,7 +288,7 @@ body{
 .pj-toast button{
   flex:none;padding:3px 9px;
   background:rgba(var(--accent-rgb),.14);border:1px solid rgba(var(--accent-rgb),.45);border-radius:7px;
-  color:var(--accent);cursor:pointer;font:600 12px var(--sans);
+  color:var(--accent-ink);cursor:pointer;font:600 12px var(--sans);
 }
 .pj-toast button:hover{background:rgba(var(--accent-rgb),.24)}
 @keyframes pj-toast-in{from{opacity:0;transform:translate(-50%,8px)}}
@@ -309,7 +309,7 @@ body{
 }
 .pj-public-acts button:hover{color:var(--text);border-color:var(--glass-border-hi);background:var(--glass-control-hi)}
 .pj-public-acts button.primary{
-  color:var(--accent);border-color:rgba(var(--accent-rgb),.45);
+  color:var(--accent-ink);border-color:rgba(var(--accent-rgb),.45);
   background:rgba(var(--accent-rgb),.1);
 }
 .pj-public-acts button.primary:hover{background:rgba(var(--accent-rgb),.18)}

@@ -2,8 +2,8 @@
    Electrónica digital · expresiones booleanas
    ------------------------------------------------------------
    Convierte lo que escribe el usuario en un árbol de operaciones.
-   Acepta la notación de los libros (Floyd cap. 4, Tocci cap. 3), la
-   de programación y la de Logisim-evolution, porque cada cátedra usa
+   Acepta la notación de la materia, la
+   de programación y la de las calculadoras, porque cada cátedra usa
    la suya y no hay razón para rechazar ninguna:
 
        A·B + C'          notación de libro (punto, comilla)
@@ -26,11 +26,11 @@
        +  |  ∨  ⋁          (OR)
        =  ≡  ⇔  ⊙          (XNOR)
 
-   Logisim da a `+` y a `*` la MISMA precedencia (su «notación
-   matemática»), así que allí `A+B*C` se lee `(A+B)*C`. Aquí se usa la
-   precedencia de siempre —`·` pega más que `+`— porque es lo que
-   espera cualquiera que escriba una función booleana, y coincide con
-   Logisim en todo lo que no sea mezclar `+` con `*` sin paréntesis.
+   Ojo: hay calculadoras que dan a `+` y a `*` la MISMA precedencia
+   («notación matemática»), y allí `A+B*C` se lee `(A+B)*C`. Aquí se usa
+   la precedencia de siempre —`·` pega más que `+`— porque es lo que
+   espera cualquiera que escriba una función booleana, y las dos formas
+   coinciden en todo lo que no sea mezclar `+` con `*` sin paréntesis.
    ============================================================ */
 
 /* Palabras -> símbolo. El orden importa: XNOR antes que XOR, y
@@ -81,7 +81,7 @@ function tokenize(src) {
       let j = i;
       while (j < s.length && /[A-Za-z0-9_]/.test(s[j])) j++;
       const word = s.slice(i, j);
-      /* «AB» es A·B (producto implícito, como se escribe en los libros);
+      /* «AB» es A·B (producto implícito, como se escribe a mano);
          «S1» o «IN_1» son un solo nombre, porque llevan dígitos. La regla
          es la de siempre: una variable es UNA letra mayúscula. */
       if (/^[A-Z]{2,}$/.test(word)) {

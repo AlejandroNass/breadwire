@@ -40,7 +40,7 @@ medio · **C** = apuesta a largo plazo.
 
 ## A · Alto valor, poco esfuerzo
 
-### N-01 · Modo «Reto» con corrección automática (sin cuenta)
+### N-01 · Modo «Reto» con corrección automática (sin cuenta) ✅
 - **Por qué**: es lo que convierte breadwire en algo que un profesor **manda**
   hacer. Tinkercad tiene clases pero no corrige; nadie corrige un montaje en
   protoboard. breadwire **sí puede**, porque ya sabe comparar tablas
@@ -61,7 +61,7 @@ medio · **C** = apuesta a largo plazo.
 - **Aceptación**: cada reto tiene una solución que pasa y dos erróneas que
   fallan (`tests/challenge.test.js`).
 
-### N-03 · Un solo botón entre Esquema (Traductor) y Simulador
+### N-03 · Un solo botón entre Esquema (Traductor) y Simulador ◑ (decide el dueño)
 - **Por qué**: hoy un usuario dibuja en el Traductor y **no puede** ver
   tensiones; dibuja en el Simulador y **no puede** montarlo en protoboard. Son
   dos mitades del mismo producto separadas. Ver plan 07 §E-03 para la
@@ -69,7 +69,7 @@ medio · **C** = apuesta a largo plazo.
 - **Aceptación**: «Simular este circuito» en `index.html` abre `simulador.html`
   con el mismo circuito; «Montar en protoboard» en el simulador abre el paso 2.
 
-### N-04 · «¿Por qué no funciona?» — diagnóstico guiado
+### N-04 · «¿Por qué no funciona?» — diagnóstico guiado ✅
 - **Por qué**: la pregunta número uno del principiante. breadwire tiene solver y
   ERC: puede **responderla con datos**, no con IA.
 - **Pasos**: botón en el simulador y en el 2D. Recorre: ¿hay fuente? → ¿la red
@@ -80,7 +80,7 @@ medio · **C** = apuesta a largo plazo.
 - **Aceptación**: los 5 fallos típicos sembrados en `tests/diagnose.test.js`
   se encuentran con su causa exacta.
 
-### N-05 · Lista de la compra
+### N-05 · Lista de la compra ✅
 - **Ficheros**: `js/design/bom.js` (+ `shopping.js`).
 - Sobre la BOM: agrupar en «kit» (protoboard + cables + piezas), cantidad con
   margen (+2 resistencias, +1 LED), precio aproximado de una tabla local
@@ -89,14 +89,14 @@ medio · **C** = apuesta a largo plazo.
   hasta decidir el modelo de negocio).
 - **Aceptación**: el ejemplo del semáforo da una lista con total estimado.
 
-### N-06 · Guía imprimible con miniaturas 3D
+### N-06 · Guía imprimible con miniaturas 3D ◑
 - La guía de montaje ya existe en pantalla. Generar un PDF de una página por
   paso con la captura del 3D (renderizar a `canvas.toDataURL()` con la pieza del
   paso resaltada) y el texto. Es el material que un profesor imprime.
 - **Aceptación**: el PDF del semisumador tiene tantas páginas como pasos y cada
   una muestra la pieza nueva resaltada.
 
-### N-10 · Compartir por enlace sin nube
+### N-10 · Compartir por enlace sin nube ✅
 - **Por qué**: el plan 01 está bloqueado por cuentas; compartir no tiene por
   qué estarlo. Un proyecto pequeño cabe en la URL.
 - **Pasos**: `collectProject()` → JSON → `CompressionStream('deflate-raw')` →
@@ -105,7 +105,7 @@ medio · **C** = apuesta a largo plazo.
 - **Aceptación**: las cuatro plantillas viajan por enlace e ida y vuelta es
   idéntica (`tests/share-url.test.js`).
 
-### N-15 · PWA instalable
+### N-15 · PWA instalable ✅
 - Es P2-13 del plan 02, sin hacer. Lo subo de prioridad: con `vendor/` y sin
   backend, breadwire es de las pocas herramientas del sector que **puede
   funcionar sin internet**, y en aulas con mala red eso decide.
@@ -187,9 +187,38 @@ medio · **C** = apuesta a largo plazo.
 - **PCB completo con autorrutado y Gerber** (R5) antes de tener usuarios: es
   el terreno de EasyEDA, KiCad y Flux, con años y millones de ventaja.
   breadwire gana en **protoboard y enseñanza**, no en PCB.
-- **Más paridad con Logisim**: ya está al 74/74 y 69/69. Cada hora más ahí es
+- **Más cobertura de la serie**: ya está al 74/74 y 69/69. Cada hora más ahí es
   una hora que no va a lo que diferencia al producto.
-- **Más fidelidad a CRUMB**: CRUMB es un juego; breadwire es una herramienta.
+- **Más fidelidad al aspecto de un simulador de juego**: breadwire es una
+  herramienta de montaje, no un juego.
+
+## Estado verificado · 26 oct 2026 (tarde)
+
+| Tarea | Estado | Evidencia |
+| --- | --- | --- |
+| N-01 · modo Reto | ✅ | `js/challenge.js` + 10 retos en `ejemplos/retos/` + barra en digital; `challenge.test.js` 12 ok y `t-challenge`. La tabla de cada reto se recalcula desde su definición (el mux estaba al revés y se corrigió) |
+| N-03 · un botón Esquema↔Simulador | ◑ decide el dueño | Los adaptadores están (`js/analog/convert.js`, 15 ok). El botón **choca con una regla de la casa** (`AGENTS.md` §2.5: «no se cambia de entorno desde dentro de un entorno»; se vuelve por la portada). Además, la vuelta Simulador → Traductor necesita dibujar el esquema a partir del netlist, que hoy no existe: el editor guarda dibujo, no sólo conexiones, y al arrancar reescribe el netlist desde el dibujo. Hace falta que el dueño decida si la regla cede aquí |
+| N-04 · ¿Por qué no funciona? | ✅ | `js/design/diagnose.js`, cinco preguntas; comprobado en `t-shopping` |
+| N-05 · lista de la compra | ✅ | Precios, margen (+2 resistencias, +1 LED) y enlaces de búsqueda en la pestaña Materiales; moneda y tienda configurables (COP/MercadoLibre por defecto, EUR/Amazon con un clic); `shopping.test.js` |
+| N-06 · guía imprimible | ◑ | La hoja se imprime o se guarda en PDF; faltan las miniaturas 3D |
+| N-10 · compartir por enlace | ✅ | `js/share-url.js` (comprime con `CompressionStream`, se valida con `isProject`), botón en la pestaña Guía y `home.html#p=…`; pregunta antes de pisar un proyecto guardado; `share-url.test.js` 11 ok y `t-share` |
+| N-15 · PWA | ✅ | `manifest.webmanifest`, `sw.js`, `js/pwa.js` e iconos; las 11 páginas la enlazan; `pwa.test.js` 8 ok y `t-pwa`. La `VERSION` del worker la escribe el build con un hash del contenido publicado |
+| N-02 · foto del montaje | — | Largo plazo |
+| N-07 · más placas | — | Pendiente |
+| N-08 · piezas Arduino | — | Pendiente |
+| N-09 · subir a placa real | — | Pendiente |
+| N-11 · versiones | — | Pendiente |
+| N-12 · aula sin servidor | — | Pendiente |
+| N-13 · lecciones | — | Pendiente |
+| N-14 · colaboración | — | Largo plazo |
+| N-16 · biblioteca comunitaria | — | Largo plazo |
+| N-17 · el 555 | — | Pendiente |
+| N-18 · Fritzing/Wokwi | — | Pendiente |
+
+**Lo que queda de N-01** (mejoras anotadas en la revisión, no fallos): corregir
+el CIRCUITO y no sólo la tabla (`tableFromCircuit` de `js/digital/circuit.js`
+ya lo permite) y añadir los retos analógicos. Son días de trabajo, no horas.
 
 ## Registro de cambios
 - 2026-10-25: versión inicial.
+- 2026-10-26 (tarde): N-01, N-04, N-05, N-10 y N-15 cerrados; N-03 y N-06 a medias; el mux del reto corregido y la prueba ahora recalcula desde la definición.

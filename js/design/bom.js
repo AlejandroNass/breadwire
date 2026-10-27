@@ -120,6 +120,117 @@ export function bomCount(rows) {
   return (rows || []).filter(r => r.kind === 'part').reduce((s, r) => s + r.qty, 0);
 }
 
+/* ------------------------------------------------------------
+   Lista de la compra (plan 06 · N-05)
+   ------------------------------------------------------------
+   La BOM dice qué hay; la lista de la compra dice qué pedir. Se
+   compran unidades enteras y con margen (una resistencia se pierde,
+   un LED se quema): +2 resistencias y +1 LED, como pide el plan.
+   Los precios son ORIENTATIVOS y viven aquí, no en una API: cambian
+   poco y una llamada externa pediría clave y conexión para algo que
+   sólo sirve para hacerse una idea.
+   ------------------------------------------------------------ */
+export const PRICES = {
+  battery: 2.50, vsource: 0, isource: 0, vsource_ac: 0, isource_ac: 0,
+  resistor: 0.02, potentiometer: 0.45, thermistor: 0.35, ldr: 0.30,
+  led: 0.08, diode: 0.05, zener: 0.06, photodiode: 0.40,
+  capacitor: 0.06, capacitor_el: 0.10, inductor: 0.25, fuse: 0.15,
+  buzzer: 0.60, motor: 1.20, switch: 0.35, pushbutton: 0.15,
+  npn: 0.12, pnp: 0.12, transistor: 0.12, regulator: 0.40,
+  lm311: 0.55, lm358: 0.40, opamp: 0.40, acs712: 2.50,
+  transformer: 3.50, bridge: 0.60, mcu: 12.00, display: 4.50,
+  display7: 1.50, chip: 0.60, clock: 1.00, module: 2.00,
+  breadboard: 2.50, jumper: 0.03, psu: 8.00
+};
+
+/* Cuántas se compran de verdad: el plan pide margen sólo en lo que se
+   rompe o se pierde. Los cables también, que nunca sobran. */
+export function shoppingQty(row) {
+  const qty = Math.max(1, Math.round(Number(row && row.qty) || 0));
+  if (!row) return qty;
+  if (row.type === 'resistor') return qty + 2;
+  if (row.type === 'led') return qty + 1;
+  if (row.type === 'jumper') return qty + 5;
+  return qty;
+}
+
+/* Precio unitario orientativo en euros. `null` = no lo sabemos, y se
+   dice en `missing` en vez de inventarlo. */
+export function priceOf(row) {
+  if (!row) return null;
+  const p = PRICES[row.type];
+  return typeof p === 'number' && p >= 0 ? p : null;
+}
+
+const cents = n => Math.round(n * 100) / 100;
+
+/* ------------------------------------------------------------
+   Moneda y tienda (plan 06 · N-05, revisión del 26 oct)
+   ------------------------------------------------------------
+   Los precios base están en euros (es donde están medidos), pero el
+   público de breadwire está en Colombia: por defecto la lista enseña
+   pesos colombianos y busca en MercadoLibre Colombia. Con
+   `wireboard.shop.v1 = 'es'` vuelve a euros y Amazon/Mouser España.
+   ------------------------------------------------------------ */
+export const SHOP_KEY = 'wireboard.shop.v1';
+export const SHOP_LOCALES = ['co', 'es'];
+/* Tasa orientativa (2026); sirve para hacerse una idea, no para presupuestar. */
+export const COP_PER_EUR = 4300;
+
+const moneyEUR = n => cents(Number(n) || 0).toFixed(2).replace('.', ',') + ' €';
+const moneyCOP = n => '$ ' + Math.round((Number(n) || 0) * COP_PER_EUR).toLocaleString('es-CO');
+
+/* `money` se queda como el formato en euros (lo usan las pruebas y el
+   CSV); la interfaz pide siempre `moneyFor(shopLocale())`. */
+export const money = moneyEUR;
+export function moneyFor(loc) { return loc === 'es' ? moneyEUR : moneyCOP; }
+
+export function shopLocale(opts = {}) {
+  let v = typeof opts.locale === 'string' ? opts.locale : '';
+  if (!v) {
+    const st = opts.storage || (typeof localStorage !== 'undefined' ? localStorage : null);
+    try { v = (st && st.getItem(SHOP_KEY)) || ''; } catch (_) { v = ''; }
+  }
+  return SHOP_LOCALES.indexOf(v) >= 0 ? v : 'co';
+}
+
+export function setShopLocale(loc, opts = {}) {
+  const v = SHOP_LOCALES.indexOf(loc) >= 0 ? loc : 'co';
+  const st = opts.storage || (typeof localStorage !== 'undefined' ? localStorage : null);
+  try { if (st) st.setItem(SHOP_KEY, v); } catch (_) { /* sin almacén: sólo dura la sesión */ }
+  return v;
+}
+
+/* Filas con `buy`, `unit`, `line` y `total`; `missing` son los tipos
+   sin precio conocido (no se suma 0 a escondidas). El total se guarda
+   en euros (moneda base) y `money` lo formatea en la moneda elegida. */
+export function estimateBom(rows, opts = {}) {
+  const lines = [];
+  const missing = [];
+  let total = 0;
+  for (const row of rows || []) {
+    const buy = shoppingQty(row);
+    const unit = priceOf(row);
+    const line = unit == null ? null : cents(unit * buy);
+    if (line == null) { if (missing.indexOf(row.type) === -1) missing.push(row.type); }
+    else total = cents(total + line);
+    lines.push({ ...row, buy, unit, line });
+  }
+  const loc = shopLocale(opts);
+  return { lines, total, missing, currency: loc === 'es' ? 'EUR' : 'COP', locale: loc, money: moneyFor(loc) };
+}
+
+/* Enlace de búsqueda, sin afiliados ni claves. La consulta lleva lo
+   que hace falta para no comprar la pieza equivocada. */
+export function shopUrl(row, opts = {}) {
+  const query = [row && row.value, row && row.name, row && row.pkg]
+    .filter(Boolean).join(' ').trim() || String((row && row.type) || '');
+  if (opts.vendor === 'mouser') return 'https://www.mouser.es/c/search?q=' + encodeURIComponent(query);
+  if (shopLocale(opts) === 'es') return 'https://www.amazon.es/s?k=' + encodeURIComponent(query);
+  /* MercadoLibre quiere las palabras con guiones en la ruta. */
+  return 'https://listado.mercadolibre.com.co/' + encodeURIComponent(query).replace(/%20/g, '-');
+}
+
 /* ---------- CSV ---------- */
 const BOM_MARK = String.fromCharCode(0xFEFF);
 function cell(v) {

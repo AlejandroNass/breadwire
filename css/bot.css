@@ -18,7 +18,7 @@
 @keyframes bot-in{from{opacity:0;transform:translateX(14px)}}
 .bot-head{display:flex;align-items:center;justify-content:space-between;padding:14px 12px 10px 18px;border-bottom:1px solid var(--glass-border)}
 .bot-head h2{margin:0;font:600 15px var(--sans);text-transform:none;letter-spacing:0}
-:is(html[data-theme="default"],html[data-theme="ivory"]) .bot-head h2{font:500 17px var(--serif)}
+html[data-theme="ivory"] .bot-head h2{font:500 17px var(--serif)}
 .bot-x{width:30px;height:30px;border:0;border-radius:8px;background:transparent;color:var(--text-mute);font-size:19px;cursor:pointer}
 .bot-x:hover{background:var(--glass-control-hi);color:var(--text)}
 .bot-log{flex:1;overflow:auto;padding:14px 16px;display:flex;flex-direction:column;gap:10px}

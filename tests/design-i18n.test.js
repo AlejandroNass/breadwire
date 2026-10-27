@@ -26,8 +26,9 @@ function test(name, fn) {
   }
 }
 
-/* Códigos que no se traducen: encapsulados, modelos, valores. */
-const NOT_TEXT = /^(NPN|PNP|DO-\d+|TO-\d+|DIP-\d*|74LS\d+|\d+(,\d+)? ?[kMµm]?Ω|\d+ V · \d+ A|[A-Za-z_]+:[A-Za-z].*)$/;
+/* Códigos que no se traducen: encapsulados, modelos, valores y códigos
+   ISO de moneda (EUR, COP). */
+const NOT_TEXT = /^(NPN|PNP|DO-\d+|TO-\d+|DIP-\d*|74LS\d+|EUR|COP|USD|\d+(,\d+)? ?[kMµm]?Ω|\d+ V · \d+ A|[A-Za-z_]+:[A-Za-z].*)$/;
 const holes = s => (String(s).match(/\{[a-zA-Z0-9_]+\}/g) || []).sort().join(',');
 
 function wanted(B, G) {

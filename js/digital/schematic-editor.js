@@ -185,13 +185,13 @@ export function createEditor(svg, opts = {}) {
   }
 
   /* ---------- componentes de biblioteca ---------- */
-  /* Caja con cabecera y una fila por pata, como las de Logisim. Las
+  /* Caja con cabecera y una fila por pata. Las
      entradas van a la izquierda y las salidas a la derecha; el valor de
      cada salida se escribe en su propia fila. */
   function libMarkup(comp, nets) {
     const { w, h } = gateSize(comp);
     /* El texto libre no lleva caja ni cabecera: es una nota escrita
-       sobre el plano, como la herramienta de texto de Logisim. */
+       sobre el plano. */
     if (comp.lib === 'note') return noteMarkup(comp);
     const def = LIB_DEFS[comp.lib] || { label: comp.lib };
     const rawTitle = comp.lib === 'sub' ? (comp.subName || def.label) : def.label;
@@ -257,7 +257,7 @@ export function createEditor(svg, opts = {}) {
         visual += `<rect class="dg-libled${on ? ' on' : ''}" x="${comp.x + 10 + i * 7}" y="${comp.y + h - 12}" width="5" height="7" rx="1"/>`;
       }
     } else if (comp.lib === 'sevenseg' || comp.lib === 'hexdigit') {
-      /* El visualizador de Logisim enseña el valor como un display de
+      /* El visualizador enseña el valor como un display de
          verdad, no como un número escrito: los siete segmentos. */
       visual = segMarkupOfValue(comp, w, h, firstIn);
     } else if (comp.lib === 'segdisp') {
@@ -290,7 +290,7 @@ export function createEditor(svg, opts = {}) {
     }
     /* Símbolo propio de las piezas de cableado, en la banda de abajo:
        la resistencia, el transistor, la tierra… se reconocen de un
-       vistazo, como en el menú Wiring de Logisim. */
+       vistazo, como en el grupo de cableado. */
     const glyph = libGlyph(comp.lib);
     if (glyph) {
       const gx = comp.x + w / 2 - 11;
@@ -305,7 +305,7 @@ export function createEditor(svg, opts = {}) {
 
     /* Apariencia propia de un subcircuito: si la hoja tiene dibujo, se
        pinta en el sitio de la caja y se quita la cabecera, que es lo que
-       hace Logisim al darle apariencia a una hoja. Las patas siguen
+       se hace al darle apariencia a una hoja. Las patas siguen
        donde estaban: la apariencia cambia el dibujo, no el circuito. */
     const art = comp.lib === 'sub' && comp.art ? parseArt(comp.art) : null;
     if (art && art.shapes.length) {
@@ -532,7 +532,7 @@ export function createEditor(svg, opts = {}) {
       if (esReloj) {
         pins += `<path class="dg-chipclk" d="M${x + pos.x + (left ? 1 : -6)} ${y + pos.y - 4} l6 4 l-6 4"/>`;
       }
-      /* Pata activa por nivel bajo: la burbuja de Logisim en la boca. Va
+      /* Pata activa por nivel bajo: la burbuja en la boca. Va
          también en las salidas: el Y0..Y7 del 74138 y los segmentos del
          7447 se activan a 0, y sin burbuja el símbolo diría lo contrario
          de lo que hace el integrado. */
@@ -580,7 +580,7 @@ export function createEditor(svg, opts = {}) {
      sin `pts` se dibuja como siempre: un solo codo en el punto medio, o
      el zigzag de vuelta cuando el destino está a la izquierda. Doble clic
      sobre el cable añade un quiebro; doble clic sobre la bolita lo quita,
-     que es el gesto de Logisim. Se acotan para que no se metan dentro de
+     que es el gesto de siempre. Se acotan para que no se metan dentro de
      la pieza ni crucen el otro extremo. */
   function bendRange(a, b) {
     const lo = a.x + 18, hi = b.x - 18;
@@ -792,7 +792,7 @@ export function createEditor(svg, opts = {}) {
     }
     let flows = '';
     /* Redes con dos salidas: el cable se pinta en rojo y lleva una «E»,
-       como el valor de error de Logisim. El diagnóstico de texto sigue
+       como el valor de error. El diagnóstico de texto sigue
        estando, pero ahora se ve DÓNDE está el cortocircuito. */
     badNets = new Set((nets.errors || []).filter(e => e.net).map(e => e.net));
     const w = svg.clientWidth || 900;
@@ -1059,7 +1059,7 @@ export function createEditor(svg, opts = {}) {
      sobre el mismo array (no se reasigna) porque el resto del programa
      guarda la referencia.
 
-     `up` y `down` son el escalón de Logisim (Ctrl+flecha): se cambia de
+     `up` y `down` son el escalón (Ctrl+flecha): se cambia de
      sitio con el vecino que NO esté marcado, para que dos piezas
      marcadas seguidas suban juntas en vez de pisarse la una a la otra. */
   function reorderSelection(where) {
@@ -1268,8 +1268,8 @@ export function createEditor(svg, opts = {}) {
     }
     lastBendDown = null;
 
-    /* 2b. la bolita de una entrada se acciona con UN clic, como en
-       Logisim. Antes sólo respondía al doble clic, y el primer clic de
+    /* 2b. la bolita de una entrada se acciona con UN clic. Antes sólo
+       respondía al doble clic, y el primer clic de
        ese doble clic ya repinta el SVG: el navegador no llegaba a emitir
        el segundo, así que había que pulsar dos veces «para nada» antes de
        que el gesto contara. */
@@ -1521,7 +1521,7 @@ export function createEditor(svg, opts = {}) {
   }
 
   /* Doble clic: los pines de entrada y los botones del esquemático se
-     accionan como en Logisim, sin abrir el panel. */
+     accionan sin abrir el panel. */
   function onDoubleClick(ev) {
     /* Si el quiebro ya se puso al contar las dos pulsaciones, este
        `dblclick` sobra: la bolita acaba de nacer bajo el puntero. */
@@ -1544,8 +1544,8 @@ export function createEditor(svg, opts = {}) {
       return;
     }
     /* Doble clic sobre un cable: añade un quiebro donde se ha pulsado.
-       Es la forma de dibujar un cable que rodea una pieza, como en
-       Logisim. Con ratón de verdad se atiende en `pointerdown`; esto
+       Es la forma de dibujar un cable que rodea una pieza. Con ratón de
+       verdad se atiende en `pointerdown`; esto
        queda para un `dblclick` suelto (teclado, prueba sintética). */
     const wireEl = pick('[data-wire]');
     if (wireEl && !readOnly) {
@@ -1580,7 +1580,7 @@ export function createEditor(svg, opts = {}) {
       /* Ctrl+A marca todo, como en el traductor. */
       if (k === 'a') { ev.preventDefault(); if (!readOnly) selectAll(); return; }
       /* Ctrl+flecha es un escalón del z-order y Ctrl+Mayús+flecha, al
-         extremo: los mismos gestos que en Logisim. */
+         extremo: los mismos gestos. */
       if (ev.key === 'ArrowUp' || ev.key === 'ArrowDown') {
         ev.preventDefault();
         const dir = ev.key === 'ArrowUp' ? 'up' : 'down';
@@ -1592,7 +1592,7 @@ export function createEditor(svg, opts = {}) {
     }
     if (ev.key === ' ') { spaceDown = true; return; }
     /* R gira 90° y Mayús+R al revés; H y V espejan. Son las teclas de
-       Logisim, y aquí hacían falta desde el principio: sin ellas, cambiar
+       siempre, y aquí hacían falta desde el principio: sin ellas, cambiar
        de lado las entradas de una pieza obligaba a borrarla y volver a
        dibujarla. */
     if (ev.key === 'r' || ev.key === 'R') {

@@ -3,7 +3,7 @@
 // Run: node tests/sub-layout.test.js
 //
 // La DISPOSICIÓN del símbolo de un subcircuito: qué pata va en cada lado
-// y en qué orden («Proyecto → Editar la disposición» de Logisim).
+// y en qué orden («Proyecto → Editar la disposición»).
 //
 // Lo que se comprueba, y por qué:
 //

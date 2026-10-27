@@ -4,7 +4,7 @@
    El catálogo se escribió con el patillaje simplificado que traen los
    simuladores (todo con VCC en la última pata y GND en la mitad,
    entradas en orden), y algunas piezas vienen de la biblioteca TTL de
-   Logisim-evolution, que hace lo mismo con la alimentación. Contrastado
+   la biblioteca ampliada, que hace lo mismo con la alimentación. Contrastado
    el 24 oct 2026 con los vectores de prueba de chips REALES (base
    `logicic.xml` del proyecto minipro, la que usan los probadores TL866
    para comprobar un 74xx de verdad), resultó que en muchos integrados

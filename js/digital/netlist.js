@@ -14,7 +14,7 @@
    el mismo circuito al simulador, al dibujo y al montaje sin
    conversiones.
 
-   Tres constructores:
+   Tres vías de construcción:
      · fromAst()  — respeta lo que escribió el usuario (A·B + C').
      · fromSOP()  — suma de productos mínima (Quine-McCluskey).
      · fromNAND() — sólo NAND, el ejercicio clásico de laboratorio.

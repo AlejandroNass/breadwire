@@ -1,10 +1,9 @@
 /* La apariencia de un subcircuito: el dibujo con el que se representa una
    hoja cuando se coloca como pieza.
 
-   En Logisim esto se hace con las herramientas de dibujo: la hoja, vista
-   como pieza, es un rectángulo con sus patas y encima se puede pintar lo
-   que se quiera (un símbolo de sumador, una Σ, el contorno de un
-   contador). Aquí el dibujo se escribe —una línea por trazo— y se ve en
+   La hoja, vista como pieza, es un rectángulo con sus patas y encima se
+   puede pintar lo que se quiera (un símbolo de sumador, una Σ, el
+   contorno de un contador). Aquí el dibujo se escribe —una línea por trazo— y se ve en
    el acto en el panel y en el plano. Es la misma idea que los términos
    del PLA o los vectores de prueba, que también se escriben: un editor
    de ratón para cuatro trazos cuesta más de lo que aporta, y así la
@@ -144,8 +143,8 @@ function escapeText(s) {
 }
 
 /* ---------- puntos de control ----------
-   En Logisim, «Añadir punto de control» mete un vértice en el trazo que
-   se está dibujando y «Quitar punto de control» lo borra: son los
+   «Añadir punto de control» mete un vértice en el trazo que se está
+   dibujando y «Quitar punto de control» lo borra: son los
    tiradores que se arrastran para que una línea recta se doble.
 
    Aquí el trazo es texto, así que el punto de control es un vértice de

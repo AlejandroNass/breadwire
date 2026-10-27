@@ -33,7 +33,7 @@ body{
 .lgn-brand:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 .lgn-brand svg{width:27px;height:27px;flex:none}
 .lgn-brand h1{margin:0;font:600 15px var(--sans);letter-spacing:.01em}
-.lgn-brand:hover h1{color:var(--accent)}
+.lgn-brand:hover h1{color:var(--accent-ink)}
 
 /* ---------- tarjeta ---------- */
 .lgn-main{flex:1;display:flex;align-items:center;justify-content:center;padding:8px 16px 40px}
@@ -70,14 +70,20 @@ html[data-theme="default"] .gbtn,
 html[data-theme="toast"] .gbtn,
 html[data-theme="dark"] .gbtn,
 html[data-theme="midnight"] .gbtn,
-html[data-theme="neon"] .gbtn{
+html[data-theme="neon"] .gbtn,
+html[data-theme="pcb"] .gbtn,
+html[data-theme="japan"] .gbtn,
+html[data-theme="custom"] .gbtn{
   background:#131314;border-color:#8e918f;color:#e3e3e3;
 }
 html[data-theme="default"] .gbtn:hover,
 html[data-theme="toast"] .gbtn:hover,
 html[data-theme="dark"] .gbtn:hover,
 html[data-theme="midnight"] .gbtn:hover,
-html[data-theme="neon"] .gbtn:hover{background:#1f1f20}
+html[data-theme="neon"] .gbtn:hover,
+html[data-theme="pcb"] .gbtn:hover,
+html[data-theme="japan"] .gbtn:hover,
+html[data-theme="custom"] .gbtn:hover{background:#1f1f20}
 /* Cargando: el logo «G» se queda (la guía no deja tocarlo) y a su
    lado gira un aro fino; el texto pasa a «Entrando…». */
 .gbtn.loading{pointer-events:none}
@@ -119,7 +125,7 @@ html[data-theme="neon"] .gbtn:hover{background:#1f1f20}
 .lgn-row:has(.lgn-input:not(:placeholder-shown)) .lgn-send:not(:disabled){
   background:var(--accent);border-color:var(--accent);color:#fff;
 }
-.lgn-send:hover{color:var(--accent);border-color:rgba(var(--accent-rgb),.5)}
+.lgn-send:hover{color:var(--accent-ink);border-color:rgba(var(--accent-rgb),.5)}
 .lgn-row:has(.lgn-input:not(:placeholder-shown)) .lgn-send:not(:disabled):hover{color:#fff;filter:brightness(1.06)}
 .lgn-send:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .lgn-send:disabled{cursor:not-allowed;opacity:.55}
@@ -147,14 +153,14 @@ html[data-theme="neon"] .gbtn:hover{background:#1f1f20}
   display:inline-flex;align-items:center;gap:7px;
   color:var(--text-dim);text-decoration:none;font-size:12.5px;
 }
-.lgn-skip:hover{color:var(--accent)}
+.lgn-skip:hover{color:var(--accent-ink)}
 .lgn-legal{margin:12px 0 0;font-size:10.5px;line-height:1.5;color:var(--text-mute)}
 .lgn-links{
   margin:7px 0 0;font-size:10.5px;color:var(--text-mute);
   display:flex;gap:6px;flex-wrap:wrap;
 }
 .lgn-links a{color:var(--text-dim);text-decoration:none;border-bottom:1px solid transparent}
-.lgn-links a:hover{color:var(--accent);border-bottom-color:rgba(var(--accent-rgb),.5)}
+.lgn-links a:hover{color:var(--accent-ink);border-bottom-color:rgba(var(--accent-rgb),.5)}
 
 /* ---------- móvil: 360 px sin scroll horizontal ---------- */
 @media (max-width:420px){

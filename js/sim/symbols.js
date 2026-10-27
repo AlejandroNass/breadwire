@@ -34,13 +34,15 @@ export const SYM = {
       <path class="sym-mark" d="M-14-13h6M-11-16v6"/>`
   },
 
+  /* La flecha apunta a la pata 0: es por donde la fuente echa la
+     corriente al circuito (el solucionador la inyecta en ese nodo). */
   isource: {
     pins: [[-30, 0], [30, 0]],
     box: { x: -22, y: -18, w: 44, h: 36 },
     body: () => `
       <path class="lead" d="M-30 0h15M15 0h15"/>
       <circle class="body" cx="0" cy="0" r="15"/>
-      <path class="sym-mark" d="M-6 0h12M3-3.5 6.5 0 3 3.5"/>`
+      <path class="sym-mark" d="M6 0h-12M-3-3.5-6.5 0-3 3.5"/>`
   },
 
   diode: {
@@ -135,6 +137,37 @@ export const SYM = {
       <circle cx="-25" cy="0" r="3.2" fill="#e5484d"/>
       <circle cx="25" cy="0" r="3.2" fill="#2b2b2b" stroke="#888" stroke-width=".8"/>`
   }
+};
+
+/* ---------- Entorno «Análisis de circuitos» ----------
+   Fuentes de alterna (fasor) e impedancia genérica. La pata 0 es el
+   «+» de la fuente de tensión y el destino de la flecha en la de
+   corriente, como en las de continua. */
+SYM.vac = {
+  pins: [[-30, 0], [30, 0]],
+  box: { x: -22, y: -18, w: 44, h: 36 },
+  body: () => `
+    <path class="lead" d="M-30 0h15M15 0h15"/>
+    <circle class="body" cx="0" cy="0" r="15"/>
+    <path class="sym-mark thin" d="M-9 0c3-8 6-8 9 0s6 8 9 0"/>
+    <path class="sym-mark" d="M-26-10h6M-23-13v6"/>`
+};
+SYM.iac = {
+  pins: [[-30, 0], [30, 0]],
+  box: { x: -22, y: -18, w: 44, h: 36 },
+  body: () => `
+    <path class="lead" d="M-30 0h15M15 0h15"/>
+    <circle class="body" cx="0" cy="0" r="15"/>
+    <path class="sym-mark" d="M7 3h-14M-3.5-.5-7 3-3.5 6.5"/>
+    <path class="sym-mark thin" d="M-6-6c2-4 4-4 6 0s4 4 6 0"/>`
+};
+SYM.impedance = {
+  pins: [[-30, 0], [30, 0]],
+  box: { x: -22, y: -12, w: 44, h: 24 },
+  body: (comp) => `
+    <path class="lead" d="M-30 0h10M20 0h10"/>
+    <rect class="body" x="-20" y="-9" width="40" height="18" rx="2.5"/>
+    <g transform="rotate(${-((comp && comp.rot) || 0)})"><text class="sym-letter" x="0" y="4.5" text-anchor="middle" style="font-size:12px">Z</text></g>`
 };
 
 export function pinsOfType(type) {

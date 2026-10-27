@@ -24,7 +24,7 @@ viene de conocimiento general sin comprobar hoy va marcado «(sin verificar)».
 | **Falstad / CircuitJS** | Simulador analógico/digital animado, clásico | Gratis, abierto | Estudiantes, profesores (sin verificar) |
 | **EveryCircuit** | Simulador animado, móvil | Pago (sin verificar) | Estudiantes |
 | **CircuitVerse** | Lógica digital en el navegador, aulas | Gratis, abierto (sin verificar) | Universidades |
-| **Logisim Evolution / Digital** | Lógica digital de escritorio | Gratis, abierto | Universidades |
+| **Simuladores de lógica de escritorio** | Lógica digital sin instalar | Gratis, abiertos | Universidades |
 | **Fritzing** | Protoboard → esquema → PCB, escritorio | Pago simbólico (sin verificar) | Makers |
 | **EasyEDA** | EDA completo en línea + JLCPCB | Gratis | Ingenieros, makers |
 
@@ -36,8 +36,8 @@ breadwire es **el único** de la lista que hace estas tres cosas juntas:
    (`translator.js`). Fritzing tiene vistas enlazadas, pero el montaje en la
    protoboard lo hace el usuario a mano; Tinkercad y Wokwi, igual.
 2. **Tabla de verdad → circuito mínimo → integrados 74xx reales en protoboard**
-   (QM + 119 integrados con pinout de datasheet). Logisim/CircuitVerse se
-   quedan en el esquema lógico; ninguno lo monta con chips reales.
+   (QM + 119 integrados con pinout de datasheet). Los simuladores de escritorio
+   y de aula se quedan en el esquema lógico; ninguno lo monta con chips reales.
 3. **IA que propone y un motor determinista que comprueba** (plan 04). Cirkit,
    Schematik y Flux dejan que la IA decida patas y valores.
 
@@ -97,7 +97,7 @@ Cada fila es una tarea. **Ya hecho** = comprobado en el código hoy.
 | Cambiar un valor con la rueda y ver el efecto al instante | ◑ | C-10 |
 | Enlace con el circuito dentro | ❌ | plan 06 N-10 |
 
-### CircuitVerse / Logisim
+### Simuladores de lógica en el navegador y de aula
 
 | Ventaja | ¿En breadwire? | Tarea |
 | --- | --- | --- |
@@ -121,7 +121,7 @@ Cada fila es una tarea. **Ya hecho** = comprobado en el código hoy.
 - Ver plan 03 T4 (con backend) y plan 06 N-12 (sin backend). **Empezar por
   N-12**: no depende de las claves de Supabase.
 
-### C-02 · Nunca abrir vacío
+### C-02 · Nunca abrir vacío ✅
 - **Medido hoy**: `protoboard.html` y `protoboard3d.html` sin proyecto
   muestran una protoboard vacía y un aviso pequeño arriba a la derecha;
   `index.html` muestra un lienzo vacío con una línea de texto.
@@ -137,12 +137,12 @@ Cada fila es una tarea. **Ya hecho** = comprobado en el código hoy.
   menores, funciona sin conexión (tras N-15), cumple RGPD/LOPDGDD, contacto.
   Es requisito para que un centro lo apruebe, más que cualquier función.
 
-### C-04 · Formato abierto y documentado
+### C-04 · Formato abierto y documentado ✅
 - Publicar `docs/FORMATO-PROYECTO.md` resumido como `formato.html` + un
   JSON Schema. Quien escriba un `.breadwire.json` a mano (o un LLM, vía
   `llms.txt`) debe poder hacerlo sin leer el código.
 
-### C-05 · breadwire en CI (largo plazo)
+### C-05 · breadwire en CI ✅
 - `node tools/bw-check.js proyecto.breadwire.json` → ERC + verificación de la
   traducción + tests del sketch. Es lo que Wokwi cobra a empresas; aquí sale
   casi gratis porque los motores ya son puros.
@@ -151,12 +151,12 @@ Cada fila es una tarea. **Ya hecho** = comprobado en el código hoy.
 - El runtime ya ejecuta el sketch paso a paso con reloj virtual: añadir
   «pausa», «paso», línea actual resaltada y panel de variables globales.
 
-### C-07 · Compatibilidad de librerías
+### C-07 · Compatibilidad de librerías ✅
 - Lista pública de qué funciones de Arduino soporta el compilador propio y
   error claro «`Wire.h` aún no está soportado» en vez de un fallo genérico.
   Medir cobertura sobre los 20 sketches de ejemplo más comunes del IDE oficial.
 
-### C-08 · Vista de redes
+### C-08 · Vista de redes ✅
 - Botón «Sólo conexiones» en 2D: oculta la protoboard y dibuja cada red como
   una línea de un color con sus patas. Útil para comprobar el montaje.
 
@@ -165,7 +165,7 @@ Cada fila es una tarea. **Ya hecho** = comprobado en el código hoy.
   LED, LED con pulsador, divisor, LDR noche, transistor, 7805, op-amp no
   inversor, semáforo Arduino, servo, sensor ultrasónico…
 
-### C-10 · Corriente animada en el simulador
+### C-10 · Corriente animada en el simulador ◑
 - Puntos que avanzan por cada cable a velocidad proporcional a la corriente
   (dato que el solver ya calcula). Es **lo que hace memorable** a Falstad y
   EveryCircuit y lo más didáctico para un principiante. En 2D y en 3D.
@@ -186,5 +186,39 @@ corregir por ti.
 - Flux: https://www.flux.ai/blog/we-raised-37m-to-take-the-hard-out-of-hardware · https://siliconangle.com/2026/02/27/flux-nabs-37m-automate-printed-circuit-board-development-ai/
 - PCBX, Tinkercad, Schematik: ver fuentes del plan 03.
 
+## Estado verificado · 26 oct 2026 (tarde)
+
+| Tarea | Estado | Evidencia |
+| --- | --- | --- |
+| C-01 · clases ligeras | — | Pendiente (necesita cuenta) |
+| C-02 · nunca abrir vacío | ✅ | Tarjeta central en esquema, 2D y 3D; `t-empty` 10 ok |
+| C-03 · confianza para colegios | — | Pendiente |
+| C-04 · formato documentado | ✅ | `formato/proyecto.schema.json` publicado y citado en `llms.txt` / `ai-info.md` |
+| C-05 · breadwire en CI | ✅ | `tools/bw-check.cjs` + `schema-lite`; `bw-check.test.js` 10 ok y el CI revisa las plantillas |
+| C-06 · depurador del sketch | — | Pendiente |
+| C-07 · compatibilidad de librerías | ✅ | El compilador dice qué biblioteca falta y de dónde viene el nombre; `docs/ARDUINO-COMPAT.md`; `arduino.test.js` 30 ok |
+| C-08 · vista de redes | ✅ | Botón «Sólo conexiones» en la protoboard 2D: oculta la placa y dibuja una estrella por red con sus patas; `net-view.test.js` 7 ok y `t-netview` 12 ok |
+| C-09 · 20+ plantillas | ◑ | 14 desde el 26 oct (noche): 2 del Traductor, 4 de Digital, 4 del Simulador y 4 de Análisis de circuitos (`ejemplos/index.json` + `entornos.json`), con filtro por entorno; faltan 6 para las 20 |
+| C-10 · corriente animada | ◑ | Trazado sin cruces y corriente por cable en el **esquemático** del Simulador; `sim-wires.test.js` 21 ok. Falta en las vistas 2D y 3D (comprobado el 26 oct, noche: `view2d.js` y `view3d.js` no usan `wireCurrents`) |
+
+## Estado verificado · 26 oct 2026
+
+| Tarea | Estado | Qué se hizo y cómo se comprobó |
+| --- | --- | --- |
+| C-01 · clases ligeras | → | Es N-12 del plan 06 (sin servidor) y T4 del plan 03 (con nube). No se duplica aquí |
+| C-02 · nunca abrir vacío | ✅ | Ver plan 09 · IF-03: tarjeta «Empieza por aquí» en el esquema y tarjeta central en la protoboard 2D/3D con «Ver un ejemplo montado». `tools/t-empty.cjs` 10 |
+| C-03 · confianza para colegios | ❌ | Sin hacer: la página tiene que contar lo que ya existe (sin cuenta, sin datos de menores, sin conexión, retos). Ya se puede escribir con los planes 05/06 cerrados |
+| C-04 · formato documentado | ✅ | `formato/proyecto.schema.json` (se publica en `dist/`), validador sin dependencias `tools/schema-lite.cjs`, citado en `llms.txt` y `ai-info.md`. Las cuatro plantillas lo cumplen; un error dice la ruta exacta (`analog.netlist.nets.N2[2]: …`) |
+| C-05 · breadwire en CI | ✅ | `tools/bw-check.cjs`: formato, ERC, montaje con `verify`, simulación en continua, tabla y sketches, con los mismos motores de la app; `--json` y `--strict`; sale con 1 si hay errores. `tests/bw-check.test.js` 10. Paso nuevo en el CI que revisa `ejemplos/*.breadwire.json` |
+| C-06 · depurador del sketch | ❌ | Sin empezar |
+| C-07 · bibliotecas de Arduino | ✅ | El compilador dice «la biblioteca «Servo.h» aún no está en el simulador: «Servo» viene de ella» en la línea donde se usa (antes: «se esperaba una declaración antes de Servo»). `docs/ARDUINO-COMPAT.md` con todo lo que admite, sacado de `supportedApi()`; `tests/arduino.test.js` 27 → 30 (una prueba falla si el compilador gana una función y el documento no la nombra) |
+| C-08 · vista de redes | ✅ | Hecho por freebuff mientras Claude Code estaba parado: `js/protoboard/net-view.js` + `tests/net-view.test.js` + `tools/t-netview.cjs` |
+| C-09 · plantillas analógicas | ❌ | Desbloqueado por E-03 (plan 07), sin hacer |
+| C-10 · corriente animada | ◑ | En el **esquemático** del Simulador: puntos que corren por cada cable con su corriente (ley de nudos sobre el árbol de cables de cada red, `js/sim/flow.js`), botón «Corriente». De paso, el trazado de cables (`js/sim/route.js`) deja de atravesar piezas: en el ejemplo del LED el cable del cátodo iba encima del del ánodo y el esquema parecía mal. `tests/sim-wires.test.js` 21. Falta en las vistas 2D y 3D |
+
+
 ## Registro de cambios
 - 2026-10-25: versión inicial.
+- 2026-10-26 (tarde): C-08 implementado (vista de redes); C-02, C-04, C-05, C-07 y C-10 verificados.
+- 2026-10-26: C-02, C-04, C-05, C-07 y C-08 hechos; C-10 en el esquemático; C-03, C-06 y C-09 sin empezar.
+- 2026-10-26 (noche, verificación): C-09 a ◑ (14 plantillas); C-10 corregido de ✅ a ◑ (sólo el esquemático).

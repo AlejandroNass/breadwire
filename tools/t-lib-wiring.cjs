@@ -1,4 +1,4 @@
-/* Comprobación en Chrome de las piezas del menú «Wiring» de Logisim:
+/* Comprobación en Chrome de las piezas del grupo de cableado:
    que estén las trece, en su orden, con su símbolo propio en la paleta y
    en el lienzo, y que el POR Reset se apague solo en el primer paso. */
 const { chromium } = require('./_pw.cjs');
@@ -42,7 +42,7 @@ const WIRING = ['pullresistor', 'const', 'tunnel', 'splitter', 'extender', 'prob
     process.exit(1);
   }
   const orden = grupo.map(g => g.key).join(',') === WIRING.join(',');
-  console.log('grupo Cableado ', `${grupo.length} piezas · orden de Logisim ${orden ? 'sí' : 'NO → ' + grupo.map(g => g.key).join(',')}`);
+  console.log('grupo Cableado ', `${grupo.length} piezas · orden esperado ${orden ? 'sí' : 'NO → ' + grupo.map(g => g.key).join(',')}`);
   console.log('símbolos       ', `${grupo.filter(g => g.icono).length} de ${grupo.length} con dibujo propio`);
   console.log('nombres        ', grupo.map(g => g.nombre).join(' · '));
 

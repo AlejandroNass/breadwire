@@ -48,7 +48,7 @@
 
 .dz-head{display:flex;align-items:center;justify-content:space-between;padding:14px 14px 4px 18px}
 .dz-head h2{margin:0;font:600 15px var(--sans);letter-spacing:-.005em}
-:is(html[data-theme="default"],html[data-theme="ivory"]) .dz-head h2{font:500 17px var(--serif)}
+html[data-theme="ivory"] .dz-head h2{font:500 17px var(--serif)}
 .dz-x{width:30px;height:30px;display:grid;place-items:center;border:0;border-radius:8px;background:transparent;color:var(--text-mute);cursor:pointer}
 .dz-x:hover{background:var(--glass-control-hi);color:var(--text)}
 .dz-x svg{width:16px;height:16px}
@@ -127,6 +127,15 @@
 
 /* ---------- botones ---------- */
 .dz-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+
+/* Lista de la compra (plan 06 · N-05): margen y precio orientativo. */
+.dz-shop{margin-top:16px;border-top:1px solid var(--glass-border);padding-top:10px}
+.dz-shop summary{cursor:pointer;font-weight:600;font-size:12.5px;color:var(--text-dim)}
+.dz-shop ul{list-style:none;margin:9px 0 0;padding:0;display:flex;flex-direction:column;gap:7px}
+.dz-shop li{display:flex;gap:12px;align-items:baseline;justify-content:space-between;font-size:12.5px}
+.dz-shop-price{white-space:nowrap;color:var(--text-dim)}
+.dz-shop a{color:var(--accent-ink);text-decoration:none}
+.dz-shop a:hover{text-decoration:underline}
 .dz-btn{
   display:inline-flex;align-items:center;gap:7px;height:32px;padding:0 12px;
   border-radius:8px;border:1px solid var(--glass-border-hi);background:var(--glass-control);
@@ -170,3 +179,18 @@
 .plt-canvas[hidden]{display:none}
 .plt-empty{margin:auto;max-width:340px;text-align:center;color:var(--text-mute);font-size:12.5px}
 .plt-empty[hidden]{display:none}
+
+/* Diagnóstico guiado (plan 06 · N-04): cinco preguntas con sus piezas. */
+.dz-diag{margin:0 0 14px;padding-bottom:12px;border-bottom:1px solid var(--glass-border)}
+.dz-diag-list{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
+.dz-diag-list li{display:flex;align-items:center;gap:8px;font-size:12.5px}
+.dz-diag-list li svg{width:15px;height:15px;flex:none}
+.dz-diag-list li.ok{color:var(--text-dim)}
+.dz-diag-list li.ok svg{color:var(--ok)}
+.dz-diag-list li.bad{color:var(--text)}
+.dz-diag-list li.bad svg{color:var(--err)}
+.dz-diag-list .dz-ref{margin-left:auto}
+
+/* Botón con aspecto de enlace (cambio de moneda de la lista de la compra) */
+.dz-link{border:0;background:none;padding:0;color:var(--accent-ink);font:inherit;cursor:pointer;text-decoration:underline}
+.dz-link:hover{text-decoration:none}

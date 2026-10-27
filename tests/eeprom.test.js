@@ -5,8 +5,8 @@
 // Comprueba la EEPROM (RAM no volátil con Chip Enable) del catálogo
 // digital, sin navegador: escritura en el flanco con WE+CE, lectura
 // combinacional, dirección desalineada con lineSize, y que la memoria
-// SOBREVIVE a resetLibState (no volátil). Es el hueco de CRUMB que
-// breadwire no tenía (su «EEPROM Programmer»).
+// SOBREVIVE a resetLibState (no volátil). Era un hueco del catálogo:
+// la EEPROM que se programa con un grabador de fuera.
 
 const assert = require('node:assert/strict');
 const path = require('node:path');

@@ -30,7 +30,7 @@ ni exportan. Y sigue sin resolverse lo que entonces ya era prioritario:
 | Solucionador analógico (MNA) | ✅ Física correcta en 5 circuitos de control |
 | Cobertura de pruebas de los entornos beta | ❌ 0 de 5 445 líneas |
 | Persistencia en los entornos beta | ❌ Se pierde al recargar |
-| Control de versiones | ❌ Sin `.git` (y 11 GB de `libros/` en la raíz) |
+| Control de versiones | ❌ Sin `.git` (y 11 GB de consulta en la raíz) |
 | Gestión de dependencias | ❌ Sin `package.json` |
 | Onboarding (README / AGENTS.md) | ❌ No existen |
 
@@ -129,7 +129,8 @@ recorrido.
 | Pruebas | 2 353 | 4 suites |
 | Documentación | 1 273 | `DIAGRAMA-FLUJO.md` + revisión anterior |
 
-Total de aplicación ≈ **21 900 líneas de JS** y **7,6 MB** sin contar `libros/`.
+Total de aplicación ≈ **21 900 líneas de JS** y **7,6 MB** sin contar el
+material de consulta.
 
 ### 3.2 Mapa de dependencias (verificado leyendo los `import`)
 
@@ -249,9 +250,10 @@ Es el entorno **mejor verificado numéricamente** del proyecto (§2.3), pero:
 
 1. **No hay `.git`.** Es la carencia más grave y ya se señaló el 16. Sin
    historial no hay vuelta atrás ni trabajo en paralelo.
-2. **`libros/` pesa 11 GB** (334 archivos) y está en la raíz del repositorio. Un
-   `git init` ingenuo intentaría versionarlo. Hace falta `.gitignore` antes que
-   nada: `libros/`, `dist/`, `node_modules/`, `tests/.tmp-*`.
+2. **El material de consulta pesa 11 GB** (334 archivos) y está en la raíz del
+   repositorio. Un `git init` ingenuo intentaría versionarlo. Hace falta
+   `.gitignore` antes que nada: esa carpeta, `dist/`, `node_modules/`,
+   `tests/.tmp-*`.
 3. **No hay `package.json`.** Consecuencias concretas hoy:
    - `multiboard.test.js` y `modules.test.js` **fallan** sin
      `--experimental-vm-modules` (nadie lo recuerda);
@@ -332,7 +334,8 @@ Es el entorno **mejor verificado numéricamente** del proyecto (§2.3), pero:
 
 ### Tanda 1 — suelo firme (medio día, sin tocar lógica)
 
-1. `.gitignore` + `git init` + primer commit. Excluir `libros/`, `dist/`,
+1. `.gitignore` + `git init` + primer commit. Excluir el material de consulta,
+   `dist/`,
    `node_modules/`, `tests/.tmp-*`.
 2. `package.json` con scripts y dependencias reales:
    ```json
@@ -396,7 +399,7 @@ se sirve por HTTP (`node tools/serve.js`), nunca con `file://`.
 4. Lo que se dibuja es lo que devuelve el simulador. No hay estados «de adorno».
 5. `tools/build-deploy.js` es la única fuente de verdad de `dist/`. Si añades una
    página, añádela a `FILES` y regenera `dist/`.
-6. No versionar `libros/` (11 GB), `dist/` ni `tests/.tmp-*`.
+6. No versionar el material de consulta (11 GB), `dist/` ni `tests/.tmp-*`.
 
 ## Antes de dar algo por terminado
 node tests/translator.test.js

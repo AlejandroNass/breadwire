@@ -6,10 +6,9 @@
    el osciloscopio y lo que el punto de trabajo en continua
    (`solver.js`) no puede dar.
 
-   TEORÍA (carpeta `libros/`):
-     · Condensador e inductor, ecuaciones i = C·dv/dt y v = L·di/dt —
-       «Principios de circuitos eléctricos» (Floyd) cap. 12–13;
-       respuesta natural y forzada — Hayt cap. 8–9.
+   TEORÍA:
+     · Condensador e inductor, ecuaciones i = C·dv/dt y v = L·di/dt;
+       respuesta natural y forzada.
      · Integración numérica con MODELOS COMPAÑEROS, como SPICE: en cada
        paso el condensador es una conductancia con una fuente de
        corriente en paralelo, y el inductor igual.
@@ -22,7 +21,7 @@
 
    El circuito arranca EN REPOSO (condensadores descargados, bobinas
    sin corriente): es lo que se espera al «encender» en t = 0, y lo que
-   da la curva de carga V(1 − e^(−t/RC)) de los libros.
+   da la curva de carga V(1 − e^(−t/RC)).
 
    Los diodos y LED siguen siendo no lineales: en cada paso se itera
    Newton con el mismo límite de unión que en continua. Si no hay
