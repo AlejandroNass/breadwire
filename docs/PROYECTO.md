@@ -476,7 +476,6 @@ se toca. Lo cerrado va detrás, en una lista corta.
 | --- | --- |
 | El **7477** (decodificador BCD a 7 segmentos) | **Bloqueado, no es código.** No hay hoja de datos pública del 7477 ni vector propio, así que el modelo no se puede comprobar contra nada. Plan 01, P1-01. Es la única pieza del catálogo que falta por esta razón |
 | **Las cuentas del dueño** | L-01/L-02: dos valores en `js/auth/config.js` y correr `supabase/migrations/0001_init.sql`. L-18: dominio, consentimiento de Google y copia semanal. L-16: que alguien de derecho revise los dos textos legales. Y las claves del asistente (§4.40) para que responda sin conexión con el resto. **Con `config.js` vacío no se descarga ni se sube nada**, y la app lo dice en vez de fallar en silencio |
-| **No hay repositorio remoto** | U-01, pasos 4 y 5. Los commits y la etiqueta están hechos en local; `git push` necesita la cuenta del dueño. Mientras tanto la insignia de CI no se puede ver ni en rojo ni en verde |
 | **La isla digital**: `js/digital/{netlist,schematic,sim,translate}.js`, **714 líneas** | Ninguna página los carga: `translate.js` importa a los otros dos y a él no lo importa nadie. No es código muerto por descuido, es el resto de un camino que se sustituyó por `js/digital/lab/`. Sus suites pasan, así que no estorba; borrarlos se llevaría `tests/analyze.test.js` y parte de `tests/digital.test.js`. **Decisión pendiente del dueño** (ver §9) |
 | **13 nombres duplicados** entre el 3D en línea y `js/protoboard/` | Eran 18; los 5 que se podían unificar ya están (§4.14). Los 13 que quedan tienen su razón escrita y `node tools/dup-report.cjs --check` falla si aparece una copia nueva sin explicar |
 | **Herramientas modales** | Una herramienta con modo —empezar, ajustar, cerrar— en vez de un gesto suelto por acción. Hoy se arrastra de la paleta, el cable se tiende con `pendingPin` y lo demás va por menú contextual. **Se deja así a propósito:** el modo hace falta cuando no hay DOM donde colgar una paleta, y aquí la paleta está |
@@ -513,8 +512,10 @@ fuera es lo que necesita una cuenta de Google, un dominio, un disco que no sea
 
 ### El orden, si se sigue
 
-1. **Publicar** (`planes/05-urgentes.md`): **U-01** (el `git push` a un remoto
-   privado), **U-02** (copia fuera del disco de `backup/` y `dist/`, que git no
+1. **Publicar** (`planes/05-urgentes.md`): **U-01** ✅ (el remoto privado existe
+   desde el 26 oct: `github.com/AlejandroNass/breadwire`, con `master` y la
+   etiqueta `v1.0.0-beta.1`, y un clon limpio pasa las suites), **U-02** (copia
+   fuera del disco de `backup/` y `dist/`, que git no
    guarda), **U-04** (la beta en Vercel), **U-05** (medir desde el primer día),
    **U-07** (sondas visuales: comparar capturas, no sólo el DOM) y **U-08** (que
    el paquete de publicación no dependa de un módulo que sólo está en este PC).

@@ -31,12 +31,21 @@ semanas.
 
 ---
 
-## U-01 · Commit de lo que hay y repositorio remoto privado ⛔ (dueño)
+## U-01 · Commit de lo que hay y repositorio remoto privado ✅
+- **Hecho el 26 oct (noche)**: pasos 4 y 5. Repositorio privado
+  `https://github.com/AlejandroNass/breadwire` creado por el dueño; `origin`
+  configurado; `master` subido con `git push -u origin master` y la etiqueta con
+  `git push --tags`. 18 commits + `v1.0.0-beta.1` en el remoto.
+  **La prueba de aceptación pasó y encontró un fallo**: el primer clon limpio
+  daba `70/71 suites · 1613 ok · 1 fallo` porque no había `.gitattributes` y
+  `core.autocrlf=true` reescribía `js/bot/catalog.json` a CRLF mientras la
+  prueba lo comparaba con el catálogo regenerado en LF. Cerrado en `dcc562c`
+  (`.gitattributes` con `* text=auto eol=lf` + la prueba normaliza `\r\n`), y
+  el clon limpio queda en **71/71 · 1614 ok · 0 fallos**.
 - **Hecho el 25 oct (noche)**: pasos 1–3. Todo lo que había está en commits
   separados por tema (traductor v10, cable del 3D, engranaje, asistente,
   portada, planes), `git status` limpio y `per.json`, `.tmp-check/` y los
-  `tmp-*` de la raíz borrados. Etiqueta `v1.0.0-beta.1`. **Quedan los pasos 4 y
-  5**, que necesitan la cuenta de GitHub del dueño.
+  `tmp-*` de la raíz borrados. Etiqueta `v1.0.0-beta.1`.
 - **Por qué**: un disco que muere, un `rm` equivocado o un agente que reescribe
   `translator.js` y se pierde la versión v10. `backup/` no es copia: está en el
   mismo disco.
@@ -200,7 +209,7 @@ U-10                       (decisión, ver plan 07)
 
 | Tarea | Estado | Evidencia |
 | --- | --- | --- |
-| U-01 · commit + remoto | 🟠 bloqueado | `git remote -v` vacío; el árbol tiene cambios sin commitear. Pasos 1–3 hechos; 4–5 son del dueño |
+| U-01 · commit + remoto | ✅ | `git remote -v` con `origin`; `master` y `v1.0.0-beta.1` en el remoto; clon limpio en `%TEMP%` → 71/71 · 1614 ok (tras `dcc562c`) |
 | U-02 · copia fuera del disco | 🔴 bloqueado | decisión y disco del dueño |
 | U-03 · icono de Plantillas | ✅ | `t-home` 23 ok |
 | U-04 · publicar | 🟠 bloqueado | cuenta de Vercel |
