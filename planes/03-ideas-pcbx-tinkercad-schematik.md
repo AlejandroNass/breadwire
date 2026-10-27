@@ -111,35 +111,34 @@ cara sin cruces, y los Gerber abren en un visor.
 
 ## S3 · Catálogo de piezas con ficha
 
-**Estado: ◑ a medias, con el panel hecho el 27 oct.** `js/parts/catalog.json`
-tiene **16 piezas** con `vmin`, `vmax`, notas de compatibilidad y enlace a la
-hoja de datos, y `js/parts/catalog.js` (42 líneas) las carga.
-
-**Hecho**:
+**Estado: ✅ hecho el 27 oct.** `js/parts/catalog.json` tiene **16 piezas** con
+`vmin`, `vmax`, notas de compatibilidad y enlace a la hoja de datos, y
+`js/parts/catalog.js` (42 líneas) las carga. Ahora se usa en los dos sitios que
+pedía el plan:
 
 - **El panel de la pieza** (`js/sim/app.js`): al seleccionar algo en el
   Simulador sale su ficha —nombre, límites en corto y la nota de para qué
   sirve—, y debajo el aviso cuando lo que se mide se pasa de lo que la pieza
   aguanta: «disipa 1,1 W, más que los 250 mW que aguanta». Aviso al pasar lo
   recomendado y error al pasar el absoluto.
-- **La prueba** (`tests/catalog.test.js`, 14 ok) y la sonda `t-ficha` (9 ok):
-  los datos, que no haya ids repetidos, que toda pieza tenga algún límite, que
-  la carga no se repita, y el comportamiento de `checkLimits`.
+- **El ERC** (`js/design/erc.js`): código `V_SUPPLY`, que compara la tensión de
+  la fuente con el `vccmax` de la pieza. El caso típico que caza: un 74HC
+  alimentado con 9 V, que aguanta 6. El catálogo llega por `fetch` y
+  `checkAnalog` es síncrono, así que se guarda con `setCatalog()` cuando está
+  (`js/design/panel.js` lo pide al cargar); sin catálogo, el ERC funciona igual
+  y sólo se pierde ese aviso.
 
-**Lo que falta**:
+**Lo que el ERC todavía no puede mirar son las corrientes** —«un LED con 20 mA»,
+que decía el plan— porque el ERC no resuelve el circuito: trabaja sobre el
+netlist, sin solver. Para eso hay que llevarle los valores medidos, y eso es
+otra tarea.
 
-1. **El ERC** (`js/design/erc.js`): hoy avisa de un LED sin resistencia, pero no
-   de un LED con 20 mA. La comparación ya está escrita (`checkLimits`); falta
-   llamarla desde el ERC, que trabaja sobre el esquema del Traductor y no sobre
-   el del Simulador.
-2. Las piezas nuevas que necesitan modelo en el runtime de Arduino: HC-SR04
-   (`pulseIn` devuelve `distancia · 58 µs`), DHT11/22 (protocolo de un hilo
-   simplificado a lectura directa), servo SG90, LCD 16×2 I²C, OLED SSD1306,
-   relé, LDR, tira WS2812. (Es el N-08 del plan 06.)
+**Pruebas**: `tests/catalog.test.js` (17 ok: los datos, los ids, la carga, y
+`checkLimits` más los tres casos del `V_SUPPLY`) y `tools/t-ficha.cjs` (9 ok en
+Chrome: la ficha del LED, sin avisos de serie y error al bajar la resistencia).
 
-**Aceptación**: la primera mitad está cumplida —al seleccionar una pieza se ve
-su ficha y sus límites—; la segunda, «el ERC usa `vmax` para avisar de
-sobretensión», sigue pendiente.
+**Las piezas nuevas con modelo de Arduino** (HC-SR04, DHT11, servo, LCD…) no
+son de esta tarea: son el **N-08 del plan 06** y siguen pendientes.
 
 ---
 

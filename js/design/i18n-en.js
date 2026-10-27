@@ -4,6 +4,7 @@
 export const EN = {
   /* ---------- revisión (ERC) ---------- */
   'No hay ninguna fuente: el circuito no tiene de dónde sacar energía.': 'There is no source: the circuit has nowhere to get power from.',
+  '{ref}: la fuente da {v} V y {name} aguanta {max} V como mucho.': '{ref}: the supply gives {v} V and {name} takes {max} V at most.',
   'Cortocircuito: el + y el − de la alimentación están unidos en la red {net}.': 'Short circuit: the supply + and − are joined on net {net}.',
   'Cortocircuito: el + y el − de {ref} están en la misma red.': 'Short circuit: the + and − of {ref} are on the same net.',
   '{ref} va directo a la fuente, sin resistencia: se quema. Pon una de 220–330 Ω en serie.': '{ref} goes straight to the source with no resistor: it will burn out. Add a 220–330 Ω resistor in series.',

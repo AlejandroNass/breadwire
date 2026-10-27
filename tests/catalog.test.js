@@ -129,6 +129,41 @@ async function run() {
     assert.deepEqual(C.checkLimits(null, { i: 999 }), []);
   });
 
+  /* ---------- el ERC usa la ficha (plan 03 · S3) ---------- */
+  const E = await at('js/design/erc.js');
+  const red = comps => {
+    const nets = {};
+    for (const c of comps) {
+      for (const [p, n] of Object.entries(c.pins || {})) if (n) (nets[n] = nets[n] || []).push(c.ref + '.' + p);
+    }
+    return { components: comps, nets };
+  };
+  const conChip = v => red([
+    { ref: 'BT1', type: 'battery', value: v, pins: { '+': 'VCC', '-': 'GND' } },
+    { ref: 'U1', type: '74hc08', pins: { VCC: 'VCC', GND: 'GND', '1A': 'N1', '1B': 'N1', '1Y': 'N2', '2A': 'N3', '2B': 'N3', '2Y': 'N4', '3A': 'N5', '3B': 'N5', '3Y': 'N6', '4A': 'N7', '4B': 'N7', '4Y': 'N8' } }
+  ]);
+  const codigos = list => list.map(i => i.code);
+
+  await test('sin catálogo el ERC no dice nada de la tensión', () => {
+    E.setCatalog([]);
+    assert.ok(!codigos(E.checkAnalog(conChip(9))).includes('V_SUPPLY'));
+  });
+
+  await test('con el catálogo, 9 V sobre un 74HC08 da V_SUPPLY', async () => {
+    E.setCatalog(await C.loadCatalog(async () => raw));
+    const list = E.checkAnalog(conChip(9));
+    const v = list.find(i => i.code === 'V_SUPPLY');
+    assert.ok(v, 'no ha avisado: ' + codigos(list).join(', '));
+    assert.equal(v.level, 'error');
+    assert.ok(v.refs.includes('U1'));
+    assert.equal(v.vars.max, 6);
+  });
+
+  await test('y con 5 V, que es lo suyo, no avisa', async () => {
+    E.setCatalog(await C.loadCatalog(async () => raw));
+    assert.ok(!codigos(E.checkAnalog(conChip(5))).includes('V_SUPPLY'));
+  });
+
   console.log('');
   console.log(`Resultado: ${passed} ok, ${failed} fallidos`);
   if (failed) process.exitCode = 1;

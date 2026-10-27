@@ -176,9 +176,19 @@ const hasAny = (set, list) => { for (const x of list) if (set.has(x)) return tru
 /* ------------------------------------------------------------
    checkAnalog(netlist) → avisos
    ------------------------------------------------------------ */
+/* ---------- catálogo de piezas (plan 03 · S3) ----------
+   `checkAnalog` es síncrono y lo llaman cuatro sitios; el catálogo llega por
+   `fetch`, así que se guarda aquí cuando está y el ERC lo usa si lo hay. Sin
+   catálogo, el ERC funciona igual: sólo se pierde la comprobación de tensión
+   de alimentación. */
+let CATALOGO = [];
+export function setCatalog(items) {
+  CATALOGO = Array.isArray(items) ? items : [];
+  return CATALOGO.length;
+}
+
 export function checkAnalog(netlist) {
-  const ix = index(netlist);
-  const out = [];
+  const ix = index(netlist);  const out = [];
   const push = (level, code, refs, msg, vars = {}, extra = {}) =>
     out.push({ level, code, refs: [...refs].sort(refOrder), msg, vars, ...extra });
 
@@ -326,6 +336,29 @@ export function checkAnalog(netlist) {
     const loose = half.filter(p => !c.pins || !c.pins[p] || (ix.nets[c.pins[p]] || []).length < 2);
     if (loose.length === half.length) {
       push('info', 'OPAMP_HALF', [c.ref], 'La segunda mitad de {ref} está al aire. Lo correcto es montarla como seguidor (OUT2 a IN2−) con IN2+ a GND, para que no oscile.', { ref: c.ref });
+    }
+  }
+
+  /* V_SUPPLY: pieza que no aguanta la tensión de la fuente (plan 03 · S3).
+     El ERC no resuelve el circuito, así que no puede mirar corrientes; lo
+     que sí sabe es la tensión de las fuentes y lo que aguanta cada pieza
+     según su hoja de datos (`js/parts/catalog.json`). El caso típico: un
+     74HC alimentado con 9 V, que aguanta 6. */
+  if (CATALOGO.length) {
+    const vs = ix.comps.reduce((m, c) => {
+      if (!SOURCE_TYPES.has(c.type)) return m;
+      return Math.max(m, Number(c.value) || 0);
+    }, 0);
+    if (vs > 0) {
+      for (const c of ix.comps) {
+        const id = String(c.type || '').toLowerCase();
+        const p = CATALOGO.find(x => x && x.vccmax && String(x.id).toLowerCase() === id);
+        if (p && vs > p.vccmax) {
+          push('error', 'V_SUPPLY', [c.ref],
+            '{ref}: la fuente da {v} V y {name} aguanta {max} V como mucho.',
+            { ref: c.ref, v: vs, name: p.name, max: p.vccmax });
+        }
+      }
     }
   }
 

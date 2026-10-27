@@ -14,15 +14,17 @@ datos: el nombre, los límites en corto y la nota de para qué sirve.
   cifra en su unidad: «Resistencia de 1/4 W: disipa 1,1 W, más que los 250 mW
   que aguanta». Aviso al pasar de lo recomendado y **error** al pasar del
   máximo absoluto.
+- **El comprobador de diseño también la usa**: código nuevo `V_SUPPLY`, que
+  compara la tensión de la fuente con lo que aguanta la pieza. El caso que
+  caza: un 74HC alimentado con 9 V, cuando aguanta 6.
 - Los 16 límites salen de `js/parts/catalog.json`, que ya estaba escrito y no
   lo usaba nadie.
-- Con el ejemplo del LED no sale ningún aviso; bajando la resistencia a 10 Ω
-  sale el error de potencia. Eso es lo que comprueba la sonda.
 
-Pruebas: `tests/catalog.test.js` (14) y `tools/t-ficha.cjs` (9).
+Pruebas: `tests/catalog.test.js` (17) y `tools/t-ficha.cjs` (9).
 
-**Lo que falta de S3**: el ERC del Traductor sigue sin usar estos límites. Hoy
-avisa de un LED sin resistencia, pero no de un LED con 20 mA.
+**Lo que el comprobador todavía no mira son las corrientes** —«un LED con
+20 mA»—: no resuelve el circuito, sólo lo lee. Para eso hay que llevarle los
+valores medidos.
 
 ## 27 de octubre de 2026 · lecciones guiadas (plan 06 · N-13)
 

@@ -18,7 +18,12 @@
    ============================================================ */
 
 import { T } from './i18n.js';
-import { checkAnalog, checkDigital, countIssues } from './erc.js';
+import { checkAnalog, checkDigital, countIssues, setCatalog } from './erc.js';
+/* El catálogo de piezas llega por `fetch` y `checkAnalog` es síncrono: se pide
+   aquí, al cargar el módulo, y el ERC lo usará en cuanto esté para avisar de
+   sobretensión (plan 03 · S3). Si no llega, el ERC funciona igual. */
+import { loadCatalog } from '../parts/catalog.js';
+loadCatalog().then(setCatalog).catch(() => { /* sin catálogo, sin ese aviso */ });
 import { diagnose } from './diagnose.js';
 import { buildBom, buildLabBom, bomCsv, bomCount, estimateBom, shopUrl, shopLocale, setShopLocale } from './bom.js';
 import { toSpice, toKicad } from './export.js';

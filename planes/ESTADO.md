@@ -71,7 +71,7 @@ no está en esta tabla.
 | Comprobador de diseño (ERC) con 14 códigos | `js/design/erc.js` | `design.test.js` 39 |
 | Lista de materiales con CSV y columnas de proveedor | `js/design/bom.js` | `design.test.js` |
 | **Exportar a Wokwi**: el netlist → `diagram.json` descargable desde «Exportar esquema» (la fuente de tensión no tiene equivalente allí y se avisa de lo que queda fuera) | `js/design/wokwi.js` + `js/editor/export-project.js` | **`wokwi.test.js` 8 · `t-wokwi` 6** |
-| **Ficha de la pieza** en el panel del Simulador: nombre, límites de la hoja de datos y aviso (o error) cuando lo medido se pasa | `js/parts/catalog.js`, `js/sim/app.js` | **`catalog.test.js` 14 · `t-ficha` 9** |
+| **Ficha de la pieza**: nombre, límites de la hoja de datos y aviso (o error) cuando lo medido se pasa, en el panel del Simulador; y `V_SUPPLY` en el ERC (la fuente contra lo que aguanta la pieza) | `js/parts/catalog.js`, `js/sim/app.js`, `js/design/erc.js` | **`catalog.test.js` 17 · `t-ficha` 9** |
 | Exportar a SPICE y a KiCad | `js/design/export.js` | `design.test.js` |
 | Proyecto guiado paso a paso | `js/design/guide.js` | `design.test.js` |
 | Diagnóstico «¿Por qué no funciona?» en cinco preguntas | `js/design/diagnose.js` | `t-shopping` |
@@ -137,7 +137,7 @@ no está en esta tabla.
 
 ## 2. Bases: código escrito que todavía no usa nadie
 
-**Esto es lo más importante que hay que saber antes de seguir.** Hay diez
+**Esto es lo más importante que hay que saber antes de seguir.** Hay nueve
 módulos escritos que **ninguna página carga y ninguna prueba toca**. No están
 «medio hechos»: están escritos y sin conectar. La tentación es contarlos como
 avance; en realidad son deuda, porque nadie sabe si funcionan.
@@ -148,7 +148,6 @@ Se comprobó con `grep` sobre `*.html`, `js/` y `tests/`: cero referencias.
 | --- | --- | --- | --- |
 | `js/classpack.js` | 59 | Paquete de clase (retos + instrucciones), resultado del alumno y hoja del profesor | Las tres pantallas; **y una prueba** |
 | `js/pcb/board.js` | 138 | Huellas THT, colocación en rejilla, ratsnest (árbol mínimo por red), cruces = puentes, vista SVG | Enrutador, reglas de diseño, Gerber/KiCad, pantalla; **y una prueba** |
-| `js/parts/catalog.js` + `catalog.json` | 42 + datos | 16 piezas con `vmin`/`vmax`/notas de su hoja de datos | **Ya sale en el panel del Simulador** (27 oct); falta llamarlo desde el ERC |
 | `js/parts/ne555.js` | 64 | Astable y monoestable, fórmulas y diseño inverso, modelo en el tiempo | La pieza en el Simulador; **y una prueba** |
 | `js/auth/community.js` | 69 | Denuncias, clases, tareas y entregas contra Supabase | El SQL **no está aplicado** (§4) y no hay pantallas; **y una prueba** |
 | `js/digital/arduino/upload.js` | 50 | Detección de Web Serial y apertura del puerto | Un compilador nativo (arduino-cli o avr-gcc en WebAssembly): el compilador de breadwire produce JavaScript, no código máquina |
@@ -157,9 +156,9 @@ Se comprobó con `grep` sobre `*.html`, `js/` y `tests/`: cero referencias.
 | `js/digital/sim.js` | 73 | Simulación del entorno digital | Nada lo importa: isla |
 | `js/digital/schematic.js` | 260 | Dibujo del esquemático digital | Nada lo importa: isla |
 
-**1 135 líneas en total** (713 de las cuatro islas + 422 de las seis bases).
-`js/versions.js`, `js/design/wokwi.js` y `js/lessons.js` ya no están aquí: se
-conectaron el 27 oct con su cara y su prueba (§1).
+**1 093 líneas en total** (713 de las cuatro islas + 380 de las cinco bases).
+`js/versions.js`, `js/design/wokwi.js`, `js/lessons.js` y `js/parts/catalog.js`
+ya no están aquí: se conectaron el 27 oct con su cara y su prueba (§1).
 
 Las cuatro islas de `js/digital/` son de una versión anterior del entorno
 digital: la que hoy se usa es `js/digital/app.js` con `lab/`. **Borrar las
@@ -176,14 +175,14 @@ micro; `arduino.test.js` 30). Y `js/embed.js` lo importan `js/sim/app.js` y
 
 ## 3. Lo que falta
 
-### 3.0 El mapa: 31 tareas en seis planes
+### 3.0 El mapa: 30 tareas en seis planes
 
 Sólo quedan **seis ficheros de plan vivos**, y esto es todo lo que tienen
 dentro. Los planes 01, 02 y 05 se borraron por cerrados (§5).
 
 | Plan | Qué queda | Nº | Estado de cada una |
 | --- | --- | --- | --- |
-| **03** · PCBX, Tinkercad, Schematik | T1 galería pública · T4 clases · T5 insertar en otra web · R5 PCB de una cara · S3 catálogo con ficha | **5** | T1 ◑ · T4 ❌ · T5 ◑ (sólo decisión) · R5 ❌ · S3 ◑ |
+| **03** · PCBX, Tinkercad, Schematik | T1 galería pública · T4 clases · T5 insertar en otra web · R5 PCB de una cara | **4** | T1 ◑ · T4 ❌ · T5 ◑ (sólo decisión) · R5 ❌ |
 | **04** · el asistente | el banco con claves reales · B-11 cuota · B-10 WebLLM · B-12 más tipos de proyecto | **4** | banco (tuyo) · B-11 ◑ · B-10 ❌ · B-12 ❌ |
 | **06** · qué añadir | A: N-03, N-06 · B: N-17, N-07, N-08, N-12, N-09 · C: N-02, N-14, N-16 | **10** | 4 con el módulo ya escrito y sin conectar · N-06 y N-07 ◑ · 3 a largo plazo |
 | **07** · escalabilidad | E-01 carga · E-02 caché · E-05 Supabase · E-06 partir `translator.js` · E-07 tipos | **5** | E-01 🔴 · E-02 ◑ · E-05 ◑ (tuyo) · E-06 ❌ · E-07 ◑ (decisión) |
@@ -366,6 +365,14 @@ no se pierde cobertura.
 
 ## 7. Registro de cambios
 
+- **2026-10-27 (tarde, 11)**: **S3 cerrado**. La otra mitad era el ERC: nuevo
+  código **`V_SUPPLY`** que compara la tensión de la fuente con el `vccmax` de la
+  pieza (caza un 74HC alimentado con 9 V). El catálogo llega por `fetch` y
+  `checkAnalog` es síncrono, así que se guarda con `setCatalog()`; el panel del
+  Traductor lo pide al cargar. `catalog.test.js` sube a 17 ok. **Lo que el ERC
+  sigue sin poder mirar son las corrientes**, porque no resuelve el circuito:
+  eso pide llevarle los valores medidos y es otra tarea. El mapa baja a
+  **30 tareas**; §2, a **nueve bases y 1 093 líneas**.
 - **2026-10-27 (tarde, 10)**: **S3, la ficha de la pieza, en el panel**. Al
   seleccionar algo en el Simulador sale su hoja de datos (nombre, límites y
   nota) y, debajo, el aviso cuando lo medido se pasa: «disipa 1,1 W, más que

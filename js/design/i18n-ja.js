@@ -3,6 +3,7 @@
 export const JA = {
   /* ---------- 設計チェック (ERC) ---------- */
   'No hay ninguna fuente: el circuito no tiene de dónde sacar energía.': '電源がありません。回路にエネルギーを供給するものがありません。',
+  '{ref}: la fuente da {v} V y {name} aguanta {max} V como mucho.': '{ref}: 電源が {v} V ですが、{name} の最大定格は {max} V です。',
   'Cortocircuito: el + y el − de la alimentación están unidos en la red {net}.': 'ショート:電源の + と − がネット {net} でつながっています。',
   'Cortocircuito: el + y el − de {ref} están en la misma red.': 'ショート:{ref} の + と − が同じネットにあります。',
   '{ref} va directo a la fuente, sin resistencia: se quema. Pon una de 220–330 Ω en serie.': '{ref} が抵抗なしで電源に直結しています。焼損します。220〜330 Ω の抵抗を直列に入れてください。',
