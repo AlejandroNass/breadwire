@@ -20,6 +20,10 @@ import { buildHelpSection } from './help.js';
    `js/shell.js` por la regla 10: `protoboard3d.html` monta la tuerca por su
    cuenta y sí tiene proyecto. `versions-ui.js` no importa este módulo. */
 import { buildVersionsSection } from './versions-ui.js';
+/* La barra de las lecciones guiadas (plan 06 · N-13) se monta desde aquí por
+   la misma razón que las versiones: hay páginas que no pasan por `shell.js`.
+   No hace nada si la URL no trae `?leccion=`. */
+import { initLessonBar } from './lessons-ui.js';
 
 export const THEME_KEY = 'wireboard.theme.v1';
 /* Paleta de acentos permitida (estricta). */
@@ -651,6 +655,9 @@ export function initTheme(opts) {
   current = readStored();
   applyThemeVars();
   try { ui = buildUI(opts); } catch (_) { ui = null; }
+  /* Lecciones guiadas: la barra de abajo. Si algo falla (sin JSON, sin red),
+     la página sigue igual: la lección es una ayuda, no un requisito. */
+  try { initLessonBar().catch(() => {}); } catch (_) { /* nada */ }
   syncUI();
   maybeStartAccount();
   window.addEventListener('storage', e => {

@@ -887,6 +887,15 @@ export const JA = {
   'No hay nada que guardar todavía: monta algo primero.': 'まだ保存するものがありません。まず何か組み立ててください。',
   'No se ha podido guardar (el navegador no deja guardar más).': '保存できませんでした（ブラウザの保存容量がいっぱいです）。',
   'Esa versión ya no está.': 'そのバージョンはもうありません。',
+  'Lecciones guiadas': 'ガイド付きレッスン',
+  'Un circuito, varios entornos y un paso a paso. Se guarda por dónde vas.':
+    'ひとつの回路をいくつかの環境で、順を追って。どこまで進んだかも保存されます。',
+  '{n} pasos · {m} min': '{n} ステップ · {m} 分',
+  'Paso {n} de {m}': 'ステップ {n} / {m}',
+  'Hecha': '完了',
+  'Sin empezar': '未開始',
+  'Repetir': 'もう一度',
+  'Cerrar la lección': 'レッスンを閉じる',
   'Entra para guardar tus circuitos en tu cuenta y abrirlos en cualquier equipo.':
     'ログインすると、回路をアカウントに保存して、どの端末からでも開けます。',
   'Entrar en breadwire': 'breadwire にログイン',

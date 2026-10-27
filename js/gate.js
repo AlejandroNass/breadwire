@@ -33,6 +33,11 @@
   var KEY = 'breadwire.gate.v1';
   var q = location.search || '';
   var h = location.hash || '';
+  /* La query se apunta aquí, que es el primer script de la página: varios
+     entornos la limpian con `history.replaceState` en cuanto consumen su
+     `?ejemplo=` (`js/circuitos/app.js`), y con ella se irían `?leccion=` y
+     `?paso=`, que son de las lecciones guiadas. */
+  try { window.__bwQuery = q; } catch (_) { /* nada */ }
   try {
     if (sessionStorage.getItem(KEY) === '1') return;
     if (/[?&]gate=/.test(q)) return;

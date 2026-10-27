@@ -1,0 +1,32 @@
+{
+  "v": 1,
+  "about": "Lecciones guiadas (plan 06 · N-13) — BASE. Cada lección es una secuencia de pasos; cada paso abre un entorno con un ejemplo y dice qué observar o qué medir. js/lessons.js las carga y valida; falta la interfaz que las muestre paso a paso (ver planes/ESTADO.md).",
+  "items": [
+    {
+      "id": "ley-de-ohm",
+      "level": "beginner",
+      "minutes": 25,
+      "title": { "es": "La ley de Ohm, de la teoría a la placa", "en": "Ohm's law, from theory to the breadboard", "ja": "オームの法則：理論からブレッドボードへ" },
+      "steps": [
+        {
+          "env": "circuitos",
+          "href": "circuitos.html?ejemplo=divisor",
+          "text": { "es": "Mira el divisor en CC: comprueba que V = I·R en cada resistencia y que la suma de tensiones es la de la fuente.", "en": "Look at the DC divider: check that V = I·R across each resistor and that the voltages add up to the source.", "ja": "直流の分圧回路を見て、各抵抗で V = I·R となり、電圧の和が電源電圧になることを確かめましょう。" },
+          "check": { "kind": "observe" }
+        },
+        {
+          "env": "simulador",
+          "href": "simulador.html?ejemplo=divider",
+          "text": { "es": "En el Simulador, pon el polímetro en el punto medio: tiene que marcar la mitad de la pila.", "en": "In the Simulator, put the multimeter at the midpoint: it must read half the battery voltage.", "ja": "シミュレーターで中点にマルチメーターを当てると、電池電圧の半分を示すはずです。" },
+          "check": { "kind": "observe" }
+        },
+        {
+          "env": "traductor",
+          "href": "index.html?ejemplo=divisor&ir=2d",
+          "text": { "es": "Por último, mira cómo se monta en la protoboard y sigue la guía para hacerlo de verdad.", "en": "Finally, see how it is built on the breadboard and follow the guide to build it for real.", "ja": "最後にブレッドボードでの組み方を見て、ガイドに沿って実際に組み立てましょう。" },
+          "check": { "kind": "observe" }
+        }
+      ]
+    }
+  ]
+}

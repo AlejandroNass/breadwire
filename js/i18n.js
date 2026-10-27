@@ -982,6 +982,16 @@ export const DICT = {
     'Versión guardada.': 'Version saved.',    'No hay nada que guardar todavía: monta algo primero.': 'Nothing to save yet: build something first.',
     'No se ha podido guardar (el navegador no deja guardar más).': 'Could not save (the browser will not store any more).',
     'Esa versión ya no está.': 'That version is gone.',
+    /* lecciones guiadas (plan 06 · N-13) */
+    'Lecciones guiadas': 'Guided lessons',
+    'Un circuito, varios entornos y un paso a paso. Se guarda por dónde vas.':
+      'One circuit, several environments and step by step. It remembers where you are.',
+    '{n} pasos · {m} min': '{n} steps · {m} min',
+    'Paso {n} de {m}': 'Step {n} of {m}',
+    'Hecha': 'Done',
+    'Sin empezar': 'Not started',
+    'Repetir': 'Repeat',
+    'Cerrar la lección': 'Close the lesson',
     /* El grupo «Proyecto» del engranaje: guardar el proyecto en un
        archivo y abrirlo en otro equipo. La clave es la cadena española
        exacta, como todas. */

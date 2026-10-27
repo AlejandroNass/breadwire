@@ -783,6 +783,14 @@
     </div>
   </section>
 
+  <section class="lnd-tpls" id="lecciones" aria-labelledby="lndLesTitle">
+    <div class="lnd-tpls-txt">
+      <h2 class="lnd-h2" id="lndLesTitle">Lecciones guiadas</h2>
+      <p>Un circuito, varios entornos y un paso a paso. Se guarda por dónde vas.</p>
+    </div>
+    <div class="bw-les-list" id="lessonsList" hidden></div>
+  </section>
+
   <section class="lnd-tpls" id="plantillas" aria-labelledby="lndTplTitle">
     <div class="lnd-tpls-txt">
       <h2 class="lnd-h2" id="lndTplTitle">Plantillas</h2>
@@ -1108,6 +1116,7 @@
      que construya el panel ya en el idioma correcto. -->
 <script type="module">
   import { initTheme } from './js/theme.js';
+  import { mountLessonCard } from './js/lessons-ui.js';
   import { mountTemplates } from './js/templates.js';
   import './js/home-hero.js';
   import { t } from './js/i18n.js';
@@ -1134,6 +1143,11 @@
   /* Selector de plantillas. Si falla el índice (404, JSON roto) la portada
      sigue funcionando: las plantillas son un extra, no la puerta. */
   mountTemplates().catch(e => console.warn('[breadwire] plantillas:', e && e.message));
+  /* Lecciones guiadas (plan 06 · N-13): si el JSON no está o no trae
+     ninguna lección válida, la sección se queda oculta en vez de enseñar
+     una caja vacía. */
+  mountLessonCard(document.getElementById('lessonsList'))
+    .catch(e => console.warn('[breadwire] lecciones:', e && e.message));
 
   /* Enlace compartido (plan 06 · N-10): `home.html#p=…` trae el proyecto
      comprimido. Se aplica y se manda al entorno que toca; la portada no
