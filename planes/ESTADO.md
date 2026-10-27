@@ -21,8 +21,8 @@ manda el código y se anota.
 | Qué | Cuánto | Cómo se mide |
 | --- | --- | --- |
 | Páginas | **12** | `ls *.html` |
-| Suites | **77 · 1 665 comprobaciones · 0 fallos** | `node tools/test.js` (523 s) |
-| Sondas de navegador | **75 activas** (+2 de `dist/`) · **74 en verde** | `node tools/run-probes.cjs` |
+| Suites | **78 · 1 682 comprobaciones · 0 fallos** | `node tools/test.js` (553 s) |
+| Sondas de navegador | **76 activas** (+2 de `dist/`) · **75 en verde** | `node tools/run-probes.cjs` |
 | Paquete publicado | **263 ficheros** | `find dist -type f \| wc -l` |
 | Integrados del entorno digital | **119** con símbolo propio | `LAB_CHIPS` |
 | Plantillas | **22**: 4 digitales + 18 de los otros entornos | `ejemplos/index.json`, `ejemplos/entornos.json` |
