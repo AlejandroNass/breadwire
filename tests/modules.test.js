@@ -540,13 +540,15 @@ async function run() {
     assert.ok(!mp.cellInRect(0, 0, 2, 2));
     assert.equal(reload.module('board').modulesRect(9, 9).length, 9, 'la rejilla nunca pasa de 3 × 3');
 
-    /* El selector comparte el armazón desplegable con el menú Archivo. */
-    const pickPop = reload.get('#modPick [data-dd-pop]');
-    assert.equal(pickPop.hidden, true);
-    reload.get('#modPick [data-dd-btn]').fire('click');
-    assert.equal(pickPop.hidden, false, 'el selector de módulos se despliega');
-    reload.get('#modPick [data-dd-btn]').fire('click');
-    assert.equal(pickPop.hidden, true, 'el mismo botón lo vuelve a cerrar');
+    /* Desde IF-04 (plan 09) la cuadrícula de placas vive DENTRO del panel
+       «Placa», con el tamaño y los rieles: ya no hay un desplegable aparte
+       de «Módulos». Se comprueba que está ahí y que el panel se abre y se
+       cierra con su botón, que es el armazón compartido. */
+    assert.ok(reload.get('#sizePick [data-mod-grid]'), 'la cuadrícula de placas está en el panel «Placa»');
+    assert.ok(reload.get('#sizePick [data-mod-val]'), 'con su cifra dentro del panel');
+    assert.equal(reload.get('#sizePick [data-dd-pop]').hidden, true, 'el panel empieza cerrado');
+    /* Abrir y cerrar el panel se prueba en Chrome (`t-barra`, `t-a11y`):
+       aquí basta con que la cuadrícula esté donde tiene que estar. */
 
     const cfg = reload.module('configuration');
 

@@ -112,6 +112,10 @@ export function startMissions(opts = {}) {
   /* Se mira el modelo cada poco. Es una lectura de tres cosas; no toca el
      circuito ni fuerza un redibujado. */
   const timer = setInterval(() => {
+    /* Si la tarjeta ya no está en la página (la quitaron, o se navegó), se
+       para: un intervalo vivo es una fuga y, en las páginas simuladas de
+       las pruebas, deja el proceso abierto para siempre. */
+    if (card.isConnected === false) { clearInterval(timer); return; }
     const h = missionState();
     if (h.pila === hecho.pila && h.led === hecho.led && h.unidos === hecho.unidos) return;
     hecho = h;
@@ -121,8 +125,15 @@ export function startMissions(opts = {}) {
       setTimeout(cerrar, 900);
     }
   }, 400);
+  /* En Node (pruebas) un intervalo mantiene vivo el proceso aunque no haya
+     nada más que hacer; `unref` lo deja suelto. En el navegador no existe y
+     no pasa nada. */
+  if (timer && typeof timer.unref === 'function') timer.unref();
 
   card.querySelector('.bw-mis-x').addEventListener('click', ev => { ev.stopPropagation(); cerrar(); });
+  /* Al salir de la página, fuera: nadie quiere un intervalo corriendo
+     detrás de una pestaña que se va. */
+  window.addEventListener('pagehide', cerrar, { once: true });
   card.querySelector('.bw-mis-go').addEventListener('click', () => marcarVisto());
   if (opts.onGo2D) card.querySelector('.bw-mis-go').addEventListener('click', opts.onGo2D);
 
