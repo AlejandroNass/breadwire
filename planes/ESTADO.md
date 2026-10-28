@@ -21,8 +21,8 @@ manda el código y se anota.
 | Qué | Cuánto | Cómo se mide |
 | --- | --- | --- |
 | Páginas | **12** | `ls *.html` |
-| Suites | **78 · 1 682 comprobaciones · 0 fallos** | `node tools/test.js` (553 s) |
-| Sondas de navegador | **76 activas** (+2 de `dist/`) · **75 en verde** | `node tools/run-probes.cjs` |
+| Suites | **79 · 1 687 comprobaciones · 0 fallos** | `node tools/test.js` (519 s) |
+| Sondas de navegador | **77 activas** (+2 de `dist/`) · **76 en verde** | `node tools/run-probes.cjs` |
 | Paquete publicado | **263 ficheros** | `find dist -type f \| wc -l` |
 | Integrados del entorno digital | **119** con símbolo propio | `LAB_CHIPS` |
 | Plantillas | **22**: 4 digitales + 18 de los otros entornos | `ejemplos/index.json`, `ejemplos/entornos.json` |
@@ -365,6 +365,19 @@ no se pierde cobertura.
 
 ## 7. Registro de cambios
 
+- **2026-10-27 (noche, 12)**: **el sitio publicado no dejaba entrar, y era
+  grave**. Desde un ordenador sin caché, ni «Entrar» ni «Seguir sin cuenta»
+  hacían nada. Causa: `js/versions.js` y `js/lessons.js` estaban en el disco
+  pero **no en git**, así que Vercel publicó las páginas sin ellos; un `import`
+  con 404 deja la página **entera** sin JavaScript. Con ellos faltaban
+  `js/parts/catalog.js` + `catalog.json` (Simulador y ERC), `api/_lib/jwt.js`
+  (el bot, 500) y las cinco islas sin conectar: **trece archivos confirmados**.
+  Tres defensas nuevas: `tests/imports.test.js` (el grafo, y que cada archivo
+  esté en git), la misma comprobación en `tools/build-deploy.js` —que ahora
+  **aborta el despliegue**— y una puerta que no puede encerrar a nadie
+  (`t-puerta-rota` 9: el enlace marca desde un script clásico y `gate.js` deja
+  pasar a la tercera vuelta). Verificado en producción: las nueve páginas sin
+  un solo 404 y el recorrido puerta → portada → Simulador, entero.
 - **2026-10-27 (tarde, 11)**: **S3 cerrado**. La otra mitad era el ERC: nuevo
   código **`V_SUPPLY`** que compara la tensión de la fuente con el `vccmax` de la
   pieza (caza un 74HC alimentado con 9 V). El catálogo llega por `fetch` y

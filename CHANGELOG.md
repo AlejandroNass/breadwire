@@ -5,6 +5,39 @@ detallado —qué hace cada entorno, qué está probado, qué falta y qué está
 roto— está en **`planes/ESTADO.md`**; cómo funciona por dentro, en
 `docs/PROYECTO.md`; las reglas para tocar el código, en `AGENTS.md`.
 
+## 27 de octubre de 2026 · el sitio publicado se quedaba sin JavaScript
+
+**Esto fue un fallo grave y en producción.** Desde cualquier ordenador que no
+tuviera la web en la caché, no se podía entrar: ni «Entrar» ni «Seguir sin
+cuenta» hacían nada. Desde el móvil sí funcionaba, porque servía el JavaScript
+viejo de la caché del service worker.
+
+La causa: `js/versions.js` y `js/lessons.js` **existían en el disco pero nunca
+se confirmaron en git**. Vercel compila desde el repositorio, así que publicó
+las páginas sin ellos. Un `import` que recibe un 404 no rompe sólo ese archivo:
+**deja la página entera sin JavaScript**, porque el módulo de la página no llega
+a ejecutarse. Sin ese script no había listener en los botones ni marca de
+puerta, y `js/gate.js` devolvía a `login.html` una y otra vez.
+
+Lo mismo pasaba con `js/parts/catalog.js` y `catalog.json` (Simulador y ERC),
+con `api/_lib/jwt.js` (el bot daba 500) y con las cinco islas que aún no carga
+ninguna página. Se confirmaron los trece archivos.
+
+Y para que no vuelva a pasar, tres defensas:
+
+- **`tools/imports.cjs`** recorre el grafo real de cada página —script, hoja,
+  `import`, `import()` y los `require` de `api/`, resolviendo el `importmap` de
+  three— y `tests/imports.test.js` comprueba que no falte ninguno **y que cada
+  uno esté en git**, que es justo lo que falló.
+- **`tools/build-deploy.js`** hace la misma comprobación sobre `dist/` y **falla
+  el despliegue** en vez de publicar páginas muertas.
+- **La puerta ya no puede encerrar a nadie**: «Seguir sin cuenta» pone su marca
+  desde un script clásico que no depende de ningún módulo, y `js/gate.js` cuenta
+  los rebotes de la pestaña y a la tercera deja pasar.
+
+Pruebas: `tests/imports.test.js` (5) y `tools/t-puerta-rota.cjs` (9, corta los
+módulos a propósito y comprueba que se entra igual).
+
 ## 27 de octubre de 2026 · la ficha de la pieza (plan 03 · S3)
 
 Al seleccionar una pieza en el Simulador, su panel enseña ahora la hoja de
