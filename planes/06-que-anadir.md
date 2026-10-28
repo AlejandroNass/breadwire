@@ -161,13 +161,14 @@ no hay forma de romper las simulaciones que hoy funcionan.
 
 **Lo que queda, en orden — corregido al mirar el motor:**
 
-1. **El símbolo y `DEVICES`, juntos.** El plan decía «primero el transitorio»,
-   y no puede ser: `buildNets` saca los nodos de cada pieza a partir de
-   `DEVICES` (`{ pins: 8, prefix: 'U', … }`), así que sin la entrada en
-   `DEVICES` el 555 no tiene patas que resolver. Y al revés tampoco: `DEVICES`
-   sin símbolo deja una pieza en la paleta que no se puede dibujar. Los dos a la
-   vez, y la paleta **no** lo enseña hasta que simule (que se pueda poner y no
-   haga nada es peor que no poder ponerlo).
+1. ~~**El símbolo y `DEVICES`, juntos.**~~ **Hecho el 28 oct.** `DEVICES.ne555`
+   (8 patas, prefijo `U`) y `SYM.ne555` (caja de integrado con las ocho en el
+   orden del DIP: 1–4 a la izquierda de arriba abajo, 5–8 a la derecha de abajo
+   arriba). `ne555-symbol.test.js` 9: el modelo y el dibujo coinciden en patas,
+   `pinsOf()` las enumera, el símbolo se pinta con su «555» y **no está en la
+   paleta** — se comprueba leyendo la lista `PALETTE` de `app.js`.
+   La pieza ya se puede crear por archivo (`addComp(c, 'ne555', …)`) y guardar;
+   lo que no hace todavía es simular.
 2. **Enchufarlo a `transient.js`**: una llamada por paso con las tensiones del
    paso anterior, y `OUT`/`DISCH` como dos fuentes de tensión. Prueba de node:
    fuente + R1 + R2 + C oscilando a lo que dice `astable()`.

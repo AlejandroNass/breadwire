@@ -196,6 +196,21 @@ export function compBox(comp) {
   return { x: comp.x - w / 2, y: comp.y - h / 2, w, h };
 }
 
+/* El 555 (plan 06 · N-17). Caja de integrado con las ocho patas en el
+   orden del DIP: 1–4 por la izquierda de arriba abajo (GND, TRIG, OUT,
+   RESET) y 5–8 por la derecha de abajo arriba (CTRL, THRESH, DISCH, VCC).
+   Todavía no simula: está aquí para poder montarlo y, cuando el modelo
+   entre en el transitorio, no tener que tocar el dibujo. */
+SYM.ne555 = {
+  pins: [[-38, -30], [-38, -10], [-38, 10], [-38, 30], [38, 30], [38, 10], [38, -10], [38, -30]],
+  box: { x: -28, y: -42, w: 56, h: 84 },
+  body: () => `
+    <path class="lead" d="M-38-30h10M-38-10h10M-38 10h10M-38 30h10M28-30h10M28-10h10M28 10h10M28 30h10"/>
+    <rect class="body" x="-28" y="-42" width="56" height="84" rx="3"/>
+    <path class="sym-mark" d="M-20-34a4 4 0 1 0 8 0"/>
+    <text x="0" y="4" text-anchor="middle" font-size="13" font-weight="600" fill="currentColor">555</text>`
+};
+
 export function symbolMarkup(comp) {
   const def = SYM[comp.type];
   if (!def) return '';

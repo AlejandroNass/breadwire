@@ -32,6 +32,12 @@ export const DEVICES = {
   inductor: { pins: 2, prefix: 'L', unit: 'H', def: 10e-3, label: 'Bobina' },
   fgen: { pins: 2, prefix: 'G', unit: 'V', def: 5, label: 'Generador de funciones' },
   meter: { pins: 2, prefix: 'XMM', unit: '', def: 0, label: 'Polímetro' },
+  /* El 555 (plan 06 · N-17). Ocho patas, sin valor propio: lo que define su
+     comportamiento son las R y C de fuera. **No está en la paleta a
+     propósito**: se puede montar por archivo y por prueba, pero no
+     ofrecerlo en pantalla hasta que el transitorio lo simule — una pieza
+     que se pone y no hace nada es peor que no poder ponerla. */
+  ne555: { pins: 8, prefix: 'U', unit: '', def: 0, label: 'Temporizador 555' },
   /* Entorno «Análisis de circuitos» (análisis fasorial): fuentes de
      alterna como fasor (magnitud y fase) e impedancia genérica R + jX.
      El Simulador no las pone en su paleta ni las resuelve. */
