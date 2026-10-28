@@ -37,21 +37,34 @@ Hecho: `api/_lib/jwt.js` verifica el token de Supabase (HS256, caducidad, rol
 `authenticated`; rechaza `alg: none`, firmas ajenas y tokens anónimos) y
 `api/bot.js` cuenta por usuario si llega un token válido y por IP si no.
 
+**Hecho el 27 oct: el cliente ya manda el token.**
+
+- `session.token()` (`js/auth/session.js`) es ahora API pública: devuelve el
+  `access_token` de Supabase o `null`.
+- `createProxyCall({ getToken })` (`js/bot/client.js`) añade
+  `Authorization: Bearer …` cuando hay token, y **pide el token en cada
+  llamada** (no una vez al crear el proxy), así que un token renovado se usa.
+  Si pedirlo falla, la llamada sigue sin cabecera y el servidor cuenta por IP,
+  como antes.
+- El panel lo enchufa: `createProxyCall({ context, getToken: () => session.token() })`.
+
 **Lo que falta**:
 
-1. Que el panel mande `Authorization: Bearer <sesión>`. Hoy `js/bot/` no manda
-   nada, así que **la cuota por usuario nunca se ejerce**: todo el mundo cuenta
-   por IP. Son unas 20 líneas en `js/bot/run.js` o `panel.js`, leyendo la
-   sesión de `js/auth/session.js` cuando exista.
-2. `SUPABASE_JWT_SECRET` en Vercel (del dueño).
-3. Historial de conversaciones en `bot_threads(user, project_id, messages
-   jsonb)`, con RLS por dueño. Requiere una migración nueva (`0003`).
-4. **Prueba**: un test de `jwt.js` con tokens firmados de mentira (válido,
-   caducado, `alg: none`, firma ajena, anónimo) y una sonda que compruebe que
-   con sesión el proxy recibe la cabecera.
+1. **`SUPABASE_JWT_SECRET` en Vercel** (del dueño). Sin esa variable
+   `jwt.js` no cree ningún token y todo sigue contando por IP. **Hasta que se
+   ponga, la cuota por usuario está escrita y probada pero no se ejerce.**
+2. Historial de conversaciones en `bot_threads(user, project_id, messages
+   jsonb)`, con RLS por dueño. Requiere una migración nueva (`0003`). Es una
+   función aparte, no la cuota.
+
+**Pruebas**: `tests/jwt.test.js` 12 (token válido, caducado, `alg: none`, firma
+ajena, anónimo, basura, sin secreto, y la cabecera con o sin `Bearer`) y
+`tests/bot-auth.test.js` 8 (con sesión sale la cabecera; sin sesión, no; si
+falla, la llamada sigue; y el token se pide en cada llamada).
 
 **Aceptación**: con sesión, el límite es por usuario y dos personas detrás de la
-misma IP no se lo comen entre ellas; sin sesión, se sigue contando por IP.
+misma IP no se lo comen entre ellas; sin sesión, se sigue contando por IP. La
+mitad del cliente está hecha y probada; la del servidor ya lo estaba.
 
 ## B-10 · Modo sin conexión (WebLLM)
 

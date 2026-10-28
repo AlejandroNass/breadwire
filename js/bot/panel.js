@@ -16,6 +16,7 @@ import { T } from '../design/i18n.js';
 import { lang } from '../i18n.js';
 import { runAssistant } from './run.js';
 import { createProxyCall } from './client.js';
+import { session } from '../auth/session.js';
 import { applyAnalog, applyDigital, currentNetlist } from './apply.js';
 import { currentFacts, readDigitalTable } from './facts.js';
 import { track } from '../metrics.js';
@@ -248,7 +249,10 @@ export function createBotPanel() {
     try { context.facts = currentFacts({ netlist }); } catch (_) { /* sin datos */ }
     try {
       const [catalog, deps] = await Promise.all([loadCatalog(), loadDeps()]);
-      const proxy = createProxyCall({ context });
+      /* Con sesión, la cuota se cuenta por usuario; sin ella, por IP
+         (plan 04 · B-11). `session.token()` devuelve null si no hay
+         cuenta, y entonces no se manda la cabecera. */
+      const proxy = createProxyCall({ context, getToken: () => session.token() });
       const call = async (messages, attempt) => {
         if (attempt > 1) status.textContent = T('Comprobando y corrigiendo (intento {n} de 3)…', { n: attempt });
         return proxy(messages, attempt);

@@ -21,7 +21,7 @@ manda el código y se anota.
 | Qué | Cuánto | Cómo se mide |
 | --- | --- | --- |
 | Páginas | **12** | `ls *.html` |
-| Suites | **82 · 1 718 comprobaciones · 0 fallos** | `node tools/test.js` (561 s) |
+| Suites | **84 · 1 742 comprobaciones · 0 fallos** | `node tools/test.js` (≈560 s) |
 | Sondas de navegador | **83 activas** (+2 de `dist/`) · **82 en verde** | `node tools/run-probes.cjs` |
 | Paquete publicado | **263 ficheros** | `find dist -type f \| wc -l` |
 | Integrados del entorno digital | **119** con símbolo propio | `LAB_CHIPS` |
@@ -77,6 +77,7 @@ no está en esta tabla.
 | **Barra de la protoboard corta y con atajos**: una frase de 6 palabras (el detalle al `title`) y G/C/F/L en 2D, G/F/L en 3D, con su tecla en el tooltip | `js/protoboard/highlighting.js`, `main.js`, `configuration.js` | **`status-text.test.js` 7 · `t-atajos` 15** |
 | **Barra de la protoboard agrupada**: «Placa» (tamaño, nº de placas y rieles dentro), «Montaje» y «Editar»; 6 controles visibles a 1366 px en el 2D y 5 en el 3D, sin jerga | `js/protoboard/module-picker.js`, `configuration.js`, `css/theme.css` | **`t-barra` 22** |
 | **Primeros pasos en el esquema**: globo con tres misiones (pila, LED, unirlos) que se marcan solas por hechos del modelo y se van al montarlo | `js/missions.js`, `js/editor/main.js` | **`t-misiones` 16** |
+| **Cuota del asistente por usuario**: el panel manda `Authorization: Bearer` con la sesión y el proxy cuenta por usuario en vez de por IP | `js/auth/session.js` (`token()`), `js/bot/client.js`, `js/bot/panel.js` | **`jwt.test.js` 12 · `bot-auth.test.js` 8** |
 | Exportar a SPICE y a KiCad | `js/design/export.js` | `design.test.js` |
 | Proyecto guiado paso a paso | `js/design/guide.js` | `design.test.js` |
 | Diagnóstico «¿Por qué no funciona?» en cinco preguntas | `js/design/diagnose.js` | `t-shopping` |
@@ -188,7 +189,7 @@ dentro. Los planes 01, 02 y 05 se borraron por cerrados (§5).
 | Plan | Qué queda | Nº | Estado de cada una |
 | --- | --- | --- | --- |
 | **03** · PCBX, Tinkercad, Schematik | T1 galería pública · T4 clases · T5 insertar en otra web · R5 PCB de una cara | **4** | T1 ◑ · T4 ❌ · T5 ◑ (sólo decisión) · R5 ❌ |
-| **04** · el asistente | el banco con claves reales · B-11 cuota · B-10 WebLLM · B-12 más tipos de proyecto | **4** | banco (tuyo) · B-11 ◑ · B-10 ❌ · B-12 ❌ |
+| **04** · el asistente | el banco con claves reales · B-11 cuota · B-10 WebLLM · B-12 más tipos de proyecto | **4** | banco (tuyo) · B-11 ◑ (cliente hecho; falta el secreto en Vercel) · B-10 ❌ · B-12 ❌ |
 | **06** · qué añadir | A: N-03, N-06 · B: N-17, N-07, N-08, N-12, N-09 · C: N-02, N-14, N-16 | **10** | 4 con el módulo ya escrito y sin conectar · N-06 ◑ · N-07 ◑ (selector hecho, falta dibujar la placa) · 3 a largo plazo |
 | **07** · escalabilidad | E-01 carga · E-02 caché · E-05 Supabase · E-06 partir `translator.js` · E-07 tipos | **5** | E-01 🔴 · E-02 ◑ · E-05 ◑ (tuyo) · E-06 ❌ · E-07 ◑ (decisión) |
 | **08** · competencia | C-10 corriente en 3D | **1** | ◑: el dato llega calculado, falta la vista |
@@ -371,6 +372,16 @@ no se pierde cobertura.
 
 ## 7. Registro de cambios
 
+- **2026-10-27 (noche, 18)**: **B-11, la mitad del cliente**. El panel del
+  asistente ya manda `Authorization: Bearer <sesión>`: `session.token()` es API
+  pública y `createProxyCall({ getToken })` pide el token **en cada llamada**
+  (un token renovado se usa; si falla, se sigue sin cabecera y se cuenta por
+  IP, como antes). Con eso, el servidor —que ya lo sabía hacer— cuenta la cuota
+  **por usuario** y dos personas tras la misma IP dejan de comerse el límite.
+  Y `api/_lib/jwt.js`, que es seguridad y **no tenía ni una prueba**, ya tiene
+  las suyas: `jwt.test.js` 12 (caducado, `alg: none`, firma ajena, anónimo,
+  basura, sin secreto) y `bot-auth.test.js` 8. **Sigue ◑**: falta poner
+  `SUPABASE_JWT_SECRET` en Vercel (dueño); hasta entonces no se ejerce.
 - **2026-10-27 (noche, 17)**: **IF-03 cerrado**. Al entrar al esquema ya no se
   abre el tutorial modal de siete pantallas: sale un **globo pequeño** con tres
   misiones —pila (B), LED (L) y unirlos (W)— que **se marcan solas por hechos del

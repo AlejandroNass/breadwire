@@ -204,8 +204,22 @@ export function createSession(resolveClient) {
     return () => listeners.delete(cb);
   }
 
+  /* El token de la sesión, para lo que tiene que demostrar quién es ante
+     el servidor (plan 04 · B-11: la cuota del asistente se cuenta por
+     usuario cuando llega esta cabecera). Devuelve null si no hay sesión o
+     si el SDK no está: quien llame sigue sin ella. */
+  async function token() {
+    await ready();
+    if (!client) return null;
+    try {
+      const { data } = await client.auth.getSession();
+      return (data && data.session && data.session.access_token) || null;
+    } catch (_) { return null; }
+  }
+
   return {
     ready,
+    token,
     signInWithGoogle,
     signInWithEmail,
     signOut,

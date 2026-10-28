@@ -5,6 +5,29 @@ detallado —qué hace cada entorno, qué está probado, qué falta y qué está
 roto— está en **`planes/ESTADO.md`**; cómo funciona por dentro, en
 `docs/PROYECTO.md`; las reglas para tocar el código, en `AGENTS.md`.
 
+## 27 de octubre de 2026 · la cuota del asistente, por usuario (plan 04 · B-11)
+
+El servidor sabía contar la cuota **por usuario** si llegaba un token, y por IP
+si no. Pero el panel no mandaba nada, así que la cuota por usuario no se ejercía
+nunca: dos personas detrás de la misma red se comían el límite la una a la otra.
+
+Ahora el panel manda `Authorization: Bearer <sesión>`:
+
+- `session.token()` es API pública y devuelve el token de Supabase (o `null`).
+- El token se pide **en cada llamada**, no una vez al crear el proxy: así un
+  token renovado se usa. Si pedirlo falla, la llamada sigue sin cabecera y el
+  servidor cuenta por IP, como antes.
+
+Y una deuda que había debajo: **`api/_lib/jwt.js` es seguridad y no tenía ni una
+prueba**. Ya tiene 12: token válido, caducado, `alg: none` (el ataque de
+manual), firma de otro secreto, anónimo, basura, sin secreto configurado, y la
+cabecera con o sin `Bearer`. Más 8 del cliente (`bot-auth.test.js`).
+
+**Ojo**: sigue a medias a propósito. Sin `SUPABASE_JWT_SECRET` en Vercel,
+`jwt.js` no cree ningún token y todo sigue contando por IP. Hasta que esa
+variable esté puesta, la cuota por usuario está escrita y probada pero **no se
+ejerce**.
+
 ## 27 de octubre de 2026 · primeros pasos en el esquema (plan 09 · IF-03)
 
 Al entrar al esquema se abría el **tutorial modal de siete pantallas**, antes de
