@@ -1,7 +1,8 @@
 # Estado de breadwire
 
-Fecha: **28 de octubre de 2026** · Versión **1.0.0-beta.4** · `master` en
-`0fe7762` (96 commits) · publicado en <https://breadwire-beta.vercel.app>
+Fecha: **28 de octubre de 2026** · Versión **1.0.0-beta.4** · último cierre con
+código: `74b9d8d` (N-17, el 555) · publicado en
+<https://breadwire-beta.vercel.app>
 
 **Este es el documento de referencia del proyecto.** Dice qué está hecho y con
 qué prueba, qué código hay escrito pero todavía no se usa, qué falta, qué
