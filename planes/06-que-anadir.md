@@ -159,12 +159,24 @@ estaba**, que es justo lo que hace que oscile—. Probado con
 Se hizo aparte del motor a propósito: así se puede probar entero sin simulador y
 no hay forma de romper las simulaciones que hoy funcionan.
 
-**Lo que queda, en orden**:
-1. **Enchufarlo a `transient.js`**: una llamada por paso con las tensiones del
+**Lo que queda, en orden — corregido al mirar el motor:**
+
+1. **El símbolo y `DEVICES`, juntos.** El plan decía «primero el transitorio»,
+   y no puede ser: `buildNets` saca los nodos de cada pieza a partir de
+   `DEVICES` (`{ pins: 8, prefix: 'U', … }`), así que sin la entrada en
+   `DEVICES` el 555 no tiene patas que resolver. Y al revés tampoco: `DEVICES`
+   sin símbolo deja una pieza en la paleta que no se puede dibujar. Los dos a la
+   vez, y la paleta **no** lo enseña hasta que simule (que se pueda poner y no
+   haga nada es peor que no poder ponerlo).
+2. **Enchufarlo a `transient.js`**: una llamada por paso con las tensiones del
    paso anterior, y `OUT`/`DISCH` como dos fuentes de tensión. Prueba de node:
    fuente + R1 + R2 + C oscilando a lo que dice `astable()`.
-2. El símbolo y la caja en `symbols.js`, y la entrada en `DEVICES`.
 3. El panel de la pieza con las cuentas de `ne555.js` (frecuencia y ciclo).
+
+**Trampa para el que siga**: `DEVICES.pins` es un **número**, no una lista de
+nombres; los nombres de las patas salen de `pinsOf()`. Y la paleta del Simulador
+se construye recorriendo `DEVICES`, así que meter el 555 ahí lo hace aparecer
+aunque no sepa simular: hay que ocultarlo de la paleta hasta el paso 2.
 
 **Aceptación**: se monta el astable con R1, R2 y C, se pulsa simular y la salida
 oscila a la frecuencia que dicen las fórmulas.
