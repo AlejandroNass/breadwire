@@ -43,20 +43,31 @@ son **puros** y se prueban en Node sin DOM; documentación viva.
 
 ## E-01 · Adelgazar la carga
 
-**Estado: 🔴 sin empezar.** Es la tarea más rentable de las cinco.
+**Estado: ◑ — empezada el 28 oct por la parte que no toca los diccionarios.**
 
-- **Por idioma**: partir `js/i18n.js` en `i18n-en.js` (que ya casi existe como
-  `DICT.en`) y cargar cada diccionario bajo demanda. El español es la
-  identidad y no necesita fichero. **Ahorro ≈ 100 KB por página.**
-- **Sacar el JS de `protoboard3d.html`** a `js/protoboard3d/*.js`: así se
-  cachea, se puede minificar y deja de duplicar funciones.
-- **Carga diferida**: Blockly sólo al abrir la pestaña Bloques; Three.js sólo al
-  abrir 3D; el catálogo de 119 integrados sólo al abrir el laboratorio.
+**Hecho: Blockly ya no viaja con la página.** `digital.html` lo cargaba con un
+`<script>` en el `<head>`: **1,1 MB** que se descargaban todos, también quien
+nunca abría un bloque. Ahora lo pide `js/digital/arduino/ide.js` la primera vez
+que se pulsa «Bloques», con la promesa guardada para no pedirlo dos veces, y el
+propio IDE ya sabía decir «no se pudo cargar» si falla. Medido con las
+`performance entries` en localhost (sin comprimir): `digital.html` pasa de
+**≈3,3 MB a 2,2 MB**. Lo vigila `t-blocks`: comprueba que **no** está al cargar y
+que **sí** está al abrir el taller.
+
+**Lo que queda, y por qué no se ha hecho hoy:**
+
+- **Por idioma** (lo más rentable): `js/i18n-ja.js` son **230 KB en todas las
+  páginas**, también con la interfaz en español, y `js/i18n.js` otros 224. La
+  página más ligera hoy pesa 1,1 MB y 454 KB son diccionarios. **Está bloqueado
+  por coordinación, no por dificultad**: `js/i18n.js` y `js/i18n-ja.js` los tiene
+  la otra mano en vuelo (la portada nueva). Se hace cuando los suelte.
+- **Sacar el JS de `protoboard3d.html`** a `js/protoboard3d/*.js`.
+- **`protoboard3d.html` es la más pesada: 2,4 MB**, y 1,2 son `three.js` cargado
+  de entrada. Se puede pedir después del primer pintado.
 - **Minificar** en `build-deploy.js` (hoy sólo se ofusca `translator.js`).
-  `esbuild` como dependencia de desarrollo: no cambia el modo «sin
-  compilación» del desarrollo, sólo el paquete.
-- **Aceptación**: Lighthouse móvil ≥ 80 en `home.html` e `index.html`; primera
-  carga de `index.html` < 1 MB transferido.
+- **Aceptación** (sigue pendiente): Lighthouse móvil ≥ 80 en `home.html` e
+  `index.html`; primera carga de `index.html` < 1 MB. Hoy `index.html` son
+  **1,4 MB** y no baja de 1 MB sin los diccionarios.
 
 **Ojo**: toca las 12 páginas. Se hace **con el árbol commiteado** para poder
 volver atrás, y con `t-visual` en verde para saber si se ha movido algo.
@@ -125,3 +136,9 @@ tipar bien.
   contradecían (una daba E-01 como 🔴 y otra como ❌). Medidas actualizadas:
   `translator.js` 2 981 líneas / 128 KB, `protoboard3d.html` 3 218 / 164 KB,
   diccionarios 188 + 192 KB, `docs/PROYECTO.md` 571 líneas.
+- **2026-10-28**: E-01 empezada por la parte segura — **Blockly fuera de la
+  primera carga** de `digital.html` (−1,1 MB, de ≈3,3 a 2,2 MB medidos). Pesos
+  reales de hoy: `digital` 2 235 KB · `index` 1 430 · `simulador` 1 116 ·
+  `protoboard3d` 2 439 (1 243 de `three.js`) · `home` 1 632. Los diccionarios
+  (224 + 230 KB) son el siguiente bocado y esperan a que la otra mano suelte
+  `js/i18n.js`.

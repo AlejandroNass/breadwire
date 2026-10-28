@@ -180,8 +180,31 @@ export function createIde(env) {
   const editorEl = q('.ide-editor');
   let bws = null;
 
-  function ensureBlockly() {
-    if (!window.Blockly) return false;
+  /* ---------- el taller de bloques pesa 1,1 MB ----------
+     Plan 07 · E-01: Blockly **no** se descarga con la página. Antes había un
+     `<script src="./vendor/blockly/blockly.min.js">` en `digital.html` y lo
+     bajaba todo el mundo, también quien nunca abre un bloque. Ahora se pide
+     la primera vez que se pulsa «Bloques» y se recuerda la promesa: dos
+     pulsaciones seguidas no lo piden dos veces. */
+  let blocklyPedido = null;
+  function cargarBlockly() {
+    if (window.Blockly) return Promise.resolve(true);
+    if (!blocklyPedido) {
+      blocklyPedido = new Promise(ok => {
+        const s = document.createElement('script');
+        s.src = './vendor/blockly/blockly.min.js';
+        s.onload = () => ok(!!window.Blockly);
+        /* Sin red o con el archivo roto: se dice en la consola del IDE, no
+           se deja la pestaña en blanco. */
+        s.onerror = () => ok(false);
+        document.head.appendChild(s);
+      });
+    }
+    return blocklyPedido;
+  }
+
+  async function ensureBlockly() {
+    if (!window.Blockly && !(await cargarBlockly())) return false;
     if (!window.__bwBlocksDefined) {
       window.Blockly.defineBlocksWithJsonArray(blockDefs());
       window.__bwBlocksDefined = true;
@@ -217,8 +240,8 @@ export function createIde(env) {
     ta.dispatchEvent(new Event('input'));
   }
 
-  function setBlocksMode(on) {
-    if (on && !ensureBlockly()) {
+  async function setBlocksMode(on) {
+    if (on && !(await ensureBlockly())) {
       stateEl.textContent = t('No se pudo cargar el editor de bloques.');
       return;
     }

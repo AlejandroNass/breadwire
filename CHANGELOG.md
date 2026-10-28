@@ -5,6 +5,25 @@ detallado —qué hace cada entorno, qué está probado, qué falta y qué está
 roto— está en **`planes/ESTADO.md`**; cómo funciona por dentro, en
 `docs/PROYECTO.md`; las reglas para tocar el código, en `AGENTS.md`.
 
+## 28 de octubre de 2026 · el entorno digital, 1,1 MB más ligero (plan 07 · E-01)
+
+`digital.html` cargaba **Blockly con la página**: 1,1 MB que se descargaban
+todos, también quien nunca iba a abrir un bloque. Ahora lo pide el IDE la
+primera vez que se pulsa **Bloques**, y sólo entonces. La página pasa de **≈3,3 MB
+a 2,2 MB** de primera carga.
+
+No hubo que inventar nada: el IDE ya comprobaba si Blockly estaba y sabía decir
+«No se pudo cargar el editor de bloques» si faltaba; sólo que nunca faltaba,
+porque el `<script>` del `<head>` lo traía siempre.
+
+Lo vigila `tools/t-blocks.cjs`, que ahora comprueba las dos cosas: que **no**
+está al cargar la página y que **sí** está al abrir el taller. Si alguien
+devuelve el `<script>` al HTML, la sonda lo dice.
+
+Lo que sigue pesando son los diccionarios —**224 + 230 KB en todas las
+páginas**, también con la interfaz en español—. Ese trozo espera a que la otra
+mano suelte `js/i18n.js`, que está en vuelo con la portada nueva.
+
 ## 28 de octubre de 2026 · el 555, cableado de verdad (plan 06 · N-19)
 
 Con **R1, R2 y C puestas en el montaje**, el 555 ya no es una caja negra: dentro

@@ -251,7 +251,7 @@ Ordenado por lo que rinde. Cada uno tiene su diseño en el plan que se cita.
 | Corriente en el 3D y brillo del LED en el Traductor | 08 · C-10 · 09 · IF-08 | días | Toca `translator.js` y `js/protoboard/`: con sus 36 pruebas delante |
 | IF-02 · esqueleto común de las 12 páginas | 09 | semanas | Hay 5 clases de cabecera distintas; unificarlas es el primer paso |
 | IF-06 · el 3D como escaparate (cámara automática + captura PNG) | 09 | días | Es el momento «guau» y hoy hay que ir a buscarlo |
-| E-01 · adelgazar la carga | 07 | días | Los diccionarios (188 KB + 192 KB) se cargan siempre |
+| E-01 · adelgazar la carga | 07 | días | ◑ empezada: Blockly ya no viaja con `digital.html` (−1,1 MB). Lo que más pesa ahora son los diccionarios (224 + 230 KB en **todas** las páginas), y eso espera a que la otra mano suelte `js/i18n.js` |
 | E-06 · partir `translator.js` | 07 | semanas | Exige congelar antes los 60 casos como *golden* |
 | R5 · PCB de una cara | 03 | semanas | Base en `js/pcb/board.js` |
 
@@ -270,6 +270,7 @@ Lo que hoy está mal y se sabe. Comprobado, no supuesto.
 | Qué | Cómo se ve | Qué haría falta |
 | --- | --- | --- |
 | **`t-visual` en rojo (16 de 16)** | Las referencias PNG se grabaron con otro Chrome; difieren al ~99,9 % **también en seis páginas que nadie ha tocado** (simulador 99,85 %, digital 99,96 %). Regenerarlas da 0,00 % en la pasada siguiente, así que el CSS está bien: es rasterizado | `BW_VISUAL_UPDATE=1 node tools/t-visual.cjs` y commitear los 16 PNG. **No se hizo el 27 oct** porque otra sesión tenía CSS en vuelo y habría bendecido trabajo a medias |
+| **El disco del equipo llegó a 0 MB libres** (28 oct) | La batería completa pasó de 10 a 25 minutos sin cambiar una línea de código, `t-buttons-digital` parecía colgada y el propio asistente no podía escribir. Es el síntoma que ya avisaba `AGENTS.md` §7, pero por la puerta grande | Mirar `df` **antes** de creer que un test se ha vuelto lento. Con 20 MB libres Chrome ya no arranca |
 | **1 029 líneas que nadie usa** (§2) | Están en el paquete publicado | Conectarlas o borrarlas. Las cuatro islas de `js/digital/` no las nombra ninguna página |
 | **La interfaz sale en inglés por defecto** | `DEFAULT_LANG = 'en'`. Un alumno con el navegador limpio ve «Welcome to breadwire» | Decidir si el defecto pasa a `es`. Son `js/i18n.js` más el guion del `<head>` de las 12 páginas |
 | **`0002` sin aplicar** | `classes`, `class_members` y `reports` dan 404 `PGRST205` | Correr el SQL (§3.1) |
@@ -401,6 +402,18 @@ no se pierde cobertura.
 
 ## 7. Registro de cambios
 
+- **2026-10-28 (tarde)**: **E-01 empezada: Blockly fuera de la primera carga.**
+  `digital.html` lo traía con un `<script>` en el `<head>` y eran **1,1 MB** para
+  todo el mundo, también para quien nunca abre un bloque. Ahora lo pide el IDE la
+  primera vez que se pulsa «Bloques» (promesa guardada, y el propio IDE ya sabía
+  decir «no se pudo cargar»). `digital.html` pasa de **≈3,3 MB a 2,2 MB**,
+  medido con las `performance entries`. `t-blocks` 11: comprueba que **no** está
+  al cargar y que **sí** está al abrir el taller, así que si alguien devuelve el
+  `<script>` al HTML se entera.
+  Lo que sigue pesando son los **diccionarios: 224 + 230 KB en todas las
+  páginas**; ese bocado espera a que la otra mano suelte `js/i18n.js`, que está
+  en vuelo con la portada nueva. Pesos de hoy: digital 2 235 KB · index 1 430 ·
+  simulador 1 116 · protoboard3d 2 439 (1 243 de three.js) · home 1 632.
 - **2026-10-28 (mediodía)**: **N-19 cerrado: el 555 cableado.** Con TRIG, THRESH
   y DISCH puestas, el 555 es el de verdad: comparadores y biestable dentro del
   bucle del transitorio y el **condensador de fuera cargándose entre Vcc/3 y

@@ -30,7 +30,14 @@ function check(name, cond, info) {
   await page.goto(BASE + '/digital.html', { waitUntil: 'load' });
   await page.waitForTimeout(1500);
 
-  check('Blockly se carga en la página', await page.evaluate(() => typeof window.Blockly === 'object'));
+  /* Plan 07 · E-01: Blockly pesa 1,1 MB y **no** viaja con la página. Se pide
+     la primera vez que se abre el taller, así que aquí tiene que NO estar. Si
+     alguien vuelve a poner el `<script>` en `digital.html`, esto lo dice. */
+  const antes = await page.evaluate(() => ({
+    blockly: typeof window.Blockly,
+    pedido: [...document.querySelectorAll('script[src]')].some(s => /blockly/.test(s.src))
+  }));
+  check('Blockly no se descarga con la página', antes.blockly === 'undefined' && !antes.pedido, antes);
 
   await page.click('#tabIde');
   await page.waitForTimeout(800);
@@ -45,6 +52,8 @@ function check(name, cond, info) {
 
   await page.click('[data-ide="vblocks"]');
   await page.waitForTimeout(1800);
+
+  check('y aparece al abrir el taller', await page.evaluate(() => typeof window.Blockly === 'object'));
 
   const taller = await page.evaluate(() => {
     const box = document.querySelector('[data-ide="blocks"]');
