@@ -108,6 +108,30 @@ paso, cada una con su captura y la pieza nueva encendida.
 
 ### N-17 · El 555
 
+**Estado: ❌ sin conectar, con la matemática ya probada (28 oct).**
+
+`js/parts/ne555.js` tiene las fórmulas del astable y del monoestable, el diseño
+inverso y un modelo de comportamiento en el tiempo. Hasta hoy **no lo tocaba
+ninguna prueba**; ahora sí: `ne555.test.js` 10 comprueba las cuentas contra la
+hoja de datos (4 809 Hz con 1 kΩ + 1 kΩ + 100 nF), que el diseño inverso vuelve
+a dar lo pedido, que el ciclo nunca baja del 50 % y que el condensador se queda
+entre Vcc/3 y 2·Vcc/3.
+
+**Lo que falta, y es motor**: meter el 555 dentro del solucionador
+(`js/sim/solver.js`) como un elemento con **estado** —dos comparadores, un
+biestable y un transistor de descarga—. El solucionador de hoy resuelve un punto
+de trabajo en continua iterando; el 555 necesita que el estado sobreviva entre
+pasos de tiempo, así que el sitio natural es `js/sim/transient.js`, no el
+`simulate()` de continua.
+
+**Decisión pendiente antes de escribirlo**: ¿el 555 es una **pieza** del
+Simulador (símbolo de 8 patas, se cablea como cualquier otra) o un **módulo** de
+`js/digital/lib.js`? La pieza es lo que espera un alumno; el módulo es mucho más
+barato. Recomendación: pieza, y el modelo dentro del transitorio.
+
+**Aceptación**: se monta el astable con R1, R2 y C, se pulsa simular y la salida
+oscila a la frecuencia que dicen las fórmulas.
+
 - **Lo que hay**: `js/parts/ne555.js` (64 líneas) con astable y monoestable,
   fórmulas y diseño inverso, y un modelo de comportamiento en el tiempo. **Sin
   conectar y sin prueba.** El transitorio que necesita ya existe
