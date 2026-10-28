@@ -35,12 +35,22 @@ escribir, es conectar y probar.
 
 ### N-06 · Guía imprimible con miniaturas 3D
 
-- **Estado: ◑.** La hoja ya se imprime o se guarda en PDF. **Faltan las
-  miniaturas**: una captura del 3D por paso (`canvas.toDataURL()`), con la pieza
-  de ese paso resaltada.
-- Es el material que un profesor imprime, así que vale más de lo que parece.
-- **Aceptación**: el PDF del semisumador tiene tantas páginas como pasos y cada
-  una muestra la pieza nueva resaltada.
+**Estado: ✅ cerrado el 28 de octubre de 2026.**
+
+- Botón **PDF** en la barra de la guía del 3D (`#guidePrint`): guarda
+  `guia-montaje.pdf` con **una página por paso**, en A4 horizontal, con la
+  captura del 3D de ese paso y su texto debajo.
+- **La pieza nueva de cada paso se enciende** en su captura (ámbar): en el papel
+  no hay animación que diga cuál acaba de entrar.
+- Para poder leer el canvas de WebGL fuera del fotograma, el renderer pasa a
+  `preserveDrawingBuffer: true` (cuesta un poco de memoria; sin eso, la captura
+  sale vacía).
+- Al terminar, la guía **se queda en el paso donde estaba**.
+- **Prueba**: `t-guia-pdf.cjs` 10 — el PDF es un PDF, tiene tantas páginas como
+  pasos, cada una pesa lo que una captura (≈95 KB) y la guía no se mueve.
+
+**Aceptación cumplida**: el PDF del ejemplo del LED tiene 4 páginas, una por
+paso, cada una con su captura y la pieza nueva encendida.
 
 ---
 

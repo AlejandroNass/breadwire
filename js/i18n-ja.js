@@ -677,6 +677,9 @@ export const JA = {
   'Dibuja algo en el <b>Esquema</b> para ver la traducción en 3D': '<b>回路図</b> に何か描くと 3D の変換結果が見られます',
   'Ver por dónde va la corriente: los puntos corren con la corriente de cada cable (C)':
     '電流の向きを見る: 点が各配線の電流に合わせて流れます (C)',
+  'Abre la guía paso a paso para guardarla en PDF.': 'PDF に保存するには手順ガイドを開いてください。',
+  'Guía guardada en PDF: {n} páginas.': 'ガイドを PDF に保存しました（{n} ページ）。',
+  'Guardar la guía en PDF, una página por paso': 'ガイドを PDF で保存（1 ステップ 1 ページ）',
   /* --- primeros pasos del esquema --- */
   'Primeros pasos': 'はじめの一歩',
   'Coloca una pila (tecla B)': '電池を置く（キー B）',
@@ -2589,4 +2592,22 @@ export const JA = {
   'Enciende o apaga cada fasor': '各フェーザの表示を切り替え',
   'La impedancia de un elemento': '素子のインピーダンス',
   'Thévenin desde cualquier pieza': '任意の部品から見たテブナン等価',
+
+  /* --- portada 27 oct (5): seriedad y entrada --- */
+  'Comprueba antes de montar': '組み立てる前に確認',
+  'Cada montaje se verifica red por red, la lógica se minimiza de forma exacta y el patillaje sale de la hoja de datos.': '組み立てはネットごとに検証され、論理は厳密に最簡化され、ピン配置はデータシートに基づきます。',
+  'Del aula al banco': '教室から作業台へ',
+  'Lo que dibujas en clase es lo que montas en la mesa: las mismas piezas, los mismos agujeros, los mismos valores.': '授業で描いたものが、そのまま机の上で組み立てるものになります：同じ部品、同じ穴、同じ値。',
+  'Sin instalar, sin cuenta': 'インストール不要、アカウント不要',
+  'Funciona en el navegador, también sin conexión, en español, inglés y japonés.': 'ブラウザで動き、オフラインでも使え、スペイン語・英語・日本語に対応。',
+  'Electrónica, del esquema a la protoboard.': '電子回路を、回路図からブレッドボードへ。',
+  'Pie de página': 'フッター',
+  'Aprender': '学ぶ',
+  'Legal': '法的情報',
+  '© 2026 breadwire · versión beta': '© 2026 breadwire · ベータ版',
+  'El banco de trabajo de electrónica en tu navegador.': 'ブラウザの中の電子工作台。',
+  'Del esquema a la protoboard, montada y cableada.': '回路図からブレッドボードへ、配置も配線も。',
+  'De la tabla de verdad a los chips 74xx.': '真理値表から 74xx IC へ。',
+  'Tensiones, corrientes y osciloscopio.': '電圧・電流・オシロスコープ。',
+  'Fasores, impedancias y Thévenin.': 'フェーザ・インピーダンス・テブナン。',
 };

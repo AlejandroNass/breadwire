@@ -84,6 +84,7 @@ no está en esta tabla.
 | **Primeros pasos en el esquema**: globo con tres misiones (pila, LED, unirlos) que se marcan solas por hechos del modelo y se van al montarlo | `js/missions.js`, `js/editor/main.js` | **`t-misiones` 16** |
 | **Cuota del asistente por usuario**: el panel manda `Authorization: Bearer` con la sesión y el proxy cuenta por usuario en vez de por IP | `js/auth/session.js` (`token()`), `js/bot/client.js`, `js/bot/panel.js` | **`jwt.test.js` 12 · `bot-auth.test.js` 8** |
 | **Corriente en el 3D**: cada cable corre a la velocidad de su corriente y en su sentido, con botón «Corriente» y atajo C; el reparto por puentes sale de la ley de nudos. El 2D **recuerda** su ajuste entre visitas, como el 3D | `js/protoboard/flow3d.js`, `protoboard3d.html`, `js/sim/app.js` | **`flow3d.test.js` 10 · `t-flow3d` 15 · `t-brillo` 14** |
+| **Guía en PDF con miniaturas**: una página por paso, con la captura del 3D de ese paso y la pieza nueva encendida | `protoboard3d.html` (`#guidePrint`), `js/editor/pdf.js` | **`t-guia-pdf` 10** |
 | Exportar a SPICE y a KiCad | `js/design/export.js` | `design.test.js` |
 | Proyecto guiado paso a paso | `js/design/guide.js` | `design.test.js` |
 | Diagnóstico «¿Por qué no funciona?» en cinco preguntas | `js/design/diagnose.js` | `t-shopping` |
@@ -187,7 +188,7 @@ micro; `arduino.test.js` 30). Y `js/embed.js` lo importan `js/sim/app.js` y
 
 ## 3. Lo que falta
 
-### 3.0 El mapa: 25 tareas en cinco planes
+### 3.0 El mapa: 24 tareas en cinco planes
 
 Sólo quedan **cinco ficheros de plan vivos**, y esto es todo lo que tienen
 dentro. Los planes 01, 02, 05 y **08** se borraron por cerrados (§5).
@@ -196,7 +197,7 @@ dentro. Los planes 01, 02, 05 y **08** se borraron por cerrados (§5).
 | --- | --- | --- | --- |
 | **03** · PCBX, Tinkercad, Schematik | T1 galería pública · T4 clases · T5 insertar en otra web · R5 PCB de una cara | **4** | T1 ◑ · T4 ❌ · T5 ◑ (sólo decisión) · R5 ❌ |
 | **04** · el asistente | el banco con claves reales · B-11 cuota · B-10 WebLLM · B-12 más tipos de proyecto | **4** | banco (tuyo) · B-11 ◑ (cliente hecho; falta el secreto en Vercel) · B-10 ❌ · B-12 ❌ |
-| **06** · qué añadir | A: N-03, N-06 · B: N-17, N-07, N-08, N-12, N-09 · C: N-02, N-14, N-16 | **10** | 4 con el módulo ya escrito y sin conectar · N-06 ◑ · N-07 ◑ (selector hecho, falta dibujar la placa) · 3 a largo plazo |
+| **06** · qué añadir | A: N-03 · B: N-17, N-07, N-08, N-12, N-09 · C: N-02, N-14, N-16 | **9** | 4 con el módulo ya escrito y sin conectar · N-07 ◑ (selector hecho, falta dibujar la placa) · 3 a largo plazo |
 | **07** · escalabilidad | E-01 carga · E-02 caché · E-05 Supabase · E-06 partir `translator.js` · E-07 tipos | **5** | E-01 🔴 · E-02 ◑ · E-05 ◑ (tuyo) · E-06 ❌ · E-07 ◑ (decisión) |
 | **09** · interfaces | IF-02 esqueleto · IF-06 3D escaparate | **2** | los dos ❌, y son las dos caras: IF-02 toca las doce páginas |
 
@@ -395,6 +396,13 @@ no se pierde cobertura.
 
 ## 7. Registro de cambios
 
+- **2026-10-28 (madrugada)**: **N-06 cerrado**. La guía del 3D tiene un botón
+  **PDF** que guarda una página por paso, en A4 horizontal, con la captura del
+  3D de ese paso y **la pieza nueva encendida** en ámbar (en el papel no hay
+  animación que diga cuál acaba de entrar). Para poder leer el canvas de WebGL
+  fuera del fotograma, el renderer pasa a `preserveDrawingBuffer: true`. Al
+  terminar, la guía se queda donde estaba. `t-guia-pdf` 10. De paso, el 2D
+  **recuerda** si tenías «Corriente» puesta, como el 3D (`t-brillo` 14).
 - **2026-10-27 (noche, 19)**: **C-10 cerrado y el plan 08 borrado**. La
   corriente llega al 3D: `js/protoboard/flow3d.js` (nuevo, puro) reparte la
   corriente de cada red entre los puentes con la ley de nudos —los que no están

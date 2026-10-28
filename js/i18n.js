@@ -738,6 +738,9 @@ export const DICT = {
 
     'Ver por dónde va la corriente: los puntos corren con la corriente de cada cable (C)':
       'See where the current goes: the dots run with each wire’s current (C)',
+    'Abre la guía paso a paso para guardarla en PDF.': 'Open the step-by-step guide to save it as a PDF.',
+    'Guía guardada en PDF: {n} páginas.': 'Guide saved as PDF: {n} pages.',
+    'Guardar la guía en PDF, una página por paso': 'Save the guide as a PDF, one page per step',
     /* --- primeros pasos del esquema (plan 09 · IF-03) --- */
     'Primeros pasos': 'First steps',
     'Coloca una pila (tecla B)': 'Place a battery (key B)',
@@ -2802,7 +2805,25 @@ export const DICT = {
     'El diagrama fasorial': 'The phasor diagram',
     'Enciende o apaga cada fasor': 'Turn each phasor on or off',
     'La impedancia de un elemento': 'The impedance of an element',
-    'Thévenin desde cualquier pieza': 'Thévenin from any part'
+    'Thévenin desde cualquier pieza': 'Thévenin from any part',
+
+    /* --- portada 27 oct (5): seriedad y entrada --- */
+    'Comprueba antes de montar': 'Check before you build',
+    'Cada montaje se verifica red por red, la lógica se minimiza de forma exacta y el patillaje sale de la hoja de datos.': 'Every build is verified net by net, logic is minimised exactly and pinouts come from the datasheet.',
+    'Del aula al banco': 'From classroom to workbench',
+    'Lo que dibujas en clase es lo que montas en la mesa: las mismas piezas, los mismos agujeros, los mismos valores.': 'What you draw in class is what you build on the bench: the same parts, the same holes, the same values.',
+    'Sin instalar, sin cuenta': 'No install, no account',
+    'Funciona en el navegador, también sin conexión, en español, inglés y japonés.': 'It runs in the browser, offline too, in Spanish, English and Japanese.',
+    'Electrónica, del esquema a la protoboard.': 'Electronics, from schematic to breadboard.',
+    'Pie de página': 'Footer',
+    'Aprender': 'Learn',
+    'Legal': 'Legal',
+    '© 2026 breadwire · versión beta': '© 2026 breadwire · beta version',
+    'El banco de trabajo de electrónica en tu navegador.': 'The electronics workbench in your browser.',
+    'Del esquema a la protoboard, montada y cableada.': 'From schematic to breadboard, built and wired.',
+    'De la tabla de verdad a los chips 74xx.': 'From the truth table to 74xx chips.',
+    'Tensiones, corrientes y osciloscopio.': 'Voltages, currents and oscilloscope.',
+    'Fasores, impedancias y Thévenin.': 'Phasors, impedances and Thevenin equivalents.'
   },
   es: {},
   /* El japonés vive en su propio módulo: es el diccionario más largo y

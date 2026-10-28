@@ -168,6 +168,10 @@
     <span class="g-label" id="guideLabel"></span>
     <button id="guideNext" type="button" title="Paso siguiente">▶</button>
     <button id="guideLast" type="button" title="Último paso">⏭</button>
+    <!-- La guía en papel (plan 06 · N-06): una página por paso, con la
+         captura del 3D de ese paso. Va aquí y no en la barra de arriba
+         porque sólo tiene sentido con la guía abierta. -->
+    <button id="guidePrint" type="button" title="Guardar la guía en PDF, una página por paso">PDF</button>
     <button id="guideExit" class="g-exit" type="button" title="Salir de la guía">✕</button>
   </div>
 </div>
@@ -207,6 +211,9 @@ import { initDropdown } from './js/dropdown.js';
 import { netlistToSim, NET_TO_SIM } from './js/analog/convert.js';
 import { simulate } from './js/sim/solver.js';
 import { jumperCurrents, flowSpeed } from './js/protoboard/flow3d.js';
+/* La guía en PDF (plan 06 · N-06): una página por paso. */
+import { buildPdf } from './js/editor/pdf.js';
+import { downloadBlob } from './js/digital/export-files.js';
 import { isLocked, writeLocked } from './js/lock.js';
 
 /* ---------- Constantes físicas ---------- */
@@ -495,7 +502,11 @@ scene.background = new THREE.Color(0x0c0a09);
 scene.fog = new THREE.Fog(0x0c0a09, 700, 2200);
 const camera = new THREE.PerspectiveCamera(45,1,0.1,5000);
 camera.position.set(90,80,120);
-const renderer = new THREE.WebGLRenderer({antialias:true});
+/* `preserveDrawingBuffer` cuesta un poco de memoria y hace falta para poder
+   leer el canvas fuera del fotograma: es lo que permite sacar la captura de
+   cada paso de la guía (plan 06 · N-06). Sin esto, `drawImage` del canvas de
+   WebGL devuelve una imagen vacía. */
+const renderer = new THREE.WebGLRenderer({antialias:true, preserveDrawingBuffer:true});
 renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -3051,6 +3062,66 @@ $('guidePrev').addEventListener('click',()=>guideGo(-1));
 $('guideNext').addEventListener('click',()=>guideGo(1));
 $('guideLast').addEventListener('click',()=>{ if(guideStep!==null){ guideStep=guideSteps.length-1; applyGuideVisibility(); updateGuideUI(); } });
 $('guideExit').addEventListener('click',exitGuide);
+
+/* ============================================================
+   La guía en papel (plan 06 · N-06)
+   ============================================================
+   Una página por paso, en A4 horizontal, con la captura del 3D de ESE paso
+   —con la pieza nueva ya puesta— y el texto del paso debajo. Es lo que un
+   profesor imprime para el taller: la guía de la pantalla no sirve con las
+   manos ocupadas.
+
+   Se recorre la guía entera poniendo `guideStep` paso a paso y devolviendo
+   el estado al final, así que el usuario se queda donde estaba. */
+function guidePageCanvas(i, total, label){
+  const W = 1754, H = 1240;            /* A4 horizontal a 150 ppp */
+  const c = document.createElement('canvas');
+  c.width = W; c.height = H;
+  const g = c.getContext('2d');
+  g.fillStyle = '#ffffff'; g.fillRect(0, 0, W, H);
+  const src = renderer.domElement;
+  const ar = (src.width || 1) / (src.height || 1);
+  let w = W - 80, h = w / ar;
+  if (h > 980) { h = 980; w = h * ar; }
+  g.drawImage(src, (W - w) / 2, 50, w, h);
+  g.fillStyle = '#14110f';
+  g.font = '600 44px system-ui, sans-serif';
+  g.fillText('breadwire · paso ' + (i + 1) + ' de ' + total, 40, H - 130);
+  g.font = '400 38px system-ui, sans-serif';
+  g.fillStyle = '#3a332e';
+  const txt = String(label || '').replace(/\s+/g, ' ').slice(0, 84);
+  g.fillText(txt, 40, H - 64);
+  return c;
+}
+function printGuidePdf(){
+  if(guideStep === null || !guideSteps.length){
+    showToast(t('Abre la guía paso a paso para guardarla en PDF.'), true);
+    return;
+  }
+  const prev = guideStep;
+  const pages = [];
+  for(let i = 0; i < guideSteps.length; i++){
+    guideStep = i;
+    applyGuideVisibility();
+    /* La pieza NUEVA de este paso se enciende para la foto: en el papel no
+       hay animación que diga cuál acaba de entrar, y sin esto las páginas
+       se parecen demasiado entre sí. */
+    const st = guideSteps[i];
+    const nueva = st.ref || ((st.placements && st.placements[st.placements.length - 1]) || {}).ref;
+    const marcadas = comps3d.filter(c => nueva && c.pl.ref === nueva);
+    marcadas.forEach(c => c.setHot(true, '#ffc83d'));
+    renderer.render(scene, camera);
+    pages.push({ canvas: guidePageCanvas(i, guideSteps.length, st.label), width: 841.89, height: 595.28 });
+    marcadas.forEach(c => c.setHot(false));
+  }
+  guideStep = prev;
+  applyGuideVisibility();
+  renderer.render(scene, camera);
+  const blob = buildPdf(pages, { quality: 0.85 });
+  downloadBlob(blob, 'guia-montaje.pdf');
+  showToast(t('Guía guardada en PDF: {n} páginas.', { n: pages.length }));
+}
+$('guidePrint').addEventListener('click', printGuidePdf);
 const emptyNoticeClose = $('emptyNoticeClose');
 if(emptyNoticeClose) emptyNoticeClose.addEventListener('click',()=>{
   emptyNoticeDismissed = true;
