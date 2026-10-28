@@ -1780,3 +1780,19 @@ html[data-theme="japan"]{--display:'Yu Mincho','YuMincho','Hiragino Mincho ProN'
 html[data-theme="workbuddy"] :is(.lnd-name,.lnd-lead,.lnd-h2){font-weight:900;letter-spacing:-.01em}
 html[data-theme="deepseek"] :is(.lnd-name,.lnd-lead,.lnd-h2){font-weight:600;letter-spacing:-.005em}
 html[data-theme="japan"] :is(.lnd-name,.lnd-lead,.lnd-h2){font-weight:600;letter-spacing:.02em}
+
+/* ---------- «Placa»: tamaño, nº de placas y rieles en un panel ----------
+   Plan 09 · IF-04. Eran tres controles sueltos en la barra; ahora son un
+   solo desplegable, y dentro cada cosa tiene su renglón con su nombre. */
+html .pp-sep{height:1px;margin:10px -12px 9px;background:var(--glass-border)}
+html .pp-title{
+  display:flex;align-items:baseline;justify-content:space-between;gap:8px;
+  margin:0 0 7px;font:500 12px var(--sans);color:var(--text-mute);
+}
+html .pp-val{font:600 12.5px var(--mono);color:var(--accent-ink)}
+html .pp-check{display:flex;align-items:center;gap:7px;margin-top:10px;font-size:12px;color:var(--text)}
+/* Un elemento del desplegable que puede quedar encendido (Fijar). */
+html .dd-item.on{
+  background:linear-gradient(180deg,rgba(var(--accent-rgb),.22),rgba(var(--accent-rgb),.08));
+  border-color:var(--accent-ink);color:var(--text);
+}

@@ -6,6 +6,7 @@ import { build } from './rendering.js';
 import { initModulePicker } from './module-picker.js';
 import { state } from './state.js';
 import { isLocked, writeLocked } from '../lock.js';
+import { initDropdown } from '../dropdown.js';
 
 export const clampCols = v => Math.max(5, Math.min(150, Math.round(+v) || 63));
 
@@ -168,9 +169,9 @@ export function autoFitBoard() {
    dibujo (Cables) y la guía siguen disponibles porque no lo alteran. */
 function syncLockUI() {
   const locked = state.locked;
-  ['sizeBtn', 'modBtn'].forEach(id => { const el = document.getElementById(id); if (el) el.disabled = locked; });
+  ['sizeBtn'].forEach(id => { const el = document.getElementById(id); if (el) el.disabled = locked; });
   ['balance', 'rails'].forEach(id => { const el = document.getElementById(id); if (el) el.disabled = locked; });
-  ['sizePick', 'modPick'].forEach(id => { const el = document.getElementById(id); if (el) el.classList.toggle('locked', locked); });
+  ['sizePick'].forEach(id => { const el = document.getElementById(id); if (el) el.classList.toggle('locked', locked); });
   if (document.body && document.body.classList) document.body.classList.toggle('locked', locked);
   const b = document.getElementById('btnLockBoard');
   if (b) {
@@ -198,8 +199,11 @@ export function toggleBoardLock() { setBoardLocked(!state.locked, true); }
 export function initConfiguration() {
   document.getElementById('rails').addEventListener('change', e => { state.rails = e.target.checked; clearSelections(); build(); saveBoardConfig(); });
 
+  /* El número de placas vive **dentro** del panel «Placa», en línea: en la
+     barra eran nueve botones más y no cabían (plan 09 · IF-04). */
   picker = initModulePicker({
-    sel: '#modPick',
+    grid: document.querySelector('#sizePick [data-mod-grid]'),
+    valEl: document.querySelector('#sizePick [data-mod-val]'),
     getSize: () => ({ rows: state.layoutRows, cols: state.layoutCols }),
     onSelect: (rows, cols) => setModules(rows, cols)
   });
@@ -212,6 +216,10 @@ export function initConfiguration() {
     getCols: () => state.cols,
     onSelect: cols => setBoardSize(cols)
   });
+
+  /* «Editar»: el desplegable donde viven recolocar y fijar desde IF-04.
+     El armazón es el compartido; sin esto el botón no abre nada. */
+  initDropdown({ sel: '#editPick' });
 
   $bal.addEventListener('input', () => {
     state.balanceDensity = $bal.value / 100;

@@ -306,12 +306,17 @@ const AYUDAS = () => {
       expanded: document.getElementById('sizeBtn').getAttribute('aria-expanded'),
       focoEnItem: !!act.closest('[role^="menuitem"]'),
       focoRol: act.getAttribute('role'), focoTxt: (act.textContent || '').trim().slice(0, 24),
-      marcados: [...pop.querySelectorAll('[role^="menuitem"][aria-checked="true"]')].length };
+      /* El panel «Placa» tiene DOS grupos de opciones desde IF-04: los
+         tamaños y el número de placas. Cada uno marca la suya, así que se
+         cuentan por separado. */
+      marcados: [...pop.querySelectorAll('[data-size-list] [role^="menuitem"][aria-checked="true"]')].length,
+      marcadosPlacas: [...pop.querySelectorAll('.modcell[aria-checked="true"]')].length };
   });
   console.log('menú abierto: ' + JSON.stringify(abierto));
   check('al abrir el menú el foco entra en la opción marcada',
     abierto.visible && abierto.expanded === 'true' && abierto.focoEnItem, abierto);
   check('el menú de tamaño marca una sola opción', abierto.marcados === 1, abierto.marcados);
+  check('y el de placas, también', abierto.marcadosPlacas === 1, abierto.marcadosPlacas);
 
   await p.keyboard.press('ArrowDown');
   await p.waitForTimeout(80);

@@ -5,6 +5,27 @@ detallado —qué hace cada entorno, qué está probado, qué falta y qué está
 roto— está en **`planes/ESTADO.md`**; cómo funciona por dentro, en
 `docs/PROYECTO.md`; las reglas para tocar el código, en `AGENTS.md`.
 
+## 27 de octubre de 2026 · la barra de la protoboard, agrupada (plan 09 · IF-04)
+
+Nueve controles seguidos y nombres que no decían nada —«Tamaño», «Módulos»,
+«Rieles»— pasan a ser **seis** en el 2D y **cinco** en el 3D:
+
+- **Placa** (un desplegable): el tamaño, el **número de placas** —las nueve
+  casillas, dentro del mismo panel, sin menú propio—, los **rieles de
+  alimentación** y, en el 3D, también los **cables**.
+- **Montaje**: el deslizador «Compacto ◀──▶ Espaciado» y «Más fácil de montar».
+- **Editar** (desplegable): **recolocar fuentes** y **fijar**. Conservan su
+  atajo y su `id`; sólo cambian de sitio.
+
+Los nombres dejan de ser jerga: «Tamaño» es **Placa**, «Módulos» es **Nº de
+placas** y «Rieles» es **Rieles de alimentación**.
+
+Para meter la cuadrícula dentro del panel, el selector de placas aprendió a
+montarse **en línea** dentro de otra cosa, sin su propio desplegable.
+
+Prueba: `tools/t-barra.cjs` (22), que cuenta los controles visibles a 1366 px en
+las dos páginas y comprueba que el panel y el desplegable hacen lo que dicen.
+
 ## 27 de octubre de 2026 · barra corta y atajos (plan 09 · IF-05)
 
 La barra de la protoboard decía, de serie, cuatro instrucciones seguidas en

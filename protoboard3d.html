@@ -58,7 +58,7 @@
 <div id="toolbar">
   <div class="dd" id="sizePick">
     <button class="tool dd-btn" id="sizeBtn" type="button" data-dd-btn aria-haspopup="menu" aria-expanded="false" title="Elegir el tamaño de la protoboard (puntos disponibles). «Personalizada» te deja escribir las columnas a mano.">
-      <span class="lab">Tamaño</span>
+      <span class="lab">Placa</span>
       <span class="dd-val" data-dd-val>Estándar</span>
       <span class="dd-chev" aria-hidden="true">▾</span>
     </button>
@@ -79,23 +79,16 @@
         </div>
         <p class="sz-hint" data-size-hint></p>
       </div>
+      <!-- Nº de placas, rieles y cables en el mismo panel (plan 09 · IF-04):
+           eran tres controles más en la barra y aquí se eligen sin salir. -->
+      <div class="pp-sep" aria-hidden="true"></div>
+      <p class="pp-title"><span>Nº de placas</span><span class="pp-val" data-mod-val>1 × 1</span></p>
+      <div class="modgrid" data-mod-grid aria-label="Número de protoboards (filas × columnas)"></div>
+      <label class="check pp-check" title="Mostrar las dos regletas de alimentación (＋ y −) arriba y abajo de cada placa"><input type="checkbox" id="rails" checked> Rieles de alimentación</label>
+      <label class="check pp-check" title="Dibujar los cables del montaje en 3D. Apagado se ven las piezas y la placa, sin cables"><input type="checkbox" id="cables3d"> Cables</label>
     </div>
   </div>
-  <span class="sep"></span>
-  <div class="dd" id="modPick">
-    <button class="tool dd-btn" id="modBtn" type="button" data-dd-btn aria-haspopup="menu" aria-expanded="false" title="Elegir cuántas protoboards hay (filas × columnas, máx. 3 × 3). El origen es la casilla inferior izquierda.">
-      <span class="lab">Módulos</span>
-      <span class="dd-val" data-dd-val>1 × 1</span>
-      <span class="dd-chev" aria-hidden="true">▾</span>
-    </button>
-    <div class="dd-pop" data-dd-pop hidden>
-      <div class="dd-head"><span class="dd-head-val" data-dd-head-val>1 × 1</span><span class="dd-head-unit">protoboards</span></div>
-      <div class="modgrid" data-mod-grid role="menu" aria-label="Tamaño de la matriz de protoboards"></div>
-    </div>
-  </div>
-  <span class="sep"></span>
-  <label class="check"><input type="checkbox" id="rails" checked> Rieles</label>
-  <label class="check"><input type="checkbox" id="cables3d"> Cables</label>
+
   <span class="sep"></span>
   <span class="lab" title="Cuánto se separan las piezas en la placa">Montaje</span>
   <span class="rng-end">Compacto</span>
@@ -105,13 +98,20 @@
   <label class="check" title="Montaje más fácil: prueba varias formas de colocar las piezas y se queda con la de menos cables, más cortos y sin solapes. Desmarcado, el montaje clásico."><input type="checkbox" id="easiest" checked> Más fácil de montar</label>
   <span class="sep"></span>
   <button class="tool tool-main" id="btnGuide" title="Ver el montaje paso a paso (G)">Guía paso a paso</button>
-  <button class="tool" id="resetBats" title="Volver a la posición automática de las fuentes (F)">Recolocar fuentes</button>
-  <span class="sep"></span>
   <span id="verifyStatus" class="vbadge" role="status" aria-live="polite"></span>
-  <button class="tool" id="btnLock3d" type="button" aria-pressed="false" title="Fijar el circuito: bloquea el esquema y el montaje hasta volver a pulsarlo (L)">
-    <svg class="dd-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.6" y="10.4" width="14.8" height="9.6" rx="2.2"/><path d="M8.2 10.4V7.6a3.8 3.8 0 0 1 7.6 0v2.8"/></svg>
-    <span class="lock-txt">Fijar</span>
-  </button>
+  <div class="dd" id="editPick">
+    <button class="tool dd-btn" id="editBtn" type="button" data-dd-btn aria-haspopup="menu" aria-expanded="false" title="Recolocar las fuentes y fijar el circuito">
+      <span class="lab">Editar</span>
+      <span class="dd-chev" aria-hidden="true">▾</span>
+    </button>
+    <div class="dd-pop" data-dd-pop hidden>
+      <button class="dd-item" id="resetBats" type="button" role="menuitem" title="Volver a la posición automática de las fuentes (F)">Recolocar fuentes</button>
+      <button class="dd-item" id="btnLock3d" type="button" role="menuitem" aria-pressed="false" title="Fijar el circuito: bloquea el esquema y el montaje hasta volver a pulsarlo (L)">
+        <svg class="dd-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.6" y="10.4" width="14.8" height="9.6" rx="2.2"/><path d="M8.2 10.4V7.6a3.8 3.8 0 0 1 7.6 0v2.8"/></svg>
+        <span class="lock-txt">Fijar</span>
+      </button>
+    </div>
+  </div>
   <!-- Pasos del traductor: las mismas pestañas que el entorno digital,
        fijas al extremo derecho de la barra de herramientas. -->
   <nav class="step-box step-tabs" aria-label="Pasos">
@@ -200,6 +200,7 @@ import { getStoredNetlist } from './js/protoboard/persistence.js';
 import { spreadRoutes, hopPoints, surfacePath, routeHitsBox } from './js/protoboard/cable-surface.js';
 import { initBoardSizeMenu } from './js/protoboard/board-size.js';
 import { initModulePicker } from './js/protoboard/module-picker.js';
+import { initDropdown } from './js/dropdown.js';
 import { isLocked, writeLocked } from './js/lock.js';
 
 /* ---------- Constantes físicas ---------- */
@@ -2888,9 +2889,9 @@ function syncSizePicker3d(){ if(sizePicker) sizePicker.sync(); }
    vistas a través de js/lock.js.
    ============================================================ */
 function applyLockUI3d(){
-  ['sizeBtn','modBtn'].forEach(id=>{const el=$(id);if(el)el.disabled=locked;});
+  ['sizeBtn'].forEach(id=>{const el=$(id);if(el)el.disabled=locked;});
   ['balance','rails'].forEach(id=>{const el=$(id);if(el)el.disabled=locked;});
-  ['sizePick','modPick'].forEach(id=>{const el=$(id);if(el)el.classList.toggle('locked',locked);});
+  ['sizePick'].forEach(id=>{const el=$(id);if(el)el.classList.toggle('locked',locked);});
   document.body.classList.toggle('locked',locked);
   const b = $('btnLock3d');
   if(b){
@@ -2933,13 +2934,15 @@ applyLockUI3d();
 $('rails').addEventListener('change',e=>{rails=e.target.checked;rebuildAll();saveBoardConfig();});
 $('cables3d').addEventListener('change',e=>{_straightCables=e.target.checked;applyJumperMode();saveBoardConfig();});
 modPicker = initModulePicker({
-  sel: '#modPick',
+  grid: document.querySelector('#sizePick [data-mod-grid]'),
+  valEl: document.querySelector('#sizePick [data-mod-val]'),
   getSize: () => ({ rows: layoutRows, cols: layoutCols }),
   onSelect: (rows, cols) => setModules3d(rows, cols)
 });
 /* «Personalizada» despliega su propia página dentro del menú (el campo
    de columnas vive ahí), así que aquí solo hay que aplicar lo que
    devuelva. */
+initDropdown({ sel: '#editPick' });
 sizePicker = initBoardSizeMenu({
   sel: '#sizePick',
   getCols: () => moduleCols,

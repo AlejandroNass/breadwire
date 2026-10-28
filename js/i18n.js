@@ -736,6 +736,15 @@ export const DICT = {
     'Dibuja algo en el <b>Esquema</b> para ver la traducción en 3D':
       'Draw something in the <b>Schematic</b> to see the 3D translation',
 
+    /* --- «Placa»: el panel que agrupa tamaño, nº de placas y rieles
+       (plan 09 · IF-04) --- */
+    'Editar': 'Edit',
+    'Nº de placas': 'Boards',
+    'Rieles de alimentación': 'Power rails',
+    'Número de protoboards (filas × columnas)': 'Number of breadboards (rows × columns)',
+    'Mostrar las dos regletas de alimentación (＋ y −) arriba y abajo de cada placa':
+      'Show the two power rails (＋ and −) above and below each board',
+    'Recolocar las fuentes y fijar el circuito': 'Move the sources back and lock the circuit',
     /* --- barra de estado de la protoboard: frase corta y detalle al title
        (plan 09 · IF-05). Antes era una parrafada de cuatro instrucciones. --- */
     'Clic aísla · H mueve · Rueda acerca': 'Click isolates · H pans · Wheel zooms',

@@ -75,6 +75,7 @@ no está en esta tabla.
 | **Selector de placa** en el IDE: Uno / ESP32 / Pico, guardado en la pieza, con la RAM y las constantes de cada una y el corte de las patas que la pieza dibujada no saca | `js/digital/arduino/boards.js`, `ide.js`, `js/digital/board.js` | **`arduino-placa.test.js` 12 · `t-placa` 17** |
 | **Pieza que se pasa de su hoja de datos**: anillo rojo y humo si supera el máximo absoluto, ámbar si pasa de lo recomendado, igual en el esquemático y en el 2D | `js/sim/limits.js`, `js/sim/schematic.js`, `js/sim/view2d.js` | **`limits.test.js` 12 · `t-brillo` 12** |
 | **Barra de la protoboard corta y con atajos**: una frase de 6 palabras (el detalle al `title`) y G/C/F/L en 2D, G/F/L en 3D, con su tecla en el tooltip | `js/protoboard/highlighting.js`, `main.js`, `configuration.js` | **`status-text.test.js` 7 · `t-atajos` 15** |
+| **Barra de la protoboard agrupada**: «Placa» (tamaño, nº de placas y rieles dentro), «Montaje» y «Editar»; 6 controles visibles a 1366 px en el 2D y 5 en el 3D, sin jerga | `js/protoboard/module-picker.js`, `configuration.js`, `css/theme.css` | **`t-barra` 22** |
 | Exportar a SPICE y a KiCad | `js/design/export.js` | `design.test.js` |
 | Proyecto guiado paso a paso | `js/design/guide.js` | `design.test.js` |
 | Diagnóstico «¿Por qué no funciona?» en cinco preguntas | `js/design/diagnose.js` | `t-shopping` |
@@ -178,7 +179,7 @@ micro; `arduino.test.js` 30). Y `js/embed.js` lo importan `js/sim/app.js` y
 
 ## 3. Lo que falta
 
-### 3.0 El mapa: 28 tareas en seis planes
+### 3.0 El mapa: 27 tareas en seis planes
 
 Sólo quedan **seis ficheros de plan vivos**, y esto es todo lo que tienen
 dentro. Los planes 01, 02 y 05 se borraron por cerrados (§5).
@@ -190,7 +191,7 @@ dentro. Los planes 01, 02 y 05 se borraron por cerrados (§5).
 | **06** · qué añadir | A: N-03, N-06 · B: N-17, N-07, N-08, N-12, N-09 · C: N-02, N-14, N-16 | **10** | 4 con el módulo ya escrito y sin conectar · N-06 ◑ · N-07 ◑ (selector hecho, falta dibujar la placa) · 3 a largo plazo |
 | **07** · escalabilidad | E-01 carga · E-02 caché · E-05 Supabase · E-06 partir `translator.js` · E-07 tipos | **5** | E-01 🔴 · E-02 ◑ · E-05 ◑ (tuyo) · E-06 ❌ · E-07 ◑ (decisión) |
 | **08** · competencia | C-10 corriente en 3D | **1** | ◑: el dato llega calculado, falta la vista |
-| **09** · interfaces | IF-02 esqueleto · IF-03 misiones · IF-04 barra · IF-06 3D escaparate | **4** | IF-02 e IF-06 ❌ · IF-03 e IF-04 ◑ |
+| **09** · interfaces | IF-02 esqueleto · IF-03 misiones · IF-06 3D escaparate | **3** | IF-02 e IF-06 ❌ · IF-03 ◑ |
 
 **Lo que más se nota y menos cuesta** ya está casi todo hecho: cayeron el
 **depurador** (08 · C-06), las **versiones** (06 · N-11), **Wokwi** (06 · N-18),
@@ -369,6 +370,16 @@ no se pierde cobertura.
 
 ## 7. Registro de cambios
 
+- **2026-10-27 (noche, 16)**: **IF-04 cerrado**. La barra de la protoboard pasa
+  de nueve controles a **seis** en el 2D y **cinco** en el 3D: un desplegable
+  **«Placa»** con el tamaño, el número de placas (las nueve casillas, en línea) y
+  los rieles —más los cables en el 3D—, la zona **«Montaje»** y un desplegable
+  **«Editar»** con recolocar fuentes y fijar. Los nombres dejan de ser jerga:
+  «Tamaño» → **Placa**, «Módulos» → **Nº de placas**, «Rieles» → **Rieles de
+  alimentación**. Para meter la cuadrícula dentro del panel, `module-picker.js`
+  aprende a montarse **en línea** (`{ grid, valEl }`) sin su propio desplegable.
+  `t-barra` 22 en las dos páginas; `t-a11y` 14 (el panel nuevo tiene dos grupos
+  de opciones y la sonda ahora los cuenta por separado).
 - **2026-10-27 (noche, 15)**: **IF-05 cerrado**. La barra de la protoboard decía
   una parrafada de cuatro instrucciones en letra pequeña; ahora dice **«Clic
   aísla · H mueve · Rueda acerca»** (6 palabras) y el detalle vive en el `title`.

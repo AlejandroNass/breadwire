@@ -675,6 +675,14 @@ export const JA = {
   'La protoboard 3D está vacía': '3D ブレッドボードは空です',
   'Dibuja algo en el <b>Esquema</b> para ver la traducción': '<b>回路図</b> に何か描くと変換結果が見られます',
   'Dibuja algo en el <b>Esquema</b> para ver la traducción en 3D': '<b>回路図</b> に何か描くと 3D の変換結果が見られます',
+  /* --- «Placa»: el panel que agrupa tamaño, nº de placas y rieles --- */
+  'Editar': '編集',
+  'Nº de placas': 'ボードの数',
+  'Rieles de alimentación': '電源レール',
+  'Número de protoboards (filas × columnas)': 'ブレッドボードの数（行 × 列）',
+  'Mostrar las dos regletas de alimentación (＋ y −) arriba y abajo de cada placa':
+    '各ボードの上下にある 2 本の電源レール（＋ と −）を表示します',
+  'Recolocar las fuentes y fijar el circuito': '電源を元の位置に戻し、回路を固定します',
   /* --- barra de estado de la protoboard: frase corta y detalle al title --- */
   'Clic aísla · H mueve · Rueda acerca': 'クリックで単独表示 · H で移動 · ホイールでズーム',
   'Clic en un cable, una fuente o un componente para aislarlo · H, botón central o doble clic en el fondo para mover la vista · Rueda para zoom · Arrastra las fuentes (sin límite)':

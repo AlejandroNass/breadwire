@@ -43,16 +43,23 @@ export function cellInRect(visualRow, visualCol, rows, cols) {
 /* "2 × 3" = 2 de ancho (columnas) × 3 de alto (filas), como Word. */
 export function sizeLabel(rows, cols) { return cols + ' × ' + rows; }
 
+/* Dos formas de montarlo (plan 09 · IF-04):
+     · `{ sel }`  — con su propio desplegable, como estaba;
+     · `{ grid }` — **en línea**, dentro del panel de otra cosa. Es lo que
+       usa la barra de la protoboard desde que el tamaño, el número de
+       placas y los rieles viven juntos en un solo «Placa»: nueve botones
+       sueltos en la barra no caben, y dentro del panel se eligen mejor. */
 export function initModulePicker(opts) {
   const o = opts || {};
   const sel = o.sel;
   const cells = [];
-  const dd = initDropdown({ sel, onOpen: () => sync() });
+  const enLinea = !!o.grid;
+  const dd = enLinea ? { open() {}, close() {}, btn: null } : initDropdown({ sel, onOpen: () => sync() });
   if (!dd) return null;
-  const grid = dropdownPart(sel, '[data-mod-grid]');
+  const grid = enLinea ? o.grid : dropdownPart(sel, '[data-mod-grid]');
   if (!grid) return null;
-  const valEl = dropdownPart(sel, '[data-dd-val]');
-  const labEl = dropdownPart(sel, '[data-dd-head-val]');
+  const valEl = enLinea ? (o.valEl || null) : dropdownPart(sel, '[data-dd-val]');
+  const labEl = enLinea ? (o.labEl || null) : dropdownPart(sel, '[data-dd-head-val]');
 
   for (let vr = 0; vr < MAX_MODULES; vr++) {
     for (let vc = 0; vc < MAX_MODULES; vc++) {
@@ -123,8 +130,10 @@ export function initModulePicker(opts) {
     const s = sizeOf(c);
     if (typeof o.onSelect === 'function') o.onSelect(s.rows, s.cols);
     sync();
-    dd.close();
-    if (typeof dd.btn.focus === 'function') dd.btn.focus();
+    if (!enLinea) {
+      dd.close();
+      if (dd.btn && typeof dd.btn.focus === 'function') dd.btn.focus();
+    }
   });
 
   return { sync, open: dd.open, close: dd.close, cells };

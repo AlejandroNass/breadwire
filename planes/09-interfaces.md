@@ -10,9 +10,9 @@ reales de `css/theme.css`).
 se borró entero —módulo, estilos, claves de idioma y sonda—, no se dejó
 apagado. Lo que había está contado en `ESTADO.md` §5.
 
-**Dos están a medias** y aquí queda sólo lo que les falta: **IF-03 e IF-04**.
-**IF-05 e IF-08 se cerraron el 27 oct** (barra corta y atajos; brillo y avisos
-visuales) y **IF-02** e **IF-06** no han empezado.
+**Queda uno a medias** y aquí sólo falta lo suyo: **IF-03**. **IF-04, IF-05 e
+IF-08 se cerraron el 27 oct** (la barra agrupada; barra corta y atajos; brillo y
+avisos visuales) y **IF-02** e **IF-06** no han empezado.
 
 Reglas de la casa que este plan no puede romper: **la cabecera es de la marca y
 de la tuerca** (`AGENTS.md` §2.4) y **no se cambia de entorno desde dentro de un
@@ -103,20 +103,29 @@ montado»); `t-empty` 10 ok, y es también el C-02 del plan 08.
 
 ## 4. IF-04 · Barra de la protoboard en lenguaje de persona
 
-**Estado: ◑.** Hecho, en 2D y 3D y sin cambiar ningún `id`: «Montaje: Compacto
-◀ ▶ Espaciado» (antes «Densidad»), «Más fácil de montar», «Recolocar fuentes» y
-la guía destacada como «Guía paso a paso».
+**Estado: ✅ cerrado el 27 de octubre de 2026.**
 
-**Falta** agrupar en dos zonas:
+La barra tenía nueve controles seguidos y nombres que no decían nada. Ahora son
+dos zonas y un desplegable de mantenimiento:
 
-- **«Placa»** (desplegable): tamaño, número de placas, rieles.
-- **«Montaje»**: el deslizador «Compacto ◀──▶ Espaciado» y el interruptor «Más
-  fácil de montar» con su explicación al pasar el ratón («Menos cables cruzados;
-  tarda unos segundos»).
-- «Reset bandas» y «Fijar» al menú contextual o a «Editar».
-- **Aceptación**: en una fila de 1366 px caben, como mucho, **6 controles
-  visibles** y ninguno se llama «Densidad», «Módulos» ni «Rieles» sin
-  explicación al lado.
+- **«Placa»** (un desplegable): dentro están el **tamaño**, el **número de
+  placas** —las nueve casillas, en línea, sin su propio menú—, los **rieles de
+  alimentación** y, en el 3D, también los **cables**. El botón enseña el tamaño
+  elegido.
+- **«Montaje»**: el deslizador «Compacto ◀──▶ Espaciado» y «Más fácil de
+  montar», que ya estaban.
+- **«Editar»** (desplegable): **recolocar fuentes** y **fijar**. Conservan su
+  `id` y su atajo; sólo cambian de sitio.
+- Los nombres dejaron de ser jerga: «Tamaño» es **Placa**, «Módulos» es **Nº de
+  placas** y «Rieles» es **Rieles de alimentación**.
+
+**Medido**: a 1366 px, **6 controles visibles** en el 2D y **5** en el 3D
+(antes, 9 en los dos). `t-barra.cjs` 22 lo comprueba en las dos páginas, y
+`t-a11y` sigue en verde con el panel nuevo.
+
+**Para hacerlo hubo que tocar `module-picker.js`**: ahora acepta montarse **en
+línea** (`{ grid, valEl }`) dentro del panel de otra cosa, además de con su
+propio desplegable (`{ sel }`).
 
 ## 5. IF-05 · Ayuda donde se mira
 
@@ -192,7 +201,7 @@ marcan en rojo y echan humo en el esquemático **y** en el 2D, y al volver a
 ## 8. Orden
 
 ```
-IF-03 (misiones) → IF-04 (agrupar)  ·  IF-05 e IF-08, hechos
+IF-03 (misiones)  ·  IF-04, IF-05 e IF-08, hechos
       → IF-02 (por páginas, con t-skeleton) → IF-06
 ```
 
