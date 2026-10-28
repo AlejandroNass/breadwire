@@ -31,6 +31,15 @@
    ============================================================ */
 (function () {
   var KEY = 'breadwire.gate.v1';
+  /* Cuántas veces seguidas hemos mandado a alguien a la puerta en esta
+     pestaña. Existe por el 27 oct de 2026: los módulos de `login.html`
+     daban 404, el botón «Seguir sin cuenta» no llegaba a marcar la puerta y
+     esto devolvía a la puerta una y otra vez. El visitante veía la misma
+     pantalla y los botones sin efecto, sin manera de entrar. Un contador
+     convierte un sitio roto en un sitio feo; sin él, en un sitio del que no
+     se puede salir. */
+  var BOUNCE = 'breadwire.gate.bounce';
+  var MAX_BOUNCES = 2;
   var q = location.search || '';
   var h = location.hash || '';
   /* La query se apunta aquí, que es el primer script de la página: varios
@@ -39,11 +48,25 @@
      `?paso=`, que son de las lecciones guiadas. */
   try { window.__bwQuery = q; } catch (_) { /* nada */ }
   try {
-    if (sessionStorage.getItem(KEY) === '1') return;
+    if (sessionStorage.getItem(KEY) === '1') {
+      try { sessionStorage.removeItem(BOUNCE); } catch (_) { /* nada */ }
+      return;
+    }
     if (/[?&]gate=/.test(q)) return;
     if (/[?&]embed=1(&|$)/.test(q)) return;
     if (/[?&](code|error)=/.test(q)) return;
     if (/access_token|refresh_token/.test(h)) return;
+
+    /* Red de seguridad: a la tercera no se manda a nadie más a la puerta. */
+    var vueltas = 0;
+    try {
+      vueltas = Number(sessionStorage.getItem(BOUNCE) || '0') + 1;
+      sessionStorage.setItem(BOUNCE, String(vueltas));
+    } catch (_) { /* sin almacenamiento no hay contador, y tampoco bucle */ }
+    if (vueltas > MAX_BOUNCES) {
+      try { console.warn('[breadwire] la puerta no se marca: se deja pasar para no encerrar al visitante'); } catch (_) {}
+      return;
+    }
 
     /* Se vuelve a la misma página y con su query: `login.html` valida
        `next` contra `^[a-z0-9._-]+\.html(\?[^#]*)?$`, así que no se le

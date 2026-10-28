@@ -255,6 +255,24 @@ function main() {
     }
   }
 
+  /* 2 ter) el grafo de módulos, completo.
+     Un `import` que apunta a un archivo que no está **no rompe ese archivo**:
+     deja la página entera sin JavaScript, porque el módulo de la página no
+     llega a ejecutarse. Eso fue exactamente el 27 oct de 2026 —dos módulos
+     existían en el disco y no en el repositorio— y el sitio publicado se quedó
+     sin scripts: desde otro ordenador no se podía ni pasar de la puerta.
+     Aquí se comprueba sobre `dist/`, que es lo que se publica de verdad, y se
+     aborta en vez de servir páginas muertas. */
+  const { collectMissing } = require('./imports.cjs');
+  const grafo = collectMissing(dist);
+  if (grafo.missing.length) {
+    console.error('ERROR: el sitio pediría ' + grafo.missing.length +
+      ' archivo(s) que no están en dist/. Se aborta el despliegue:');
+    grafo.missing.forEach(m => console.error('  ' + m.from + '  →  ' + m.target));
+    console.error('  (si el archivo existe en el proyecto, probablemente falte en git)');
+    process.exit(1);
+  }
+
   /* 3) la VERSION del service worker sale del contenido publicado:
      cualquier cambio en dist/ la sube sola, y quien tenga la app
      instalada recibe el JavaScript nuevo en la siguiente visita, sin
@@ -268,6 +286,7 @@ function main() {
   console.log('  translator.js  ' + kb(Buffer.byteLength(original)) + '  →  ' +
     kb(Buffer.byteLength(published)) + (noObfuscate ? '  (sin ofuscar)' : '  (ofuscado)'));
   console.log('  sw.js          VERSION = ' + swVersion + ' (del contenido publicado)');
+  console.log('  grafo          ' + grafo.files.length + ' archivos alcanzados, ninguno falta');
   console.log('  nube           ' + cloud);
   console.log('  copiados       ' + FILES.concat(DIRS).join(', '));
   console.log('  excluidos      .workbuddy-ai/, tests/, bench/, medidor-desfase/, docs/, *.md, esquema1.json');

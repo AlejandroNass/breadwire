@@ -155,6 +155,28 @@
   </section>
 </main>
 
+<!-- Sin cuenta se entra SIEMPRE.
+     ------------------------------------------------------------
+     El resto de esta pantalla es un módulo, y un módulo que no carga deja
+     los botones sin listener: el enlace «Seguir sin cuenta» navegaría, la
+     puerta no encontraría su marca y devolvería aquí, así que parecería
+     que el botón no hace nada. Pasó el 27 oct de 2026 y dejó el sitio
+     inaccesible desde cualquier ordenador que no tuviera la caché vieja.
+
+     Este script es clásico —no depende de ningún módulo ni de ninguna
+     importación— y sólo pone la marca antes de que el enlace navegue. Es
+     el mínimo para que la puerta nunca sea una pared. -->
+<script>
+(function () {
+  var a = document.getElementById('lgnSkip');
+  if (!a) return;
+  a.addEventListener('click', function () {
+    try { localStorage.setItem('breadwire.welcome.v1', '1'); } catch (_) {}
+    try { sessionStorage.setItem('breadwire.gate.v1', '1'); } catch (_) {}
+  });
+})();
+</script>
+
 <script type="module">
   import { initTheme } from './js/theme.js';
   import { t } from './js/i18n.js';

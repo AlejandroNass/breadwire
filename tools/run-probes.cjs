@@ -73,6 +73,7 @@ const PROBES = [
   { file: 't-gizmo.cjs' },
   { file: 't-templates.cjs' },
   { file: 't-gate.cjs' },
+  { file: 't-puerta-rota.cjs' },
   { file: 't-home.cjs' },
   { file: 't-empty.cjs' },
   { file: 't-blocks.cjs' },
