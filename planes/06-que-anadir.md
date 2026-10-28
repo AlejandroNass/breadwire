@@ -149,6 +149,23 @@ módulo de la biblioteca digital no se puede cablear en el esquema analógico.
 `astable()`), y sólo después el símbolo y el panel. Así lo que se prueba no
 depende de que el dibujo esté bien.
 
+**Hecho el 28 oct: el cerebro del 555.** `js/sim/ne555-model.js` (82 líneas,
+puro): el biestable con sus dos comparadores y el transistor de descarga, con las
+cuatro reglas de la hoja de datos **en su orden** —RESET manda; `TRIG < Vcc/3`
+pone y gana a THRESH; `THRESH > 2·Vcc/3` quita; y entre umbrales **se queda como
+estaba**, que es justo lo que hace que oscile—. Probado con
+`ne555-model.test.js` 12, incluido un ciclo entero de carga y descarga.
+
+Se hizo aparte del motor a propósito: así se puede probar entero sin simulador y
+no hay forma de romper las simulaciones que hoy funcionan.
+
+**Lo que queda, en orden**:
+1. **Enchufarlo a `transient.js`**: una llamada por paso con las tensiones del
+   paso anterior, y `OUT`/`DISCH` como dos fuentes de tensión. Prueba de node:
+   fuente + R1 + R2 + C oscilando a lo que dice `astable()`.
+2. El símbolo y la caja en `symbols.js`, y la entrada en `DEVICES`.
+3. El panel de la pieza con las cuentas de `ne555.js` (frecuencia y ciclo).
+
 **Aceptación**: se monta el astable con R1, R2 y C, se pulsa simular y la salida
 oscila a la frecuencia que dicen las fórmulas.
 

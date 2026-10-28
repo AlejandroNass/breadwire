@@ -151,8 +151,9 @@ no está en esta tabla.
 
 ## 2. Bases: código escrito que todavía no usa nadie
 
-**Esto es lo más importante que hay que saber antes de seguir.** Hay nueve
-módulos escritos que **ninguna página carga y ninguna prueba toca**. No están
+**Esto es lo más importante que hay que saber antes de seguir.** Hay diez
+módulos escritos que **ninguna página carga**. Nueve de ellos no los toca
+ninguna prueba; el del 555 sí (`ne555-model.js`, escrito el 28 oct). No están
 «medio hechos»: están escritos y sin conectar. La tentación es contarlos como
 avance; en realidad son deuda, porque nadie sabe si funcionan.
 
@@ -162,7 +163,8 @@ Se comprobó con `grep` sobre `*.html`, `js/` y `tests/`: cero referencias.
 | --- | --- | --- | --- |
 | `js/classpack.js` | 59 | Paquete de clase (retos + instrucciones), resultado del alumno y hoja del profesor | Las tres pantallas; **y una prueba** |
 | `js/pcb/board.js` | 138 | Huellas THT, colocación en rejilla, ratsnest (árbol mínimo por red), cruces = puentes, vista SVG | Enrutador, reglas de diseño, Gerber/KiCad, pantalla; **y una prueba** |
-| `js/parts/ne555.js` | 64 | Astable y monoestable, fórmulas y diseño inverso, modelo en el tiempo | La pieza en el Simulador. **Ya tiene prueba** (`ne555.test.js` 10: fórmulas, diseño inverso y el modelo en el tiempo), pero ninguna página lo carga |
+| `js/parts/ne555.js` | 64 | Astable y monoestable, fórmulas y diseño inverso, modelo en el tiempo | La pieza en el Simulador. **Ya tiene prueba** (`ne555.test.js` 10), pero ninguna página lo carga |
+| `js/sim/ne555-model.js` | 82 | El biestable del 555 con sus dos comparadores y la descarga: puro, con estado, para enchufar al transitorio | **Enchufarlo a `transient.js`**; el modelo está probado (`ne555-model.test.js` 12) |
 | `js/auth/community.js` | 69 | Denuncias, clases, tareas y entregas contra Supabase | El SQL **no está aplicado** (§4) y no hay pantallas; **y una prueba** |
 | `js/digital/arduino/upload.js` | 50 | Detección de Web Serial y apertura del puerto | Un compilador nativo (arduino-cli o avr-gcc en WebAssembly): el compilador de breadwire produce JavaScript, no código máquina |
 | `js/digital/netlist.js` | 232 | Modelo de netlist del entorno digital | Nada lo importa: isla |
@@ -170,7 +172,7 @@ Se comprobó con `grep` sobre `*.html`, `js/` y `tests/`: cero referencias.
 | `js/digital/sim.js` | 73 | Simulación del entorno digital | Nada lo importa: isla |
 | `js/digital/schematic.js` | 260 | Dibujo del esquemático digital | Nada lo importa: isla |
 
-**1 093 líneas en total** (713 de las cuatro islas + 380 de las cinco bases).
+**1 175 líneas en total** (713 de las cuatro islas + 380 de las cinco bases + 82 del modelo del 555).
 `js/versions.js`, `js/design/wokwi.js`, `js/lessons.js` y `js/parts/catalog.js`
 ya no están aquí: se conectaron el 27 oct con su cara y su prueba (§1).
 
@@ -397,6 +399,13 @@ no se pierde cobertura.
 
 ## 7. Registro de cambios
 
+- **2026-10-28 (madrugada, 3)**: **N-17, el modelo del 555 escrito y probado**.
+  `js/sim/ne555-model.js` (nuevo, puro): el biestable con sus dos comparadores y
+  el transistor de descarga, con las cuatro reglas de la hoja de datos en su
+  orden (RESET manda; TRIG < Vcc/3 pone y gana a THRESH; THRESH > 2·Vcc/3 quita;
+  entre umbrales se queda como estaba —que es lo que hace que oscile—).
+  `ne555-model.test.js` 12, incluido un ciclo completo de carga y descarga.
+  **Falta enchufarlo a `transient.js`**, que es lo que toca el motor.
 - **2026-10-28 (madrugada, 2)**: **IF-06 a medias: «Capturar imagen»**. Botón en
   el desplegable «Editar» del 3D que guarda `montaje-3d.png` con la escena y
   nada más. Sale gratis gracias a `preserveDrawingBuffer` (puesto para la guía
