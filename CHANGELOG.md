@@ -5,6 +5,40 @@ detallado —qué hace cada entorno, qué está probado, qué falta y qué está
 roto— está en **`planes/ESTADO.md`**; cómo funciona por dentro, en
 `docs/PROYECTO.md`; las reglas para tocar el código, en `AGENTS.md`.
 
+## 28 de octubre de 2026 · el 555, cableado de verdad (plan 06 · N-19)
+
+Con **R1, R2 y C puestas en el montaje**, el 555 ya no es una caja negra: dentro
+del motor están sus dos comparadores y su biestable, y **el condensador se carga y
+se descarga entre Vcc/3 y 2·Vcc/3**. Se ve en el osciloscopio con dos canales: la
+salida cuadrada arriba y la rampa del condensador abajo, las dos a la misma
+frecuencia.
+
+**Cuál de los dos modos se usa lo decide el montaje, no un ajuste.** Si están
+cableadas las tres patas del astable (TRIG, THRESH y DISCH), el 555 es el de
+verdad. Si no, sigue la caja negra de ayer: la onda sale de las fórmulas con las
+R y C del panel, sin condensador que cargar. El panel lo dice en una línea y, en
+cableado, **deja de pedir R1, R2 y C** porque no mandan.
+
+Lo que costó, y que el plan tenía mal: `DISCH` cambia de estado entre pasos y la
+matriz del transitorio estaba factorizada una sola vez. El «diodo interruptor»
+que recomendaba el plan **no vale** —al aire, esa pata ve los 9 V de la
+alimentación y la exponencial de Shockley se dispara—. Lo que vale es tratar la
+descarga como **una resistencia a masa que cambia de valor** (1 Ω conduciendo,
+1 GΩ al aire) y **volver a factorizar cuando se abre o se cierra**: son seis
+incógnitas y pasa dos veces por periodo. Sin 555 se sigue factorizando una sola
+vez, así que los circuitos de antes no notan nada.
+
+Medido, no supuesto: **13,82 Hz donde la fórmula dice 13,87** (−0,4 %) y el
+condensador entre **2,997 y 6,004 V** con Vcc = 9 V. A 4,8 kHz, −1,9 %: el paso
+de tiempo ahora se ata a la constante de tiempo más corta del montaje.
+
+Para llegar hasta aquí se escribió primero `tools/trace-555.cjs`, el instrumento
+que faltaba: imprime paso a paso la salida, la tensión del condensador y en qué
+punto se separa de la fórmula. Las dos noches anteriores se intentó sin él.
+
+Pruebas: `ne555-behaviour.test.js` (18) y `tools/t-555.cjs` (29, con el astable
+cableado montado en la página y medido en el osciloscopio).
+
 ## 28 de octubre de 2026 · el 555 oscila (plan 06 · N-17)
 
 El 555 es una pieza del Simulador: se coge de la paleta, se cablea como

@@ -27,7 +27,7 @@ manda el código y se anota.
 | Qué | Cuánto | Cómo se mide |
 | --- | --- | --- |
 | Páginas | **12** | `ls *.html` |
-| Suites | **89 · 1 794 comprobaciones · 0 fallos** (la rápida, `--fast`: 87 · 1 786 · 78 s) | `node tools/test.js` (624 s; `modules` sola tarda ~7 min) |
+| Suites | **89 · 1 797 comprobaciones · 1 fallo ajeno** (`i18n.test.js`: falta la clave de `¡Hola!` que la otra mano acaba de meter en `js/home-hero.js`; todo lo demás verde) | `node tools/test.js` (1 511 s; `modules` sola tarda ~18 min) |
 | Sondas de navegador | **85 activas** (+2 de `dist/`) · fallan `t-visual` (rasterizado de Chrome, de antes) y `t-mobile` (un botón de 39 px de la **portada nueva**, que la otra mano tiene a medias) | `node tools/run-probes.cjs` (≈2 600 s) |
 | Paquete publicado | **263 ficheros** | `find dist -type f \| wc -l` |
 | Integrados del entorno digital | **119** con símbolo propio | `LAB_CHIPS` |
@@ -87,7 +87,7 @@ no está en esta tabla.
 | **Corriente en el 3D**: cada cable corre a la velocidad de su corriente y en su sentido, con botón «Corriente» y atajo C; el reparto por puentes sale de la ley de nudos. El 2D **recuerda** su ajuste entre visitas, como el 3D | `js/protoboard/flow3d.js`, `protoboard3d.html`, `js/sim/app.js` | **`flow3d.test.js` 10 · `t-flow3d` 15 · `t-brillo` 14** |
 | **Guía en PDF con miniaturas**: una página por paso, con la captura del 3D de ese paso y la pieza nueva encendida | `protoboard3d.html` (`#guidePrint`), `js/editor/pdf.js` | **`t-guia-pdf` 10** |
 | **Capturar el 3D**: PNG de la escena, sin fondo ni barras, desde «Editar» | `protoboard3d.html` (`#shot3d`) | **`t-captura` 8** |
-| **El 555**: pieza del Simulador que oscila —se coge de la paleta, se cablea GND y OUT, y sus R1, R2 y C se escriben en el panel— en **modo comportamiento**: la onda sale de las fórmulas y **el condensador del montaje no se carga**. Cablearlo de verdad es **N-19** | `js/sim/model.js`, `symbols.js`, `transient.js`, `solver.js`, `scope.js`, `app.js`, `store.js`, `layout.js`, `view2d.js`, `view3d.js`, `js/parts/ne555.js` | **`ne555` 10 · `ne555-model` 12 · `ne555-symbol` 10 · `ne555-behaviour` 14 · `t-555` 24** |
+| **El 555**: pieza del Simulador que oscila de las dos maneras. **Cableado** —R1, R2 y C en el montaje, el condensador cargándose de verdad entre Vcc/3 y 2·Vcc/3— o en **modo comportamiento** —la onda sale de las fórmulas con las R y C del panel—. Cuál, lo decide el montaje: con TRIG, THRESH y DISCH puestas es el de verdad; sin ellas, la caja negra, y el panel lo dice | `js/sim/model.js`, `symbols.js`, `transient.js`, `ne555-model.js`, `solver.js`, `scope.js`, `app.js`, `store.js`, `layout.js`, `view2d.js`, `view3d.js`, `js/parts/ne555.js` | **`ne555` 10 · `ne555-model` 12 · `ne555-symbol` 10 · `ne555-behaviour` 18 · `t-555` 29 · `trace-555`** |
 | Exportar a SPICE y a KiCad | `js/design/export.js` | `design.test.js` |
 | Proyecto guiado paso a paso | `js/design/guide.js` | `design.test.js` |
 | Diagnóstico «¿Por qué no funciona?» en cinco preguntas | `js/design/diagnose.js` | `t-shopping` |
@@ -153,11 +153,11 @@ no está en esta tabla.
 
 ## 2. Bases: código escrito que todavía no usa nadie
 
-**Esto es lo más importante que hay que saber antes de seguir.** Hay nueve
-módulos escritos que **ninguna página carga**. Todos menos uno no los toca
-ninguna prueba; el del 555 sí (`ne555-model.js`, escrito el 28 oct). No están
-«medio hechos»: están escritos y sin conectar. La tentación es contarlos como
-avance; en realidad son deuda, porque nadie sabe si funcionan.
+**Esto es lo más importante que hay que saber antes de seguir.** Hay ocho
+módulos escritos que **ninguna página carga**, y a ninguno lo toca una prueba
+salvo a las cuatro islas de `js/digital/`, que sí las nombran tres suites. No
+están «medio hechos»: están escritos y sin conectar. La tentación es contarlos
+como avance; en realidad son deuda, porque nadie sabe si funcionan.
 
 Se comprobó con `grep` sobre `*.html`, `js/` y `tests/`: cero referencias.
 
@@ -165,7 +165,6 @@ Se comprobó con `grep` sobre `*.html`, `js/` y `tests/`: cero referencias.
 | --- | --- | --- | --- |
 | `js/classpack.js` | 59 | Paquete de clase (retos + instrucciones), resultado del alumno y hoja del profesor | Las tres pantallas; **y una prueba** |
 | `js/pcb/board.js` | 138 | Huellas THT, colocación en rejilla, ratsnest (árbol mínimo por red), cruces = puentes, vista SVG | Enrutador, reglas de diseño, Gerber/KiCad, pantalla; **y una prueba** |
-| `js/sim/ne555-model.js` | 82 | El biestable del 555 con sus dos comparadores y la descarga: puro, con estado, para enchufar al transitorio | **Enchufarlo a `transient.js`** (06 · **N-19**, el 555 cableado); el modelo está probado (`ne555-model.test.js` 12) |
 | `js/auth/community.js` | 69 | Denuncias, clases, tareas y entregas contra Supabase | El SQL **no está aplicado** (§4) y no hay pantallas; **y una prueba** |
 | `js/digital/arduino/upload.js` | 50 | Detección de Web Serial y apertura del puerto | Un compilador nativo (arduino-cli o avr-gcc en WebAssembly): el compilador de breadwire produce JavaScript, no código máquina |
 | `js/digital/netlist.js` | 232 | Modelo de netlist del entorno digital | Nada lo importa: isla |
@@ -173,11 +172,10 @@ Se comprobó con `grep` sobre `*.html`, `js/` y `tests/`: cero referencias.
 | `js/digital/sim.js` | 73 | Simulación del entorno digital | Nada lo importa: isla |
 | `js/digital/schematic.js` | 260 | Dibujo del esquemático digital | Nada lo importa: isla |
 
-**1 111 líneas en total** (713 de las cuatro islas + 316 de las cuatro bases + 82
-del modelo del 555).
-`js/versions.js`, `js/design/wokwi.js`, `js/lessons.js`, `js/parts/catalog.js`
-y —el 28 oct— **`js/parts/ne555.js`** ya no están aquí: se conectaron con su cara
-y su prueba (§1).
+**1 029 líneas en total** (713 de las cuatro islas + 316 de las cuatro bases).
+`js/versions.js`, `js/design/wokwi.js`, `js/lessons.js`, `js/parts/catalog.js`,
+`js/parts/ne555.js` y —el 28 oct— **`js/sim/ne555-model.js`** ya no están aquí: se
+conectaron con su cara y su prueba (§1).
 
 Las cuatro islas de `js/digital/` son de una versión anterior del entorno
 digital: la que hoy se usa es `js/digital/app.js` con `lab/`. **Borrar las
@@ -194,7 +192,7 @@ micro; `arduino.test.js` 30). Y `js/embed.js` lo importan `js/sim/app.js` y
 
 ## 3. Lo que falta
 
-### 3.0 El mapa: 24 tareas en cinco planes
+### 3.0 El mapa: 23 tareas en cinco planes
 
 Sólo quedan **cinco ficheros de plan vivos**, y esto es todo lo que tienen
 dentro. Los planes 01, 02, 05 y **08** se borraron por cerrados (§5).
@@ -203,7 +201,7 @@ dentro. Los planes 01, 02, 05 y **08** se borraron por cerrados (§5).
 | --- | --- | --- | --- |
 | **03** · PCBX, Tinkercad, Schematik | T1 galería pública · T4 clases · T5 insertar en otra web · R5 PCB de una cara | **4** | T1 ◑ · T4 ❌ · T5 ◑ (sólo decisión) · R5 ❌ |
 | **04** · el asistente | el banco con claves reales · B-11 cuota · B-10 WebLLM · B-12 más tipos de proyecto | **4** | banco (tuyo) · B-11 ◑ (cliente hecho; falta el secreto en Vercel) · B-10 ❌ · B-12 ❌ |
-| **06** · qué añadir | A: N-03 · B: N-07, N-08, N-12, N-09 · C: N-02, N-14, N-16, N-19 | **9** | 3 con el módulo ya escrito y sin conectar · N-07 ◑ (selector hecho, falta dibujar la placa) · N-19 (el 555 cableado) y 3 más a largo plazo |
+| **06** · qué añadir | A: N-03 · B: N-07, N-08, N-12, N-09 · C: N-02, N-14, N-16 | **8** | 3 con el módulo ya escrito y sin conectar · N-07 ◑ (selector hecho, falta dibujar la placa) · 3 a largo plazo |
 | **07** · escalabilidad | E-01 carga · E-02 caché · E-05 Supabase · E-06 partir `translator.js` · E-07 tipos | **5** | E-01 🔴 · E-02 ◑ · E-05 ◑ (tuyo) · E-06 ❌ · E-07 ◑ (decisión) |
 | **09** · interfaces | IF-02 esqueleto · IF-06 3D escaparate | **2** | IF-02 ❌ (toca las doce páginas) · IF-06 ◑ (la captura hecha; falta la transición de cámara, que es una decisión) |
 
@@ -272,7 +270,7 @@ Lo que hoy está mal y se sabe. Comprobado, no supuesto.
 | Qué | Cómo se ve | Qué haría falta |
 | --- | --- | --- |
 | **`t-visual` en rojo (16 de 16)** | Las referencias PNG se grabaron con otro Chrome; difieren al ~99,9 % **también en seis páginas que nadie ha tocado** (simulador 99,85 %, digital 99,96 %). Regenerarlas da 0,00 % en la pasada siguiente, así que el CSS está bien: es rasterizado | `BW_VISUAL_UPDATE=1 node tools/t-visual.cjs` y commitear los 16 PNG. **No se hizo el 27 oct** porque otra sesión tenía CSS en vuelo y habría bendecido trabajo a medias |
-| **1 321 líneas que nadie usa** (§2) | Están en el paquete publicado | Conectarlas o borrarlas. Las cuatro islas de `js/digital/` no las nombra ninguna página |
+| **1 029 líneas que nadie usa** (§2) | Están en el paquete publicado | Conectarlas o borrarlas. Las cuatro islas de `js/digital/` no las nombra ninguna página |
 | **La interfaz sale en inglés por defecto** | `DEFAULT_LANG = 'en'`. Un alumno con el navegador limpio ve «Welcome to breadwire» | Decidir si el defecto pasa a `es`. Son `js/i18n.js` más el guion del `<head>` de las 12 páginas |
 | **`0002` sin aplicar** | `classes`, `class_members` y `reports` dan 404 `PGRST205` | Correr el SQL (§3.1) |
 | **La cuota por usuario del asistente no se ejerce** | El servidor verifica el token, pero el cliente no lo manda | `js/bot/` + `SUPABASE_JWT_SECRET` |
@@ -392,8 +390,8 @@ no se pierde cobertura.
    poner `SUPABASE_JWT_SECRET`, publicar el consentimiento de Google.
 2. **Regenerar las referencias visuales** y volver a 70/70 sondas en verde.
 3. **Conectar las bases de §2**. Versiones, lecciones, Wokwi, catálogo y el 555
-   ya están; quedan el paquete de clase y el 555 **cableado** (06 · N-19, que
-   empieza por `tools/trace-555.cjs`).
+   (entero, cableado incluido) ya están; quedan el paquete de clase y las cuatro
+   islas de `js/digital/`, que son decisión del dueño.
 4. **Las interfaces cortas**: hechas el depurador, el botón de Wokwi y el
    selector de placa. Queda **dibujar** el ESP32 y la Pico en el 2D y el 3D.
 5. Con la nube aplicada: galería con moderación y clases.
@@ -403,6 +401,26 @@ no se pierde cobertura.
 
 ## 7. Registro de cambios
 
+- **2026-10-28 (mediodía)**: **N-19 cerrado: el 555 cableado.** Con TRIG, THRESH
+  y DISCH puestas, el 555 es el de verdad: comparadores y biestable dentro del
+  bucle del transitorio y el **condensador de fuera cargándose entre Vcc/3 y
+  2·Vcc/3**. La regla de cuándo es cableado y cuándo caja negra vive en un solo
+  sitio (`ne555Cableado()` en `model.js`) y la usan el transitorio, la continua y
+  el panel: **lo decide el montaje, no un ajuste**, y el panel dice cuál está
+  activo (en cableado no enseña R1, R2 ni C, porque no mandan).
+  Lo que costó: `DISCH` cambia de estado entre pasos y la matriz estaba
+  factorizada una sola vez. **El «diodo interruptor» que recomendaba el plan no
+  vale** —al aire esa pata ve los 9 V y la exponencial de Shockley se dispara—;
+  lo que vale es una **resistencia a masa que cambia de valor** (1 Ω / 1 GΩ) y
+  **volver a factorizar al abrirse y cerrarse**, que son seis incógnitas dos
+  veces por periodo. Sin 555 se sigue factorizando una sola vez.
+  Medido con `tools/trace-555.cjs` (nuevo, el instrumento que faltaba): **13,82 Hz
+  donde la fórmula dice 13,87** (−0,4 %) y el condensador entre **2,997 y
+  6,004 V** con Vcc = 9. A 4,8 kHz, −1,9 %: `pickStep` ahora ata el paso a la
+  constante de tiempo más corta del montaje cuando hay un 555.
+  `ne555-behaviour` 18 · `t-555` 29. El 555 ya no es deuda: `ne555-model.js` sale
+  de §2. Batería: **89 suites · 1 797 ok** y un fallo **ajeno** (`i18n.test.js`,
+  la clave de `¡Hola!` que la otra mano metió en `js/home-hero.js`).
 - **2026-10-28 (mañana)**: **N-17 cerrado en modo comportamiento.** El 555 es una
   pieza del Simulador que oscila: se coge de la paleta (grupo «Integrados»), se
   cablean GND y OUT, y sus **R1, R2 y C se escriben en el panel**, con f, T y
@@ -415,8 +433,6 @@ no se pierde cobertura.
   el cable al OUT se perdía en silencio); 2D y 3D dibujan el DIP. `store.js`
   conserva R1, R2, C y Vcc (misma trampa que la lista blanca: se perdían al
   recargar). `ne555-behaviour.test.js` 14 · `ne555-symbol` 10 · `t-555` 24.
-  **Lo que se paga y está escrito en el panel**: el condensador del montaje no se
-  carga. Cablearlo de verdad es **N-19**, que empieza por `tools/trace-555.cjs`.
   Batería: **89 suites · 1 794 ok · 0 fallos**.
 - **2026-10-28 (madrugada, 3)**: **N-17, el modelo del 555 escrito y probado**.
   `js/sim/ne555-model.js` (nuevo, puro): el biestable con sus dos comparadores y

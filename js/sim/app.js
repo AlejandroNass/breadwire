@@ -221,13 +221,25 @@ function selComp() {
   return S.circuit.comps.find(c => c.id === S.sel.id) || null;
 }
 
+/* Cableado o comportamiento: lo dice el solucionador, que es quien mira qué
+   patas están puestas. El panel sólo lo cuenta. */
+function modo555(c) {
+  const m = S.result && S.result.modos555 ? S.result.modos555.get(c && c.id) : null;
+  return m || 'comportamiento';
+}
+
 function renderPanel() {
-  const key = S.sel ? S.sel.kind + ':' + S.sel.id : 'none';
+  const c = selComp();
+  const modo = c && c.type === 'ne555' ? modo555(c) : '';
+  /* La clave lleva el modo: al cablear TRIG, THRESH y DISCH el panel tiene que
+     rehacerse, o seguiría enseñando los campos de R1, R2 y C de un 555 que ya
+     no los usa. */
+  const key = (S.sel ? S.sel.kind + ':' + S.sel.id : 'none') + (modo ? ':' + modo : '');
   const host = $('#panelElem');
   if (!host) return;
   if (host.dataset.key !== key) {
     host.dataset.key = key;
-    host.innerHTML = elemEditor(selComp());
+    host.innerHTML = elemEditor(c, modo);
     wireEditor(host);
   }
   updateReadouts();
@@ -277,7 +289,7 @@ function fichaHtml(c) {
     </div>`;
 }
 
-function elemEditor(c) {
+function elemEditor(c, modo = 'comportamiento') {
   if (!c) {
     return `<p class="sim-hint">${t('Selecciona un componente para ver y cambiar sus valores.')}</p>`;
   }
@@ -326,16 +338,23 @@ function elemEditor(c) {
           : T('En paralelo: punta roja al punto, negra a la referencia.')}</p>`;
   }
 
-  /* El 555 (plan 06 · N-17). En modo comportamiento sus cuatro números
-     viven aquí y no cableados: se escribe en kΩ y en µF, que es como se
-     lee un montaje de verdad, y de ellos salen la frecuencia y el ciclo. */
+  /* El 555 (plan 06 · N-17 y N-19). Tiene dos modos y **los decide el
+     montaje**: con TRIG, THRESH y DISCH puestas es el 555 de verdad, con las
+     R y C de fuera cargando el condensador, y aquí no hay nada que ajustar.
+     Sin esas tres patas, la onda sale de las fórmulas con las R y C del
+     panel. En los dos casos queda la alimentación, que es lo que compara el
+     biestable y lo que da la media en continua. */
   if (c.type === 'ne555') {
     const p = ne555Params(c);
-    fields += num(T('R1 (kΩ)'), 'r1', p.r1, 1e3);
-    fields += num(T('R2 (kΩ)'), 'r2', p.r2, 1e3);
-    fields += num(T('C (µF)'), 'c', p.c, 1e-6);
+    if (modo === 'cableado') {
+      fields += `<p class="sim-hint">${T('Cableado: R1, R2 y C son los del montaje y el condensador se carga de verdad. La frecuencia se mide en el osciloscopio.')}</p>`;
+    } else {
+      fields += num(T('R1 (kΩ)'), 'r1', p.r1, 1e3);
+      fields += num(T('R2 (kΩ)'), 'r2', p.r2, 1e3);
+      fields += num(T('C (µF)'), 'c', p.c, 1e-6);
+      fields += `<p class="sim-hint">${T('La onda sale de R1, R2 y C: el condensador no se carga en el montaje. Para verla, abre el osciloscopio.')}</p>`;
+    }
     fields += num(T('Alimentación (V)'), 'vcc', p.vcc, 1);
-    fields += `<p class="sim-hint">${T('La onda sale de R1, R2 y C: el condensador no se carga en el montaje. Para verla, abre el osciloscopio.')}</p>`;
   }
 
   return `<div class="elem-head">
@@ -425,7 +444,11 @@ function updateReadouts() {
   const timing = $('#elemTiming');
   if (timing) {
     if (!c || c.type !== 'ne555') timing.innerHTML = '';
-    else {
+    else if (modo555(c) === 'cableado') {
+      /* Cableado: las R y C del panel no mandan, así que no se enseña una
+         frecuencia calculada con ellas —sería un número inventado—. */
+      timing.innerHTML = `<div class="rd"><span>${T('Modo')}</span><b>${T('Cableado')}</b></div>`;
+    } else {
       const p = ne555Params(c);
       const a = astable(p.r1, p.r2, p.c);
       timing.innerHTML = a

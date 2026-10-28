@@ -27,19 +27,40 @@ const COL = { ch1: '#f5c518', ch2: '#22d3ee' };
 
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
 
-/* Frecuencia de lo que oscila solo: el generador por su campo y el 555 por
-   sus cuentas. */
+/* Un 555 con TRIG (pata 2), THRESH (pata 6) y DISCH (pata 7) puestas está
+   **cableado**: su frecuencia sale de las R y C del montaje, no del panel, así
+   que para la base de tiempos no se puede usar —se queda la regla de las
+   constantes de tiempo del circuito, que para un astable da unos cuatro
+   periodos en pantalla—. Se mira en los cables y no en los nodos porque esto
+   sólo decide un encuadre, no el comportamiento. */
+function cableadoPorCables(c, circuit) {
+  let visto = 0;
+  for (const w of circuit.wires) {
+    for (const e of [w.a, w.b]) if (e.comp === c.id && [1, 5, 6].includes(e.pin)) visto |= 1 << e.pin;
+  }
+  return !!(visto & (1 << 1)) && !!(visto & (1 << 5)) && !!(visto & (1 << 6));
+}
+
+/* Frecuencia de lo que oscila solo y **se sabe**: el generador por su campo y
+   el 555 por sus cuentas cuando no está cableado. */
 export function osciladores(circuit) {
   const fs = [];
   for (const c of circuit.comps) {
     if (c.type === 'fgen' && Number(c.freq) > 0) fs.push(Number(c.freq));
-    if (c.type === 'ne555') {
+    if (c.type === 'ne555' && !cableadoPorCables(c, circuit)) {
       const p = ne555Params(c);
       const a = astable(p.r1, p.r2, p.c);
       if (a) fs.push(a.freq);
     }
   }
   return fs;
+}
+
+/* ¿Hay algo que oscila, aunque no sepamos a qué frecuencia? El 555 cableado
+   cuenta: hay que disparar la ventana, o se ve el arranque y no la onda. */
+export function hayOscilador(circuit) {
+  return osciladores(circuit).length > 0
+    || circuit.comps.some(c => c.type === 'ne555' && cableadoPorCables(c, circuit));
 }
 
 /* Base de tiempos que cabe: con algo que oscila, dos periodos y medio en
@@ -134,7 +155,7 @@ export function createScope({ host, getCircuit }) {
     const circuit = getCircuit();
     const tdiv = st.tdiv === 'auto' ? autoTimebase(circuit) : Number(st.tdiv);
     const win = tdiv * 10;
-    const periodic = osciladores(circuit).length > 0;
+    const periodic = hayOscilador(circuit);
     const tEnd = periodic ? win * 3 : win;
     let res = null;
     try { res = transient(circuit, { tEnd, points: 6000 }); } catch (e) { res = { ok: false, error: 'crash' }; }

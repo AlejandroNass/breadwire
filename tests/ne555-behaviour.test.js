@@ -238,6 +238,80 @@ function montaje(extra = {}) {
     assert.equal(u.vcc, M.NE555_DEF.vcc);
   });
 
+  /* ===================== N-19: el 555 cableado ===================== */
+
+  /* El astable de libro, con las R y C **en el montaje**:
+       VCC ─ R1 ─┬─ DISCH(7)
+                 └─ R2 ─┬─ TRIG(2) ─ THRESH(6) ─┬─ C ─ GND
+                        └───────────────────────┘
+     Es el mismo montaje de `tools/trace-555.cjs`, que es donde se depuró. */
+  function astableCableado(vcc = 9, r1 = 10e3, r2 = 47e3, c = 1e-6) {
+    const k = M.newCircuit();
+    const g = M.addComp(k, 'ground', 0, 0);
+    const v = M.addComp(k, 'vsource', 0, 0, { value: vcc });
+    const u = M.addComp(k, 'ne555', 0, 0, { vcc });
+    const R1 = M.addComp(k, 'resistor', 0, 0, { value: r1 });
+    const R2 = M.addComp(k, 'resistor', 0, 0, { value: r2 });
+    const C1 = M.addComp(k, 'capacitor', 0, 0, { value: c });
+    const RL = M.addComp(k, 'resistor', 0, 0, { value: 10e3 });
+    const w = (a, pa, b, pb) => M.addWire(k, { comp: a.id, pin: pa }, { comp: b.id, pin: pb });
+    w(v, 0, u, 7); w(v, 0, u, 3); w(v, 1, g, 0); w(u, 0, g, 0);
+    w(v, 0, R1, 0); w(R1, 1, u, 6); w(R1, 1, R2, 0);
+    w(R2, 1, u, 1); w(R2, 1, u, 5); w(R2, 1, C1, 0); w(C1, 1, g, 0);
+    w(u, 2, RL, 0); w(RL, 1, g, 0);
+    return { k, u, C1, vcc, r1, r2, c };
+  }
+
+  await test('cableado: el astable oscila a la frecuencia de las fórmulas', () => {
+    /* Es la prueba que no existía: con R1, R2 y C cableadas de verdad, el
+       condensador se carga y el biestable cambia solo. */
+    const { k, u, r1, r2, c } = astableCableado();
+    const nets = M.buildNets(k);
+    const res = T.transient(k, { tEnd: 0.4 });
+    assert.ok(res.ok, 'el transitorio falló: ' + res.error);
+    const desde = res.t.findIndex(t => t >= 0.1);
+    const st = T.traceStats(res.t, res.v[nets.of.get(u.id + ':2')], desde);
+    const esperada = N.astable(r1, r2, c).freq;
+    assert.ok(st.freq, 'la salida no oscila');
+    assert.ok(Math.abs(st.freq - esperada) / esperada < 0.02,
+      'medida ' + st.freq.toFixed(2) + ' Hz, fórmula ' + esperada.toFixed(2));
+  });
+
+  await test('cableado: el condensador se queda entre Vcc/3 y 2·Vcc/3', () => {
+    /* Es lo que se ve con el osciloscopio en la pata del condensador, y lo
+       que distingue el modo cableado del de comportamiento. */
+    const { k, C1, vcc } = astableCableado();
+    const nets = M.buildNets(k);
+    const res = T.transient(k, { tEnd: 0.4 });
+    const cap = res.v[nets.of.get(C1.id + ':0')];
+    const desde = res.t.findIndex(t => t >= 0.1);
+    const tarde = cap.subarray(desde);
+    const min = Math.min(...tarde), max = Math.max(...tarde);
+    assert.ok(Math.abs(min - vcc / 3) < 0.05 * vcc, 'mínimo ' + min.toFixed(3) + ' V, debería ser ' + (vcc / 3).toFixed(2));
+    assert.ok(Math.abs(max - (2 * vcc) / 3) < 0.05 * vcc, 'máximo ' + max.toFixed(3) + ' V, debería ser ' + ((2 * vcc) / 3).toFixed(2));
+  });
+
+  await test('cableado: el modo lo dice el montaje, no un ajuste', () => {
+    const conTodo = astableCableado();
+    const r1 = S.simulate(conTodo.k);
+    assert.equal(r1.modos555.get(conTodo.u.id), 'cableado', 'con las tres patas puestas debería estar cableado');
+    /* Sin TRIG, THRESH ni DISCH: es la caja negra del panel. */
+    const { c, u } = montaje({ modelo: M });
+    const r2 = S.simulate(c);
+    assert.equal(r2.modos555.get(u.id), undefined, 'sin cablear no debería decir cableado');
+  });
+
+  await test('cableado: en continua vale la mitad de la alimentación', () => {
+    /* Sin las R y C del panel no se puede saber el ciclo; la media de una
+       onda cuadrada es la mitad, y así el LED de la salida no sale apagado. */
+    const { k, u, vcc } = astableCableado();
+    const nets = M.buildNets(k);
+    const r = S.simulate(k);
+    assert.ok(r.ok, 'la continua falló: ' + r.error);
+    const out = r.v[nets.of.get(u.id + ':2')];
+    assert.ok(Math.abs(out - vcc / 2) < 0.3, 'salida ' + out.toFixed(2) + ' V, esperado ~' + (vcc / 2));
+  });
+
   console.log('\n' + passed + ' ok, ' + failed + ' fallos');
   process.exit(failed ? 1 : 0);
 })();

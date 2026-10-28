@@ -333,6 +333,24 @@ enlaza `css/theme.css` y `css/shell.css`, añade `js/i18n-boot.js` y
 - **Cuando una sonda falla con errores de red raros** (`ERR_INSUFFICIENT_RESOURCES`),
   mira el **disco** antes que el código: con menos de ~300 MB libres, Chrome
   empieza a fallar así.
+- **Un elemento que cambia entre pasos invalida la factorización del
+  transitorio.** `transient.js` factoriza la matriz una vez porque R, C y L no
+  cambian; si algo se abre y se cierra (la descarga del 555), hay que **volver a
+  factorizar** cuando cambia, y sólo entonces. Se paga una LU de seis incógnitas
+  dos veces por periodo; no se paga nada en los circuitos que no lo usan.
+- **La exponencial de Shockley no perdona un voltaje grande, aunque `Is` sea
+  diminuto.** Un «diodo interruptor» con `Is = 1e-12` y 9 V encima da ~1e14 A
+  (el tope de `exp` está en 60, y `e^60·1e-12` sigue siendo enorme). Para un
+  interruptor, una **resistencia que cambia de valor**, no un diodo al aire.
+- **La muestra 0 del transitorio es «todo en reposo», no un flanco.** Medir una
+  frecuencia incluyéndola sale baja (13,34 Hz donde hay 13,87). Pasa `from`, como
+  hace el osciloscopio al disparar.
+- **`store.js` tira dos veces**: por tipo (lista blanca `TIPOS`) y por campo
+  (sólo copia los que conoce de cada tipo). Un tipo nuevo necesita las dos cosas
+  o se guarda a medias y nadie se entera hasta que se recarga.
+- **Las piezas de más de dos patas necesitan `pinsOf(c).length`.** `layout.js`
+  ponía dos patas por pieza y los cables a las demás se perdían **en silencio**
+  en el 2D y el 3D.
 
 - **El fantasma cuenta como componente.** Con una herramienta activa, el lienzo
   dibuja un `<g class="comp ghost" data-comp="ghost">`. Si cuentas

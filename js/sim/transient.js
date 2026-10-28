@@ -33,8 +33,9 @@
    (está escrito en el plan, con la traza como primer paso).
    ============================================================ */
 
-import { buildNets, fgenValue, ne555Params } from './model.js';
+import { buildNets, fgenValue, ne555Params, ne555Cableado } from './model.js';
 import { astable, astableOut } from '../parts/ne555.js';
+import { createNe555, advanceNe555 } from './ne555-model.js';
 import { diodeParams, diodeI, diodeG, limitJunction } from './solver.js';
 
 const MAX_STEPS = 120000;
@@ -86,6 +87,18 @@ export function pickStep(circuit, tEnd) {
       if (a) dt = Math.min(dt, 1 / (60 * a.freq));
     }
   }
+  /* Con un 555 cableado el periodo lo marcan las R y C **del montaje**, no un
+     campo: se toma la constante de tiempo más corta que se pueda formar con un
+     condensador y la resistencia más pequeña que no sea un cable. Sin esto, un
+     astable de 4,8 kHz sale un 6 % bajo: cada cambio de estado se retrasa
+     hasta un paso entero. */
+  if (circuit.comps.some(c => c.type === 'ne555')) {
+    const caps = circuit.comps.filter(c => c.type === 'capacitor')
+      .map(c => Math.max(Number(c.value) || 0, 1e-15));
+    const rs = circuit.comps.filter(c => c.type === 'resistor')
+      .map(c => Number(c.value) || 0).filter(r => r > 10);
+    if (caps.length && rs.length) dt = Math.min(dt, Math.min(...caps) * Math.min(...rs) / 100);
+  }
   return Math.max(dt, tEnd / MAX_STEPS);
 }
 
@@ -128,24 +141,39 @@ export function transient(circuit, opts = {}) {
   }
 
   const R = [], C = [], L = [], V = [], I = [], D = [];
+  /* Los 555 en modo cableado: su estado (biestable y descarga) vive aquí,
+     como la tensión de los condensadores, y sobrevive entre pasos. */
+  const NE = [];
   for (const c of circuit.comps) {
     const n = nodeOf(c.id);
-    /* El 555 en modo comportamiento (plan 06 · N-17). No entra en la
-       matriz como elemento con estado: es **una fuente de tensión** en OUT
-       que sigue la onda de `astable()`. Así la matriz no cambia entre pasos
-       —la factorización de más abajo sigue valiendo— y el camino rápido de
-       los circuitos que hoy simulan no se toca. Lo que se paga: el
-       condensador del montaje no se carga, porque las R y C son las del
-       panel de la pieza.
-       Se mide contra su propia pata de GND y necesita las dos: sin GND no
-       hay referencia y sin nada colgando del OUT no hay a quién mover. */
     if (c.type === 'ne555') {
-      const nGnd = n[0], nOut = n[2];
-      if (nGnd !== undefined && nOut !== undefined && live.has(nGnd) && live.has(nOut)) {
-        if (nOut === nGnd) return { ok: false, error: 'sourceShort' };
-        const p = ne555Params(c);
-        V.push({ c, p: nOut, n: nGnd, at: t => (astableOut(t, p) ? p.vcc : 0) });
+      const nGnd = n[0], nTrig = n[1], nOut = n[2], nRst = n[3], nThr = n[5], nDis = n[6], nVcc = n[7];
+      const vivo = nd => nd !== undefined && live.has(nd);
+      if (!vivo(nGnd)) continue;
+      if (nOut === nGnd && vivo(nOut)) return { ok: false, error: 'sourceShort' };
+      const p = ne555Params(c);
+      /* **Cableado o comportamiento lo dice el montaje, no un ajuste**: si
+         están puestas las tres patas del astable (TRIG, THRESH y DISCH), el
+         555 es el de verdad —comparadores y biestable con el condensador de
+         fuera cargándose—. Si no, es la caja negra que saca la onda de las
+         fórmulas con las R y C del panel. El panel enseña cuál está activo. */
+      const cableado = ne555Cableado(c, nets, live);
+      if (!cableado) {
+        if (vivo(nOut) && nOut !== nGnd) {
+          V.push({ c, p: nOut, n: nGnd, at: t => (astableOut(t, p) ? p.vcc : 0) });
+        }
+        continue;
       }
+      const st = createNe555(p.vcc);
+      /* El transistor de descarga es una **resistencia a masa que cambia de
+         valor** entre pasos (1 Ω conduciendo, 1 GΩ al aire). Eso sí cambia la
+         matriz —y por eso, cuando hay un 555 cableado, se vuelve a factorizar
+         al cambiar de estado—. Un diodo interruptor se probó y no vale: al
+         aire ve los 9 V de la pata y la exponencial de Shockley se dispara. */
+      const sw = { c, a: nDis, b: nGnd, g: 1e-9 };
+      R.push(sw);
+      NE.push({ c, st, p, nTrig, nThr, nRst, nVcc, sw, nOut });
+      V.push({ c, p: nOut, n: nGnd, at: () => (st.out ? st.vcc : 0) });
       continue;
     }
     if (!live.has(n[0]) || n[0] === n[1]) {
@@ -228,19 +256,50 @@ export function transient(circuit, opts = {}) {
   for (const d of D) iOut.set(d.c.id, new Float64Array(nOut));
   let w = 1; /* la muestra 0 es t = 0, todo en reposo */
 
-  const linBE = linearMatrix(true);
-  const linTR = linearMatrix(false);
+  let linBE = linearMatrix(true);
+  let linTR = linearMatrix(false);
   let luBE = null, luTR = null;
-  if (!nD) {
+  /* Con un 555 cableado la matriz **sí** cambia entre pasos: la descarga se
+     abre y se cierra. Ahí se rehace y se vuelve a factorizar, que es barato
+     (son seis incógnitas y pasa dos veces por periodo). Sin 555 se factoriza
+     una sola vez, como siempre: el camino rápido de los circuitos de hoy no
+     se toca. */
+  const refactor = () => {
+    linBE = linearMatrix(true);
+    linTR = linearMatrix(false);
     luBE = luFactor(linBE, N);
     luTR = luFactor(linTR, N);
-    if (!luBE || !luTR) return { ok: false, error: 'singular' };
+    return !!(luBE && luTR);
+  };
+  if (!nD) {
+    if (!refactor()) return { ok: false, error: 'singular' };
   }
 
   let x = new Float64Array(N);
   for (let step = 1; step <= steps; step++) {
     const t = step * dt;
     const be = step === 1;
+    /* El 555 cableado, antes de resolver: el biestable mira las tensiones del
+       paso ANTERIOR —eso es lo que le hace recordar, y sin recordar no hay
+       oscilador— y abre o cierra la descarga. El estado del primer paso se
+       resuelve con todo a cero, que es como arranca un 555 de verdad: TRIG a
+       0, biestable puesto, salida a Vcc. */
+    if (NE.length) {
+      let cambio = false;
+      for (const q of NE) {
+        const vccPrev = q.nVcc != null && live.has(q.nVcc) ? nodeV(x, q.nVcc) : 0;
+        if (vccPrev > 0.5) q.st.vcc = vccPrev;
+        const antes = q.st.disch;
+        advanceNe555(q.st, {
+          trig: live.has(q.nTrig) ? nodeV(x, q.nTrig) : q.st.vcc,
+          thresh: live.has(q.nThr) ? nodeV(x, q.nThr) : 0,
+          reset: q.nRst != null && live.has(q.nRst) ? nodeV(x, q.nRst) : q.st.vcc
+        });
+        if (q.st.disch !== antes) cambio = true;
+        q.sw.g = q.st.disch ? 1 : 1e-9;
+      }
+      if (cambio && !nD && !refactor()) return { ok: false, error: 'singular' };
+    }
     if (!nD) {
       x = luSolve(be ? luBE : luTR, rhs(t, be));
     } else {

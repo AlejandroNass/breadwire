@@ -244,6 +244,74 @@ const hertz = txt => {
 
   check('sin errores en consola', errs.length === 0, errs.slice(0, 3));
 
+  /* ============ 9 · El 555 cableado, de verdad ============ */
+  /* Aquí se siembra el circuito en vez de cablearlo a clics: son doce cables y
+     el camino de la interfaz ya está probado arriba. Lo que se prueba es lo
+     otro —que con R1, R2 y C **en el montaje** el panel cambie de modo y el
+     osciloscopio mida la onda del condensador—. */
+  const semilla = {
+    v: 1,
+    circuit: {
+      comps: [
+        { id: 'g1', type: 'ground', x: 60, y: 340, rot: 0, ref: 'GND', value: 0 },
+        { id: 'v1', type: 'vsource', x: 60, y: 120, rot: 0, ref: 'V1', value: 9 },
+        { id: 'u1', type: 'ne555', x: 300, y: 220, rot: 0, ref: 'U1', value: 0, r1: 10000, r2: 47000, c: 1e-6, vcc: 9 },
+        { id: 'r1', type: 'resistor', x: 560, y: 110, rot: 0, ref: 'R1', value: 10000 },
+        { id: 'r2', type: 'resistor', x: 720, y: 210, rot: 0, ref: 'R2', value: 47000 },
+        { id: 'c1', type: 'capacitor', x: 720, y: 360, rot: 0, ref: 'C1', value: 1e-6 },
+        { id: 'r3', type: 'resistor', x: 300, y: 420, rot: 0, ref: 'R3', value: 10000 }
+      ],
+      wires: [
+        ['v1', 0, 'u1', 7], ['v1', 0, 'u1', 3], ['v1', 1, 'g1', 0], ['u1', 0, 'g1', 0],
+        ['v1', 0, 'r1', 0], ['r1', 1, 'u1', 6], ['r1', 1, 'r2', 0],
+        ['r2', 1, 'u1', 1], ['r2', 1, 'u1', 5], ['r2', 1, 'c1', 0], ['c1', 1, 'g1', 0],
+        ['u1', 2, 'r3', 0], ['r3', 1, 'g1', 0]
+      ].map(([a, pa, b, pb], i) => ({ id: 'w' + i, a: { comp: a, pin: pa }, b: { comp: b, pin: pb } })),
+      seq: { V: 1, U: 1, R: 3, C: 1 }
+    }
+  };
+  await page.addInitScript(c => {
+    localStorage.setItem('wireboard.sim.v1', JSON.stringify(c));
+  }, semilla);
+  await page.goto(BASE + '/simulador.html', { waitUntil: 'load' });
+  await page.waitForTimeout(900);
+
+  const pieza555 = await page.evaluate(() => {
+    const g = document.querySelector('#svgSch g.comp[data-id="u1"]');
+    if (!g) return null;
+    const r = g.getBoundingClientRect();
+    return { x: r.x + r.width / 2, y: r.y + r.height / 2 };
+  });
+  check('el astable cableado se dibuja', !!pieza555, pieza555);
+  if (pieza555) {
+    await page.mouse.click(pieza555.x, pieza555.y);
+    await page.waitForTimeout(400);
+  }
+  const cableado = await page.evaluate(() => {
+    const t = document.getElementById('elemTiming');
+    return {
+      texto: t ? t.textContent.replace(/\s+/g, ' ').trim() : null,
+      campos: [...document.querySelectorAll('#panelElem [data-field]')].map(i => i.dataset.field)
+    };
+  });
+  check('el panel dice que está cableado', !!cableado.texto && /Wired|Cableado/.test(cableado.texto), cableado);
+  check('y no pide R1, R2 ni C: están en el montaje',
+    !cableado.campos.includes('r1') && !cableado.campos.includes('r2') && !cableado.campos.includes('c'), cableado.campos);
+
+  await page.click('#btnScope');
+  await page.waitForTimeout(1600);
+  const osc2 = await page.evaluate(() => {
+    const read = document.querySelector('.osc-read');
+    const ch1 = document.querySelector('.osc [data-k="ch1"]');
+    const opts = ch1 ? [...ch1.options].map(o => o.value) : [];
+    return { texto: read ? read.textContent.replace(/\s+/g, ' ').trim() : '', nodos: opts };
+  });
+  const fCap = hertz(osc2.texto);
+  /* Con R1 = 10 k, R2 = 47 k y C = 1 µF: 13,87 Hz. El motor da 13,8. */
+  check('el osciloscopio mide el astable cableado', fCap != null && Math.abs(fCap - 13.87) < 0.6, osc2.texto);
+
+  check('sin errores en consola (cableado)', errs.length === 0, errs.slice(0, 3));
+
   console.log('\n' + ok + ' ok, ' + fail + ' fallos');
   await browser.close();
   process.exit(fail ? 1 : 0);

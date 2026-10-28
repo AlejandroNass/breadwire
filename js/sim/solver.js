@@ -20,7 +20,7 @@
    para que Newton no se dispare.
    ============================================================ */
 
-import { buildNets, DEVICES, LED_COLORS, ne555Params } from './model.js';
+import { buildNets, DEVICES, LED_COLORS, ne555Params, ne555Cableado } from './model.js';
 import { astable } from '../parts/ne555.js';
 
 const VT = 0.025852;          /* kT/q a 300 K, en voltios */
@@ -191,6 +191,8 @@ export function simulate(circuit, opts = {}) {
   const isources = [];
   const diodes = [];
   const floating = [];
+  /* Qué 555 están cableados (el panel lo dice con esto). */
+  const modos555 = new Map();
 
   for (const c of circuit.comps) {
     const n = nodeOf(c.id);
@@ -253,15 +255,19 @@ export function simulate(circuit, opts = {}) {
         break;
       case 'ne555':
         /* El 555 no tiene punto de trabajo: oscila. En continua se resuelve
-           su **nivel medio** (Vcc por el ciclo de trabajo), que es lo que
-           hace el generador con su nivel medio y evita que pulsar «Simular»
-           con un 555 en el montaje parezca que no pasa nada. La onda de
-           verdad se ve en el osciloscopio, que sí tiene tiempo. */
+           su **nivel medio**, que es lo que hace el generador con su nivel
+           medio y evita que pulsar «Simular» con un 555 en el montaje parezca
+           que no pasa nada. Con las R y C en el panel se calcula el ciclo; si
+           está **cableado**, las R y C son las del montaje y no se pueden leer
+           desde aquí, así que se toma la mitad de Vcc (la media de una onda
+           cuadrada simétrica). La onda de verdad se ve en el osciloscopio. */
         if (n[0] !== n[1] && n[2] !== n[0]) {
           if (on && isLive(n[2])) {
             const p = ne555Params(c);
-            const a = astable(p.r1, p.r2, p.c);
-            vsources.push({ c, p: n[2], n: n[0], val: a ? p.vcc * a.duty : 0 });
+            const cableado = ne555Cableado(c, nets, live);
+            const a = cableado ? null : astable(p.r1, p.r2, p.c);
+            vsources.push({ c, p: n[2], n: n[0], val: cableado ? p.vcc / 2 : (a ? p.vcc * a.duty : 0) });
+            if (cableado) modos555.set(c.id, 'cableado');
           } else floating.push(c);
         }
         break;
@@ -478,7 +484,8 @@ export function simulate(circuit, opts = {}) {
     unknowns: nUnk,
     floating: floating.length,
     liveNodes,
-    liveCount
+    liveCount,
+    modos555
   };
 }
 

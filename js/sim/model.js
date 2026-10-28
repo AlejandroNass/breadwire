@@ -67,6 +67,17 @@ export function ne555Params(comp) {
   return p;
 }
 
+/* ¿El 555 está **cableado** o es la caja negra del panel? Lo decide el montaje,
+   no un ajuste: con TRIG (pata 2), THRESH (pata 6) y DISCH (pata 7) puestas hay
+   astable de verdad —el condensador de fuera se carga y se descarga—; sin ellas,
+   el 555 saca la onda de las fórmulas con las R y C del panel. Lo usan el
+   transitorio, la continua y el panel, para que los tres digan lo mismo. */
+export function ne555Cableado(comp, nets, live) {
+  const n = (nets && nets.compNodes.get(comp.id)) || [];
+  const vivo = nd => nd !== undefined && live.has(nd);
+  return vivo(n[1]) && vivo(n[5]) && vivo(n[6]) && vivo(n[2]) && n[2] !== n[0];
+}
+
 /* Valor del generador en el instante `t` (segundos). `amp` es la
    amplitud de pico; `offset`, el nivel medio. */
 export function fgenValue(c, t) {
