@@ -83,6 +83,16 @@ const pines = page => page.evaluate(() => [...document.querySelectorAll('#svg ci
   check('con los tres pasos sin marcar', g0 && g0.marcados === 0, g0 ? String(g0.marcados) : '');
   check('y el primero resaltado', g0 && g0.pasos[0] && g0.pasos[0].ahora, JSON.stringify(g0 && g0.pasos));
 
+  /* ---------- 1 bis · recargar no es haberlo terminado ---------- */
+  /* Éste lo encontró la sonda y era un fallo de verdad: el globo se marcaba
+     como visto al salir de la página, así que recargar a los dos segundos lo
+     apagaba para siempre. */
+  await page.reload({ waitUntil: 'networkidle' });
+  await page.waitForTimeout(1300);
+  const trasRecarga = await globo(page);
+  check('recargar sin montarlo no lo da por visto', !!trasRecarga,
+    trasRecarga ? 'sigue ahí' : 'desapareció');
+
   /* ---------- 2 · cada paso se marca por el modelo ---------- */
   await poner(page, 'b', 300, 240);
   const g1 = await globo(page);
@@ -101,8 +111,9 @@ const pines = page => page.evaluate(() => [...document.querySelectorAll('#svg ci
   await page.mouse.click(pos[0].x, pos[0].y);
   await page.waitForTimeout(300);
   await page.mouse.click(pos[2].x, pos[2].y);
-  await page.waitForTimeout(900);
-
+  /* Se mira en cuanto el modelo lo sabe: el globo se va solo 0,9 s después
+     de completarse, así que esperar más aquí es una carrera perdida. */
+  await page.waitForTimeout(350);
   const g3 = await globo(page);
   check('unirlos marca el tercero', g3 && g3.pasos[2].ok, JSON.stringify(g3 && g3.pasos[2]));
 

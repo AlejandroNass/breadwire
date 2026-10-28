@@ -101,10 +101,19 @@ export function startMissions(opts = {}) {
     for (const [id, el] of items) if (el) el.classList.toggle('now', !!siguiente && siguiente.id === id);
   }
 
+  /* Parar sin más: se apaga el vigilante y nada más. Es lo que toca cuando
+     la página se va o la tarjeta desaparece, porque **irse no es haberlo
+     terminado**: quien recarga a los dos segundos tiene que volver a verlo. */
+  function parar() {
+    clearInterval(timer);
+  }
+
+  /* Cerrar de verdad: se apunta y no vuelve. Sólo pasa al montarlo entero o
+     al pulsar el aspa. */
   function cerrar() {
     marcarVisto();
     card.remove();
-    clearInterval(timer);
+    parar();
   }
 
   pintar(hecho);
@@ -115,7 +124,7 @@ export function startMissions(opts = {}) {
     /* Si la tarjeta ya no está en la página (la quitaron, o se navegó), se
        para: un intervalo vivo es una fuga y, en las páginas simuladas de
        las pruebas, deja el proceso abierto para siempre. */
-    if (card.isConnected === false) { clearInterval(timer); return; }
+    if (card.isConnected === false) { parar(); return; }
     const h = missionState();
     if (h.pila === hecho.pila && h.led === hecho.led && h.unidos === hecho.unidos) return;
     hecho = h;
@@ -131,9 +140,9 @@ export function startMissions(opts = {}) {
   if (timer && typeof timer.unref === 'function') timer.unref();
 
   card.querySelector('.bw-mis-x').addEventListener('click', ev => { ev.stopPropagation(); cerrar(); });
-  /* Al salir de la página, fuera: nadie quiere un intervalo corriendo
-     detrás de una pestaña que se va. */
-  window.addEventListener('pagehide', cerrar, { once: true });
+  /* Al salir de la página se para el vigilante, pero **no se marca como
+     visto**: recargar no es haberlo terminado. */
+  window.addEventListener('pagehide', parar, { once: true });
   card.querySelector('.bw-mis-go').addEventListener('click', () => marcarVisto());
   if (opts.onGo2D) card.querySelector('.bw-mis-go').addEventListener('click', opts.onGo2D);
 
