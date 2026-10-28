@@ -736,6 +736,12 @@ export const DICT = {
     'Dibuja algo en el <b>Esquema</b> para ver la traducción en 3D':
       'Draw something in the <b>Schematic</b> to see the 3D translation',
 
+    /* --- primeros pasos del esquema (plan 09 · IF-03) --- */
+    'Primeros pasos': 'First steps',
+    'Coloca una pila (tecla B)': 'Place a battery (key B)',
+    'Coloca un LED (tecla L)': 'Place an LED (key L)',
+    'Únelos con un cable (tecla W)': 'Join them with a wire (key W)',
+    'Ver el montaje en 2D': 'See the build in 2D',
     /* --- «Placa»: el panel que agrupa tamaño, nº de placas y rieles
        (plan 09 · IF-04) --- */
     'Editar': 'Edit',

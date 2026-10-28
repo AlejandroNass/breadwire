@@ -5,6 +5,24 @@ detallado —qué hace cada entorno, qué está probado, qué falta y qué está
 roto— está en **`planes/ESTADO.md`**; cómo funciona por dentro, en
 `docs/PROYECTO.md`; las reglas para tocar el código, en `AGENTS.md`.
 
+## 27 de octubre de 2026 · primeros pasos en el esquema (plan 09 · IF-03)
+
+Al entrar al esquema se abría el **tutorial modal de siete pantallas**, antes de
+ver el lienzo. Ahora sale un **globo pequeño** en una esquina con tres misiones:
+
+1. Coloca una pila (tecla **B**) · 2. Coloca un LED (tecla **L**) · 3. Únelos con
+   un cable (tecla **W**).
+
+- **Se marcan solas, por hechos del modelo**: hay una pila, hay un LED, y sus
+  patas comparten red (o sea, hay un cable de verdad entre ellos). No es «el
+  usuario pulsó el botón».
+- **Se va y no vuelve**: al montarlo entero desaparece solo y queda apuntado. El
+  aspa hace lo mismo. Con un circuito ya hecho no aparece.
+- El tutorial de siempre no se borra: sigue en la tuerca, en «Cómo usar
+  breadwire», para quien lo quiera ver entero a propósito.
+
+Prueba: `tools/t-misiones.cjs` (16).
+
 ## 27 de octubre de 2026 · la barra de la protoboard, agrupada (plan 09 · IF-04)
 
 Nueve controles seguidos y nombres que no decían nada —«Tamaño», «Módulos»,

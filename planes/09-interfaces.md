@@ -10,9 +10,10 @@ reales de `css/theme.css`).
 se borró entero —módulo, estilos, claves de idioma y sonda—, no se dejó
 apagado. Lo que había está contado en `ESTADO.md` §5.
 
-**Queda uno a medias** y aquí sólo falta lo suyo: **IF-03**. **IF-04, IF-05 e
-IF-08 se cerraron el 27 oct** (la barra agrupada; barra corta y atajos; brillo y
-avisos visuales) y **IF-02** e **IF-06** no han empezado.
+**Cuatro cerradas el 27 oct** (IF-03, IF-04, IF-05 e IF-08: misiones, la barra
+agrupada, barra corta y atajos, y brillo con avisos). **IF-02** (el esqueleto
+común) e **IF-06** (el 3D como escaparate) no han empezado, y son las dos
+caras: la primera toca las doce páginas.
 
 Reglas de la casa que este plan no puede romper: **la cabecera es de la marca y
 de la tuerca** (`AGENTS.md` §2.4) y **no se cambia de entorno desde dentro de un
@@ -85,21 +86,31 @@ Mismo esqueleto, distinto contenido:
 
 ## 3. IF-03 · Primer minuto guiado por hacer, no por mirar
 
-**Estado: ◑.** Hecho: las pantallas vacías ya tienen acciones (tarjeta «Empieza
-por aquí» en el esquema y tarjeta central en 2D/3D con «Ver un ejemplo
-montado»); `t-empty` 10 ok, y es también el C-02 del plan 08.
+**Estado: ✅ cerrado el 27 de octubre de 2026.**
 
-**Falta**: sustituir el **tutorial modal** que aparece al entrar al esquema por
-**misiones** en un globo pequeño que se marca solo:
+Al entrar al esquema se abría el **tutorial modal** de siete pantallas, antes de
+ver el lienzo. Ahora hay un globo pequeño en una esquina —`js/missions.js`— con
+tres misiones:
 
-1. Coloca una pila (B) · 2. Coloca un LED (L) · 3. Únelos · 4. Pulsa 2D
+1. **Coloca una pila** (tecla B) · 2. **Coloca un LED** (tecla L) · 3. **Únelos
+   con un cable** (tecla W).
 
-- Se puede cerrar, se recuerda que se cerró (`localStorage`, como
-  `breadwire.welcome.v1`) y **no** aparece si ya hay un circuito.
-- Cada misión se cumple por un hecho del modelo (hay una pieza de tipo pila, hay
-  un cable entre dos patas), no por «el usuario pulsó el botón».
-- **Aceptación**: entrar al esquema con el lienzo vacío no abre ningún modal;
-  el globo desaparece solo al montar el LED; recargar no lo vuelve a enseñar.
+- **Se marcan solas, por hechos del modelo.** No es «el usuario pulsó el botón»:
+  la primera se cumple cuando hay un componente de tipo `battery`, la segunda
+  cuando hay un `led`, y la tercera cuando una pata de la pila y una del LED
+  **comparten red** según `analyze()` de `js/editor/netlist.js` — o sea, cuando
+  hay un cable de verdad entre las dos.
+- **Se va y no vuelve**: al montarlo entero desaparece (0,9 s de cortesía para
+  ver el último tic) y queda apuntado en `breadwire.missions.v1`. El aspa hace
+  lo mismo. **No aparece si ya hay un circuito hecho.**
+- El botón «Ver el montaje en 2D» lleva a la protoboard cuando quieras.
+- El **tutorial de siempre no se borra**: sigue en la tuerca, en «Cómo usar
+  breadwire», para quien lo quiera ver entero a propósito.
+
+**Prueba**: `t-misiones.cjs` 16 — entrar limpio no abre modal y sí enseña el
+globo; cada paso se marca al colocar la pieza (con las teclas y el lienzo, como
+un usuario); al unirlos el globo se va solo y queda apuntado; recargar no lo
+enseña; con un circuito hecho tampoco; y el aspa lo cierra y lo apunta.
 
 ## 4. IF-04 · Barra de la protoboard en lenguaje de persona
 
@@ -201,7 +212,7 @@ marcan en rojo y echan humo en el esquemático **y** en el 2D, y al volver a
 ## 8. Orden
 
 ```
-IF-03 (misiones)  ·  IF-04, IF-05 e IF-08, hechos
+IF-02 (esqueleto) → IF-06 (escaparate 3D)  ·  IF-03, IF-04, IF-05 e IF-08, hechas
       → IF-02 (por páginas, con t-skeleton) → IF-06
 ```
 

@@ -10,7 +10,7 @@ import { initHelp } from '../help.js';
 import { initI18n, t } from '../i18n.js';
 import { loadDivider, loadExample } from './examples.js';
 import { state } from './state.js';
-import { maybeStartTutorial } from '../tutorial.js';
+import { startMissions } from '../missions.js';
 import { initTheme } from '../theme.js';
 import { initViewport } from './viewport.js';
 
@@ -77,11 +77,12 @@ if (vacia) {
   });
 }
 
-/* Tutorial de bienvenida: solo la PRIMERA vez que se entra al traductor
-   de esquemático. Se abre al final del arranque, cuando la interfaz ya
-   está montada, para poder señalar los elementos reales. Si se va a
-   saltar al 3D, no se abre aquí: se vería un instante y desaparecería. */
-if (!entrada) maybeStartTutorial('schematic');
+/* Primeros pasos (plan 09 · IF-03): en vez del tutorial de siete pantallas
+   que se abría al entrar, un globo pequeño con tres misiones que se marcan
+   solas —pila, LED y unirlos—. Se va al montarlo y no vuelve. El tutorial
+   entero sigue disponible en la tuerca, en «Cómo usar breadwire», para
+   quien lo pida. Si se viene de camino al 3D, no se enseña. */
+if (!entrada) startMissions();
 
 /* Revisión del diseño, materiales y exportar (plan 03). Se carga aparte:
    si fallara, el editor sigue entero. */

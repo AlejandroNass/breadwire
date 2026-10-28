@@ -675,6 +675,12 @@ export const JA = {
   'La protoboard 3D está vacía': '3D ブレッドボードは空です',
   'Dibuja algo en el <b>Esquema</b> para ver la traducción': '<b>回路図</b> に何か描くと変換結果が見られます',
   'Dibuja algo en el <b>Esquema</b> para ver la traducción en 3D': '<b>回路図</b> に何か描くと 3D の変換結果が見られます',
+  /* --- primeros pasos del esquema --- */
+  'Primeros pasos': 'はじめの一歩',
+  'Coloca una pila (tecla B)': '電池を置く（キー B）',
+  'Coloca un LED (tecla L)': 'LED を置く（キー L）',
+  'Únelos con un cable (tecla W)': '配線でつなぐ（キー W）',
+  'Ver el montaje en 2D': '2D の組み立てを見る',
   /* --- «Placa»: el panel que agrupa tamaño, nº de placas y rieles --- */
   'Editar': '編集',
   'Nº de placas': 'ボードの数',
