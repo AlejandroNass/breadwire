@@ -27,7 +27,7 @@ manda el código y se anota.
 | --- | --- | --- |
 | Páginas | **12** | `ls *.html` |
 | Suites | **85 · 1 748 comprobaciones · 0 fallos** | `node tools/test.js` (1 025 s; `modules` sola tarda ~14 min) |
-| Sondas de navegador | **83 activas** (+2 de `dist/`) · **82 en verde** | `node tools/run-probes.cjs` |
+| Sondas de navegador | **83 activas** (+2 de `dist/`) · **81 en verde** · fallan `t-visual` (rasterizado de Chrome, de antes) y `t-mobile` (un botón de 39 px de la **portada nueva**, que la otra mano tiene a medias) | `node tools/run-probes.cjs` (2 553 s) |
 | Paquete publicado | **263 ficheros** | `find dist -type f \| wc -l` |
 | Integrados del entorno digital | **119** con símbolo propio | `LAB_CHIPS` |
 | Plantillas | **22**: 4 digitales + 18 de los otros entornos | `ejemplos/index.json`, `ejemplos/entornos.json` |
