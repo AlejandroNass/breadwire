@@ -73,6 +73,7 @@ no está en esta tabla.
 | **Exportar a Wokwi**: el netlist → `diagram.json` descargable desde «Exportar esquema» (la fuente de tensión no tiene equivalente allí y se avisa de lo que queda fuera) | `js/design/wokwi.js` + `js/editor/export-project.js` | **`wokwi.test.js` 8 · `t-wokwi` 6** |
 | **Ficha de la pieza**: nombre, límites de la hoja de datos y aviso (o error) cuando lo medido se pasa, en el panel del Simulador; y `V_SUPPLY` en el ERC (la fuente contra lo que aguanta la pieza) | `js/parts/catalog.js`, `js/sim/app.js`, `js/design/erc.js` | **`catalog.test.js` 17 · `t-ficha` 9** |
 | **Selector de placa** en el IDE: Uno / ESP32 / Pico, guardado en la pieza, con la RAM y las constantes de cada una y el corte de las patas que la pieza dibujada no saca | `js/digital/arduino/boards.js`, `ide.js`, `js/digital/board.js` | **`arduino-placa.test.js` 12 · `t-placa` 17** |
+| **Pieza que se pasa de su hoja de datos**: anillo rojo y humo si supera el máximo absoluto, ámbar si pasa de lo recomendado, igual en el esquemático y en el 2D | `js/sim/limits.js`, `js/sim/schematic.js`, `js/sim/view2d.js` | **`limits.test.js` 12 · `t-brillo` 12** |
 | Exportar a SPICE y a KiCad | `js/design/export.js` | `design.test.js` |
 | Proyecto guiado paso a paso | `js/design/guide.js` | `design.test.js` |
 | Diagnóstico «¿Por qué no funciona?» en cinco preguntas | `js/design/diagnose.js` | `t-shopping` |
@@ -176,7 +177,7 @@ micro; `arduino.test.js` 30). Y `js/embed.js` lo importan `js/sim/app.js` y
 
 ## 3. Lo que falta
 
-### 3.0 El mapa: 30 tareas en seis planes
+### 3.0 El mapa: 29 tareas en seis planes
 
 Sólo quedan **seis ficheros de plan vivos**, y esto es todo lo que tienen
 dentro. Los planes 01, 02 y 05 se borraron por cerrados (§5).
@@ -188,7 +189,7 @@ dentro. Los planes 01, 02 y 05 se borraron por cerrados (§5).
 | **06** · qué añadir | A: N-03, N-06 · B: N-17, N-07, N-08, N-12, N-09 · C: N-02, N-14, N-16 | **10** | 4 con el módulo ya escrito y sin conectar · N-06 ◑ · N-07 ◑ (selector hecho, falta dibujar la placa) · 3 a largo plazo |
 | **07** · escalabilidad | E-01 carga · E-02 caché · E-05 Supabase · E-06 partir `translator.js` · E-07 tipos | **5** | E-01 🔴 · E-02 ◑ · E-05 ◑ (tuyo) · E-06 ❌ · E-07 ◑ (decisión) |
 | **08** · competencia | C-10 corriente en 3D | **1** | ◑: el dato llega calculado, falta la vista |
-| **09** · interfaces | IF-02 esqueleto · IF-03 misiones · IF-04 barra · IF-05 ayuda · IF-06 3D escaparate · IF-08 brillo del LED | **6** | IF-02 e IF-06 ❌ · los otros cuatro ◑ |
+| **09** · interfaces | IF-02 esqueleto · IF-03 misiones · IF-04 barra · IF-05 ayuda · IF-06 3D escaparate | **5** | IF-02 e IF-06 ❌ · IF-03, IF-04 e IF-05 ◑ |
 
 **Lo que más se nota y menos cuesta** ya está casi todo hecho: cayeron el
 **depurador** (08 · C-06), las **versiones** (06 · N-11), **Wokwi** (06 · N-18),
@@ -367,6 +368,15 @@ no se pierde cobertura.
 
 ## 7. Registro de cambios
 
+- **2026-10-27 (noche, 14)**: **IF-08 cerrado**. El plan decía que el halo del
+  LED era fijo y no: `glow = i / 0,02` estaba en `solver.js` desde el principio
+  y lo usan las tres vistas. Lo que se ha hecho es **medirlo** (`t-brillo`: 4,7
+  kΩ → 15,4 · 1 kΩ → 20,7 · 100 Ω → 32 de radio) y añadir lo que sí faltaba:
+  `js/sim/limits.js` (nuevo, puro) convierte la hoja de datos en un mapa
+  `id → warn|error` que las **dos** vistas pintan igual — **rojo y humo** al
+  pasar el máximo absoluto, **ámbar** de trazos al pasar el recomendado. El humo
+  se queda quieto con `prefers-reduced-motion`. `limits.test.js` 12 y
+  `t-brillo` 12. Matiz: marca por la hoja de datos, no por el ERC del Traductor.
 - **2026-10-27 (noche, 13)**: **el selector de placa, hecho (06 · N-07)**. La
   barra del IDE tiene «Placa» con Uno / ESP32 / Pico: al cambiarla, la placa se
   guarda **en la pieza** (viaja con el montaje), se recompila el mismo sketch

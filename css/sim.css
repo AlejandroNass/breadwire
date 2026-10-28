@@ -543,3 +543,39 @@ html[data-theme="ivory"] .osc-head h2{font:500 15px var(--serif)}
    temas, así que los puntos van siempre en claro y algo más gruesos. */
 #svg2d .wire-flow{stroke:#fff6c2;stroke-width:3.2;filter:none}
 
+
+/* ============================================================
+   Pieza que se pasa de su hoja de datos (plan 09 · IF-08)
+   ------------------------------------------------------------
+   Lo decide `js/sim/limits.js` y lo pintan las dos vistas igual: anillo
+   rojo y humo si se pasa del máximo absoluto, ámbar si sólo pasa de lo
+   recomendado. El rojo no es decoración: es el único aviso que se ve sin
+   tener que seleccionar la pieza y leer el panel.
+   ============================================================ */
+#svgSch .comp .over-ring,
+#svg2d .item2d .over-ring2d{
+  fill:none;stroke:var(--err);stroke-width:1.8;opacity:.95;
+  stroke-dasharray:none;
+}
+#svgSch .comp.over-warn .over-ring,
+#svg2d .item2d.over-warn .over-ring2d{
+  stroke:var(--warn);stroke-width:1.5;stroke-dasharray:4 3;opacity:.9;
+}
+/* El humo: tres bocanadas que suben y se apagan. Va fuera del grupo de la
+   pieza, así que no hereda su rotación. */
+.sim-smoke .puff{
+  fill:#b9b2aa;opacity:0;
+  animation:simPuff 2.4s ease-out infinite;
+}
+.sim-smoke .p2{animation-delay:.8s}
+.sim-smoke .p3{animation-delay:1.6s}
+@keyframes simPuff{
+  0%{opacity:0;transform:translateY(0) scale(.6)}
+  18%{opacity:.55}
+  100%{opacity:0;transform:translateY(-16px) scale(1.9)}
+}
+/* Sin movimiento, el humo se queda quieto y visible: sigue diciendo que la
+   pieza se está quemando. */
+@media (prefers-reduced-motion: reduce){
+  .sim-smoke .puff{animation:none;opacity:.5}
+}

@@ -41,6 +41,20 @@ function pointsToPath(pts) {
   return pts.map((p, i) => (i ? 'L' : 'M') + p.x + ' ' + p.y).join(' ');
 }
 
+/* El humo de una pieza que se pasa de su hoja de datos (plan 09 · IF-08).
+   Son tres bocanadas que suben y se apagan, con su retraso cada una; la
+   animación va en `css/sim.css` y se apaga sola con
+   `prefers-reduced-motion`. Se dibuja **fuera** del grupo de la pieza para
+   que no herede su rotación. */
+function smokeMarkup(x, y, box) {
+  const top = box.y - 2;
+  return `<g class="sim-smoke" aria-hidden="true" transform="translate(${x} ${y})">
+    <circle class="puff p1" cx="0" cy="${top}" r="2.6"/>
+    <circle class="puff p2" cx="0" cy="${top}" r="2.1"/>
+    <circle class="puff p3" cx="0" cy="${top}" r="2.9"/>
+  </g>`;
+}
+
 export function createSchematic(opts) {
   const { svg, state, render, simulate } = opts;
 
@@ -177,6 +191,7 @@ export function createSchematic(opts) {
     const { circuit, result, sel, showMeasures } = state;
     let out = '';
     let glowOut = '';
+    let smokeOut = '';
 
     for (const c of circuit.comps) {
       const box = SYM[c.type].box;
@@ -188,10 +203,17 @@ export function createSchematic(opts) {
       const glow = led ? Math.min(1, led.glow) : 0;
       const meas = showMeasures && el && !el.ideal && !el.floating ? compMeasure(el, c) : '';
       const pins = SYM[c.type].pins;
+      /* Plan 09 · IF-08: si la pieza se pasa de su hoja de datos se marca.
+         `error` (máximo absoluto) va en rojo y echa humo; `warn` (por encima
+         de lo recomendado) en ámbar. Lo dice `js/sim/limits.js`, el mismo
+         mapa que usa el 2D, así que las dos vistas no pueden contradecirse. */
+      const over = state.over ? state.over.get(c.id) : null;
 
-      out += `<g class="comp${on ? ' sel' : ''}" data-id="${c.id}"
+      out += `<g class="comp${on ? ' sel' : ''}${over ? ' over-' + over : ''}" data-id="${c.id}"
           transform="translate(${c.x} ${c.y}) rotate(${rot})">
         <rect class="hit" x="${box.x}" y="${box.y}" width="${box.w}" height="${box.h}"/>
+        ${over ? `<rect class="over-ring" x="${box.x - 3}" y="${box.y - 3}"
+          width="${box.w + 6}" height="${box.h + 6}" rx="7"/>` : ''}
         ${symbolMarkup(c)}
         ${pins.map(p => `<circle class="pin" cx="${p[0]}" cy="${p[1]}" r="2.6"/>`).join('')}
         <g${counter}>
@@ -201,6 +223,8 @@ export function createSchematic(opts) {
         </g>
       </g>`;
 
+      if (over === 'error') smokeOut += smokeMarkup(c.x, c.y, box);
+
       if (glow > 0.02 && c.type === 'led') {
         const rgb = (LED_COLORS[c.color] || LED_COLORS.red).rgb;
         glowOut += `<circle class="led-light" cx="${c.x}" cy="${c.y}"
@@ -208,7 +232,7 @@ export function createSchematic(opts) {
           opacity="${Math.min(0.8, 0.12 + glow * 0.62)}"/>`;
       }
     }
-    return out + glowOut;
+    return out + glowOut + smokeOut;
   }
 
   function renderAll() {

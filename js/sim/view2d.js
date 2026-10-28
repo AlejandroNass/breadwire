@@ -184,6 +184,7 @@ export function createView2d(svgEl) {
     wires += flowOut;
 
     let bodies = '';
+    let smokes = '';
     for (const it of lay.items) {
       const c = it.comp;
       const el = res ? res.el.get(c.id) : null;
@@ -196,13 +197,26 @@ export function createView2d(svgEl) {
       const showVal = !isGnd && c.type !== 'vsource' && c.type !== 'meter';
       const meas = !isGnd && c.type !== 'meter' && res && el && !el.ideal && !el.floating ? compMeasure(el, c) : '';
 
-      bodies += `<g class="item2d" transform="translate(${it.x} ${it.y})">
+      /* Plan 09 · IF-08: la pieza que se pasa de su hoja de datos se marca
+         aquí igual que en el esquemático —rojo y humo si es el máximo
+         absoluto, ámbar si sólo pasa de lo recomendado—, con el mismo mapa
+         (`state.over`) que calcula `js/sim/limits.js`. */
+      const over = state && state.over ? state.over.get(c.id) : null;
+      bodies += `<g class="item2d${over ? ' over-' + over : ''}" transform="translate(${it.x} ${it.y})">
         ${glow > 0.03 ? `<circle cx="0" cy="0" r="${26 + 26 * glow}" fill="${(LED_COLORS[c.color] || LED_COLORS.red).rgb}" opacity="${Math.min(0.7, 0.1 + glow * 0.55)}" filter="url(#v2dGlow)"/>` : ''}
         ${body2d(c, lay.lead, c.type === 'meter' && el ? meterText(el) : '')}
+        ${over ? `<circle class="over-ring2d" cx="0" cy="0" r="30"/>` : ''}
         <text class="t2d-ref" x="0" y="${refY}">${c.ref}</text>
         ${showVal ? `<text class="t2d-val" x="0" y="34">${compValue(c)}</text>` : ''}
         ${meas ? `<text class="t2d-meas" x="0" y="46">${meas}</text>` : ''}
       </g>`;
+      if (over === 'error') {
+        smokes += `<g class="sim-smoke" aria-hidden="true" transform="translate(${it.x} ${it.y})">
+          <circle class="puff p1" cx="0" cy="-22" r="2.6"/>
+          <circle class="puff p2" cx="0" cy="-22" r="2.1"/>
+          <circle class="puff p3" cx="0" cy="-22" r="2.9"/>
+        </g>`;
+      }
     }
 
     svgEl.innerHTML = `
@@ -222,7 +236,8 @@ export function createView2d(svgEl) {
       <circle cx="18" cy="${lay.H - 18}" r="6" fill="#082c22" stroke="${BOARD_EDGE}" stroke-width="2"/>
       <circle cx="${lay.W - 18}" cy="${lay.H - 18}" r="6" fill="#082c22" stroke="${BOARD_EDGE}" stroke-width="2"/>
       <g class="wires2d">${wires}</g>
-      <g class="bodies2d">${bodies}</g>`;
+      <g class="bodies2d">${bodies}</g>
+      <g class="smoke2d">${smokes}</g>`;
   }
 
   return { render };

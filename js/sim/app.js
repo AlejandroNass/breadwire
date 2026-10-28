@@ -25,6 +25,9 @@ import { t } from '../i18n.js';
 /* Ficha de la pieza (plan 03 · S3, plan 06 · N-08): los límites de la hoja de
    datos, para avisar antes de quemar algo. */
 import { loadCatalog, checkLimits } from '../parts/catalog.js';
+/* Qué piezas se están pasando de su hoja de datos (plan 09 · IF-08):
+   un mapa que las dos vistas pintan igual. */
+import { overLimits } from './limits.js';
 import { isEmbed, mountEmbedChrome, mountInsertButton } from '../embed.js';
 
 const $ = sel => document.querySelector(sel);
@@ -163,6 +166,8 @@ function simulate() {
     console.error(err);
     S.result = { ok: false, error: 'crash', warnings: [], el: new Map(), leds: new Map() };
   }
+  /* Lo que se pasa de la hoja de datos: rojo y humo en las dos vistas. */
+  S.over = overLimits(S.circuit, S.result, CAT);
   updateStatus();
   render();
   renderPanel();
@@ -230,6 +235,10 @@ function cargarCatalogo() {
       CAT = items || [];
       const host = $('#panelElem');
       if (host) { host.dataset.key = ''; renderPanel(); }
+      /* El catálogo llega después de la primera simulación, así que las
+         piezas que se pasan no se sabían todavía: se vuelve a mirar. */
+      S.over = overLimits(S.circuit, S.result, CAT);
+      render();
     })
     .catch(() => { /* sin catálogo el panel funciona igual, sólo sin ficha */ });
 }

@@ -134,6 +134,7 @@ const PROBES = [
   { file: 't-wokwi.cjs' },
   { file: 't-lessons.cjs' },
   { file: 't-ficha.cjs' },
+  { file: 't-brillo.cjs' },
 
   /* --- simulador analógico --- */
   { file: 't-sim-store.cjs' },

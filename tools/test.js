@@ -87,6 +87,7 @@ const SUITES = [
   { file: 'wokwi.test.js' },
   { file: 'lessons.test.js' },
   { file: 'catalog.test.js' },
+  { file: 'limits.test.js' },
   { file: 'imports.test.js' },
   { file: 'arduino-placa.test.js' },
   { file: 'logic-proof.test.js' },

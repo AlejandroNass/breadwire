@@ -10,8 +10,9 @@ reales de `css/theme.css`).
 se borró entero —módulo, estilos, claves de idioma y sonda—, no se dejó
 apagado. Lo que había está contado en `ESTADO.md` §5.
 
-**Cuatro están a medias** y aquí queda sólo lo que les falta: **IF-03, IF-04,
-IF-05 e IF-08**. **IF-02** e **IF-06** no han empezado.
+**Tres están a medias** y aquí queda sólo lo que les falta: **IF-03, IF-04 e
+IF-05**. **IF-08 se cerró el 27 oct** (brillo y avisos visuales) y **IF-02** e
+**IF-06** no han empezado.
 
 Reglas de la casa que este plan no puede romper: **la cabecera es de la marca y
 de la tuerca** (`AGENTS.md` §2.4) y **no se cambia de entorno desde dentro de un
@@ -147,29 +148,42 @@ largo se fue al `title`, en los tres idiomas.
 
 ## 7. IF-08 · Brillo del LED y avisos visuales
 
-**Estado: ◑.** Hecho: la **corriente animada** en el esquemático y en la vista
-2D del Simulador (es el C-10 del plan 08; `sim-wires.test.js` 21 ok).
+**Estado: ✅ cerrado el 27 de octubre de 2026.**
 
-**Falta**:
+**Una corrección al plan**: daba por hecho que el halo era fijo y que había que
+hacerlo proporcional a la corriente. **Ya lo era**: `js/sim/solver.js` calcula
+`glow = i / 0,02` (con tope en 1,35) y el esquemático, el 2D y el 3D lo usan
+desde el principio. Lo que se ha hecho es **comprobarlo**, no rehacerlo:
+`t-brillo` mide el radio del halo con tres resistencias (4,7 kΩ → 15,4 · 1 kΩ →
+20,7 · 100 Ω → 32) y falla si deja de depender de la corriente.
 
-- **LED que brilla de verdad** en 2D y 3D: halo proporcional a la corriente (no
-  un `filter: brightness()` fijo).
-- **Pieza en rojo** si el ERC la marca, y un humo pequeño si se pasa de
-  corriente. Tinkercad lo hace con la resistencia y es lo que más recuerdan los
-  alumnos.
-- **Cuidado**: esto toca el motor de montaje (`translator.js`, `js/protoboard/`),
-  que `AGENTS.md` §2.2 pide no tocar sin una razón medida. Se entra con las 36
-  pruebas de `translator.test.js` delante y una medición antes/después.
-- **Aceptación**: subir la resistencia del ejemplo del LED apaga el halo de
-  forma visible y medible (el halo depende de `wireCurrents`, no de una clase
-  CSS).
+**Lo que sí faltaba, y está hecho**: la pieza que **se pasa de su hoja de
+datos** se pinta marcada, sin tener que seleccionarla y leer el panel.
+
+- `js/sim/limits.js` (nuevo) reduce el juicio a un mapa `id → 'warn' | 'error'`
+  con las mismas comparaciones que ya usaba el panel (`checkLimits`). Es puro y
+  lo prueba `limits.test.js` 12: sin resultado no marca nada, la resistencia a
+  1,1 W es `error`, a media potencia `warn`, los medidores y las piezas al aire
+  se saltan, y la corriente negativa cuenta igual.
+- Las **dos vistas** leen ese mismo mapa, así que no pueden contradecirse:
+  anillo **rojo** y **humo** (tres bocanadas que suben) si se pasa del máximo
+  absoluto, anillo **ámbar** de trazos si sólo pasa de lo recomendado. El humo
+  se queda quieto y visible con `prefers-reduced-motion`.
+- **Matiz honesto**: marca por la **hoja de datos**, que es lo que el Simulador
+  puede medir. El ERC (`js/design/erc.js`) trabaja sobre el esquema del
+  Traductor y sigue igual; llevarle los valores medidos es otra tarea.
+
+**Pruebas**: `limits.test.js` 12 y `t-brillo` 12 (el ejemplo de serie no marca
+nada, el halo baja al subir la resistencia, con 10 Ω la resistencia y el LED se
+marcan en rojo y echan humo en el esquemático **y** en el 2D, y al volver a
+1 kΩ se desmarca todo).
 
 ---
 
 ## 8. Orden
 
 ```
-IF-03 (misiones) → IF-05 (barra 2D/3D) → IF-04 (agrupar) → IF-08 (brillo)
+IF-03 (misiones) → IF-05 (barra 2D/3D) → IF-04 (agrupar)  ·  IF-08, hecho
       → IF-02 (por páginas, con t-skeleton) → IF-06
 ```
 

@@ -5,6 +5,26 @@ detallado —qué hace cada entorno, qué está probado, qué falta y qué está
 roto— está en **`planes/ESTADO.md`**; cómo funciona por dentro, en
 `docs/PROYECTO.md`; las reglas para tocar el código, en `AGENTS.md`.
 
+## 27 de octubre de 2026 · la pieza que se quema (plan 09 · IF-08)
+
+La pieza que se pasa de su hoja de datos ahora **se ve marcada sin tener que
+seleccionarla y leer el panel**: anillo rojo y un humo de tres bocanadas si
+supera el máximo absoluto, anillo ámbar de trazos si sólo pasa de lo
+recomendado. Igual en el esquemático y en la vista 2D, porque las dos leen el
+mismo mapa (`js/sim/limits.js`), así que no pueden contradecirse.
+
+- El humo se queda quieto y visible con `prefers-reduced-motion`: sigue diciendo
+  que algo se está quemando.
+- **Una corrección al plan**: daba por hecho que el brillo del LED era fijo y
+  que había que hacerlo proporcional a la corriente. Ya lo era (`glow = i/0,02`
+  en el solucionador, usado por las tres vistas). En vez de rehacerlo se ha
+  **medido**: con 4,7 kΩ el halo mide 15,4 de radio, con 1 kΩ 20,7 y con 100 Ω
+  32. La sonda falla si deja de depender de la corriente.
+- Marca por la **hoja de datos**, que es lo que el Simulador puede medir. El ERC
+  del Traductor sigue como estaba: llevarle los valores medidos es otra tarea.
+
+Pruebas: `tests/limits.test.js` (12) y `tools/t-brillo.cjs` (12).
+
 ## 27 de octubre de 2026 · selector de placa (plan 06 · N-07)
 
 La barra del IDE de Arduino tiene un selector **Placa** con **Uno, ESP32 y
