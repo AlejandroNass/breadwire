@@ -22,7 +22,7 @@ manda el código y se anota.
 | --- | --- | --- |
 | Páginas | **12** | `ls *.html` |
 | Suites | **82 · 1 718 comprobaciones · 0 fallos** | `node tools/test.js` (561 s) |
-| Sondas de navegador | **80 activas** (+2 de `dist/`) · **79 en verde** | `node tools/run-probes.cjs` |
+| Sondas de navegador | **81 activas** (+2 de `dist/`) · **80 en verde** | `node tools/run-probes.cjs` |
 | Paquete publicado | **263 ficheros** | `find dist -type f \| wc -l` |
 | Integrados del entorno digital | **119** con símbolo propio | `LAB_CHIPS` |
 | Plantillas | **22**: 4 digitales + 18 de los otros entornos | `ejemplos/index.json`, `ejemplos/entornos.json` |

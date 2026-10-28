@@ -158,10 +158,15 @@ async function typeCode(page, code) {
   await page.waitForTimeout(300);
   const err = await page.evaluate(() => ({
     txt: document.querySelector('#view-ide .ide-console').textContent,
-    marca: !!document.querySelector('#view-ide .ide-errln')
+    /* La canaleta marca el error con la clase `err` en el número de línea
+       (y una banda `ide-errbg` detrás del texto) desde que la misma
+       canaleta lleva también los puntos de ruptura. */
+    marca: !!document.querySelector('#view-ide .ide-ln.err'),
+    banda: !!document.querySelector('#view-ide .ide-errbg')
   }));
   check('el error de compilación lleva su línea', /línea 3/.test(err.txt) && /se esperaba «;»/.test(err.txt), err.txt.slice(0, 110));
-  check('y la línea queda marcada en el margen', err.marca);
+  check('y la línea queda marcada en el margen', err.marca && err.banda,
+    'número: ' + err.marca + ' · banda: ' + err.banda);
 
   /* ---------- 6 · monitor serie ---------- */
   await page.selectOption('#ideExample', 'serie');

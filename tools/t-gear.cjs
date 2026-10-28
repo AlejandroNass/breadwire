@@ -66,7 +66,12 @@ const retrato = () => {
     const abiertos = pop.querySelectorAll('.sp-group-head[aria-expanded="true"]').length;
     const marcados = [...pop.querySelectorAll('[aria-checked="true"],[aria-selected="true"]')]
       .map(b => (b.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 24)).join(',');
-    panel = [pop.hidden ? 'cerrado' : 'abierto', abiertos, marcados].join(':');
+    /* El texto del panel también cuenta: hay botones que no cambian una
+       marca ni el almacén, pero sí escriben una línea («No hay nada que
+       guardar todavía», «Versión guardada»). Sin esto se leían como
+       muertos. */
+    const texto = (pop.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 2400);
+    panel = [pop.hidden ? 'cerrado' : 'abierto', abiertos, marcados, texto].join(':');
   }
   /* «Abrir en ventana» no abre una pestaña: cuelga la guía entera encima de
      la página (`.bw-help-overlay`). Eso no toca ninguna de las cadenas de
@@ -80,6 +85,11 @@ const retrato = () => {
   const desplegables = [...document.querySelectorAll('.dd-pop')].filter(p => !p.hidden).length;
   const paginaCustom = document.querySelector('[data-size-custom]');
   const custom = paginaCustom ? (paginaCustom.hidden ? 'oculta' : 'a-la-vista') : 'sin-pagina';
+  /* El aviso de abajo también cuenta como efecto: «Guardar versión» con el
+     proyecto vacío no cambia nada de la página —no hay nada que guardar— pero
+     sí dice por qué. Antes eso se leía como «botón muerto». */
+  const avisoEl = document.getElementById('toast');
+  const aviso = avisoEl && !avisoEl.hidden ? (avisoEl.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 40) : '';
   return [
     d.getAttribute('lang') || '',
     d.className || '',
@@ -89,6 +99,7 @@ const retrato = () => {
     panel,
     capas + '/' + nodos,
     desplegables + ':' + custom,
+    aviso,
     ls
   ].join('|');
 };
@@ -242,9 +253,12 @@ async function pulsarEnPanel(page, i) {
 
     /* ---------- los desplegables de la barra ---------- */
     if (pagina.indexOf('protoboard') === 0) {
+      /* Los dos grupos viven ahora en el mismo panel «Placa» (plan 09 ·
+         IF-04): el botón que abre es el mismo, y cada lista se mira por
+         separado. */
       for (const [boton, lista, nombre] of [
         ['#sizeBtn', '[data-size-list] button', 'tamaño'],
-        ['#modBtn', '[data-mod-grid] button', 'módulos']
+        ['#sizeBtn', '[data-mod-grid] button', 'placas']
       ]) {
         await ir();
         await page.click(boton);
