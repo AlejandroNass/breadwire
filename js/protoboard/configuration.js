@@ -177,8 +177,8 @@ function syncLockUI() {
     b.classList.toggle('on', locked);
     b.setAttribute('aria-pressed', locked ? 'true' : 'false');
     b.title = locked
-      ? 'Circuito fijado: pulsa para poder cambiar el montaje otra vez'
-      : 'Fijar el circuito: bloquea el esquema y el montaje hasta volver a pulsarlo';
+      ? 'Circuito fijado: pulsa para poder cambiar el montaje otra vez (L)'
+      : 'Fijar el circuito: bloquea el esquema y el montaje hasta volver a pulsarlo (L)';
     const t = b.querySelector ? b.querySelector('.lock-txt') : null;
     if (t) t.textContent = locked ? 'Fijado' : 'Fijar';
   }

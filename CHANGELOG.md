@@ -5,6 +5,31 @@ detallado —qué hace cada entorno, qué está probado, qué falta y qué está
 roto— está en **`planes/ESTADO.md`**; cómo funciona por dentro, en
 `docs/PROYECTO.md`; las reglas para tocar el código, en `AGENTS.md`.
 
+## 27 de octubre de 2026 · barra corta y atajos (plan 09 · IF-05)
+
+La barra de la protoboard decía, de serie, cuatro instrucciones seguidas en
+letra pequeña —lo que nadie lee—. Ahora dice **«Clic aísla · H mueve · Rueda
+acerca»**, seis palabras, y el texto largo está en el `title` del propio
+elemento. Los avisos de «cable aislado», «fuente aislada» y compañía también se
+acortaron: explicaban qué se ilumina, que es algo que se ve.
+
+Y los botones de la barra **tienen atajo, y lo dicen en su tooltip**:
+
+| Tecla | Qué hace | Dónde |
+| --- | --- | --- |
+| **G** | Guía paso a paso | 2D y 3D |
+| **C** | Sólo conexiones | 2D |
+| **F** | Recolocar fuentes | 2D y 3D |
+| **L** | Fijar el circuito | 2D y 3D |
+
+El atajo **pulsa el botón** en vez de llamar a su función, para que la lógica
+siga viviendo en un solo sitio y los dos caminos no se separen con el tiempo. No
+cuenta escribiendo en un campo, ni con Ctrl/Alt/Meta, ni con un desplegable
+abierto (ahí las letras son para buscar).
+
+Pruebas: `tests/status-text.test.js` (7: ninguna frase visible pasa de 8
+palabras en español, inglés y japonés) y `tools/t-atajos.cjs` (15).
+
 ## 27 de octubre de 2026 · la pieza que se quema (plan 09 · IF-08)
 
 La pieza que se pasa de su hoja de datos ahora **se ve marcada sin tener que

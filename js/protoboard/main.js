@@ -40,3 +40,38 @@ loadBoardConfig();
 if (!autoFitBoard()) build();
 centerView();
 updateZoomLabel();
+
+/* ============================================================
+   Atajos de la barra (plan 09 · IF-05)
+   ============================================================
+   Una tecla, el mismo botón: se pulsa el botón en vez de llamar a su
+   función para que la lógica siga viviendo en un solo sitio y los dos
+   caminos no se puedan separar con el tiempo.
+
+     G  Guía paso a paso
+     C  Sólo conexiones
+     F  Recolocar fuentes
+     L  Fijar (bloquear el circuito)
+
+   No se disparan escribiendo en un campo, ni con Ctrl/Alt/Meta, ni cuando
+   hay un desplegable abierto (ahí las letras son para buscar). */
+const ATAJOS = [
+  ['g', 'btnGuide'],
+  ['c', 'btnNetView'],
+  ['f', 'resetBats'],
+  ['l', 'btnLockBoard']
+];
+window.addEventListener('keydown', e => {
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  const el = e.target;
+  if (el && /INPUT|SELECT|TEXTAREA/.test(el.tagName)) return;
+  if (el && el.isContentEditable) return;
+  if (document.querySelector('.dd-pop:not([hidden])')) return;
+  const k = String(e.key || '').toLowerCase();
+  const par = ATAJOS.find(a => a[0] === k);
+  if (!par) return;
+  const btn = document.getElementById(par[1]);
+  if (!btn || btn.disabled) return;
+  e.preventDefault();
+  btn.click();
+});

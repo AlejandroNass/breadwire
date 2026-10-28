@@ -104,11 +104,11 @@
   <span id="balanceVal">10%</span>
   <label class="check" title="Montaje más fácil: prueba varias formas de colocar las piezas y se queda con la de menos cables, más cortos y sin solapes. Desmarcado, el montaje clásico."><input type="checkbox" id="easiest" checked> Más fácil de montar</label>
   <span class="sep"></span>
-  <button class="tool tool-main" id="btnGuide" title="Ver el montaje paso a paso">Guía paso a paso</button>
-  <button class="tool" id="resetBats" title="Volver a la posición automática de las fuentes">Recolocar fuentes</button>
+  <button class="tool tool-main" id="btnGuide" title="Ver el montaje paso a paso (G)">Guía paso a paso</button>
+  <button class="tool" id="resetBats" title="Volver a la posición automática de las fuentes (F)">Recolocar fuentes</button>
   <span class="sep"></span>
   <span id="verifyStatus" class="vbadge" role="status" aria-live="polite"></span>
-  <button class="tool" id="btnLock3d" type="button" aria-pressed="false" title="Fijar el circuito: bloquea el esquema y el montaje hasta volver a pulsarlo">
+  <button class="tool" id="btnLock3d" type="button" aria-pressed="false" title="Fijar el circuito: bloquea el esquema y el montaje hasta volver a pulsarlo (L)">
     <svg class="dd-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.6" y="10.4" width="14.8" height="9.6" rx="2.2"/><path d="M8.2 10.4V7.6a3.8 3.8 0 0 1 7.6 0v2.8"/></svg>
     <span class="lock-txt">Fijar</span>
   </button>
@@ -2896,8 +2896,8 @@ function applyLockUI3d(){
   if(b){
     b.classList.toggle('on',locked);
     b.setAttribute('aria-pressed',locked?'true':'false');
-    b.title = locked ? 'Circuito fijado: pulsa para poder cambiar el montaje otra vez'
-                     : 'Fijar el circuito: bloquea el esquema y el montaje hasta volver a pulsarlo';
+    b.title = locked ? 'Circuito fijado: pulsa para poder cambiar el montaje otra vez (L)'
+                     : 'Fijar el circuito: bloquea el esquema y el montaje hasta volver a pulsarlo (L)';
     const t = b.querySelector('.lock-txt'); if(t) t.textContent = locked?'Fijado':'Fijar';
   }
 }
@@ -3212,6 +3212,32 @@ if(!window.translateCircuit){
     }
   },200);
 }
+/* ============================================================
+   Atajos de la barra (plan 09 · IF-05)
+   ============================================================
+     G  Guía paso a paso
+     F  Recolocar fuentes
+     L  Fijar (bloquear el circuito)
+
+   Se pulsa el botón, no se llama a su función: así la lógica vive en un
+   solo sitio y los dos caminos no se separan con el tiempo. No cuentan
+   escribiendo en un campo ni con Ctrl/Alt/Meta. */
+const ATAJOS3D = [['g','btnGuide'],['f','resetBats'],['l','btnLock3d']];
+window.addEventListener('keydown',e=>{
+  if(e.ctrlKey||e.metaKey||e.altKey) return;
+  const el=e.target;
+  if(el&&/INPUT|SELECT|TEXTAREA/.test(el.tagName)) return;
+  if(el&&el.isContentEditable) return;
+  if(document.querySelector('.dd-pop:not([hidden])')) return;
+  const k=String(e.key||'').toLowerCase();
+  const par=ATAJOS3D.find(a=>a[0]===k);
+  if(!par) return;
+  const btn=document.getElementById(par[1]);
+  if(!btn||btn.disabled) return;
+  e.preventDefault();
+  btn.click();
+});
+
 /* __WB_TEST_HOOK__ */
 window.__wb = { scene, camera, controls, comps3d:()=>comps3d, compGroup, jumpers3d:()=>jumpers3d, jumperGroup, cableGroup, THREE, renderer, resetView, mountPref, MOUNT, MOUNT_BY_TYPE };
 </script>

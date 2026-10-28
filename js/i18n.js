@@ -736,6 +736,24 @@ export const DICT = {
     'Dibuja algo en el <b>Esquema</b> para ver la traducción en 3D':
       'Draw something in the <b>Schematic</b> to see the 3D translation',
 
+    /* --- barra de estado de la protoboard: frase corta y detalle al title
+       (plan 09 · IF-05). Antes era una parrafada de cuatro instrucciones. --- */
+    'Clic aísla · H mueve · Rueda acerca': 'Click isolates · H pans · Wheel zooms',
+    'Clic en un cable, una fuente o un componente para aislarlo · H, botón central o doble clic en el fondo para mover la vista · Rueda para zoom · Arrastra las fuentes (sin límite)':
+      'Click a wire, a source or a component to isolate it · H, middle button or double-click the background to pan · Wheel to zoom · Drag the sources (no limit)',
+    '<b>Cable aislado</b> · clic fuera para volver': '<b>Wire isolated</b> · click outside to go back',
+    '<b>Arduino aislado {ref}</b> · clic fuera para volver': '<b>Arduino {ref} isolated</b> · click outside to go back',
+    '<b>Fuente aislada {ref}</b> · clic fuera para volver': '<b>Source {ref} isolated</b> · click outside to go back',
+    '<b>Componente aislado {ref}</b> · clic fuera para volver': '<b>Component {ref} isolated</b> · click outside to go back',
+    /* --- atajos de la barra (plan 09 · IF-05): la tecla va en el tooltip --- */
+    'Ver el montaje paso a paso (G)': 'See the step-by-step assembly (G)',
+    'Ocultar la placa y ver cada red como una línea de un color con sus patas (C)':
+      'Hide the board and show each net as one coloured line with its pins (C)',
+    'Volver a la posición automática de las fuentes (F)': 'Back to the automatic position of the sources (F)',
+    'Circuito fijado: pulsa para poder cambiar el montaje otra vez (L)':
+      'Circuit locked: press to change the assembly again (L)',
+    'Fijar el circuito: bloquea el esquema y el montaje hasta volver a pulsarlo (L)':
+      'Lock the circuit: freezes the schematic and the assembly until pressed again (L)',
     /* --- barra de estado de la protoboard --- */
     'Clic en un <b>cable</b>, una <b>fuente</b> o un <b>componente</b> para aislarlo · <b>H</b>, botón central o doble clic en el fondo para mover la vista · <b>Rueda</b> para zoom · <b>Arrastra las fuentes</b> (sin límite)':
       'Click a <b>wire</b>, a <b>source</b> or a <b>component</b> to isolate it · <b>H</b>, middle button or double-click the background to pan · <b>Wheel</b> to zoom · <b>Drag the sources</b> (no limit)',

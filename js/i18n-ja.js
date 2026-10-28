@@ -675,6 +675,23 @@ export const JA = {
   'La protoboard 3D está vacía': '3D ブレッドボードは空です',
   'Dibuja algo en el <b>Esquema</b> para ver la traducción': '<b>回路図</b> に何か描くと変換結果が見られます',
   'Dibuja algo en el <b>Esquema</b> para ver la traducción en 3D': '<b>回路図</b> に何か描くと 3D の変換結果が見られます',
+  /* --- barra de estado de la protoboard: frase corta y detalle al title --- */
+  'Clic aísla · H mueve · Rueda acerca': 'クリックで単独表示 · H で移動 · ホイールでズーム',
+  'Clic en un cable, una fuente o un componente para aislarlo · H, botón central o doble clic en el fondo para mover la vista · Rueda para zoom · Arrastra las fuentes (sin límite)':
+    'ケーブル・電源・部品をクリックすると単独表示 · H、中ボタン、背景のダブルクリックで表示を移動 · ホイールでズーム · 電源はドラッグで移動（制限なし）',
+  '<b>Cable aislado</b> · clic fuera para volver': '<b>配線を単独表示</b> · 外側をクリックで戻る',
+  '<b>Arduino aislado {ref}</b> · clic fuera para volver': '<b>Arduino {ref} を単独表示</b> · 外側をクリックで戻る',
+  '<b>Fuente aislada {ref}</b> · clic fuera para volver': '<b>電源 {ref} を単独表示</b> · 外側をクリックで戻る',
+  '<b>Componente aislado {ref}</b> · clic fuera para volver': '<b>部品 {ref} を単独表示</b> · 外側をクリックで戻る',
+  /* --- atajos de la barra: la tecla va en el tooltip --- */
+  'Ver el montaje paso a paso (G)': '組立を手順ごとに見る (G)',
+  'Ocultar la placa y ver cada red como una línea de un color con sus patas (C)':
+    'ボードを隠して各ネットを色付きの線で表示 (C)',
+  'Volver a la posición automática de las fuentes (F)': '電源を自動の位置に戻す (F)',
+  'Circuito fijado: pulsa para poder cambiar el montaje otra vez (L)':
+    '回路を固定中: もう一度押すと組立を変更できます (L)',
+  'Fijar el circuito: bloquea el esquema y el montaje hasta volver a pulsarlo (L)':
+    '回路を固定: もう一度押すまで図と組立を固定します (L)',
   'Clic en un <b>cable</b>, una <b>fuente</b> o un <b>componente</b> para aislarlo · <b>H</b>, botón central o doble clic en el fondo para mover la vista · <b>Rueda</b> para zoom · <b>Arrastra las fuentes</b> (sin límite)': '<b>配線</b>・<b>電源</b>・<b>部品</b> をクリックすると単独表示 · <b>H</b>、中ボタン、背景のダブルクリックで表示を移動 · <b>ホイール</b>でズーム · <b>電源はドラッグ</b>で移動（制限なし）',
   '<b>Cable aislado</b> · se ilumina la <b>red completa</b>: tiras (rectángulos de color), componentes y todos los jumpers de esa red. Clic afuera para volver.': '<b>配線を単独表示</b> · <b>ネット全体</b>が強調されます: ストリップ（色付きの長方形）、部品、そのネットのすべてのジャンパー。外側をクリックで戻ります。',
   '<b>Arduino aislado {ref}</b> · se iluminan las redes de todas sus patas: tiras, componentes y jumpers. Clic afuera para volver.': '<b>Arduino {ref} を単独表示</b> · すべてのピンのネットが強調されます: ストリップ、部品、ジャンパー。外側をクリックで戻ります。',

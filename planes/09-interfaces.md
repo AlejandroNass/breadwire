@@ -10,9 +10,9 @@ reales de `css/theme.css`).
 se borró entero —módulo, estilos, claves de idioma y sonda—, no se dejó
 apagado. Lo que había está contado en `ESTADO.md` §5.
 
-**Tres están a medias** y aquí queda sólo lo que les falta: **IF-03, IF-04 e
-IF-05**. **IF-08 se cerró el 27 oct** (brillo y avisos visuales) y **IF-02** e
-**IF-06** no han empezado.
+**Dos están a medias** y aquí queda sólo lo que les falta: **IF-03 e IF-04**.
+**IF-05 e IF-08 se cerraron el 27 oct** (barra corta y atajos; brillo y avisos
+visuales) y **IF-02** e **IF-06** no han empezado.
 
 Reglas de la casa que este plan no puede romper: **la cabecera es de la marca y
 de la tuerca** (`AGENTS.md` §2.4) y **no se cambia de entorno desde dentro de un
@@ -120,18 +120,27 @@ la guía destacada como «Guía paso a paso».
 
 ## 5. IF-05 · Ayuda donde se mira
 
-**Estado: ◑.** Hecho: la barra del esquema dice **una frase corta** y el texto
-largo se fue al `title`, en los tres idiomas.
+**Estado: ✅ cerrado el 27 de octubre de 2026.**
 
-**Falta**:
+- **La barra de la protoboard dice una frase corta**: «Clic aísla · H mueve ·
+  Rueda acerca» (6 palabras), y el texto largo de cuatro instrucciones se fue al
+  `title` del propio elemento. Los avisos de «cable aislado» y compañía también
+  se acortaron: antes eran dos líneas explicando qué se ilumina, que es algo que
+  se ve.
+- **Atajos, y a la vista**: **G** guía, **C** sólo conexiones, **F** recolocar
+  fuentes, **L** fijar —en el 2D; en el 3D, G, F y L, que es lo que tiene—. Cada
+  tecla va en el *tooltip* de su botón, en los tres idiomas. El atajo **pulsa el
+  botón** en vez de llamar a su función, para que la lógica siga en un solo
+  sitio; no cuenta escribiendo en un campo, ni con Ctrl/Alt/Meta, ni con un
+  desplegable abierto.
+- **Pruebas**: `status-text.test.js` 7 (ninguna frase visible pasa de 8
+  palabras en español, inglés y japonés; el texto largo sigue en los dos
+  diccionarios; cada atajo lleva su tecla) y `t-atajos.cjs` 15 (la barra, los
+  tooltips, y las teclas en 2D y 3D, incluido que no se disparen donde no
+  deben).
 
-- Lo mismo en la **barra de la protoboard** (2D y 3D), que es donde más jerga
-  queda (I-4).
-- **Atajos de teclado visibles** en el *tooltip* de cada botón de la barra. En
-  la paleta ya están («B», «L»); en la barra no.
-- **Aceptación**: ninguna frase de la barra de estado pasa de **8 palabras** en
-  español, inglés y japonés; `tests/i18n.test.js` sigue en verde (toda clave
-  nueva, en los dos diccionarios).
+**Nota**: el 3D no tiene barra de estado con frases —sólo la chapa de
+verificación—, así que ahí lo que faltaba eran los atajos.
 
 ## 6. IF-06 · El 3D como escaparate
 
@@ -183,7 +192,7 @@ marcan en rojo y echan humo en el esquemático **y** en el 2D, y al volver a
 ## 8. Orden
 
 ```
-IF-03 (misiones) → IF-05 (barra 2D/3D) → IF-04 (agrupar)  ·  IF-08, hecho
+IF-03 (misiones) → IF-04 (agrupar)  ·  IF-05 e IF-08, hechos
       → IF-02 (por páginas, con t-skeleton) → IF-06
 ```
 

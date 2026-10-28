@@ -2,6 +2,7 @@ import { P, isExternalType, isSourceType, polarityOf } from './config.js';
 import { $statusText, svg } from './dom.js';
 import { X, Y } from './geometry.js';
 import { state } from './state.js';
+import { t } from '../i18n.js';
 
 /* ============================================================
    SELECCIÓN (cable, fuente o componente)
@@ -187,8 +188,12 @@ export function setHi(hole) {
 }
 
 /* La ayuda de la barra de estado, tal cual viene del HTML: se guarda para
-   poder devolverla en cuanto no haya nada seleccionado. */
+   poder devolverla en cuanto no haya nada seleccionado.
+   La barra dice **una frase corta** y el detalle vive en su `title` (plan 09
+   · IF-05): antes era una parrafada de cuatro instrucciones en letra pequeña,
+   que es justo lo que nadie lee. */
 const HELP_HTML = $statusText ? $statusText.innerHTML : '';
+const HELP_LONG = $statusText ? ($statusText.getAttribute('title') || '') : '';
 
 /* La barra se reescribe desde muchos sitios (cada paso del puntero sobre un
    hueco pasa por aquí), así que solo se toca el DOM cuando el texto cambia
@@ -198,6 +203,9 @@ function setStatus(html) {
   if (html === shownHtml) return;
   shownHtml = html;
   $statusText.innerHTML = html;
+  /* El `title` vuelve al de la ayuda: si estás mirando una red aislada, el
+     detalle largo no tiene nada que ver con lo que se ve. */
+  $statusText.setAttribute('title', HELP_LONG);
 }
 /* Otro módulo escribió la barra por su cuenta (los avisos de «Calculando
    el montaje…»): se olvida lo pintado para que la próxima vez se reescriba
@@ -209,19 +217,19 @@ export function refreshView() {
   const h = state.hoverHole || state.pinnedHole;
   setHi(h);
   if (state.selectedJumper !== null) {
-    setStatus(`<b>Cable aislado</b> · se ilumina la <b>red completa</b>: tiras (rectángulos de color), componentes y todos los jumpers de esa red. Clic afuera para volver.`);
+    setStatus(t(`<b>Cable aislado</b> · clic fuera para volver`));
     return;
   }
   if (state.selectedSource !== null) {
     const sp = state.lastTranslation && state.lastTranslation.placements.find(p => p.ref === state.selectedSource);
     const isExt = sp && isExternalType(sp.type);
     setStatus(isExt
-      ? `<b>Arduino aislado ${state.selectedSource}</b> · se iluminan las redes de todas sus patas: tiras, componentes y jumpers. Clic afuera para volver.`
-      : `<b>Fuente aislada ${state.selectedSource}</b> · se iluminan las redes de sus terminales <b>+</b> y <b>−</b>: tiras, componentes y jumpers. Otras fuentes que comparten riel quedan ocultas. Clic afuera para volver.`);
+      ? t(`<b>Arduino aislado {ref}</b> · clic fuera para volver`, { ref: state.selectedSource })
+      : t(`<b>Fuente aislada {ref}</b> · clic fuera para volver`, { ref: state.selectedSource }));
     return;
   }
   if (state.selectedComp !== null) {
-    setStatus(`<b>Componente aislado ${state.selectedComp}</b> · se iluminan las <b>redes completas</b> de sus patas: tiras (rectángulos de color), componentes y jumpers. Clic afuera para volver.`);
+    setStatus(t(`<b>Componente aislado {ref}</b> · clic fuera para volver`, { ref: state.selectedComp }));
     return;
   }
   /* Sin nada seleccionado vuelve la ayuda. El hueco bajo el puntero se
