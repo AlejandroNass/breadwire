@@ -98,6 +98,7 @@
   <label class="check" title="Montaje más fácil: prueba varias formas de colocar las piezas y se queda con la de menos cables, más cortos y sin solapes. Desmarcado, el montaje clásico."><input type="checkbox" id="easiest" checked> Más fácil de montar</label>
   <span class="sep"></span>
   <button class="tool tool-main" id="btnGuide" title="Ver el montaje paso a paso (G)">Guía paso a paso</button>
+  <button class="tool" id="btnFlow3d" type="button" aria-pressed="false" title="Ver por dónde va la corriente: los puntos corren con la corriente de cada cable (C)">Corriente</button>
   <span id="verifyStatus" class="vbadge" role="status" aria-live="polite"></span>
   <div class="dd" id="editPick">
     <button class="tool dd-btn" id="editBtn" type="button" data-dd-btn aria-haspopup="menu" aria-expanded="false" title="Recolocar las fuentes y fijar el circuito">
@@ -201,6 +202,11 @@ import { spreadRoutes, hopPoints, surfacePath, routeHitsBox } from './js/protobo
 import { initBoardSizeMenu } from './js/protoboard/board-size.js';
 import { initModulePicker } from './js/protoboard/module-picker.js';
 import { initDropdown } from './js/dropdown.js';
+/* Corriente en el 3D (plan 08 · C-10): el solucionador del Simulador y el
+   reparto por puentes. */
+import { netlistToSim, NET_TO_SIM } from './js/analog/convert.js';
+import { simulate } from './js/sim/solver.js';
+import { jumperCurrents, flowSpeed } from './js/protoboard/flow3d.js';
 import { isLocked, writeLocked } from './js/lock.js';
 
 /* ---------- Constantes físicas ---------- */
@@ -423,6 +429,10 @@ let guideStep = null, guideSteps = [];
    vuelve a aparecer cuando el tablero se vacía otra vez. */
 let emptyNoticeDismissed = false;
 let _straightCables = false;
+/* «Corriente» (plan 08 · C-10): los puntos de los cables corren con la
+   corriente de verdad, cada cable a su velocidad y en su sentido. */
+let _flowOn = false;
+let _flowByJumper = new Map();
 /* «Fijar»: con esto encendido el montaje no se recalcula y los controles
    que lo cambian (tamaño, módulos, densidad y rieles) se apagan. */
 let locked = false;
@@ -1848,6 +1858,57 @@ function computeJumperLanes(jumpers){
   });
   return lanes;
 }
+/* ============================================================
+   La corriente de cada puente (plan 08 · C-10)
+   ============================================================
+   El solucionador del Simulador trabaja sobre el circuito, no sobre la
+   placa. Aquí se le da el netlist ya convertido (`netlistToSim`), se
+   resuelve, y la corriente de cada pata se lleva a su NODO de la placa
+   (las tiras unen agujeros: `netEngine.holeNode`). Con eso, `flow3d.js`
+   reparte la corriente de cada red entre los puentes que la forman.
+
+   Devuelve `Map(idx del puente → { amps, dir })`. Vacío si no hay netlist,
+   si el solucionador no converge o si algo no cuadra: mejor no pintar
+   corriente que pintar una inventada. */
+function computeJumperFlow(netlist, tr){
+  const vacio = new Map();
+  if(!netlist || !Array.isArray(netlist.components) || !tr) return vacio;
+  let circuit, res;
+  try {
+    circuit = netlistToSim(netlist).circuit;
+    res = simulate(circuit);
+  } catch(_) { return vacio; }
+  if(!res || !res.ok) return vacio;
+  const byRef = new Map(circuit.comps.map(c=>[c.ref,c]));
+  const inj = [];
+  (tr.placements||[]).forEach(pl=>{
+    const c = byRef.get(pl.ref);
+    const map = NET_TO_SIM[pl.type];
+    if(!c || !map) return;
+    const el = res.el.get(c.id);
+    if(!el || !Number.isFinite(el.i)) return;
+    Object.keys(pl.pins||{}).forEach(pinName=>{
+      const h = pl.pins[pinName];
+      if(!h || !h.id) return;
+      const node = netEngine.holeNode.get(h.id);
+      if(node == null) return;
+      const ix = map.pins.findIndex(p=>Array.isArray(p)?p.includes(pinName):p===pinName);
+      if(ix < 0) return;
+      /* `el.i` va de la pata 0 a la 1: entra por la 0 y sale por la 1. */
+      inj.push({ node, amps: ix===0 ? el.i : -el.i });
+    });
+  });
+  const js = [];
+  (tr.jumpers||[]).forEach((j,i)=>{
+    if(!j || !j.a || !j.b || !j.a.hole || !j.b.hole) return;
+    const na = netEngine.holeNode.get(j.a.hole.id);
+    const nb = netEngine.holeNode.get(j.b.hole.id);
+    if(na == null || nb == null || na === nb) return;
+    js.push({ idx:i, a:na, b:nb });
+  });
+  return jumperCurrents({ jumpers: js, injections: inj });
+}
+
 class Jumper3D {
   constructor(j,idx){this.j=j;this.idx=idx;this.group=new THREE.Group();
     this.group.userData.jumper=this;this.mesh=null;this.mat=null;this.straight=null;this.straightMat=null;this.flow=null;this.tips=[];
@@ -1913,7 +1974,13 @@ class Jumper3D {
     this.mat.userDataOwned = true;
     this.mesh = new THREE.Mesh(geo,this.mat); this.mesh.castShadow = true; this.group.add(this.mesh);
     const flowGeo = new THREE.TubeGeometry(curve,segs,0.55,10);
-    const flowMat = new THREE.MeshBasicMaterial({map:DASH_TEX,transparent:true,opacity:0.85,blending:THREE.AdditiveBlending,depthWrite:false});
+    /* Cada puente lleva SU textura (clonada): así cada uno puede correr a
+       su velocidad y en su sentido, que es lo que hace la corriente de
+       verdad (plan 08 · C-10). Compartir una sola textura obligaba a que
+       todos los cables fueran al mismo ritmo. */
+    this.flowTex = DASH_TEX.clone();
+    this.flowTex.needsUpdate = true;
+    const flowMat = new THREE.MeshBasicMaterial({map:this.flowTex,transparent:true,opacity:0.85,blending:THREE.AdditiveBlending,depthWrite:false});
     flowMat.userDataOwned = true;
     this.flow = new THREE.Mesh(flowGeo,flowMat); this.flow.visible = false; this.group.add(this.flow);
     /* Representación de CABLE RECTO (opción "Cables"): entra al hueco,
@@ -1937,7 +2004,10 @@ class Jumper3D {
   }
   setHot(on,color){
     this.hot=on; if(color!==undefined) this.hotColor=color;
-    if(this.flow) this.flow.visible = on && !_straightCables;
+    /* El flujo se ve por estar elegido el cable **o** por tener «Corriente»
+       encendido (plan 08 · C-10). Sin lo segundo, seleccionar cualquier
+       cosa apagaba los puntos de todos los demás cables. */
+    if(this.flow) this.flow.visible = (on || _flowOn) && !_straightCables;
   }
   setDim(on){
     if(!this.mat||this.dimmed===on) return;
@@ -1987,7 +2057,7 @@ function applyJumperMode(){
   jumpers3d.forEach(jd=>{
     if(jd.mesh) jd.mesh.visible = !straight;
     if(jd.straight) jd.straight.visible = straight;
-    if(jd.flow) jd.flow.visible = !straight && jd.hot;
+    if(jd.flow) jd.flow.visible = !straight && (jd.hot || _flowOn);
   });
 }
 
@@ -2586,6 +2656,12 @@ function rebuildAll(opts){
     }
   }
   netEngine.rebuild(translation,board);
+  /* La corriente de cada puente (plan 08 · C-10). Se resuelve el circuito
+     del netlist y se reparte por los puentes con la ley de nudos. Si algo
+     falla, el mapa queda vacío y «Corriente» no pinta nada: nunca se
+     inventa una corriente. */
+  _flowByJumper = computeJumperFlow(netlist, translation);
+  jumpers3d.forEach(jd=>{ jd._flow = _flowByJumper.get(jd.idx) || null; });
   _straightCables = $('cables3d').checked;
   jumperGroup.visible = true;
   applyJumperMode();
@@ -2933,6 +3009,19 @@ locked = isLocked();
 applyLockUI3d();
 $('rails').addEventListener('change',e=>{rails=e.target.checked;rebuildAll();saveBoardConfig();});
 $('cables3d').addEventListener('change',e=>{_straightCables=e.target.checked;applyJumperMode();saveBoardConfig();});
+
+/* «Corriente» (plan 08 · C-10): enciende los puntos de todos los cables y
+   cada uno corre a la velocidad de su corriente y en su sentido. La
+   preferencia se guarda, como la de los cables. */
+function setFlow(on){
+  _flowOn = !!on;
+  const b = $('btnFlow3d');
+  if(b) b.setAttribute('aria-pressed', _flowOn ? 'true' : 'false');
+  applyJumperMode();
+  try { localStorage.setItem('wireboard.flow3d.v1', _flowOn ? '1' : '0'); } catch(_) { /* nada */ }
+}
+$('btnFlow3d').addEventListener('click',()=>setFlow(!_flowOn));
+try { if(localStorage.getItem('wireboard.flow3d.v1') === '1') setFlow(true); } catch(_) { /* nada */ }
 modPicker = initModulePicker({
   grid: document.querySelector('#sizePick [data-mod-grid]'),
   valEl: document.querySelector('#sizePick [data-mod-val]'),
@@ -3180,10 +3269,22 @@ renderer.setAnimationLoop(()=>{
   controls.update();
   comps3d.forEach(c=>c.tick(t,dt));
   jumpers3d.forEach(jd=>jd.tick(t,dt));
-  /* El flujo de los cables se acelera mientras hay algo seleccionado:
-     se ve por dónde va la corriente. */
+  /* El flujo de los cables se acelera mientras hay algo seleccionado, y con
+     «Corriente» encendido cada puente va a la velocidad de SU corriente y en
+     su sentido (plan 08 · C-10). Los que no llevan nada se quedan quietos:
+     eso también dice algo. */
   const flowHot = jumpers3d.some(j=>j.hot);
-  DASH_TEX.offset.x -= (flowHot?0.032:0.012) * dt * 60;
+  if(_flowOn){
+    jumpers3d.forEach(jd=>{
+      if(!jd.flow || !jd.flow.visible || !jd.flowTex) return;
+      const f = jd._flow;
+      const sp = f ? flowSpeed(f.amps) : 0;
+      if(!sp) return;
+      jd.flowTex.offset.x -= sp * (f.dir || 1) * dt * 60;
+    });
+  } else {
+    DASH_TEX.offset.x -= (flowHot?0.032:0.012) * dt * 60;
+  }
   updateSelHalo(dt);
   tickDrops(dt);
   renderer.render(scene,camera);
@@ -3225,7 +3326,7 @@ if(!window.translateCircuit){
    Se pulsa el botón, no se llama a su función: así la lógica vive en un
    solo sitio y los dos caminos no se separan con el tiempo. No cuentan
    escribiendo en un campo ni con Ctrl/Alt/Meta. */
-const ATAJOS3D = [['g','btnGuide'],['f','resetBats'],['l','btnLock3d']];
+const ATAJOS3D = [['g','btnGuide'],['c','btnFlow3d'],['f','resetBats'],['l','btnLock3d']];
 window.addEventListener('keydown',e=>{
   if(e.ctrlKey||e.metaKey||e.altKey) return;
   const el=e.target;

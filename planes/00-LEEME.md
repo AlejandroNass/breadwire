@@ -24,7 +24,6 @@ documento es parte del trabajo, no un extra.
 | `04-chatbot-circuitos.md` | El asistente texto → circuito: **fase 3** (B-10, B-11, B-12) y el banco con claves reales | vivo |
 | `06-que-anadir.md` | Funciones nuevas: **N-02, N-03, N-06, N-07…N-13, N-17, N-18** | vivo |
 | `07-escalabilidad.md` | **E-01, E-02, E-05, E-06, E-07** | vivo |
-| `08-competencia.md` | **C-06, C-10** | vivo |
 | `09-interfaces.md` | **IF-02 … IF-08** (lo que falta de cada una) | vivo |
 | `COORDINACION.md` | Reparto de ficheros entre agentes que trabajan a la vez. Sus §4–§9 son el diario del 26 oct | **histórico** |
 | `VERIFICACION-2026-10-26.md` | Informe fechado de la verificación de seis capas | **histórico** |

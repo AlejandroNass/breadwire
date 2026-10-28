@@ -5,6 +5,30 @@ detallado —qué hace cada entorno, qué está probado, qué falta y qué está
 roto— está en **`planes/ESTADO.md`**; cómo funciona por dentro, en
 `docs/PROYECTO.md`; las reglas para tocar el código, en `AGENTS.md`.
 
+## 27 de octubre de 2026 · la corriente en el 3D (plan 08 · C-10)
+
+En el esquemático y en el 2D los puntos de los cables ya llevaban la corriente
+de verdad; en el 3D corrían todos igual. Ahora hay un botón **Corriente** (tecla
+**C**) y **cada cable corre a la velocidad de su corriente y en su sentido**.
+
+- El reparto es de verdad, no decorativo: `js/protoboard/flow3d.js` toma la
+  corriente de cada pata del solucionador, la lleva al **nodo** de la placa
+  (las tiras unen agujeros) y la reparte entre los puentes con la ley de nudos.
+  Los puentes que no están en el árbol llevan 0 A —y se quedan quietos, que
+  también dice algo—. Si las corrientes no cuadran, no se inventa ninguna.
+- Cada puente tiene **su propia textura**, así que cada uno puede ir a su
+  ritmo: con 1 kΩ los puntos corren el doble que con 10 kΩ.
+- La preferencia se guarda, como la de los cables.
+
+Dos cosas que hubo que arreglar por el camino: el flujo sólo se veía en el cable
+elegido (la selección pisaba el modo), y el suelo de velocidad estaba en 1 mA,
+así que a 0,76 mA los puntos se paraban en seco.
+
+Pruebas: `tests/flow3d.test.js` (10) y `tools/t-flow3d.cjs` (15).
+
+**Con esto se cierra el plan 08 entero** —diez tareas— y su fichero se borra:
+lo que había queda resumido en `planes/ESTADO.md` §5.
+
 ## 27 de octubre de 2026 · la cuota del asistente, por usuario (plan 04 · B-11)
 
 El servidor sabía contar la cuota **por usuario** si llegaba un token, y por IP

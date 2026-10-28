@@ -78,6 +78,7 @@ no está en esta tabla.
 | **Barra de la protoboard agrupada**: «Placa» (tamaño, nº de placas y rieles dentro), «Montaje» y «Editar»; 6 controles visibles a 1366 px en el 2D y 5 en el 3D, sin jerga | `js/protoboard/module-picker.js`, `configuration.js`, `css/theme.css` | **`t-barra` 22** |
 | **Primeros pasos en el esquema**: globo con tres misiones (pila, LED, unirlos) que se marcan solas por hechos del modelo y se van al montarlo | `js/missions.js`, `js/editor/main.js` | **`t-misiones` 16** |
 | **Cuota del asistente por usuario**: el panel manda `Authorization: Bearer` con la sesión y el proxy cuenta por usuario en vez de por IP | `js/auth/session.js` (`token()`), `js/bot/client.js`, `js/bot/panel.js` | **`jwt.test.js` 12 · `bot-auth.test.js` 8** |
+| **Corriente en el 3D**: cada cable corre a la velocidad de su corriente y en su sentido, con botón «Corriente» y atajo C; el reparto por puentes sale de la ley de nudos | `js/protoboard/flow3d.js`, `protoboard3d.html` | **`flow3d.test.js` 10 · `t-flow3d` 15** |
 | Exportar a SPICE y a KiCad | `js/design/export.js` | `design.test.js` |
 | Proyecto guiado paso a paso | `js/design/guide.js` | `design.test.js` |
 | Diagnóstico «¿Por qué no funciona?» en cinco preguntas | `js/design/diagnose.js` | `t-shopping` |
@@ -181,10 +182,10 @@ micro; `arduino.test.js` 30). Y `js/embed.js` lo importan `js/sim/app.js` y
 
 ## 3. Lo que falta
 
-### 3.0 El mapa: 26 tareas en seis planes
+### 3.0 El mapa: 25 tareas en cinco planes
 
-Sólo quedan **seis ficheros de plan vivos**, y esto es todo lo que tienen
-dentro. Los planes 01, 02 y 05 se borraron por cerrados (§5).
+Sólo quedan **cinco ficheros de plan vivos**, y esto es todo lo que tienen
+dentro. Los planes 01, 02, 05 y **08** se borraron por cerrados (§5).
 
 | Plan | Qué queda | Nº | Estado de cada una |
 | --- | --- | --- | --- |
@@ -192,7 +193,6 @@ dentro. Los planes 01, 02 y 05 se borraron por cerrados (§5).
 | **04** · el asistente | el banco con claves reales · B-11 cuota · B-10 WebLLM · B-12 más tipos de proyecto | **4** | banco (tuyo) · B-11 ◑ (cliente hecho; falta el secreto en Vercel) · B-10 ❌ · B-12 ❌ |
 | **06** · qué añadir | A: N-03, N-06 · B: N-17, N-07, N-08, N-12, N-09 · C: N-02, N-14, N-16 | **10** | 4 con el módulo ya escrito y sin conectar · N-06 ◑ · N-07 ◑ (selector hecho, falta dibujar la placa) · 3 a largo plazo |
 | **07** · escalabilidad | E-01 carga · E-02 caché · E-05 Supabase · E-06 partir `translator.js` · E-07 tipos | **5** | E-01 🔴 · E-02 ◑ · E-05 ◑ (tuyo) · E-06 ❌ · E-07 ◑ (decisión) |
-| **08** · competencia | C-10 corriente en 3D | **1** | ◑: el dato llega calculado, falta la vista |
 | **09** · interfaces | IF-02 esqueleto · IF-06 3D escaparate | **2** | los dos ❌, y son las dos caras: IF-02 toca las doce páginas |
 
 **Lo que más se nota y menos cuesta** ya está casi todo hecho: cayeron el
@@ -273,6 +273,24 @@ Lo que hoy está mal y se sabe. Comprobado, no supuesto.
 
 Se eliminaron sus ficheros porque no les queda nada por hacer. Lo que había en
 ellos y lo que sigue abierto, aquí.
+
+### Plan 08 · breadwire frente a la competencia — **cerrado el 27 oct**
+
+Diez tareas, todas hechas. Se borra el fichero porque no le queda nada.
+
+- **C-02** nunca abrir vacío · **C-03** «Para colegios y docentes» en la portada
+  · **C-04** formato publicado (`formato/proyecto.schema.json` + `schema-lite`)
+  · **C-05** `tools/bw-check.cjs` · **C-07** el compilador nombra la biblioteca
+  que falta (+ `docs/ARDUINO-COMPAT.md`) · **C-08** vista de redes
+  (`js/protoboard/net-view.js`) · **C-09** 22 plantillas (`t-templates` 18).
+- **C-06**, el depurador del sketch: pausa, paso a paso, puntos de ruptura y
+  panel de variables (`arduino-debug.test.js` 13 · `t-debug` 15).
+- **C-10**, la corriente en el 3D, cerrada la última: `js/protoboard/flow3d.js`
+  reparte la corriente de cada red entre sus puentes con la ley de nudos, y cada
+  cable corre a la velocidad de su corriente y en su sentido. Botón
+  **Corriente** y atajo **C** (`flow3d.test.js` 10 · `t-flow3d` 15).
+- **C-01** no era de este plan: es N-12 (plan 06) y T4 (plan 03). Se quedó
+  duplicada y desapareció con el fichero.
 
 ### Plan 01 · Login con Google y proyectos en la nube — **cerrado el 27 oct**
 
@@ -372,6 +390,16 @@ no se pierde cobertura.
 
 ## 7. Registro de cambios
 
+- **2026-10-27 (noche, 19)**: **C-10 cerrado y el plan 08 borrado**. La
+  corriente llega al 3D: `js/protoboard/flow3d.js` (nuevo, puro) reparte la
+  corriente de cada red entre los puentes con la ley de nudos —los que no están
+  en el árbol llevan 0 A, y si las corrientes no cuadran no se inventa nada—, y
+  cada cable corre a la velocidad de SU corriente y en su sentido, con su propia
+  textura. Botón **Corriente** en la barra y atajo **C**; la preferencia se
+  guarda. Dos cosas que hubo que arreglar: el flujo sólo se veía en el cable
+  elegido (`setHot` pisaba el modo), y el suelo de velocidad estaba en 1 mA, así
+  que a 0,76 mA los puntos se paraban. `flow3d.test.js` 10 y `t-flow3d` 15.
+  **Plan 08 cerrado entero** (diez tareas) y borrado: queda en §5.
 - **2026-10-27 (noche, 18)**: **B-11, la mitad del cliente**. El panel del
   asistente ya manda `Authorization: Bearer <sesión>`: `session.token()` es API
   pública y `createProxyCall({ getToken })` pide el token **en cada llamada**

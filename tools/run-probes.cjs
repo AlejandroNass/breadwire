@@ -138,6 +138,7 @@ const PROBES = [
   { file: 't-atajos.cjs' },
   { file: 't-barra.cjs' },
   { file: 't-misiones.cjs' },
+  { file: 't-flow3d.cjs' },
 
   /* --- simulador analógico --- */
   { file: 't-sim-store.cjs' },
