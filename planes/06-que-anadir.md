@@ -124,10 +124,30 @@ de trabajo en continua iterando; el 555 necesita que el estado sobreviva entre
 pasos de tiempo, así que el sitio natural es `js/sim/transient.js`, no el
 `simulate()` de continua.
 
-**Decisión pendiente antes de escribirlo**: ¿el 555 es una **pieza** del
-Simulador (símbolo de 8 patas, se cablea como cualquier otra) o un **módulo** de
-`js/digital/lib.js`? La pieza es lo que espera un alumno; el módulo es mucho más
-barato. Recomendación: pieza, y el modelo dentro del transitorio.
+**Decisión tomada el 28 oct: es una PIEZA del Simulador.** Un símbolo de 8 patas
+que se cablea como cualquier otra, porque es lo que espera un alumno y porque el
+módulo de la biblioteca digital no se puede cablear en el esquema analógico.
+
+**Cómo va, en concreto** (leído el motor, no supuesto):
+
+- `js/sim/model.js` — entrada `ne555` en `DEVICES`, con sus 8 patas
+  (`GND, TRIG, OUT, RESET, CTRL, THRESH, DISCH, VCC`) y un valor por defecto.
+- `js/sim/symbols.js` — el símbolo y su caja, como los demás.
+- `js/sim/transient.js` — el modelo, y **aquí está el trabajo**: el 555 entra
+  como **dos fuentes de tensión** (`OUT` a 0 o Vcc; `DISCH` a 0 cuando descarga)
+  más un **biestable** que se actualiza **con las tensiones del paso anterior**
+  (`TRIG < Vcc/3` pone a 1, `THRESH > 2·Vcc/3` pone a 0, `RESET` a 0 manda).
+  El bucle de pasos ya existe; el estado se lleva en una lista aparte, como los
+  condensadores.
+- `js/sim/app.js` — que la pieza se pueda poner y que su panel enseñe las
+  cuentas de `ne555.js` (frecuencia, ciclo) con los R y C del montaje.
+- **Por qué no en `solver.js`**: `simulate()` resuelve un punto de trabajo; un
+  555 oscila porque recuerda. Sin tiempo no hay oscilador.
+
+**Orden de trabajo**: primero el modelo en el transitorio con una prueba de node
+(una fuente, R1, R2 y C: la salida tiene que oscilar a la frecuencia de
+`astable()`), y sólo después el símbolo y el panel. Así lo que se prueba no
+depende de que el dibujo esté bien.
 
 **Aceptación**: se monta el astable con R1, R2 y C, se pulsa simular y la salida
 oscila a la frecuencia que dicen las fórmulas.
