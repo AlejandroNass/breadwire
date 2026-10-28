@@ -5,6 +5,22 @@ detallado —qué hace cada entorno, qué está probado, qué falta y qué está
 roto— está en **`planes/ESTADO.md`**; cómo funciona por dentro, en
 `docs/PROYECTO.md`; las reglas para tocar el código, en `AGENTS.md`.
 
+## 28 de octubre de 2026 · la guía del 3D, en papel (plan 06 · N-06)
+
+La guía paso a paso se veía en pantalla, y con las manos en la protoboard no
+sirve. Ahora la barra de la guía tiene un botón **PDF** que guarda
+`guia-montaje.pdf`: **una página por paso**, en A4 horizontal, con la captura
+del 3D de ese paso y su texto debajo.
+
+- **La pieza nueva de cada paso se enciende** en ámbar en su captura: en el
+  papel no hay animación que diga cuál acaba de entrar, y sin eso las páginas se
+  parecen demasiado.
+- Para poder leer el canvas de WebGL fuera del fotograma, el renderer pasa a
+  `preserveDrawingBuffer: true`. Sin eso, la captura sale vacía.
+- Al terminar, la guía se queda en el paso donde estaba.
+
+Prueba: `tools/t-guia-pdf.cjs` (10).
+
 ## 27 de octubre de 2026 · la corriente en el 3D (plan 08 · C-10)
 
 En el esquemático y en el 2D los puntos de los cables ya llevaban la corriente
