@@ -6,6 +6,12 @@ Escrito para **una IA (o una persona) que llegue nueva** y tenga que trabajar
 sin haber participado en nada de lo anterior. Léelo entero: son dos minutos y
 ahorra media hora de buscar.
 
+## Si sólo tienes un minuto
+
+Lee **`RESUMEN-2026-10-27.md`**: una página con el estado de los cinco planes
+vivos, lo que se cerró ese día y lo que no depende de código. Es una foto
+fechada; la referencia viva sigue siendo `ESTADO.md`.
+
 ## Empieza por `ESTADO.md`
 
 `ESTADO.md` es **el documento de referencia**: qué está hecho y con qué prueba,
@@ -25,11 +31,12 @@ documento es parte del trabajo, no un extra.
 | `06-que-anadir.md` | Funciones nuevas: **N-02, N-03, N-06, N-07…N-13, N-17, N-18** | vivo |
 | `07-escalabilidad.md` | **E-01, E-02, E-05, E-06, E-07** | vivo |
 | `09-interfaces.md` | **IF-02 … IF-08** (lo que falta de cada una) | vivo |
+| `RESUMEN-2026-10-27.md` | Foto del 27 oct: lo cerrado, los cinco planes vivos y lo que depende del dueño | **histórico** |
 | `COORDINACION.md` | Reparto de ficheros entre agentes que trabajan a la vez. Sus §4–§9 son el diario del 26 oct | **histórico** |
 | `VERIFICACION-2026-10-26.md` | Informe fechado de la verificación de seis capas | **histórico** |
 
-**Plan 01 (login), plan 02 (prioridades) y plan 05 (urgentes) se borraron el
-27 oct**: no les quedaba nada por hacer. Lo que contenían y lo que sigue
+**Los planes 01 (login), 02 (prioridades), 05 (urgentes) y 08 (competencia) se
+borraron**: no les quedaba nada por hacer. Lo que contenían y lo que sigue
 abierto de cada uno está en `ESTADO.md` §5.
 
 ## Contexto del proyecto (verificado el 27 oct 2026)

@@ -1,7 +1,7 @@
 # Estado de breadwire
 
 Fecha: **27 de octubre de 2026** · Versión **1.0.0-beta.4** · `master` en
-`69b59a7` (31 commits) · publicado en <https://breadwire-beta.vercel.app>
+`936290c` (76 commits) · publicado en <https://breadwire-beta.vercel.app>
 
 **Este es el documento de referencia del proyecto.** Dice qué está hecho y con
 qué prueba, qué código hay escrito pero todavía no se usa, qué falta, qué
@@ -14,6 +14,11 @@ manda el código y se anota.
 
 ---
 
+> **Foto del 27 oct de 2026**: `RESUMEN-2026-10-27.md` resume en una página
+> lo cerrado ese día, el estado de los cinco planes vivos y lo que no depende
+> de código. Este fichero sigue siendo la referencia viva.
+
+
 ## 0. Resumen
 
 ### Cifras medidas hoy
@@ -21,7 +26,7 @@ manda el código y se anota.
 | Qué | Cuánto | Cómo se mide |
 | --- | --- | --- |
 | Páginas | **12** | `ls *.html` |
-| Suites | **84 · 1 738 comprobaciones · 0 fallos** | `node tools/test.js` (1 163 s; `modules` sola tarda ~14 min) |
+| Suites | **85 · 1 748 comprobaciones · 0 fallos** | `node tools/test.js` (1 025 s; `modules` sola tarda ~14 min) |
 | Sondas de navegador | **83 activas** (+2 de `dist/`) · **82 en verde** | `node tools/run-probes.cjs` |
 | Paquete publicado | **263 ficheros** | `find dist -type f \| wc -l` |
 | Integrados del entorno digital | **119** con símbolo propio | `LAB_CHIPS` |
