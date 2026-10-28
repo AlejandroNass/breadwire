@@ -587,14 +587,25 @@ function boot() {
   $('#btnMeasures').classList.toggle('on', S.showMeasures);
   const bFlow = $('#btnFlow');
   if (bFlow) {
-    bFlow.addEventListener('click', () => {
-      S.showFlow = !S.showFlow;
+    /* «Corriente» se recuerda entre visitas (plan 08 · C-10): el 3D ya
+       guardaba la suya y el 2D no, así que al cambiar de vista el mismo
+       ajuste parecía otro. */
+    const FLOW_KEY = 'wireboard.flow2d.v1';
+    try {
+      const guardado = localStorage.getItem(FLOW_KEY);
+      if (guardado === '1' || guardado === '0') S.showFlow = guardado === '1';
+    } catch (_) { /* sin almacén, se queda como está */ }
+    const pintarFlow = () => {
       bFlow.classList.toggle('on', S.showFlow);
       bFlow.setAttribute('aria-pressed', S.showFlow ? 'true' : 'false');
+    };
+    bFlow.addEventListener('click', () => {
+      S.showFlow = !S.showFlow;
+      pintarFlow();
+      try { localStorage.setItem(FLOW_KEY, S.showFlow ? '1' : '0'); } catch (_) { /* nada */ }
       render();
     });
-    bFlow.classList.toggle('on', S.showFlow);
-    bFlow.setAttribute('aria-pressed', S.showFlow ? 'true' : 'false');
+    pintarFlow();
   }
 
   const sel = $('#exampleSel');

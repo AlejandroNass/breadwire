@@ -136,6 +136,28 @@ const marcado = page => page.evaluate(() => ({
     vuelta.schErr.length === 0 && vuelta.schWarn.length === 0 && vuelta.humo === 0,
     JSON.stringify(vuelta));
 
+  /* ---------- 6 · «Corriente» se recuerda ---------- */
+  const flow = await page.evaluate(() => {
+    const b = document.getElementById('btnFlow');
+    if (!b) return null;
+    const antes = b.getAttribute('aria-pressed');
+    b.click();
+    return { antes, despues: b.getAttribute('aria-pressed'), guardado: localStorage.getItem('wireboard.flow2d.v1') };
+  });
+  /* En el almacén va '1'/'0'; en el botón, 'true'/'false'. */
+  const esperado = flow && flow.despues === 'true' ? '1' : '0';
+  check('«Corriente» guarda su estado al cambiarlo',
+    flow && flow.despues !== flow.antes && flow.guardado === esperado,
+    JSON.stringify(flow));
+
+  await page.reload({ waitUntil: 'networkidle' });
+  await page.waitForTimeout(1400);
+  const tras = await page.evaluate(() => {
+    const b = document.getElementById('btnFlow');
+    return b ? b.getAttribute('aria-pressed') : null;
+  });
+  check('y lo recuerda al volver', tras === (flow && flow.despues), tras + ' (era ' + (flow && flow.despues) + ')');
+
   check('sin errores en la consola', errs.length === 0, errs.slice(0, 2).join(' | '));
 
   await page.screenshot({ path: 'shots/t-brillo.png' });

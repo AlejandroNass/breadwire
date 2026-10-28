@@ -24,7 +24,12 @@ Dos cosas que hubo que arreglar por el camino: el flujo sólo se veía en el cab
 elegido (la selección pisaba el modo), y el suelo de velocidad estaba en 1 mA,
 así que a 0,76 mA los puntos se paraban en seco.
 
-Pruebas: `tests/flow3d.test.js` (10) y `tools/t-flow3d.cjs` (15).
+Y un detalle de coherencia: **el 2D ahora recuerda** si tenías «Corriente»
+puesta, como ya hacía el 3D. Antes el mismo ajuste parecía otro al cambiar de
+vista, porque uno se guardaba y el otro no.
+
+Pruebas: `tests/flow3d.test.js` (10), `tools/t-flow3d.cjs` (15) y `t-brillo` (14,
+con las dos nuevas de la preferencia).
 
 **Con esto se cierra el plan 08 entero** —diez tareas— y su fichero se borra:
 lo que había queda resumido en `planes/ESTADO.md` §5.

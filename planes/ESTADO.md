@@ -83,7 +83,7 @@ no está en esta tabla.
 | **Barra de la protoboard agrupada**: «Placa» (tamaño, nº de placas y rieles dentro), «Montaje» y «Editar»; 6 controles visibles a 1366 px en el 2D y 5 en el 3D, sin jerga | `js/protoboard/module-picker.js`, `configuration.js`, `css/theme.css` | **`t-barra` 22** |
 | **Primeros pasos en el esquema**: globo con tres misiones (pila, LED, unirlos) que se marcan solas por hechos del modelo y se van al montarlo | `js/missions.js`, `js/editor/main.js` | **`t-misiones` 16** |
 | **Cuota del asistente por usuario**: el panel manda `Authorization: Bearer` con la sesión y el proxy cuenta por usuario en vez de por IP | `js/auth/session.js` (`token()`), `js/bot/client.js`, `js/bot/panel.js` | **`jwt.test.js` 12 · `bot-auth.test.js` 8** |
-| **Corriente en el 3D**: cada cable corre a la velocidad de su corriente y en su sentido, con botón «Corriente» y atajo C; el reparto por puentes sale de la ley de nudos | `js/protoboard/flow3d.js`, `protoboard3d.html` | **`flow3d.test.js` 10 · `t-flow3d` 15** |
+| **Corriente en el 3D**: cada cable corre a la velocidad de su corriente y en su sentido, con botón «Corriente» y atajo C; el reparto por puentes sale de la ley de nudos. El 2D **recuerda** su ajuste entre visitas, como el 3D | `js/protoboard/flow3d.js`, `protoboard3d.html`, `js/sim/app.js` | **`flow3d.test.js` 10 · `t-flow3d` 15 · `t-brillo` 14** |
 | Exportar a SPICE y a KiCad | `js/design/export.js` | `design.test.js` |
 | Proyecto guiado paso a paso | `js/design/guide.js` | `design.test.js` |
 | Diagnóstico «¿Por qué no funciona?» en cinco preguntas | `js/design/diagnose.js` | `t-shopping` |
