@@ -32,11 +32,11 @@ export const DEVICES = {
   inductor: { pins: 2, prefix: 'L', unit: 'H', def: 10e-3, label: 'Bobina' },
   fgen: { pins: 2, prefix: 'G', unit: 'V', def: 5, label: 'Generador de funciones' },
   meter: { pins: 2, prefix: 'XMM', unit: '', def: 0, label: 'Polímetro' },
-  /* El 555 (plan 06 · N-17). Ocho patas, sin valor propio: lo que define su
-     comportamiento son las R y C de fuera. **No está en la paleta a
-     propósito**: se puede montar por archivo y por prueba, pero no
-     ofrecerlo en pantalla hasta que el transitorio lo simule — una pieza
-     que se pone y no hace nada es peor que no poder ponerla. */
+  /* El 555 (plan 06 · N-17). Ocho patas y, en vez de un `value`, sus
+     cuatro números: R1, R2, C y Vcc. **No son piezas de fuera**: en modo
+     comportamiento viven en el panel de la propia pieza y de ellos salen
+     la frecuencia y el ciclo (`js/parts/ne555.js`). Cablear R1, R2 y C de
+     verdad —y ver el condensador cargarse— es la tarea que queda. */
   ne555: { pins: 8, prefix: 'U', unit: '', def: 0, label: 'Temporizador 555' },
   /* Entorno «Análisis de circuitos» (análisis fasorial): fuentes de
      alterna como fasor (magnitud y fase) e impedancia genérica R + jX.
@@ -50,6 +50,22 @@ export const DEVICES = {
 export const WAVES = ['sine', 'square', 'triangle'];
 /* Modos del polímetro: voltímetro, amperímetro, óhmetro. */
 export const METER_MODES = ['V', 'A', 'Ω'];
+
+/* Valores de partida del 555: 10 kΩ, 47 kΩ y 1 µF dan 13,9 Hz (un periodo
+   de 72 ms), que se ve bien en el osciloscopio y es un montaje de libro. */
+export const NE555_DEF = { r1: 10e3, r2: 47e3, c: 1e-6, vcc: 5 };
+
+/* Los cuatro números del 555, saneados: lo que no sea un número positivo
+   vuelve al valor por defecto. Una pieza guardada a medias no puede dejar
+   el simulador con una frecuencia NaN. */
+export function ne555Params(comp) {
+  const p = {};
+  for (const k of ['r1', 'r2', 'c', 'vcc']) {
+    const v = Number(comp && comp[k]);
+    p[k] = Number.isFinite(v) && v > 0 ? v : NE555_DEF[k];
+  }
+  return p;
+}
 
 /* Valor del generador en el instante `t` (segundos). `amp` es la
    amplitud de pico; `offset`, el nivel medio. */
@@ -109,6 +125,9 @@ export function addComp(circuit, type, x, y, extra = {}) {
     c.offset = Number(c.offset) || 0;
   }
   if (type === 'meter') c.mode = METER_MODES.includes(c.mode) ? c.mode : 'V';
+  /* El 555 trae sus cuatro números puestos: la pieza se pone y ya oscila,
+     sin tener que rellenar nada. */
+  if (type === 'ne555') Object.assign(c, ne555Params(c));
   if (type === 'vac' || type === 'iac') c.phase = Number(c.phase) || 0;
   /* La reactancia va en `reac` (`x` es la posición en el lienzo). */
   if (type === 'impedance') c.reac = Number.isFinite(Number(c.reac)) ? Number(c.reac) : 5;

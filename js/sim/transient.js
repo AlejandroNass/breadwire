@@ -26,9 +26,15 @@
    Los diodos y LED siguen siendo no lineales: en cada paso se itera
    Newton con el mismo límite de unión que en continua. Si no hay
    ninguno, la matriz no cambia entre pasos y se factoriza UNA vez.
+
+   El 555 (plan 06 · N-17) entra como una fuente de tensión más, con su
+   onda calculada: por eso **no** rompe esa factorización. El día que
+   entre con comparadores y biestable de verdad, esto habrá que revisarlo
+   (está escrito en el plan, con la traza como primer paso).
    ============================================================ */
 
-import { buildNets, fgenValue } from './model.js';
+import { buildNets, fgenValue, ne555Params } from './model.js';
+import { astable, astableOut } from '../parts/ne555.js';
 import { diodeParams, diodeI, diodeG, limitJunction } from './solver.js';
 
 const MAX_STEPS = 120000;
@@ -68,11 +74,17 @@ function luSolve(lu, bin) {
 }
 
 /* Paso de tiempo por defecto: 2000 muestras en la ventana, y nunca más
-   de 1/60 del periodo del generador más rápido. */
+   de 1/60 del periodo del generador más rápido —o del 555, que tiene su
+   frecuencia en las cuentas y no en un campo—. */
 export function pickStep(circuit, tEnd) {
   let dt = tEnd / 2000;
   for (const c of circuit.comps) {
     if (c.type === 'fgen' && Number(c.freq) > 0) dt = Math.min(dt, 1 / (60 * Number(c.freq)));
+    if (c.type === 'ne555') {
+      const p = ne555Params(c);
+      const a = astable(p.r1, p.r2, p.c);
+      if (a) dt = Math.min(dt, 1 / (60 * a.freq));
+    }
   }
   return Math.max(dt, tEnd / MAX_STEPS);
 }
@@ -118,6 +130,24 @@ export function transient(circuit, opts = {}) {
   const R = [], C = [], L = [], V = [], I = [], D = [];
   for (const c of circuit.comps) {
     const n = nodeOf(c.id);
+    /* El 555 en modo comportamiento (plan 06 · N-17). No entra en la
+       matriz como elemento con estado: es **una fuente de tensión** en OUT
+       que sigue la onda de `astable()`. Así la matriz no cambia entre pasos
+       —la factorización de más abajo sigue valiendo— y el camino rápido de
+       los circuitos que hoy simulan no se toca. Lo que se paga: el
+       condensador del montaje no se carga, porque las R y C son las del
+       panel de la pieza.
+       Se mide contra su propia pata de GND y necesita las dos: sin GND no
+       hay referencia y sin nada colgando del OUT no hay a quién mover. */
+    if (c.type === 'ne555') {
+      const nGnd = n[0], nOut = n[2];
+      if (nGnd !== undefined && nOut !== undefined && live.has(nGnd) && live.has(nOut)) {
+        if (nOut === nGnd) return { ok: false, error: 'sourceShort' };
+        const p = ne555Params(c);
+        V.push({ c, p: nOut, n: nGnd, at: t => (astableOut(t, p) ? p.vcc : 0) });
+      }
+      continue;
+    }
     if (!live.has(n[0]) || n[0] === n[1]) {
       if ((c.type === 'vsource' || c.type === 'fgen') && n[0] === n[1] && live.has(n[0])) return { ok: false, error: 'sourceShort' };
       continue;

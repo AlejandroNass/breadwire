@@ -108,151 +108,203 @@ paso, cada una con su captura y la pieza nueva encendida.
 
 ### N-17 · El 555
 
-**Estado: ❌ sin conectar, con la matemática ya probada (28 oct).**
+**Estado: ✅ cerrado el 28 oct en modo COMPORTAMIENTO.** El 555 es una pieza del
+Simulador, se coge de la paleta, se cablea y oscila a la frecuencia que dicen
+las fórmulas. Lo que **no** hace es cargar el condensador del montaje: las R y
+C son las del panel de la pieza. Eso —el 555 cableado de verdad— queda como
+tarea aparte, al final de esta sección, y no se pierde nada de lo hecho: es
+cambiarle el interior a la misma pieza.
 
 `js/parts/ne555.js` tiene las fórmulas del astable y del monoestable, el diseño
-inverso y un modelo de comportamiento en el tiempo. Hasta hoy **no lo tocaba
-ninguna prueba**; ahora sí: `ne555.test.js` 10 comprueba las cuentas contra la
-hoja de datos (4 809 Hz con 1 kΩ + 1 kΩ + 100 nF), que el diseño inverso vuelve
-a dar lo pedido, que el ciclo nunca baja del 50 % y que el condensador se queda
-entre Vcc/3 y 2·Vcc/3.
-
-**Lo que falta, y es motor**: meter el 555 dentro del solucionador
-(`js/sim/solver.js`) como un elemento con **estado** —dos comparadores, un
-biestable y un transistor de descarga—. El solucionador de hoy resuelve un punto
-de trabajo en continua iterando; el 555 necesita que el estado sobreviva entre
-pasos de tiempo, así que el sitio natural es `js/sim/transient.js`, no el
-`simulate()` de continua.
+inverso y el modelo de comportamiento en el tiempo. Hasta el 28 no lo tocaba
+**ninguna prueba**; ahora tres suites: `ne555.test.js` 10 comprueba las cuentas
+contra la hoja de datos (4 809 Hz con 1 kΩ + 1 kΩ + 100 nF), que el diseño
+inverso vuelve a dar lo pedido, que el ciclo nunca baja del 50 % y que el
+condensador se queda entre Vcc/3 y 2·Vcc/3.
 
 **Decisión tomada el 28 oct: es una PIEZA del Simulador.** Un símbolo de 8 patas
 que se cablea como cualquier otra, porque es lo que espera un alumno y porque el
 módulo de la biblioteca digital no se puede cablear en el esquema analógico.
 
-**Cómo va, en concreto** (leído el motor, no supuesto):
+**Cómo se pensó primero, y qué cambió.** El plan decía «el 555 entra en
+`transient.js` como dos fuentes de tensión más un biestable que se actualiza con
+las tensiones del paso anterior». Eso es el **cableado**, y es verdad, pero
+choca con que el transitorio factoriza la matriz una sola vez (abajo está el
+detalle). Antes de eso se hizo lo que no toca el motor: las fórmulas, el
+biestable aparte, la pieza y —al final— el modo comportamiento, que es una sola
+fuente de tensión y por tanto no rompe nada.
 
-- `js/sim/model.js` — entrada `ne555` en `DEVICES`, con sus 8 patas
-  (`GND, TRIG, OUT, RESET, CTRL, THRESH, DISCH, VCC`) y un valor por defecto.
-- `js/sim/symbols.js` — el símbolo y su caja, como los demás.
-- `js/sim/transient.js` — el modelo, y **aquí está el trabajo**: el 555 entra
-  como **dos fuentes de tensión** (`OUT` a 0 o Vcc; `DISCH` a 0 cuando descarga)
-  más un **biestable** que se actualiza **con las tensiones del paso anterior**
-  (`TRIG < Vcc/3` pone a 1, `THRESH > 2·Vcc/3` pone a 0, `RESET` a 0 manda).
-  El bucle de pasos ya existe; el estado se lleva en una lista aparte, como los
-  condensadores.
-- `js/sim/app.js` — que la pieza se pueda poner y que su panel enseñe las
-  cuentas de `ne555.js` (frecuencia, ciclo) con los R y C del montaje.
-- **Por qué no en `solver.js`**: `simulate()` resuelve un punto de trabajo; un
-  555 oscila porque recuerda. Sin tiempo no hay oscilador.
+**Lo que hay hecho, en orden — y por qué en ese orden:**
 
-**Orden de trabajo**: primero el modelo en el transitorio con una prueba de node
-(una fuente, R1, R2 y C: la salida tiene que oscilar a la frecuencia de
-`astable()`), y sólo después el símbolo y el panel. Así lo que se prueba no
-depende de que el dibujo esté bien.
-
-**Hecho el 28 oct: el cerebro del 555.** `js/sim/ne555-model.js` (82 líneas,
-puro): el biestable con sus dos comparadores y el transistor de descarga, con las
-cuatro reglas de la hoja de datos **en su orden** —RESET manda; `TRIG < Vcc/3`
-pone y gana a THRESH; `THRESH > 2·Vcc/3` quita; y entre umbrales **se queda como
-estaba**, que es justo lo que hace que oscile—. Probado con
-`ne555-model.test.js` 12, incluido un ciclo entero de carga y descarga.
-
-Se hizo aparte del motor a propósito: así se puede probar entero sin simulador y
-no hay forma de romper las simulaciones que hoy funcionan.
-
-**Lo que queda, en orden — corregido al mirar el motor:**
-
-1. ~~**El símbolo y `DEVICES`, juntos.**~~ **Hecho el 28 oct.** `DEVICES.ne555`
-   (8 patas, prefijo `U`) y `SYM.ne555` (caja de integrado con las ocho en el
-   orden del DIP: 1–4 a la izquierda de arriba abajo, 5–8 a la derecha de abajo
-   arriba). `ne555-symbol.test.js` 9: el modelo y el dibujo coinciden en patas,
-   `pinsOf()` las enumera, el símbolo se pinta con su «555» y **no está en la
-   paleta** — se comprueba leyendo la lista `PALETTE` de `app.js`.
-   La pieza ya se puede crear por archivo (`addComp(c, 'ne555', …)`) y guardar;
-   lo que no hace todavía es simular.
+1. **El símbolo y `DEVICES`, juntos.** `DEVICES.ne555` (8 patas, prefijo `U`) y
+   `SYM.ne555` (caja de integrado con las ocho en el orden del DIP: 1–4 a la
+   izquierda de arriba abajo, 5–8 a la derecha de abajo arriba).
+   `ne555-symbol.test.js` 10: el modelo y el dibujo coinciden en patas,
+   `pinsOf()` las enumera, el símbolo se pinta con su «555» y **está en la
+   paleta** (hasta que simuló se comprobaba lo contrario, a propósito).
 
    **Y hubo que añadirla a la lista blanca de `js/sim/store.js`**: lo que no está
    en `TIPOS` **se descarta al cargar, sin avisar**, así que el 555 se guardaba y
    desaparecía al recargar. Se vio mirando la página con un circuito de prueba, no
-   leyendo el código; la prueba lo vigila ahora (`ne555-symbol` 10).
-2. **Enchufarlo a `transient.js`** — **y aquí está el trabajo de verdad**, con un
-   obstáculo que sólo se ve leyendo el motor:
+   leyendo el código.
+2. **El biestable, aparte del motor.** `js/sim/ne555-model.js` (82 líneas, puro):
+   los dos comparadores y el transistor de descarga, con las cuatro reglas de la
+   hoja de datos **en su orden** —RESET manda; `TRIG < Vcc/3` pone y gana a
+   THRESH; `THRESH > 2·Vcc/3` quita; y entre umbrales **se queda como estaba**,
+   que es justo lo que hace que oscile—. `ne555-model.test.js` 12, incluido un
+   ciclo entero de carga y descarga. Se hizo aparte a propósito: se prueba entero
+   sin simulador y no hay forma de romper lo que hoy simula. **Sigue sin
+   conectar**: es la pieza que hará falta el día del cableado.
+3. **El modo comportamiento**, que es lo que cerró la tarea. `astableOut(t, p)`
+   da la onda en forma cerrada (1 = Vcc, 0 = 0 V) con el **primer semiciclo más
+   largo** —arranca descargado y sube de 0 a 2/3 de Vcc: τ·ln 3, no τ·ln 2—, y en
+   el transitorio el 555 entra como **una fuente de tensión en OUT** referida a su
+   propia pata de GND:
 
-   - **`OUT` sí es fácil**: una fuente de tensión a 0 o a Vcc, y su valor se lee
-     del estado en cada paso (`V.push({ p: n[2], n: 0, at: () => st.out ? vcc : 0 })`).
-   - **`DISCH` no lo es.** Cuando el 555 descarga, esa pata se lleva a ~0 V; cuando
-     no, queda **al aire**. Y el transitorio **factoriza la matriz una sola vez**
-     (`linBE`/`luBE` se calculan antes del bucle) porque las R, C y L no cambian
-     entre pasos. Un elemento que cambia de estado entre pasos —una R de 1 Ω a
-     1 GΩ, o una fuente que a veces está y a veces no— **invalida esa
-     factorización**: habría que rehacerla en cada paso (caro) o meterlo como
-     modelo compañero en la lista `D`, que ya obliga a refactorizar por iteración
-     y sólo se activa cuando hay diodos.
-   - **Salidas posibles, por orden de coste**: (a) meter el 555 en la lista `D`
-     como un «diodo interruptor» con tensión de codo 0 y conductancia enorme al
-     conducir — reutiliza el bucle iterativo que ya existe y no toca el camino
-     rápido de los circuitos sin 555; (b) refactorizar la matriz cada paso
-     cuando haya un 555; (c) sacar el 555 a un bucle aparte con su propio paso de
-     tiempo, que es el doble de código pero el más claro.
-   - **Recomendación**: (a). Es el que menos toca el motor y el que aprovecha lo
-     que ya está probado.
+   ```js
+   V.push({ c, p: nOut, n: nGnd, at: t => (astableOut(t, p) ? p.vcc : 0) });
+   ```
 
-   Prueba de node para ese paso: fuente + R1 + R2 + C + 555, `transient()` con
-   `tEnd` de unos milisegundos, y la salida tiene que oscilar a lo que dice
-   `astable()` con un margen del 10 % (el primer ciclo es más largo).
+   Por eso **no toca la factorización** de `linBE`/`luBE`: la matriz sigue sin
+   cambiar entre pasos y el camino rápido de los circuitos que ya simulaban queda
+   igual. Es la diferencia con los dos intentos fallidos.
+4. **La pieza en las tres vistas.** `layout.js` colocaba **dos patas por pieza**;
+   con el 555, seis de las suyas no existían en el tablero y el cable al OUT se
+   perdía en silencio. Ahora coloca `pinsOf(c).length`. En 2D se dibuja como DIP
+   con su muesca y su «555»; en 3D, caja negra con las ocho patas y la serigrafía.
+5. **El panel con sus cuentas.** R1 (kΩ), R2 (kΩ), C (µF) y alimentación (V) en
+   el panel de la pieza, y debajo **f, T y ciclo en vivo** desde `astable()`: se
+   mueve R2 y la frecuencia se mueve con él, sin pulsar nada. Si algún valor no
+   sirve, lo dice en vez de enseñar `NaN`.
+6. **El osciloscopio.** `autoTimebase()` y la marca de «esto oscila» miran también
+   los 555, o la pantalla salía con base de tiempos de continua y el 555 se veía
+   como una raya. La sonda del CH1 se pone sola en la salida del 555.
+7. **Pruebas.** `ne555-behaviour.test.js` 14 (node) y `tools/t-555.cjs` 24
+   (Chrome): la onda medida al pasar por `transient()` coincide con la fórmula al
+   1 % —y al 3 % con 1 kΩ + 1 kΩ + 100 nF, que son 4,8 kHz—, en continua da su
+   nivel medio, sin GND no inventa una fuente, con OUT a masa avisa de
+   cortocircuito, y en la página se coge de la paleta, se cablea, se cambia R2 y
+   el osciloscopio mide lo que toca.
 
-   **Intentado dos veces el 28 oct y revertido las dos.** La segunda, con las
-   guardas puestas y la salida cableada, **ya no daba error**: corría, pero el
-   astable oscilaba a 50 Hz en vez de a 687 — un flanco donde tenían que salir
-   trece—. Un 555 que simula mal y en silencio es peor que uno que no simula, así
-   que fuera otra vez.
+**Lo que se paga, y hay que decirlo en la cara del que lo use**: el condensador
+del montaje **no se carga**. Si alguien cablea un condensador a THRESH y lo mira
+con el osciloscopio, verá la tensión de la fuente y no la rampa. Por eso el panel
+lleva el aviso escrito y la aceptación se reescribió (abajo).
 
-   **Lo que se aprendió en el segundo intento** (esto es lo que ahorra el
-   tercero):
-   - `addWire` quiere **ids**, no objetos de pieza: `{ comp: a.id, pin }`. Con el
-     objeto, todas las conexiones se pierden en silencio y el circuito queda con
-     cada pata en su nodo.
-   - Las patas sin cablear **no tienen nodo** (`nodeOf` devuelve `undefined`), así
-     que las dos ramas del 555 hay que crearlas **sólo si su pata está cableada**;
-     si no, la matriz sale singular.
-   - Y con todo eso, el biestable **cambia de estado, pero el condensador no
-     sigue**: falta comprobar que el diodo de descarga conduce de verdad
-     (`Is = 1` con `nVt = 0,026` da ~1 A a 0,1 V, debería) y que `pickStep` elige
-     un paso bastante fino para 687 Hz. El siguiente intento empieza por ahí, con
-     una traza de OUT y de la tensión del condensador paso a paso.
+**Aceptación cumplida**: se pone el 555, se cablean GND y OUT, se escribe R1, R2
+y C en el panel, y la salida oscila a la frecuencia que dicen las fórmulas —en el
+osciloscopio y en el número del panel—. Las R y C **no van cableadas**: viven en
+el panel. Esa es la diferencia con la aceptación anterior, y es a propósito.
+**Lo que queda: el 555 CABLEADO** —comparadores y biestable dentro del
+solucionador, con R1, R2 y C de fuera cargando el condensador en pantalla—.
+Necesita una sesión entera y **no se empieza escribiendo el modelo**: se empieza
+por una traza. Es la tarea N-19.
 
-   **Primer intento, revertido a propósito.** El parche estaba escrito
-   (fuente para OUT, diodo interruptor para DISCH, `advanceNe555` al principio de
-   cada paso) y **no rompió nada** —`transient.test.js` 13 y `sim.test.js` 13
-   siguen verdes—, pero el astable de prueba devolvía `nothingToSolve`:
-   `nodeOf(id)` da un nodo por pata y **los pines sin cablear no están en ningún
-   grupo**, así que `n[2]` (OUT) llegaba `undefined` y la fuente se quedaba sin
-   fila. Se revirtió en vez de dejarlo a medias: un motor que dice «nada que
-   resolver» en cuanto hay un 555 es peor que no tener el modelo.
+El obstáculo, que sólo se ve leyendo el motor:
 
-   **Lo que hay que resolver antes de reintentarlo**: qué hacer con las patas al
-   aire del 555 (CTRL casi siempre, OUT si no se usa). Opciones: darles un nodo
-   propio en `buildNets` para las piezas de más de dos patas, o que el modelo
-   ignore las patas sin nodo en vez de construir la fuente. La primera es más
-   limpia y sirve para cualquier integrado futuro.
-3. El panel de la pieza con las cuentas de `ne555.js` (frecuencia y ciclo).
+- **`OUT` sí es fácil**: una fuente de tensión a 0 o a Vcc, y su valor se lee
+  del estado en cada paso. Es lo que hace hoy el modo comportamiento.
+- **`DISCH` no lo es.** Cuando el 555 descarga, esa pata se lleva a ~0 V; cuando
+  no, queda **al aire**. Y el transitorio **factoriza la matriz una sola vez**
+  (`linBE`/`luBE` se calculan antes del bucle) porque las R, C y L no cambian
+  entre pasos. Un elemento que cambia de estado entre pasos —una R de 1 Ω a
+  1 GΩ, o una fuente que a veces está y a veces no— **invalida esa
+  factorización**: habría que rehacerla en cada paso (caro) o meterlo como
+  modelo compañero en la lista `D`, que ya obliga a refactorizar por iteración
+  y sólo se activa cuando hay diodos.
+- **Salidas posibles, por orden de coste**: (a) meter el 555 en la lista `D`
+  como un «diodo interruptor» con tensión de codo 0 y conductancia enorme al
+  conducir — reutiliza el bucle iterativo que ya existe y no toca el camino
+  rápido de los circuitos sin 555; (b) refactorizar la matriz cada paso
+  cuando haya un 555; (c) sacar el 555 a un bucle aparte con su propio paso de
+  tiempo, que es el doble de código pero el más claro.
+- **Recomendación**: (a). Es el que menos toca el motor y el que aprovecha lo
+  que ya está probado.
 
-**Trampa para el que siga**: `DEVICES.pins` es un **número**, no una lista de
-nombres; los nombres de las patas salen de `pinsOf()`. Y la paleta del Simulador
-se construye recorriendo `DEVICES`, así que meter el 555 ahí lo hace aparecer
-aunque no sepa simular: hay que ocultarlo de la paleta hasta el paso 2.
+**Los dos intentos del 28 oct, y lo que dejaron escrito** (esto es lo que ahorra
+el tercero; el código se revirtió, el conocimiento se quedó):
 
-**Aceptación**: se monta el astable con R1, R2 y C, se pulsa simular y la salida
-oscila a la frecuencia que dicen las fórmulas.
+- **Primero**: el parche estaba escrito (fuente para OUT, diodo interruptor para
+  DISCH, `advanceNe555` al principio de cada paso) y **no rompió nada**
+  —`transient.test.js` 13 y `sim.test.js` 13 siguen verdes—, pero el astable de
+  prueba devolvía `nothingToSolve`. Se revirtió en vez de dejarlo a medias: un
+  motor que dice «nada que resolver» en cuanto hay un 555 es peor que no tener
+  el modelo.
+- **Segundo**: con las guardas puestas y la salida cableada **ya no daba error**:
+  corría, pero el astable oscilaba a 50 Hz en vez de a 687 —un flanco donde
+  tenían que salir trece—. Un 555 que simula mal y en silencio es peor que uno
+  que no simula, así que fuera otra vez.
+- `addWire` quiere **ids**, no objetos de pieza: `{ comp: a.id, pin }`. Con el
+  objeto, todas las conexiones se pierden en silencio y el circuito queda con
+  cada pata en su nodo.
+- Las patas sin cablear **no tienen nodo** (`nodeOf` devuelve `undefined`), así
+  que las dos ramas del 555 hay que crearlas **sólo si su pata está cableada**;
+  si no, la matriz sale singular.
+- Y con todo eso, el biestable **cambia de estado, pero el condensador no
+  sigue**: falta comprobar que el diodo de descarga conduce de verdad
+  (`Is = 1` con `nVt = 0,026` da ~1 A a 0,1 V, debería) y que `pickStep` elige
+  un paso bastante fino para 687 Hz.
 
-- **Lo que hay**: `js/parts/ne555.js` (64 líneas) con astable y monoestable,
-  fórmulas y diseño inverso, y un modelo de comportamiento en el tiempo. **Sin
-  conectar y sin prueba.** El transitorio que necesita ya existe
-  (`js/sim/transient.js`).
-- **Falta**: la pieza en el Simulador (`js/sim/model.js` + `transient.js`) y la
-  prueba: el periodo del astable tiene que dar lo que dice la fórmula
-  (145,6 ms con R1 = 10 k, R2 = 47 k, C = 1 µF).
-- **Aceptación**: el 555 parpadea de verdad en el Simulador y el periodo medido
-  coincide con el calculado al 2 %.
+**Paso 0 del cableado: `tools/trace-555.cjs`** (todavía **no existe**; hay que
+escribirlo, son unas 40 líneas). Imprime, paso a paso, `OUT`, la tensión del
+condensador y el estado del biestable de un astable montado en memoria, y dice en
+qué paso se separa de `astableOut()`. **Sin eso no se toca el motor**: los dos
+intentos se hicieron escribiendo a ciegas y los dos se revirtieron.
+
+Cuando el cableado entre, el modo comportamiento **se queda como respaldo** para
+quien no quiera cablear R y C, y la prueba `ne555-behaviour` sigue valiendo tal
+cual: la onda tiene que salir a la misma frecuencia por los dos caminos.
+
+**Trampas para el que siga** (todas cobradas en esta tarea):
+
+- `DEVICES.pins` es un **número**, no una lista de nombres; los nombres de las
+  patas salen de `pinsOf()`. Y quien dibuja es `SYM`: si un tipo no está ahí,
+  `symbolMarkup` devuelve `''` y la pieza existe pero no se ve.
+- La paleta del Simulador se construye **a mano** (`PALETTE` en `app.js`), no
+  recorriendo `DEVICES`: por eso el 555 pudo existir semanas sin ofrecerse.
+- `store.js` tiene **lista blanca** (`TIPOS`) y **campos por tipo**: lo que no
+  está se tira al cargar, sin avisar. Fueron dos trampas distintas con el mismo
+  síntoma: «el 555 desaparece al recargar» y «el 555 pierde sus R y C».
+- `layout.js` ponía **dos patas por pieza**. Cualquier pieza de más de dos patas
+  necesita `pinsOf(c).length`, o sus cables se pierden en silencio en el 2D y
+  en el 3D.
+- El primer semiciclo del astable es **más largo** (τ·ln 3 frente a τ·ln 2). Si
+  se mide la frecuencia metiendo la primera muestra en la ventana, sale baja: la
+  muestra 0 del transitorio es «todo en reposo» y no un flanco. El osciloscopio
+  ya dispara después de asentar; en las pruebas hay que pasar `from`.
+
+**Cifras, corregidas contra el código**: con R1 = 10 kΩ, R2 = 47 kΩ y C = 1 µF el
+periodo es **72,1 ms** (13,87 Hz) y el ciclo 54,8 %, no los 145,6 ms que decía
+antes este plan —estaban calculados con 2 µF—. Con 1 kΩ + 1 kΩ + 100 nF,
+**4 809 Hz**, que es el caso de la hoja de datos.
+
+### N-19 · El 555 cableado — la otra mitad de N-17
+
+**Estado: ❌ pendiente. Esfuerzo alto: una sesión entera, y se empieza por una
+traza.** Va aquí, aunque no sea «poco esfuerzo», porque quien acabe N-17 va a
+buscar esto en el mismo sitio.
+
+- **Depende de**: N-17 (hecho) y de `tools/trace-555.cjs`, **que todavía no
+  existe**: hay que escribirlo primero (~40 líneas que imprimen `OUT`, la tensión
+  del condensador y el estado del biestable paso a paso, y dicen en qué paso la
+  traza se separa de `astableOut()`).
+- **Qué cambia**: el 555 deja de ser una fuente que sigue una fórmula y pasa a
+  tener los comparadores y el biestable dentro del bucle de `transient.js`, con
+  R1, R2 y C **cableadas de fuera**. Entonces el condensador se carga en pantalla
+  y el osciloscopio puede mirarlo, que es la mitad que falta.
+- **El obstáculo** (leído del motor, no supuesto): `transient.js` factoriza la
+  matriz **una sola vez** porque R, C y L no cambian entre pasos; `DISCH` sí
+  cambia —conduce o queda al aire—. La salida recomendada es meterlo en la lista
+  `D` como diodo interruptor y reutilizar el bucle iterativo que ya existe.
+- **Ficheros**: `js/sim/transient.js` (el modelo), `js/sim/ne555-model.js` (el
+  biestable que ya está probado), `js/sim/app.js` (que el panel deje de pedir R1,
+  R2 y C cuando estén cableadas).
+- **Prueba**: `tests/ne555-behaviour.test.js` tiene que seguir midiendo la misma
+  frecuencia con las R y C **cableadas** en vez de en el panel; se añade el caso y
+  no se cambia el que hay. Sonda `tools/t-555.cjs`.
+- **Aceptación**: se monta el astable con R1, R2 y C en el lienzo, se mira la
+  pata del condensador con el osciloscopio y se ve la rampa entre Vcc/3 y
+  2·Vcc/3, mientras OUT oscila a la misma frecuencia que antes.
 
 ### N-07 · Más placas (ESP32 y Pico)
 

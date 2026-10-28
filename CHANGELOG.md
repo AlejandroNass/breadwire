@@ -5,6 +5,42 @@ detallado —qué hace cada entorno, qué está probado, qué falta y qué está
 roto— está en **`planes/ESTADO.md`**; cómo funciona por dentro, en
 `docs/PROYECTO.md`; las reglas para tocar el código, en `AGENTS.md`.
 
+## 28 de octubre de 2026 · el 555 oscila (plan 06 · N-17)
+
+El 555 es una pieza del Simulador: se coge de la paleta, se cablea como
+cualquier otra y **oscila**. Su panel tiene **R1, R2, C y la alimentación**, y
+debajo la **frecuencia, el periodo y el ciclo en vivo**: se cambia R2 y el número
+se mueve con él. En el osciloscopio sale la onda cuadrada, y la sonda del CH1 se
+pone sola en la salida.
+
+Es el **modo comportamiento**, y conviene decir lo que significa: la onda sale de
+las fórmulas del 555 (`t = 0,693·(R1+R2)·C`, etc.), no de resolver el
+condensador. **El condensador del montaje no se carga**, así que si se cablea uno
+y se mira con el osciloscopio se verá la tensión de la fuente y no la rampa. El
+panel lo dice. Cablearlo de verdad queda como tarea aparte (N-19) y no se pierde
+nada de esto: es cambiarle el interior a la misma pieza.
+
+Por dentro, el 555 entra en el análisis transitorio como **una fuente de tensión
+en OUT** que sigue la onda, referida a su propia pata de GND. Por eso **no toca
+la factorización de la matriz** —que es exactamente lo que hizo fracasar los dos
+intentos anteriores de meterlo con comparadores y biestable— y el camino rápido
+de los circuitos que ya simulaban queda igual. En continua vale su nivel medio
+(Vcc por el ciclo), para que pulsar «Simular» con un 555 en el montaje no parezca
+que no pasa nada.
+
+De paso, dos cosas que estaban mal y se han arreglado:
+
+- **`layout.js` colocaba dos patas por pieza.** Con el 555, seis de las suyas no
+  existían en el tablero y el cable al OUT **se perdía en silencio** en el 2D y
+  en el 3D. Ahora coloca todas las que el modelo conoce.
+- **El guardado perdía sus R y C.** `store.js` tiene lista blanca de tipos y
+  campos por tipo: el 555 se guardaba sin ellos y al recargar salía con la
+  frecuencia por defecto, sin avisar.
+
+Pruebas: `ne555-behaviour.test.js` (14), `ne555-symbol.test.js` (10) y
+`tools/t-555.cjs` (24, en Chrome: se coge de la paleta, se cablea, se cambia R2 y
+el osciloscopio mide 26,7 Hz donde toca).
+
 ## 28 de octubre de 2026 · capturar el 3D (plan 09 · IF-06, primera mitad)
 
 El desplegable **Editar** del 3D tiene **«Capturar imagen»**: guarda

@@ -120,6 +120,17 @@ function body2d(comp, lead, reading) {
       out.push('<circle cx="-18" cy="18" r="2" fill="#e5484d"/><circle cx="18" cy="18" r="2" fill="#111"/>');
       break;
     }
+    case 'ne555': {
+      /* Integrado DIP de ocho patas. El cuerpo se dibuja con las medidas
+         del símbolo escaladas a las del tablero (`layout` coloca las ocho
+         patas, no dos), así que los cables caen donde toca. */
+      const px = L * 38 / 30, bx = 46, by = 56;
+      out.push(`<path class="ld" d="${[-54, -18, 18, 54].map(y => `M${-px} ${y}h${px - bx}M${px} ${y}h${bx - px}`).join('')}"/>`);
+      out.push(`<rect x="${-bx}" y="${-by}" width="${bx * 2}" height="${by * 2}" rx="6" fill="#111827" stroke="#4b5563" stroke-width="1.6"/>`);
+      out.push(`<path d="M-13 ${-by}a13 13 0 0 0 26 0" fill="none" stroke="#6b7280" stroke-width="2.4"/>`);
+      out.push('<text x="0" y="7" text-anchor="middle" fill="#e5e7eb" style="font:700 22px var(--mono)">555</text>');
+      break;
+    }
     case 'meter': {
       /* Polímetro de bolsillo: cuerpo amarillo, pantalla con la lectura,
          selector y las dos puntas (roja = +). */
@@ -192,10 +203,14 @@ export function createView2d(svgEl) {
       const glow = led ? Math.min(1, led.glow) : 0;
 
       const isGnd = c.type === 'ground';
-      const refY = isGnd ? 32 : (c.type === 'vsource' || c.type === 'fgen' ? -40 : c.type === 'meter' ? -48 : -26);
+      /* El 555 es más alto que las demás piezas: sus etiquetas van por
+         fuera del cuerpo, no encima. */
+      const is555 = c.type === 'ne555';
+      const refY = isGnd ? 32 : is555 ? -66 : (c.type === 'vsource' || c.type === 'fgen' ? -40 : c.type === 'meter' ? -48 : -26);
+      const valY = is555 ? 72 : 34;
       /* En la pila el valor ya va escrito en el cuerpo: no se repite. */
       const showVal = !isGnd && c.type !== 'vsource' && c.type !== 'meter';
-      const meas = !isGnd && c.type !== 'meter' && res && el && !el.ideal && !el.floating ? compMeasure(el, c) : '';
+      const meas = !isGnd && c.type !== 'meter' && !is555 && res && el && !el.ideal && !el.floating ? compMeasure(el, c) : '';
 
       /* Plan 09 · IF-08: la pieza que se pasa de su hoja de datos se marca
          aquí igual que en el esquemático —rojo y humo si es el máximo
@@ -207,7 +222,7 @@ export function createView2d(svgEl) {
         ${body2d(c, lay.lead, c.type === 'meter' && el ? meterText(el) : '')}
         ${over ? `<circle class="over-ring2d" cx="0" cy="0" r="30"/>` : ''}
         <text class="t2d-ref" x="0" y="${refY}">${c.ref}</text>
-        ${showVal ? `<text class="t2d-val" x="0" y="34">${compValue(c)}</text>` : ''}
+        ${showVal ? `<text class="t2d-val" x="0" y="${valY}">${compValue(c)}</text>` : ''}
         ${meas ? `<text class="t2d-meas" x="0" y="46">${meas}</text>` : ''}
       </g>`;
       if (over === 'error') {

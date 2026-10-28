@@ -20,7 +20,8 @@
    para que Newton no se dispare.
    ============================================================ */
 
-import { buildNets, DEVICES, LED_COLORS } from './model.js';
+import { buildNets, DEVICES, LED_COLORS, ne555Params } from './model.js';
+import { astable } from '../parts/ne555.js';
 
 const VT = 0.025852;          /* kT/q a 300 K, en voltios */
 const MAX_ITER = 120;
@@ -250,6 +251,20 @@ export function simulate(circuit, opts = {}) {
           else floating.push(c);
         }
         break;
+      case 'ne555':
+        /* El 555 no tiene punto de trabajo: oscila. En continua se resuelve
+           su **nivel medio** (Vcc por el ciclo de trabajo), que es lo que
+           hace el generador con su nivel medio y evita que pulsar «Simular»
+           con un 555 en el montaje parezca que no pasa nada. La onda de
+           verdad se ve en el osciloscopio, que sí tiene tiempo. */
+        if (n[0] !== n[1] && n[2] !== n[0]) {
+          if (on && isLive(n[2])) {
+            const p = ne555Params(c);
+            const a = astable(p.r1, p.r2, p.c);
+            vsources.push({ c, p: n[2], n: n[0], val: a ? p.vcc * a.duty : 0 });
+          } else floating.push(c);
+        }
+        break;
       default:
         break;   /* switch cerrado = cable, tierra = referencia */
     }
@@ -259,7 +274,7 @@ export function simulate(circuit, opts = {}) {
   /* Sin ninguna fuente conectada no hay nada que resolver: todas las
      tensiones serían cero. Es más honesto decirlo que enseñar un
      «resuelto» con todo a 0 V. */
-  if (!vsources.some(s => s.c.type === 'vsource' || s.c.type === 'fgen') && !isources.length) {
+  if (!vsources.some(s => s.c.type === 'vsource' || s.c.type === 'fgen' || s.c.type === 'ne555') && !isources.length) {
     return fail('nothingToSolve', warnings);
   }
 

@@ -217,6 +217,16 @@ export const EN = {
   'Pantalla del osciloscopio': 'Oscilloscope screen',
   'No se pudo simular en el tiempo: revisa que el circuito esté cerrado y tenga tierra.': 'Could not simulate over time: check that the circuit is closed and has a ground.',
   'Media': 'Mean',
+
+  /* ---------- el 555 (plan 06 · N-17) ---------- */
+  'Onda cuadrada con R1, R2 y C': 'Square wave from R1, R2 and C',
+  'R1 (kΩ)': 'R1 (kΩ)',
+  'R2 (kΩ)': 'R2 (kΩ)',
+  'C (µF)': 'C (µF)',
+  'Alimentación (V)': 'Supply (V)',
+  'Ciclo': 'Duty cycle',
+  'Con R1, R2 y C mayores que cero hay onda.': 'With R1, R2 and C above zero there is a wave.',
+  'La onda sale de R1, R2 y C: el condensador no se carga en el montaje. Para verla, abre el osciloscopio.': 'The wave comes from R1, R2 and C: the capacitor on the board does not charge. To see it, open the oscilloscope.',
   'Carga de un condensador (RC)': 'Capacitor charging (RC)',
   'Filtro RC paso bajo': 'RC low-pass filter',
   'Rectificador de media onda': 'Half-wave rectifier',

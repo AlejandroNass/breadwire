@@ -95,6 +95,7 @@ const SUITES = [
   { file: 'ne555.test.js' },
   { file: 'ne555-model.test.js' },
   { file: 'ne555-symbol.test.js' },
+  { file: 'ne555-behaviour.test.js' },
   { file: 'imports.test.js' },
   { file: 'arduino-placa.test.js' },
   { file: 'logic-proof.test.js' },

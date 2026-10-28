@@ -128,6 +128,25 @@ export function createView3d(canvas) {
 
   /* Faja de la pila: franja clara con la tensión en grande y una raya
      fina del acento de la marca. Se usa en las cuatro caras de la caja. */
+  /* Serigrafía de un integrado: fondo negro y el número en claro, como la
+     cara de un DIP de verdad. */
+  function chipLabel(text) {
+    const cv = document.createElement('canvas');
+    cv.width = 256; cv.height = 256;
+    const g = cv.getContext('2d');
+    g.fillStyle = '#1b1f27';
+    g.fillRect(0, 0, 256, 256);
+    g.fillStyle = '#c9d1d9';
+    g.font = '700 92px "JetBrains Mono", ui-monospace, monospace';
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    g.fillText(text, 128, 136);
+    const t = new THREE.CanvasTexture(cv);
+    t.colorSpace = THREE.SRGBColorSpace;
+    t.anisotropy = 4;
+    return t;
+  }
+
   function batteryLabel(text) {
     const cv = document.createElement('canvas');
     cv.width = 256; cv.height = 128;
@@ -496,6 +515,39 @@ export function createView3d(canvas) {
           const cable = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 28, 1.7, 8, false), m);
           cable.castShadow = true;
           g.add(cable);
+        }
+        break;
+      }
+      case 'ne555': {
+        /* Integrado DIP-8 tumbado en la placa (plan 06 · N-17): cuerpo negro
+           con su muesca de pin 1 y las ocho patas bajando a sus taladros.
+           Las patas se colocan con las mismas medidas del símbolo que usa
+           `layout`, así que los cables caen en su sitio. */
+        const k = lead / 30;
+        const bw = 46, bd = 56, bh = 14;
+        const body = new THREE.Mesh(new RoundedBoxGeometry(bw * 2, bh, bd * 2, 4, 4), mat.dark);
+        body.position.set(0, 22, 0);
+        body.castShadow = true;
+        g.add(body);
+        const top = new THREE.Mesh(new THREE.PlaneGeometry(bw * 1.7, bd * 1.7),
+          new THREE.MeshBasicMaterial({ map: chipLabel('555') }));
+        top.rotation.x = -Math.PI / 2;
+        top.position.set(0, 29.2, 0);
+        g.add(top);
+        const dimple = new THREE.Mesh(new THREE.CylinderGeometry(5, 5, 1.4, 16), mat.instrument);
+        dimple.position.set(-30, 29.4, -40);
+        g.add(dimple);
+        for (const [px, pz] of [[-38, -30], [-38, -10], [-38, 10], [-38, 30], [38, 30], [38, 10], [38, -10], [38, -30]]) {
+          const x2 = px * k, z2 = pz * k, x1 = px < 0 ? -bw : bw;
+          const pts = [
+            new THREE.Vector3(x1, 16, z2),
+            new THREE.Vector3(x2, 10, z2),
+            new THREE.Vector3(x2, BOARD_TOP + 1, z2)
+          ];
+          const leg = new THREE.Mesh(
+            new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, false, 'catmullrom', 0.1), 14, 1.4, 6, false), mat.tin);
+          leg.castShadow = true;
+          g.add(leg);
         }
         break;
       }

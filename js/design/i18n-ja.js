@@ -214,6 +214,16 @@ export const JA = {
   'Pantalla del osciloscopio': 'オシロスコープの画面',
   'No se pudo simular en el tiempo: revisa que el circuito esté cerrado y tenga tierra.': '時間領域のシミュレーションができませんでした。回路が閉じていて、グラウンドがあるか確認してください。',
   'Media': '平均',
+
+  /* ---------- el 555 (plan 06 · N-17) ---------- */
+  'Onda cuadrada con R1, R2 y C': 'R1・R2・C で方形波',
+  'R1 (kΩ)': 'R1 (kΩ)',
+  'R2 (kΩ)': 'R2 (kΩ)',
+  'C (µF)': 'C (µF)',
+  'Alimentación (V)': '電源 (V)',
+  'Ciclo': 'デューティ比',
+  'Con R1, R2 y C mayores que cero hay onda.': 'R1・R2・C が 0 より大きいと波形が出ます。',
+  'La onda sale de R1, R2 y C: el condensador no se carga en el montaje. Para verla, abre el osciloscopio.': '波形は R1・R2・C から計算します。基板上のコンデンサは充電されません。波形を見るにはオシロスコープを開いてください。',
   'Carga de un condensador (RC)': 'コンデンサの充電(RC)',
   'Filtro RC paso bajo': 'RC ローパスフィルタ',
   'Rectificador de media onda': '半波整流回路',

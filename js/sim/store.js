@@ -16,6 +16,8 @@
    La clave lleva versión (`v1`): si algún día cambia la forma del
    circuito, se sube y los datos viejos se descartan solos. */
 
+import { ne555Params } from './model.js';
+
 export const CLAVE = 'wireboard.sim.v1';
 export const VERSION = 1;
 
@@ -70,7 +72,12 @@ export function sane(circuito) {
         amp: num(c.amp, 5),
         offset: num(c.offset, 0)
       } : {}),
-      ...(c.type === 'meter' ? { mode: MODOS.has(c.mode) ? c.mode : 'V' } : {})
+      ...(c.type === 'meter' ? { mode: MODOS.has(c.mode) ? c.mode : 'V' } : {}),
+      /* Los cuatro números del 555 (plan 06 · N-17). Si faltan o no son
+         números, vuelven al valor de partida: sin esto el 555 se guardaba
+         sin R1, R2 ni C y al recargar salía con la frecuencia por defecto
+         sin decir nada. */
+      ...(c.type === 'ne555' ? ne555Params(c) : {})
     });
   }
   const cables = [];

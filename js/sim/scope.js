@@ -16,7 +16,8 @@
    ============================================================ */
 
 import { transient, traceStats, triggerIndex } from './transient.js';
-import { buildNets } from './model.js';
+import { buildNets, ne555Params } from './model.js';
+import { astable } from '../parts/ne555.js';
 import { si } from './format.js';
 import { T } from '../design/i18n.js';
 
@@ -26,10 +27,25 @@ const COL = { ch1: '#f5c518', ch2: '#22d3ee' };
 
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
 
-/* Base de tiempos que cabe: con generador, dos periodos y medio en la
-   pantalla; sin él, seis constantes de tiempo del RC/RL más lento. */
+/* Frecuencia de lo que oscila solo: el generador por su campo y el 555 por
+   sus cuentas. */
+export function osciladores(circuit) {
+  const fs = [];
+  for (const c of circuit.comps) {
+    if (c.type === 'fgen' && Number(c.freq) > 0) fs.push(Number(c.freq));
+    if (c.type === 'ne555') {
+      const p = ne555Params(c);
+      const a = astable(p.r1, p.r2, p.c);
+      if (a) fs.push(a.freq);
+    }
+  }
+  return fs;
+}
+
+/* Base de tiempos que cabe: con algo que oscila, dos periodos y medio en
+   la pantalla; sin ello, seis constantes de tiempo del RC/RL más lento. */
 export function autoTimebase(circuit) {
-  const fs = circuit.comps.filter(c => c.type === 'fgen' && Number(c.freq) > 0).map(c => Number(c.freq));
+  const fs = osciladores(circuit);
   let want;
   if (fs.length) want = 2.5 / Math.min(...fs) / 10;
   else {
@@ -71,14 +87,16 @@ export function createScope({ host, getCircuit }) {
     return { nets, list };
   }
 
-  /* Sondas por defecto: el + del generador (o de la fuente) en el CH1 y
-     el nodo del primer condensador, bobina o LED en el CH2. */
+  /* Sondas por defecto: el + del generador (o la salida del 555, o el + de
+     la fuente) en el CH1 y el nodo del primer condensador, bobina o LED en
+     el CH2. */
   function defaults(nets) {
     const c = getCircuit();
     const at = (comp, pin) => nets.of.get(comp.id + ':' + pin);
-    const src = c.comps.find(x => x.type === 'fgen') || c.comps.find(x => x.type === 'vsource');
+    const src = c.comps.find(x => x.type === 'fgen') || c.comps.find(x => x.type === 'ne555')
+      || c.comps.find(x => x.type === 'vsource');
     const load = c.comps.find(x => x.type === 'capacitor') || c.comps.find(x => x.type === 'inductor') || c.comps.find(x => x.type === 'led');
-    let a = src ? at(src, 0) : null;
+    let a = src ? at(src, src.type === 'ne555' ? 2 : 0) : null;
     let b = load ? at(load, 0) : null;
     if (!a) a = 1;
     if (b === a || b === 0) b = load ? at(load, 1) : null;
@@ -116,7 +134,7 @@ export function createScope({ host, getCircuit }) {
     const circuit = getCircuit();
     const tdiv = st.tdiv === 'auto' ? autoTimebase(circuit) : Number(st.tdiv);
     const win = tdiv * 10;
-    const periodic = circuit.comps.some(c => c.type === 'fgen' && Number(c.freq) > 0);
+    const periodic = osciladores(circuit).length > 0;
     const tEnd = periodic ? win * 3 : win;
     let res = null;
     try { res = transient(circuit, { tEnd, points: 6000 }); } catch (e) { res = { ok: false, error: 'crash' }; }

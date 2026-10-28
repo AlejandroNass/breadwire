@@ -6,7 +6,8 @@
    el panel y la vista 2D digan exactamente lo mismo.
    ============================================================ */
 
-import { LED_COLORS } from './model.js';
+import { LED_COLORS, ne555Params } from './model.js';
+import { astable } from '../parts/ne555.js';
 
 /* Tres cifras significativas, sin ceros de más. */
 function sig(n, digits = 3) {
@@ -60,6 +61,13 @@ export function compValue(comp) {
       return si(amp, 'V') + ' · ' + si(Number(comp.freq) || 0, 'Hz');
     }
     case 'meter': return comp.mode === 'A' ? 'A' : comp.mode === 'Ω' ? 'Ω' : 'V';
+    /* El 555 no tiene un valor: lo que se pinta al lado es su frecuencia,
+       que es lo que interesa del montaje. */
+    case 'ne555': {
+      const p = ne555Params(comp);
+      const a = astable(p.r1, p.r2, p.c);
+      return a ? si(a.freq, 'Hz') : '';
+    }
     /* Entorno «Análisis de circuitos»: el fasor de la fuente y Z = R + jX. */
     case 'vac': return si(Number(comp.value) || 0, 'V') + ' ∠ ' + (Number(comp.phase) || 0) + '°';
     case 'iac': return si(Number(comp.value) || 0, 'A') + ' ∠ ' + (Number(comp.phase) || 0) + '°';

@@ -14,7 +14,7 @@
         otros.
    ============================================================ */
 
-import { buildNets } from './model.js';
+import { buildNets, pinsOf } from './model.js';
 import { pinWorld } from './symbols.js';
 
 const CELL_W = 180;
@@ -69,7 +69,10 @@ export function layout(circuit) {
     return { x: it.x + p.x * k, y: it.y + p.y * k };
   };
   for (const c of circuit.comps) {
-    const np = (c.type === 'ground') ? 1 : 2;
+    /* Todas las patas que el modelo conoce, no dos: el 555 tiene ocho y con
+       el `2` de antes sus seis patas de más no existían en el tablero, así
+       que un cable a ellas se perdía en silencio. */
+    const np = pinsOf(c).length;
     for (let i = 0; i < np; i++) pins.set(c.id + ':' + i, pinXY(c, i));
   }
 

@@ -10,18 +10,21 @@
    el logotipo.
    ============================================================ */
 
-import { newCircuit, addComp, removeComp, DEVICES, LED_COLORS, WAVES, METER_MODES } from './model.js';
+import { newCircuit, addComp, removeComp, DEVICES, LED_COLORS, WAVES, METER_MODES, ne555Params } from './model.js';
 import { save as saveCircuit, load as loadCircuit } from './store.js';
 import { simulate as solve, errorText } from './solver.js';
 import { createSchematic, netColor } from './schematic.js';
 import { createView2d } from './view2d.js';
 import { layout } from './layout.js';
 import { EXAMPLES } from './examples.js';
-import { fmtV, fmtI, fmtP, meterText } from './format.js';
+import { fmtV, fmtI, fmtP, meterText, si } from './format.js';
 import { createScope } from './scope.js';
 import { T } from '../design/i18n.js';
 import { symbolMarkup, SYM } from './symbols.js';
 import { t } from '../i18n.js';
+/* Las cuentas del 555 (plan 06 · N-17): el panel enseña frecuencia y ciclo
+   con los R1, R2 y C que se escriben ahí mismo. */
+import { astable } from '../parts/ne555.js';
 /* Ficha de la pieza (plan 03 · S3, plan 06 · N-08): los límites de la hoja de
    datos, para avisar antes de quemar algo. */
 import { loadCatalog, checkLimits } from '../parts/catalog.js';
@@ -54,6 +57,14 @@ const PALETTE = [
     group: 'Semiconductores', items: [
       { type: 'diode', label: 'Diodo', hint: '0,7 V en directa' },
       { type: 'led', label: 'LED', hint: 'Se enciende con la corriente' }
+    ]
+  },
+  {
+    /* El 555 entra en la paleta cuando de verdad simula (plan 06 · N-17):
+       hasta hoy se podía montar por archivo pero no ofrecer, porque una
+       pieza que se pone y no hace nada es peor que no poder ponerla. */
+    group: 'Integrados', items: [
+      { type: 'ne555', label: 'Temporizador 555', hint: 'Onda cuadrada con R1, R2 y C' }
     ]
   },
   {
@@ -315,10 +326,23 @@ function elemEditor(c) {
           : T('En paralelo: punta roja al punto, negra a la referencia.')}</p>`;
   }
 
+  /* El 555 (plan 06 · N-17). En modo comportamiento sus cuatro números
+     viven aquí y no cableados: se escribe en kΩ y en µF, que es como se
+     lee un montaje de verdad, y de ellos salen la frecuencia y el ciclo. */
+  if (c.type === 'ne555') {
+    const p = ne555Params(c);
+    fields += num(T('R1 (kΩ)'), 'r1', p.r1, 1e3);
+    fields += num(T('R2 (kΩ)'), 'r2', p.r2, 1e3);
+    fields += num(T('C (µF)'), 'c', p.c, 1e-6);
+    fields += num(T('Alimentación (V)'), 'vcc', p.vcc, 1);
+    fields += `<p class="sim-hint">${T('La onda sale de R1, R2 y C: el condensador no se carga en el montaje. Para verla, abre el osciloscopio.')}</p>`;
+  }
+
   return `<div class="elem-head">
       <b>${c.ref}</b><span>${T(DEVICES[c.type].label)}</span>
     </div>
     <div class="elem-fields">${fields}</div>
+    ${c.type === 'ne555' ? '<div class="elem-read" id="elemTiming"></div>' : ''}
     <div class="elem-read" id="elemRead"></div>
     <div class="elem-warn" id="elemWarn"></div>
     ${fichaHtml(c)}`;
@@ -392,6 +416,23 @@ function updateReadouts() {
           <div class="rd"><span>I</span><b>${fmtI(el.i)}</b></div>
           <div class="rd"><span>P</span><b>${fmtP(el.p)}</b></div>`;
       }
+    }
+  }
+
+  /* Las cuentas del 555, en vivo: se mueve R1 y la frecuencia cambia sin
+     pulsar nada. Es lo que hace que el panel enseñe algo en vez de sólo
+     guardar números. */
+  const timing = $('#elemTiming');
+  if (timing) {
+    if (!c || c.type !== 'ne555') timing.innerHTML = '';
+    else {
+      const p = ne555Params(c);
+      const a = astable(p.r1, p.r2, p.c);
+      timing.innerHTML = a
+        ? `<div class="rd"><span>f</span><b>${si(a.freq, 'Hz')}</b></div>
+           <div class="rd"><span>T</span><b>${si(a.period, 's')}</b></div>
+           <div class="rd"><span>${T('Ciclo')}</span><b>${Math.round(a.duty * 100)} %</b></div>`
+        : `<span class="muted">${T('Con R1, R2 y C mayores que cero hay onda.')}</span>`;
     }
   }
 

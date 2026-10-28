@@ -16,8 +16,9 @@
 //   · que coinciden en número (si no, habría patas sin dibujar o al revés);
 //   · que `pinsOf()` las enumera;
 //   · que el símbolo se pinta sin reventar y lleva su «555» dentro;
-//   · y que **no está en la paleta**: una pieza que se pone y no simula es
-//     peor que no poder ponerla.
+//   · y que **está en la paleta**, que es lo que cambió al simular (antes
+//     estaba fuera a propósito: una pieza que se pone y no hace nada es
+//     peor que no poder ponerla).
 
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -82,10 +83,15 @@ async function test(name, fn) {
     assert.ok(b.x <= -20 && b.y <= -30, JSON.stringify(b));
   });
 
-  await test('no está en la paleta hasta que simule', () => {
+  await test('está en la paleta, que es lo que cambió al simular', () => {
+    /* El 28 oct se cerró N-17 en modo comportamiento: el 555 ya oscila, así
+       que se ofrece. Antes se comprobaba lo contrario —que no estuviera— y
+       ese candado se cambia aquí, no se borra: si alguien lo saca de la
+       paleta sin querer, esta prueba lo dice. */
     const app = fs.readFileSync(path.join(ROOT, 'js/sim/app.js'), 'utf8');
     const paleta = app.slice(app.indexOf('const PALETTE'), app.indexOf('function buildPalette'));
-    assert.ok(!/ne555/.test(paleta), 'el 555 aparece en la paleta y todavía no simula');
+    assert.ok(/ne555/.test(paleta), 'el 555 no se ofrece en la paleta y ya simula');
+    assert.ok(/group: 'Integrados'/.test(paleta), 'debería estar en su grupo, no suelto');
   });
 
   await test('sobrevive a guardar y cargar el circuito', async () => {
