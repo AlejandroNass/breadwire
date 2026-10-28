@@ -88,6 +88,7 @@ const SUITES = [
   { file: 'lessons.test.js' },
   { file: 'catalog.test.js' },
   { file: 'imports.test.js' },
+  { file: 'arduino-placa.test.js' },
   { file: 'logic-proof.test.js' },
   { file: 'datasheet.test.js' },
   { file: 'symbology.test.js' },

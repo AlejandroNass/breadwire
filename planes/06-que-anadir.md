@@ -115,13 +115,41 @@ escribir, es conectar y probar.
   conectado**: el compilador usa sus constantes y el micro sus patas, y
   `arduino.test.js` 30 lo comprueba (el mismo sketch saca `13, 14, 1023` en el
   Uno, `2, 36, 4095` en el ESP32 y `25, 26, 1023` en la Pico).
-- **Falta**: el **selector «Placa»** en el IDE (hoy no hay forma de elegir desde
-  la interfaz), dibujar las dos placas en la protoboard 2D y 3D, las
-  interrupciones en cualquier pata (hoy dos ranuras, D2/D3), los 3,3 V en el
-  motor (avisar si una pata recibe 5 V) y **comprobar cada pata contra la hoja
-  de datos** de la DevKit v1 y de la Pico.
-- **Aceptación**: se elige ESP32 en el IDE, se compila un `blink`, se monta en
-  la protoboard y el LED del pin 2 parpadea.
+
+**Hecho el 27 oct: el selector.**
+
+- **`Placa` en la barra del IDE** (`#ideModel`, `js/digital/arduino/ide.js`):
+  Uno / ESP32 / Pico. Al cambiarla, la placa se guarda **en la pieza**
+  (`comp.board`, como el sketch, así que viaja con el montaje), se recompila el
+  mismo sketch con las constantes de la placa nueva y —si estaba corriendo— se
+  vuelve a subir sola. La consola dice qué placa es: MCU, tensión, reloj y
+  niveles de ADC.
+- **La RAM que se enseña es la de la placa** (`ramBytes` en `boards.js`): antes
+  decía «de 2048» aunque compilaras para un ESP32. Ahora 2 KB, 320 KB o 264 KB.
+- **El corte que hacía falta** (`MCU_IO_PINS`, `js/digital/board.js`): la pieza
+  dibujada es la del Uno y saca **20 patas de propósito general**. En el ESP32
+  hay GPIO por encima de la 19, pero **no están en el dibujo**, y `GPIO 21`
+  habría ido a parar a la pata 22 de la pieza, que es **GND**: el montaje
+  entero se volvía loco sin decir por qué. Ahora el motor avisa («la placa
+  dibujada sólo saca las patas 0–19») y no escribe.
+- **Pruebas**: `arduino-placa.test.js` 12 ok (las tres placas, su RAM, el ADC,
+  el LED integrado de cada una, el corte de las 20 patas y que el Uno no
+  cambia) y `t-placa.cjs` 17 ok (montar, cablear un LED, elegir ESP32, subir el
+  blink y **verlo parpadear** en el 2D; volver al Uno y ver que la que se mueve
+  es la 13).
+
+**Lo que falta**, y es lo que de verdad queda de N-07:
+
+1. **Dibujar las placas** en el 2D y en el 3D. Hoy la pieza se llama «UNO» y
+   tiene su serigrafía aunque por dentro sea un ESP32: se puede cablear y
+   simular bien, pero no se parece a la placa que se elige.
+2. Las interrupciones en cualquier pata (hoy dos ranuras, D2/D3).
+3. Los 3,3 V en el motor: avisar si una pata recibe 5 V.
+4. Comprobar cada pata contra la hoja de datos de la DevKit v1 y de la Pico.
+
+**Aceptación**: cumplida en su primera mitad —se elige ESP32 en el IDE, se
+compila un blink, se monta y el LED del pin 2 parpadea—; la placa sigue
+dibujándose como un Uno.
 
 ### N-08 · Piezas de Arduino con modelo
 

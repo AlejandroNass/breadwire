@@ -5,6 +5,30 @@ detallado —qué hace cada entorno, qué está probado, qué falta y qué está
 roto— está en **`planes/ESTADO.md`**; cómo funciona por dentro, en
 `docs/PROYECTO.md`; las reglas para tocar el código, en `AGENTS.md`.
 
+## 27 de octubre de 2026 · selector de placa (plan 06 · N-07)
+
+La barra del IDE de Arduino tiene un selector **Placa** con **Uno, ESP32 y
+Pico**. El compilador y el motor ya los distinguían desde hace meses; lo que no
+había era forma de elegir: toda pieza nacía siendo un Uno.
+
+- Al cambiar de placa, la elección se guarda **en la pieza**, como el sketch, así
+  que viaja con el montaje al guardarlo y al abrirlo.
+- El mismo sketch se recompila con las constantes de esa placa, y si estaba
+  corriendo se vuelve a subir solo, para que el cambio se vea en el acto.
+- La consola dice qué placa es: MCU, tensión, reloj y niveles de ADC. Y **la RAM
+  que compara es la suya** (2 KB, 320 KB o 264 KB); antes decía siempre «de
+  2048», también cuando compilabas para un ESP32.
+- **Un aviso que importa**: la pieza dibujada es la del Uno y saca 20 patas de
+  propósito general. En un ESP32 hay GPIO por encima de la 19, pero no están en
+  el dibujo; sin este corte, `GPIO 21` habría ido a parar a la pata 22 de la
+  pieza, que es **GND**. Ahora no se escribe y se dice por qué.
+
+Pruebas: `tests/arduino-placa.test.js` (12) y `tools/t-placa.cjs` (17), que
+monta un LED, elige ESP32, sube un blink y **lo ve parpadear** en el 2D.
+
+**Lo que falta de N-07**: dibujar el ESP32 y la Pico en el 2D y el 3D. Hoy la
+pieza se llama «UNO» aunque por dentro sea otra placa.
+
 ## 27 de octubre de 2026 · el sitio publicado se quedaba sin JavaScript
 
 **Esto fue un fallo grave y en producción.** Desde cualquier ordenador que no

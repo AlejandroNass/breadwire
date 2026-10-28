@@ -28,6 +28,7 @@
    ============================================================ */
 
 import { boardRuntime } from './boards.js';
+import { MCU_IO_PINS } from '../board.js';
 
 /* Patas del Uno con el número que usa el núcleo de Arduino: D0–D13 son
    0–13 y A0–A5 son 14–19 (A0 = 14, igual que en `pins_arduino.h`). */
@@ -162,6 +163,16 @@ export function createMcu(compiled, io = {}, opts = {}) {
          justo lo que uno quiere saber cuando el LED no se enciende. */
       if (B.board.id === 'uno') warn('{a}({b}): el Uno no tiene esa pata', { a: what, b: p });
       else warn('{a}({b}): la placa {c} no tiene esa pata', { a: what, b: p, c: B.board.name });
+      return false;
+    }
+    /* La pieza dibujada es la misma para las tres placas y saca 20 patas
+       de propósito general (`MCU_IO_PINS`). En el ESP32 y en la Pico hay
+       GPIO por encima de la 19, pero **no están en el dibujo**: sin este
+       corte, `digitalWrite(21)` en un ESP32 iría a parar a la pata 22 de
+       la pieza, que es GND, y el montaje entero se volvería loco sin que
+       nadie supiera por qué. */
+    if (p >= MCU_IO_PINS) {
+      warn('{a}({b}): la placa dibujada sólo saca las patas 0–{c}', { a: what, b: p, c: MCU_IO_PINS - 1 });
       return false;
     }
     return true;

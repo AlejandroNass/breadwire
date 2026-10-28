@@ -469,6 +469,12 @@ export const UNO = {
   leds: { L: { x: 1240 * MIL, y: 330 * MIL }, TX: { x: 1240 * MIL, y: 520 * MIL }, RX: { x: 1240 * MIL, y: 610 * MIL }, ON: { x: 2350 * MIL, y: 520 * MIL } }
 };
 export const UNO_PIN_COUNT = 26;
+/* La pieza dibujada saca **20 patas de propósito general** (1–20, que son
+   los pines 0–19 del núcleo) y seis de alimentación (21–26). Un ESP32
+   tiene 40 GPIO y una Pico 30, pero la pieza que se ve en la protoboard
+   es la misma para todas: las que no caben no se pueden cablear, y el
+   motor lo dice en vez de mover una pata de GND por accidente. */
+export const MCU_IO_PINS = 20;
 const UNO_BY_PIN = new Map(UNO.pins.filter(p => !p.deco).map(p => [p.pin, p]));
 
 export function unoPin(pin) {

@@ -72,6 +72,7 @@ no está en esta tabla.
 | Lista de materiales con CSV y columnas de proveedor | `js/design/bom.js` | `design.test.js` |
 | **Exportar a Wokwi**: el netlist → `diagram.json` descargable desde «Exportar esquema» (la fuente de tensión no tiene equivalente allí y se avisa de lo que queda fuera) | `js/design/wokwi.js` + `js/editor/export-project.js` | **`wokwi.test.js` 8 · `t-wokwi` 6** |
 | **Ficha de la pieza**: nombre, límites de la hoja de datos y aviso (o error) cuando lo medido se pasa, en el panel del Simulador; y `V_SUPPLY` en el ERC (la fuente contra lo que aguanta la pieza) | `js/parts/catalog.js`, `js/sim/app.js`, `js/design/erc.js` | **`catalog.test.js` 17 · `t-ficha` 9** |
+| **Selector de placa** en el IDE: Uno / ESP32 / Pico, guardado en la pieza, con la RAM y las constantes de cada una y el corte de las patas que la pieza dibujada no saca | `js/digital/arduino/boards.js`, `ide.js`, `js/digital/board.js` | **`arduino-placa.test.js` 12 · `t-placa` 17** |
 | Exportar a SPICE y a KiCad | `js/design/export.js` | `design.test.js` |
 | Proyecto guiado paso a paso | `js/design/guide.js` | `design.test.js` |
 | Diagnóstico «¿Por qué no funciona?» en cinco preguntas | `js/design/diagnose.js` | `t-shopping` |
@@ -184,16 +185,16 @@ dentro. Los planes 01, 02 y 05 se borraron por cerrados (§5).
 | --- | --- | --- | --- |
 | **03** · PCBX, Tinkercad, Schematik | T1 galería pública · T4 clases · T5 insertar en otra web · R5 PCB de una cara | **4** | T1 ◑ · T4 ❌ · T5 ◑ (sólo decisión) · R5 ❌ |
 | **04** · el asistente | el banco con claves reales · B-11 cuota · B-10 WebLLM · B-12 más tipos de proyecto | **4** | banco (tuyo) · B-11 ◑ · B-10 ❌ · B-12 ❌ |
-| **06** · qué añadir | A: N-03, N-06 · B: N-17, N-07, N-08, N-12, N-09 · C: N-02, N-14, N-16 | **10** | 4 con el módulo ya escrito y sin conectar · N-06 y N-07 ◑ · 3 a largo plazo |
+| **06** · qué añadir | A: N-03, N-06 · B: N-17, N-07, N-08, N-12, N-09 · C: N-02, N-14, N-16 | **10** | 4 con el módulo ya escrito y sin conectar · N-06 ◑ · N-07 ◑ (selector hecho, falta dibujar la placa) · 3 a largo plazo |
 | **07** · escalabilidad | E-01 carga · E-02 caché · E-05 Supabase · E-06 partir `translator.js` · E-07 tipos | **5** | E-01 🔴 · E-02 ◑ · E-05 ◑ (tuyo) · E-06 ❌ · E-07 ◑ (decisión) |
 | **08** · competencia | C-10 corriente en 3D | **1** | ◑: el dato llega calculado, falta la vista |
 | **09** · interfaces | IF-02 esqueleto · IF-03 misiones · IF-04 barra · IF-05 ayuda · IF-06 3D escaparate · IF-08 brillo del LED | **6** | IF-02 e IF-06 ❌ · los otros cuatro ◑ |
 
-**Lo que más se nota y menos cuesta**, si hay que elegir tres: el **selector de
-placa** (06 · N-07, el compilador ya lo soporta), **conectar el 555** (06 ·
-N-17, la pieza ya está modelada) y **las lecciones** (06 · N-13, `lessons.js`
-ya está escrito). Los tres son de días y los tres se ven en pantalla. El
-**depurador** y **las versiones** eran los otros dos y ya están hechos.
+**Lo que más se nota y menos cuesta** ya está casi todo hecho: cayeron el
+**depurador** (08 · C-06), las **versiones** (06 · N-11), **Wokwi** (06 · N-18),
+las **lecciones** (06 · N-13), la **ficha de pieza** (03 · S3) y el **selector de
+placa** (06 · N-07, el 27 oct). De esa lista sólo queda **conectar el 555** (06 ·
+N-17), que no es una pantalla: hay que meterlo dentro del solucionador nodal.
 
 ### 3.1 Depende de ti
 
@@ -357,7 +358,8 @@ no se pierde cobertura.
 2. **Regenerar las referencias visuales** y volver a 70/70 sondas en verde.
 3. **Conectar las bases de §2**, empezando por las tres que más se lucen:
    versiones, lecciones y el 555.
-4. **Las interfaces cortas**: selector de placa, depurador, botón de Wokwi.
+4. **Las interfaces cortas**: hechas el depurador, el botón de Wokwi y el
+   selector de placa. Queda **dibujar** el ESP32 y la Pico en el 2D y el 3D.
 5. Con la nube aplicada: galería con moderación y clases.
 6. Lo grande: IF-02, E-06, R5, E-01.
 
@@ -365,6 +367,18 @@ no se pierde cobertura.
 
 ## 7. Registro de cambios
 
+- **2026-10-27 (noche, 13)**: **el selector de placa, hecho (06 · N-07)**. La
+  barra del IDE tiene «Placa» con Uno / ESP32 / Pico: al cambiarla, la placa se
+  guarda **en la pieza** (viaja con el montaje), se recompila el mismo sketch
+  con sus constantes y, si estaba corriendo, se vuelve a subir sola. La consola
+  dice MCU, tensión, reloj y niveles de ADC, y **la RAM que compara es la de la
+  placa** (antes decía «de 2048» compilando para un ESP32). Añadido el corte que
+  hacía falta: la pieza dibujada saca **20 patas** (`MCU_IO_PINS`), así que en
+  un ESP32 `GPIO 21` **no se escribe** y se avisa — sin eso iría a la pata 22,
+  que es **GND**. `arduino-placa.test.js` 12 y `t-placa` 17 (montar, cablear un
+  LED, elegir ESP32, subir el blink y verlo parpadear en el 2D). **N-07 sigue ◑**:
+  falta **dibujar** las dos placas en el 2D y el 3D; hoy la pieza se llama «UNO»
+  aunque por dentro sea un ESP32.
 - **2026-10-27 (noche, 12)**: **el sitio publicado no dejaba entrar, y era
   grave**. Desde un ordenador sin caché, ni «Entrar» ni «Seguir sin cuenta»
   hacían nada. Causa: `js/versions.js` y `js/lessons.js` estaban en el disco

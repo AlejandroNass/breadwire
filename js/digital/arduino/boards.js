@@ -29,6 +29,7 @@ export const BOARDS = {
     mcu: 'ATmega328P',
     vcc: 5,
     clockMHz: 16,
+    ramBytes: 2048,
     nIO: 20,
     digital: range(0, 19),
     pwm: [3, 5, 6, 9, 10, 11],
@@ -46,6 +47,7 @@ export const BOARDS = {
     mcu: 'ESP32-D0WD (Xtensa LX6, doble núcleo)',
     vcc: 3.3,
     clockMHz: 240,
+    ramBytes: 327680,
     nIO: 40,
     /* Patas que saca la DevKit de 30 pines (6–11 son de la flash). */
     digital: [0, 1, 2, 3, 4, 5, 12, 13, 14, 15, 16, 17, 18, 19, 21, 22, 23, 25, 26, 27, 32, 33, 34, 35, 36, 39],
@@ -69,6 +71,7 @@ export const BOARDS = {
     mcu: 'RP2040 (Cortex-M0+, doble núcleo)',
     vcc: 3.3,
     clockMHz: 133,
+    ramBytes: 270336,
     nIO: 30,
     digital: range(0, 28),
     /* Ocho cortes de PWM con dos canales: todas las GPIO pueden dar PWM. */

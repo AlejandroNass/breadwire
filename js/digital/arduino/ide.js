@@ -24,6 +24,8 @@ import { createPlotter } from './plotter.js';
 import { T } from '../../design/i18n.js';
 import { attachMcu } from './attach.js';
 import { SKETCHES, DEFAULT_SKETCH } from './examples.js';
+import { BOARDS, BOARD_IDS, getBoard } from './boards.js';
+import { MCU_IO_PINS } from '../board.js';
 import { t } from '../../i18n.js';
 
 const KW_TYPES = /^(void|bool|boolean|char|byte|int|short|long|unsigned|signed|float|double|word|String|const|static|volatile|uint8_t|int8_t|uint16_t|int16_t|uint32_t|int32_t|size_t|enum)$/;
@@ -263,8 +265,17 @@ export function createIde(env) {
   const bar = env.bar;
   const btn = name => bar.querySelector(`[data-ide="${name}"]`);
   const boardSel = bar.querySelector('#ideBoard');
+  const modelSel = bar.querySelector('#ideModel');
   const exSel = bar.querySelector('#ideExample');
   const speedSel = bar.querySelector('#ideSpeed');
+  /* El modelo de placa: la pieza es la misma para las tres, lo que cambia
+     son las constantes del compilador, las patas que existen, el PWM, el
+     ADC y la tensión (ver `boards.js`). Los nombres son propios, no se
+     traducen. */
+  modelSel.innerHTML = BOARD_IDS.map(id => {
+    const b = BOARDS[id];
+    return `<option value="${id}">${esc(b.name)} · ${b.vcc} V</option>`;
+  }).join('');
   exSel.innerHTML = `<option value="">${t('Ejemplos…')}</option>` +
     SKETCHES.map(s => `<option value="${s.id}">${esc(t(s.name))}</option>`).join('');
   speedSel.innerHTML = SPEEDS.map((v, i) => `<option value="${i}">${v === 1 ? t('Tiempo real') : '×' + String(v).replace('.', ',')}</option>`).join('');
@@ -409,8 +420,10 @@ export function createIde(env) {
     const list = mcuComps();
     if (sel && !list.some(c => c.id === sel)) sel = null;
     if (!sel && list.length) sel = list[0].id;
-    boardSel.innerHTML = list.map(c => `<option value="${c.id}"${c.id === sel ? ' selected' : ''}>${esc(c.name || c.id)} · Arduino Uno</option>`).join('');
+    boardSel.innerHTML = list.map(c => `<option value="${c.id}"${c.id === sel ? ' selected' : ''}>${esc(c.name || c.id)} · ${esc(getBoard(c.board).name)}</option>`).join('');
     boardSel.disabled = list.length < 2;
+    modelSel.value = getBoard(comp() && comp().board).id;
+    modelSel.disabled = !list.length;
     q('.ide-empty').hidden = !!list.length;
     q('.ide-work').hidden = !list.length;
     for (const name of ['verify', 'upload', 'stop', 'reset']) {
@@ -454,7 +467,13 @@ export function createIde(env) {
       return null;
     }
     for (const w of res.warnings) log(`${t('Aviso')} · ${t('línea {l}', { l: w.line })}: ${esc(msgOf(w))}`, 'warn');
-    log(esc(t('Compilado sin errores. Las variables globales usan {n} bytes de RAM (de 2048).', { n: res.ram })), 'ok');
+    /* La RAM que se compara es la de la placa elegida: decirle «de 2048» a
+       quien compila para un ESP32 sería mentira. */
+    const bd = getBoard(c.board);
+    const maxRam = bd.ramBytes >= 8192
+      ? Math.round(bd.ramBytes / 1024) + ' KB'
+      : String(bd.ramBytes);
+    log(esc(t('Compilado sin errores. Las variables globales usan {n} bytes de RAM (de {max}).', { n: res.ram, max: maxRam })), 'ok');
     paintCode();
     if (!quiet) env.setStatus(t('Sketch verificado: sin errores.'));
     return res;
@@ -671,6 +690,38 @@ export function createIde(env) {
     else if (what === 'reset') resetOne();
   });
   boardSel.addEventListener('change', () => select(boardSel.value));
+
+  /* ---------- el modelo de placa (plan 06 · N-07) ----------
+     El compilador y el motor ya sabían de Uno, ESP32 y Pico desde el
+     principio (`boards.js`), pero no había forma de elegir desde la
+     interfaz: toda pieza nacía siendo un Uno. Esto es la puerta que
+     faltaba. Al cambiar de modelo se para el micro, se recompila el mismo
+     sketch con las constantes de la placa nueva y, si estaba corriendo,
+     se vuelve a subir, para que el cambio se vea en el acto. */
+  modelSel.addEventListener('change', () => {
+    const c = comp();
+    if (!c) return;
+    const id = modelSel.value;
+    if (getBoard(c.board).id === id) return;
+    const corriendo = runs.has(c.id);
+    stopOne(c.id, true);
+    c.board = id;
+    /* La placa va dentro de la pieza, como el sketch: viaja con el montaje. */
+    if (env.onCode) env.onCode(c);
+    syncBoards();
+    const b = getBoard(id);
+    /* Se compila primero y se cuenta la placa después: `verify()` empieza
+       limpiando la consola, así que lo que se escriba antes se pierde. */
+    const res = verify(true);
+    log(`${t('Placa')} · <b>${esc(b.name)}</b> · ${b.mcu} · ${b.vcc} V · ${b.clockMHz} MHz · ${1 << b.adcBits} ${t('niveles de ADC')}`, 'ok');
+    if (b.nIO > MCU_IO_PINS) {
+      /* Decirlo en vez de dejarlo a la imaginación: la pieza dibujada es
+         la del Uno y no tiene sitio para más. */
+      log(esc(t('La pieza dibujada saca {n} patas: de esta placa sólo se pueden cablear las {a}–{b}.', { n: MCU_IO_PINS, a: 0, b: MCU_IO_PINS - 1 })), 'warn');
+    }
+    if (res && corriendo) upload();
+    else env.setStatus(t('Placa cambiada a {name}.', { name: b.name }));
+  });
   exSel.addEventListener('change', () => {
     const ex = SKETCHES.find(s => s.id === exSel.value);
     exSel.value = '';
