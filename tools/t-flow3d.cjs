@@ -126,7 +126,14 @@ async function montarLed(page) {
   check('se puede cambiar la resistencia del netlist', cambiado);
 
   await page.reload({ waitUntil: 'networkidle' });
-  await page.waitForTimeout(2800);
+  /* En producción el montaje tarda un poco más en construirse: se espera a
+     que haya un puente con corriente, con tope, en vez de a un tiempo fijo. */
+  for (let i = 0; i < 30; i++) {
+    const hay = await page.evaluate(() => ((window.__wb && window.__wb.jumpers3d()) || [])
+      .some(j => j._flow && j._flow.amps > 0));
+    if (hay) break;
+    await page.waitForTimeout(300);
+  }
   const lentoPuentes = await puentes(page);
   const mA2 = (lentoPuentes.find(p => p.amps != null && p.amps > 0) || {}).amps;
   check('con 10 kΩ la corriente baja', mA2 != null && mA2 * 1000 < mA * 0.6,
