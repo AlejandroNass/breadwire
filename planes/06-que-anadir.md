@@ -169,9 +169,31 @@ no hay forma de romper las simulaciones que hoy funcionan.
    paleta** — se comprueba leyendo la lista `PALETTE` de `app.js`.
    La pieza ya se puede crear por archivo (`addComp(c, 'ne555', …)`) y guardar;
    lo que no hace todavía es simular.
-2. **Enchufarlo a `transient.js`**: una llamada por paso con las tensiones del
-   paso anterior, y `OUT`/`DISCH` como dos fuentes de tensión. Prueba de node:
-   fuente + R1 + R2 + C oscilando a lo que dice `astable()`.
+2. **Enchufarlo a `transient.js`** — **y aquí está el trabajo de verdad**, con un
+   obstáculo que sólo se ve leyendo el motor:
+
+   - **`OUT` sí es fácil**: una fuente de tensión a 0 o a Vcc, y su valor se lee
+     del estado en cada paso (`V.push({ p: n[2], n: 0, at: () => st.out ? vcc : 0 })`).
+   - **`DISCH` no lo es.** Cuando el 555 descarga, esa pata se lleva a ~0 V; cuando
+     no, queda **al aire**. Y el transitorio **factoriza la matriz una sola vez**
+     (`linBE`/`luBE` se calculan antes del bucle) porque las R, C y L no cambian
+     entre pasos. Un elemento que cambia de estado entre pasos —una R de 1 Ω a
+     1 GΩ, o una fuente que a veces está y a veces no— **invalida esa
+     factorización**: habría que rehacerla en cada paso (caro) o meterlo como
+     modelo compañero en la lista `D`, que ya obliga a refactorizar por iteración
+     y sólo se activa cuando hay diodos.
+   - **Salidas posibles, por orden de coste**: (a) meter el 555 en la lista `D`
+     como un «diodo interruptor» con tensión de codo 0 y conductancia enorme al
+     conducir — reutiliza el bucle iterativo que ya existe y no toca el camino
+     rápido de los circuitos sin 555; (b) refactorizar la matriz cada paso
+     cuando haya un 555; (c) sacar el 555 a un bucle aparte con su propio paso de
+     tiempo, que es el doble de código pero el más claro.
+   - **Recomendación**: (a). Es el que menos toca el motor y el que aprovecha lo
+     que ya está probado.
+
+   Prueba de node para ese paso: fuente + R1 + R2 + C + 555, `transient()` con
+   `tEnd` de unos milisegundos, y la salida tiene que oscilar a lo que dice
+   `astable()` con un margen del 10 % (el primer ciclo es más largo).
 3. El panel de la pieza con las cuentas de `ne555.js` (frecuencia y ciclo).
 
 **Trampa para el que siga**: `DEVICES.pins` es un **número**, no una lista de
