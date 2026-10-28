@@ -10,6 +10,8 @@
      · que un error de compilación se dice con su línea y se marca;
      · que el monitor serie recibe y envía;
      · que el sketch se guarda con el montaje y sobrevive a la recarga;
+     · que «Descargar .ino» se lleva el sketch en C++ de Arduino (plan 06 ·
+       N-09), con su cabecera y su placa, y no el proyecto entero;
      · que el 3D cambia los cables a «grapa» y usa LOD en los integrados;
      · y que nada de eso deja errores en la consola.
 
@@ -193,6 +195,17 @@ async function typeCode(page, code) {
   check('el archivo se llama como debe', /^circuito-digital\.json$/.test(nombre), nombre);
   check('el archivo guarda el sketch del Uno', /Escribe 1, 0 o \?/.test(texto));
   check('y no se lleva el micro en marcha (_mcu)', !/_mcu/.test(texto));
+
+  /* ---------- 7b · «Descargar .ino» se lleva el sketch, no el proyecto ---------- */
+  /* Plan 06 · N-09. No hay compilador nativo, así que no se puede flashear;
+     lo que sí se puede —y sirve— es sacar el sketch en C++ de Arduino. */
+  const [ino] = await Promise.all([page.waitForEvent('download'), page.click('[data-ide="ino"]')]);
+  const nombreIno = ino.suggestedFilename();
+  const textoIno = fs.readFileSync(await ino.path(), 'utf8');
+  check('el .ino se llama como un sketch de Arduino', /^[A-Za-z0-9_-]+\.ino$/.test(nombreIno), nombreIno);
+  check('y lleva dentro el sketch que se ve en el editor', /void setup\(\)/.test(textoIno) && /void loop\(\)/.test(textoIno));
+  check('con su cabecera de comentarios y la placa', /^\/\//.test(textoIno) && /Arduino Uno/.test(textoIno));
+  check('y no lleva el proyecto entero dentro', !/"comps"|circuito-digital/.test(textoIno));
 
   /* ---------- 8 · el sketch sobrevive a la recarga ---------- */
   await page.waitForTimeout(600);

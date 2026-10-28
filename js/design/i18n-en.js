@@ -230,6 +230,11 @@ export const EN = {
   'Cableado': 'Wired',
   'Modo': 'Mode',
   'Cableado: R1, R2 y C son los del montaje y el condensador se carga de verdad. La frecuencia se mide en el osciloscopio.': 'Wired: R1, R2 and C are the ones on the board and the capacitor really charges. Measure the frequency on the oscilloscope.',
+
+  /* ---------- el .ino que se lleva (plan 06 · N-09) ---------- */
+  'Descargar .ino': 'Download .ino',
+  'Descargar el sketch en .ino para abrirlo en el IDE de Arduino': 'Download the sketch as .ino to open it in the Arduino IDE',
+  'Sketch descargado: {file}': 'Sketch downloaded: {file}',
   'Carga de un condensador (RC)': 'Capacitor charging (RC)',
   'Filtro RC paso bajo': 'RC low-pass filter',
   'Rectificador de media onda': 'Half-wave rectifier',

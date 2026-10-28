@@ -87,6 +87,7 @@ no está en esta tabla.
 | **Corriente en el 3D**: cada cable corre a la velocidad de su corriente y en su sentido, con botón «Corriente» y atajo C; el reparto por puentes sale de la ley de nudos. El 2D **recuerda** su ajuste entre visitas, como el 3D | `js/protoboard/flow3d.js`, `protoboard3d.html`, `js/sim/app.js` | **`flow3d.test.js` 10 · `t-flow3d` 15 · `t-brillo` 14** |
 | **Guía en PDF con miniaturas**: una página por paso, con la captura del 3D de ese paso y la pieza nueva encendida | `protoboard3d.html` (`#guidePrint`), `js/editor/pdf.js` | **`t-guia-pdf` 10** |
 | **Capturar el 3D**: PNG de la escena, sin fondo ni barras, desde «Editar» | `protoboard3d.html` (`#shot3d`) | **`t-captura` 8** |
+| **El `.ino` que se lleva**: botón en el IDE del entorno digital que descarga el sketch en C++ de Arduino, con su cabecera (placa, chip y los tres pasos), para abrirlo en el IDE de Arduino y subirlo a una placa de verdad | `js/digital/arduino/ino.js` (nuevo, puro), `ide.js` | **`ino.test.js` 9 · `t-arduino` 28** |
 | **El 555**: pieza del Simulador que oscila de las dos maneras. **Cableado** —R1, R2 y C en el montaje, el condensador cargándose de verdad entre Vcc/3 y 2·Vcc/3— o en **modo comportamiento** —la onda sale de las fórmulas con las R y C del panel—. Cuál, lo decide el montaje: con TRIG, THRESH y DISCH puestas es el de verdad; sin ellas, la caja negra, y el panel lo dice | `js/sim/model.js`, `symbols.js`, `transient.js`, `ne555-model.js`, `solver.js`, `scope.js`, `app.js`, `store.js`, `layout.js`, `view2d.js`, `view3d.js`, `js/parts/ne555.js` | **`ne555` 10 · `ne555-model` 12 · `ne555-symbol` 10 · `ne555-behaviour` 18 · `t-555` 29 · `trace-555`** |
 | Exportar a SPICE y a KiCad | `js/design/export.js` | `design.test.js` |
 | Proyecto guiado paso a paso | `js/design/guide.js` | `design.test.js` |
@@ -166,7 +167,7 @@ Se comprobó con `grep` sobre `*.html`, `js/` y `tests/`: cero referencias.
 | `js/classpack.js` | 59 | Paquete de clase (retos + instrucciones), resultado del alumno y hoja del profesor | Las tres pantallas; **y una prueba** |
 | `js/pcb/board.js` | 138 | Huellas THT, colocación en rejilla, ratsnest (árbol mínimo por red), cruces = puentes, vista SVG | Enrutador, reglas de diseño, Gerber/KiCad, pantalla; **y una prueba** |
 | `js/auth/community.js` | 69 | Denuncias, clases, tareas y entregas contra Supabase | El SQL **no está aplicado** (§4) y no hay pantallas; **y una prueba** |
-| `js/digital/arduino/upload.js` | 50 | Detección de Web Serial y apertura del puerto | Un compilador nativo (arduino-cli o avr-gcc en WebAssembly): el compilador de breadwire produce JavaScript, no código máquina |
+| `js/digital/arduino/upload.js` | 50 | Detección de Web Serial y apertura del puerto | **No se conecta a propósito**: para flashear hace falta un compilador nativo (`arduino-cli` o `avr-gcc` en WebAssembly) y el de breadwire produce JavaScript, no código máquina. Conectarlo hoy sería un botón que no puede hacer su trabajo. Mientras tanto, el `.ino` se descarga y lo sube cada uno (§1.1, 06 · N-09) |
 | `js/digital/netlist.js` | 232 | Modelo de netlist del entorno digital | Nada lo importa: isla |
 | `js/digital/translate.js` | 148 | Traducción tabla/expresión del entorno digital | Nada lo importa: isla |
 | `js/digital/sim.js` | 73 | Simulación del entorno digital | Nada lo importa: isla |
@@ -192,7 +193,7 @@ micro; `arduino.test.js` 30). Y `js/embed.js` lo importan `js/sim/app.js` y
 
 ## 3. Lo que falta
 
-### 3.0 El mapa: 23 tareas en cinco planes
+### 3.0 El mapa: 22 tareas en cinco planes
 
 Sólo quedan **cinco ficheros de plan vivos**, y esto es todo lo que tienen
 dentro. Los planes 01, 02, 05 y **08** se borraron por cerrados (§5).
@@ -201,7 +202,7 @@ dentro. Los planes 01, 02, 05 y **08** se borraron por cerrados (§5).
 | --- | --- | --- | --- |
 | **03** · PCBX, Tinkercad, Schematik | T1 galería pública · T4 clases · T5 insertar en otra web · R5 PCB de una cara | **4** | T1 ◑ · T4 ❌ · T5 ◑ (sólo decisión) · R5 ❌ |
 | **04** · el asistente | el banco con claves reales · B-11 cuota · B-10 WebLLM · B-12 más tipos de proyecto | **4** | banco (tuyo) · B-11 ◑ (cliente hecho; falta el secreto en Vercel) · B-10 ❌ · B-12 ❌ |
-| **06** · qué añadir | A: N-03 · B: N-07, N-08, N-12, N-09 · C: N-02, N-14, N-16 | **8** | 3 con el módulo ya escrito y sin conectar · N-07 ◑ (selector hecho, falta dibujar la placa) · 3 a largo plazo |
+| **06** · qué añadir | A: N-03 · B: N-07, N-08, N-12 · C: N-02, N-14, N-16 | **7** | 3 con el módulo ya escrito y sin conectar · N-07 ◑ (selector hecho, falta dibujar la placa) · 3 a largo plazo |
 | **07** · escalabilidad | E-01 carga · E-02 caché · E-05 Supabase · E-06 partir `translator.js` · E-07 tipos | **5** | E-01 🔴 · E-02 ◑ · E-05 ◑ (tuyo) · E-06 ❌ · E-07 ◑ (decisión) |
 | **09** · interfaces | IF-02 esqueleto · IF-06 3D escaparate | **2** | IF-02 ❌ (toca las doce páginas) · IF-06 ◑ (la captura hecha; falta la transición de cámara, que es una decisión) |
 
@@ -402,6 +403,17 @@ no se pierde cobertura.
 
 ## 7. Registro de cambios
 
+- **2026-10-28 (tarde, 2)**: **N-09 cerrado por su mitad honesta: el `.ino` que
+  se lleva.** El IDE del entorno digital tiene **«Descargar .ino»**: baja el
+  sketch en C++ de Arduino, con una cabecera de comentarios que dice la placa,
+  el chip y los tres pasos para subirlo, y avisa de instalar el paquete de placas
+  cuando no es el Uno. El código llega **tal cual** —lo que se ve es lo que se
+  lleva— y la cabecera es sólo `//`, así que no puede romper el sketch.
+  `js/digital/arduino/ino.js` (nuevo, puro) · `ino.test.js` 9 · `t-arduino` 28.
+  **Lo que no hay, y se dice**: flashear. El compilador de breadwire produce
+  JavaScript, no código máquina; `upload.js` sigue sin conectar **a propósito**
+  (§2). Subir de verdad es un compilador nativo (`arduino-cli` o `avr-gcc` en
+  WebAssembly), que es un proyecto, no una tarea de este plan.
 - **2026-10-28 (tarde)**: **E-01 empezada: Blockly fuera de la primera carga.**
   `digital.html` lo traía con un `<script>` en el `<head>` y eran **1,1 MB** para
   todo el mundo, también para quien nunca abre un bloque. Ahora lo pide el IDE la

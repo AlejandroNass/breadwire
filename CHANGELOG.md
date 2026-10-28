@@ -5,6 +5,29 @@ detallado —qué hace cada entorno, qué está probado, qué falta y qué está
 roto— está en **`planes/ESTADO.md`**; cómo funciona por dentro, en
 `docs/PROYECTO.md`; las reglas para tocar el código, en `AGENTS.md`.
 
+## 28 de octubre de 2026 · llevarse el sketch a una placa de verdad (plan 06 · N-09)
+
+El IDE del entorno digital tiene **«Descargar .ino»**: baja el sketch en C++ de
+Arduino, con una cabecera que dice de dónde sale, para qué placa es y los tres
+pasos para usarlo. Se abre en el IDE de Arduino y se sube a una placa de verdad.
+
+El código llega **tal cual**: lo que ves en el editor es lo que se lleva, sin una
+línea cambiada. La cabecera es sólo de comentarios, así que no puede romper el
+sketch. Y cuando la placa es ESP32 o Pico, avisa de que antes hay que instalar su
+paquete de placas en el IDE — el paso que hace perder media hora buscando la
+placa en el desplegable.
+
+**Lo que no hay, y hay que decirlo**: subir desde la página. El compilador de
+breadwire produce **JavaScript**, no código máquina, así que no hay nada que
+flashear. `js/digital/arduino/upload.js` sigue sin conectar **a propósito**:
+conectarlo hoy sería un botón que no puede hacer su trabajo. Para flashear hace
+falta un compilador nativo (`arduino-cli` en un servicio o `avr-gcc` en
+WebAssembly), y eso es un proyecto, no una tarea.
+
+Pruebas: `tests/ino.test.js` (9) y `tools/t-arduino.cjs` (28, que además
+comprueba que el archivo descargado se llama como un sketch, lleva el código y
+no se lleva el proyecto entero dentro).
+
 ## 28 de octubre de 2026 · el entorno digital, 1,1 MB más ligero (plan 07 · E-01)
 
 `digital.html` cargaba **Blockly con la página**: 1,1 MB que se descargaban

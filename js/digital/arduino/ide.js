@@ -25,6 +25,9 @@ import { T } from '../../design/i18n.js';
 import { attachMcu } from './attach.js';
 import { SKETCHES, DEFAULT_SKETCH } from './examples.js';
 import { BOARDS, BOARD_IDS, getBoard } from './boards.js';
+/* Plan 06 · N-09: el sketch en un `.ino` para llevarlo a una placa de
+   verdad. El texto lo compone un módulo puro (`ino.js`). */
+import { sketchFile, inoName, boardOf } from './ino.js';
 import { MCU_IO_PINS } from '../board.js';
 import { t } from '../../i18n.js';
 
@@ -122,6 +125,7 @@ export function createIde(env) {
               <button class="sim-tool on" type="button" data-ide="vcode" aria-pressed="true">${T('Texto')}</button>
               <button class="sim-tool" type="button" data-ide="vblocks" aria-pressed="false">${T('Bloques')}</button>
             </span>
+            <button class="sim-tool" type="button" data-ide="ino" title="${T('Descargar el sketch en .ino para abrirlo en el IDE de Arduino')}">${T('Descargar .ino')}</button>
           </div>
           <div class="ide-debug" data-ide="debug">
             <button class="sim-tool" type="button" data-ide="pause" disabled title="${t('Parar el sketch en la sentencia que está ejecutando')}">${t('Pausa')}</button>
@@ -264,6 +268,30 @@ export function createIde(env) {
   const vblocksBtn = q('[data-ide="vblocks"]');
   if (vcodeBtn) vcodeBtn.addEventListener('click', () => setBlocksMode(false));
   if (vblocksBtn) vblocksBtn.addEventListener('click', () => setBlocksMode(true));
+
+  /* ---------- descargar el .ino (plan 06 · N-09) ----------
+     breadwire compila a JavaScript, así que no hay nada que flashear: lo que
+     se puede hacer —y sirve— es sacar el sketch, que es C++ de Arduino de
+     verdad, y que cada uno lo suba con su IDE. El texto lo compone
+     `ino.js`, que se prueba en Node. */
+  const inoBtn = q('[data-ide="ino"]');
+  if (inoBtn) {
+    inoBtn.addEventListener('click', () => {
+      const c = comp();
+      const board = boardOf(c);
+      const texto = sketchFile({ code: ta.value, board });
+      const nombre = inoName(c && c.ref, board);
+      const url = URL.createObjectURL(new Blob([texto], { type: 'text/plain;charset=utf-8' }));
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = nombre;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 2000);
+      stateEl.textContent = T('Sketch descargado: {file}', { file: nombre });
+    });
+  }
   const hl = q('.ide-hl');
   const gutter = q('.ide-gutter');
   const con = q('.ide-console');

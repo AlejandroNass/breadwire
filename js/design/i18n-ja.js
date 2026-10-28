@@ -227,6 +227,11 @@ export const JA = {
   'Cableado': '配線済み',
   'Modo': 'モード',
   'Cableado: R1, R2 y C son los del montaje y el condensador se carga de verdad. La frecuencia se mide en el osciloscopio.': '配線済み:R1・R2・C は基板上の部品で、コンデンサは実際に充電されます。周波数はオシロスコープで測ります。',
+
+  /* ---------- el .ino que se lleva (plan 06 · N-09) ---------- */
+  'Descargar .ino': '.ino をダウンロード',
+  'Descargar el sketch en .ino para abrirlo en el IDE de Arduino': 'スケッチを .ino でダウンロードし、Arduino IDE で開く',
+  'Sketch descargado: {file}': 'スケッチを保存しました: {file}',
   'Carga de un condensador (RC)': 'コンデンサの充電(RC)',
   'Filtro RC paso bajo': 'RC ローパスフィルタ',
   'Rectificador de media onda': '半波整流回路',

@@ -3,11 +3,12 @@
 Fecha: **27 de octubre de 2026**, al día el 28. Estas funciones se hicieron y se
 **quitaron de aquí** (su prueba y su historia están en `ESTADO.md` §1 y §7):
 **N-01** (retos con corrección), **N-04** (diagnóstico guiado), **N-05** (lista
-de la compra), **N-06** (guía en PDF), **N-10** (compartir por enlace), **N-11**
-(versiones), **N-13** (lecciones), **N-15** (PWA), **N-17** (el 555, con su
-cableado en N-19), **N-18** (Wokwi) y **N-19** (el 555 cableado).
+de la compra), **N-06** (guía en PDF), **N-09** (el `.ino` que se lleva),
+**N-10** (compartir por enlace), **N-11** (versiones), **N-13** (lecciones),
+**N-15** (PWA), **N-17** (el 555, con su cableado en N-19), **N-18** (Wokwi) y
+**N-19** (el 555 cableado).
 
-Quedan **ocho tareas**, por orden de esfuerzo. **Ojo con una cosa**: tres ya
+Quedan **siete tareas**, por orden de esfuerzo. **Ojo con una cosa**: tres ya
 tienen el módulo escrito pero **ninguna página lo carga** (`ESTADO.md` §2). Ahí
 el trabajo no es escribir, es conectar y probar.
 
@@ -100,19 +101,6 @@ dibujándose como un Uno.
   los corrige todos y saca un CSV.
 - **Aceptación**: 30 `.breadwire.json` arrastrados a una página dan una tabla
   con la nota de cada uno.
-
-### N-09 · Subir a una placa real
-
-- **Lo que hay**: `js/digital/arduino/upload.js` (50 líneas): detección de Web
-  Serial y apertura del puerto. **Sin conectar y sin prueba.**
-- **Lo que falta es lo difícil**: un compilador nativo. El de breadwire produce
-  **JavaScript**, no código máquina, así que no hay nada que subir. Hace falta
-  `arduino-cli` en un servicio o `avr-gcc` en WebAssembly.
-- **Lo honesto**: empezar por «Descargar `.ino` + instrucciones» (unas horas,
-  sirve de verdad) y dejar WebSerial para cuando exista el compilador.
-- **Aceptación**: el `.ino` descargado se abre en el IDE de Arduino y compila.
-
----
 
 ## C · Apuestas a largo plazo
 
