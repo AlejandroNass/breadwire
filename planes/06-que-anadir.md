@@ -200,7 +200,27 @@ no hay forma de romper las simulaciones que hoy funcionan.
    `tEnd` de unos milisegundos, y la salida tiene que oscilar a lo que dice
    `astable()` con un margen del 10 % (el primer ciclo es más largo).
 
-   **Intentado el 28 oct y revertido a propósito.** El parche estaba escrito
+   **Intentado dos veces el 28 oct y revertido las dos.** La segunda, con las
+   guardas puestas y la salida cableada, **ya no daba error**: corría, pero el
+   astable oscilaba a 50 Hz en vez de a 687 — un flanco donde tenían que salir
+   trece—. Un 555 que simula mal y en silencio es peor que uno que no simula, así
+   que fuera otra vez.
+
+   **Lo que se aprendió en el segundo intento** (esto es lo que ahorra el
+   tercero):
+   - `addWire` quiere **ids**, no objetos de pieza: `{ comp: a.id, pin }`. Con el
+     objeto, todas las conexiones se pierden en silencio y el circuito queda con
+     cada pata en su nodo.
+   - Las patas sin cablear **no tienen nodo** (`nodeOf` devuelve `undefined`), así
+     que las dos ramas del 555 hay que crearlas **sólo si su pata está cableada**;
+     si no, la matriz sale singular.
+   - Y con todo eso, el biestable **cambia de estado, pero el condensador no
+     sigue**: falta comprobar que el diodo de descarga conduce de verdad
+     (`Is = 1` con `nVt = 0,026` da ~1 A a 0,1 V, debería) y que `pickStep` elige
+     un paso bastante fino para 687 Hz. El siguiente intento empieza por ahí, con
+     una traza de OUT y de la tensión del condensador paso a paso.
+
+   **Primer intento, revertido a propósito.** El parche estaba escrito
    (fuente para OUT, diodo interruptor para DISCH, `advanceNe555` al principio de
    cada paso) y **no rompió nada** —`transient.test.js` 13 y `sim.test.js` 13
    siguen verdes—, pero el astable de prueba devolvía `nothingToSolve`:
