@@ -113,7 +113,8 @@ js/theme.js            temas + tuerca (#themeGear dentro de div.hdr-settings)
 js/shell.js            capa común: initShell() → initI18n() + tuerca si falta
 js/lock.js             bloqueo «Fijar» del circuito (compartido)
 js/help.js             ayuda / atajos
-js/tutorial.js         tutorial guiado por pasos (una vez por navegador)
+js/tutorial.js         tutorial guiado por pasos (se abre a mano desde la tuerca)
+js/missions.js         primeros pasos del esquema: tres misiones que se marcan solas por hechos del modelo (IF-03)
 js/dropdown.js         menús desplegables compartidos
 js/project-model.js    el proyecto como UN objeto (collect/apply/JSON)
 js/templates.js        selector de plantillas y retos de la portada
@@ -128,13 +129,13 @@ manifest.webmanifest   manifest de la PWA
 icons/                 iconos 192 y 512 de la PWA
 
 js/editor/             editor de esquemático (22 módulos, 4 409 líneas)
-js/protoboard/         montaje 2D: colocación, jumpers, MCU, exportación; net-view.js es «Sólo conexiones» (C-08) (24 módulos)
-js/sim/                motor y vistas del simulador analógico; route.js y flow.js son el trazado sin cruces y la corriente por cable (C-10)
+js/protoboard/         montaje 2D: colocación, jumpers, MCU, exportación; net-view.js es «Sólo conexiones» (C-08); flow3d.js reparte la corriente de cada red entre los puentes del 3D (C-10) (25 módulos)
+js/sim/                motor y vistas del simulador analógico; route.js y flow.js son el trazado sin cruces y la corriente por cable (C-10); limits.js decide qué pieza se pasa de su hoja de datos (IF-08)
 js/analog/             adaptadores entre el circuito del Simulador y el netlist (E-03)
 js/digital/            tabla, Quine-McCluskey, compuertas, biblioteca de componentes, netlist, simulación, 2D y 3D (28 módulos)
 js/digital/lib.js      catálogo de componentes (buses, plexores, aritmética, memoria, E/S) y su semántica
 js/digital/lab/        laboratorio digital: catalog.js + catalog-more.js (88 integrados y la PLA) y engine.js (redes + settle)
-js/digital/arduino/    el Arduino: compiler.js (sketch → JS), runtime.js (el micro; lleva dentro un depurador —step, puntos de ruptura, globals— que todavía no tiene interfaz, plan 08 · C-06), attach.js (micro ↔ laboratorio), ide.js (pestaña), blocks.js (Blockly), examples.js
+js/digital/arduino/    el Arduino: compiler.js (sketch → JS), runtime.js (el micro, con el depurador dentro), attach.js (micro ↔ laboratorio), ide.js (pestaña, con Pausa/Paso/puntos de ruptura y el selector de placa), boards.js (Uno/ESP32/Pico), blocks.js (Blockly), examples.js
 js/bot/                asistente de circuitos (plan 04): validate.js, run.js, panel.js, apply.js, facts.js
 js/auth/               cuenta y proyectos en la nube (opcional; sin config.js no se descarga nada)
 js/design/             ERC, BOM y lista de la compra, diagnóstico, guía de montaje, exportación y panel de diseño
@@ -142,9 +143,10 @@ vendor/                three.js, blockly y el cliente de Supabase, servidos desd
 ejemplos/              plantillas (.breadwire.json) y retos (retos/index.json)
 formato/               JSON Schema del proyecto, publicado
 
-tests/                 73 suites de node (sin dependencias)
-tools/                 serve.js, build-deploy.js, render-multiboard.js, t-*.cjs,
-                       _pw.cjs, probe-noise.cjs, sw-version.cjs, shots-pasos.mjs
+tests/                85 suites de node (sin dependencias); `modules` y `multiboard` son lentas de verdad (14 y 3 min)
+tools/                 serve.js, build-deploy.js (aborta si falta un módulo), render-multiboard.js,
+                       t-*.cjs (85 sondas), _pw.cjs, probe-noise.cjs, sw-version.cjs,
+                       shots-pasos.mjs, imports.cjs (el grafo de módulos)
 docs/                  DIAGRAMA-FLUJO.md (referencia), REVISION-PROYECTO-*.md, PROYECTO.md
 backup/                copias fechadas del árbol completo
 dist/                  paquete de publicación (generado; no editar a mano)
