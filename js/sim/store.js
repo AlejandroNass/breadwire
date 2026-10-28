@@ -19,8 +19,11 @@
 export const CLAVE = 'wireboard.sim.v1';
 export const VERSION = 1;
 
+/* Lista blanca de tipos: lo que no está aquí **se descarta al cargar**, sin
+   avisar. `ne555` entró el 28 oct (plan 06 · N-17) al añadir la pieza; sin
+   esta línea el 555 se guardaba y desaparecía al recargar. */
 const TIPOS = new Set(['vsource', 'isource', 'resistor', 'diode', 'led', 'switch', 'ground',
-  'capacitor', 'inductor', 'fgen', 'meter']);
+  'capacitor', 'inductor', 'fgen', 'meter', 'ne555']);
 const ONDAS = new Set(['sine', 'square', 'triangle']);
 const MODOS = new Set(['V', 'A', 'Ω']);
 const num = (v, def) => (Number.isFinite(Number(v)) ? Number(v) : def);

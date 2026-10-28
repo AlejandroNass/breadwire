@@ -169,6 +169,11 @@ no hay forma de romper las simulaciones que hoy funcionan.
    paleta** — se comprueba leyendo la lista `PALETTE` de `app.js`.
    La pieza ya se puede crear por archivo (`addComp(c, 'ne555', …)`) y guardar;
    lo que no hace todavía es simular.
+
+   **Y hubo que añadirla a la lista blanca de `js/sim/store.js`**: lo que no está
+   en `TIPOS` **se descarta al cargar, sin avisar**, así que el 555 se guardaba y
+   desaparecía al recargar. Se vio mirando la página con un circuito de prueba, no
+   leyendo el código; la prueba lo vigila ahora (`ne555-symbol` 10).
 2. **Enchufarlo a `transient.js`** — **y aquí está el trabajo de verdad**, con un
    obstáculo que sólo se ve leyendo el motor:
 

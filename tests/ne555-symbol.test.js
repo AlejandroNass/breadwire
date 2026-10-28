@@ -88,6 +88,23 @@ async function test(name, fn) {
     assert.ok(!/ne555/.test(paleta), 'el 555 aparece en la paleta y todavía no simula');
   });
 
+  await test('sobrevive a guardar y cargar el circuito', async () => {
+    /* `store.js` tiene una lista blanca de tipos y lo que no está en ella
+       **se descarta al cargar, sin avisar**: el 555 se guardaba y
+       desaparecía al recargar. Lo encontró una prueba de verdad, mirando la
+       página, no el código. */
+    const { sane } = await at('js/sim/store.js');
+    const limpio = sane({
+      comps: [
+        { id: 'a', type: 'vsource', ref: 'V1', x: 100, y: 100, rot: 0, value: 9 },
+        { id: 'b', type: 'ne555', ref: 'U1', x: 300, y: 100, rot: 0, value: 9 }
+      ],
+      wires: [], seq: {}
+    });
+    assert.ok(limpio, 'sane() rechazó el circuito entero');
+    assert.ok(limpio.comps.some(c => c.type === 'ne555'), 'el 555 se perdió al cargar: ' + JSON.stringify(limpio.comps.map(c => c.type)));
+  });
+
   await test('la pieza se puede crear como cualquier otra', async () => {
     const { newCircuit, addComp } = await at('js/sim/model.js');
     const c = newCircuit();
