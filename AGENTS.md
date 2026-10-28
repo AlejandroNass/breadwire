@@ -302,6 +302,36 @@ enlaza `css/theme.css` y `css/shell.css`, añade `js/i18n-boot.js` y
 
 ## 7. Trampas (todas han pasado ya)
 
+### Las del 27–28 de octubre (leer antes de tocar nada)
+
+- **Un archivo que existe en el disco puede no estar en git, y eso tumba el
+  sitio entero.** Pasó: `js/versions.js` y `js/lessons.js` no estaban
+  confirmados, Vercel publicó sin ellos y **las diez páginas se quedaron sin
+  JavaScript**. Un `import` que da 404 no falla sólo en ese archivo: deja la
+  página entera muerta. Lo vigilan `tests/imports.test.js` (comprueba también
+  que esté **en git**) y `tools/build-deploy.js` (aborta el despliegue).
+- **Antes de commitear, mira si el trabajo es tuyo.** `git status` y
+  `git diff --numstat`: en este repositorio trabaja más de una mano a la vez y
+  ha habido commits con código ajeno dentro. Si un archivo tiene más líneas
+  cambiadas de las que escribiste, no es tuyo.
+- **`pagehide` no es «terminado».** Cualquier «estado visto» que se guarde al
+  salir de la página se dispara con un F5. Separa *parar* (apagar temporizadores)
+  de *cerrar* (marcar como visto). Lo cazó `t-misiones`.
+- **Un `setInterval` que no se para es una fuga**, y en las páginas simuladas de
+  `tests/modules.test.js` deja el proceso abierto para siempre. Párralo cuando la
+  tarjeta ya no esté, y usa `timer.unref()` si existe.
+- **`drawImage` de un canvas de WebGL sale vacío** si el renderer no se creó con
+  `preserveDrawingBuffer: true`. Es lo que necesitan la guía en PDF y
+  «Capturar imagen».
+- **`modules.test.js` tarda ~14 minutos de cálculo real** (el mando de densidad
+  sobre 126 columnas) y la batería completa, 19. Un `timeout` de 10 minutos lo
+  mata y **parece colgado**. El vigilante de la suite son 900 s.
+- **Cifras: medir primero, escribir después.** Dos veces se escribió un número
+  «de memoria» en `ESTADO.md` y las dos estaba mal.
+- **Cuando una sonda falla con errores de red raros** (`ERR_INSUFFICIENT_RESOURCES`),
+  mira el **disco** antes que el código: con menos de ~300 MB libres, Chrome
+  empieza a fallar así.
+
 - **El fantasma cuenta como componente.** Con una herramienta activa, el lienzo
   dibuja un `<g class="comp ghost" data-comp="ghost">`. Si cuentas
   `#svg .comp` sale uno de más: usa `#svg .comp:not(.ghost)`.
