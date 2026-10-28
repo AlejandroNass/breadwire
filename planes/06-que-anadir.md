@@ -199,6 +199,21 @@ no hay forma de romper las simulaciones que hoy funcionan.
    Prueba de node para ese paso: fuente + R1 + R2 + C + 555, `transient()` con
    `tEnd` de unos milisegundos, y la salida tiene que oscilar a lo que dice
    `astable()` con un margen del 10 % (el primer ciclo es más largo).
+
+   **Intentado el 28 oct y revertido a propósito.** El parche estaba escrito
+   (fuente para OUT, diodo interruptor para DISCH, `advanceNe555` al principio de
+   cada paso) y **no rompió nada** —`transient.test.js` 13 y `sim.test.js` 13
+   siguen verdes—, pero el astable de prueba devolvía `nothingToSolve`:
+   `nodeOf(id)` da un nodo por pata y **los pines sin cablear no están en ningún
+   grupo**, así que `n[2]` (OUT) llegaba `undefined` y la fuente se quedaba sin
+   fila. Se revirtió en vez de dejarlo a medias: un motor que dice «nada que
+   resolver» en cuanto hay un 555 es peor que no tener el modelo.
+
+   **Lo que hay que resolver antes de reintentarlo**: qué hacer con las patas al
+   aire del 555 (CTRL casi siempre, OUT si no se usa). Opciones: darles un nodo
+   propio en `buildNets` para las piezas de más de dos patas, o que el modelo
+   ignore las patas sin nodo en vez de construir la fuente. La primera es más
+   limpia y sirve para cualquier integrado futuro.
 3. El panel de la pieza con las cuentas de `ne555.js` (frecuencia y ciclo).
 
 **Trampa para el que siga**: `DEVICES.pins` es un **número**, no una lista de
