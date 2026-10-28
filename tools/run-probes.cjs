@@ -140,6 +140,7 @@ const PROBES = [
   { file: 't-misiones.cjs' },
   { file: 't-flow3d.cjs' },
   { file: 't-guia-pdf.cjs' },
+  { file: 't-captura.cjs' },
 
   /* --- simulador analógico --- */
   { file: 't-sim-store.cjs' },

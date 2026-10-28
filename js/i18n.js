@@ -741,6 +741,11 @@ export const DICT = {
     'Abre la guía paso a paso para guardarla en PDF.': 'Open the step-by-step guide to save it as a PDF.',
     'Guía guardada en PDF: {n} páginas.': 'Guide saved as PDF: {n} pages.',
     'Guardar la guía en PDF, una página por paso': 'Save the guide as a PDF, one page per step',
+    'Capturar imagen': 'Capture image',
+    'Guardar una imagen del montaje en 3D, sin fondo ni barras': 'Save a picture of the 3D build, no background or bars',
+    'Este navegador no sabe guardar la imagen.': 'This browser cannot save the image.',
+    'No se pudo guardar la imagen.': 'The image could not be saved.',
+    'Imagen guardada: montaje-3d.png': 'Image saved: montaje-3d.png',
     /* --- primeros pasos del esquema (plan 09 · IF-03) --- */
     'Primeros pasos': 'First steps',
     'Coloca una pila (tecla B)': 'Place a battery (key B)',

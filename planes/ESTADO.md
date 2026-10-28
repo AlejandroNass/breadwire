@@ -85,6 +85,7 @@ no está en esta tabla.
 | **Cuota del asistente por usuario**: el panel manda `Authorization: Bearer` con la sesión y el proxy cuenta por usuario en vez de por IP | `js/auth/session.js` (`token()`), `js/bot/client.js`, `js/bot/panel.js` | **`jwt.test.js` 12 · `bot-auth.test.js` 8** |
 | **Corriente en el 3D**: cada cable corre a la velocidad de su corriente y en su sentido, con botón «Corriente» y atajo C; el reparto por puentes sale de la ley de nudos. El 2D **recuerda** su ajuste entre visitas, como el 3D | `js/protoboard/flow3d.js`, `protoboard3d.html`, `js/sim/app.js` | **`flow3d.test.js` 10 · `t-flow3d` 15 · `t-brillo` 14** |
 | **Guía en PDF con miniaturas**: una página por paso, con la captura del 3D de ese paso y la pieza nueva encendida | `protoboard3d.html` (`#guidePrint`), `js/editor/pdf.js` | **`t-guia-pdf` 10** |
+| **Capturar el 3D**: PNG de la escena, sin fondo ni barras, desde «Editar» | `protoboard3d.html` (`#shot3d`) | **`t-captura` 8** |
 | Exportar a SPICE y a KiCad | `js/design/export.js` | `design.test.js` |
 | Proyecto guiado paso a paso | `js/design/guide.js` | `design.test.js` |
 | Diagnóstico «¿Por qué no funciona?» en cinco preguntas | `js/design/diagnose.js` | `t-shopping` |
@@ -199,7 +200,7 @@ dentro. Los planes 01, 02, 05 y **08** se borraron por cerrados (§5).
 | **04** · el asistente | el banco con claves reales · B-11 cuota · B-10 WebLLM · B-12 más tipos de proyecto | **4** | banco (tuyo) · B-11 ◑ (cliente hecho; falta el secreto en Vercel) · B-10 ❌ · B-12 ❌ |
 | **06** · qué añadir | A: N-03 · B: N-17, N-07, N-08, N-12, N-09 · C: N-02, N-14, N-16 | **9** | 4 con el módulo ya escrito y sin conectar · N-07 ◑ (selector hecho, falta dibujar la placa) · 3 a largo plazo |
 | **07** · escalabilidad | E-01 carga · E-02 caché · E-05 Supabase · E-06 partir `translator.js` · E-07 tipos | **5** | E-01 🔴 · E-02 ◑ · E-05 ◑ (tuyo) · E-06 ❌ · E-07 ◑ (decisión) |
-| **09** · interfaces | IF-02 esqueleto · IF-06 3D escaparate | **2** | los dos ❌, y son las dos caras: IF-02 toca las doce páginas |
+| **09** · interfaces | IF-02 esqueleto · IF-06 3D escaparate | **2** | IF-02 ❌ (toca las doce páginas) · IF-06 ◑ (la captura hecha; falta la transición de cámara, que es una decisión) |
 
 **Lo que más se nota y menos cuesta** ya está casi todo hecho: cayeron el
 **depurador** (08 · C-06), las **versiones** (06 · N-11), **Wokwi** (06 · N-18),
@@ -396,6 +397,12 @@ no se pierde cobertura.
 
 ## 7. Registro de cambios
 
+- **2026-10-28 (madrugada, 2)**: **IF-06 a medias: «Capturar imagen»**. Botón en
+  el desplegable «Editar» del 3D que guarda `montaje-3d.png` con la escena y
+  nada más. Sale gratis gracias a `preserveDrawingBuffer` (puesto para la guía
+  en PDF). `t-captura` 8. **Falta la transición automática de cámara**, y no se
+  hace sin el dueño: cambia a dónde te lleva la app al traducir y pide un ajuste
+  nuevo en la tuerca para poder desactivarlo.
 - **2026-10-28 (madrugada)**: **N-06 cerrado**. La guía del 3D tiene un botón
   **PDF** que guarda una página por paso, en A4 horizontal, con la captura del
   3D de ese paso y **la pieza nueva encendida** en ámbar (en el papel no hay

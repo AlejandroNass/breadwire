@@ -107,6 +107,7 @@
     </button>
     <div class="dd-pop" data-dd-pop hidden>
       <button class="dd-item" id="resetBats" type="button" role="menuitem" title="Volver a la posición automática de las fuentes (F)">Recolocar fuentes</button>
+      <button class="dd-item" id="shot3d" type="button" role="menuitem" title="Guardar una imagen del montaje en 3D, sin fondo ni barras">Capturar imagen</button>
       <button class="dd-item" id="btnLock3d" type="button" role="menuitem" aria-pressed="false" title="Fijar el circuito: bloquea el esquema y el montaje hasta volver a pulsarlo (L)">
         <svg class="dd-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.6" y="10.4" width="14.8" height="9.6" rx="2.2"/><path d="M8.2 10.4V7.6a3.8 3.8 0 0 1 7.6 0v2.8"/></svg>
         <span class="lock-txt">Fijar</span>
@@ -3122,6 +3123,25 @@ function printGuidePdf(){
   showToast(t('Guía guardada en PDF: {n} páginas.', { n: pages.length }));
 }
 $('guidePrint').addEventListener('click', printGuidePdf);
+
+/* ============================================================
+   Capturar el 3D (plan 09 · IF-06)
+   ============================================================
+   Un PNG del montaje para pegar en un trabajo o mandar a alguien. Sale sólo
+   la escena: ni fondo de página ni barras, porque el canvas no las tiene.
+   Funciona gracias a `preserveDrawingBuffer`, que se puso para la guía en
+   PDF: sin eso, la imagen saldría en blanco. */
+function captureShot(){
+  renderer.render(scene, camera);
+  const lienzo = renderer.domElement;
+  if(!lienzo.toBlob){ showToast(t('Este navegador no sabe guardar la imagen.'), true); return; }
+  lienzo.toBlob(blob => {
+    if(!blob){ showToast(t('No se pudo guardar la imagen.'), true); return; }
+    downloadBlob(blob, 'montaje-3d.png');
+    showToast(t('Imagen guardada: montaje-3d.png'));
+  }, 'image/png');
+}
+$('shot3d').addEventListener('click', captureShot);
 const emptyNoticeClose = $('emptyNoticeClose');
 if(emptyNoticeClose) emptyNoticeClose.addEventListener('click',()=>{
   emptyNoticeDismissed = true;

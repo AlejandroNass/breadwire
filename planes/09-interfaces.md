@@ -164,16 +164,22 @@ verificación—, así que ahí lo que faltaba eran los atajos.
 
 ## 6. IF-06 · El 3D como escaparate
 
-**Estado: ❌ sin empezar.**
+**Estado: ◑.** Hecho el 28 oct: **«Capturar imagen»**.
 
-- Al terminar una traducción, **transición automática de cámara** del esquema al
-  montaje 3D. Una vez por sesión y se puede desactivar. Es el momento «guau» del
-  producto y hoy hay que ir a buscarlo.
-- Botón **«Capturar imagen»**: PNG del 3D con fondo limpio, para compartir o
-  pegar en un trabajo. (El 3D ya dibuja en WebGL: `canvas.toBlob()` con
-  `preserveDrawingBuffer` o un render a un fotograma limpio.)
-- **Aceptación**: traducir el ejemplo del LED acaba en 3D sin pulsar nada, y la
-  imagen descargada se abre en un visor sin fondo ni barra de estado dentro.
+- **«Capturar imagen»**, en el desplegable «Editar» del 3D: guarda
+  `montaje-3d.png` con la escena y nada más —ni fondo de página ni barras, porque
+  el canvas no las tiene dentro—. Funciona gracias a `preserveDrawingBuffer`,
+  que se puso para la guía en PDF; sin eso, la imagen sale vacía.
+  `t-captura.cjs` 8 (local y producción): descarga, cabecera PNG, 745 KB (no una
+  imagen en blanco) y el aviso de que se guardó.
+- **Falta la otra mitad**: la **transición automática de cámara** al terminar una
+  traducción, una vez por sesión y desactivable.
+- **Por qué no está hecha todavía**: no es sólo mover la cámara — cambia a dónde
+  te lleva la app después de traducir, y eso hay que decidirlo con el dueño
+  (¿se va solo al 3D, o se ofrece?). Además pide un ajuste nuevo en la tuerca
+  para poder desactivarlo, y la tuerca ya tiene nueve grupos.
+- **Aceptación**: la mitad de la imagen está cumplida; la de «traducir acaba en
+  3D sin pulsar nada» sigue pendiente de esa decisión.
 
 ## 7. IF-08 · Brillo del LED y avisos visuales
 

@@ -680,6 +680,11 @@ export const JA = {
   'Abre la guía paso a paso para guardarla en PDF.': 'PDF に保存するには手順ガイドを開いてください。',
   'Guía guardada en PDF: {n} páginas.': 'ガイドを PDF に保存しました（{n} ページ）。',
   'Guardar la guía en PDF, una página por paso': 'ガイドを PDF で保存（1 ステップ 1 ページ）',
+  'Capturar imagen': '画像を保存',
+  'Guardar una imagen del montaje en 3D, sin fondo ni barras': '3D の組み立てを画像で保存（背景もバーもなし）',
+  'Este navegador no sabe guardar la imagen.': 'このブラウザは画像を保存できません。',
+  'No se pudo guardar la imagen.': '画像を保存できませんでした。',
+  'Imagen guardada: montaje-3d.png': '画像を保存しました: montaje-3d.png',
   /* --- primeros pasos del esquema --- */
   'Primeros pasos': 'はじめの一歩',
   'Coloca una pila (tecla B)': '電池を置く（キー B）',

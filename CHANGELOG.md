@@ -5,6 +5,24 @@ detallado —qué hace cada entorno, qué está probado, qué falta y qué está
 roto— está en **`planes/ESTADO.md`**; cómo funciona por dentro, en
 `docs/PROYECTO.md`; las reglas para tocar el código, en `AGENTS.md`.
 
+## 28 de octubre de 2026 · capturar el 3D (plan 09 · IF-06, primera mitad)
+
+El desplegable **Editar** del 3D tiene **«Capturar imagen»**: guarda
+`montaje-3d.png` con la escena y nada más. Ni fondo de página ni barras, porque
+el canvas no las tiene dentro, así que la imagen se abre limpia en cualquier
+visor y sirve para pegarla en un trabajo.
+
+Sale gratis gracias a `preserveDrawingBuffer`, que se puso para la guía en PDF:
+sin eso, la imagen saldría en blanco.
+
+Prueba: `tools/t-captura.cjs` (8).
+
+**Lo que falta de IF-06**, y no lo hago solo: la **transición automática de
+cámara** al terminar una traducción. No es sólo mover la cámara — cambia a dónde
+te lleva la app después de traducir, y eso hay que decidirlo (¿se va solo al 3D,
+o se ofrece un botón?). Además pide un ajuste nuevo en la tuerca para poder
+desactivarlo.
+
 ## 28 de octubre de 2026 · la guía del 3D, en papel (plan 06 · N-06)
 
 La guía paso a paso se veía en pantalla, y con las manos en la protoboard no
