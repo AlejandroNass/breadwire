@@ -1,0 +1,22 @@
+{
+  "//": "Plan 07 · E-07 — BASE. Comprobación de tipos con JSDoc sin compilar nada: VS Code la usa sola; con `npx -p typescript tsc -p jsconfig.json` se comprueba en la terminal (no hace falta package.json). Sólo los módulos que llevan `// @ts-check` arriba; se van añadiendo uno a uno. Ver planes/ESTADO.md.",
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ES2022",
+    "moduleResolution": "bundler",
+    "checkJs": false,
+    "allowJs": true,
+    "noEmit": true,
+    "strict": false,
+    "lib": ["ES2022", "DOM", "DOM.Iterable"]
+  },
+  "include": [
+    "js/circuitos/complex.js",
+    "js/circuitos/analysis.js",
+    "js/circuitos/calc.js",
+    "js/parts/ne555.js",
+    "js/pcb/board.js",
+    "js/digital/arduino/boards.js"
+  ],
+  "exclude": ["node_modules", "dist", "backup", "vendor"]
+}

@@ -1,0 +1,22 @@
+{
+  "v": 1,
+  "about": "Catálogo de piezas con ficha (plan 03 · S3, plan 06 · N-08 y N-17) — BASE. Límites de la hoja de datos de cada pieza, para avisar antes de quemar algo. Valores típicos de los fabricantes indicados; comprobar contra la hoja de datos antes de usarlos como regla (ver planes/ESTADO.md).",
+  "items": [
+    { "id": "led-5mm-red", "type": "led", "name": "LED rojo de 5 mm", "vf": 2.0, "imax": 0.02, "iabs": 0.03, "notes": "Corriente típica 10–20 mA; siempre con resistencia en serie.", "datasheet": "https://www.kingbrightusa.com/images/catalog/SPEC/WP7113ID.pdf" },
+    { "id": "res-1-4w", "type": "resistor", "name": "Resistencia de 1/4 W (carbón)", "pmax": 0.25, "tolerance": 0.05, "notes": "Por encima de la mitad de su potencia ya se calienta: deja margen." },
+    { "id": "1n4148", "type": "diode", "name": "1N4148 (señal)", "vf": 0.72, "imax": 0.3, "vrmax": 100, "notes": "Diodo rápido de señal; no es de potencia.", "datasheet": "https://www.vishay.com/docs/81857/1n4148.pdf" },
+    { "id": "1n4007", "type": "diode", "name": "1N4007 (rectificador)", "vf": 1.0, "imax": 1.0, "vrmax": 1000, "notes": "Rectificador de 1 A; lento, para la red y fuentes.", "datasheet": "https://www.vishay.com/docs/88503/1n4001.pdf" },
+    { "id": "2n2222", "type": "npn", "name": "2N2222A (NPN)", "vceo": 40, "icmax": 0.6, "hfe": 100, "pmax": 0.5, "notes": "Interruptor de hasta unos 500 mA con resistencia de base.", "datasheet": "https://www.onsemi.com/pdf/datasheet/p2n2222a-d.pdf" },
+    { "id": "bc547", "type": "npn", "name": "BC547 (NPN)", "vceo": 45, "icmax": 0.1, "hfe": 200, "pmax": 0.5, "notes": "Pequeña señal; 100 mA como mucho." },
+    { "id": "lm7805", "type": "regulator", "name": "LM7805 (regulador 5 V)", "vout": 5, "vinmin": 7, "vinmax": 35, "imax": 1.0, "notes": "Necesita unos 2 V por encima de la salida y condensadores de 0,33 µF y 0,1 µF.", "datasheet": "https://www.ti.com/lit/ds/symlink/lm7800.pdf" },
+    { "id": "ne555", "type": "timer", "name": "NE555 (temporizador)", "vccmin": 4.5, "vccmax": 16, "ioutmax": 0.2, "notes": "Astable: f = 1,44 / ((R1 + 2·R2)·C). Ver js/parts/ne555.js.", "datasheet": "https://www.ti.com/lit/ds/symlink/ne555.pdf" },
+    { "id": "74hc08", "type": "ic", "name": "74HC08 (cuatro AND)", "vccmin": 2, "vccmax": 6, "ioutmax": 0.025, "notes": "CMOS: las entradas libres hay que atarlas a 0 o a 1." },
+    { "id": "sg90", "type": "servo", "name": "Servo SG90", "vccmin": 4.8, "vccmax": 6, "istall": 0.65, "notes": "Pide picos de más de 500 mA: no lo alimentes del pin de 5 V del Arduino con otras cargas.", "arduino": "Servo.h" },
+    { "id": "hc-sr04", "type": "sensor", "name": "HC-SR04 (ultrasonidos)", "vcc": 5, "range_m": [0.02, 4], "notes": "ECHO da 5 V: en ESP32 o Pico (3,3 V) hace falta un divisor.", "arduino": "pulseIn()" },
+    { "id": "dht11", "type": "sensor", "name": "DHT11 (temperatura y humedad)", "vccmin": 3.3, "vccmax": 5.5, "notes": "Resistencia de 10 kΩ de DATA a VCC; una lectura cada 2 s como mucho.", "arduino": "DHT.h" },
+    { "id": "pot-10k", "type": "potentiometer", "name": "Potenciómetro de 10 kΩ", "pmax": 0.125, "notes": "Cursor a una entrada analógica: divisor variable entre 0 y VCC." },
+    { "id": "arduino-uno", "type": "board", "name": "Arduino Uno", "vcc": 5, "iopin": 0.02, "iopinabs": 0.04, "notes": "20 mA por pata recomendados, 40 mA máximo absoluto; 200 mA entre todas.", "board": "uno" },
+    { "id": "esp32-devkit", "type": "board", "name": "ESP32 DevKit v1", "vcc": 3.3, "iopin": 0.012, "notes": "3,3 V: no tolera 5 V en sus entradas. GPIO 34–39 sólo entrada.", "board": "esp32" },
+    { "id": "rpi-pico", "type": "board", "name": "Raspberry Pi Pico (RP2040)", "vcc": 3.3, "iopin": 0.012, "notes": "3,3 V: no tolera 5 V en sus entradas. LED de la placa en GP25.", "board": "pico" }
+  ]
+}
