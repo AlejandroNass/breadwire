@@ -32,7 +32,7 @@ manda el código y se anota.
 | Qué | Cuánto | Cómo se mide |
 | --- | --- | --- |
 | Páginas | **12** | `ls *.html` |
-| Suites | **100 · 1 896 comprobaciones · 0 fallos** | `node tools/test.js` (~11 min; `modules` sola tarda ~7 min) |
+| Suites | **101 · 1 908 comprobaciones · 0 fallos** | `node tools/test.js` (~11 min; `modules` sola tarda ~7 min) |
 | Sondas de navegador | **86 activas** (+5 de `dist/`) · última pasada completa el 28: **87/90 en verde, 1 127 comprobaciones, 3 458 s** · quedan dos rojos y los dos son la portada nueva: `t-visual` (sólo `home` y `home-menu`, las seis pantallas de la app están a 0,00 %) y `t-mobile` | `node tools/run-probes.cjs --dist` (≈58 min) |
 | Paquete publicado | **265 ficheros** | `find dist -type f \| wc -l` |
 | Integrados del entorno digital | **119** con símbolo propio | `LAB_CHIPS` |
@@ -415,6 +415,23 @@ no se pierde cobertura.
 ---
 
 ## 7. Registro de cambios
+
+- **2026-10-29 (madrugada, 8)**: **deshacer y rehacer del digital, probado.**
+  `js/digital/history.js` (169 líneas) sólo se monta desde la página, así que no
+  lo ejecutaba ninguna suite — y es de los códigos que casi nunca revientan y
+  casi siempre se equivocan en los bordes. `digital-history.test.js` **12**, con
+  el módulo montado sobre un modelo de mentira (es inyectable: le entran
+  `capture()` y `apply()`): un cambio de verdad apila **el estado anterior** y un
+  clic que no cambia nada no apila; deshacer aplica la foto y la deja para
+  rehacer; **un cambio nuevo tira el rehacer**; `limit` olvida lo viejo y no lo
+  nuevo (con 2 pasos y cinco cambios, deshacer dos veces deja el modelo en 3, no
+  en 0); los cambios de la misma clase se funden **sólo dentro de la ventana de
+  700 ms** (con `Date.now` falseado); `undoSteps` no se pasa de la pila y un
+  número negativo no hace nada; `entries()` devuelve copias y `silently()` no
+  apunta.
+  **Un fallo mío, el de siempre**: esperaba que la etiqueta de cada entrada
+  fuera la del estado, y es la de **la acción que se deshace** —lo dice el
+  comentario del módulo—: «Deshacer cable».
 
 - **2026-10-29 (madrugada, 7)**: **el guardado del cuarto entorno, probado.**
   `js/circuitos/store.js` (98 líneas) decide si un circuito sobrevive a

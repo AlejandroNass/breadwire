@@ -97,6 +97,7 @@ const SUITES = [
   { file: 'community.test.js' },
   { file: 'circuitos.test.js' },
   { file: 'circuitos-store.test.js' },
+  { file: 'digital-history.test.js' },
   { file: 'estado.test.js' },
   { file: 'limits.test.js' },
   { file: 'status-text.test.js' },
