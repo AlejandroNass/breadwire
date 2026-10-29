@@ -266,6 +266,46 @@ function drawLed(led, on, hl) {
   </g>`;
 }
 
+/* ---------- servo SG90 (plan 06 · N-08) ----------
+   Un cuerpo azul con su cuerno. El cuerno apunta a la izquierda en 0°, arriba
+   en 90° y a la derecha en 180°, que es como se monta el SG90 de fábrica. Las
+   tres patas salen por la izquierda: GND, V+ y señal. */
+const SERVO_SLOT = 62;
+function servoBottom(count) {
+  return count ? 46 + count * SERVO_SLOT : 0;
+}
+
+function drawServo(sv) {
+  const w = 44, h = 34;
+  const x = sv.x, y = sv.y;
+  const cx = x, cy = y + h / 2;
+  const a = (sv.angle * Math.PI) / 180;
+  const hx = cx - Math.cos(a) * 19;
+  const hy = cy - Math.sin(a) * 19;
+  const pads = [['1', 'G'], ['2', '+'], ['3', 'S']];
+  let out = `<g class="d2-servo" data-comp="${sv.comp}" data-angle="${sv.angle}">`;
+  out += `<rect class="d2-sv-body" x="${(x - w / 2).toFixed(1)}" y="${y.toFixed(1)}" ` +
+    `width="${w}" height="${h}" rx="4"/>`;
+  /* La pestaña del eje, a los dos lados: es lo que lo hace parecer un servo. */
+  out += `<rect class="d2-sv-tab" x="${(x - w / 2 - 5).toFixed(1)}" y="${(cy - 5).toFixed(1)}" width="5" height="10"/>`;
+  out += `<rect class="d2-sv-tab" x="${(x + w / 2).toFixed(1)}" y="${(cy - 5).toFixed(1)}" width="5" height="10"/>`;
+  out += `<line class="d2-sv-horn" x1="${cx.toFixed(1)}" y1="${cy.toFixed(1)}" ` +
+    `x2="${hx.toFixed(1)}" y2="${hy.toFixed(1)}"/>`;
+  out += `<circle class="d2-sv-hub" cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="5"/>`;
+  out += `<text class="d2-sv-name" x="${cx.toFixed(1)}" y="${(y + h + 13).toFixed(1)}" ` +
+    `text-anchor="middle">${escapeXml(sv.name)}</text>`;
+  for (let k = 0; k < 3; k++) {
+    const py = y + 7 + k * 10;
+    out += `<circle class="d2-pin d2-partpin" data-chip="${sv.comp}" data-pin="${k + 1}" ` +
+      `cx="${(x - w / 2 - 11).toFixed(1)}" cy="${py.toFixed(1)}" r="5" fill="transparent"/>`;
+    out += `<text class="d2-sv-pin" x="${(x - w / 2 - 11).toFixed(1)}" y="${(py + 2.5).toFixed(1)}" ` +
+      `text-anchor="middle">${pads[k][0]}</text>`;
+    out += `<text class="d2-sv-pinlbl" x="${(x - w / 2 + 3).toFixed(1)}" y="${(py + 2.5).toFixed(1)}" ` +
+      `text-anchor="start">${pads[k][1]}</text>`;
+  }
+  return out + '</g>';
+}
+
 /* ---------- visualizador de 7 segmentos ---------- */
 const DS_W = DISPLAY.w;
 const DS_H = DISPLAY.h;
@@ -696,13 +736,18 @@ export function createView2d(svg, opts = {}) {
     const cols = usedCols(board);
     const boardW = cols * P + BOARD.marginX * 2;
     const displays = board.displays || [];
-    const extraR = 0;
+    const servos = board.servos || [];
+    /* Los servos van en una columna propia a la derecha de los LED, y son
+       más anchos que la tira: el lienzo tiene que darles sitio o el último
+       queda cortado por el borde. */
+    const extraR = servos.length ? 70 : 0;
     const W = STRIP_L + boardW + STRIP_R + extraR;
     /* El lienzo tiene que dar cabida a la tira entera: con ocho
        interruptores y ocho LED la columna pasa de la placa y antes se
        cortaba por abajo. */
     const mcus = board.mcus || [];
     const H = Math.max(bs.h + 24,
+      servoBottom(servos.length) + 16,
       stripBottom((board.switches || []).length, bs.h) + 16,
       stripBottom((board.leds || []).length, bs.h) + 16,
       mcuBottom(mcus, bands) + 12);
@@ -719,6 +764,9 @@ export function createView2d(svg, opts = {}) {
        alto de caja) viene de `stripSlots`; aquí sólo se fija la x, que
        depende del ancho de la placa. */
     board.leds.forEach(l => { l.x = OX + boardW + 36; });
+    /* Los servos, en su propia columna a la derecha de los LED: son más
+       anchos y no caben en la tira. */
+    servos.forEach(sv => { sv.x = OX + boardW + 100; });
     /* Los visualizadores van SOBRE la placa, en la mitad derecha, que es
        donde deja las piezas el resto del entorno: fuera del tablero quedaban al borde
        del lienzo y no se podía ni pinchar su pata. */
@@ -1007,6 +1055,7 @@ export function createView2d(svg, opts = {}) {
       <g class="d2-chips" transform="translate(${OX} ${OY})">${chips}</g>
       <g class="d2-switches">${sws}</g>
       <g class="d2-leds">${leds}</g>
+      <g class="d2-servos">${servos.map(drawServo).join('')}</g>
       <g class="d2-displays">${displays.map(drawDisplay).join('')}</g>
       <g class="d2-unos">${mcus.map(m => drawMcu(m, options.highlightNet || null,
         pin => { const t = board.terms && board.terms.get(m.comp + ':' + pin); return t ? netOfTerm(board, t) : null; })).join('')}</g>

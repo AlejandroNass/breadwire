@@ -524,6 +524,9 @@ export function createView3d(canvas, opts = {}) {
     capCan: new THREE.MeshStandardMaterial({ color: 0x1d2b4a, roughness: 0.4, metalness: 0.4 }),
     tip: new THREE.MeshStandardMaterial({ color: 0xd8d2c4, roughness: 0.25, metalness: 0.95 }),
     ledOff: new THREE.MeshStandardMaterial({ color: 0x7a6a40, roughness: 0.5 }),
+    /* El SG90 es azul y su cuerno blanco. */
+    servoBody: new THREE.MeshStandardMaterial({ color: 0x2f6fb0, roughness: 0.45 }),
+    horn: new THREE.MeshStandardMaterial({ color: 0xe8e8e8, roughness: 0.5 }),
     /* El DevKit es negro y la Pico verde oscuro; el Uno tiene el suyo. */
     pcbBlack: new THREE.MeshStandardMaterial({ color: 0x1a1a1a, roughness: 0.65, metalness: 0.05 }),
     pcbGreen: new THREE.MeshStandardMaterial({ color: 0x0d4a2f, roughness: 0.6, metalness: 0.05 }),
@@ -1212,6 +1215,11 @@ export function createView3d(canvas, opts = {}) {
       root.add(buildLed(l, on, !!(highlightNet && l.net === highlightNet)));
     }
 
+    /* --- servos --- */
+    for (const sv of board.servos || []) {
+      root.add(buildServo(sv, !!(highlightNet && sv.net === highlightNet)));
+    }
+
     /* --- visualizadores de 7 segmentos --- */
     for (const d of board.displays || []) root.add(buildDisplay(d));
 
@@ -1358,6 +1366,60 @@ export function createView3d(canvas, opts = {}) {
 
     /* Nivel, en la placa, delante de la pieza (como el 1/0 del 2D). */
     g.add(flatLabel(on ? '1' : '0', 0, 24, 14, 12, on ? '#1f8a4c' : INK_SOFT, 10));
+    return g;
+  }
+
+  /* Servo SG90: cuerpo azul con sus dos pestañas, el eje y el cuerno, que
+     gira con el ángulo que manda el sketch. El cuerno se anima —no salta—
+     para que se vea el movimiento, que es de lo que va la pieza. */
+  function buildServo(sv, hl) {
+    const g = new THREE.Group();
+    g.position.set(bs.w + 100, 0, sv.y + 17);
+    if (hl) g.add(hlRing(18, 0.9));
+    const body = new THREE.Mesh(new RoundedBoxGeometry(44, 30, 34, 3, 2.5), matX.servoBody);
+    body.position.y = 15;
+    body.castShadow = true;
+    body.receiveShadow = true;
+    body.userData.part = sv.comp;
+    g.add(body);
+    for (const dx of [-24.5, 24.5]) {
+      const tab = new THREE.Mesh(new THREE.BoxGeometry(6, 6, 12), matX.servoBody);
+      tab.position.set(dx, 15, 0);
+      g.add(tab);
+    }
+    /* La tapa del eje, que sobresale por arriba. */
+    const cap = new THREE.Mesh(new THREE.CylinderGeometry(6, 6, 4, 18), matX.black);
+    cap.position.set(0, 31, 0);
+    g.add(cap);
+    /* El cuerno: una barra que sale del eje. Se guarda para girarla. */
+    const horn = new THREE.Group();
+    horn.position.set(0, 34, 0);
+    const arm = new THREE.Mesh(new THREE.BoxGeometry(30, 3, 6), matX.horn);
+    arm.position.set(-13, 0, 0);
+    arm.castShadow = true;
+    horn.add(arm);
+    const hub = new THREE.Mesh(new THREE.CylinderGeometry(5, 5, 4, 16), matX.horn);
+    horn.add(hub);
+    /* 0° a la izquierda, 90° arriba, 180° a la derecha: el mismo convenio
+       que el 2D. En la escena, girar alrededor de «y» lleva -x hacia +z, así
+       que el ángulo del servo entra en negativo. */
+    horn.rotation.y = (sv.angle * Math.PI) / 180;
+    g.add(horn);
+    /* Las tres patas, por el lado izquierdo del cuerpo. */
+    for (let k = 0; k < 3; k++) {
+      const leg = new THREE.Mesh(new THREE.BoxGeometry(4, 12, 4), matX.metal);
+      leg.position.set(-22, 6, -8 + k * 8);
+      g.add(leg);
+      const hit = new THREE.Mesh(
+        new THREE.SphereGeometry(6, 10, 8),
+        new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false })
+      );
+      hit.position.set(bs.w + 100 - 22, 12, sv.y + 17 - 8 + k * 8);
+      hit.userData.pin = { comp: sv.comp, pin: k + 1 };
+      root.add(hit);
+      pinMeshes.push(hit);
+    }
+    g.add(flatLabel(sv.name || '', 0, 30, 60, 12, INK, 8, 0.4));
     return g;
   }
 

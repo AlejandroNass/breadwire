@@ -89,7 +89,7 @@ import { initHelp } from '../help.js';
 
 initHelp('digital');
 import {
-  createLab, addChip, addSwitch, addButton, addLed, addClock, addVcc, addGnd,
+  createLab, addChip, addSwitch, addButton, addLed, addServo, addClock, addVcc, addGnd,
   addDisplay, addModule, syncModules, syncChips, moduleDef, boardPins,
   removeComp, removeWire, addWire, settle, tick, tickClocks, labFromBoard, labToBoard,
   compById, compByName, chipDef, chipFits, chipWidth, netState,
@@ -2503,6 +2503,7 @@ function addPart(kind) {
   else if (kind === 'btn') comp = addButton(S.lab);
   else if (kind === 'clk') comp = addClock(S.lab);
   else if (kind === 'led') comp = addLed(S.lab);
+  else if (kind === 'servo') comp = addServo(S.lab);
   else if (kind === 'display') comp = addDisplay(S.lab);
   else if (kind === 'uno') comp = addMcu(S.lab, DEFAULT_SKETCH);
   else if (kind === 'vcc') comp = addVcc(S.lab);
@@ -2513,7 +2514,7 @@ function addPart(kind) {
   commit('add');
   const names = {
     sw: 'Interruptor', btn: 'Pulsador', clk: 'Reloj', led: 'LED',
-    display: 'Visualizador de 7 segmentos', vcc: 'VCC', gnd: 'GND', uno: 'Arduino Uno'
+    display: 'Visualizador de 7 segmentos', vcc: 'VCC', gnd: 'GND', uno: 'Arduino Uno', servo: 'Servo'
   };
   setStatus(kind === 'uno'
     ? t('Arduino Uno añadido debajo de la protoboard. Escribe su sketch en la pestaña Arduino.')
@@ -4458,6 +4459,10 @@ function bind() {
   $('btnAddSw').addEventListener('click', () => addPart('sw'));
   $('btnAddSw3').addEventListener('click', () => addPart('sw'));
   $('btnAddLed').addEventListener('click', () => addPart('led'));
+  for (const id of ['btnAddServo', 'btnAddServo3']) {
+    const b = $(id);
+    if (b) b.addEventListener('click', () => addPart('servo'));
+  }
   $('btnAddLed3').addEventListener('click', () => addPart('led'));
   /* Bancos de ocho: el mismo botón en el 2D y en el 3D. */
   for (const id of ['btnAddSwBank', 'btnAddSwBank3']) {

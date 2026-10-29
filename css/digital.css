@@ -1604,6 +1604,18 @@ html[lang="ja"] .pal-grid{grid-template-columns:minmax(0,1fr)}
 .d2-mcu-shieldlbl{fill:#33383d;font:700 7.5px "JetBrains Mono",ui-monospace,monospace;letter-spacing:.04em}
 .d2-mcu.run .d2-mcu-pcb{stroke:#00e0ff;stroke-width:2.2}
 
+/* ---------- servo SG90 en el 2D (plan 06 · N-08) ---------- */
+.d2-sv-body{fill:#2f6fb0;stroke:#1d4a78;stroke-width:1.2}
+.d2-sv-tab{fill:#275d94;stroke:#1d4a78;stroke-width:.8}
+.d2-sv-horn{stroke:#e8e8e8;stroke-width:4;stroke-linecap:round}
+.d2-sv-hub{fill:#dcdcdc;stroke:#9a9a9a;stroke-width:.8}
+.d2-sv-name{fill:#6f665a;font:600 7px "JetBrains Mono",ui-monospace,monospace}
+/* Los rótulos van encima del círculo de la pata y se comían el clic: sin
+   `pointer-events:none` no se podía cablear el servo. */
+.d2-sv-pin{fill:#2b2b2b;font:600 5px "JetBrains Mono",ui-monospace,monospace;pointer-events:none}
+.d2-sv-pinlbl{fill:#eef4f6;font:600 5.5px "JetBrains Mono",ui-monospace,monospace;pointer-events:none}
+.d2-sv-name{pointer-events:none}
+
 /* ---------- Arduino: la pestaña del IDE ----------
    Los colores del IDE 2 de Arduino: el verde azulado (#00979d) en los
    botones y en las palabras clave, el naranja en las funciones del

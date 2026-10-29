@@ -305,7 +305,9 @@ async function run() {
   await test('una biblioteca que no está se dice con su nombre, en la línea donde se usa', () => {
     const casos = [
       ['#include <Wire.h>\nvoid setup() { Wire.begin(); }\nvoid loop() {}', 'Wire.h', 'Wire', 2],
-      ['#include <Servo.h>\nServo s;\nvoid setup() { s.attach(9); }\nvoid loop() {}', 'Servo.h', 'Servo', 2],
+      /* `Servo.h` ya está desde el 29 oct (plan 06 · N-08): aquí va otra
+         que sigue sin estar. */
+      ['#include <EEPROM.h>\nEEPROM.write(0, 1);\nvoid setup() {}\nvoid loop() {}', 'EEPROM.h', 'EEPROM', 2],
       ['#include <LiquidCrystal_I2C.h>\nLiquidCrystal_I2C lcd(0x27, 16, 2);\nvoid setup() {}\nvoid loop() {}', 'LiquidCrystal_I2C.h', 'LiquidCrystal_I2C', 2]
     ];
     for (const [src, lib, a, line] of casos) {

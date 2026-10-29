@@ -40,7 +40,7 @@ const TYPE_WORDS = {
   char: 'char', byte: 'uchar', uint8_t: 'uchar', int8_t: 'char',
   int: 'int', short: 'int', int16_t: 'int', word: 'uint', uint16_t: 'uint',
   long: 'long', int32_t: 'long', uint32_t: 'ulong', size_t: 'uint',
-  float: 'float', double: 'float', String: 'String'
+  float: 'float', double: 'float', String: 'String', Servo: 'servo'
 };
 const QUALIFIERS = new Set(['const', 'volatile', 'static', 'unsigned', 'signed', 'PROGMEM', 'inline', 'register', 'extern']);
 const INTS = new Set(['bool', 'char', 'uchar', 'int', 'uint', 'long', 'ulong']);
@@ -210,7 +210,10 @@ export function lex(src) {
 /* Lo que se usa en un sketch: #include (se acepta y se ignora: el núcleo
    de Arduino ya está dentro), #define de objeto y de función, #undef, y
    los condicionales #if 0/1, #ifdef, #ifndef, #else, #endif. */
-const KNOWN_INCLUDES = new Set(['Arduino.h', 'stdint.h', 'stdlib.h', 'math.h', 'string.h', 'avr/pgmspace.h', 'pitches.h', 'SPI.h']);
+/* Las que el simulador entiende. `Servo.h` está desde el 29 oct: un `Servo`
+   se declara como una variable más y `attach/write/read/detach` van al motor
+   (ver `runtime.js`), que es quien sabe a qué pata mira y cuánto gira. */
+const KNOWN_INCLUDES = new Set(['Arduino.h', 'stdint.h', 'stdlib.h', 'math.h', 'string.h', 'avr/pgmspace.h', 'pitches.h', 'SPI.h', 'Servo.h']);
 
 function preprocess(toks, warnings) {
   const macros = new Map();
@@ -813,6 +816,9 @@ class Gen {
     this.loops = 0;
     this.switches = 0;
     this.ram = 0;
+    /* Los `Servo` declarados en el sketch, por nombre. No son variables del
+       montaje: son manejadores del motor, y sus métodos van a `rt.servo*`. */
+    this.servos = new Set();
   }
 
   /* --- tabla de símbolos --- */
@@ -903,6 +909,14 @@ class Gen {
        generado. Sin esto, `mcu.globals()` no tenía de dónde leer. */
     const gvars = [];
 
+    /* Los `Servo` se apuntan ANTES de generar las funciones: `setup()` usa
+       `brazo.attach(9)` y el cuerpo de una función se genera antes que las
+       declaraciones de arriba, así que sin este repaso el método caía en
+       «undefined no tiene el método attach». */
+    for (const it of items) {
+      if (it.k === 'var' && it.type.base === 'servo') for (const d of it.decls) this.servos.add(d.name);
+    }
+
     /* Primero se declaran todas las funciones: en C++ hace falta el
        prototipo, pero el IDE de Arduino los genera solo, así que una
        función se puede usar antes de definirla. */
@@ -929,6 +943,9 @@ class Gen {
       if (it.k === 'var') {
         for (const d of it.decls) {
           const sym = this.declVar(it.type, d, true);
+          /* Un `Servo` no es una variable del montaje: es un mando del motor,
+             y se crea al construir el programa (`rt.servoNew()`). */
+          if (sym.servo) { globals.push(`const ${sym.js} = rt.servoNew();`); continue; }
           globals.push(`let ${sym.js};`);
           inits.push(this.initCode(sym, d));
           gvars.push({ name: d.name.v, js: sym.js });
@@ -973,6 +990,15 @@ class Gen {
   }
 
   declVar(type, d, global) {
+    /* `Servo brazo;` no declara una variable: pide un mando al motor. Se
+       apunta el nombre para que `brazo.write(90)` se compile contra él. */
+    if (type.base === 'servo') {
+      if (d.dims.length) throw new CompileError('un Servo no puede ser un array', d.name);
+      if (d.init) throw new CompileError('un Servo se declara sin valor: se configura con attach()', d.name);
+      const sym = this.declare(d.name.v, { t: { base: 'servo' }, js: 'sv_' + d.name.v, servo: true }, d.name);
+      this.servos.add(d.name.v);
+      return sym;
+    }
     if (type.ptr) throw new CompileError('los punteros no están admitidos en el simulador', type.tok);
     if (type.base === 'void') throw new CompileError('la variable «{a}» no puede ser void', d.name, { a: d.name.v });
     const t = T(type.base);
@@ -1110,6 +1136,7 @@ class Gen {
         for (const d of s.decls) {
           const sym = this.declVar(s.type, d, false);
           if (sym.isStatic) continue;
+          if (sym.servo) { out.push(`const ${sym.js} = rt.servoNew();`); continue; }
           out.push(`let ${this.initCode(sym, d)}`);
         }
         return out.join('\n');
@@ -1400,6 +1427,23 @@ class Gen {
     }
   }
 
+  /* `attach(pata)`, `write(grados)`, `writeMicroseconds(µs)`, `read()` y
+     `detach()`, que es lo que tiene la librería Servo de Arduino. */
+  servoCall(handle, method, e) {
+    const n = e.args.length;
+    const want = (k, ret) => {
+      if (n !== k) throw new CompileError('«{a}» espera {b} argumento(s) y recibe {c}', e.tok, { a: method, b: k, c: n });
+      const a = n ? this.expr(e.args[0]).c : '';
+      return { c: `rt.servo${ret}(${handle}${n ? ', ' + a : ''})`, t: T(n && method !== 'read' ? 'void' : 'int') };
+    };
+    if (method === 'attach') return want(1, 'Attach');
+    if (method === 'detach') return want(0, 'Detach');
+    if (method === 'write') return want(1, 'Write');
+    if (method === 'writeMicroseconds') return want(1, 'WriteMicroseconds');
+    if (method === 'read') return want(0, 'Read');
+    throw new CompileError('Servo no tiene «{a}»', e.tok, { a: method });
+  }
+
   strOf(r) {
     if (r.t.base === 'String') return r.c;
     if (r.t.base === 'char' && !isArr(r.t)) return `$chr(${r.c})`;
@@ -1409,6 +1453,14 @@ class Gen {
   call(e) {
     let name = null;
     let obj = null;
+    /* Un método de un `Servo` declarado: va al motor, no a la tabla de
+       miembros de nadie. Se mira ANTES de nada porque `expr(myservo)` no
+       sabría qué hacer con un manejador. */
+    if (e.f.k === 'member' && e.f.a.k === 'id' && this.servos.has(e.f.a.v)) {
+      /* El nombre del sketch no es el del JavaScript generado (`sv_brazo`). */
+      const sym = this.lookup(e.f.a.v);
+      return this.servoCall(sym && sym.js ? sym.js : e.f.a.v, e.f.m, e);
+    }
     if (e.f.k === 'id') name = e.f.v;
     else if (e.f.k === 'member' && e.f.a.k === 'id' && e.f.a.v === 'Serial') name = 'Serial.' + e.f.m;
     else if (e.f.k === 'member') { obj = this.expr(e.f.a); name = e.f.m; }

@@ -124,13 +124,53 @@ monta, el LED del pin 2 parpadea **y la placa que se ve es la del ESP32**, en el
 ### N-08 · Piezas de Arduino con modelo
 
 - **Lo que hay**: 16 piezas con ficha en `js/parts/catalog.json` (límites de su
-  hoja de datos) y su cargador. **Sin conectar y sin prueba.**
-- **Falta**: el modelo de cada pieza en el runtime de Arduino. Las siete que
-  cubren casi todo: servo SG90 (`Servo.write` → ángulo visible en 3D), HC-SR04
+  hoja de datos) y su cargador.
+- **Falta**: el modelo de las otras seis. Las siete que cubren casi todo: HC-SR04
   (`pulseIn` devuelve `distancia · 58 µs`, con deslizador), DHT11 (lectura
   directa con deslizadores), LCD 16×2 I²C, WS2812 (colores en 3D), LDR y
   potenciómetro con deslizador.
-- **Aceptación**: un sketch con `Servo.write(90)` mueve el servo en la vista 3D.
+
+**Hecho el 29 oct: el servo SG90, de punta a punta.** ✅ La aceptación está
+cumplida: **un sketch con `Servo.write(90)` mueve el servo en la vista 3D** (y
+en la 2D).
+
+- **La librería `Servo`, en el compilador**: `#include <Servo.h>` deja de ser
+  «la biblioteca aún no está». `Servo brazo;` no declara una variable: pide un
+  **mando** al motor (`rt.servoNew()`), y `attach(p)`, `write(g)`,
+  `writeMicroseconds(µs)`, `read()` y `detach()` se compilan contra él. Un
+  método que no existe se dice con su nombre, y un `Servo` no puede ser array
+  ni llevar valor.
+  - **La trampa**: el cuerpo de una función se genera antes que las
+    declaraciones de arriba, así que `setup()` con `brazo.attach(9)` caía en
+    «undefined no tiene el método attach». Los servos se apuntan en un repaso
+    previo del programa.
+  - **Y el nombre**: en el sketch es `brazo`, en el JavaScript generado
+    `sv_brazo`; hay que resolver el símbolo o el método se compila contra un
+    nombre que no existe.
+- **El modelo**: cada mando guarda en qué pata está y cuánto gira, con el
+  margen del SG90 —544 µs son 0° y 2400 µs son 180°—, y los topes recortan
+  (`write(999)` es 180°). El pulso no se simula: el motor es de 1 y 0.
+- **La pieza** (`addServo`, `kind: 'servo'`): tres patas —1 GND, 2 V+, 3
+  señal—, en su columna a la derecha de los LED. En el 2D es un cuerpo azul con
+  su cuerno, que apunta a la izquierda en 0°, arriba en 90° y a la derecha en
+  180°; en el 3D, el cuerpo con sus pestañas, el eje y el cuerno.
+- **De dónde sale el ángulo**: del `Servo` del sketch que esté atado a una pata
+  cuya red sea la de la señal del servo. Sin `attach()` o sin cablear, se queda
+  en los 90° de fábrica.
+- **Dos cosas que costaron**: el rótulo de las patas iba encima del círculo y
+  **se comía el clic** (no se podía cablear; se arregla con
+  `pointer-events:none`), y el servo no escribe patas, así que **nadie pedía el
+  repintado** y el cuerno se quedaba clavado: ahora el motor tiene un aviso
+  `io.touch()` para eso.
+- **Pruebas**: `servo.test.js` **11** (compilador y motor) · `t-servo.cjs` **10**
+  (en Chrome: la pieza se añade, se cablea, el sketch compila, el ángulo recorre
+  0° y 180° y el 3D la monta).
+
+**Lo que queda de N-08**, y por qué no está: las otras seis piezas piden lo
+mismo otra vez —modelo en el motor, pieza en el 2D y en el 3D y su prueba—, y
+dos de ellas (HC-SR04 y DHT11) necesitan además **un deslizador** para que el
+alumno diga «hay un obstáculo a 30 cm» o «hace 24 °C». Es la misma tarea
+repetida seis veces, no una sola: por eso va por piezas y no de golpe.
 
 ### N-12 · Aula sin servidor
 

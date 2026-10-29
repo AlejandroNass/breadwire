@@ -44,6 +44,11 @@ const STEP_US = 1;
    la simulación va más lenta que el tiempo real (y se dice). */
 const FRAME_STEPS = 60000;
 
+/* El margen del SG90: 544 µs son 0° y 2400 µs son 180°. Los servos de
+   hobby aceptan 500–2500, pero el fabricante de este da estos. */
+const SERVO_MIN_US = 544;
+const SERVO_MAX_US = 2400;
+
 /* Mensajes como CLAVE con huecos, igual que los del compilador: el IDE
    los traduce con `t(clave, huecos)`. */
 const fillMsg = (key, params) => String(key).replace(/\{(\w+)\}/g, (m, k) => (params && params[k] !== undefined ? String(params[k]) : m));
@@ -134,6 +139,9 @@ export function createMcu(compiled, io = {}, opts = {}) {
        ATmega328P—; en el ESP32 y la Pico cualquier GPIO interrumpe y
        `digitalPinToInterrupt(p)` devuelve la propia pata. La tabla va por
        NÚMERO DE INTERRUPCIÓN y cada entrada guarda a qué pata mira. */
+    /* Un mando por cada `Servo` del sketch: en qué pata está y cuánto gira.
+       Lo lee el montaje para mover el cuerno del servo que toque. */
+    servos: [],
     irq: new Map(),                      /* nº → { fn, mode, pin } */
     irqPrev: new Map(),                  /* nº → último nivel leído */
     irqPending: new Set(),               /* nº con una ISR esperando */
@@ -160,6 +168,9 @@ export function createMcu(compiled, io = {}, opts = {}) {
 
   const wr = (pin, level) => { if (io.write) io.write(pin, level ? 1 : 0); };
   const rd = pin => (io.read ? (io.read(pin) ? 1 : 0) : 0);
+  /* Aviso de «esto ha cambiado y hay que repintar». Las escrituras de pata
+     ya lo hacen solas; el servo no toca ninguna pata, así que lo pide. */
+  const touch = () => { if (io.touch) io.touch(); };
 
   const pinOk = (p, what) => {
     if (!(p >= 0 && p < N_IO) || !B.exists.has(p)) {
@@ -366,6 +377,41 @@ export function createMcu(compiled, io = {}, opts = {}) {
       mcu.irqPending.delete(n);
     },
     detachInterrupt(n) { mcu.irq.delete(n); mcu.irqPrev.delete(n); mcu.irqPending.delete(n); },
+
+    /* --- Servo (plan 06 · N-08) ---
+       La librería `Servo` de Arduino, reducida a lo que hace: un mando por
+       servo que sabe en qué pata está y cuánto gira. El pulso no se simula
+       (el motor es de 1 y 0); lo que se guarda es el ángulo, que es lo que
+       la vista necesita para mover el cuerno. Los valores del SG90: 544 µs
+       a 0°, 2400 µs a 180°, que es el margen que anuncia el fabricante. */
+    servoNew() {
+      const h = { id: mcu.servos.length, pin: null, deg: 90, us: 1500 };
+      mcu.servos.push(h);
+      return h;
+    },
+    servoAttach(h, pin) {
+      if (!h) return;
+      h.pin = pin | 0;
+      /* Como la librería: la pata pasa a salida y el servo se queda ahí. */
+      wr(pin | 0, 0);
+      mcu.mode[pin | 0] = 1;
+    },
+    servoWrite(h, deg) {
+      if (!h) return;
+      const d = Math.max(0, Math.min(180, Math.round(deg)));
+      h.deg = d;
+      h.us = SERVO_MIN_US + Math.round((d * (SERVO_MAX_US - SERVO_MIN_US)) / 180);
+      touch();
+    },
+    servoWriteMicroseconds(h, us) {
+      if (!h) return;
+      const u = Math.max(SERVO_MIN_US, Math.min(SERVO_MAX_US, Math.round(us)));
+      h.us = u;
+      h.deg = Math.round(((u - SERVO_MIN_US) * 180) / (SERVO_MAX_US - SERVO_MIN_US));
+      touch();
+    },
+    servoRead(h) { return h ? h.deg : 0; },
+    servoDetach(h) { if (h) { h.pin = null; touch(); } },
     interrupts() { mcu.irqOn = true; },
     noInterrupts() { mcu.irqOn = false; },
     /* random() de avr-libc es un generador de Park–Miller; con la misma
@@ -527,6 +573,8 @@ export function createMcu(compiled, io = {}, opts = {}) {
     mcu.mode.fill(0); mcu.out.fill(0); mcu.pwm.fill(-1);
     for (const p of [...mcu.tones.keys()]) stopTone(p);
     mcu.irq.clear(); mcu.irqPrev.clear(); mcu.irqPending.clear();
+    /* Los manejadores se vuelven a crear al reconstruir el programa. */
+    mcu.servos.length = 0;
     mcu.irqOn = true; mcu.inIsr = false;
     mcu.serialOn = false; mcu.serialIn = ''; mcu.serialOut = ''; mcu.txBlink = 0;
     mcu.rnd = 1;

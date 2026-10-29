@@ -216,7 +216,7 @@ al recargar; mientras el montaje sea la traducción automática, la clave se bor
 ## 7. Calidad
 
 ```
-node tools/test.js                                    102 suites · 1 926 ok  (1 229 s)
+node tools/test.js                                    103 suites · 1 937 ok  (1 204 s)
 node tools/test.js --fast                             91 suites · 1 822 ok  (96 s)
 ```
 
@@ -387,7 +387,7 @@ página se desborda, ningún botón baja de 40 px en el lado corto, el pellizco 
 dos dedos hace zoom y un dedo arrastra la vista —los dos gestos se miden por lo
 que se ve (`#zoomLevel` y el `transform` del lienzo), no por un global—.
 
-Las 87 sondas de Chrome se lanzan de una vez con `node tools/run-probes.cjs`
+Las 88 sondas de Chrome se lanzan de una vez con `node tools/run-probes.cjs`
 (y con `--dist`, cuatro más contra el paquete):
 cada una declara si quiere el **host** o la **página** en `BW_URL`, el lanzador
 levanta sólo los servidores que hacen falta (3000 y, con `--dist`, 3110 para
@@ -528,8 +528,8 @@ programa.
 
 **Esta es la beta funcional: `1.0.0-beta.4`.** Los cuatro entornos hacen lo que
 dicen que hacen y está comprobado función por función
-(`docs/VERIFICACION-2026-10-26.md`): **102 suites · 1 926 comprobaciones**,
-**87 sondas de Chrome** (+5 del paquete), **12 páginas sin un error de consola**
+(`docs/VERIFICACION-2026-10-26.md`): **103 suites · 1 937 comprobaciones**,
+**88 sondas de Chrome** (+5 del paquete), **12 páginas sin un error de consola**
 y **`dist/` idéntico al árbol** (272 ficheros, 0 fallos). El árbol se queda en
 **31 MB** con lo que la aplicación necesita y nada más.
 
@@ -592,8 +592,8 @@ integrado y el MNA con tensiones de verdad.
 node tools/audit-integrity.cjs    # import, símbolos, referencias y rutas
 node tools/audit-catalog.cjs      # las 119 piezas, los 58 menús, los dos diccionarios
 node tools/audit-pages.cjs        # las 12 páginas en Chrome, consola limpia
-node tools/test.js                # 102 suites (--fast deja fuera las tres lentas)
-node tools/run-probes.cjs         # 87 sondas de Chrome (usa -v para ver todo)
+node tools/test.js                # 103 suites (--fast deja fuera las tres lentas)
+node tools/run-probes.cjs         # 88 sondas de Chrome (usa -v para ver todo)
 node tools/build-deploy.js --keep # regenera dist/
 node tools/audit-dist.cjs         # dist/ contra el árbol, con las reglas del build
 node tools/coverage-map.cjs       # qué módulos de js/ no ejecuta ninguna suite
@@ -620,8 +620,8 @@ integrado y el MNA con tensiones de verdad.
 node tools/audit-integrity.cjs    # import, símbolos, referencias y rutas
 node tools/audit-catalog.cjs      # las 119 piezas, los 58 menús, los dos diccionarios
 node tools/audit-pages.cjs        # las 12 páginas en Chrome, consola limpia
-node tools/test.js                # 102 suites (--fast deja fuera las tres lentas)
-node tools/run-probes.cjs         # 87 sondas de Chrome (usa -v para ver todo)
+node tools/test.js                # 103 suites (--fast deja fuera las tres lentas)
+node tools/run-probes.cjs         # 88 sondas de Chrome (usa -v para ver todo)
 node tools/build-deploy.js --keep # regenera dist/
 node tools/audit-dist.cjs         # dist/ contra el árbol, con las reglas del build
 node tools/coverage-map.cjs       # qué módulos de js/ no ejecuta ninguna suite

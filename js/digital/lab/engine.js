@@ -376,6 +376,15 @@ export function addLed(lab, name) {
   return comp;
 }
 
+/* Servo SG90 (plan 06 · N-08). Tres patas —1 GND, 2 V+, 3 señal— y un
+   cuerno que gira. El pulso no se simula: lo que se guarda es el ángulo que
+   manda el `Servo` del sketch, que es lo que la vista necesita. */
+export function addServo(lab, name) {
+  const comp = { id: nextId(lab, 'SV'), kind: 'servo', name: name || null };
+  lab.comps.push(comp);
+  return comp;
+}
+
 export function addClock(lab, hz = 1) {
   const comp = { id: nextId(lab, 'CLK'), kind: 'clock', hz, value: 0 };
   lab.comps.push(comp);
@@ -1198,9 +1207,10 @@ export function labToBoard(lab, values) {
   const switches = [];
   const leds = [];
   const displays = [];
+  const servos = [];
   const terms = new Map();
   const points = new Map();
-  let swSlot = 0, ledSlot = 0, dsSlot = 0;
+  let swSlot = 0, ledSlot = 0, dsSlot = 0, svSlot = 0;
 
   /* Reparto de las tiras antes de recorrer nada: hace falta saber cuántas
      piezas hay en total para que el paso y las columnas salgan bien. */
@@ -1272,6 +1282,19 @@ export function labToBoard(lab, values) {
       leds.push(item);
       terms.set(c.id + ':1', { kind: 'part', part: 'led', comp: c.id, item });
       ledSlot++;
+    } else if (c.kind === 'servo') {
+      /* Tres patas: 1 GND, 2 V+, 3 señal. El ángulo no sale de la red —el
+         pulso no se simula— sino del `Servo` del sketch que esté atado a la
+         pata donde va la señal; se rellena más abajo. */
+      const sig = lab.netOf ? lab.netOf(c.id, 3) : null;
+      /* El alto va aquí y no en la vista: el 3D puede dibujar el montaje sin
+         que el 2D se haya abierto nunca. */
+      const item = { comp: c.id, name: c.name || c.id, index: svSlot, net: sig, angle: 90, y: 46 + svSlot * 62 };
+      servos.push(item);
+      for (const p of [1, 2, 3]) {
+        terms.set(c.id + ':' + p, { kind: 'part', part: 'servo', comp: c.id, item, pin: p });
+      }
+      svSlot++;
     } else if (c.kind === 'display') {
       /* Ocho patas de entrada. `segs` sale ya resuelto a «encendido»:
          sin cable el segmento está apagado, y con `activeLow` (el 7447)
@@ -1330,6 +1353,20 @@ export function labToBoard(lab, values) {
       terms.set(c.id + ':' + p, { kind: 'part', part: 'mcu', comp: c.id, item, pin: p });
     }
     mcus.push(item);
+  }
+
+  /* El ángulo de cada servo lo manda el sketch: se busca el `Servo` de cada
+     micro que esté atado a una pata cuya red sea la de la señal del servo.
+     Sin `attach()` —o con el servo sin cablear— se queda en 90°, que es
+     donde lo deja la librería al nacer. */
+  for (const c of lab.comps) {
+    if (c.kind !== 'mcu' || !c._mcu || !c._mcu.servos) continue;
+    for (const h of c._mcu.servos) {
+      if (h.pin == null || !servos.length) continue;
+      const net = lab.netOf ? lab.netOf(c.id, h.pin + 1) : null;
+      if (!net) continue;
+      for (const sv of servos) if (sv.net === net) sv.angle = h.deg;
+    }
   }
 
   const point = e => {
@@ -1409,6 +1446,7 @@ export function labToBoard(lab, values) {
     switches,
     leds,
     displays,
+    servos,
     mcus,
     wires,
     buses,

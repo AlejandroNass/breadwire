@@ -5,6 +5,34 @@ detallado —qué hace cada entorno, qué está probado, qué falta y qué está
 roto— está en **`planes/ESTADO.md`**; cómo funciona por dentro, en
 `docs/PROYECTO.md`; las reglas para tocar el código, en `AGENTS.md`.
 
+## 29 de octubre de 2026 · el servo ya se mueve (plan 06 · N-08)
+
+Un sketch con `#include <Servo.h>` no compilaba: el simulador contestaba «la
+biblioteca «Servo.h» aún no está». Ahora compila, corre y **mueve un servo que
+está en la placa**.
+
+- **La librería `Servo`**: `Servo brazo;` no declara una variable, pide un mando
+  al motor. `attach(pata)`, `write(grados)`, `writeMicroseconds(µs)`, `read()` y
+  `detach()` se compilan contra él, con los topes del SG90 (544 µs son 0°,
+  2400 µs son 180°) y lo que se sale recortado.
+- **La pieza**: un servo de tres patas —GND, V+ y señal— que se añade desde la
+  barra, se cablea como cualquier otra y aparece a la derecha de la placa. En el
+  2D es un cuerpo azul con su cuerno; en el 3D, el cuerpo con sus pestañas, el
+  eje y el cuerno, y **gira con lo que diga el sketch**.
+- **De dónde sale el ángulo**: del `Servo` que esté atado a la pata donde va la
+  señal del servo. Sin `attach()` o sin cablear se queda en los 90° de fábrica,
+  que es lo que hace la librería de verdad.
+- **Dos cosas que costaron**: el rótulo de las patas iba encima del círculo y se
+  comía el clic —no se podía cablear—, y el servo no escribe patas, así que
+  nadie pedía repintar y el cuerno se quedaba clavado en la primera posición.
+
+Quedan seis piezas del plan (HC-SR04, DHT11, LCD, WS2812, LDR y potenciómetro);
+cada una pide lo mismo otra vez, y dos necesitan además un deslizador para que
+el alumno diga qué mide el sensor.
+
+Pruebas: `servo.test.js` 11 · `t-servo` 10 (en Chrome: se añade, se cablea, el
+sketch compila y el ángulo recorre 0° y 180°).
+
 ## 29 de octubre de 2026 · cada placa se dibuja como es (plan 06 · N-07)
 
 El selector de placa llevaba dos días funcionando por dentro: se elegía ESP32,

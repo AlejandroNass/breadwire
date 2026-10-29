@@ -54,6 +54,12 @@ export function attachMcu(labOf, comp0, hooks = {}) {
       resolve();
     },
     read: p => mcuReadPin(getLab(), compOf(), p),
+    /* El servo no escribe patas: pide el repintado él mismo, o el cuerno se
+       quedaría clavado hasta la siguiente escritura de una pata. */
+    touch() {
+      if (quiet) { dirty = true; return; }
+      resolve();
+    },
     mode() {
       if (quiet) { dirty = true; return; }
       resolve();

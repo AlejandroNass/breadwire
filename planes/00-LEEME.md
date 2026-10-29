@@ -82,8 +82,8 @@ abierto de cada uno está en `ESTADO.md` §5.
 - i18n: **todo texto visible nuevo necesita clave** en `DICT.en`
   (`js/i18n.js`) **y** en `js/i18n-ja.js`. La clave es la cadena española
   exacta, literal. `DEFAULT_LANG = 'en'`. Lo vigila `tools/t-i18n-scan.cjs`.
-- Pruebas: `node tools/test.js` (**102 suites · 1 926 ok · 0 fallos · 1 229 s**) y
-  `--fast` (**99 · 1 916 · 108 s**). Sondas: `node tools/run-probes.cjs` (87
+- Pruebas: `node tools/test.js` (**103 suites · 1 937 ok · 0 fallos · 1 204 s**) y
+  `--fast` (**100 · 1 927 · 108 s**). Sondas: `node tools/run-probes.cjs` (88
   activas; `--dist` añade las 5 del paquete). Una sonda suelta se lanza con
   `node tools/t-algo.cjs`, con el servidor en el 3000.
 - Reglas de la casa en `AGENTS.md`: copia en `backup/<fecha>-<motivo>/` antes
