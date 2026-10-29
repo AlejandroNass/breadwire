@@ -98,8 +98,8 @@ muestra el circuito y el almacén del visitante queda intacto.
 **Estado: ❌ sin empezar, y a propósito.** Es la tarea más grande de las que
 quedan y el propio plan la ponía a largo plazo, después de R4 (que ya está).
 
-Hay base escrita en `js/pcb/board.js` (138 líneas, **sin conectar ni probar**,
-ver `ESTADO.md` §2): huellas THT (axial, LED, TO-92, DIP-8/14/16, pulsador),
+Hay base escrita en `js/pcb/board.js` (138 líneas, **sin conectar** y **ya con
+prueba** desde el 29 oct: `pcb-board.test.js` 12, ver `ESTADO.md` §2): huellas THT (axial, LED, TO-92, DIP-8/14/16, pulsador),
 colocación en rejilla, ratsnest por árbol mínimo de cada red, cruces contados
 como puentes necesarios a una cara y una vista SVG.
 

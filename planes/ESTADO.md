@@ -32,7 +32,7 @@ manda el código y se anota.
 | Qué | Cuánto | Cómo se mide |
 | --- | --- | --- |
 | Páginas | **12** | `ls *.html` |
-| Suites | **94 · 1 832 comprobaciones · 0 fallos** | `node tools/test.js` (~11 min; `modules` sola tarda ~7 min) |
+| Suites | **95 · 1 844 comprobaciones · 0 fallos** | `node tools/test.js` (~11 min; `modules` sola tarda ~7 min) |
 | Sondas de navegador | **86 activas** (+5 de `dist/`) · última pasada completa el 28: **87/90 en verde, 1 127 comprobaciones, 3 458 s** · quedan dos rojos y los dos son la portada nueva: `t-visual` (sólo `home` y `home-menu`, las seis pantallas de la app están a 0,00 %) y `t-mobile` | `node tools/run-probes.cjs --dist` (≈58 min) |
 | Paquete publicado | **265 ficheros** | `find dist -type f \| wc -l` |
 | Integrados del entorno digital | **119** con símbolo propio | `LAB_CHIPS` |
@@ -41,7 +41,7 @@ manda el código y se anota.
 | Piezas con ficha técnica | **16** | `js/parts/catalog.json` |
 | Lecciones | **1** (ley de Ohm, en tres entornos) | `ejemplos/lecciones/index.json` |
 
-`node tools/test.js --fast` (sin las tres suites lentas) da **91 · 1 822 ok** en
+`node tools/test.js --fast` (sin las tres suites lentas) da **92 · 1 834 ok** en
 96 s.
 
 ### Qué funciona hoy en producción
@@ -161,11 +161,11 @@ no está en esta tabla.
 ## 2. Bases: código escrito que todavía no usa nadie
 
 **Esto es lo más importante que hay que saber antes de seguir.** Hay ocho
-módulos escritos que **ninguna página carga**. Tres de ellos sí los ejecuta una
+módulos escritos que **ninguna página carga**. Cuatro de ellos sí los ejecuta una
 prueba —`js/digital/translate.js` en `analyze.test.js`, `js/digital/sim.js` en
-`digital.test.js` y `js/classpack.js` en `classpack.test.js`, este último desde
-el 28 oct—, así que al menos se sabe que no revientan; a los otros cinco no los
-toca nadie. No están «medio hechos»: están escritos y sin conectar. La tentación
+`digital.test.js`, `js/classpack.js` en `classpack.test.js` (28 oct) y
+`js/pcb/board.js` en `pcb-board.test.js` (29 oct)—, así que al menos se sabe
+que no revientan; a los otros cuatro no los toca nadie. No están «medio hechos»: están escritos y sin conectar. La tentación
 es contarlos como avance; en realidad son deuda.
 
 Se comprobó con `grep` sobre `*.html`: cero referencias desde las páginas.
@@ -173,7 +173,7 @@ Se comprobó con `grep` sobre `*.html`: cero referencias desde las páginas.
 | Módulo | Líneas | Qué dice hacer | Qué le falta |
 | --- | --- | --- | --- |
 | `js/classpack.js` | 63 | Paquete de clase (retos + instrucciones), resultado del alumno y hoja del profesor | Las tres pantallas. **Ya tiene prueba**: `classpack.test.js` 11 |
-| `js/pcb/board.js` | 138 | Huellas THT, colocación en rejilla, ratsnest (árbol mínimo por red), cruces = puentes, vista SVG | Enrutador, reglas de diseño, Gerber/KiCad, pantalla; **y una prueba** |
+| `js/pcb/board.js` | 138 | Huellas THT, colocación en rejilla, ratsnest (árbol mínimo por red), cruces = puentes, vista SVG | Enrutador, reglas de diseño, Gerber/KiCad y pantalla. **Ya tiene prueba**: `pcb-board.test.js` 12 |
 | `js/auth/community.js` | 69 | Denuncias, clases, tareas y entregas contra Supabase | El SQL **no está aplicado** (§4) y no hay pantallas; **y una prueba** |
 | `js/digital/arduino/upload.js` | 50 | Detección de Web Serial y apertura del puerto | **No se conecta a propósito**: para flashear hace falta un compilador nativo (`arduino-cli` o `avr-gcc` en WebAssembly) y el de breadwire produce JavaScript, no código máquina. Conectarlo hoy sería un botón que no puede hacer su trabajo. Mientras tanto, el `.ino` se descarga y lo sube cada uno (§1.1, 06 · N-09) |
 | `js/digital/netlist.js` | 232 | Modelo de netlist del entorno digital | Nada lo importa: isla |
@@ -411,6 +411,20 @@ no se pierde cobertura.
 ---
 
 ## 7. Registro de cambios
+
+- **2026-10-29 (madrugada, 3)**: **la base de la placa (R5) tiene prueba.**
+  `js/pcb/board.js` eran 138 líneas que no ejecutaba nadie —ninguna página lo
+  carga—, así que nadie sabía si funcionaban. `pcb-board.test.js` **12 ok**:
+  huellas con taladro y tamaño, los DIP con una pata por pad y en dos filas,
+  colocación en rejilla con los pads en absoluto y su red sacada del netlist,
+  lo que no tiene huella apartado en `skipped`, el ratsnest por **árbol
+  mínimo** (no por el orden de la lista), los cruces sólo entre redes distintas
+  y no los que comparten extremo, y el SVG con dos círculos por pad, una línea
+  por tramo y la referencia de cada pieza.
+  **Lo que salió fue una expectativa mía mal, no un fallo del módulo**: la placa
+  no reserva columnas vacías —una pieza ocupa una, cuatro llenan la fila y la
+  quinta abre fila—. Es lo razonable, y ahora está escrito en la prueba en vez
+  de en la cabeza de quien lo escribió.
 
 - **2026-10-29 (madrugada, 2)**: **las cuatro auditorías, pasadas y en verde.**
   `audit-integrity` **0 fallos** (188 módulos, 490 `import`, 1 151 símbolos; los

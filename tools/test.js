@@ -91,6 +91,7 @@ const SUITES = [
   { file: 'lessons.test.js' },
   { file: 'catalog.test.js' },
   { file: 'classpack.test.js' },
+  { file: 'pcb-board.test.js' },
   { file: 'estado.test.js' },
   { file: 'limits.test.js' },
   { file: 'status-text.test.js' },
