@@ -1,5 +1,5 @@
 /* ============================================================
-   breadwire · cabecera compartida de los tres entornos
+   breadwire · cabecera compartida de los entornos
    ------------------------------------------------------------
    El programa tiene tres formas de trabajar:
 

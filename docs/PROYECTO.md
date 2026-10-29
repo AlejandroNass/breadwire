@@ -6,7 +6,7 @@ es beta, cómo se comprueba y qué queda pendiente.
 - Fecha de esta revisión: **26 de octubre de 2026**
 - Versión: **1.0.0-beta.4** (beta funcional, verificada función por función) —
   cambios de cada versión en `CHANGELOG.md`; el informe de la verificación, en
-  `docs/VERIFICACION-2026-10-26.md`
+  `docs/historia/VERIFICACION-2026-10-26.md`; lo que hay hoy, en `planes/ESTADO.md`, y lo que falta, en `planes/PLAN.md`
 - Para el flujo interno (módulo a módulo, con diagramas): `docs/DIAGRAMA-FLUJO.md`
 - Para poner en marcha (o arreglar) el login desde los paneles de Google,
   Supabase y Vercel: `docs/CUENTA-Y-NUBE.md`
@@ -22,7 +22,7 @@ pasarlos, y te lo enseña en 2D y en 3D con la placa real. No es un simulador
 gráfico: el resultado es un montaje físico, con longitudes de cable y colores
 coherentes.
 
-Alrededor de eso hay tres entornos que comparten tema, idioma y configuración:
+Alrededor de eso hay cuatro entornos que comparten tema, idioma y configuración:
 
 | Entorno | Página | Qué hace | Estado |
 | --- | --- | --- | --- |
@@ -110,9 +110,11 @@ fuente de 1 mA → 1 V, isla flotante tolerada.
 - **Simulación**: niveles lógicos con reloj, osciloscopio y analizador de
   señales, vectores de prueba, registro. El análisis eléctrico es
   **estimado** (§8), no MNA.
-- **Arduino Uno**: compilador propio del C++ de un sketch, micro con reloj
-  virtual, IDE con monitor serie y trazador, bloques (Blockly). Lo que
-  admite está en `docs/ARDUINO-COMPAT.md`.
+- **Arduino**: compilador propio del C++ de un sketch, micro con reloj virtual,
+  IDE con monitor serie, trazador y bloques (Blockly). **Tres placas** —Uno,
+  ESP32 y Pico—, cada una dibujada como es, y **seis piezas con modelo**
+  (servo SG90, HC-SR04, potenciómetro, LDR, DHT11 y LCD 16×2 por I²C; falta la
+  tira WS2812). Lo que admite el compilador está en `docs/ARDUINO-COMPAT.md`.
 - **Exportar**: VHDL, tabla en CSV, imágenes (SVG/PNG/PDF), proyecto
   `.breadwire.json` (formato en `docs/FORMATO-PROYECTO.md` y
   `formato/proyecto.schema.json`).
@@ -216,20 +218,20 @@ al recargar; mientras el montaje sea la traducción automática, la clave se bor
 ## 7. Calidad
 
 ```
-node tools/test.js                                    103 suites · 1 937 ok  (1 204 s)
-node tools/test.js --fast                             91 suites · 1 822 ok  (96 s)
+node tools/test.js                                    107 suites · 1 982 ok  (1 026 s)
+node tools/test.js --fast                             104 suites · 1 972 ok  (98 s)
 ```
 
-Las dos cifras son de la pasada del 28 de octubre. La diferencia son las
-**tres suites lentas** —`modules` (~7 min), `multiboard` y
+Las dos cifras son de la pasada del 29 de octubre. La diferencia son las
+**tres suites lentas** —`modules` (~12 min), `multiboard` y
 `translator-golden`, que traduce 60 circuitos para vigilar que el traductor no
-cambie—: `--fast` las deja fuera y se queda en 91 suites y 1 822
-comprobaciones. Trece de las 94 necesitan `--experimental-vm-modules` porque
+cambie—: `--fast` las deja fuera y se queda en 104 suites y 1 972
+comprobaciones. Trece de las 107 necesitan `--experimental-vm-modules` porque
 levantan un DOM falso con `vm`; `tools/test.js` ya se lo pasa a las que lo
 piden.
 
 `tools/test.js` es el «npm test» del proyecto (no hay `package.json` a
-propósito): un proceso por suite, `--fast` deja fuera las dos lentas, `--list`
+propósito): un proceso por suite, `--fast` deja fuera las tres lentas, `--list`
 enseña el registro y un filtro por texto ejecuta sólo las que encajen. Lo que
 hay dentro, suite a suite:
 
@@ -326,7 +328,7 @@ nunca, así que cualquier trozo de la app que esperase un fotograma se quedaba
 esperando). `BW_STUB_TIMERS=0` recupera el comportamiento mudo.
 
 Los textos se comprueban por los dos lados: `tests/i18n.test.js` mira las claves
-que pide el código y `node tools/t-i18n-scan.cjs` abre las once páginas en
+que pide el código y `node tools/t-i18n-scan.cjs` abre las doce páginas en
 Chrome y busca en el DOM lo que siga en otro idioma (con `BW_LANG=ja` o `es`).
 Así aparecieron las 42 etiquetas de pieza que no tenían clave, los títulos de los
 integrados del desplegable (se concatenaban sin traducir) y el «Let's build» de
@@ -376,7 +378,7 @@ siempre con tres piezas, que ocho quepan sin solaparse, que el paso no baje de
 cables.
 
 **Accesibilidad y móvil** (§4.37) tienen una sonda cada una.
-`node tools/t-a11y.cjs` (**13**) mide las once páginas: nombre accesible de cada
+`node tools/t-a11y.cjs` (**14**) mide las doce páginas: nombre accesible de cada
 control —contando los del panel de ajustes, que está cerrado—, barra de estado
 anunciada, contraste AA en `light`/`ivory`/`sepia` (4,5:1 el texto, 3:1 los
 iconos), anillo de foco al tabular de verdad, teclado del menú (el foco entra en
@@ -387,7 +389,7 @@ página se desborda, ningún botón baja de 40 px en el lado corto, el pellizco 
 dos dedos hace zoom y un dedo arrastra la vista —los dos gestos se miden por lo
 que se ve (`#zoomLevel` y el `transform` del lienzo), no por un global—.
 
-Las 88 sondas de Chrome se lanzan de una vez con `node tools/run-probes.cjs`
+Las 92 sondas de Chrome se lanzan de una vez con `node tools/run-probes.cjs`
 (y con `--dist`, cuatro más contra el paquete):
 cada una declara si quiere el **host** o la **página** en `BW_URL`, el lanzador
 levanta sólo los servidores que hacen falta (3000 y, con `--dist`, 3110 para
@@ -448,7 +450,7 @@ Comprobación del laboratorio en navegador real (19 oct):
 
 ### Copias
 
-- `backup/2026-10-17-pre-unificacion/` — antes de unificar los tres entornos.
+- `backup/2026-10-17-pre-unificacion/` — antes de unificar los entornos.
 - `backup/2026-10-17-post-pasos/` — versión actual, con `dist/` incluido.
 
 ### Publicación
@@ -503,9 +505,9 @@ se toca. Lo cerrado va detrás, en una lista corta.
 
 | Qué | Estado y por qué |
 | --- | --- |
-| El **7477** (decodificador BCD a 7 segmentos) | **Bloqueado, no es código.** No hay hoja de datos pública del 7477 ni vector propio, así que el modelo no se puede comprobar contra nada (P1-01, `planes/ESTADO.md` §3.1). Es la única pieza del catálogo que falta por esta razón |
-| **Las cuentas del dueño** | En producción la nube **ya funciona** (`0001_init.sql` aplicado, login con Google, claves en `supabase/cloud.json` que el build inyecta en `dist/`); lo que falta está en `planes/ESTADO.md` §3.1: aplicar **`0002_comunidad_y_clases.sql`**, el dominio, publicar la pantalla de consentimiento de Google, la revisión legal (L-16) y las claves del asistente (§4.40). En el repo `js/auth/config.js` va vacío a propósito: sin esos valores no se descarga el SDK y la app es local, y hay una sonda que lo comprueba |
-| **La isla digital**: `js/digital/{netlist,schematic,sim,translate}.js`, **713 líneas** | Ninguna página los carga: `translate.js` importa a los otros dos y a él no lo importa nadie. No es código muerto por descuido, es el resto de un camino que se sustituyó por `js/digital/lab/`. Sus suites pasan, así que no estorba; borrarlos se llevaría `tests/analyze.test.js` y parte de `tests/digital.test.js`. **Decisión pendiente del dueño** (ver §9 y `planes/ESTADO.md` §2) |
+| El **7477** (decodificador BCD a 7 segmentos) | **Bloqueado, no es código.** No hay hoja de datos pública del 7477 ni vector propio, así que el modelo no se puede comprobar contra nada (P1-01, `planes/PLAN.md` D-17). Es la única pieza del catálogo que falta por esta razón |
+| **Las cuentas del dueño** | En producción la nube **ya funciona** (`0001_init.sql` aplicado, login con Google, claves en `supabase/cloud.json` que el build inyecta en `dist/`); lo que falta está en `planes/PLAN.md` (decisiones del dueño): aplicar **`0002_comunidad_y_clases.sql`**, el dominio, publicar la pantalla de consentimiento de Google, la revisión legal (L-16) y las claves del asistente (§4.40). En el repo `js/auth/config.js` va vacío a propósito: sin esos valores no se descarga el SDK y la app es local, y hay una sonda que lo comprueba |
+| **La isla digital**: `js/digital/{netlist,schematic,sim,translate}.js`, **713 líneas** | Ninguna página los carga: `translate.js` importa a los otros dos y a él no lo importa nadie. No es código muerto por descuido, es el resto de un camino que se sustituyó por `js/digital/lab/`. Sus suites pasan, así que no estorba; borrarlos se llevaría `tests/analyze.test.js` y parte de `tests/digital.test.js`. **Decisión pendiente del dueño** (ver §9, `planes/ESTADO.md` §2 y `planes/PLAN.md` D-9) |
 | **13 nombres duplicados** entre el 3D en línea y `js/protoboard/` | Eran 18; los 5 que se podían unificar ya están (§4.14). Los 13 que quedan tienen su razón escrita y `node tools/dup-report.cjs --check` falla si aparece una copia nueva sin explicar |
 | **Herramientas modales** | Una herramienta con modo —empezar, ajustar, cerrar— en vez de un gesto suelto por acción. Hoy se arrastra de la paleta, el cable se tiende con `pendingPin` y lo demás va por menú contextual. **Se deja así a propósito:** el modo hace falta cuando no hay DOM donde colgar una paleta, y aquí la paleta está |
 | **El análisis es estimado, no MNA** | Un análisis nodal resolvería MNA con una descomposición LU; aquí el motor es de niveles lógicos y los modos Voltaje/Corriente pintan 0/5 V y la carga `nº entradas × IIH/IIL` (§4.29). **Decisión del 25 oct:** se trabaja en 1 y 0, y el osciloscopio de §4.44 lo dice en su chapa |
@@ -528,16 +530,16 @@ programa.
 
 **Esta es la beta funcional: `1.0.0-beta.4`.** Los cuatro entornos hacen lo que
 dicen que hacen y está comprobado función por función
-(`docs/VERIFICACION-2026-10-26.md`): **103 suites · 1 937 comprobaciones**,
-**88 sondas de Chrome** (+5 del paquete), **12 páginas sin un error de consola**
-y **`dist/` idéntico al árbol** (272 ficheros, 0 fallos). El árbol se queda en
+(`planes/ESTADO.md` §0): **107 suites · 1 982 comprobaciones**, **92 sondas de
+Chrome** (+5 del paquete), **12 páginas sin un error de consola** y **`dist/`
+regenerado por el build y vigilado por `audit-dist`**. El árbol se queda en
 **31 MB** con lo que la aplicación necesita y nada más.
 
 > **El estado al día y la lista de lo que falta viven en
 > `planes/ESTADO.md`**, no aquí. Este documento cuenta **cómo funciona** el
 > producto (§1–§7) y su historia (§4.x); lo que queda por hacer y lo que
 > depende del dueño se lee en `ESTADO.md` §3, y los diseños de lo que falta, en
-> los planes `03` a `09`. Si un número de este documento no cuadra con
+> `planes/PLAN.md`. Si un número de este documento no cuadra con
 > `ESTADO.md`, gana `ESTADO.md`, y si no cuadra con el código, gana el código.
 
 Lo que significa «beta» aquí, para que no se confunda con «a medias»: **el
@@ -548,20 +550,10 @@ fuera es lo que necesita una cuenta de Google, un dominio, un disco que no sea
 
 ### El orden, si se sigue
 
-1. **Cerrar lo del dueño** (`planes/ESTADO.md` §3.1): la copia fuera del disco,
-   la revisión legal de los dos textos, el dominio, publicar la pantalla de
-   consentimiento de Google y aplicar `0002_comunidad_y_clases.sql`. Es lo único
-   que separa «la app funciona» de «la app sirve para lo que se hizo».
-2. **Conectar las bases ya escritas** (`ESTADO.md` §2): nueve módulos con su
-   prueba y sin interfaz. Es el trabajo con mejor relación esfuerzo/valor del
-   proyecto, porque el código ya está.
-3. **Regenerar las referencias visuales** para que `t-visual` vuelva a verde
-   (`ESTADO.md` §4).
-4. **Decidir sobre las islas**: 713 líneas de `js/digital/` que ninguna página
-   carga. Borrarlas se lleva tres suites por delante; es decisión del dueño.
-5. **El 7477**, sólo si aparece una hoja de datos con la que comprobarlo. Si no,
-   se queda fuera y el catálogo sigue en 119 piezas.
-6. Después, los planes `03` a `09`, en el orden que fija `planes/00-LEEME.md`.
+Está en **`planes/PLAN.md`**, el único plan desde el 29 oct: fase 0 (subir los
+commits y commitear lo que falta), fase 1 (lo roto), las decisiones del dueño,
+lo empezado, el rendimiento, la nube, la interfaz grande, el asistente y el
+largo plazo. Aquí no se repite para que no vuelvan a contradecirse.
 
 ### Lo que ya no hay que hacer
 
@@ -592,8 +584,8 @@ integrado y el MNA con tensiones de verdad.
 node tools/audit-integrity.cjs    # import, símbolos, referencias y rutas
 node tools/audit-catalog.cjs      # las 119 piezas, los 58 menús, los dos diccionarios
 node tools/audit-pages.cjs        # las 12 páginas en Chrome, consola limpia
-node tools/test.js                # 103 suites (--fast deja fuera las tres lentas)
-node tools/run-probes.cjs         # 88 sondas de Chrome (usa -v para ver todo)
+node tools/test.js                # 107 suites (--fast deja fuera las tres lentas)
+node tools/run-probes.cjs         # 92 sondas de Chrome (usa -v para ver todo)
 node tools/build-deploy.js --keep # regenera dist/
 node tools/audit-dist.cjs         # dist/ contra el árbol, con las reglas del build
 node tools/coverage-map.cjs       # qué módulos de js/ no ejecuta ninguna suite
@@ -620,8 +612,8 @@ integrado y el MNA con tensiones de verdad.
 node tools/audit-integrity.cjs    # import, símbolos, referencias y rutas
 node tools/audit-catalog.cjs      # las 119 piezas, los 58 menús, los dos diccionarios
 node tools/audit-pages.cjs        # las 12 páginas en Chrome, consola limpia
-node tools/test.js                # 103 suites (--fast deja fuera las tres lentas)
-node tools/run-probes.cjs         # 88 sondas de Chrome (usa -v para ver todo)
+node tools/test.js                # 107 suites (--fast deja fuera las tres lentas)
+node tools/run-probes.cjs         # 92 sondas de Chrome (usa -v para ver todo)
 node tools/build-deploy.js --keep # regenera dist/
 node tools/audit-dist.cjs         # dist/ contra el árbol, con las reglas del build
 node tools/coverage-map.cjs       # qué módulos de js/ no ejecuta ninguna suite

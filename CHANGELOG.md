@@ -5,6 +5,21 @@ detallado —qué hace cada entorno, qué está probado, qué falta y qué está
 roto— está en **`planes/ESTADO.md`**; cómo funciona por dentro, en
 `docs/PROYECTO.md`; las reglas para tocar el código, en `AGENTS.md`.
 
+## 29 de octubre de 2026 · los documentos cuentan lo que hay (PLAN 1.5)
+
+`docs/PROYECTO.md` iba por detrás del producto: decía **103 suites y 88 sondas**
+cuando hay 107 y 92, hablaba de «las once páginas» (son doce), de un solo
+Arduino Uno (son tres placas y seis piezas con modelo) y mandaba los diseños de
+lo que falta «a los planes `03` a `09`», que desde hoy no existen: todo está en
+`planes/PLAN.md`.
+
+También se corrigió el comentario de `js/shell.js`, que hablaba de tres
+entornos. Lo que queda de la frase vieja en el árbol es historia —`CHANGELOG`,
+`docs/historia/`, la memoria de trabajo— o textos de la portada, que son de otra
+mano y quedan avisados en `COORDINACION` §6.
+
+Pruebas: `estado.test.js` 6 · `--fast` 104/104 · 1 979.
+
 ## 29 de octubre de 2026 · ningún texto visible se queda sin traducir (PLAN 1.2)
 
 El barrido de idiomas marcaba un texto: el `aria-label` del deslizador del
