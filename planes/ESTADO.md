@@ -32,7 +32,7 @@ manda el código y se anota.
 | Qué | Cuánto | Cómo se mide |
 | --- | --- | --- |
 | Páginas | **12** | `ls *.html` |
-| Suites | **98 · 1 871 comprobaciones · 0 fallos** | `node tools/test.js` (~11 min; `modules` sola tarda ~7 min) |
+| Suites | **99 · 1 884 comprobaciones · 0 fallos** | `node tools/test.js` (~11 min; `modules` sola tarda ~7 min) |
 | Sondas de navegador | **86 activas** (+5 de `dist/`) · última pasada completa el 28: **87/90 en verde, 1 127 comprobaciones, 3 458 s** · quedan dos rojos y los dos son la portada nueva: `t-visual` (sólo `home` y `home-menu`, las seis pantallas de la app están a 0,00 %) y `t-mobile` | `node tools/run-probes.cjs --dist` (≈58 min) |
 | Paquete publicado | **265 ficheros** | `find dist -type f \| wc -l` |
 | Integrados del entorno digital | **119** con símbolo propio | `LAB_CHIPS` |
@@ -152,7 +152,7 @@ no está en esta tabla.
 | Servidor de desarrollo sin dependencias | `tools/serve.js` (`PORT=3000 node tools/serve.js`) |
 | Paquete de publicación con ofuscación opcional, **minificación** de `js/` y `css/` (3 364 → 1 933 KB), nube inyectada y **la versión del despliegue en las URLs** de `css/` y `js/` (`?v=bw-…`, lo que permite servirlas un año con `immutable`) | `tools/build-deploy.js`, `tools/asset-version.cjs` | **`t-cache` 7 · `t-dist-pages` 24** (sondas de `dist/`) |
 | **Este documento se comprueba solo**: cada `*.test.js` y cada sonda que cita §1–§2 existe **y lo lanza un lanzador**, y lo que apuntan las dos tablas existe. Es el guardián de los tres huérfanos que aparecieron en dos noches | `tests/estado.test.js` | **`estado.test.js` 6** |
-| **Mapa de lo que ninguna suite ejecuta**: corre la batería con la cobertura de V8 y lista los módulos de `js/` que no toca ninguna prueba. Con la batería completa, **147 de 188**; los 41 que quedan son casi todos la capa de DOM, que se prueba con las 86 sondas y no con suites | `tools/coverage-map.cjs` | `--all` 147/188 · `--fast` 116/188 |
+| **Mapa de lo que ninguna suite ejecuta**: corre la batería con la cobertura de V8 y lista los módulos de `js/` que no toca ninguna prueba. Con la batería completa, **147 de 188** medidos el 29 oct (con la suite de `circuitos` son algunos más); los que quedan son casi todos la capa de DOM, que se prueba con las 86 sondas y no con suites | `tools/coverage-map.cjs` | `--all` 147/188 · `--fast` 116/188 |
 | Lanzador de sondas que comprueba que el servidor del 3000 es de hoy | `tools/run-probes.cjs` |
 | Vigilancia de duplicados | `tools/dup-report.cjs --check` |
 | Reglas de la casa (cabecera = marca + tuerca, no decir de dónde salió el material, copia antes de algo estructural) | `AGENTS.md` |
@@ -415,6 +415,22 @@ no se pierde cobertura.
 ---
 
 ## 7. Registro de cambios
+
+- **2026-10-29 (madrugada, 6)**: **el cuarto entorno tenía cero pruebas; ya
+  no.** `js/circuitos/` son 1 791 líneas —números complejos, la calculadora y el
+  análisis nodal en CC y CA— y **ninguna suite las ejecutaba**: sólo se miraban
+  de refilón desde las sondas de Chrome. `circuitos.test.js` **13**:
+  complejos (identidades, `div` deshace `mul`, `Z·Z⁻¹ = 1`, ángulos en grados);
+  la calculadora (precedencia, potencia por la derecha, producto implícito,
+  sufijos SI, `j`, `w`, `ans`, y un nombre desconocido lanza `CalcError` **con
+  el nombre en `vars.s`**, porque el mensaje es una plantilla que sustituye la
+  pantalla); y el análisis: impedancias en CC y CA, y **los ocho ejemplos de
+  clase**, que traen su respuesta escrita al lado —el divisor da **4 V** y el
+  filtro RC a su frecuencia de corte deja **1/√2 y −45°**—, con el balance de
+  potencias cerrando en los ocho.
+  **Los cuatro fallos fueron míos**, una vez más: `evaluate` devuelve un
+  complejo y no un número, su `env` no son variables libres (sólo `f` y `ans`) y
+  el ejemplo del RC usa una fuente `vac`, no `vsource`.
 
 - **2026-10-29 (madrugada, 5)**: **`community.js`, la última isla que se puede
   probar.** 69 líneas que hablan con Supabase y que no ejecutaba nadie.
