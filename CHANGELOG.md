@@ -5,6 +5,68 @@ detallado —qué hace cada entorno, qué está probado, qué falta y qué está
 roto— está en **`planes/ESTADO.md`**; cómo funciona por dentro, en
 `docs/PROYECTO.md`; las reglas para tocar el código, en `AGENTS.md`.
 
+## 29 de octubre de 2026 · la barra del digital, con un desplegable de sensores
+
+Con cinco piezas de fuera de la placa —servo, sonar, potenciómetro, LDR y
+DHT11— la barra del 2D se partía en dos filas. Ahora hay un desplegable
+**«Sensor»** con su «Añadir», como el de los integrados, y añadir la sexta no
+cuesta un control más.
+
+- **Y un `hidden` que no ocultaba nada**: `.sim-pick` trae
+  `display:inline-flex`, y una regla del autor gana al atributo `hidden` del
+  navegador, así que los deslizadores de las piezas se veían siempre. Lo cazó la
+  sonda visual, no las de comportamiento: comprobaban el atributo, no lo que se
+  ve. Ahora las tres miran `offsetWidth`.
+
+Pruebas: `t-servo` 10 · `t-sonar` 13 · `t-analog` 17 · `t-dht` 15 · `t-visual`
+digital y digital2d a 0,00 %.
+
+## 29 de octubre de 2026 · el DHT11, con su librería y sus dos deslizadores (plan 06 · N-08)
+
+El sensor de temperatura y humedad que hay en todas las clases. `#include
+<DHT.h>` ya no contesta «la biblioteca aún no está»: se declara `DHT dht(2,
+DHT11)`, se cablea —VCC, datos y GND— y `dht.readTemperature()` y
+`dht.readHumidity()` devuelven lo que mide la pieza del montaje.
+
+- **La pieza** tiene su rejilla en el 2D y en el 3D, y al pulsarla salen **dos
+  deslizadores** en la barra: temperatura (0–50 °C) y humedad (20–90 %). No
+  añaden un grupo a la tuerca: salen con la pieza.
+- **Sin sensor cableado avisa y devuelve 0.** La librería de verdad devuelve
+  `NaN`, que aquí se propagaría por toda la cuenta sin decir de dónde salió; un
+  aviso en la consola y un cero se entienden mejor.
+- **Tres trampas, y las tres valen para lo que venga**: `DHT dht(2, DHT11);`
+  parece una función —tipo, nombre y paréntesis— y el analizador la trataba
+  como tal; el mando no se puede crear con las demás globales, porque si la
+  pata es una constante (`const int PIN = 7; DHT dht(PIN, DHT11)`) se creaba
+  antes de que la constante tuviera valor y el sensor quedaba en la pata 0 — va
+  en `$init()`—; y un mensaje nuevo del compilador también es texto visible: va
+  en los dos diccionarios y su biblioteca se nombra en `docs/ARDUINO-COMPAT.md`,
+  o las pruebas lo denuncian.
+
+Pruebas: `dht.test.js` 11 · `t-dht` 15 (en Chrome: la pieza, los dos
+deslizadores y el LED que se enciende al pasar de 25 °C).
+
+## 29 de octubre de 2026 · el potenciómetro y la LDR, y `analogRead` de verdad (plan 06 · N-08)
+
+`analogRead()` sólo sabía decir 0 o 1023: cualquier sketch con un sensor
+analógico leía blanco o negro, y una perilla no hacía nada. Ahora hay dos
+módulos de tres patas —VCC, AO y GND— que entregan un valor de verdad.
+
+- **La pieza contesta, no se resuelve el divisor.** El motor es de 1 y 0 y no
+  modela tensiones, así que el módulo dice lo que leería el ADC, de 0 a 1, y el
+  motor lo escala a la resolución de su placa: **1023 en el Uno y 4095 en el
+  ESP32**. Es el mismo trato que el HC-SR04 con `pulseIn()`.
+- **Las dos piezas** se añaden desde la barra y comparten el deslizador, que
+  cambia de rótulo según lo que se esté mirando («Posición» para el
+  potenciómetro, «Luz» para la LDR). En el 2D el potenciómetro enseña su cursor
+  sobre una ranura y la LDR su cara, más clara cuanto más luz; en el 3D, lo
+  mismo en volumen.
+- **El valor viaja con el montaje**: `pos` y `lux` son campos de la pieza, así
+  que al guardar y volver a abrir sigue donde estaba.
+
+Pruebas: `analog-parts.test.js` 13 · `t-analog` 16 (en Chrome: al 50 % el sketch
+enciende el LED y al 10 % lo apaga).
+
 ## 29 de octubre de 2026 · el sensor de distancia, con su deslizador (plan 06 · N-08)
 
 `pulseIn()` no servía para nada sin un sensor que le contestara, y el HC-SR04 es

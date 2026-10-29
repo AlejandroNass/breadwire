@@ -125,9 +125,9 @@ monta, el LED del pin 2 parpadea **y la placa que se ve es la del ESP32**, en el
 
 - **Lo que hay**: 16 piezas con ficha en `js/parts/catalog.json` (límites de su
   hoja de datos) y su cargador.
-- **Falta**: el modelo de las otras cinco. Las siete que cubren casi todo:
-  DHT11 (lectura directa con deslizadores), LCD 16×2 I²C, WS2812 (colores en
-  3D), LDR y potenciómetro con deslizador.
+- **Falta**: el modelo de las otras dos. De las siete que cubren casi todo,
+  **cinco ya están** (servo SG90, HC-SR04, potenciómetro, LDR y DHT11); quedan
+  **LCD 16×2 I²C** y **WS2812** (colores en 3D).
 
 **Hecho el 29 oct: el servo SG90, de punta a punta.** ✅ La aceptación está
 cumplida: **un sketch con `Servo.write(90)` mueve el servo en la vista 3D** (y
@@ -188,10 +188,77 @@ en la 2D).
   cablea, el sketch mide, a 30 cm enciende el LED y al mover el deslizador a
   100 cm lo apaga).
 
-**Lo que queda de N-08**, y por qué no está: las otras cinco piezas piden lo
-mismo otra vez —modelo en el motor, pieza en el 2D y en el 3D y su prueba—, y
-el DHT11 necesita además su deslizador doble (temperatura y humedad). Es la
-misma tarea repetida cinco veces, no una sola: por eso va por piezas.
+**Hecho el 29 oct (3): el potenciómetro y la LDR, y `analogRead` con valor de
+verdad.** ✅ Antes `analogRead()` sólo sabía decir 0 o 1023: cualquier sketch
+con un sensor analógico leía blanco o negro.
+
+- **La pieza contesta, no se resuelve el divisor**: el motor es de 1 y 0 y no
+  modela tensiones, así que el módulo dice **lo que leería el ADC**, de 0 a 1
+  (`analogValue()`), y `analogRead()` lo escala a la resolución de su placa
+  —1023 en el Uno, **4095 en el ESP32**—. Es el mismo trato que el HC-SR04 con
+  `pulseIn()`.
+- **Las piezas** (`kind: 'pot'` y `'ldr'`, tres patas: VCC, AO, GND): el
+  potenciómetro con su cursor sobre una ranura, la LDR con su cara, más clara
+  cuanto más luz. Las dos comparten el deslizador de la barra y sólo cambia el
+  rótulo («Posición» / «Luz»), así que no cuesta un grupo en la tuerca.
+- **El valor viaja con el montaje**: `pos` y `lux` son campos de la pieza y el
+  guardado los conserva sin lista blanca que tocar.
+- **Dos trampas, las mismas del HC-SR04**: `netOf()` quiere el **id** de la
+  pieza y la pata del sketch hay que pasarla por `mcuLabPin`. Y una de
+  limpieza: `servoBottom()` se quedó sin llamantes al crecer la columna de
+  piezas, y ahora es `colBottom`, que cuenta servos, sensores y módulos.
+- **Pruebas**: `analog-parts.test.js` **13** (el motor, el montaje y de punta a
+  punta: cablear el AO a A0 y mover el cursor cambia lo que lee el sketch) ·
+  `t-analog.cjs` **17** (en Chrome: las dos piezas se añaden, el deslizador
+  sale con su rótulo, al 50 % enciende el LED y al 10 % lo apaga).
+  - **Lo que costó la sonda, y no era del producto**: el deslizador escribe en
+    la pieza **que se está mirando**; la primera versión movía el cursor con la
+    LDR seleccionada y el potenciómetro no se enteraba. La app hacía lo
+    correcto.
+
+**Hecho el 29 oct (4): el DHT11, con su librería y sus dos deslizadores.** ✅
+
+- **La librería `DHT`**: `#include <DHT.h>` deja de ser «aún no está».
+  `DHT dht(2, DHT11)` guarda su pata de datos y `begin()`,
+  `readTemperature()` y `readHumidity()` se compilan contra el motor, que
+  pregunta a la pieza qué está midiendo. Sin sensor cableado **avisa y devuelve
+  0**; la librería de verdad devuelve `NaN`, que aquí se propagaría por toda la
+  cuenta sin decir de dónde salió.
+- **La pieza** (`kind: 'dht'`, tres patas: VCC, datos, GND) con su rejilla, en
+  el 2D y en el 3D, y **dos deslizadores** (0–50 °C y 20–90 %) que aparecen al
+  pulsarla.
+- **Tres trampas de verdad**:
+  1. `DHT dht(2, DHT11);` **parece una función** —tipo, nombre y paréntesis— y
+     el analizador la trataba como tal: «se esperaba «)» al cerrar los
+     parámetros». El tipo `dht` se aparta antes de decidir.
+  2. El mando **no se puede crear con las demás globales**: si la pata es una
+     constante (`const int PIN = 7; DHT dht(PIN, DHT11)`), `rt.dhtNew(v_PIN)`
+     salía antes de `v_PIN = 7` y el sensor quedaba en la pata 0. Se crea en
+     `$init()`, cuando las constantes ya tienen valor.
+  3. Un mensaje nuevo del compilador **también es texto visible**: hay que
+     ponerlo en `DICT.en` y en `js/i18n-ja.js` (lo vigila `arduino.test.js`) y
+     nombrar la biblioteca en `docs/ARDUINO-COMPAT.md` (lo vigila el mismo
+     fichero de pruebas). Sin eso, dos suites en rojo por la espalda.
+- **Pruebas**: `dht.test.js` **11** · `t-dht.cjs` **15** (en Chrome: la pieza,
+  los dos deslizadores, `dht.readTemperature()` y el LED que se enciende al
+  pasar de 25 °C).
+
+**Y la barra, de paso: un desplegable de sensores.** Con cinco piezas de fuera
+de la placa la barra del 2D se partía en dos filas. Ahora hay un desplegable
+**«Sensor»** y un «Añadir», como el de los integrados, y añadir la sexta —el
+LCD— o la séptima —la tira— no cuesta un control más.
+- **El hallazgo, y es de los que valen**: `.sim-pick` trae
+  `display:inline-flex`, que **gana al atributo `hidden`**, así que los
+  deslizadores de las piezas se veían siempre. Lo cazó `t-visual` al cambiar la
+  referencia, no las sondas: comprobaban el atributo, no lo que se ve. Ahora las
+  tres miran `offsetWidth`, y el CSS tiene
+  `.dig-ctx .sim-pick[hidden]{display:none}`.
+
+**Lo que queda de N-08**, y por qué no está: **el LCD 16×2 por I²C y la tira
+WS2812**. No son «la misma tarea otra vez» como las cinco anteriores: el LCD
+pide pintar 32 caracteres en el 2D y en el 3D y compilar `print()` con
+formatos, y la tira pide un modelo de **color** (tres números por píxel) que
+hoy no existe en ninguna parte del motor, que es de 1 y 0.
 
 ### N-12 · Aula sin servidor
 
@@ -246,6 +313,13 @@ moderación y un formato de pieza estable (plan 03 · S3).
 
 ## Registro de cambios
 
+- **2026-10-29 (tarde)**: **N-08 avanza dos piezas: potenciómetro y LDR, y
+  DHT11.** Las dos primeras estrenan `analogRead()` con valor de verdad (0–1
+  del sensor escalado a 1023 o 4095 según la placa); el DHT11 estrena la
+  librería `DHT` en el compilador. Quedan **LCD 16×2 y WS2812**, y no por
+  repetir el mismo trabajo: piden pintar texto y un modelo de color.
+  Pruebas nuevas: `analog-parts.test.js` 13 · `dht.test.js` 11 ·
+  `t-analog.cjs` 17 · `t-dht.cjs` 15.
 - 2026-10-25: versión inicial.
 - 2026-10-26 (tarde): N-01, N-04, N-05, N-10 y N-15 cerrados; N-03 y N-06 a
   medias.

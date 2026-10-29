@@ -160,6 +160,14 @@ void loop() {
   });
   check('el 3D monta el DHT sin romperse', tres.hay && tres.ancho > 0, 'ancho=' + tres.ancho);
 
+  /* El desplegable del 3D es otro (`sensorSel3`) y su «Añadir» también: se
+     prueba aquí para que no se quede sin enganchar. */
+  await page.selectOption('#sensorSel3', 'pot');
+  await page.click('#btnAddSensor3');
+  await page.waitForTimeout(700);
+  check('y el «Añadir» del 3D añade la pieza elegida', await page.evaluate(() =>
+    window.__bwlab().comps.filter(c => c.kind === 'pot').length === 1));
+
   check('sin errores en la consola', errs.length === 0, errs.slice(0, 2).join(' | '));
 
   await page.screenshot({ path: 'shots/t-dht.png' });

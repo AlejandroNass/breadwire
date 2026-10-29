@@ -32,8 +32,8 @@ manda el código y se anota.
 | Qué | Cuánto | Cómo se mide |
 | --- | --- | --- |
 | Páginas | **12** | `ls *.html` |
-| Suites | **103 · 1 937 comprobaciones · 0 fallos** | `node tools/test.js` (**1 204 s**; `modules` sola tarda **827 s**) |
-| Sondas de navegador | **88 activas** (+5 de `dist/`) · última pasada completa el 28: **87/90 en verde, 1 127 comprobaciones, 3 458 s** · quedan dos rojos y los dos son la portada nueva: `t-visual` (sólo `home` y `home-menu`, las seis pantallas de la app están a 0,00 %) y `t-mobile` | `node tools/run-probes.cjs --dist` (≈58 min) |
+| Suites | **106 · 1 967 comprobaciones · 0 fallos** | `node tools/test.js` (**786 s**; `modules` sola tarda **514 s**) |
+| Sondas de navegador | **91 activas** (+5 de `dist/`) · última pasada completa el 28: **87/90 en verde, 1 127 comprobaciones, 3 458 s** · quedan dos rojos y los dos son la portada nueva: `t-visual` (sólo `home` y `home-menu`; las seis pantallas de la app están a 0,00 %, también `digital` y `digital2d` con las referencias de hoy) y `t-mobile` | `node tools/run-probes.cjs --dist` (≈58 min) |
 | Paquete publicado | **265 ficheros** | `find dist -type f \| wc -l` |
 | Integrados del entorno digital | **119** con símbolo propio | `LAB_CHIPS` |
 | Plantillas | **22**: 4 digitales + 18 de los otros entornos | `ejemplos/index.json`, `ejemplos/entornos.json` |
@@ -41,8 +41,8 @@ manda el código y se anota.
 | Piezas con ficha técnica | **16** | `js/parts/catalog.json` |
 | Lecciones | **1** (ley de Ohm, en tres entornos) | `ejemplos/lecciones/index.json` |
 
-`node tools/test.js --fast` (sin las tres suites lentas) da **92 · 1 834 ok** en
-96 s.
+`node tools/test.js --fast` (sin las tres suites lentas) da **103 · 1 957 ok** en
+102 s.
 
 ### Qué funciona hoy en producción
 
@@ -89,6 +89,8 @@ no está en esta tabla.
 | **La librería `Servo`** (29 oct, 06 · N-08): `#include <Servo.h>` ya no falta; `Servo brazo;` pide un mando al motor y `attach`/`write`/`writeMicroseconds`/`read`/`detach` se compilan contra él, con los topes del SG90 (544 µs = 0°, 2400 µs = 180°) | `js/digital/arduino/compiler.js`, `runtime.js` | **`servo.test.js` 11** |
 | **El servo SG90 en la placa**: pieza de tres patas en su columna, con el cuerno que gira con el ángulo que manda el sketch —de dónde sale: del `Servo` atado a la pata donde va la señal—, dibujada en el 2D y en el 3D | `js/digital/lab/engine.js`, `view2d.js`, `view3d.js`, `app.js`, `digital.html`, `css/digital.css` | **`t-servo` 10** |
 | **El sensor HC-SR04**: `pulseIn()` devuelve `distancia · 58` µs porque el sensor **contesta** (`io.pulse`), no porque se simule el pulso; pieza de cuatro patas con su deslizador de 2–400 cm, en el 2D y en el 3D | `js/digital/arduino/runtime.js`, `attach.js`, `lab/engine.js`, `view2d.js`, `view3d.js`, `app.js`, `digital.html` | **`sonar.test.js` 6 · `t-sonar` 13** |
+| **El potenciómetro y la LDR** (29 oct, 06 · N-08): dos módulos de tres patas —VCC, AO, GND— con deslizador. **`analogRead()` deja de ser blanco o negro**: la pieza dice lo que leería el ADC, de 0 a 1, y el motor lo escala a la resolución de su placa (1023 en el Uno, 4095 en el ESP32). El potenciómetro enseña su cursor y la LDR su cara, más clara con más luz; el deslizador de la barra cambia de rótulo («Posición» / «Luz») | `js/digital/lab/engine.js` (`analogValue`), `arduino/attach.js` (`io.analog`), `runtime.js`, `view2d.js`, `view3d.js`, `app.js`, `digital.html` | **`analog-parts.test.js` 13 · `t-analog` 17** |
+| **El DHT11** (29 oct, 06 · N-08): `#include <DHT.h>` ya no falta. `DHT dht(2, DHT11)` guarda su pata y `begin`/`readTemperature`/`readHumidity` preguntan a la pieza qué mide; sin sensor cableado avisa y devuelve 0. Pieza de tres patas con su rejilla y **dos deslizadores** (0–50 °C y 20–90 %), en el 2D y en el 3D | `js/digital/arduino/compiler.js`, `runtime.js`, `attach.js`, `lab/engine.js`, `view2d.js`, `view3d.js`, `app.js` | **`dht.test.js` 11 · `t-dht` 15** |
 | **Pieza que se pasa de su hoja de datos**: anillo rojo y humo si supera el máximo absoluto, ámbar si pasa de lo recomendado, igual en el esquemático y en el 2D | `js/sim/limits.js`, `js/sim/schematic.js`, `js/sim/view2d.js` | **`limits.test.js` 12 · `t-brillo` 12** |
 | **Barra de la protoboard corta y con atajos**: una frase de 6 palabras (el detalle al `title`) y G/C/F/L en 2D, G/F/L en 3D, con su tecla en el tooltip | `js/protoboard/highlighting.js`, `main.js`, `configuration.js` | **`status-text.test.js` 7 · `t-atajos` 15** |
 | **Barra de la protoboard agrupada**: «Placa» (tamaño, nº de placas y rieles dentro), «Montaje» y «Editar»; 6 controles visibles a 1366 px en el 2D y 5 en el 3D, sin jerga | `js/protoboard/module-picker.js`, `configuration.js`, `css/theme.css` | **`t-barra` 22** |
@@ -219,7 +221,7 @@ dentro. Los planes 01, 02, 05 y **08** se borraron por cerrados (§5).
 | --- | --- | --- | --- |
 | **03** · PCBX, Tinkercad, Schematik | T1 galería pública · T4 clases · T5 insertar en otra web · R5 PCB de una cara | **4** | T1 ◑ · T4 ❌ · T5 ◑ (sólo decisión) · R5 ❌ |
 | **04** · el asistente | el banco con claves reales · B-11 cuota · B-10 WebLLM · B-12 más tipos de proyecto | **4** | banco (tuyo) · B-11 ◑ (cliente hecho; falta el secreto en Vercel) · B-10 ❌ · B-12 ❌ |
-| **06** · qué añadir | A: N-03 · B: N-08, N-12 · C: N-02, N-14, N-16 | **6** | 3 con el módulo ya escrito y sin conectar · 3 a largo plazo. **N-07 cerrada el 29 oct** (las tres placas se dibujan y las interrupciones van por pata) · **N-08 ◑**: el servo SG90 y el HC-SR04 van de punta a punta, quedan cinco piezas |
+| **06** · qué añadir | A: N-03 · B: N-08, N-12 · C: N-02, N-14, N-16 | **6** | 3 con el módulo ya escrito y sin conectar · 3 a largo plazo. **N-07 cerrada el 29 oct** (las tres placas se dibujan y las interrupciones van por pata) · **N-08 ◑**: el servo SG90, el HC-SR04, el potenciómetro, la LDR y el DHT11 van de punta a punta; quedan **dos piezas**: el LCD 16×2 y la tira WS2812 |
 | **07** · escalabilidad | E-01 carga · E-05 Supabase · E-06 partir `translator.js` · E-07 tipos | **4** | E-01 ◑ · E-05 ◑ (tuyo) · E-06 ◑ (el arnés hecho, falta el corte) · E-07 ◑ (decisión) |
 | **09** · interfaces | IF-02 esqueleto · IF-06 3D escaparate | **2** | IF-02 ❌ (toca las doce páginas) · IF-06 ◑ (la captura hecha; falta la transición de cámara, que es una decisión) |
 
@@ -421,6 +423,56 @@ no se pierde cobertura.
 ---
 
 ## 7. Registro de cambios
+
+- **2026-10-29 (tarde, 2)**: **la barra del digital, con un desplegable de
+  sensores — y un `hidden` que no ocultaba nada.** Con cinco piezas de fuera de
+  la placa (servo, sonar, potenciómetro, LDR y DHT11) la barra se partía en dos
+  filas; ahora hay un desplegable **«Sensor»** y un «Añadir», como el de los
+  integrados. Lo cazó `t-visual` al regenerar la referencia: **`.sim-pick` trae
+  `display:inline-flex` y eso gana al atributo `hidden`**, así que los
+  deslizadores de las piezas se veían siempre —el de la distancia, desde la
+  mañana—. Las sondas no lo veían porque comprobaban el atributo, no lo que se
+  ve; ahora las tres miran `offsetWidth`. Arreglado en `css/digital.css` con
+  `.dig-ctx .sim-pick[hidden]{display:none}`.
+  - **Pruebas**: `t-servo` 10 · `t-sonar` 13 · `t-analog` **17** · `t-dht`
+    **14** · `t-visual` digital y digital2d a **0,00 %** (referencias de
+    `digital2d` regeneradas: el cambio de barra es a propósito).
+
+- **2026-10-29 (tarde)**: **el DHT11, con su librería y sus dos deslizadores
+  (06 · N-08).** `#include <DHT.h>` deja de ser «la biblioteca aún no está»:
+  `DHT dht(2, DHT11)` guarda su pata y `begin`, `readTemperature` y
+  `readHumidity` preguntan a la pieza del montaje. Sin sensor cableado **avisa
+  y devuelve 0** —la librería de verdad devuelve `NaN`, que aquí se propagaría
+  por toda la cuenta sin decir de dónde salió—.
+  - Pieza de tres patas —VCC, datos, GND— con su rejilla en el 2D y en el 3D, y
+    **dos deslizadores** (0–50 °C y 20–90 %) que aparecen al pulsarla.
+  - **Tres trampas**: `DHT dht(2, DHT11);` **parece una función** y el
+    analizador la trataba como tal; el mando **no se puede crear con las demás
+    globales** (si la pata es una constante, `rt.dhtNew(v_PIN)` salía antes de
+    `v_PIN = 7` y el sensor quedaba en la pata 0 — va en `$init()`); y un
+    mensaje nuevo del compilador **es texto visible**: va en `DICT.en` y en
+    `js/i18n-ja.js` y su biblioteca se nombra en `docs/ARDUINO-COMPAT.md`, o
+    `arduino.test.js` se pone en rojo por dos sitios.
+  - **Pruebas**: `dht.test.js` **11** · `t-dht.cjs` **15**.
+
+- **2026-10-29 (tarde)**: **el potenciómetro y la LDR, y `analogRead` con valor
+  de verdad (06 · N-08).** Hasta hoy `analogRead()` sólo sabía decir 0 o 1023:
+  cualquier sketch con un sensor analógico leía blanco o negro.
+  - **La pieza contesta, no se resuelve el divisor**: el módulo dice lo que
+    leería el ADC, de 0 a 1 (`analogValue()`), y el motor lo escala a la
+    resolución de su placa —**1023 en el Uno y 4095 en el ESP32**—. Es el mismo
+    trato que el HC-SR04 con `pulseIn()`.
+  - Las dos piezas son módulos de tres patas —VCC, AO, GND— y comparten el
+    deslizador de la barra, que cambia de rótulo («Posición» / «Luz»): no cuesta
+    un grupo en la tuerca. `pos` y `lux` viajan con el montaje.
+  - **Dos trampas, las mismas del HC-SR04**: `netOf()` quiere el **id** de la
+    pieza y la pata del sketch hay que pasarla por `mcuLabPin`. Y `servoBottom()`
+    se quedó sin llamantes al crecer la columna: ahora es `colBottom`, que cuenta
+    servos, sensores y módulos.
+  - **Pruebas**: `analog-parts.test.js` **13** · `t-analog.cjs` **17**. La
+    primera versión de la sonda fallaba por un error **mío**: el deslizador
+    escribe en la pieza que se está mirando, y yo lo movía con la LDR
+    seleccionada. La app hacía lo correcto.
 
 - **2026-10-29 (mediodía)**: **el HC-SR04, con su deslizador (06 · N-08).**
   `pulseIn()` devuelve `distancia · 58` µs, que es lo que mide el sensor de
