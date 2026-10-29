@@ -166,6 +166,9 @@ const PROBES = [
   /* Las doce páginas del paquete, por encima: es lo que caza un minificador
      que rompe una sola línea. */
   { file: 't-dist-pages.cjs', dist: true },
+  /* Y el paquete contra el árbol, con las reglas de después de minificar y
+     versionar (tools/audit-dist.cjs). No abre navegador: es un script. */
+  { file: 'audit-dist.cjs', dist: true },
   /* Se sirve `dist/` ella misma, con las cabeceras de `vercel.json`: la
      caché de un año sólo se puede medir con las cabeceras de verdad. */
   { file: 't-cache.cjs', dist: true }

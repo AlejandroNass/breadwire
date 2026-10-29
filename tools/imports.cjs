@@ -38,8 +38,12 @@
 const fs = require('fs');
 const path = require('path');
 
-/* `import x from 'y'`, `import 'y'`, `export { x } from 'y'` */
-const RE_FROM = /(?:^|[\s;{}()])(?:import|export)\s+(?:[^'"();]*?\s+from\s+)?['"]([^'"]+)['"]/g;
+/* `import x from 'y'`, `import 'y'`, `export { x } from 'y'`.
+   Y también la forma **minificada**, que no lleva un solo espacio:
+   `import{a}from"./x.js"`, `export*from"./y.js"`. Con `\s+` delante de
+   `from` se colaba entera: el paquete publicado llegaba a 73 archivos donde
+   el árbol llega a 205, sin un solo aviso. */
+const RE_FROM = /(?:^|[\s;{}()])(?:import|export)\s*(?:[^'"();]*?\bfrom\s*)?['"]([^'"]+)['"]/g;
 /* `import('y')` */
 const RE_DYN = /import\s*\(\s*['"]([^'"]+)['"]\s*\)/g;
 /* `require('y')` en los archivos de node */

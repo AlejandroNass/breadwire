@@ -33,7 +33,7 @@ manda el código y se anota.
 | --- | --- | --- |
 | Páginas | **12** | `ls *.html` |
 | Suites | **94 · 1 832 comprobaciones · 0 fallos** | `node tools/test.js` (~11 min; `modules` sola tarda ~7 min) |
-| Sondas de navegador | **86 activas** (+4 de `dist/`) · última pasada completa el 28: **87/90 en verde, 1 127 comprobaciones, 3 458 s** · quedan dos rojos y los dos son la portada nueva: `t-visual` (sólo `home` y `home-menu`, las seis pantallas de la app están a 0,00 %) y `t-mobile` | `node tools/run-probes.cjs --dist` (≈58 min) |
+| Sondas de navegador | **86 activas** (+5 de `dist/`) · última pasada completa el 28: **87/90 en verde, 1 127 comprobaciones, 3 458 s** · quedan dos rojos y los dos son la portada nueva: `t-visual` (sólo `home` y `home-menu`, las seis pantallas de la app están a 0,00 %) y `t-mobile` | `node tools/run-probes.cjs --dist` (≈58 min) |
 | Paquete publicado | **265 ficheros** | `find dist -type f \| wc -l` |
 | Integrados del entorno digital | **119** con símbolo propio | `LAB_CHIPS` |
 | Plantillas | **22**: 4 digitales + 18 de los otros entornos | `ejemplos/index.json`, `ejemplos/entornos.json` |
@@ -412,6 +412,21 @@ no se pierde cobertura.
 
 ## 7. Registro de cambios
 
+- **2026-10-29 (madrugada)**: **`audit-dist` vuelve a decir la verdad, y el
+  resolvedor de imports tenía un agujero.** La minificación y el versionado
+  dejaron el auditor comparando byte a byte un paquete que ya no es una copia
+  del árbol: habría dado cientos de fallos falsos. Ahora comprueba lo que tiene
+  que seguir siendo cierto —están las doce páginas, no sobra nada, lo que el
+  build no toca es idéntico, cada página es su fuente **con los `?v=` y nada
+  más**, `js/` y `css/` **no crecen** al minificar, el worker es su fuente con
+  la `VERSION` y el `CORE` sellados, y el grafo del paquete resuelve—. Y va en
+  el lanzador como sonda de `dist/` (8 ok, 1 s), para que no vuelva a quedarse
+  sin ejecutar nadie.
+  Al mirarlo salió el agujero de verdad: `imports.cjs` **no reconocía la forma
+  minificada** (`import{a}from"./x.js"`, sin un espacio), así que sobre el
+  paquete alcanzaba **73 archivos donde el árbol alcanza 205**, sin avisar. El
+  build no lo sufría porque comprueba antes de minificar; cualquiera que lo
+  usara después, sí. Corregido: los dos dan 205.
 - **2026-10-28 (noche, 9)**: **pasada completa de sondas: 87/90 · 1 127
   comprobaciones · 3 458 s**, y un rojo que el documento no sabía:
   **`t-pwa` fallaba desde el rediseño de la portada**, pero no por la PWA. La

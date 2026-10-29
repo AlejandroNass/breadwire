@@ -595,7 +595,7 @@ node tools/audit-pages.cjs        # las 12 páginas en Chrome, consola limpia
 node tools/test.js                # 94 suites (--fast deja fuera las tres lentas)
 node tools/run-probes.cjs         # 86 sondas de Chrome (usa -v para ver todo)
 node tools/build-deploy.js --keep # regenera dist/
-node tools/audit-dist.cjs         # dist/ contra el árbol, byte a byte
+node tools/audit-dist.cjs         # dist/ contra el árbol, con las reglas del build
 ```
 
 
@@ -622,7 +622,7 @@ node tools/audit-pages.cjs        # las 12 páginas en Chrome, consola limpia
 node tools/test.js                # 94 suites (--fast deja fuera las tres lentas)
 node tools/run-probes.cjs         # 86 sondas de Chrome (usa -v para ver todo)
 node tools/build-deploy.js --keep # regenera dist/
-node tools/audit-dist.cjs         # dist/ contra el árbol, byte a byte
+node tools/audit-dist.cjs         # dist/ contra el árbol, con las reglas del build
 ```
 
 Los cuatro auditores salen con 1 si algo falla, así que sirven tal cual en CI.
