@@ -1,0 +1,428 @@
+{
+ "que": "Traductor congelado para E-06 (plan 07). No editar a mano: se regenera.",
+ "como": "node tools/make-translator-golden.cjs",
+ "opciones": "optimize: true · optimizeIterations: 1200 · ruteo geométrico (el de la app)",
+ "casos": 60,
+ "salida": {
+  "led 1x1 0.1": {
+   "h": "c9a6db69ac920765",
+   "piezas": 3,
+   "puentes": 1,
+   "longitud": 9,
+   "problemas": 0
+  },
+  "led 1x1 0.6": {
+   "h": "7964dd1667c35b27",
+   "piezas": 3,
+   "puentes": 2,
+   "longitud": 24,
+   "problemas": 0
+  },
+  "led 1x1 0.95": {
+   "h": "e3f8a94e8d02f3fb",
+   "piezas": 3,
+   "puentes": 2,
+   "longitud": 33,
+   "problemas": 0
+  },
+  "led 1x2 0.1": {
+   "h": "ba9f192aeb842222",
+   "piezas": 3,
+   "puentes": 1,
+   "longitud": 9,
+   "problemas": 0
+  },
+  "led 1x2 0.6": {
+   "h": "151b59440516b891",
+   "piezas": 3,
+   "puentes": 2,
+   "longitud": 24,
+   "problemas": 0
+  },
+  "led 1x2 0.95": {
+   "h": "69418b3fb7959753",
+   "piezas": 3,
+   "puentes": 2,
+   "longitud": 33,
+   "problemas": 0
+  },
+  "led 2x1 0.1": {
+   "h": "ba9f192aeb842222",
+   "piezas": 3,
+   "puentes": 1,
+   "longitud": 9,
+   "problemas": 0
+  },
+  "led 2x1 0.6": {
+   "h": "151b59440516b891",
+   "piezas": 3,
+   "puentes": 2,
+   "longitud": 24,
+   "problemas": 0
+  },
+  "led 2x1 0.95": {
+   "h": "69418b3fb7959753",
+   "piezas": 3,
+   "puentes": 2,
+   "longitud": 33,
+   "problemas": 0
+  },
+  "led 2x2 0.1": {
+   "h": "ca097f4df22096d5",
+   "piezas": 3,
+   "puentes": 1,
+   "longitud": 9,
+   "problemas": 0
+  },
+  "led 2x2 0.6": {
+   "h": "219fc5e7b5c8d498",
+   "piezas": 3,
+   "puentes": 2,
+   "longitud": 24,
+   "problemas": 0
+  },
+  "led 2x2 0.95": {
+   "h": "965b71fd5b032a0d",
+   "piezas": 3,
+   "puentes": 2,
+   "longitud": 33,
+   "problemas": 0
+  },
+  "led 3x3 0.1": {
+   "h": "6cf4d719c01862ef",
+   "piezas": 3,
+   "puentes": 1,
+   "longitud": 9,
+   "problemas": 0
+  },
+  "led 3x3 0.6": {
+   "h": "eb2379e6eba2d150",
+   "piezas": 3,
+   "puentes": 2,
+   "longitud": 24,
+   "problemas": 0
+  },
+  "led 3x3 0.95": {
+   "h": "1019d058008e3c25",
+   "piezas": 3,
+   "puentes": 2,
+   "longitud": 33,
+   "problemas": 0
+  },
+  "divider 1x1 0.1": {
+   "h": "b7bdb8decaa60891",
+   "piezas": 3,
+   "puentes": 3,
+   "longitud": 31,
+   "problemas": 0
+  },
+  "divider 1x1 0.6": {
+   "h": "d865185f9b9c28e9",
+   "piezas": 3,
+   "puentes": 3,
+   "longitud": 34,
+   "problemas": 0
+  },
+  "divider 1x1 0.95": {
+   "h": "5584441afc124261",
+   "piezas": 3,
+   "puentes": 3,
+   "longitud": 46,
+   "problemas": 0
+  },
+  "divider 1x2 0.1": {
+   "h": "ff2b1d0bee82c137",
+   "piezas": 3,
+   "puentes": 3,
+   "longitud": 31,
+   "problemas": 0
+  },
+  "divider 1x2 0.6": {
+   "h": "4c7c4631b6443ceb",
+   "piezas": 3,
+   "puentes": 3,
+   "longitud": 34,
+   "problemas": 0
+  },
+  "divider 1x2 0.95": {
+   "h": "2f0253bc02eb723c",
+   "piezas": 3,
+   "puentes": 3,
+   "longitud": 44,
+   "problemas": 0
+  },
+  "divider 2x1 0.1": {
+   "h": "ff2b1d0bee82c137",
+   "piezas": 3,
+   "puentes": 3,
+   "longitud": 31,
+   "problemas": 0
+  },
+  "divider 2x1 0.6": {
+   "h": "4c7c4631b6443ceb",
+   "piezas": 3,
+   "puentes": 3,
+   "longitud": 34,
+   "problemas": 0
+  },
+  "divider 2x1 0.95": {
+   "h": "dcd90a133e57acb4",
+   "piezas": 3,
+   "puentes": 3,
+   "longitud": 46,
+   "problemas": 0
+  },
+  "divider 2x2 0.1": {
+   "h": "3b1a2bb84ae98e50",
+   "piezas": 3,
+   "puentes": 3,
+   "longitud": 31,
+   "problemas": 0
+  },
+  "divider 2x2 0.6": {
+   "h": "5d99b40e96b62f65",
+   "piezas": 3,
+   "puentes": 3,
+   "longitud": 34,
+   "problemas": 0
+  },
+  "divider 2x2 0.95": {
+   "h": "139c8cbc58a1d6ad",
+   "piezas": 3,
+   "puentes": 3,
+   "longitud": 44,
+   "problemas": 0
+  },
+  "divider 3x3 0.1": {
+   "h": "058ecd1a97fdaab8",
+   "piezas": 3,
+   "puentes": 3,
+   "longitud": 31,
+   "problemas": 0
+  },
+  "divider 3x3 0.6": {
+   "h": "84502a7b170b503b",
+   "piezas": 3,
+   "puentes": 3,
+   "longitud": 34,
+   "problemas": 0
+  },
+  "divider 3x3 0.95": {
+   "h": "283352dc5a4fdf02",
+   "piezas": 3,
+   "puentes": 3,
+   "longitud": 44,
+   "problemas": 0
+  },
+  "esquema1 1x1 0.1": {
+   "h": "bae5064c606f5587",
+   "piezas": 12,
+   "puentes": 11,
+   "longitud": 57,
+   "problemas": 0
+  },
+  "esquema1 1x1 0.6": {
+   "h": "90e112250626a7ae",
+   "piezas": 12,
+   "puentes": 12,
+   "longitud": 53,
+   "problemas": 0
+  },
+  "esquema1 1x1 0.95": {
+   "h": "7e244355bc70c680",
+   "piezas": 12,
+   "puentes": 10,
+   "longitud": 46,
+   "problemas": 0
+  },
+  "esquema1 1x2 0.1": {
+   "h": "83a1186dbfa127c3",
+   "piezas": 12,
+   "puentes": 11,
+   "longitud": 57,
+   "problemas": 0
+  },
+  "esquema1 1x2 0.6": {
+   "h": "01d2fc916e409538",
+   "piezas": 12,
+   "puentes": 12,
+   "longitud": 53,
+   "problemas": 0
+  },
+  "esquema1 1x2 0.95": {
+   "h": "1470c56a1233bf74",
+   "piezas": 12,
+   "puentes": 10,
+   "longitud": 46,
+   "problemas": 0
+  },
+  "esquema1 2x1 0.1": {
+   "h": "83a1186dbfa127c3",
+   "piezas": 12,
+   "puentes": 11,
+   "longitud": 57,
+   "problemas": 0
+  },
+  "esquema1 2x1 0.6": {
+   "h": "01d2fc916e409538",
+   "piezas": 12,
+   "puentes": 12,
+   "longitud": 53,
+   "problemas": 0
+  },
+  "esquema1 2x1 0.95": {
+   "h": "0cc0a5297352d8cb",
+   "piezas": 12,
+   "puentes": 12,
+   "longitud": 49,
+   "problemas": 0
+  },
+  "esquema1 2x2 0.1": {
+   "h": "7024d699142b8e89",
+   "piezas": 12,
+   "puentes": 11,
+   "longitud": 57,
+   "problemas": 0
+  },
+  "esquema1 2x2 0.6": {
+   "h": "e3b2ca4f6e06e4da",
+   "piezas": 12,
+   "puentes": 12,
+   "longitud": 53,
+   "problemas": 0
+  },
+  "esquema1 2x2 0.95": {
+   "h": "19c174ad44b5b15f",
+   "piezas": 12,
+   "puentes": 10,
+   "longitud": 46,
+   "problemas": 0
+  },
+  "esquema1 3x3 0.1": {
+   "h": "4529d788819f93de",
+   "piezas": 12,
+   "puentes": 11,
+   "longitud": 57,
+   "problemas": 0
+  },
+  "esquema1 3x3 0.6": {
+   "h": "8f643c401cb67e00",
+   "piezas": 12,
+   "puentes": 12,
+   "longitud": 53,
+   "problemas": 0
+  },
+  "esquema1 3x3 0.95": {
+   "h": "28f990b8e4e0039e",
+   "piezas": 12,
+   "puentes": 10,
+   "longitud": 46,
+   "problemas": 0
+  },
+  "phaseMeter 1x2 0.1": {
+   "h": "79ed7f0834ba2c66",
+   "piezas": 42,
+   "puentes": 54,
+   "longitud": 637,
+   "problemas": 0
+  },
+  "phaseMeter 1x2 0.4": {
+   "h": "4141f791ea8628bc",
+   "piezas": 42,
+   "puentes": 54,
+   "longitud": 664,
+   "problemas": 0
+  },
+  "phaseMeter 1x2 0.6": {
+   "h": "a251f835086504c1",
+   "piezas": 42,
+   "puentes": 54,
+   "longitud": 713,
+   "problemas": 0
+  },
+  "phaseMeter 1x2 0.8": {
+   "h": "b336a4650079bfd2",
+   "piezas": 42,
+   "puentes": 54,
+   "longitud": 744,
+   "problemas": 0
+  },
+  "phaseMeter 1x2 0.95": {
+   "h": "bd75b70afdffa3db",
+   "piezas": 42,
+   "puentes": 54,
+   "longitud": 683,
+   "problemas": 0
+  },
+  "phaseMeter 2x1 0.1": {
+   "h": "daf2860d384f45bb",
+   "piezas": 42,
+   "puentes": 54,
+   "longitud": 600,
+   "problemas": 0
+  },
+  "phaseMeter 2x1 0.4": {
+   "h": "daf2860d384f45bb",
+   "piezas": 42,
+   "puentes": 54,
+   "longitud": 600,
+   "problemas": 0
+  },
+  "phaseMeter 2x1 0.6": {
+   "h": "daf2860d384f45bb",
+   "piezas": 42,
+   "puentes": 54,
+   "longitud": 600,
+   "problemas": 0
+  },
+  "phaseMeter 2x1 0.8": {
+   "h": "daf2860d384f45bb",
+   "piezas": 42,
+   "puentes": 54,
+   "longitud": 600,
+   "problemas": 0
+  },
+  "phaseMeter 2x1 0.95": {
+   "h": "daf2860d384f45bb",
+   "piezas": 42,
+   "puentes": 54,
+   "longitud": 600,
+   "problemas": 0
+  },
+  "phaseMeter 2x2 0.1": {
+   "h": "d9ddabe2509951b4",
+   "piezas": 42,
+   "puentes": 54,
+   "longitud": 659,
+   "problemas": 0
+  },
+  "phaseMeter 2x2 0.4": {
+   "h": "177a28762ae5aa0c",
+   "piezas": 42,
+   "puentes": 55,
+   "longitud": 638,
+   "problemas": 0
+  },
+  "phaseMeter 2x2 0.6": {
+   "h": "e24afe32df8b64c1",
+   "piezas": 42,
+   "puentes": 55,
+   "longitud": 692,
+   "problemas": 0
+  },
+  "phaseMeter 2x2 0.8": {
+   "h": "d82993477cd834eb",
+   "piezas": 42,
+   "puentes": 54,
+   "longitud": 611,
+   "problemas": 0
+  },
+  "phaseMeter 2x2 0.95": {
+   "h": "c82f9fbde25aa587",
+   "piezas": 42,
+   "puentes": 54,
+   "longitud": 615,
+   "problemas": 0
+  }
+ }
+}

@@ -11,7 +11,9 @@ R3 (polímetro, generador, transitorio, osciloscopio, analizador lógico), R3.5
 T3 (trazador serie), T6 (= R3), S1 (texto → proyecto, que es el plan 04),
 S2 (proyecto guiado) y S4 (`llms.txt` y `ai-info.md`).
 
-**Quedan cinco tareas**: T1, T4, T5, R5 y S3.
+**Quedan cuatro tareas**: T1, T4, T5 y R5. **S3 se cerró el 27 oct** y su sección
+se queda sólo porque cuenta lo que el ERC todavía **no** puede mirar (las
+corrientes), que es de otra tarea.
 
 ---
 
@@ -145,7 +147,7 @@ son de esta tarea: son el **N-08 del plan 06** y siguen pendientes.
 ## Orden
 
 ```
-T5 (decisión del dueño, 5 minutos)  →  S3 (días, y sirve al ERC)
+T5 (decisión del dueño, 5 minutos)
    →  T1 (2–3 días, necesita 0002)  →  T4 (1–2 semanas)
    →  R5 (semanas, lo último)
 ```

@@ -100,14 +100,39 @@ los *secrets*, porque sin ella no hace nada.
 
 ## E-06 · Partir `translator.js` sin cambiar su conducta
 
-**Estado: ❌ sin empezar, y a propósito.** Es la deuda más grande del proyecto.
+**Estado: ◑ — la red de seguridad está puesta (28 oct); el corte no ha
+empezado.** Es la deuda más grande del proyecto.
 
 - Convertirlo en módulos ES (`js/translator/placement.js`, `routing.js`,
   `verify.js`, `ease.js`) **con una envoltura** `translator.js` que siga
   exponiendo lo mismo en `window` para las tres páginas.
-- **Red de seguridad obligatoria antes de empezar**: congelar la salida de los
-  60 casos de la comparación v9/v10 como *golden files*. La refactorización es
-  correcta si los 60 salen **bit a bit iguales**. Sin eso, no se toca.
+
+**Hecho el 28 oct: el traductor está congelado.**
+
+- `tests/fixtures/translator-golden.json` guarda **60 casos** (los cuatro
+  circuitos de los ejemplos × las cinco disposiciones de placa × tres o cinco
+  densidades; el medidor de desfase sólo en las de dos o más placas, porque no
+  cabe en una). Son **las opciones de la aplicación**
+  (`optimize: true, optimizeIterations: 1200` y el ruteo geométrico), no las de
+  la prueba: congelar una ruta que el usuario no recorre no protege nada.
+- De cada caso se guarda la **huella SHA-256 del volcado canónico** —que es la
+  igualdad bit a bit que pedía este plan— más cuatro invariantes (piezas,
+  puentes, longitud, problemas). El volcado entero son 2 MB y no se revisa; la
+  huella son **8 KB** y el rojo dice *qué* se movió: «`phaseMeter 2x2 0.1` —
+  longitud 659 → 415».
+- `tools/make-translator-golden.cjs` lo regenera (`--dump "caso"` vuelca uno
+  entero para depurar) y `tools/_golden-cases.cjs` tiene la matriz, compartida
+  con la prueba para que no se separen.
+- **La red se probó en rojo a propósito**: se desactivó el ruteo geométrico en
+  una copia y la prueba se puso en rojo nombrando los casos afectados con su
+  delta («longitud 600 → 405»); después se restauró `translator.js` bit a bit
+  (md5 comprobado).
+- `translator-golden.test.js` 2 · tarda **61 s**, así que va marcada `slow` y
+  `--fast` no la corre. Durante el corte: `node tools/test.js golden`.
+
+**Lo que falta**: el corte en módulos. Sigue siendo del dueño y de la otra mano
+(`translator.js` es suyo): aquí sólo se ha puesto el arnés.
+
 - **Aceptación**: `translator.test.js` 36 en verde y los 60 *golden* idénticos,
   con las tres páginas montando igual que antes.
 
@@ -136,6 +161,10 @@ tipar bien.
   contradecían (una daba E-01 como 🔴 y otra como ❌). Medidas actualizadas:
   `translator.js` 2 981 líneas / 128 KB, `protoboard3d.html` 3 218 / 164 KB,
   diccionarios 188 + 192 KB, `docs/PROYECTO.md` 571 líneas.
+- **2026-10-28 (noche)**: **E-06 deja de estar bloqueada.** El traductor está
+  congelado en 60 casos (`translator-golden.test.js`, 61 s, marcada `slow`) con
+  las opciones de la app, y la red se probó **en rojo a propósito** desactivando
+  el ruteo geométrico. Falta el corte en módulos, que es de la otra mano.
 - **2026-10-28**: E-01 empezada por la parte segura — **Blockly fuera de la
   primera carga** de `digital.html` (−1,1 MB, de ≈3,3 a 2,2 MB medidos). Pesos
   reales de hoy: `digital` 2 235 KB · `index` 1 430 · `simulador` 1 116 ·

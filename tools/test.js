@@ -5,7 +5,7 @@
    No hace falta `npm` ni `package.json` —el proyecto no tiene dependencias de
    ejecución a propósito—, así que el «npm test» es este script.
 
-     node tools/test.js           las 39 suites (las dos lentas incluidas)
+     node tools/test.js           todas las suites (las dos lentas incluidas)
      node tools/test.js --fast    sin `modules` ni `multiboard` (~4 min menos)
      node tools/test.js sim lab   sólo las que contengan «sim» o «lab»
      node tools/test.js --list    qué hay, sin ejecutar nada
@@ -28,6 +28,7 @@ const SUITES = [
   { file: 'translator-v10.test.js' },
   { file: 'translator-coverage.test.js' },
   { file: 'translator-quality.test.js' },
+  { file: 'translator-golden.test.js', slow: true },
   { file: 'catalog-chips.test.js' },
   { file: 'catalog-all.test.js', vm: true },
   { file: 'digital.test.js' },
@@ -82,12 +83,14 @@ const SUITES = [
   { file: 'menu-tree.test.js' },
   { file: 'bus.test.js' },
   { file: 'arduino.test.js' },
+  { file: 'eeprom.test.js' },
   { file: 'ino.test.js' },
   { file: 'arduino-debug.test.js' },
   { file: 'versions.test.js' },
   { file: 'wokwi.test.js' },
   { file: 'lessons.test.js' },
   { file: 'catalog.test.js' },
+  { file: 'classpack.test.js' },
   { file: 'limits.test.js' },
   { file: 'status-text.test.js' },
   { file: 'jwt.test.js' },

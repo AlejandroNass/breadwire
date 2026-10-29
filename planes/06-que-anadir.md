@@ -91,9 +91,17 @@ dibujándose como un Uno.
 
 ### N-12 · Aula sin servidor
 
-- **Lo que hay**: `js/classpack.js` (59 líneas): paquete de clase (retos +
-  instrucciones), resultado del alumno y hoja del profesor. **Sin conectar y sin
-  prueba.**
+- **Lo que hay**: `js/classpack.js` (63 líneas): paquete de clase (retos +
+  instrucciones), resultado del alumno y hoja del profesor. **Sin conectar, pero
+  ya con prueba** desde el 28 oct: `classpack.test.js` 11.
+- **Dos cosas que salieron al probarlo**:
+  - **Un fallo, arreglado**: `buildClassPack` hacía `String(id)` **antes** de
+    filtrar, así que un `null` se convertía en la cadena `"null"` y entraba como
+    si fuera un reto. Ahora se limpia antes y se recorta.
+  - **Una limitación, sin arreglar a propósito**: los resultados se emparejan
+    con la clase **por el título**, no por un id. Dos clases con el mismo título
+    se mezclan (la prueba lo fija para que no sea una sorpresa). **Al hacer las
+    pantallas hay que añadir un id al paquete** y emparejar por él.
 - **Falta**: las tres pantallas (crear el paquete, abrir uno, ver resultados).
 - **Por qué importa**: es T4 (clases) **sin** depender de aplicar el SQL de
   `0002`. Si el dueño no quiere tocar Supabase todavía, éste es el camino: el
@@ -137,6 +145,10 @@ moderación y un formato de pieza estable (plan 03 · S3).
 - 2026-10-25: versión inicial.
 - 2026-10-26 (tarde): N-01, N-04, N-05, N-10 y N-15 cerrados; N-03 y N-06 a
   medias.
+- **2026-10-28 (noche)**: **N-12 con prueba.** `classpack.test.js` 11 ejecuta la
+  base por primera vez. Encontró un fallo real —`String(null)` metía la cadena
+  `"null"` como id de reto— y dejó fijada la limitación de emparejar los
+  resultados por título.
 - **2026-10-27**: recortado a lo pendiente. Cada tarea que tiene módulo escrito
   lo dice ahora, con sus líneas y con la advertencia de que **no está conectado
   ni probado** (`ESTADO.md` §2). N-07 corregido: `boards.js` sí está conectado y

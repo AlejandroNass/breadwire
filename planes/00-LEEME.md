@@ -8,8 +8,8 @@ ahorra media hora de buscar.
 
 ## Si sólo tienes un minuto
 
-Lee **`RESUMEN-2026-10-27.md`**: una página con el estado de los cinco planes
-vivos, lo que se cerró ese día y lo que no depende de código. Es una foto
+Lee **`REPORTE-2026-10-28.md`**: una página con las 22 tareas que quedan, cuáles
+esperan al dueño, cuáles a la otra mano y cuáles se pueden hacer ya. Es una foto
 fechada; la referencia viva sigue siendo `ESTADO.md`.
 
 ## Empieza por `ESTADO.md`
@@ -26,12 +26,13 @@ documento es parte del trabajo, no un extra.
 | Fichero | Contenido | Estado |
 | --- | --- | --- |
 | **`ESTADO.md`** | La referencia: hecho, bases, pendiente, errores | **vivo** |
-| `03-ideas-pcbx-tinkercad-schematik.md` | Lo que falta de la investigación de PCBX, Tinkercad y Schematik: **T1, T4, T5, R5, S3** | vivo |
+| `03-ideas-pcbx-tinkercad-schematik.md` | Lo que falta de la investigación de PCBX, Tinkercad y Schematik: **T1, T4, T5, R5** (S3, cerrada, se queda como nota del ERC) | vivo |
 | `04-chatbot-circuitos.md` | El asistente texto → circuito: **fase 3** (B-10, B-11, B-12) y el banco con claves reales | vivo |
-| `06-que-anadir.md` | Funciones nuevas: **N-02, N-03, N-06, N-07…N-13, N-17, N-18** | vivo |
+| `06-que-anadir.md` | Funciones nuevas: **N-02, N-03, N-07, N-08, N-12, N-14, N-16** | vivo |
 | `07-escalabilidad.md` | **E-01, E-02, E-05, E-06, E-07** | vivo |
-| `09-interfaces.md` | **IF-02 … IF-08** (lo que falta de cada una) | vivo |
+| `09-interfaces.md` | **IF-02 e IF-06** (lo que queda); IF-03/04/05/08 cerradas, su diseño sigue ahí | vivo |
 | `RESUMEN-2026-10-27.md` | Foto del 27 oct: lo cerrado, los cinco planes vivos y lo que depende del dueño | **histórico** |
+| `REPORTE-2026-10-28.md` | Foto del 28 oct: las 22 tareas, quién las bloquea y qué se corrigió al contrastarlas | **histórico** |
 | `COORDINACION.md` | Reparto de ficheros entre agentes que trabajan a la vez. Sus §4–§9 son el diario del 26 oct | **histórico** |
 | `VERIFICACION-2026-10-26.md` | Informe fechado de la verificación de seis capas | **histórico** |
 
@@ -41,7 +42,8 @@ abierto de cada uno está en `ESTADO.md` §5.
 
 ## Contexto del proyecto (verificado el 27 oct 2026)
 
-- Ruta: `WireBoard/breadwire/breadwire/breadwire/` (la raíz de la app).
+- Ruta: `D:\breadwire\breadwire\` (la raíz de la app; el repo es
+  `github.com/AlejandroNass/breadwire`, rama `master`).
 - **Web estática con módulos ES, sin paso de compilación y sin
   `package.json`.** Se sirve con `PORT=3000 node tools/serve.js`. **Nunca con
   `file://`**: los módulos no cargan.
@@ -80,9 +82,9 @@ abierto de cada uno está en `ESTADO.md` §5.
 - i18n: **todo texto visible nuevo necesita clave** en `DICT.en`
   (`js/i18n.js`) **y** en `js/i18n-ja.js`. La clave es la cadena española
   exacta, literal. `DEFAULT_LANG = 'en'`. Lo vigila `tools/t-i18n-scan.cjs`.
-- Pruebas: `node tools/test.js` (**73 suites · 1 622 ok · 662 s**) y `--fast`
-  (**71 · 1 614 · 82 s**). Sondas: `node tools/run-probes.cjs` (70 activas;
-  `--dist` añade las 2 del paquete). Una sonda suelta se lanza con
+- Pruebas: `node tools/test.js` (**93 suites · 1 826 ok · 0 fallos · ~11 min**) y
+  `--fast` (**90 · 1 816 · 98 s**). Sondas: `node tools/run-probes.cjs` (85
+  activas; `--dist` añade las 2 del paquete). Una sonda suelta se lanza con
   `node tools/t-algo.cjs`, con el servidor en el 3000.
 - Reglas de la casa en `AGENTS.md`: copia en `backup/<fecha>-<motivo>/` antes
   de algo estructural; no borrar `.workbuddy-ai/`; **el árbol no lleva

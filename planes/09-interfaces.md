@@ -11,9 +11,10 @@ se borró entero —módulo, estilos, claves de idioma y sonda—, no se dejó
 apagado. Lo que había está contado en `ESTADO.md` §5.
 
 **Cuatro cerradas el 27 oct** (IF-03, IF-04, IF-05 e IF-08: misiones, la barra
-agrupada, barra corta y atajos, y brillo con avisos). **IF-02** (el esqueleto
-común) e **IF-06** (el 3D como escaparate) no han empezado, y son las dos
-caras: la primera toca las doce páginas.
+agrupada, barra corta y atajos, y brillo con avisos). Quedan las dos caras:
+**IF-02** (el esqueleto común) **sin empezar** —y es la que toca las doce
+páginas— e **IF-06** (el 3D como escaparate) **a medias desde el 28 oct**: la
+captura PNG está hecha y falta la transición de cámara, que espera una decisión.
 
 Reglas de la casa que este plan no puede romper: **la cabecera es de la marca y
 de la tuerca** (`AGENTS.md` §2.4) y **no se cambia de entorno desde dentro de un
@@ -218,8 +219,8 @@ marcan en rojo y echan humo en el esquemático **y** en el 2D, y al volver a
 ## 8. Orden
 
 ```
-IF-02 (esqueleto) → IF-06 (escaparate 3D)  ·  IF-03, IF-04, IF-05 e IF-08, hechas
-      → IF-02 (por páginas, con t-skeleton) → IF-06
+IF-02, página por página y con `t-skeleton` delante  →  IF-06 (transición de cámara)
+IF-03, IF-04, IF-05 e IF-08: hechas el 27 oct.
 ```
 
 IF-02 va **después** de IF-03/04/05 a propósito: si se unifica el esqueleto

@@ -16,7 +16,12 @@ export const CLASSPACK_FORMAT = 1;
 export const CLASSPACK_EXT = '.breadwire-class.json';
 
 export function buildClassPack({ title, teacher = '', notes = '', challenges = [] }, now = Date.now()) {
-  const ids = [...new Set((challenges || []).map(String).filter(Boolean))];
+  /* Se limpia ANTES de `String()`: al revés, un `null` se convierte en la
+     cadena "null", que es verdadera y se cuela como si fuera un reto. */
+  const ids = [...new Set((challenges || [])
+    .filter(id => id !== null && id !== undefined)
+    .map(id => String(id).trim())
+    .filter(Boolean))];
   return {
     app: 'breadwire', type: 'classpack', format: CLASSPACK_FORMAT,
     title: String(title || 'Clase').slice(0, 120),

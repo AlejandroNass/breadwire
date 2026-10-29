@@ -1,7 +1,7 @@
 # Estado de breadwire
 
 Fecha: **28 de octubre de 2026** · Versión **1.0.0-beta.4** · último cierre con
-código: `74b9d8d` (N-17, el 555) · publicado en
+código: `2fe6369` (N-09, el `.ino`) · publicado en
 <https://breadwire-beta.vercel.app>
 
 **Este es el documento de referencia del proyecto.** Dice qué está hecho y con
@@ -18,6 +18,11 @@ manda el código y se anota.
 > **Foto del 27 oct de 2026**: `RESUMEN-2026-10-27.md` resume en una página
 > lo cerrado ese día, el estado de los cinco planes vivos y lo que no depende
 > de código. Este fichero sigue siendo la referencia viva.
+>
+> **Foto del 28 oct**: `REPORTE-2026-10-28.md` cuenta las 22 tareas que quedan,
+> cuáles esperan al dueño (9), cuáles a la otra mano (1) y cuáles se pueden
+> hacer ya (9), y las cinco cosas que se corrigieron al contrastar los planes
+> con el código.
 
 
 ## 0. Resumen
@@ -27,17 +32,17 @@ manda el código y se anota.
 | Qué | Cuánto | Cómo se mide |
 | --- | --- | --- |
 | Páginas | **12** | `ls *.html` |
-| Suites | **89 · 1 797 comprobaciones · 1 fallo ajeno** (`i18n.test.js`: falta la clave de `¡Hola!` que la otra mano acaba de meter en `js/home-hero.js`; todo lo demás verde) | `node tools/test.js` (1 511 s; `modules` sola tarda ~18 min) |
+| Suites | **93 · 1 826 comprobaciones · 0 fallos** | `node tools/test.js` (~11 min; `modules` sola tarda ~7 min) |
 | Sondas de navegador | **85 activas** (+2 de `dist/`) · fallan `t-visual` (rasterizado de Chrome, de antes) y `t-mobile` (un botón de 39 px de la **portada nueva**, que la otra mano tiene a medias) | `node tools/run-probes.cjs` (≈2 600 s) |
-| Paquete publicado | **263 ficheros** | `find dist -type f \| wc -l` |
+| Paquete publicado | **265 ficheros** | `find dist -type f \| wc -l` |
 | Integrados del entorno digital | **119** con símbolo propio | `LAB_CHIPS` |
 | Plantillas | **22**: 4 digitales + 18 de los otros entornos | `ejemplos/index.json`, `ejemplos/entornos.json` |
 | Retos con corrección | **10** | `ejemplos/retos/index.json` |
 | Piezas con ficha técnica | **16** | `js/parts/catalog.json` |
 | Lecciones | **1** (ley de Ohm, en tres entornos) | `ejemplos/lecciones/index.json` |
 
-`node tools/test.js --fast` (sin las dos suites lentas) da **71 · 1 615 ok** en
-89 s.
+`node tools/test.js --fast` (sin las tres suites lentas) da **90 · 1 816 ok** en
+98 s.
 
 ### Qué funciona hoy en producción
 
@@ -50,7 +55,7 @@ retos, las plantillas, la PWA y los tres idiomas. La puerta del sitio es
 ### Lo siguiente, en una línea
 
 Tres cosas: **cerrar lo del dueño** (copia fuera del disco, revisión legal,
-dominio), **conectar las bases que ya están escritas** (nueve módulos sin
+dominio), **conectar las bases que ya están escritas** (ocho módulos sin
 interfaz, §2) y **regenerar las referencias visuales** para que `t-visual`
 vuelva a verde (§4).
 
@@ -89,6 +94,7 @@ no está en esta tabla.
 | **Capturar el 3D**: PNG de la escena, sin fondo ni barras, desde «Editar» | `protoboard3d.html` (`#shot3d`) | **`t-captura` 8** |
 | **El `.ino` que se lleva**: botón en el IDE del entorno digital que descarga el sketch en C++ de Arduino, con su cabecera (placa, chip y los tres pasos), para abrirlo en el IDE de Arduino y subirlo a una placa de verdad | `js/digital/arduino/ino.js` (nuevo, puro), `ide.js` | **`ino.test.js` 9 · `t-arduino` 28** |
 | **El 555**: pieza del Simulador que oscila de las dos maneras. **Cableado** —R1, R2 y C en el montaje, el condensador cargándose de verdad entre Vcc/3 y 2·Vcc/3— o en **modo comportamiento** —la onda sale de las fórmulas con las R y C del panel—. Cuál, lo decide el montaje: con TRIG, THRESH y DISCH puestas es el de verdad; sin ellas, la caja negra, y el panel lo dice | `js/sim/model.js`, `symbols.js`, `transient.js`, `ne555-model.js`, `solver.js`, `scope.js`, `app.js`, `store.js`, `layout.js`, `view2d.js`, `view3d.js`, `js/parts/ne555.js` | **`ne555` 10 · `ne555-model` 12 · `ne555-symbol` 10 · `ne555-behaviour` 18 · `t-555` 29 · `trace-555`** |
+| **El traductor congelado (red de seguridad de E-06)**: 60 casos reales con las opciones de la app, y la huella de lo que devolvió cada uno. Si el corte en módulos cambia una sola colocación, un solo puente o un solo metro de cable, la prueba lo dice con el caso y el delta | `tests/fixtures/translator-golden.json`, `tools/make-translator-golden.cjs`, `tools/_golden-cases.cjs` | **`translator-golden.test.js` 2 (61 s, `slow`)** |
 | Exportar a SPICE y a KiCad | `js/design/export.js` | `design.test.js` |
 | Proyecto guiado paso a paso | `js/design/guide.js` | `design.test.js` |
 | Diagnóstico «¿Por qué no funciona?» en cinco preguntas | `js/design/diagnose.js` | `t-shopping` |
@@ -97,7 +103,6 @@ no está en esta tabla.
 | Vista «Sólo conexiones»: una estrella por red sobre la placa | `js/protoboard/net-view.js` | `net-view.test.js` 7 · `t-netview` 12 |
 | Corriente animada por cable (esquemático y vista 2D del Simulador) | `js/sim/flow.js`, `view2d.js` | `sim-wires.test.js` 21 |
 | Compartir por enlace sin nube, comprimido y validado | `js/share-url.js` | `share-url.test.js` 11 · `t-share` 8 |
-| Modo aula (`?aula=1`, se recuerda) | `js/aula.js`, `js/shell.js` | `t-mobile` 6 · `t-a11y` 13 |
 | Insertar en otra web (`?embed=1` + botón «Insertar»), sin tocar el almacén del visitante | `js/embed.js` | comprobado en Chrome; ver §3.1 para el paso que falta |
 
 ### 1.2 Cuenta y nube
@@ -155,16 +160,18 @@ no está en esta tabla.
 ## 2. Bases: código escrito que todavía no usa nadie
 
 **Esto es lo más importante que hay que saber antes de seguir.** Hay ocho
-módulos escritos que **ninguna página carga**, y a ninguno lo toca una prueba
-salvo a las cuatro islas de `js/digital/`, que sí las nombran tres suites. No
-están «medio hechos»: están escritos y sin conectar. La tentación es contarlos
-como avance; en realidad son deuda, porque nadie sabe si funcionan.
+módulos escritos que **ninguna página carga**. Tres de ellos sí los ejecuta una
+prueba —`js/digital/translate.js` en `analyze.test.js`, `js/digital/sim.js` en
+`digital.test.js` y `js/classpack.js` en `classpack.test.js`, este último desde
+el 28 oct—, así que al menos se sabe que no revientan; a los otros cinco no los
+toca nadie. No están «medio hechos»: están escritos y sin conectar. La tentación
+es contarlos como avance; en realidad son deuda.
 
-Se comprobó con `grep` sobre `*.html`, `js/` y `tests/`: cero referencias.
+Se comprobó con `grep` sobre `*.html`: cero referencias desde las páginas.
 
 | Módulo | Líneas | Qué dice hacer | Qué le falta |
 | --- | --- | --- | --- |
-| `js/classpack.js` | 59 | Paquete de clase (retos + instrucciones), resultado del alumno y hoja del profesor | Las tres pantallas; **y una prueba** |
+| `js/classpack.js` | 63 | Paquete de clase (retos + instrucciones), resultado del alumno y hoja del profesor | Las tres pantallas. **Ya tiene prueba**: `classpack.test.js` 11 |
 | `js/pcb/board.js` | 138 | Huellas THT, colocación en rejilla, ratsnest (árbol mínimo por red), cruces = puentes, vista SVG | Enrutador, reglas de diseño, Gerber/KiCad, pantalla; **y una prueba** |
 | `js/auth/community.js` | 69 | Denuncias, clases, tareas y entregas contra Supabase | El SQL **no está aplicado** (§4) y no hay pantallas; **y una prueba** |
 | `js/digital/arduino/upload.js` | 50 | Detección de Web Serial y apertura del puerto | **No se conecta a propósito**: para flashear hace falta un compilador nativo (`arduino-cli` o `avr-gcc` en WebAssembly) y el de breadwire produce JavaScript, no código máquina. Conectarlo hoy sería un botón que no puede hacer su trabajo. Mientras tanto, el `.ino` se descarga y lo sube cada uno (§1.1, 06 · N-09) |
@@ -173,7 +180,7 @@ Se comprobó con `grep` sobre `*.html`, `js/` y `tests/`: cero referencias.
 | `js/digital/sim.js` | 73 | Simulación del entorno digital | Nada lo importa: isla |
 | `js/digital/schematic.js` | 260 | Dibujo del esquemático digital | Nada lo importa: isla |
 
-**1 029 líneas en total** (713 de las cuatro islas + 316 de las cuatro bases).
+**1 034 líneas en total** (713 de las cuatro islas + 321 de las cuatro bases).
 `js/versions.js`, `js/design/wokwi.js`, `js/lessons.js`, `js/parts/catalog.js`,
 `js/parts/ne555.js` y —el 28 oct— **`js/sim/ne555-model.js`** ya no están aquí: se
 conectaron con su cara y su prueba (§1).
@@ -245,15 +252,14 @@ Ordenado por lo que rinde. Cada uno tiene su diseño en el plan que se cita.
 
 | Qué | Plan | Tamaño | Nota |
 | --- | --- | --- | --- |
-| Conectar las bases de §2 (catálogo de piezas, Wokwi, paquete de clase) | 06 | días cada una | Es el trabajo con mejor relación esfuerzo/valor: el código ya está escrito |
-| Selector «Placa» en el IDE (ESP32 y Pico) | 06 · N-07 | días | El registro de placas y el compilador ya lo soportan; falta dibujarlas en la protoboard |
+| Conectar lo que queda de §2: el paquete de clase (`js/classpack.js`) | 06 · N-12 | días | Del catálogo, Wokwi, las versiones, las lecciones y el 555 ya no queda nada: están conectados. Las cuatro islas de `js/digital/` son decisión del dueño, no trabajo |
+| **Dibujar** el ESP32 y la Pico en el 2D y el 3D | 06 · N-07 | días | El selector está hecho y probado (27 oct); la pieza se sigue dibujando como un Uno |
 | Galería pública con moderación | 03 · T1 | 2–3 días | Ya hay `is_public`; falta el botón «Denunciar» y aplicar `0002` |
 | Clases para profesores | 03 · T4 | 1–2 semanas | Necesita `0002` aplicado |
-| Corriente en el 3D y brillo del LED en el Traductor | 08 · C-10 · 09 · IF-08 | días | Toca `translator.js` y `js/protoboard/`: con sus 36 pruebas delante |
 | IF-02 · esqueleto común de las 12 páginas | 09 | semanas | Hay 5 clases de cabecera distintas; unificarlas es el primer paso |
-| IF-06 · el 3D como escaparate (cámara automática + captura PNG) | 09 | días | Es el momento «guau» y hoy hay que ir a buscarlo |
+| IF-06 · el 3D como escaparate | 09 | días | ◑ la captura PNG está hecha (28 oct); falta la transición de cámara, que espera una decisión |
 | E-01 · adelgazar la carga | 07 | días | ◑ empezada: Blockly ya no viaja con `digital.html` (−1,1 MB). Lo que más pesa ahora son los diccionarios (224 + 230 KB en **todas** las páginas), y eso espera a que la otra mano suelte `js/i18n.js` |
-| E-06 · partir `translator.js` | 07 | semanas | Exige congelar antes los 60 casos como *golden* |
+| E-06 · partir `translator.js` | 07 | semanas | ◑ el arnés ya está (60 casos congelados, 28 oct): falta el corte en módulos, que es de la otra mano |
 | R5 · PCB de una cara | 03 | semanas | Base en `js/pcb/board.js` |
 
 ### 3.3 Largo plazo
@@ -271,8 +277,8 @@ Lo que hoy está mal y se sabe. Comprobado, no supuesto.
 | Qué | Cómo se ve | Qué haría falta |
 | --- | --- | --- |
 | **`t-visual` en rojo (16 de 16)** | Las referencias PNG se grabaron con otro Chrome; difieren al ~99,9 % **también en seis páginas que nadie ha tocado** (simulador 99,85 %, digital 99,96 %). Regenerarlas da 0,00 % en la pasada siguiente, así que el CSS está bien: es rasterizado | `BW_VISUAL_UPDATE=1 node tools/t-visual.cjs` y commitear los 16 PNG. **No se hizo el 27 oct** porque otra sesión tenía CSS en vuelo y habría bendecido trabajo a medias |
-| **El disco del equipo llegó a 0 MB libres** (28 oct) | La batería completa pasó de 10 a 25 minutos sin cambiar una línea de código, `t-buttons-digital` parecía colgada y el propio asistente no podía escribir. Es el síntoma que ya avisaba `AGENTS.md` §7, pero por la puerta grande | Mirar `df` **antes** de creer que un test se ha vuelto lento. Con 20 MB libres Chrome ya no arranca |
-| **1 029 líneas que nadie usa** (§2) | Están en el paquete publicado | Conectarlas o borrarlas. Las cuatro islas de `js/digital/` no las nombra ninguna página |
+| **El disco del equipo llegó a 0 MB libres** (28 oct) | La batería completa pasó de 10 a 25 minutos sin cambiar una línea de código, `t-buttons-digital` parecía colgada y el propio asistente no podía escribir. Es el síntoma que ya avisaba `AGENTS.md` §7, pero por la puerta grande. Al cerrar esta foto quedan **4,1 GB libres** en `C:` | Mirar `df` **antes** de creer que un test se ha vuelto lento. Con 20 MB libres Chrome ya no arranca |
+| **1 034 líneas que nadie usa** (§2) | Están en el paquete publicado | Conectarlas o borrarlas. Las cuatro islas de `js/digital/` no las nombra ninguna página; de los ocho módulos, sólo tres los ejecuta una prueba |
 | **La interfaz sale en inglés por defecto** | `DEFAULT_LANG = 'en'`. Un alumno con el navegador limpio ve «Welcome to breadwire» | Decidir si el defecto pasa a `es`. Son `js/i18n.js` más el guion del `<head>` de las 12 páginas |
 | **`0002` sin aplicar** | `classes`, `class_members` y `reports` dan 404 `PGRST205` | Correr el SQL (§3.1) |
 | **La cuota por usuario del asistente no se ejerce** | El servidor verifica el token, pero el cliente no lo manda | `js/bot/` + `SUPABASE_JWT_SECRET` |
@@ -403,6 +409,38 @@ no se pierde cobertura.
 
 ## 7. Registro de cambios
 
+- **2026-10-28 (noche, 2)**: **el traductor queda congelado (E-06) y el paquete
+  de clase, probado (N-12).** E-06 pedía, con esas palabras, congelar los 60
+  casos antes de tocar una línea. Ya está:
+  `tests/fixtures/translator-golden.json` (8 KB) guarda la huella de **60 casos
+  reales** —cuatro circuitos × cinco disposiciones de placa × tres o cinco
+  densidades, con las opciones de la **app**, no las de la prueba— y
+  `translator-golden.test.js` 2 lo comprueba en 61 s (marcada `slow`: `--fast`
+  no la corre). **La red se probó en rojo a propósito**: desactivando el ruteo
+  geométrico, la prueba nombra los casos afectados con su delta («longitud 600 →
+  405»); después se restauró `translator.js` bit a bit, con el md5 comprobado.
+  El corte en módulos **no se ha hecho**: `translator.js` es de la otra mano.
+  Y `js/classpack.js` eran 59 líneas que no ejecutaba nadie: `classpack.test.js`
+  11 las ejecuta, encontró un fallo real —`String(null)` metía la cadena
+  `"null"` como id de reto, ya arreglado— y dejó fijada la limitación de que los
+  resultados se emparejan con la clase **por el título**; al hacer las pantallas
+  habrá que añadir un id. Batería: **93 suites · 1 826 ok · 0 fallos**
+  (`--fast` 90 · 1 816 · 98 s).
+- **2026-10-28 (noche)**: **reporte de los planes, y cinco cosas que no
+  cuadraban.** `planes/REPORTE-2026-10-28.md` deja en una página las **22
+  tareas** que quedan: **9** esperan una decisión o una clave del dueño, **1** a
+  la otra mano (los diccionarios de E-01), **3** son a largo plazo y **9** se
+  pueden hacer ya. Al contrastarlas con el código salieron cinco correcciones:
+  **`tests/eeprom.test.js` no estaba en la tabla de `tools/test.js`** —existía,
+  versionado y con 6 comprobaciones en verde, y no lo corría nadie—, así que la
+  batería pasa de 90 a **91 suites**; §1.1 **daba el modo aula como
+  implementado** cuando el módulo se borró el 27; §0 decía **nueve** módulos sin
+  interfaz cuando son **ocho**; §3.2 listaba como pendientes tres cosas ya
+  hechas (conectar el catálogo y Wokwi, el selector de placa, la corriente en el
+  3D); y el plan 03 seguía contando **S3** entre lo que queda. De paso, el plan
+  09 decía que IF-06 «no ha empezado» con la captura hecha desde el 28.
+  Batería: **91 suites · 1 813 ok · 0 fallos · 561 s** (`--fast` 89 · 1 805 ·
+  72 s). El fallo ajeno de `i18n` ya no está: la otra mano puso la clave.
 - **2026-10-28 (tarde, 2)**: **N-09 cerrado por su mitad honesta: el `.ino` que
   se lleva.** El IDE del entorno digital tiene **«Descargar .ino»**: baja el
   sketch en C++ de Arduino, con una cabecera de comentarios que dice la placa,
