@@ -32,7 +32,7 @@ manda el código y se anota.
 | Qué | Cuánto | Cómo se mide |
 | --- | --- | --- |
 | Páginas | **12** | `ls *.html` |
-| Suites | **101 · 1 908 comprobaciones · 0 fallos** | `node tools/test.js` (~11 min; `modules` sola tarda ~7 min) |
+| Suites | **101 · 1 908 comprobaciones · 0 fallos** | `node tools/test.js` (**742 s**; `modules` sola tarda ~8 min) |
 | Sondas de navegador | **86 activas** (+5 de `dist/`) · última pasada completa el 28: **87/90 en verde, 1 127 comprobaciones, 3 458 s** · quedan dos rojos y los dos son la portada nueva: `t-visual` (sólo `home` y `home-menu`, las seis pantallas de la app están a 0,00 %) y `t-mobile` | `node tools/run-probes.cjs --dist` (≈58 min) |
 | Paquete publicado | **265 ficheros** | `find dist -type f \| wc -l` |
 | Integrados del entorno digital | **119** con símbolo propio | `LAB_CHIPS` |
@@ -415,6 +415,12 @@ no se pierde cobertura.
 ---
 
 ## 7. Registro de cambios
+
+- **2026-10-29 (madrugada, 9)**: **pasada completa con las 101 suites: 1 908
+  comprobaciones, 0 fallos, 742 s.** Los números de §0 llevaban toda la noche
+  siendo una proyección —lo rápido medido más lo que aportan las tres lentas—;
+  ahora están medidos de una pasada. `modules` sola tarda 475 s, así que sigue
+  siendo la que manda en el reloj.
 
 - **2026-10-29 (madrugada, 8)**: **deshacer y rehacer del digital, probado.**
   `js/digital/history.js` (169 líneas) sólo se monta desde la página, así que no
