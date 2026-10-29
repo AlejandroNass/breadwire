@@ -94,6 +94,7 @@ const SUITES = [
   { file: 'pcb-board.test.js' },
   { file: 'digital-netlist.test.js' },
   { file: 'digital-schematic.test.js' },
+  { file: 'community.test.js' },
   { file: 'estado.test.js' },
   { file: 'limits.test.js' },
   { file: 'status-text.test.js' },

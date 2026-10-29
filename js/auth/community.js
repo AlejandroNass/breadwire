@@ -14,7 +14,13 @@
    ============================================================ */
 
 const OFF = { ok: false, error: 'offline' };
-const res = ({ data, error }) => (error ? { ok: false, error: error.message || String(error) } : { ok: true, data });
+/* El error del servidor casi siempre trae `message`, pero no siempre: un
+   `PGRST205` (tabla que no existe) llega con `code` y sin mensaje, y
+   `String(error)` de eso es «[object Object]», que no le dice nada a nadie.
+   Se cae al código y, si tampoco, a un JSON corto. */
+const res = ({ data, error }) => (error
+  ? { ok: false, error: error.message || error.code || error.details || JSON.stringify(error) }
+  : { ok: true, data });
 
 /* ---------- galería: denunciar ---------- */
 export async function reportProject(sb, projectId, reason) {

@@ -32,7 +32,7 @@ manda el código y se anota.
 | Qué | Cuánto | Cómo se mide |
 | --- | --- | --- |
 | Páginas | **12** | `ls *.html` |
-| Suites | **97 · 1 863 comprobaciones · 0 fallos** | `node tools/test.js` (~11 min; `modules` sola tarda ~7 min) |
+| Suites | **98 · 1 871 comprobaciones · 0 fallos** | `node tools/test.js` (~11 min; `modules` sola tarda ~7 min) |
 | Sondas de navegador | **86 activas** (+5 de `dist/`) · última pasada completa el 28: **87/90 en verde, 1 127 comprobaciones, 3 458 s** · quedan dos rojos y los dos son la portada nueva: `t-visual` (sólo `home` y `home-menu`, las seis pantallas de la app están a 0,00 %) y `t-mobile` | `node tools/run-probes.cjs --dist` (≈58 min) |
 | Paquete publicado | **265 ficheros** | `find dist -type f \| wc -l` |
 | Integrados del entorno digital | **119** con símbolo propio | `LAB_CHIPS` |
@@ -161,13 +161,14 @@ no está en esta tabla.
 ## 2. Bases: código escrito que todavía no usa nadie
 
 **Esto es lo más importante que hay que saber antes de seguir.** Hay ocho
-módulos escritos que **ninguna página carga**. Seis de ellos sí los ejecuta una
+módulos escritos que **ninguna página carga**. Siete de ellos sí los ejecuta una
 prueba —`js/digital/translate.js` en `analyze.test.js`, `js/digital/sim.js` en
 `digital.test.js`, `js/classpack.js` en `classpack.test.js` (28 oct),
-`js/pcb/board.js` en `pcb-board.test.js` y las islas `netlist` y `schematic`
-en `digital-netlist`/`digital-schematic.test.js` (29 oct)—, así que al menos se
-sabe que no revientan; a los otros dos —`js/auth/community.js` y
-`js/digital/arduino/upload.js`— no los toca nadie. No están «medio hechos»: están escritos y sin conectar. La tentación
+`js/pcb/board.js` en `pcb-board.test.js`, las islas `netlist` y `schematic` en
+`digital-netlist`/`digital-schematic.test.js` y `js/auth/community.js` en
+`community.test.js` (29 oct)—, así que al menos se sabe que no revientan. Al
+que queda —`js/digital/arduino/upload.js`— no lo toca nadie: pide un puerto
+serie de verdad y no se puede probar sin hardware. No están «medio hechos»: están escritos y sin conectar. La tentación
 es contarlos como avance; en realidad son deuda.
 
 Se comprobó con `grep` sobre `*.html`: cero referencias desde las páginas.
@@ -176,7 +177,7 @@ Se comprobó con `grep` sobre `*.html`: cero referencias desde las páginas.
 | --- | --- | --- | --- |
 | `js/classpack.js` | 63 | Paquete de clase (retos + instrucciones), resultado del alumno y hoja del profesor | Las tres pantallas. **Ya tiene prueba**: `classpack.test.js` 11 |
 | `js/pcb/board.js` | 138 | Huellas THT, colocación en rejilla, ratsnest (árbol mínimo por red), cruces = puentes, vista SVG | Enrutador, reglas de diseño, Gerber/KiCad y pantalla. **Ya tiene prueba**: `pcb-board.test.js` 12 |
-| `js/auth/community.js` | 69 | Denuncias, clases, tareas y entregas contra Supabase | El SQL **no está aplicado** (§4) y no hay pantallas; **y una prueba** |
+| `js/auth/community.js` | 69 | Denuncias, clases, tareas y entregas contra Supabase | El SQL **no está aplicado** (§4) y no hay pantallas. **Ya tiene prueba**: `community.test.js` 8 |
 | `js/digital/arduino/upload.js` | 50 | Detección de Web Serial y apertura del puerto | **No se conecta a propósito**: para flashear hace falta un compilador nativo (`arduino-cli` o `avr-gcc` en WebAssembly) y el de breadwire produce JavaScript, no código máquina. Conectarlo hoy sería un botón que no puede hacer su trabajo. Mientras tanto, el `.ino` se descarga y lo sube cada uno (§1.1, 06 · N-09) |
 | `js/digital/netlist.js` | 232 | Modelo de netlist del entorno digital | Nada lo importa: isla. **Ya tiene prueba**: `digital-netlist.test.js` 12 (tablas de verdad) |
 | `js/digital/translate.js` | 148 | Traducción tabla/expresión del entorno digital | Nada lo importa: isla |
@@ -413,6 +414,21 @@ no se pierde cobertura.
 ---
 
 ## 7. Registro de cambios
+
+- **2026-10-29 (madrugada, 5)**: **`community.js`, la última isla que se puede
+  probar.** 69 líneas que hablan con Supabase y que no ejecutaba nadie.
+  `community.test.js` **8**, con un doble que apunta las llamadas: sin cliente
+  todas dicen `offline` **sin llamar a nada**; un motivo de dos letras, un
+  nombre de clase vacío o un código de seis mal escrito se rechazan **antes** de
+  viajar; lo que viaja va limpio (recortado, el código en mayúsculas, `passed`
+  como booleano); cada función escribe en su tabla y con sus columnas; y
+  `submit` usa `upsert`, que es lo que evita una entrega duplicada por alumno y
+  tarea.
+  **Un fallo real, arreglado**: cuando el error del servidor no trae `message`
+  —un `PGRST205` llega con `code` y sin mensaje—, el usuario veía
+  `[object Object]`. Ahora cae a `code`, luego a `details` y luego a un JSON
+  corto. Con esto **7 de los 8** módulos sin página tienen prueba; el que
+  queda, `upload.js`, pide un puerto serie y no se puede probar sin hardware.
 
 - **2026-10-29 (madrugada, 4)**: **las dos islas puras del entorno digital,
   probadas.** `js/digital/netlist.js` (232 líneas) y `js/digital/schematic.js`
