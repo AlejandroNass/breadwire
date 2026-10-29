@@ -1,7 +1,7 @@
 # Estado de breadwire
 
 Fecha: **28 de octubre de 2026** · Versión **1.0.0-beta.4** · último cierre con
-código: `d54e617` (el guardián del documento) · publicado en
+código: `9040d56` (la minificación) · publicado en
 <https://breadwire-beta.vercel.app>
 
 **Este es el documento de referencia del proyecto.** Dice qué está hecho y con
@@ -238,6 +238,7 @@ desbloquean.
 | **T5 · abrir `frame-ancestors`** | `?embed=1` funciona, pero `vercel.json` sirve `frame-ancestors 'self'`: otra web no puede insertarlo | Decidir si se abre para `simulador.html` y `circuitos.html` (dos líneas en `vercel.json`) |
 | **E-07 · tipos** | `jsconfig.json` está con `checkJs` por fichero y `// @ts-check` en 6 módulos, pero comprobarlo en CI necesita `typescript` | Decidir si entra una dependencia de desarrollo, que hoy el proyecto no tiene a propósito |
 | **E-05 · Supabase Pro** | El plan gratuito se pausa sin uso y tiene topes | Cuando haya usuarios de verdad |
+| **Minificar y ofuscar en producción** | El paquete minifica **sólo donde está `esbuild`** y ofusca sólo donde está `javascript-obfuscator`. Vercel no tiene ninguno de los dos —`buildCommand` es `node tools/build-deploy.js` y no hay `installCommand`—, así que **hoy el sitio publicado sale sin minificar y con `translator.js` sin ofuscar**: el ahorro se queda en los equipos que los tienen | Añadir a `vercel.json` un `installCommand` que los instale (`npm i --no-save esbuild javascript-obfuscator`). Son segundos de build; el riesgo es que un fallo de npm tumbe el despliegue, y eso se ve en el primer intento |
 | **P1-01 · el 7477** | Es el único integrado sin patillaje verificado; inventarlo sería peor que dejarlo | Conseguir la hoja de datos o un chip y medirlo |
 | **Borrar las islas de `js/digital/`** | 713 líneas que no usa nadie (§2) | Decidir; se lleva por delante tres suites que las nombran |
 
