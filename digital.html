@@ -192,11 +192,19 @@
     <button class="sim-tool" id="btnAddSw" type="button">Interruptor</button>
     <button class="sim-tool" id="btnAddSwBank" type="button" title="Añadir ocho interruptores de una vez (el banco de un contador de 4 bits)">×8</button>
     <button class="sim-tool" id="btnAddLed" type="button">LED</button>
-    <button class="sim-tool" id="btnAddServo" type="button" title="Añadir un servo SG90 al lado de la placa">Servo</button>
-    <button class="sim-tool" id="btnAddSonar" type="button" title="Añadir un sensor de ultrasonidos HC-SR04 al lado de la placa">Sonar</button>
-    <button class="sim-tool" id="btnAddPot" type="button" title="Añadir un potenciómetro de tres patas al lado de la placa">Potenciómetro</button>
-    <button class="sim-tool" id="btnAddLdr" type="button" title="Añadir una LDR de tres patas al lado de la placa">LDR</button>
-    <button class="sim-tool" id="btnAddDht" type="button" title="Añadir un sensor de temperatura y humedad DHT11 de tres patas al lado de la placa">DHT11</button>
+    <!-- Las piezas de fuera de la placa, en un solo desplegable: cinco botones
+         más no caben en la barra y la partían en dos filas. -->
+    <label class="sim-pick">
+      <span>Sensor</span>
+      <select id="sensorSel" aria-label="Pieza que se añade al lado de la placa">
+        <option value="servo">Servo</option>
+        <option value="sonar">Sonar</option>
+        <option value="pot">Potenciómetro</option>
+        <option value="ldr">LDR</option>
+        <option value="dht">DHT11</option>
+      </select>
+    </label>
+    <button class="sim-tool" id="btnAddSensor" type="button" title="Añadir al lado de la placa la pieza elegida">Añadir</button>
     <!-- El deslizador de la distancia: aparece al pulsar un sensor. -->
     <label class="sim-pick" id="sonarCtl" hidden>
       <span>Distancia</span>
@@ -256,11 +264,17 @@
     <button class="sim-tool" id="btnAddSw3" type="button">Interruptor</button>
     <button class="sim-tool" id="btnAddSwBank3" type="button" title="Añadir ocho interruptores de una vez (el banco de un contador de 4 bits)">×8</button>
     <button class="sim-tool" id="btnAddLed3" type="button">LED</button>
-    <button class="sim-tool" id="btnAddServo3" type="button" title="Añadir un servo SG90 al lado de la placa">Servo</button>
-    <button class="sim-tool" id="btnAddSonar3" type="button" title="Añadir un sensor de ultrasonidos HC-SR04 al lado de la placa">Sonar</button>
-    <button class="sim-tool" id="btnAddPot3" type="button" title="Añadir un potenciómetro de tres patas al lado de la placa">Potenciómetro</button>
-    <button class="sim-tool" id="btnAddLdr3" type="button" title="Añadir una LDR de tres patas al lado de la placa">LDR</button>
-    <button class="sim-tool" id="btnAddDht3" type="button" title="Añadir un sensor de temperatura y humedad DHT11 de tres patas al lado de la placa">DHT11</button>
+    <label class="sim-pick">
+      <span>Sensor</span>
+      <select id="sensorSel3" aria-label="Pieza que se añade al lado de la placa, en 3D">
+        <option value="servo">Servo</option>
+        <option value="sonar">Sonar</option>
+        <option value="pot">Potenciómetro</option>
+        <option value="ldr">LDR</option>
+        <option value="dht">DHT11</option>
+      </select>
+    </label>
+    <button class="sim-tool" id="btnAddSensor3" type="button" title="Añadir al lado de la placa la pieza elegida">Añadir</button>
     <button class="sim-tool" id="btnAddLedBank3" type="button" title="Añadir ocho LED de una vez">×8</button>
     <button class="sim-tool" id="btnAddUno3" type="button" title="Añadir un Arduino Uno debajo de la protoboard">Arduino</button>
     <button class="sim-tool" id="btnZoom3d" type="button" title="Zoom a una zona: pulsa y arrastra un recuadro sobre la protoboard">Zoom</button>

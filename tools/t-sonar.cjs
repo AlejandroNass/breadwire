@@ -58,11 +58,13 @@ void loop() {
   await page.click('#tab2d');
   await page.waitForTimeout(400);
 
-  check('la paleta tiene el sensor', await page.locator('#btnAddSonar').count() === 1);
+  await page.selectOption('#sensorSel', 'sonar');
+  check('la paleta ofrece el sensor', await page.evaluate(() =>
+    !!document.querySelector('#sensorSel option[value="sonar"]')));
 
   await page.click('#btnAddUno');
   await page.waitForTimeout(400);
-  await page.click('#btnAddSonar');
+  await page.click('#btnAddSensor');
   await page.waitForTimeout(700);
 
   const ids = await page.evaluate(() => {
@@ -76,8 +78,14 @@ void loop() {
     document.querySelectorAll('#svgBoard2d .d2-sonar').length === 1));
 
   /* ---------- el deslizador ---------- */
-  const ocultoAntes = await page.evaluate(() => document.getElementById('sonarCtl').hidden);
-  check('el deslizador no está hasta que se pulsa el sensor', ocultoAntes === true);
+  /* Se mira lo que se VE, no sólo el atributo `hidden`: `.sim-pick` trae
+     `display:inline-flex` y durante un tiempo el deslizador estuvo a la vista
+     con el `hidden` puesto. */
+  const seVe = id => page.evaluate(i => {
+    const el = document.getElementById(i);
+    return !!el && el.offsetWidth > 0 && el.offsetHeight > 0;
+  }, id);
+  check('el deslizador no se ve hasta que se pulsa el sensor', !await seVe('sonarCtl'));
   await page.locator('#svgBoard2d .d2-sn-body').first().click({ force: true });
   await page.waitForTimeout(400);
   const ctl = await page.evaluate(() => {

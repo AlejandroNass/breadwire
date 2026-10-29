@@ -52,11 +52,13 @@ void loop() {
   await page.click('#tab2d');
   await page.waitForTimeout(400);
 
-  check('la paleta tiene el DHT11', await page.locator('#btnAddDht').count() === 1);
+  check('la paleta ofrece el DHT11', await page.evaluate(() =>
+    !!document.querySelector('#sensorSel option[value="dht"]')));
 
   await page.click('#btnAddUno');
   await page.waitForTimeout(400);
-  await page.click('#btnAddDht');
+  await page.selectOption('#sensorSel', 'dht');
+  await page.click('#btnAddSensor');
   await page.waitForTimeout(700);
 
   const ids = await page.evaluate(() => {
@@ -71,8 +73,12 @@ void loop() {
     document.querySelectorAll('#svgBoard2d .d2-dht').length === 1));
 
   /* ---------- los dos deslizadores ---------- */
-  check('los deslizadores no están hasta que se pulsa la pieza',
-    await page.evaluate(() => document.getElementById('dhtCtl').hidden) === true);
+  /* Lo que se VE, no el atributo (ver la trampa de `.sim-pick` en t-analog). */
+  const seVe = id => page.evaluate(i => {
+    const el = document.getElementById(i);
+    return !!el && el.offsetWidth > 0 && el.offsetHeight > 0;
+  }, id);
+  check('los deslizadores no se ven hasta que se pulsa la pieza', !await seVe('dhtCtl'));
   await page.locator('#svgBoard2d .d2-dht .d2-an-body').first().click({ force: true });
   await page.waitForTimeout(400);
   const ctl = await page.evaluate(() => {
@@ -86,6 +92,7 @@ void loop() {
   });
   check('al pulsarlo salen los dos, con lo que mide',
     !ctl.oculto && ctl.t === '24' && ctl.h === '50', JSON.stringify(ctl));
+  check('y se ven de verdad', await seVe('dhtCtl'));
 
   /* ---------- cablear los datos a D2 ---------- */
   const pin = async sel => {

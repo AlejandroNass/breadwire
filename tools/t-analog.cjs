@@ -52,14 +52,18 @@ void loop() {
   await page.click('#tab2d');
   await page.waitForTimeout(400);
 
-  check('la paleta tiene el potenciómetro', await page.locator('#btnAddPot').count() === 1);
-  check('la paleta tiene la LDR', await page.locator('#btnAddLdr').count() === 1);
+  const ofrece = v => page.evaluate(k =>
+    !!document.querySelector(`#sensorSel option[value="${k}"]`), v);
+  check('la paleta ofrece el potenciómetro', await ofrece('pot'));
+  check('la paleta ofrece la LDR', await ofrece('ldr'));
 
   await page.click('#btnAddUno');
   await page.waitForTimeout(400);
-  await page.click('#btnAddPot');
+  await page.selectOption('#sensorSel', 'pot');
+  await page.click('#btnAddSensor');
   await page.waitForTimeout(500);
-  await page.click('#btnAddLdr');
+  await page.selectOption('#sensorSel', 'ldr');
+  await page.click('#btnAddSensor');
   await page.waitForTimeout(700);
 
   const ids = await page.evaluate(() => {
@@ -80,8 +84,14 @@ void loop() {
     document.querySelectorAll('#svgBoard2d .d2-ldr').length === 1));
 
   /* ---------- el deslizador ---------- */
-  check('el deslizador no está hasta que se pulsa una pieza',
-    await page.evaluate(() => document.getElementById('anCtl').hidden) === true);
+  /* Lo que se VE, no el atributo: `.sim-pick` trae `display:inline-flex` y el
+     deslizador estuvo a la vista con el `hidden` puesto hasta que se añadió
+     `.dig-ctx .sim-pick[hidden]{display:none}`. */
+  const seVe = id => page.evaluate(i => {
+    const el = document.getElementById(i);
+    return !!el && el.offsetWidth > 0 && el.offsetHeight > 0;
+  }, id);
+  check('el deslizador no se ve hasta que se pulsa una pieza', !await seVe('anCtl'));
   await page.locator('#svgBoard2d .d2-pot .d2-an-body').first().click({ force: true });
   await page.waitForTimeout(400);
   const ctl = await page.evaluate(() => {
@@ -92,6 +102,7 @@ void loop() {
   });
   check('al pulsar el potenciómetro sale su deslizador, en «Posición»',
     !ctl.oculto && ctl.valor === '50' && ctl.rotulo === 'Posición', JSON.stringify(ctl));
+  check('y se ve de verdad', await seVe('anCtl'));
 
   await page.locator('#svgBoard2d .d2-ldr .d2-an-body').first().click({ force: true });
   await page.waitForTimeout(400);

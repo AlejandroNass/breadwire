@@ -53,12 +53,15 @@ void loop() {
   await page.waitForTimeout(400);
 
   /* ---------- 1 · la pieza está y se añade ---------- */
-  const hayBoton = await page.locator('#btnAddServo').count();
-  check('la paleta tiene el servo', hayBoton === 1);
+  /* Las piezas de fuera de la placa salen de un desplegable con su «Añadir». */
+  await page.selectOption('#sensorSel', 'servo');
+  const hayBoton = await page.locator('#btnAddSensor').count();
+  check('la paleta ofrece el servo', hayBoton === 1 &&
+    await page.evaluate(() => !!document.querySelector('#sensorSel option[value="servo"]')));
 
   await page.click('#btnAddUno');
   await page.waitForTimeout(400);
-  await page.click('#btnAddServo');
+  await page.click('#btnAddSensor');
   await page.waitForTimeout(600);
 
   const ids = await page.evaluate(() => {

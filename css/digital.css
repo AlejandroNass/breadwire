@@ -42,6 +42,11 @@
    fila con los botones. */
 .dig-ctx .sim-pick{margin-left:0}
 .dig-ctx .sim-pick span{white-space:nowrap}
+/* `hidden` es un atributo, y `.sim-pick` trae `display:inline-flex`: la regla
+   del autor gana a la del navegador y los deslizadores de las piezas
+   —distancia, cursor, luz, temperatura— se veían siempre, aunque su `hidden`
+   estuviera puesto. Se ocultan aquí, que es donde se decide el `display`. */
+.dig-ctx .sim-pick[hidden]{display:none}
 .dig-mode .sim-tab{padding:4px 11px;font-size:12.5px}
 .dig-hint{
   font:400 11.5px var(--sans);color:var(--text-mute);

@@ -4543,25 +4543,17 @@ function bind() {
   $('btnAddSw').addEventListener('click', () => addPart('sw'));
   $('btnAddSw3').addEventListener('click', () => addPart('sw'));
   $('btnAddLed').addEventListener('click', () => addPart('led'));
-  for (const id of ['btnAddServo', 'btnAddServo3']) {
-    const b = $(id);
-    if (b) b.addEventListener('click', () => addPart('servo'));
-  }
-  for (const id of ['btnAddSonar', 'btnAddSonar3']) {
-    const b = $(id);
-    if (b) b.addEventListener('click', () => addPart('sonar'));
-  }
-  for (const id of ['btnAddPot', 'btnAddPot3']) {
-    const b = $(id);
-    if (b) b.addEventListener('click', () => addPart('pot'));
-  }
-  for (const id of ['btnAddLdr', 'btnAddLdr3']) {
-    const b = $(id);
-    if (b) b.addEventListener('click', () => addPart('ldr'));
-  }
-  for (const id of ['btnAddDht', 'btnAddDht3']) {
-    const b = $(id);
-    if (b) b.addEventListener('click', () => addPart('dht'));
+  /* Las piezas de fuera de la placa salen de un solo desplegable: cinco
+     botones más partían la barra en dos filas. El botón añade la que esté
+     elegida, y cada vista tiene el suyo. */
+  for (const [btn, sel] of [['btnAddSensor', 'sensorSel'], ['btnAddSensor3', 'sensorSel3']]) {
+    const b = $(btn);
+    if (!b) continue;
+    b.addEventListener('click', () => {
+      const s = $(sel);
+      const kind = s ? s.value : 'servo';
+      if (['servo', 'sonar', 'pot', 'ldr', 'dht'].includes(kind)) addPart(kind);
+    });
   }
   /* El deslizador del módulo analógico: escribe en la pieza que se está
      mirando, sea el potenciómetro (su cursor) o la LDR (la luz). */
