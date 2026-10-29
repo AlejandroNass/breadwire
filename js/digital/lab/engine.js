@@ -386,6 +386,35 @@ export function addSonar(lab, name) {
   return comp;
 }
 
+/* Potenciómetro y LDR (plan 06 · N-08). Los dos son módulos de tres patas
+   —1 VCC, 2 AO, 3 GND— y los dos entregan en AO una tensión que el ADC
+   convierte en un número. El motor es de 1 y 0 y no resuelve tensiones, así
+   que la pieza dice **directamente** lo que leería el ADC, de 0 a 1: el
+   cursor del potenciómetro y la luz que le llega a la LDR. `analogRead()` lo
+   escala a la resolución de su placa (1023 o 4095). Es el mismo trato que el
+   HC-SR04: el sensor contesta, no se simula el divisor. */
+export function addPot(lab, name) {
+  const comp = { id: nextId(lab, 'POT'), kind: 'pot', name: name || null, pos: 50 };
+  lab.comps.push(comp);
+  return comp;
+}
+
+export function addLdr(lab, name) {
+  const comp = { id: nextId(lab, 'LDR'), kind: 'ldr', name: name || null, lux: 50 };
+  lab.comps.push(comp);
+  return comp;
+}
+
+/* El valor que entrega un sensor analógico, de 0 a 1. Una sola función para
+   las dos piezas: el potenciómetro guarda el cursor en `pos` y la LDR la luz
+   en `lux`, los dos en tanto por ciento. */
+export function analogValue(comp) {
+  if (!comp) return null;
+  if (comp.kind === 'pot') return Math.max(0, Math.min(100, comp.pos ?? 50)) / 100;
+  if (comp.kind === 'ldr') return Math.max(0, Math.min(100, comp.lux ?? 50)) / 100;
+  return null;
+}
+
 /* Servo SG90 (plan 06 · N-08). Tres patas —1 GND, 2 V+, 3 señal— y un
    cuerno que gira. El pulso no se simula: lo que se guarda es el ángulo que
    manda el `Servo` del sketch, que es lo que la vista necesita. */
@@ -1219,9 +1248,10 @@ export function labToBoard(lab, values) {
   const displays = [];
   const servos = [];
   const sonars = [];
+  const analogs = [];
   const terms = new Map();
   const points = new Map();
-  let swSlot = 0, ledSlot = 0, dsSlot = 0, svSlot = 0, soSlot = 0;
+  let swSlot = 0, ledSlot = 0, dsSlot = 0, svSlot = 0, soSlot = 0, anSlot = 0;
 
   /* Reparto de las tiras antes de recorrer nada: hace falta saber cuántas
      piezas hay en total para que el paso y las columnas salgan bien. */
@@ -1302,6 +1332,19 @@ export function labToBoard(lab, values) {
         terms.set(c.id + ':' + p, { kind: 'part', part: 'sonar', comp: c.id, item, pin: p });
       }
       soSlot++;
+    } else if (c.kind === 'pot' || c.kind === 'ldr') {
+      /* Tres patas: 1 VCC, 2 AO (lo que se lee), 3 GND. El valor sale de un
+         deslizador y lo lee `analogRead()` a través de `io.analog`. */
+      const item = {
+        comp: c.id, kind: c.kind, name: c.name || c.id, index: anSlot,
+        pos: c.kind === 'pot' ? (c.pos ?? 50) : (c.lux ?? 50),
+        net: lab.netOf ? lab.netOf(c.id, 2) : null
+      };
+      analogs.push(item);
+      for (const p of [1, 2, 3]) {
+        terms.set(c.id + ':' + p, { kind: 'part', part: c.kind, comp: c.id, item, pin: p });
+      }
+      anSlot++;
     } else if (c.kind === 'servo') {
       /* Tres patas: 1 GND, 2 V+, 3 señal. El ángulo no sale de la red —el
          pulso no se simula— sino del `Servo` del sketch que esté atado a la
@@ -1376,8 +1419,9 @@ export function labToBoard(lab, values) {
   }
 
   /* Los sensores van debajo de los servos, en la misma columna: el alto se
-     sabe aquí, cuando ya están contadas las dos listas. */
+     sabe aquí, cuando ya están contadas las tres listas. */
   sonars.forEach((sn, i) => { sn.y = 46 + (servos.length + i) * 56; });
+  analogs.forEach((an, i) => { an.y = 46 + (servos.length + sonars.length + i) * 56; });
 
   /* El ángulo de cada servo lo manda el sketch: se busca el `Servo` de cada
      micro que esté atado a una pata cuya red sea la de la señal del servo.
@@ -1472,6 +1516,7 @@ export function labToBoard(lab, values) {
     displays,
     servos,
     sonars,
+    analogs,
     mcus,
     wires,
     buses,

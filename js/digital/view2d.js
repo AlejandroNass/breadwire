@@ -271,9 +271,6 @@ function drawLed(led, on, hl) {
    en 90° y a la derecha en 180°, que es como se monta el SG90 de fábrica. Las
    tres patas salen por la izquierda: GND, V+ y señal. */
 const SERVO_SLOT = 62;
-function servoBottom(count) {
-  return count ? 46 + count * SERVO_SLOT : 0;
-}
 
 function drawServo(sv) {
   const w = 44, h = 34;
@@ -334,7 +331,45 @@ function drawSonar(sn) {
   return out + '</g>';
 }
 
-/* ---------- visualizador de 7 segmentos ---------- */
+/* ---------- potenciómetro y LDR (plan 06 · N-08) ----------
+   Los dos son módulos de tres patas —VCC, AO y GND— y los dos se mueven con
+   un deslizador. El potenciómetro enseña su cursor sobre una ranura; la LDR,
+   su cara, más clara cuanto más luz le llega. Las tres patas salen por la
+   izquierda, igual que en el HC-SR04. */
+function drawAnalog(a) {
+  const w = 44, h = 26;
+  const x = a.x, y = a.y;
+  const pot = a.kind === 'pot';
+  const pct = Math.max(0, Math.min(100, Number(a.pos) || 0));
+  const pads = [['1', 'V'], ['2', 'A'], ['3', 'G']];
+  let out = `<g class="d2-analog ${pot ? 'd2-pot' : 'd2-ldr'}" data-comp="${a.comp}" data-pct="${pct}">`;
+  out += `<rect class="d2-an-body" x="${(x - w / 2).toFixed(1)}" y="${y.toFixed(1)}" ` +
+    `width="${w}" height="${h}" rx="3"/>`;
+  if (pot) {
+    const x0 = x - w / 2 + 9, x1 = x + w / 2 - 9;
+    const kx = x0 + ((x1 - x0) * pct) / 100;
+    out += `<line class="d2-an-slot" x1="${x0.toFixed(1)}" y1="${(y + h / 2).toFixed(1)}" ` +
+      `x2="${x1.toFixed(1)}" y2="${(y + h / 2).toFixed(1)}"/>`;
+    out += `<circle class="d2-an-knob" cx="${kx.toFixed(1)}" cy="${(y + h / 2).toFixed(1)}" r="5"/>`;
+  } else {
+    out += `<circle class="d2-an-eye" cx="${x.toFixed(1)}" cy="${(y + h / 2).toFixed(1)}" r="8" ` +
+      `style="opacity:${(0.25 + (0.75 * pct) / 100).toFixed(2)}"/>`;
+  }
+  out += `<text class="d2-an-name" x="${x.toFixed(1)}" y="${(y + h + 12).toFixed(1)}" ` +
+    `text-anchor="middle">${escapeXml(a.name)} · ${pct} %</text>`;
+  for (let k = 0; k < 3; k++) {
+    const py = y + 4 + k * 9;
+    out += `<circle class="d2-pin d2-partpin" data-chip="${a.comp}" data-pin="${k + 1}" ` +
+      `cx="${(x - w / 2 - 11).toFixed(1)}" cy="${py.toFixed(1)}" r="4.5" fill="transparent"/>`;
+    out += `<text class="d2-an-pin" x="${(x - w / 2 - 11).toFixed(1)}" y="${(py + 2).toFixed(1)}" ` +
+      `text-anchor="middle">${pads[k][0]}</text>`;
+    out += `<text class="d2-an-pinlbl" x="${(x - w / 2 + 2).toFixed(1)}" y="${(py + 2).toFixed(1)}" ` +
+      `text-anchor="start">${pads[k][1]}</text>`;
+  }
+  return out + '</g>';
+}
+
+
 const DS_W = DISPLAY.w;
 const DS_H = DISPLAY.h;
 
@@ -766,17 +801,22 @@ export function createView2d(svg, opts = {}) {
     const displays = board.displays || [];
     const servos = board.servos || [];
     const sonars = board.sonars || [];
-    /* Los servos y los sensores van en una columna propia a la derecha de
-       los LED, y son más anchos que la tira: el lienzo tiene que darles
-       sitio o el último queda cortado por el borde. */
-    const extraR = (servos.length || sonars.length) ? 70 : 0;
+    const analogs = board.analogs || [];
+    /* Los servos, los sensores y los módulos analógicos van en una columna
+       propia a la derecha de los LED, y son más anchos que la tira: el
+       lienzo tiene que darles sitio o el último queda cortado por el borde. */
+    const extraR = (servos.length || sonars.length || analogs.length) ? 70 : 0;
     const W = STRIP_L + boardW + STRIP_R + extraR;
     /* El lienzo tiene que dar cabida a la tira entera: con ocho
        interruptores y ocho LED la columna pasa de la placa y antes se
-       cortaba por abajo. */
+       cortaba por abajo. La columna de piezas de fuera también crece: cada
+       servo, sensor o módulo analógico añade su alto. */
     const mcus = board.mcus || [];
+    const colBottom = servos.length || sonars.length || analogs.length
+      ? 46 + servos.length * SERVO_SLOT + (sonars.length + analogs.length) * 56 + 40
+      : 0;
     const H = Math.max(bs.h + 24,
-      servoBottom(servos.length) + 16,
+      colBottom + 16,
       stripBottom((board.switches || []).length, bs.h) + 16,
       stripBottom((board.leds || []).length, bs.h) + 16,
       mcuBottom(mcus, bands) + 12);
@@ -797,6 +837,7 @@ export function createView2d(svg, opts = {}) {
        anchos y no caben en la tira. */
     servos.forEach(sv => { sv.x = OX + boardW + 100; });
     sonars.forEach(sn => { sn.x = OX + boardW + 100; });
+    analogs.forEach(an => { an.x = OX + boardW + 100; });
     /* Los visualizadores van SOBRE la placa, en la mitad derecha, que es
        donde deja las piezas el resto del entorno: fuera del tablero quedaban al borde
        del lienzo y no se podía ni pinchar su pata. */
@@ -1087,6 +1128,7 @@ export function createView2d(svg, opts = {}) {
       <g class="d2-leds">${leds}</g>
       <g class="d2-servos">${servos.map(drawServo).join('')}</g>
       <g class="d2-sonars">${sonars.map(drawSonar).join('')}</g>
+      <g class="d2-analogs">${analogs.map(drawAnalog).join('')}</g>
       <g class="d2-displays">${displays.map(drawDisplay).join('')}</g>
       <g class="d2-unos">${mcus.map(m => drawMcu(m, options.highlightNet || null,
         pin => { const t = board.terms && board.terms.get(m.comp + ':' + pin); return t ? netOfTerm(board, t) : null; })).join('')}</g>
@@ -1193,6 +1235,13 @@ export function createView2d(svg, opts = {}) {
     const snEl = target.closest && target.closest('.d2-sonar');
     if (snEl) {
       const comp = snEl.getAttribute('data-comp');
+      if (comp && opts.onPart) { opts.onPart(comp); return; }
+    }
+
+    /* El potenciómetro y la LDR, lo mismo: pulsarlos saca su deslizador. */
+    const anEl = target.closest && target.closest('.d2-analog');
+    if (anEl) {
+      const comp = anEl.getAttribute('data-comp');
       if (comp && opts.onPart) { opts.onPart(comp); return; }
     }
 

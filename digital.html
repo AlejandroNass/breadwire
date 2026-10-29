@@ -194,11 +194,19 @@
     <button class="sim-tool" id="btnAddLed" type="button">LED</button>
     <button class="sim-tool" id="btnAddServo" type="button" title="Añadir un servo SG90 al lado de la placa">Servo</button>
     <button class="sim-tool" id="btnAddSonar" type="button" title="Añadir un sensor de ultrasonidos HC-SR04 al lado de la placa">Sonar</button>
+    <button class="sim-tool" id="btnAddPot" type="button" title="Añadir un potenciómetro de tres patas al lado de la placa">Potenciómetro</button>
+    <button class="sim-tool" id="btnAddLdr" type="button" title="Añadir una LDR de tres patas al lado de la placa">LDR</button>
     <!-- El deslizador de la distancia: aparece al pulsar un sensor. -->
     <label class="sim-pick" id="sonarCtl" hidden>
       <span>Distancia</span>
       <input id="sonarCm" type="range" min="2" max="400" step="1" value="30" aria-label="Distancia que mide el sensor, en centímetros">
       <output id="sonarVal">30 cm</output>
+    </label>
+    <!-- El deslizador del módulo analógico: aparece al pulsar un potenciómetro o una LDR. -->
+    <label class="sim-pick" id="anCtl" hidden>
+      <span id="anLbl">Posición</span>
+      <input id="anVal" type="range" min="0" max="100" step="1" value="50" aria-label="Valor que entrega el módulo analógico, en porcentaje">
+      <output id="anOut">50 %</output>
     </label>
     <button class="sim-tool" id="btnAddLedBank" type="button" title="Añadir ocho LED de una vez">×8</button>
     <button class="sim-tool" id="btnAddUno" type="button" title="Añadir un Arduino Uno debajo de la protoboard">Arduino</button>
@@ -241,6 +249,8 @@
     <button class="sim-tool" id="btnAddLed3" type="button">LED</button>
     <button class="sim-tool" id="btnAddServo3" type="button" title="Añadir un servo SG90 al lado de la placa">Servo</button>
     <button class="sim-tool" id="btnAddSonar3" type="button" title="Añadir un sensor de ultrasonidos HC-SR04 al lado de la placa">Sonar</button>
+    <button class="sim-tool" id="btnAddPot3" type="button" title="Añadir un potenciómetro de tres patas al lado de la placa">Potenciómetro</button>
+    <button class="sim-tool" id="btnAddLdr3" type="button" title="Añadir una LDR de tres patas al lado de la placa">LDR</button>
     <button class="sim-tool" id="btnAddLedBank3" type="button" title="Añadir ocho LED de una vez">×8</button>
     <button class="sim-tool" id="btnAddUno3" type="button" title="Añadir un Arduino Uno debajo de la protoboard">Arduino</button>
     <button class="sim-tool" id="btnZoom3d" type="button" title="Zoom a una zona: pulsa y arrastra un recuadro sobre la protoboard">Zoom</button>

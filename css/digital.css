@@ -1624,6 +1624,16 @@ html[lang="ja"] .pal-grid{grid-template-columns:minmax(0,1fr)}
 .d2-sn-pin{fill:#eef4f6;font:600 4.5px "JetBrains Mono",ui-monospace,monospace;pointer-events:none}
 .d2-sn-pinlbl{fill:#cfe6f5;font:600 5px "JetBrains Mono",ui-monospace,monospace;pointer-events:none}
 
+/* ---------- potenciómetro y LDR en el 2D (plan 06 · N-08) ---------- */
+.d2-an-body{fill:#24405f;stroke:#132436;stroke-width:1.1}
+.d2-ldr .d2-an-body{fill:#4a3a22;stroke:#2b2113}
+.d2-an-slot{stroke:#0d1720;stroke-width:4;stroke-linecap:round}
+.d2-an-knob{fill:#d8d2c4;stroke:#8d8577;stroke-width:1}
+.d2-an-eye{fill:#f0b451}
+.d2-an-name{fill:#6f665a;font:600 6.5px "JetBrains Mono",ui-monospace,monospace;pointer-events:none}
+.d2-an-pin{fill:#eef4f6;font:600 4.5px "JetBrains Mono",ui-monospace,monospace;pointer-events:none}
+.d2-an-pinlbl{fill:#cfe6f5;font:600 5px "JetBrains Mono",ui-monospace,monospace;pointer-events:none}
+
 /* ---------- Arduino: la pestaña del IDE ----------
    Los colores del IDE 2 de Arduino: el verde azulado (#00979d) en los
    botones y en las palabras clave, el naranja en las funciones del

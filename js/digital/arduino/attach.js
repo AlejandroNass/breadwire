@@ -14,7 +14,7 @@
 
 import { compile } from './compiler.js';
 import { createMcu } from './runtime.js';
-import { settle, mcuReadPin, mcuLabPin } from '../lab/engine.js';
+import { settle, mcuReadPin, mcuLabPin, analogValue } from '../lab/engine.js';
 
 /* `labOf` es el laboratorio o una función que lo devuelve: la
    aplicación cambia `S.lab` entero al deshacer o al abrir un archivo, y
@@ -76,6 +76,23 @@ export function attachMcu(labOf, comp0, hooks = {}) {
         if (c.kind !== 'sonar') continue;
         if (lab.netOf(c.id, 3) !== net) continue;
         return Math.round((c.cm || 30) * 58);
+      }
+      return null;
+    },
+    /* Lo que entrega el sensor analógico cableado a esa pata —un
+       potenciómetro o una LDR—, de 0 a 1; `null` si no hay ninguno.
+       `analogRead()` lo escala a la resolución de su placa. Mismas dos
+       trampas que el pulso del HC-SR04: `netOf` quiere el **id** de la pieza
+       y la pata del sketch hay que pasarla por `mcuLabPin`. */
+    analog(p) {
+      const lab = getLab();
+      if (!lab || !lab.netOf) return null;
+      const net = lab.netOf(compOf().id, mcuLabPin(p));
+      if (!net) return null;
+      for (const c of lab.comps) {
+        if (c.kind !== 'pot' && c.kind !== 'ldr') continue;
+        if (lab.netOf(c.id, 2) !== net) continue;
+        return analogValue(c);
       }
       return null;
     },

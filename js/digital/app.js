@@ -90,6 +90,7 @@ import { initHelp } from '../help.js';
 initHelp('digital');
 import {
   createLab, addChip, addSwitch, addButton, addLed, addServo, addSonar, addClock, addVcc, addGnd,
+  addPot, addLdr,
   addDisplay, addModule, syncModules, syncChips, moduleDef, boardPins,
   removeComp, removeWire, addWire, settle, tick, tickClocks, labFromBoard, labToBoard,
   compById, compByName, chipDef, chipFits, chipWidth, netState,
@@ -2505,6 +2506,8 @@ function addPart(kind) {
   else if (kind === 'led') comp = addLed(S.lab);
   else if (kind === 'servo') comp = addServo(S.lab);
   else if (kind === 'sonar') comp = addSonar(S.lab);
+  else if (kind === 'pot') comp = addPot(S.lab);
+  else if (kind === 'ldr') comp = addLdr(S.lab);
   else if (kind === 'display') comp = addDisplay(S.lab);
   else if (kind === 'uno') comp = addMcu(S.lab, DEFAULT_SKETCH);
   else if (kind === 'vcc') comp = addVcc(S.lab);
@@ -2516,7 +2519,7 @@ function addPart(kind) {
   const names = {
     sw: 'Interruptor', btn: 'Pulsador', clk: 'Reloj', led: 'LED',
     display: 'Visualizador de 7 segmentos', vcc: 'VCC', gnd: 'GND', uno: 'Arduino Uno', servo: 'Servo',
-    sonar: 'Sensor de ultrasonidos'
+    sonar: 'Sensor de ultrasonidos', pot: 'Potenciómetro', ldr: 'LDR'
   };
   setStatus(kind === 'uno'
     ? t('Arduino Uno añadido debajo de la protoboard. Escribe su sketch en la pestaña Arduino.')
@@ -2584,10 +2587,32 @@ let sonarSel = null;
 function selectSonar(comp) {
   sonarSel = comp.id;
   const ctl = $('sonarCtl'), inp = $('sonarCm'), out = $('sonarVal');
+  const anCtl = $('anCtl');
+  if (anCtl) anCtl.hidden = true;
   if (!ctl || !inp) return;
   ctl.hidden = false;
   inp.value = String(comp.cm || 30);
   if (out) out.textContent = (comp.cm || 30) + ' cm';
+}
+
+/* El módulo analógico que se está mirando. El potenciómetro y la LDR
+   comparten gesto —pulsar la pieza y mover el deslizador—, así que comparten
+   también el control de la barra y sólo cambia el rótulo. */
+let analogSel = null;
+function analogPct(comp) {
+  return comp.kind === 'pot' ? (comp.pos ?? 50) : (comp.lux ?? 50);
+}
+function selectAnalog(comp) {
+  analogSel = comp.id;
+  const ctl = $('anCtl'), inp = $('anVal'), out = $('anOut'), lbl = $('anLbl');
+  const snCtl = $('sonarCtl');
+  if (snCtl) snCtl.hidden = true;
+  if (!ctl || !inp) return;
+  const pct = analogPct(comp);
+  ctl.hidden = false;
+  if (lbl) lbl.textContent = t(comp.kind === 'pot' ? 'Posición' : 'Luz');
+  inp.value = String(pct);
+  if (out) out.textContent = pct + ' %';
 }
 
 function togglePart(compId) {
@@ -2598,8 +2623,16 @@ function togglePart(compId) {
     setStatus(t('Sensor a {n} cm. Mueve el deslizador para cambiar lo que mide.', { n: comp.cm || 30 }));
     return;
   }
+  if (comp.kind === 'pot' || comp.kind === 'ldr') {
+    selectAnalog(comp);
+    setStatus(t('{name} al {n} %. Mueve el deslizador para cambiar lo que entrega.',
+      { name: t(comp.kind === 'pot' ? 'Potenciómetro' : 'LDR'), n: analogPct(comp) }));
+    return;
+  }
   const ctl = $('sonarCtl');
   if (ctl) ctl.hidden = true;
+  const anCtl = $('anCtl');
+  if (anCtl) anCtl.hidden = true;
   if (comp.kind === 'switch') {
     comp.closed = !comp.closed;
     if (comp.name && S.inputs[comp.name] !== undefined) {
@@ -4487,6 +4520,29 @@ function bind() {
   for (const id of ['btnAddSonar', 'btnAddSonar3']) {
     const b = $(id);
     if (b) b.addEventListener('click', () => addPart('sonar'));
+  }
+  for (const id of ['btnAddPot', 'btnAddPot3']) {
+    const b = $(id);
+    if (b) b.addEventListener('click', () => addPart('pot'));
+  }
+  for (const id of ['btnAddLdr', 'btnAddLdr3']) {
+    const b = $(id);
+    if (b) b.addEventListener('click', () => addPart('ldr'));
+  }
+  /* El deslizador del módulo analógico: escribe en la pieza que se está
+     mirando, sea el potenciómetro (su cursor) o la LDR (la luz). */
+  const anVal = $('anVal');
+  if (anVal) {
+    anVal.addEventListener('input', () => {
+      const comp = analogSel && compById(S.lab, analogSel);
+      if (!comp || (comp.kind !== 'pot' && comp.kind !== 'ldr')) return;
+      const pct = Math.max(0, Math.min(100, Number(anVal.value) || 0));
+      if (comp.kind === 'pot') comp.pos = pct; else comp.lux = pct;
+      const out = $('anOut');
+      if (out) out.textContent = pct + ' %';
+      markCustom();
+      afterInput();
+    });
   }
   /* El deslizador de la distancia del sensor. Aparece al pulsar un HC-SR04
      —es lo único que cambia de esa pieza— y no cuesta un ajuste en la

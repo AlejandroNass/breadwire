@@ -527,6 +527,10 @@ export function createView3d(canvas, opts = {}) {
     /* El SG90 es azul y su cuerno blanco. */
     servoBody: new THREE.MeshStandardMaterial({ color: 0x2f6fb0, roughness: 0.45 }),
     sonarBody: new THREE.MeshStandardMaterial({ color: 0x1f3b57, roughness: 0.5 }),
+    /* El potenciómetro es azul oscuro con el cursor metálico; la LDR, su
+       cuerpo marrón con la cara sensible encima. */
+    potBody: new THREE.MeshStandardMaterial({ color: 0x24405f, roughness: 0.5 }),
+    ldrBody: new THREE.MeshStandardMaterial({ color: 0x4a3a22, roughness: 0.6 }),
     horn: new THREE.MeshStandardMaterial({ color: 0xe8e8e8, roughness: 0.5 }),
     /* El DevKit es negro y la Pico verde oscuro; el Uno tiene el suyo. */
     pcbBlack: new THREE.MeshStandardMaterial({ color: 0x1a1a1a, roughness: 0.65, metalness: 0.05 }),
@@ -1219,6 +1223,9 @@ export function createView3d(canvas, opts = {}) {
     /* --- sensores de ultrasonidos --- */
     for (const sn of board.sonars || []) root.add(buildSonar(sn));
 
+    /* --- potenciómetro y LDR --- */
+    for (const an of board.analogs || []) root.add(buildAnalog(an));
+
     /* --- servos --- */
     for (const sv of board.servos || []) {
       root.add(buildServo(sv, !!(highlightNet && sv.net === highlightNet)));
@@ -1405,6 +1412,67 @@ export function createView3d(canvas, opts = {}) {
       pinMeshes.push(hit);
     }
     g.add(flatLabel(`${sn.name || ''} · ${sn.cm} cm`, 0, 34, 90, 12, INK, 8, 0.4));
+    return g;
+  }
+
+  /* Potenciómetro y LDR: módulos de tres patas —VCC, AO y GND—, igual que el
+     HC-SR04 pero más bajos. El potenciómetro enseña su cursor sobre una
+     ranura; la LDR, su cara sensible, que brilla más cuanto más luz le llega.
+     Lo que cambia el valor es el deslizador de la barra, no la pieza. */
+  function buildAnalog(an) {
+    const g = new THREE.Group();
+    g.position.set(bs.w + 100, 0, an.y + 13);
+    const pot = an.kind === 'pot';
+    const pct = Math.max(0, Math.min(100, Number(an.pos) || 0));
+    const body = new THREE.Mesh(new RoundedBoxGeometry(44, 18, 26, 2, 2),
+      pot ? matX.potBody : matX.ldrBody);
+    body.position.y = 9;
+    body.castShadow = true;
+    body.receiveShadow = true;
+    body.userData.part = an.comp;
+    g.add(body);
+    if (pot) {
+      const slot = new THREE.Mesh(new THREE.BoxGeometry(30, 2, 3), matX.socket);
+      slot.position.set(0, 18.5, 0);
+      g.add(slot);
+      const knob = new THREE.Mesh(new THREE.BoxGeometry(8, 6, 10), matX.tip);
+      knob.position.set(-14 + (28 * pct) / 100, 21, 0);
+      knob.castShadow = true;
+      g.add(knob);
+    } else {
+      const face = new THREE.Mesh(
+        new THREE.CylinderGeometry(8, 8, 1.6, 20),
+        new THREE.MeshStandardMaterial({
+          color: 0xe8a33d,
+          emissive: 0xffc04d,
+          emissiveIntensity: 0.15 + (1.6 * pct) / 100,
+          roughness: 0.45
+        })
+      );
+      face.position.y = 18.6;
+      g.add(face);
+      /* Las dos pistas del serpentín: es lo que hace que una LDR se
+         reconozca en el montaje. */
+      for (const dx of [-3.5, 3.5]) {
+        const track = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.6, 11), matX.socket);
+        track.position.set(dx, 19.5, 0);
+        g.add(track);
+      }
+    }
+    for (let k = 0; k < 3; k++) {
+      const leg = new THREE.Mesh(new THREE.BoxGeometry(4, 10, 4), matX.metal);
+      leg.position.set(-22, 5, -8 + k * 8);
+      g.add(leg);
+      const hit = new THREE.Mesh(
+        new THREE.SphereGeometry(6, 10, 8),
+        new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false })
+      );
+      hit.position.set(bs.w + 100 - 22, 10, an.y + 13 - 8 + k * 8);
+      hit.userData.pin = { comp: an.comp, pin: k + 1 };
+      root.add(hit);
+      pinMeshes.push(hit);
+    }
+    g.add(flatLabel(`${an.name || ''} · ${pct} %`, 0, 30, 90, 12, INK, 8, 0.4));
     return g;
   }
 

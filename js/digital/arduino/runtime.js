@@ -119,6 +119,9 @@ function cString(arr) {
      mode(pin, mode)        cambio de modo (la red cambia de dueño)
      tone(pin, hz | 0)      empieza o calla un tono
      serial(text)           bytes que salen por el puerto serie
+     touch()                «algo cambió, repinta» (el servo no escribe patas)
+     pulse(pin) → µs|null   lo que dura el eco de un HC-SR04 cableado ahí
+     analog(pin) → 0..1     lo que entrega un potenciómetro o una LDR
    } */
 export function createMcu(compiled, io = {}, opts = {}) {
   /* La placa: la que diga quien monta el micro, o la del sketch
@@ -278,13 +281,20 @@ export function createMcu(compiled, io = {}, opts = {}) {
       return rd(p);
     },
     /* El motor es lógico: no hay tensiones intermedias. Una red a 1 son
-       5 V (1023) y a 0 son 0 V (0). Se dice en la ayuda. */
+       5 V (1023) y a 0 son 0 V (0). Pero un sensor analógico del montaje
+       —potenciómetro o LDR— **contesta** con su valor de 0 a 1, igual que el
+       HC-SR04 contesta con su eco: no se resuelve el divisor, la pieza dice
+       lo que leería el ADC. Aquí se escala a la resolución de la placa. */
     analogRead(p) {
       if (B.board.adcAlias != null && p >= 0 && p <= 5) p += B.board.adcAlias;
       if (!B.adc.has(p)) {
         if (B.board.id === 'uno') warn('analogRead({a}): sólo A0–A5 son analógicas', { a: p });
         else warn('analogRead({a}): esa pata no es analógica en {c}', { a: p, c: B.board.name });
         return 0;
+      }
+      if (io.analog) {
+        const v = io.analog(p);
+        if (v != null) return Math.round(Math.max(0, Math.min(1, v)) * B.adcMax);
       }
       return rd(p) ? B.adcMax : 0;
     },
