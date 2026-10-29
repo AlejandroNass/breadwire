@@ -412,6 +412,15 @@ no se pierde cobertura.
 
 ## 7. Registro de cambios
 
+- **2026-10-29 (madrugada, 2)**: **las cuatro auditorías, pasadas y en verde.**
+  `audit-integrity` **0 fallos** (188 módulos, 490 `import`, 1 151 símbolos; los
+  8 inalcanzables son exactamente los ocho de §2, ni uno más) ·
+  `audit-catalog` **0 fallos** (119 piezas colocadas y simuladas, 58 entradas de
+  menú, 2 525 claves en inglés y otras 2 525 en japonés) · `audit-pages`
+  **12/12**, 0 errores de consola y 0 peticiones 404 · `audit-dist` **8 ok**
+  (reescrito, arriba). Comprobado además que **los cuatro salen con 1 si algo
+  falla**, que es lo que `docs/PROYECTO.md` promete para poder usarlos en CI:
+  sin eso serían cuatro adornos.
 - **2026-10-29 (madrugada)**: **`audit-dist` vuelve a decir la verdad, y el
   resolvedor de imports tenía un agujero.** La minificación y el versionado
   dejaron el auditor comparando byte a byte un paquete que ya no es una copia
