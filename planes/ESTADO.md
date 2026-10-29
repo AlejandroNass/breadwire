@@ -32,7 +32,7 @@ manda el código y se anota.
 | Qué | Cuánto | Cómo se mide |
 | --- | --- | --- |
 | Páginas | **12** | `ls *.html` |
-| Suites | **99 · 1 884 comprobaciones · 0 fallos** | `node tools/test.js` (~11 min; `modules` sola tarda ~7 min) |
+| Suites | **100 · 1 896 comprobaciones · 0 fallos** | `node tools/test.js` (~11 min; `modules` sola tarda ~7 min) |
 | Sondas de navegador | **86 activas** (+5 de `dist/`) · última pasada completa el 28: **87/90 en verde, 1 127 comprobaciones, 3 458 s** · quedan dos rojos y los dos son la portada nueva: `t-visual` (sólo `home` y `home-menu`, las seis pantallas de la app están a 0,00 %) y `t-mobile` | `node tools/run-probes.cjs --dist` (≈58 min) |
 | Paquete publicado | **265 ficheros** | `find dist -type f \| wc -l` |
 | Integrados del entorno digital | **119** con símbolo propio | `LAB_CHIPS` |
@@ -415,6 +415,20 @@ no se pierde cobertura.
 ---
 
 ## 7. Registro de cambios
+
+- **2026-10-29 (madrugada, 7)**: **el guardado del cuarto entorno, probado.**
+  `js/circuitos/store.js` (98 líneas) decide si un circuito sobrevive a
+  recargar, y es de las cosas que fallan callando: se guarda «algo» y al volver
+  ya no está. `circuitos-store.test.js` **12**, con un `localStorage` de mentira:
+  `sane()` rechaza entero lo que no tiene forma de circuito; se caen los tipos
+  desconocidos, los ids repetidos y los cables que apuntan a una pieza que no
+  está; los campos se normalizan (`rot` sólo 0/90/180/270, números donde toca, y
+  `phase`/`reac`/`closed` **sólo** en las piezas que los tienen); `seq` sale de
+  las referencias para no repetir número; ida y vuelta devuelve lo mismo; y
+  **sin almacén o con uno que lanza** —el modo privado del navegador— `save` dice
+  que no y `load` devuelve null, en vez de reventar.
+  Esta vez **no hubo fallo mío**: leer el módulo entero antes de escribir la
+  prueba ahorró las tres vueltas de las suites anteriores.
 
 - **2026-10-29 (madrugada, 6)**: **el cuarto entorno tenía cero pruebas; ya
   no.** `js/circuitos/` son 1 791 líneas —números complejos, la calculadora y el
