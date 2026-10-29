@@ -5,6 +5,25 @@ detallado —qué hace cada entorno, qué está probado, qué falta y qué está
 roto— está en **`planes/ESTADO.md`**; cómo funciona por dentro, en
 `docs/PROYECTO.md`; las reglas para tocar el código, en `AGENTS.md`.
 
+## 29 de octubre de 2026 · el paquete de clase, con id (PLAN 1.7)
+
+El paquete de clase —lo que un profesor reparte sin servidor y corrige después
+arrastrando los resultados de los alumnos— emparejaba las entregas **por el
+título**: dos clases llamadas «Tecnología» se corregían juntas, y la nota de un
+alumno de 3ºB aparecía en la hoja de 3ºC. Era una limitación conocida, fijada a
+propósito en una prueba para que no fuese una sorpresa; ahora está arreglada.
+
+- **El paquete lleva `id`** (`newPackId()`: `crypto.randomUUID()` y, si el
+  navegador no lo tiene, hora + aleatorio). El título se sigue guardando porque
+  es lo que se enseña; el id es lo que se usa para emparejar.
+- **El resultado del alumno copia ese `packId`**, y la hoja del profesor
+  empareja por él.
+- **Lo viejo sigue funcionando**: un resultado de antes del id cae al título
+  —como se hacía— y su fila sale con `legacy: true` para que la pantalla pueda
+  decirlo; un paquete viejo, sin id, empareja por título.
+
+Pruebas: `classpack.test.js` **15** (antes 11) · `--fast` 104/104 · 1 985.
+
 ## 29 de octubre de 2026 · el diagrama de Bode, con prueba (PLAN 1.6)
 
 El panel de Análisis enseñaba «corte 1 591,3 Hz» y «ancho de banda 31,8 Hz» y

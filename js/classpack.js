@@ -15,6 +15,16 @@
 export const CLASSPACK_FORMAT = 1;
 export const CLASSPACK_EXT = '.breadwire-class.json';
 
+/* Un id para la clase: es lo que evita que dos clases con el mismo título se
+   mezclen al corregir. `crypto.randomUUID()` no está en todas partes (ni en
+   Node viejo), así que si no está se compone con la hora y un aleatorio; no
+   es criptográfico, sólo tiene que no repetirse. */
+export function newPackId(now = Date.now()) {
+  const c = typeof globalThis !== 'undefined' ? globalThis.crypto : null;
+  if (c && typeof c.randomUUID === 'function') return c.randomUUID();
+  return 'c' + Number(now).toString(36) + '-' + Math.random().toString(36).slice(2, 10);
+}
+
 export function buildClassPack({ title, teacher = '', notes = '', challenges = [] }, now = Date.now()) {
   /* Se limpia ANTES de `String()`: al revés, un `null` se convierte en la
      cadena "null", que es verdadera y se cuela como si fuera un reto. */
@@ -24,6 +34,9 @@ export function buildClassPack({ title, teacher = '', notes = '', challenges = [
     .filter(Boolean))];
   return {
     app: 'breadwire', type: 'classpack', format: CLASSPACK_FORMAT,
+    /* El título se sigue guardando porque es lo que se enseña; el id es lo
+       que se usa para emparejar. */
+    id: newPackId(now),
     title: String(title || 'Clase').slice(0, 120),
     teacher: String(teacher).slice(0, 120),
     notes: String(notes).slice(0, 4000),
@@ -49,16 +62,33 @@ export function studentResult(pack, student, doneIds, now = Date.now()) {
   const done = new Set(doneIds || []);
   return {
     app: 'breadwire', type: 'classresult', format: CLASSPACK_FORMAT,
+    packId: pack.id || null,
     pack: pack.title, student: String(student || '').slice(0, 120),
     results: pack.challenges.map(id => ({ id, passed: done.has(id) })),
     at: new Date(now).toISOString()
   };
 }
 
-/* La hoja del profesor: una fila por alumno, una columna por reto. */
+/* La hoja del profesor: una fila por alumno, una columna por reto.
+   Se empareja por `packId`. Un resultado viejo —de antes de que el paquete
+   tuviera id— no lo trae: cae al título, como se hacía antes, y su fila sale
+   con `legacy: true` para que la pantalla pueda decirlo. Un paquete viejo,
+   sin id, empareja todo por título. */
 export function readResults(pack, results) {
-  const rows = (results || []).filter(r => r && r.type === 'classresult' && r.pack === pack.title)
-    .map(r => ({ student: r.student, passed: pack.challenges.map(id => !!(r.results.find(x => x.id === id) || {}).passed) }));
+  const id = pack.id || null;
+  const rows = [];
+  for (const r of results || []) {
+    if (!r || r.type !== 'classresult') continue;
+    const legacy = !r.packId;
+    const same = id && !legacy ? r.packId === id : r.pack === pack.title;
+    if (!same) continue;
+    const done = Array.isArray(r.results) ? r.results : [];
+    rows.push({
+      student: r.student,
+      legacy,
+      passed: pack.challenges.map(c => !!(done.find(x => x && x.id === c) || {}).passed)
+    });
+  }
   const totals = pack.challenges.map((_, k) => rows.filter(r => r.passed[k]).length);
   return { columns: pack.challenges, rows, totals };
 }

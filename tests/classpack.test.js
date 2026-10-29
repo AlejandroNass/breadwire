@@ -19,10 +19,10 @@
 //   · la hoja del profesor tiene una fila por alumno y una columna por reto,
 //     con sus totales, y no se cuela lo que no es de esa clase.
 //
-// Limitación conocida, fijada aquí a propósito: los resultados se emparejan
-// con la clase **por el título**, no por un id. Dos clases con el mismo título
-// se mezclan. Al hacer la interfaz hay que añadir un id al paquete; mientras
-// tanto, la prueba lo dice en voz alta en vez de dejarlo como sorpresa.
+// El emparejamiento va **por id** desde el 29 oct (PLAN 1.7): el paquete lleva
+// el suyo y el resultado del alumno lo copia, así que dos clases con el mismo
+// título ya no se mezclan. Un resultado viejo, de antes del id, cae al título
+// —como se hacía— y su fila sale con `legacy: true` para poder decirlo.
 
 const assert = require('node:assert');
 const path = require('node:path');
@@ -124,11 +124,48 @@ async function test(name, fn) {
     assert.deepStrictEqual(sheet.totals, [1]);
   });
 
-  await test('limitación conocida: dos clases con el mismo título se mezclan', () => {
+  /* ---------- el id de la clase (PLAN 1.7) ---------- */
+  await test('el paquete lleva un id, y dos clases no lo comparten', () => {
+    const a = buildClassPack({ title: 'X', challenges: ['and-2'] });
+    const b = buildClassPack({ title: 'X', challenges: ['and-2'] });
+    assert.ok(typeof a.id === 'string' && a.id.length >= 8, 'el paquete no trae id: ' + a.id);
+    assert.notStrictEqual(a.id, b.id, 'dos clases con el mismo título salen con el mismo id');
+  });
+
+  await test('el resultado del alumno copia el id del paquete', () => {
+    const p = buildClassPack({ title: 'Clase 1', challenges: ['and-2'] });
+    assert.strictEqual(studentResult(p, 'Lucía', ['and-2'], 0).packId, p.id);
+  });
+
+  await test('dos clases con el mismo título ya no se mezclan', () => {
     const a = buildClassPack({ title: 'Tecnología', challenges: ['and-2'] });
     const b = buildClassPack({ title: 'Tecnología', challenges: ['and-2'] });
     const sheet = readResults(a, [studentResult(a, 'Lucía', ['and-2'], 0), studentResult(b, 'Hugo', [], 0)]);
-    assert.strictEqual(sheet.rows.length, 2, 'hoy entran los dos: se empareja por título, no por id');
+    assert.deepStrictEqual(sheet.rows.map(r => r.student), ['Lucía'], 'entró el alumno de la otra clase');
+    assert.deepStrictEqual(sheet.totals, [1]);
+  });
+
+  await test('un resultado viejo (sin id) cae al título y se marca `legacy`', () => {
+    const p = buildClassPack({ title: 'Clase 1', challenges: ['and-2'] });
+    const viejo = {
+      app: 'breadwire', type: 'classresult', format: CLASSPACK_FORMAT,
+      pack: 'Clase 1', student: 'Hugo', results: [{ id: 'and-2', passed: true }]
+    };
+    const sheet = readResults(p, [viejo]);
+    assert.deepStrictEqual(sheet.rows.map(r => r.student), ['Hugo']);
+    assert.strictEqual(sheet.rows[0].legacy, true, 'un resultado sin packId no se marca como viejo');
+    assert.deepStrictEqual(sheet.totals, [1]);
+  });
+
+  await test('un paquete viejo (sin id) sigue emparejando por título', () => {
+    const viejo = buildClassPack({ title: 'Clase 1', challenges: ['and-2'] });
+    delete viejo.id;
+    const r = {
+      app: 'breadwire', type: 'classresult', format: CLASSPACK_FORMAT,
+      pack: 'Clase 1', student: 'Nora', results: [{ id: 'and-2', passed: false }]
+    };
+    const sheet = readResults(viejo, [r]);
+    assert.deepStrictEqual(sheet.rows.map(x => x.student), ['Nora'], 'un paquete sin id debería caer al título');
   });
 
   console.log('');
