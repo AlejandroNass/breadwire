@@ -152,6 +152,7 @@ no está en esta tabla.
 | Servidor de desarrollo sin dependencias | `tools/serve.js` (`PORT=3000 node tools/serve.js`) |
 | Paquete de publicación con ofuscación opcional, **minificación** de `js/` y `css/` (3 364 → 1 933 KB), nube inyectada y **la versión del despliegue en las URLs** de `css/` y `js/` (`?v=bw-…`, lo que permite servirlas un año con `immutable`) | `tools/build-deploy.js`, `tools/asset-version.cjs` | **`t-cache` 7 · `t-dist-pages` 24** (sondas de `dist/`) |
 | **Este documento se comprueba solo**: cada `*.test.js` y cada sonda que cita §1–§2 existe **y lo lanza un lanzador**, y lo que apuntan las dos tablas existe. Es el guardián de los tres huérfanos que aparecieron en dos noches | `tests/estado.test.js` | **`estado.test.js` 6** |
+| **Mapa de lo que ninguna suite ejecuta**: corre la batería con la cobertura de V8 y lista los módulos de `js/` que no toca ninguna prueba. Con la batería completa, **147 de 188**; los 41 que quedan son casi todos la capa de DOM, que se prueba con las 86 sondas y no con suites | `tools/coverage-map.cjs` | `--all` 147/188 · `--fast` 116/188 |
 | Lanzador de sondas que comprueba que el servidor del 3000 es de hoy | `tools/run-probes.cjs` |
 | Vigilancia de duplicados | `tools/dup-report.cjs --check` |
 | Reglas de la casa (cabecera = marca + tuerca, no decir de dónde salió el material, copia antes de algo estructural) | `AGENTS.md` |
