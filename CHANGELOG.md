@@ -5,6 +5,31 @@ detallado —qué hace cada entorno, qué está probado, qué falta y qué está
 roto— está en **`planes/ESTADO.md`**; cómo funciona por dentro, en
 `docs/PROYECTO.md`; las reglas para tocar el código, en `AGENTS.md`.
 
+## 29 de octubre de 2026 · el LCD 16×2 por I²C, con su memoria de 40 columnas (plan 06 · N-08)
+
+El display que hay en todos los talleres. `#include <LiquidCrystal_I2C.h>` ya
+no contesta «la biblioteca aún no está»: se declara `LiquidCrystal_I2C
+lcd(0x27, 16, 2)`, se cablea —VCC, GND, SDA y SCL— y `lcd.print()` escribe en
+la pantalla de la placa, en el 2D y en el 3D.
+
+- **La memoria es la del controlador de verdad**: 40 caracteres por fila aunque
+  la ventana enseñe 16, así que `lcd.setCursor(20, 0); lcd.print("X")` escribe
+  donde **no se ve**. Es la mitad de los «no me sale nada» de un taller, y aquí
+  pasa lo mismo.
+- **`print` formatea como Arduino** (`print(21.5, 1)` son 21.5 con un decimal),
+  porque usa el mismo ayudante que `Serial.print`: no hay dos maneras de
+  escribir un número.
+- **El I²C no se simula**: lo que se comprueba es que la línea de datos del
+  módulo llegue al micro. Sin cable, la consola lo dice una vez y no se inventa
+  nada.
+- **Y una trampa de las pruebas**: la primera captura del 3D salió en negro
+  porque se tomaba antes del primer fotograma, y la sonda daba verde porque
+  sólo miraba que el lienzo existiera. Ahora las estadísticas de la escena
+  cuentan las piezas montadas y la sonda pregunta por ellas.
+
+Pruebas: `lcd.test.js` 15 · `t-lcd` 13 (en Chrome: se cablea a A4 y A5, el
+sketch escribe, el 2D lo enseña y lo que cae en la columna 20 no se ve).
+
 ## 29 de octubre de 2026 · la barra del digital, con un desplegable de sensores
 
 Con cinco piezas de fuera de la placa —servo, sonar, potenciómetro, LDR y

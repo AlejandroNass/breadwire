@@ -125,9 +125,9 @@ monta, el LED del pin 2 parpadea **y la placa que se ve es la del ESP32**, en el
 
 - **Lo que hay**: 16 piezas con ficha en `js/parts/catalog.json` (límites de su
   hoja de datos) y su cargador.
-- **Falta**: el modelo de las otras dos. De las siete que cubren casi todo,
-  **cinco ya están** (servo SG90, HC-SR04, potenciómetro, LDR y DHT11); quedan
-  **LCD 16×2 I²C** y **WS2812** (colores en 3D).
+- **Falta**: el modelo de **una**. De las siete que cubren casi todo, **seis ya
+  están** (servo SG90, HC-SR04, potenciómetro, LDR, DHT11 y LCD 16×2 I²C);
+  queda la **WS2812** (colores en 3D).
 
 **Hecho el 29 oct: el servo SG90, de punta a punta.** ✅ La aceptación está
 cumplida: **un sketch con `Servo.write(90)` mueve el servo en la vista 3D** (y
@@ -254,11 +254,56 @@ LCD— o la séptima —la tira— no cuesta un control más.
   tres miran `offsetWidth`, y el CSS tiene
   `.dig-ctx .sim-pick[hidden]{display:none}`.
 
-**Lo que queda de N-08**, y por qué no está: **el LCD 16×2 por I²C y la tira
-WS2812**. No son «la misma tarea otra vez» como las cinco anteriores: el LCD
-pide pintar 32 caracteres en el 2D y en el 3D y compilar `print()` con
-formatos, y la tira pide un modelo de **color** (tres números por píxel) que
-hoy no existe en ninguna parte del motor, que es de 1 y 0.
+**Hecho el 29 oct (5): el LCD 16×2 por I²C, con su memoria de 40 columnas.** ✅
+
+- **La librería `LiquidCrystal_I2C`**: `#include <LiquidCrystal_I2C.h>` deja de
+  faltar. `LiquidCrystal_I2C lcd(0x27, 16, 2)` guarda su dirección y su tamaño,
+  y `init`, `backlight`, `display`, `cursor`, `blink`, `clear`, `home`,
+  `setCursor(col, fila)`, `print(v[, dec])`, `println(v[, dec])` y `write(c)`
+  se compilan contra el motor. `print` formatea **igual que `Serial.print`**,
+  con el mismo ayudante (`printText`), para que no haya dos maneras de escribir
+  un número.
+- **La memoria vive en la pieza**, que es lo que la vista dibuja y lo que se
+  guarda con el montaje. Y es la del HD44780: **40 caracteres por fila aunque
+  la ventana enseñe 16**, así que `setCursor(20, 0)` escribe donde no se ve —
+  que es exactamente lo que pasa en la placa y lo que nadie entiende la primera
+  vez.
+- **El I²C no se simula**: lo que se comprueba es que la línea de datos del
+  módulo (SDA, pata 3) llegue al micro. Sin cable, el motor avisa una vez
+  («`print()`: no hay ningún LCD en la dirección 0x27») y no inventa.
+- **La pieza**: placa azul con pantalla verde, dos filas de texto monoespaciado
+  y el cursor si el sketch lo enciende, en el 2D; en el 3D, el cuerpo con su
+  pantalla emisiva y las dos líneas encima. Con la luz de fondo apagada el
+  texto se apaga.
+- **Trampa de la sonda, y es del producto**: la primera captura del 3D salió
+  **en negro** porque se tomaba antes del primer fotograma. La sonda ahora pide
+  `stats()` y comprueba que la escena **tiene** el LCD (`lcds: 1`), que es lo
+  que se quería decir con «montado». Añadidos `analogs` y `lcds` a `stats()`.
+- **Pruebas**: `lcd.test.js` **15** · `t-lcd.cjs` **13**.
+
+**Lo que queda de N-08**, y por qué no está: **la tira WS2812**. No es «la
+misma tarea otra vez»: pide un modelo de **color** (tres números por píxel) que
+hoy no existe en ninguna parte del motor, que es de 1 y 0, y una cadena de N
+píxeles que se encienden a la vez con `show()`.
+
+**Cómo se haría** (para que la próxima vez sea media hora y no una tarde):
+
+1. **El mando**: `Adafruit_NeoPixel tira(8, 6, NEO_GRB + NEO_KHZ800)` con tres
+   argumentos. El tercero son **banderas opacas** (orden de bytes y velocidad):
+   el motor no las distingue y el color se guarda siempre como `r, g, b`; hay
+   que definir `NEO_RGB`, `NEO_GRB`, `NEO_RGBW`, `NEO_KHZ800` y `NEO_KHZ400`
+   para que la expresión compile, y decirlo así en la ayuda.
+2. **El búfer y el pestillo**: `setPixelColor` y `fill` escriben en el búfer del
+   mando; **`show()` lo copia a la pieza** y pide repintado (`touch()`). Es lo
+   que hace la tira de verdad: hasta que no hay `show()`, no se enciende nada, y
+   ése es el error que más se comete.
+3. **La pieza** (`kind: 'strip'`, tres patas: VCC, DIN, GND) con `pixels` —un
+   `[r,g,b]` por píxel— y `brightness`. En el 2D, N cuadrados de su color; en el
+   3D, una regleta con N cubos emisivos. `setBrightness` se aplica **al enseñar**
+   (como en la librería), no al guardar.
+4. **La sonda**: montar, cablear DIN, un sketch que encienda el píxel 3 en rojo,
+   comprobar que **antes de `show()` no hay color** y después sí. Esa es la
+   prueba que vale.
 
 ### N-12 · Aula sin servidor
 
@@ -313,6 +358,11 @@ moderación y un formato de pieza estable (plan 03 · S3).
 
 ## Registro de cambios
 
+- **2026-10-29 (tarde, 3)**: **N-08 avanza una más: el LCD 16×2 por I²C.** La
+  librería `LiquidCrystal_I2C` en el compilador, la memoria del HD44780 (40
+  columnas por fila, 16 a la vista) en la pieza, y la pieza en el 2D y en el 3D.
+  Queda **una**: la tira WS2812, que pide un modelo de color. Pruebas nuevas:
+  `lcd.test.js` 15 · `t-lcd.cjs` 13.
 - **2026-10-29 (tarde)**: **N-08 avanza dos piezas: potenciómetro y LDR, y
   DHT11.** Las dos primeras estrenan `analogRead()` con valor de verdad (0–1
   del sensor escalado a 1023 o 4095 según la placa); el DHT11 estrena la

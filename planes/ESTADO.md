@@ -1,7 +1,7 @@
 # Estado de breadwire
 
 Fecha: **29 de octubre de 2026** · Versión **1.0.0-beta.4** · último cierre con
-código: `04af657` (la barra de sensores del digital) · publicado en
+código: `984b0e2` (el LCD 16×2) · publicado en
 <https://breadwire-beta.vercel.app>
 
 **Este es el documento de referencia del proyecto.** Dice qué está hecho y con
@@ -32,8 +32,8 @@ manda el código y se anota.
 | Qué | Cuánto | Cómo se mide |
 | --- | --- | --- |
 | Páginas | **12** | `ls *.html` |
-| Suites | **106 · 1 967 comprobaciones · 0 fallos** | `node tools/test.js` (**786 s**; `modules` sola tarda **514 s**) |
-| Sondas de navegador | **91 activas** (+5 de `dist/`) · última pasada completa el 28: **87/90 en verde, 1 127 comprobaciones, 3 458 s** · quedan dos rojos y los dos son la portada nueva: `t-visual` (sólo `home` y `home-menu`; las seis pantallas de la app están a 0,00 %, también `digital` y `digital2d` con las referencias de hoy) y `t-mobile` | `node tools/run-probes.cjs --dist` (≈58 min) |
+| Suites | **107 · 1 982 comprobaciones · 0 fallos** | `node tools/test.js` (**1 026 s**; `modules` sola tarda **732 s**) |
+| Sondas de navegador | **92 activas** (+5 de `dist/`) · última pasada completa el 28: **87/90 en verde, 1 127 comprobaciones, 3 458 s** · quedan dos rojos y los dos son la portada nueva: `t-visual` (sólo `home` y `home-menu`; las seis pantallas de la app están a 0,00 %, también `digital` y `digital2d` con las referencias de hoy) y `t-mobile` | `node tools/run-probes.cjs --dist` (≈58 min) |
 | Paquete publicado | **265 ficheros** | `find dist -type f \| wc -l` |
 | Integrados del entorno digital | **119** con símbolo propio | `LAB_CHIPS` |
 | Plantillas | **22**: 4 digitales + 18 de los otros entornos | `ejemplos/index.json`, `ejemplos/entornos.json` |
@@ -41,8 +41,8 @@ manda el código y se anota.
 | Piezas con ficha técnica | **16** | `js/parts/catalog.json` |
 | Lecciones | **1** (ley de Ohm, en tres entornos) | `ejemplos/lecciones/index.json` |
 
-`node tools/test.js --fast` (sin las tres suites lentas) da **103 · 1 957 ok** en
-102 s.
+`node tools/test.js --fast` (sin las tres suites lentas) da **104 · 1 972 ok** en
+98 s.
 
 ### Qué funciona hoy en producción
 
@@ -91,6 +91,7 @@ no está en esta tabla.
 | **El sensor HC-SR04**: `pulseIn()` devuelve `distancia · 58` µs porque el sensor **contesta** (`io.pulse`), no porque se simule el pulso; pieza de cuatro patas con su deslizador de 2–400 cm, en el 2D y en el 3D | `js/digital/arduino/runtime.js`, `attach.js`, `lab/engine.js`, `view2d.js`, `view3d.js`, `app.js`, `digital.html` | **`sonar.test.js` 6 · `t-sonar` 13** |
 | **El potenciómetro y la LDR** (29 oct, 06 · N-08): dos módulos de tres patas —VCC, AO, GND— con deslizador. **`analogRead()` deja de ser blanco o negro**: la pieza dice lo que leería el ADC, de 0 a 1, y el motor lo escala a la resolución de su placa (1023 en el Uno, 4095 en el ESP32). El potenciómetro enseña su cursor y la LDR su cara, más clara con más luz; el deslizador de la barra cambia de rótulo («Posición» / «Luz») | `js/digital/lab/engine.js` (`analogValue`), `arduino/attach.js` (`io.analog`), `runtime.js`, `view2d.js`, `view3d.js`, `app.js`, `digital.html` | **`analog-parts.test.js` 13 · `t-analog` 17** |
 | **El DHT11** (29 oct, 06 · N-08): `#include <DHT.h>` ya no falta. `DHT dht(2, DHT11)` guarda su pata y `begin`/`readTemperature`/`readHumidity` preguntan a la pieza qué mide; sin sensor cableado avisa y devuelve 0. Pieza de tres patas con su rejilla y **dos deslizadores** (0–50 °C y 20–90 %), en el 2D y en el 3D | `js/digital/arduino/compiler.js`, `runtime.js`, `attach.js`, `lab/engine.js`, `view2d.js`, `view3d.js`, `app.js` | **`dht.test.js` 11 · `t-dht` 15** |
+| **El LCD 16×2 por I²C** (29 oct, 06 · N-08): `#include <LiquidCrystal_I2C.h>` y `LiquidCrystal_I2C lcd(0x27, 16, 2)` con `init`, `backlight`, `display`, `cursor`, `blink`, `clear`, `home`, `setCursor`, `print`, `println` y `write`. La memoria del HD44780 —**40 columnas por fila, 16 a la vista**— vive en la pieza, así que lo que se escribe fuera de la ventana no se ve, como en la placa. El I²C no se simula: basta con que el SDA llegue al micro | `js/digital/arduino/compiler.js`, `runtime.js`, `attach.js`, `lab/engine.js`, `view2d.js`, `view3d.js`, `app.js` | **`lcd.test.js` 15 · `t-lcd` 13** |
 | **Pieza que se pasa de su hoja de datos**: anillo rojo y humo si supera el máximo absoluto, ámbar si pasa de lo recomendado, igual en el esquemático y en el 2D | `js/sim/limits.js`, `js/sim/schematic.js`, `js/sim/view2d.js` | **`limits.test.js` 12 · `t-brillo` 12** |
 | **Barra de la protoboard corta y con atajos**: una frase de 6 palabras (el detalle al `title`) y G/C/F/L en 2D, G/F/L en 3D, con su tecla en el tooltip | `js/protoboard/highlighting.js`, `main.js`, `configuration.js` | **`status-text.test.js` 7 · `t-atajos` 15** |
 | **Barra de la protoboard agrupada**: «Placa» (tamaño, nº de placas y rieles dentro), «Montaje» y «Editar»; 6 controles visibles a 1366 px en el 2D y 5 en el 3D, sin jerga | `js/protoboard/module-picker.js`, `configuration.js`, `css/theme.css` | **`t-barra` 22** |
@@ -221,7 +222,7 @@ dentro. Los planes 01, 02, 05 y **08** se borraron por cerrados (§5).
 | --- | --- | --- | --- |
 | **03** · PCBX, Tinkercad, Schematik | T1 galería pública · T4 clases · T5 insertar en otra web · R5 PCB de una cara | **4** | T1 ◑ · T4 ❌ · T5 ◑ (sólo decisión) · R5 ❌ |
 | **04** · el asistente | el banco con claves reales · B-11 cuota · B-10 WebLLM · B-12 más tipos de proyecto | **4** | banco (tuyo) · B-11 ◑ (cliente hecho; falta el secreto en Vercel) · B-10 ❌ · B-12 ❌ |
-| **06** · qué añadir | A: N-03 · B: N-08, N-12 · C: N-02, N-14, N-16 | **6** | 3 con el módulo ya escrito y sin conectar · 3 a largo plazo. **N-07 cerrada el 29 oct** (las tres placas se dibujan y las interrupciones van por pata) · **N-08 ◑**: el servo SG90, el HC-SR04, el potenciómetro, la LDR y el DHT11 van de punta a punta; quedan **dos piezas**: el LCD 16×2 y la tira WS2812 |
+| **06** · qué añadir | A: N-03 · B: N-08, N-12 · C: N-02, N-14, N-16 | **6** | 3 con el módulo ya escrito y sin conectar · 3 a largo plazo. **N-07 cerrada el 29 oct** (las tres placas se dibujan y las interrupciones van por pata) · **N-08 ◑**: el servo SG90, el HC-SR04, el potenciómetro, la LDR, el DHT11 y el LCD 16×2 van de punta a punta; queda **una pieza**: la tira WS2812, que pide un modelo de color |
 | **07** · escalabilidad | E-01 carga · E-05 Supabase · E-06 partir `translator.js` · E-07 tipos | **4** | E-01 ◑ · E-05 ◑ (tuyo) · E-06 ◑ (el arnés hecho, falta el corte) · E-07 ◑ (decisión) |
 | **09** · interfaces | IF-02 esqueleto · IF-06 3D escaparate | **2** | IF-02 ❌ (toca las doce páginas) · IF-06 ◑ (la captura hecha; falta la transición de cámara, que es una decisión) |
 
@@ -423,6 +424,23 @@ no se pierde cobertura.
 ---
 
 ## 7. Registro de cambios
+
+- **2026-10-29 (tarde, 3)**: **el LCD 16×2 por I²C, con su memoria de 40
+  columnas (06 · N-08).** `#include <LiquidCrystal_I2C.h>` deja de faltar:
+  `LiquidCrystal_I2C lcd(0x27, 16, 2)` guarda su dirección y su tamaño, y
+  `init`, `backlight`, `display`, `cursor`, `blink`, `clear`, `home`,
+  `setCursor`, `print`, `println` y `write` van al motor.
+  - **La memoria vive en la pieza** —es lo que la vista dibuja y lo que se
+    guarda— y es la del HD44780: **40 caracteres por fila aunque se vean 16**,
+    así que `setCursor(20, 0)` escribe donde no se ve. Eso es lo que pasa en la
+    placa, y es la mitad de los «no me sale nada» de un taller.
+  - **El I²C no se simula**: se comprueba que el SDA del módulo llegue al
+    micro. Sin cable, avisa una vez y no inventa.
+  - **Trampa de la sonda**: la primera captura del 3D salió en negro (se tomaba
+    antes del primer fotograma) y la prueba daba verde porque sólo miraba que el
+    lienzo existiera. Ahora `stats()` cuenta `lcds` y `analogs`, y las sondas
+    comprueban que la escena **tiene** la pieza.
+  - **Pruebas**: `lcd.test.js` **15** · `t-lcd.cjs` **13**.
 
 - **2026-10-29 (tarde, 2)**: **la barra del digital, con un desplegable de
   sensores — y un `hidden` que no ocultaba nada.** Con cinco piezas de fuera de
