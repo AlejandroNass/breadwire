@@ -5,6 +5,21 @@ detallado —qué hace cada entorno, qué está probado, qué falta y qué está
 roto— está en **`planes/ESTADO.md`**; cómo funciona por dentro, en
 `docs/PROYECTO.md`; las reglas para tocar el código, en `AGENTS.md`.
 
+## 29 de octubre de 2026 · `t-lessons` deja de fallar a veces (PLAN 1.8)
+
+La sonda de las lecciones encadena varias páginas en el mismo navegador, y de
+vez en cuando Chrome avisa de una transición de vista abortada —el precio de
+tener `@view-transition`, que es una función del producto—. El filtro para ese
+aviso ya existía en `tools/probe-noise.cjs` desde el 26 oct; **la sonda no lo
+usaba** y metía todo `pageerror` en la lista de errores, así que el rojo
+aparecía 1 de cada 7 vueltas.
+
+Ahora `t-lessons` pasa los dos canales (`pageerror` y `console`) por el mismo
+filtro que las demás, y **la propia sonda comprueba el filtro**: que descarta la
+transición abortada y que **no** se traga una excepción de verdad.
+
+Pruebas: `t-lessons` **14** en tres pasadas seguidas · `--fast` 104/104 · 1 985.
+
 ## 29 de octubre de 2026 · el paquete de clase, con id (PLAN 1.7)
 
 El paquete de clase —lo que un profesor reparte sin servidor y corrige después

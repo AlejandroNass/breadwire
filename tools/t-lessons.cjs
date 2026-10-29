@@ -12,6 +12,7 @@
    Uso:  BW_URL=http://127.0.0.1:3000 node tools/t-lessons.cjs
 */
 const { chromium } = require('./_pw.cjs');
+const { esRuidoDeNavegacion } = require('./probe-noise.cjs');
 const BASE = (process.env.BW_URL || 'http://127.0.0.1:3000').replace(/\/+$/, '');
 
 let ok = 0, bad = 0;
@@ -23,9 +24,24 @@ function check(name, cond, extra = '') {
 (async () => {
   const browser = await chromium.launch({ channel: 'chrome' });
   const page = await browser.newPage({ viewport: { width: 1400, height: 950 } });
+  /* Esta sonda encadena varias páginas en el mismo contexto, así que de vez en
+     cuando Chrome avisa de una transición de vista abortada (PLAN 1.8). No es
+     un fallo de la app: se descarta por su nombre exacto con el mismo filtro
+     que las demás sondas (`probe-noise.cjs`). Cualquier otra excepción, también
+     dentro de una transición, sigue contando. */
   const errs = [];
-  page.on('pageerror', e => errs.push('pageerror: ' + e.message));
-  page.on('console', m => { if (m.type() === 'error') errs.push('console: ' + m.text()); });
+  page.on('pageerror', e => { if (!esRuidoDeNavegacion(e.message)) errs.push('pageerror: ' + e.message); });
+  page.on('console', m => {
+    if (m.type() !== 'error') return;
+    const txt = m.text();
+    if (!esRuidoDeNavegacion(txt)) errs.push('console: ' + txt);
+  });
+
+  /* Que el filtro sea el de verdad y no se trague errores: el aviso de la
+     transición se descarta, una excepción cualquiera no. */
+  check('el filtro de ruido descarta la transición abortada, y no un error real',
+    esRuidoDeNavegacion('InvalidStateError: Transition was aborted because of invalid state. ViewTransition opt-in disabled') &&
+    !esRuidoDeNavegacion('TypeError: no se puede leer una propiedad de undefined'));
 
   await page.goto(BASE + '/home.html', { waitUntil: 'networkidle' });
   await page.evaluate(() => {
