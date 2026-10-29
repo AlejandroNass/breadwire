@@ -246,8 +246,23 @@ Hay dos manos a la vez en el árbol. Para no pisarse, el reparto es por
 
 | Zona | Ficheros | Quién |
 | --- | --- | --- |
-| **Interfaz** | las 11 páginas `*.html`, `css/`, `js/editor/`, `js/protoboard/`, `js/sim/`, `js/digital/`, `js/home*.js`, `js/theme.js`, `js/shell.js`, `js/i18n*.js`, `translator.js`, `vendor/` | Claude Code y el dueño |
+| **Interfaz** | las 12 páginas `*.html`, `css/`, `vendor/`, `translator.js`, `js/i18n*.js` y **todo `js/` que una página cargue**: `js/editor/`, `js/protoboard/`, `js/sim/`, `js/digital/`, `js/circuitos/`, `js/auth/`, `js/bot/`, `js/design/`, `js/parts/`, `js/home*.js`, `js/theme.js`, `js/shell.js`, `js/missions.js`, `js/embed.js`, `js/challenge*.js`, `js/project-*.js`, `js/templates.js`, `js/share-url.js`, `js/metrics.js`, `js/pwa.js`, `js/lock.js`, `js/help.js`, `js/tutorial.js`, `js/dropdown.js` | Claude Code y el dueño |
 | **Verificación y herramientas** | `tools/` (sondas, lanzador, auditores, build), `tests/`, `docs/VERIFICACION-*.md`, `planes/`, `AGENTS.md`, `CHANGELOG.md`, `dist/` (generado), `.workbuddy-ai/` | este agente |
+
+**La regla, para lo que no esté en la lista** (aclarado el 29 oct, después de
+quedarse tres veces sin saber de quién era un fichero): **si una página lo
+carga, es interfaz**; si no lo carga ninguna, no lo es. Es la misma frontera
+que `ESTADO.md` §2, y por eso los ocho módulos de allí —`js/classpack.js`,
+`js/pcb/board.js`, `js/auth/community.js`, `js/digital/arduino/upload.js` y las
+cuatro islas— **no son interfaz**: se les puede escribir la prueba que les
+falta y arreglar un fallo demostrado con ella (así se corrigió el
+`String(null)` de `classpack`), pero no se les añade pantalla ni se conectan a
+una página, que eso sí es de la otra mano.
+
+Casos que estaban en tierra de nadie y quedan resueltos por esa regla:
+`js/auth/` (login y bloque de cuenta → interfaz), `js/bot/` (el panel del
+asistente → interfaz), `js/design/` (panel del ERC y exportación → interfaz) y
+`js/parts/` (catálogo y fichas → interfaz).
 
 Reglas de convivencia, mientras dure el reparto:
 
@@ -266,9 +281,9 @@ Reglas de convivencia, mientras dure el reparto:
    suyo en otro puerto (§5).
 
 Lo que queda estable de esta pasada, para que la otra mano pueda confiar en
-ello: `tools/run-probes.cjs` (64 sondas, tabla y salida 1 si algo falla),
-`tools/probe-noise.cjs` (el único ruido de Chrome que se ignora),
-`tools/test.js` (71 suites) y los cuatro auditores.
+ello: `tools/run-probes.cjs` (**86 sondas** + 5 del paquete, tabla y salida 1 si
+algo falla), `tools/probe-noise.cjs` (el único ruido de Chrome que se ignora),
+`tools/test.js` (**94 suites**) y los cuatro auditores.
 
 ## 7 · Avisos de Claude Code a la verificación: portada y temas nuevos (26 oct, noche, 3)
 

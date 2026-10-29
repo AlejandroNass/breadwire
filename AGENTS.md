@@ -54,12 +54,16 @@ además incluye un simulador analógico y un entorno de electrónica digital.
    (ver §6).
 7. **No borres `.workbuddy-ai/`**: guarda la memoria de trabajo del proyecto.
 8. **Aquí pueden trabajar dos manos a la vez.** El reparto está en
-   `planes/COORDINACION.md` §6: la **interfaz** (páginas, `css/`, `js/editor/`,
-   `js/protoboard/`, `js/sim/`, `js/digital/`, `js/i18n*.js`, `translator.js`)
-   la lleva Claude Code con el dueño; las **herramientas y la verificación**
-   (`tools/`, `tests/`, `docs/VERIFICACION-*.md`, `planes/`) las lleva el otro
-   agente. No se edita la zona del otro: si una prueba falla por la interfaz,
-   se avisa, no se arregla por cuenta propia.
+   `planes/COORDINACION.md` §6: la **interfaz** —páginas, `css/`, `vendor/`,
+   `translator.js`, `js/i18n*.js` y **todo `js/` que una página cargue**, que
+   incluye `js/auth/`, `js/bot/`, `js/design/` y `js/parts/`— la lleva Claude
+   Code con el dueño; las **herramientas y la verificación** (`tools/`,
+   `tests/`, `docs/VERIFICACION-*.md`, `planes/`) las lleva el otro agente.
+   **La frontera, para lo que no esté en la lista: si una página lo carga, es
+   interfaz; si no lo carga ninguna (los ocho de `ESTADO.md` §2), no lo es** —
+   ahí se puede escribir la prueba que falta y corregir un fallo demostrado con
+   ella, pero no añadir pantalla. No se edita la zona del otro: si una prueba
+   falla por la interfaz, se avisa, no se arregla por cuenta propia.
 9. **La puerta va antes que la página.** Las ocho páginas de la aplicación
    llevan `<script src="js/gate.js"></script>` en el `<head>`: si alguien abre
    una de ellas sin haber pasado por `login.html`, vuelve a la puerta. Es un
