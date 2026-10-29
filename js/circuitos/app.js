@@ -556,7 +556,7 @@ function renderBode() {
   plot($('#bodePh'), res.f, res.phase, { step: 45, cls: 'ph', marks: fcs, now: S.freq });
   const k = res.db.indexOf(top);
   $('#bodeRead').innerHTML = `
-    <div><span>${t('Máximo')}</span><b>${num(top, 4)} dB · ${si(res.f[k], 'Hz', 4)}</b></div>
+    <div><span>${t('Máximo')}</span><b>${num(Math.abs(top) < 1e-3 ? 0 : top, 4)} dB · ${si(res.f[k], 'Hz', 4)}</b></div>
     <div><span>${t('Frecuencias de corte (−3 dB)')}</span><b>${fcs.length ? fcs.map(x => si(x, 'Hz', 4)).join(' · ') : '—'}</b></div>
     ${fcs.length === 2 ? `<div><span>${t('Ancho de banda')}</span><b>${si(fcs[1] - fcs[0], 'Hz', 4)}</b></div>` : ''}
     <div><span>${t('Referencia')}</span><b>${esc(res.ref)}</b></div>`;

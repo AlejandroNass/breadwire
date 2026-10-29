@@ -5,6 +5,21 @@ detallado —qué hace cada entorno, qué está probado, qué falta y qué está
 roto— está en **`planes/ESTADO.md`**; cómo funciona por dentro, en
 `docs/PROYECTO.md`; las reglas para tocar el código, en `AGENTS.md`.
 
+## 29 de octubre de 2026 · `@ts-check` en Análisis, y el «0 dB» del Bode (PLAN 0.5)
+
+Los tres módulos puros de Análisis —números complejos, calculadora y análisis—
+llevan `// @ts-check`: con `jsconfig.json`, el editor avisa de un tipo mal puesto
+mientras se escribe. **No se han comprobado con `tsc`**: no está instalado y el
+disco `C:` tiene 65 MB libres, así que bajarlo por `npx` era el camino a que
+Chrome dejara de arrancar. Eso es D-14, que lo lleva al CI.
+
+Y el arreglo que iba con ellos: en el diagrama de Bode, el máximo se leía
+**«-0,0000 dB»** cuando la ganancia es exactamente 1 y la coma flotante deja un
+−1e-16. Ahora sale **«0 dB»** (comprobado en Chrome con el filtro RC: «0 dB ·
+1 Hz»).
+
+Pruebas: `circuitos.test.js` 15 · `t-templates` 18 · `--fast` 104/104 · 1 985.
+
 ## 29 de octubre de 2026 · `t-lessons` deja de fallar a veces (PLAN 1.8)
 
 La sonda de las lecciones encadena varias páginas en el mismo navegador, y de
