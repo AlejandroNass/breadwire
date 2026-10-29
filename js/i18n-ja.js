@@ -868,6 +868,16 @@ export const JA = {
   '{name} a {t} °C y {h} %. Mueve los deslizadores para cambiar lo que mide.': '{name} は {t} °C・{h} %。スライダーで測定値を変えられます。',
   'Temperatura que mide el sensor, en grados centígrados': 'センサーが測る温度（摂氏）',
   'Humedad que mide el sensor, en porcentaje': 'センサーが測る湿度（パーセント）',
+  /* --- PLAN 1.2 · textos visibles que se quedaron sin clave:
+     el `aria-label` del deslizador del HC-SR04 y los títulos de
+     página que no estaban (el navegador traduce `document.title`). --- */
+  'Distancia que mide el sensor, en centímetros': 'センサーが測る距離（センチメートル）',
+  'breadwire · Condiciones': 'breadwire · 利用条件',
+  'breadwire · Entorno de Electrónica digital (beta)': 'breadwire · デジタル電子回路（ベータ）',
+  'breadwire · Privacidad': 'breadwire · プライバシー',
+  'breadwire · Mis proyectos': 'breadwire · マイプロジェクト',
+  'breadwire · Simulador de circuitos (beta)': 'breadwire · 回路シミュレーター（ベータ）',
+  'beta': 'ベータ',
   'Pulsador': '押しボタン',
   'Potenciómetro': '可変抵抗',
   'Transistor': 'トランジスタ',

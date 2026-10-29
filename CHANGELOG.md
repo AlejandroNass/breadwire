@@ -5,6 +5,23 @@ detallado —qué hace cada entorno, qué está probado, qué falta y qué está
 roto— está en **`planes/ESTADO.md`**; cómo funciona por dentro, en
 `docs/PROYECTO.md`; las reglas para tocar el código, en `AGENTS.md`.
 
+## 29 de octubre de 2026 · ningún texto visible se queda sin traducir (PLAN 1.2)
+
+El barrido de idiomas marcaba un texto: el `aria-label` del deslizador del
+HC-SR04. Al repasarlo aparecieron más de la misma clase, y van todos:
+
+- **Cinco títulos de página** que no tenían clave —`Condiciones`,
+  `Privacidad`, `Mis proyectos`, `Simulador de circuitos (beta)` y el del
+  entorno digital—. El navegador traduce `document.title`, así que la pestaña
+  salía en español con la interfaz en inglés.
+- **La insignia «beta»**, que en japonés es ベータ y salía en letras latinas.
+- Y los textos de las piezas nuevas (la barra de sensores, los deslizadores y
+  el LCD), repasados uno a uno: ya estaban.
+
+Pruebas: `t-i18n-scan` **0** en inglés · `i18n.test.js` 9. En japonés queda 1,
+y no es texto a traducir: el `placeholder` de correo de la puerta (aviso a CC
+en `COORDINACION` §6).
+
 ## 29 de octubre de 2026 · la × del globo de primeros pasos, con 40 px de área (PLAN 1.1)
 
 En un móvil, la × del globo «Primeros pasos» medía 22 × 22 px: se acertaba de

@@ -958,6 +958,17 @@ export const DICT = {
     '{name} a {t} °C y {h} %. Mueve los deslizadores para cambiar lo que mide.': '{name} at {t} °C and {h} %. Move the sliders to change what it measures.',
     'Temperatura que mide el sensor, en grados centígrados': 'Temperature the sensor measures, in degrees Celsius',
     'Humedad que mide el sensor, en porcentaje': 'Humidity the sensor measures, as a percentage',
+    /* --- PLAN 1.2 · textos visibles que se quedaron sin clave:
+       el `aria-label` del deslizador del HC-SR04 y los títulos de
+       página que no estaban (el navegador traduce `document.title`). --- */
+    'Distancia que mide el sensor, en centímetros': 'Distance the sensor measures, in centimetres',
+    'breadwire · Condiciones': 'breadwire · Terms',
+    'breadwire · Entorno de Electrónica digital (beta)': 'breadwire · Digital electronics environment (beta)',
+    'breadwire · Privacidad': 'breadwire · Privacy',
+    'breadwire · Mis proyectos': 'breadwire · My projects',
+    'breadwire · Simulador de circuitos (beta)': 'breadwire · Circuit simulator (beta)',
+    /* La insignia «beta» de las cinco páginas: en japonés es ベータ. */
+    'beta': 'beta',
     'Pulsador': 'Push button',
     'Potenciómetro': 'Potentiometer',
     'Transistor': 'Transistor',
