@@ -5,6 +5,24 @@ detallado —qué hace cada entorno, qué está probado, qué falta y qué está
 roto— está en **`planes/ESTADO.md`**; cómo funciona por dentro, en
 `docs/PROYECTO.md`; las reglas para tocar el código, en `AGENTS.md`.
 
+## 29 de octubre de 2026 · el diagrama de Bode, con prueba (PLAN 1.6)
+
+El panel de Análisis enseñaba «corte 1 591,3 Hz» y «ancho de banda 31,8 Hz» y
+**ninguna prueba los calculaba**: eran dos números con buena pinta y nada detrás.
+Ahora hay dos casos que los sacan de las fórmulas, con la R, la C y la L leídas
+del propio ejemplo (si el ejemplo cambia, la prueba lo sigue):
+
+- **El filtro RC** corta a 1/(2πRC): medido 1 591,514 Hz frente a 1 591,549 Hz
+  de la fórmula, un **0,0023 %** de error (la tolerancia pedida era 0,1 %).
+- **El RLC serie** tiene un ancho de banda de R/(2πL): medido 31,832 Hz frente a
+  31,831, un **0,0040 %** (la tolerancia era 0,5 %). Y los dos cortes son los
+  de verdad —36,87 y 68,70 Hz—, no la cuenta cómoda de «f0 ± BW/2».
+
+No hubo que tocar ninguna tolerancia: el barrido interpola en escala
+logarítmica y con 400 y 600 puntos sobra resolución.
+
+Pruebas: `circuitos.test.js` **15** · `--fast` 104/104 · 1 981.
+
 ## 29 de octubre de 2026 · los documentos cuentan lo que hay (PLAN 1.5)
 
 `docs/PROYECTO.md` iba por detrás del producto: decía **103 suites y 88 sondas**

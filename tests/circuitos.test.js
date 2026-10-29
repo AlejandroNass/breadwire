@@ -172,6 +172,42 @@ const grados = z => (Math.atan2(z.im, z.re) * 180) / Math.PI;
     assert.strictEqual(AN.analyze(c, { mode: 'ac', freq: 0 }).error, 'noFreq');
   });
 
+  /* ---------- el barrido de Bode (PLAN 1.6) ----------
+     El panel enseñaba «corte 1 591,3 Hz» y «ancho de banda 31,8 Hz» y **ninguna
+     prueba los calculaba**: eran dos afirmaciones sin respaldo. Ahora salen de
+     las fórmulas —fc = 1/(2πRC) y BW = R/(2πL)— con la R, la C y la L **leídas
+     del ejemplo**, no copiadas: si el ejemplo cambia, la prueba lo sigue. */
+  await test('el barrido del filtro RC corta donde dice 1/(2πRC)', () => {
+    const c = EX.EXAMPLES.find(e => e.id === 'rc').build();
+    const R = c.comps.find(x => x.type === 'resistor').value;
+    const cap = c.comps.find(x => x.type === 'capacitor');
+    const C = cap.value;
+    /* La salida, sobre el condensador: el paso bajo del ejemplo. */
+    const res = AN.sweep(c, { out: { kind: 'comp', id: cap.id, what: 'v' }, from: 10, to: 1e5, points: 400 });
+    assert.strictEqual(res.ok, true, 'el barrido falló: ' + res.error);
+    const fc = AN.cutoffs(res);
+    assert.strictEqual(fc.length, 1, 'un paso bajo tiene un corte y salieron ' + fc.length);
+    const teor = 1 / (2 * Math.PI * R * C);
+    assert.ok(Math.abs(fc[0] - teor) / teor < 0.001,
+      'el corte no está a 1/(2πRC): ' + fc[0].toFixed(1) + ' Hz frente a ' + teor.toFixed(1) + ' Hz');
+  });
+
+  await test('el barrido del RLC serie da su ancho de banda R/(2πL)', () => {
+    const c = EX.EXAMPLES.find(e => e.id === 'rlc').build();
+    const res0 = c.comps.find(x => x.type === 'resistor');
+    const R = res0.value;
+    const L = c.comps.find(x => x.type === 'inductor').value;
+    /* Sobre la resistencia, que es la banda pasante del serie. */
+    const res = AN.sweep(c, { out: { kind: 'comp', id: res0.id, what: 'v' }, from: 1, to: 1e4, points: 600 });
+    assert.strictEqual(res.ok, true, 'el barrido falló: ' + res.error);
+    const fc = AN.cutoffs(res);
+    assert.strictEqual(fc.length, 2, 'una banda pasante tiene dos cortes y salieron ' + fc.length);
+    const bw = fc[1] - fc[0];
+    const teor = R / (2 * Math.PI * L);
+    assert.ok(Math.abs(bw - teor) / teor < 0.005,
+      'el ancho de banda no es R/(2πL): ' + bw.toFixed(2) + ' Hz frente a ' + teor.toFixed(2) + ' Hz');
+  });
+
   console.log('');
   console.log(`Resultado: ${passed} ok, ${failed} fallidos`);
   if (failed) process.exitCode = 1;
