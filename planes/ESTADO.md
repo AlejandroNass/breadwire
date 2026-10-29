@@ -32,7 +32,7 @@ manda el código y se anota.
 | Qué | Cuánto | Cómo se mide |
 | --- | --- | --- |
 | Páginas | **12** | `ls *.html` |
-| Suites | **93 · 1 826 comprobaciones · 0 fallos** | `node tools/test.js` (~11 min; `modules` sola tarda ~7 min) |
+| Suites | **94 · 1 832 comprobaciones · 0 fallos** | `node tools/test.js` (~11 min; `modules` sola tarda ~7 min) |
 | Sondas de navegador | **86 activas** (+3 de `dist/`) · falla `t-visual` **sólo en la portada** (las seis pantallas de la app están a 0,00 % desde el 28) y `t-mobile` (un botón de 39 px de la **portada nueva**, que la otra mano tiene a medias) | `node tools/run-probes.cjs` (≈2 700 s) |
 | Paquete publicado | **265 ficheros** | `find dist -type f \| wc -l` |
 | Integrados del entorno digital | **119** con símbolo propio | `LAB_CHIPS` |
@@ -41,8 +41,8 @@ manda el código y se anota.
 | Piezas con ficha técnica | **16** | `js/parts/catalog.json` |
 | Lecciones | **1** (ley de Ohm, en tres entornos) | `ejemplos/lecciones/index.json` |
 
-`node tools/test.js --fast` (sin las tres suites lentas) da **90 · 1 816 ok** en
-98 s.
+`node tools/test.js --fast` (sin las tres suites lentas) da **91 · 1 822 ok** en
+96 s.
 
 ### Qué funciona hoy en producción
 
@@ -151,6 +151,7 @@ no está en esta tabla.
 | --- | --- |
 | Servidor de desarrollo sin dependencias | `tools/serve.js` (`PORT=3000 node tools/serve.js`) |
 | Paquete de publicación con ofuscación opcional, nube inyectada y **la versión del despliegue en las URLs** de `css/` y `js/` (`?v=bw-…`, lo que permite servirlas un año con `immutable`) | `tools/build-deploy.js`, `tools/asset-version.cjs` | **`t-cache` 7** (sonda de `dist/`) |
+| **Este documento se comprueba solo**: cada `*.test.js` y cada sonda que cita §1–§2 existe **y lo lanza un lanzador**, y lo que apuntan las dos tablas existe. Es el guardián de los tres huérfanos que aparecieron en dos noches | `tests/estado.test.js` | **`estado.test.js` 6** |
 | Lanzador de sondas que comprueba que el servidor del 3000 es de hoy | `tools/run-probes.cjs` |
 | Vigilancia de duplicados | `tools/dup-report.cjs --check` |
 | Reglas de la casa (cabecera = marca + tuerca, no decir de dónde salió el material, copia antes de algo estructural) | `AGENTS.md` |
@@ -409,6 +410,15 @@ no se pierde cobertura.
 
 ## 7. Registro de cambios
 
+- **2026-10-28 (noche, 6)**: **este documento tiene quien lo vigile.**
+  `tests/estado.test.js` (6 ok) lee §1 y §2 y comprueba que cada `*.test.js` y
+  cada sonda que citan **existen y los lanza un lanzador**, y al revés: que lo
+  apuntado en `SUITES` y en `PROBES` está en el disco. También vigila que no
+  vuelva a colarse lo retirado (`js/aula.js`, `t-aula`). Es el guardián de los
+  tres huérfanos que salieron en dos noches —`eeprom.test.js`, `t-555.cjs` y la
+  fila del modo aula—; se probó en rojo quitando `t-555` de la tabla y la
+  denuncia fue exacta. **No comprueba los números** («`t-barra` 22»): eso pide
+  ejecutar cada suite, y para eso ya está `node tools/test.js`.
 - **2026-10-28 (noche, 5)**: **E-02 cerrada: `css/` y `js/` a un año, sin
   quedarse pegados.** `immutable` sin versión en la URL es una trampa —deja el
   archivo viejo un año—, así que el build escribe la versión del despliegue (la
