@@ -84,6 +84,10 @@ y no se quede en el equipo de quien construye. El **ofuscador no** se instala:
 decisión aparte —cambia lo que reciben todos y la versión que instalaría
 Vercel no es la que se probó aquí—.
 
+**Y si el `installCommand` fallara, el despliegue no se rompe**: se probó el
+build sin `esbuild` y sin el ofuscador, y publica igual (avisa en el resumen y
+`t-dist-pages` sigue en 24 ok). Se pierde el ahorro, no el sitio.
+
 **Un hallazgo, y no es mío**: con la nube configurada, **todas** las páginas
 se descargan `vendor/supabase-js/supabase.mjs` (**218 KB**) al arrancar, porque
 `initTheme()` monta el bloque de cuenta y eso restaura la sesión. El propio
