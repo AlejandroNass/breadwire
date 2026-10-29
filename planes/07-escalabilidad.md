@@ -88,6 +88,36 @@ Vercel no es la que se probó aquí—.
 build sin `esbuild` y sin el ofuscador, y publica igual (avisa en el resumen y
 `t-dist-pages` sigue en 24 ok). Se pierde el ahorro, no el sitio.
 
+**El SDK que no hace falta (medido, diseñado y NO hecho a propósito).** Con la
+nube configurada, `initAccountMenu()` llama a `session.ready()` al arrancar en
+**todas** las páginas (`js/auth/account-menu.js`, última línea), y `ready()`
+resuelve el cliente, que es `import()` del SDK: **218 KB por visita, también
+para quien no tiene cuenta**. El bloque de cuenta vive **dentro** del panel de
+la tuerca, así que nadie lo ve sin abrirlo.
+
+Cómo se arregla, en dos pasos:
+
+1. **`hasStoredSession()` en `js/auth/client.js`**: mirar `localStorage` por una
+   clave `sb-…-auth-token` (la que escribe el SDK) sin crear el cliente. Si no
+   hay ninguna, `ready()` no se llama al arrancar y el bloque se pinta en
+   «sin sesión».
+2. **Cargar de verdad** cuando toca: al abrir el panel, al pulsar «Entrar» y
+   **al volver de Google**.
+
+**La trampa, y por eso no está hecho**: al volver de Google la URL trae
+`?code=` y **no hay sesión guardada todavía** — el SDK es justo el que canjea
+ese código dentro de `getSession()`. Un corte hecho a la ligera deja el login
+a medias: entras, vuelves, y la app te sigue viendo como anónimo. Hay que
+excluir ese caso (`location.search` con `code`/`error`, o el `hash` con
+`access_token`), y si el SDK cambiara el nombre de su clave, el fallo sería
+**silencioso** —usuarios con cuenta a los que se les ignora la sesión y se les
+apaga el autoguardado—. Eso no se hace sin poder probarlo contra Supabase de
+verdad, y esta noche no se puede.
+
+**Aceptación**: `index.html` sin sesión guardada no pide el SDK (0 peticiones a
+`vendor/supabase-js/`); con sesión guardada, sí; volviendo de Google, sí; y
+`t-account` 35 sigue en verde.
+
 **Un hallazgo, y no es mío**: con la nube configurada, **todas** las páginas
 se descargan `vendor/supabase-js/supabase.mjs` (**218 KB**) al arrancar, porque
 `initTheme()` monta el bloque de cuenta y eso restaura la sesión. El propio
