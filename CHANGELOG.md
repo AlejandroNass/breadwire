@@ -5,6 +5,16 @@ detallado —qué hace cada entorno, qué está probado, qué falta y qué está
 roto— está en **`planes/ESTADO.md`**; cómo funciona por dentro, en
 `docs/PROYECTO.md`; las reglas para tocar el código, en `AGENTS.md`.
 
+## 29 de octubre de 2026 · la × del globo de primeros pasos, con 40 px de área (PLAN 1.1)
+
+En un móvil, la × del globo «Primeros pasos» medía 22 × 22 px: se acertaba de
+casualidad. Ahora la caja del botón mide **40 × 40**, con márgenes negativos
+para que el globo no crezca ni un píxel y el dibujo siga donde estaba. El área
+va en el propio botón y no en un `::before` porque la sonda mide la caja del
+elemento, no su sombra.
+
+Pruebas: `t-mobile` 6/6 · `t-misiones` 17 · `t-visual` index 0,00 %.
+
 ## 29 de octubre de 2026 · el LCD 16×2 por I²C, con su memoria de 40 columnas (plan 06 · N-08)
 
 El display que hay en todos los talleres. `#include <LiquidCrystal_I2C.h>` ya
