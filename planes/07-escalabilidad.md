@@ -77,12 +77,12 @@ equipo, se publica sin minificar y el resumen lo dice.
   sola línea; las demás sondas de `dist/` miran una página a fondo y no verían
   a las otras once.
 
-**Y ojo con dónde se nota**: el paquete minifica **sólo en el equipo que tiene
-`esbuild`**, y ofusca sólo donde está `javascript-obfuscator`. Vercel no tiene
-ninguno de los dos (`buildCommand` es `node tools/build-deploy.js`, sin
-`installCommand`), así que **el sitio publicado sigue saliendo sin minificar**:
-el ahorro se queda en local hasta que se decida instalar los dos en el build
-(`ESTADO.md` §3.1). Es una decisión de despliegue, no de código.
+**En producción**: `vercel.json` tiene ya un `installCommand`
+(`npm i --no-save esbuild`) para que la minificación llegue al sitio publicado
+y no se quede en el equipo de quien construye. El **ofuscador no** se instala:
+`translator.js` sigue saliendo en claro, como hasta ahora, y meterlo es una
+decisión aparte —cambia lo que reciben todos y la versión que instalaría
+Vercel no es la que se probó aquí—.
 
 **Un hallazgo, y no es mío**: con la nube configurada, **todas** las páginas
 se descargan `vendor/supabase-js/supabase.mjs` (**218 KB**) al arrancar, porque

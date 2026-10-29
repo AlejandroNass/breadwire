@@ -1,6 +1,11 @@
 # Paquete de publicación: se regenera con `node tools/build-deploy.js`.
 dist/
 
+# Dependencias de compilación (el despliegue las instala y las tira; aquí no
+# hay `package.json` a propósito, pero si alguien corre `npm i` en su equipo
+# esto evita que se cuele en el repositorio).
+node_modules/
+
 # Copias fechadas del árbol completo.
 backup/
 

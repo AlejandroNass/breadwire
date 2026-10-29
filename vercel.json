@@ -1,5 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "installCommand": "npm i --no-save esbuild",
   "buildCommand": "node tools/build-deploy.js",
   "outputDirectory": "dist",
   "redirects": [
