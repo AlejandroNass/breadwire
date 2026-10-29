@@ -1,7 +1,7 @@
 # Estado de breadwire
 
 Fecha: **29 de octubre de 2026** · Versión **1.0.0-beta.4** · último cierre con
-código: `a5295e8` (community.js) · publicado en
+código: `d36214c` (la suite de circuitos) · publicado en
 <https://breadwire-beta.vercel.app>
 
 **Este es el documento de referencia del proyecto.** Dice qué está hecho y con
