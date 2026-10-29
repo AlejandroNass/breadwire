@@ -8,6 +8,7 @@
 // demasiado nerviosa se nota aquí y no en la pantalla del usuario.
 
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 
@@ -213,6 +214,56 @@ async function run() {
     const rank = { error: 0, warning: 1, info: 2 };
     for (let k = 1; k < r.length; k++) assert.ok(rank[r[k - 1].level] <= rank[r[k].level]);
     assert.deepEqual(E.countIssues(r), { error: 0, warning: r.filter(i => i.level === 'warning').length, info: 1 });
+  });
+
+  /* ---------- I_OVER y P_OVER: con lo que ha medido el solver (PLAN 2.3) ----
+     Sin `measured` el ERC no puede saber qué corriente pasa por una pieza; con
+     él compara con la ficha. Se carga el catálogo de verdad y se deja como
+     estaba al terminar, para no cambiarle el suelo a las pruebas de después. */
+  const C = await import(mod('js/parts/catalog.js'));
+  const cat = await C.loadCatalog(async () => JSON.parse(fs.readFileSync(path.join(ROOT, 'js/parts/catalog.json'), 'utf8')));
+  const medidas = obj => new Map(Object.entries(obj).map(([k, v]) => [k, { i: 0, v: 0, p: 0, ...v }]));
+
+  await test('sin medidas, el ERC no habla de corrientes ni de potencias', () => {
+    E.setCatalog(cat);
+    const c = codes(E.checkAnalog(net(GOOD())));
+    assert.ok(!c.includes('I_OVER') && !c.includes('P_OVER'), 'inventó medidas: ' + c.join(', '));
+    E.setCatalog([]);
+  });
+
+  await test('un LED con 35 mA se pasa del máximo absoluto: I_OVER de error', () => {
+    E.setCatalog(cat);
+    const r = E.checkAnalog(net(GOOD()), { measured: medidas({ D1: { i: 0.035 } }) });
+    const i = r.find(x => x.code === 'I_OVER');
+    assert.ok(i, 'no avisó: ' + codes(r).join(', '));
+    assert.equal(i.level, 'error');
+    assert.ok(i.refs.includes('D1'));
+    assert.equal(i.vars.i, 0.035);
+    assert.equal(i.vars.max, 0.03);
+    E.setCatalog([]);
+  });
+
+  await test('un LED con 25 mA avisa pero no es error, y con 15 mA no dice nada', () => {
+    E.setCatalog(cat);
+    const w = E.checkAnalog(net(GOOD()), { measured: medidas({ D1: { i: 0.025 } }) }).find(x => x.code === 'I_OVER');
+    assert.ok(w, 'no avisó de 25 mA');
+    assert.equal(w.level, 'warning');
+    const none = codes(E.checkAnalog(net(GOOD()), { measured: medidas({ D1: { i: 0.015 } }) }));
+    assert.ok(!none.includes('I_OVER'), 'avisó con 15 mA: ' + none.join(', '));
+    E.setCatalog([]);
+  });
+
+  await test('una resistencia de 1/4 W con 1,1 W es P_OVER de error; con 0,1 W no', () => {
+    E.setCatalog(cat);
+    const r = E.checkAnalog(net(GOOD()), { measured: medidas({ R1: { p: 1.1 } }) });
+    const p1 = r.find(x => x.code === 'P_OVER');
+    assert.ok(p1, 'no avisó: ' + codes(r).join(', '));
+    assert.equal(p1.level, 'error');
+    assert.ok(p1.refs.includes('R1'));
+    assert.equal(p1.vars.p, 1.1);
+    const none = codes(E.checkAnalog(net(GOOD()), { measured: medidas({ R1: { p: 0.1 } }) }));
+    assert.ok(!none.includes('P_OVER'), 'avisó con 0,1 W: ' + none.join(', '));
+    E.setCatalog([]);
   });
 
   await test('un netlist vacío o roto no revienta', () => {

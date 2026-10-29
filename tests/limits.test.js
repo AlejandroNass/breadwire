@@ -45,7 +45,17 @@ function result(measures) {
 }
 
 (async () => {
-  const { overLimits, partOfType } = await at('js/sim/limits.js');
+  const { overLimits, partOfType, measuredOf } = await at('js/sim/limits.js');
+
+  await test('`measuredOf` recoge lo medido, en absoluto y sin medidores', () => {
+    const c = circuit([comp('R1', 'resistor'), comp('M1', 'meter'), comp('D1', 'led')]);
+    const res = result({ R1: { i: -0.02, v: 5, p: 0.1 }, M1: { i: 1, v: 1, p: 1, meter: true }, D1: { i: 0.02, v: 2, p: 0.04, floating: true } });
+    const m = measuredOf(c, res);
+    assert.deepEqual([...m.keys()], ['R1'], 'entró algo que no se mide');
+    assert.deepEqual(m.get('R1'), { i: 0.02, v: 5, p: 0.1 }, 'no recogió los valores en absoluto');
+    assert.equal(measuredOf(c, null).size, 0);
+    assert.equal(measuredOf(c, { ok: false, el: new Map() }).size, 0);
+  });
 
   await test('sin catálogo no se marca nada', () => {
     const c = circuit([comp('R1', 'resistor')]);

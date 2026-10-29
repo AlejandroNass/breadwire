@@ -28,7 +28,13 @@
      FLOATING_PIN   pata sin conectar (o sola en su red)           aviso
      OPAMP_HALF     mitad del LM358 sin usar y al aire             info
      NO_SOURCE      no hay ninguna fuente                          info
+     I_OVER         pasa más corriente de la que aguanta (con lo    error/aviso
+                    que ha MEDIDO el Simulador; sin medidas no
+                    existe)
+     P_OVER         disipa más de lo que aguanta (ídem)             error/aviso
    ============================================================ */
+
+import { checkLimits } from '../parts/catalog.js';
 
 /* ---------- papel de cada pata ---------- */
 /* Patas que ALIMENTAN (+) o son la referencia (−) del circuito. Un
@@ -187,7 +193,7 @@ export function setCatalog(items) {
   return CATALOGO.length;
 }
 
-export function checkAnalog(netlist) {
+export function checkAnalog(netlist, opts = {}) {
   const ix = index(netlist);  const out = [];
   const push = (level, code, refs, msg, vars = {}, extra = {}) =>
     out.push({ level, code, refs: [...refs].sort(refOrder), msg, vars, ...extra });
@@ -357,6 +363,42 @@ export function checkAnalog(netlist) {
           push('error', 'V_SUPPLY', [c.ref],
             '{ref}: la fuente da {v} V y {name} aguanta {max} V como mucho.',
             { ref: c.ref, v: vs, name: p.name, max: p.vccmax });
+        }
+      }
+    }
+  }
+
+  /* I_OVER y P_OVER: lo que ha MEDIDO el solver (PLAN 2.3).
+     Sin `measured` estas dos reglas no existen y el ERC hace exactamente lo
+     de siempre: no resuelve el circuito, así que no puede saber qué corriente
+     pasa por una pieza. Con `measured` —`Map(ref → { i, v, p })`, que arma
+     `measuredOf()` en `js/sim/limits.js`— se compara con la ficha usando el
+     **mismo juicio que el Simulador** (`checkLimits`), para que la revisión y
+     el panel de la pieza no digan cosas distintas. */
+  const measured = opts.measured || null;
+  if (measured && CATALOGO.length) {
+    const leer = ref => (typeof measured.get === 'function' ? measured.get(ref) : measured[ref]) || null;
+    const num = (v, dec) => Number(Number(v).toFixed(dec));
+    for (const c of ix.comps) {
+      const m = leer(c.ref);
+      if (!m) continue;
+      const part = CATALOGO.find(x => x && x.type === c.type);
+      if (!part) continue;
+      for (const a of checkLimits(part, { i: m.i, v: m.v, p: m.p })) {
+        if (a.code === 'I_ABS' || a.code === 'I_MAX' || a.code === 'IC_MAX') {
+          const error = a.level === 'error';
+          push(error ? 'error' : 'warning', 'I_OVER', [c.ref],
+            error
+              ? '{ref}: por {name} pasan {i} A, más del máximo absoluto ({max} A). Se quema.'
+              : '{ref}: por {name} pasan {i} A, más de los {max} A recomendados. Se calienta.',
+            { ref: c.ref, name: part.name, i: num(m.i, 3), max: a.vars.max });
+        } else if (a.code === 'P_MAX' || a.code === 'P_HALF') {
+          const error = a.code === 'P_MAX';
+          push(error ? 'error' : 'warning', 'P_OVER', [c.ref],
+            error
+              ? '{ref}: {name} disipa {p} W, más de los {max} W que aguanta. Se va a quemar: pon otra pieza o un disipador.'
+              : '{ref}: {name} disipa {p} W, más de la mitad de los {max} W que aguanta. Se calentará: deja margen.',
+            { ref: c.ref, name: part.name, p: num(m.p, 2), max: a.vars.max });
         }
       }
     }

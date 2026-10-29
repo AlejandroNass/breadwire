@@ -26,6 +26,34 @@ export function partOfType(parts, type) {
 }
 
 /**
+ * measuredOf(circuit, result) → Map(id → { i, v, p })
+ *
+ * Lo que ha medido el solver, pieza a pieza, en valores absolutos. Es lo que
+ * come el ERC para sus dos reglas de corriente y potencia
+ * (`checkAnalog(netlist, { measured })`, PLAN 2.3): aquí **no se juzga nada**,
+ * sólo se recoge; el juicio lo hace `checkLimits` contra la ficha, igual que
+ * en el panel de la pieza. Los medidores, las piezas al aire y lo ideal se
+ * quedan fuera: no tienen corriente ni tensión propias que comparar.
+ *
+ * Las claves son los `id` del circuito del Simulador, que es lo mismo que el
+ * `ref` del netlist (R1, D1…): por eso el ERC los encuentra.
+ */
+export function measuredOf(circuit, result) {
+  const out = new Map();
+  if (!circuit || !result || !result.ok || !result.el) return out;
+  for (const c of circuit.comps || []) {
+    const el = result.el.get(c.id);
+    if (!el || el.meter || el.floating) continue;
+    out.set(c.id, {
+      i: Math.abs(Number(el.i) || 0),
+      v: Math.abs(Number(el.v) || 0),
+      p: Math.abs(Number(el.p) || 0)
+    });
+  }
+  return out;
+}
+
+/**
  * overLimits(circuit, result, parts) → Map(id → 'warn' | 'error')
  *
  * Sólo entra lo que se puede medir: los medidores, las piezas al aire y las

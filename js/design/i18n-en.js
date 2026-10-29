@@ -27,6 +27,12 @@ export const EN = {
   '{ref}: la salida {pins} está unida a VCC o a GND. Cuando la salida cambie, será un cortocircuito.': '{ref}: output {pins} is tied to VCC or GND. When the output switches, that is a short circuit.',
   'La red {net} reparte una salida entre {n} entradas: una salida TTL solo aguanta 10. Usa un búfer (74LS244).': 'Net {net} shares one output among {n} inputs: a TTL output only handles 10. Use a buffer (74LS244).',
 
+  /* I_OVER y P_OVER (PLAN 2.3): con lo que ha medido el Simulador. */
+  '{ref}: por {name} pasan {i} A, más del máximo absoluto ({max} A). Se quema.': '{ref}: {i} A go through {name}, over the absolute maximum ({max} A). It burns out.',
+  '{ref}: por {name} pasan {i} A, más de los {max} A recomendados. Se calienta.': '{ref}: {i} A go through {name}, over the recommended {max} A. It gets hot.',
+  '{ref}: {name} disipa {p} W, más de los {max} W que aguanta. Se va a quemar: pon otra pieza o un disipador.': '{ref}: {name} dissipates {p} W, more than the {max} W it takes. It will burn: use another part or a heatsink.',
+  '{ref}: {name} disipa {p} W, más de la mitad de los {max} W que aguanta. Se calentará: deja margen.': '{ref}: {name} dissipates {p} W, over half of the {max} W it takes. It will get hot: leave some margin.',
+
   /* ---------- materiales ---------- */
   '{n} columnas': '{n} columns',
   '{n} huecos en total': '{n} holes in total',

@@ -5,6 +5,32 @@ detallado —qué hace cada entorno, qué está probado, qué falta y qué está
 roto— está en **`planes/ESTADO.md`**; cómo funciona por dentro, en
 `docs/PROYECTO.md`; las reglas para tocar el código, en `AGENTS.md`.
 
+## 29 de octubre de 2026 · la revisión del diseño mira corrientes y potencias (PLAN 2.3)
+
+El ERC avisaba de lo que se ve en el netlist —cortos, LED sin resistencia, patas
+al aire—, pero **no sabía qué corriente pasa por una pieza**: no resuelve el
+circuito. El Simulador sí lo sabe, y hasta hoy eso se quedaba en el panel de cada
+pieza («disipa 1,1 W, más que los 250 mW que aguanta») sin llegar nunca a la
+revisión del diseño.
+
+- **Dos reglas nuevas**: **`I_OVER`** (por un LED pasan 35 mA y aguanta 30 como
+  máximo absoluto) y **`P_OVER`** (una resistencia de 1/4 W disipando 1,1 W).
+  Error por encima del máximo, aviso por encima del recomendado.
+- **Con el mismo juicio que el Simulador**: se reutiliza `checkLimits`, así que
+  la revisión y el panel de la pieza no pueden decir cosas distintas de la misma
+  pieza.
+- **Sin medidas no cambia nada**: `checkAnalog(netlist)` hace exactamente lo de
+  antes; las dos reglas sólo existen si se le pasa `{ measured }`, y
+  `measuredOf(circuit, result)` en `js/sim/limits.js` arma ese mapa desde el
+  solver.
+- **Lo que falta, y es una pantalla**: el Simulador **no tiene panel de
+  Revisión** (sólo lo tienen el Traductor y el Digital, y ninguno tiene solver),
+  así que hoy nadie pasa `measured` desde la aplicación. Queda avisado en
+  `COORDINACION` §6.
+
+Pruebas: `design.test.js` **43** (cuatro casos nuevos) · `limits.test.js` **13**
+· `--fast` 105/105 · 2 002.
+
 ## 29 de octubre de 2026 · la tira WS2812, y con ella las siete piezas de Arduino (PLAN 2.1)
 
 La última de las siete. `#include <Adafruit_NeoPixel.h>` ya no contesta «la

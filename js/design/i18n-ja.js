@@ -26,6 +26,12 @@ export const JA = {
   '{ref}: la salida {pins} está unida a VCC o a GND. Cuando la salida cambie, será un cortocircuito.': '{ref}:出力 {pins} が VCC か GND につながっています。出力が切り替わるとショートになります。',
   'La red {net} reparte una salida entre {n} entradas: una salida TTL solo aguanta 10. Usa un búfer (74LS244).': 'ネット {net} は 1 つの出力を {n} 個の入力で分け合っています。TTL の出力は 10 個までです。バッファ(74LS244)を使ってください。',
 
+  /* I_OVER と P_OVER（PLAN 2.3）：シミュレーターが測った値で判定します。 */
+  '{ref}: por {name} pasan {i} A, más del máximo absoluto ({max} A). Se quema.': '{ref}：{name} に {i} A 流れています。絶対最大定格（{max} A）を超えており、焼損します。',
+  '{ref}: por {name} pasan {i} A, más de los {max} A recomendados. Se calienta.': '{ref}：{name} に {i} A 流れています。推奨値（{max} A）を超えており、発熱します。',
+  '{ref}: {name} disipa {p} W, más de los {max} W que aguanta. Se va a quemar: pon otra pieza o un disipador.': '{ref}：{name} は {p} W 消費しています。定格（{max} W）を超えており、焼損します。別の部品かヒートシンクが必要です。',
+  '{ref}: {name} disipa {p} W, más de la mitad de los {max} W que aguanta. Se calentará: deja margen.': '{ref}：{name} は {p} W 消費しています。定格（{max} W）の半分を超えており、発熱します。余裕をとってください。',
+
   /* ---------- 部品表 ---------- */
   '{n} columnas': '{n} 列',
   '{n} huecos en total': '合計 {n} 穴',
