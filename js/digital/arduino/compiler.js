@@ -40,7 +40,8 @@ const TYPE_WORDS = {
   char: 'char', byte: 'uchar', uint8_t: 'uchar', int8_t: 'char',
   int: 'int', short: 'int', int16_t: 'int', word: 'uint', uint16_t: 'uint',
   long: 'long', int32_t: 'long', uint32_t: 'ulong', size_t: 'uint',
-  float: 'float', double: 'float', String: 'String', Servo: 'servo', DHT: 'dht'
+  float: 'float', double: 'float', String: 'String', Servo: 'servo', DHT: 'dht',
+  LiquidCrystal_I2C: 'lcd'
 };
 const QUALIFIERS = new Set(['const', 'volatile', 'static', 'unsigned', 'signed', 'PROGMEM', 'inline', 'register', 'extern']);
 const INTS = new Set(['bool', 'char', 'uchar', 'int', 'uint', 'long', 'ulong']);
@@ -49,7 +50,7 @@ const SIZE = { bool: 1, char: 1, uchar: 1, int: 2, uint: 2, long: 4, ulong: 4, f
 const TYPE_NAME = {
   void: 'void', bool: 'bool', char: 'char', uchar: 'byte', int: 'int', uint: 'unsigned int',
   long: 'long', ulong: 'unsigned long', float: 'float', String: 'String', str: 'const char*', fn: 'función',
-  servo: 'Servo', dht: 'DHT'
+  servo: 'Servo', dht: 'DHT', lcd: 'LiquidCrystal_I2C'
 };
 
 const T = base => ({ base });
@@ -216,7 +217,7 @@ export function lex(src) {
    (ver `runtime.js`), que es quien sabe a qué pata mira y cuánto gira.
    `DHT.h` desde el mismo día: `begin`, `readTemperature` y `readHumidity`
    preguntan al sensor del montaje, si lo hay. */
-const KNOWN_INCLUDES = new Set(['Arduino.h', 'stdint.h', 'stdlib.h', 'math.h', 'string.h', 'avr/pgmspace.h', 'pitches.h', 'SPI.h', 'Servo.h', 'DHT.h', 'DHT_U.h']);
+const KNOWN_INCLUDES = new Set(['Arduino.h', 'stdint.h', 'stdlib.h', 'math.h', 'string.h', 'avr/pgmspace.h', 'pitches.h', 'SPI.h', 'Servo.h', 'DHT.h', 'DHT_U.h', 'LiquidCrystal_I2C.h']);
 
 function preprocess(toks, warnings) {
   const macros = new Map();
@@ -391,7 +392,7 @@ function parse(toks) {
       /* `DHT dht(2, DHT11);` se parece a una función —tipo, nombre y
          paréntesis— pero es una variable con constructor: el DHT no tiene
          funciones que devuelvan un DHT, así que no hay ambigüedad. */
-      if (is('(') && type.base !== 'dht') items.push(funcDecl(type, name));
+      if (is('(') && type.base !== 'dht' && type.base !== 'lcd') items.push(funcDecl(type, name));
       else { items.push(varDecl(type, name)); expect(';', 'al final de la declaración'); }
     }
     return items;
@@ -453,9 +454,10 @@ function parse(toks) {
       let init = null;
       if (eat('=')) init = is('{') ? initList() : assignExpr();
       else if (is('(') && type.base === 'String') { next(); init = is(')') ? null : assignExpr(); expect(')'); }
-      else if (is('(') && type.base === 'dht') {
-        /* `DHT dht(2, DHT11)`: constructor con la pata y el tipo. Se
-           guardan los dos argumentos y los lee `declVar`. */
+      else if (is('(') && (type.base === 'dht' || type.base === 'lcd')) {
+        /* `DHT dht(2, DHT11)` y `LiquidCrystal_I2C lcd(0x27, 16, 2)`:
+           constructor con argumentos. Se guardan tal cual y los lee
+           `declVar`. */
         next();
         const args = [];
         if (!is(')')) { do { args.push(assignExpr()); } while (eat(',')); }
@@ -842,6 +844,8 @@ class Gen {
     /* Los `DHT` del sketch, por nombre. Como el servo: no son variables del
        montaje, son manejadores del motor, y sus métodos van a `rt.dht*`. */
     this.dhts = new Set();
+    /* Y los LCD, por nombre: `lcd.print()` también va al motor. */
+    this.lcds = new Set();
   }
 
   /* --- tabla de símbolos --- */
@@ -939,6 +943,7 @@ class Gen {
     for (const it of items) {
       if (it.k === 'var' && it.type.base === 'servo') for (const d of it.decls) this.servos.add(d.name);
       if (it.k === 'var' && it.type.base === 'dht') for (const d of it.decls) this.dhts.add(d.name);
+      if (it.k === 'var' && it.type.base === 'lcd') for (const d of it.decls) this.lcds.add(d.name);
     }
 
     /* Primero se declaran todas las funciones: en C++ hace falta el
@@ -976,6 +981,12 @@ class Gen {
           if (sym.dht) {
             globals.push(`let ${sym.js};`);
             inits.push(`${sym.js} = rt.dhtNew(${sym.pinC});`);
+            continue;
+          }
+          /* El LCD, igual: su dirección puede ser una constante. */
+          if (sym.lcd) {
+            globals.push(`let ${sym.js};`);
+            inits.push(`${sym.js} = rt.lcdNew(${sym.addrC}, ${sym.cols}, ${sym.rows});`);
             continue;
           }
           globals.push(`let ${sym.js};`);
@@ -1041,6 +1052,27 @@ class Gen {
       const pinC = this.expr(args[0]).c;
       const sym = this.declare(d.name.v, { t: { base: 'dht' }, js: 'dh_' + d.name.v, dht: true, pinC }, d.name);
       this.dhts.add(d.name.v);
+      return sym;
+    }
+    /* `LiquidCrystal_I2C lcd(0x27, 16, 2)`: la dirección de I²C y el tamaño.
+       El tamaño tiene que ser constante: es el de la pantalla, no un dato que
+       cambie mientras corre. */
+    if (type.base === 'lcd') {
+      if (d.dims.length) throw new CompileError('un LiquidCrystal_I2C no puede ser un array', d.name);
+      const args = d.init && d.init.k === 'args' ? d.init.items : [];
+      if (args.length < 2 || args.length > 3) {
+        throw new CompileError('un LCD se declara con la dirección y su tamaño: LiquidCrystal_I2C lcd(0x27, 16, 2)', d.name);
+      }
+      const addrC = this.expr(args[0]).c;
+      let cols = 16, rows = 2;
+      try {
+        cols = this.constEval(args[1]);
+        if (args[2]) rows = this.constEval(args[2]);
+      } catch (_) { /* tamaño no constante: se queda el de fábrica */ }
+      const sym = this.declare(d.name.v, {
+        t: { base: 'lcd' }, js: 'lc_' + d.name.v, lcd: true, addrC, cols, rows
+      }, d.name);
+      this.lcds.add(d.name.v);
       return sym;
     }
     if (type.ptr) throw new CompileError('los punteros no están admitidos en el simulador', type.tok);
@@ -1182,6 +1214,7 @@ class Gen {
           if (sym.isStatic) continue;
           if (sym.servo) { out.push(`const ${sym.js} = rt.servoNew();`); continue; }
           if (sym.dht) { out.push(`const ${sym.js} = rt.dhtNew(${sym.pinC});`); continue; }
+          if (sym.lcd) { out.push(`const ${sym.js} = rt.lcdNew(${sym.addrC}, ${sym.cols}, ${sym.rows});`); continue; }
           out.push(`let ${this.initCode(sym, d)}`);
         }
         return out.join('\n');
@@ -1504,6 +1537,54 @@ class Gen {
     throw new CompileError('DHT no tiene «{a}»', e.tok, { a: method });
   }
 
+  /* `init()`, `begin()`, `backlight()`, `clear()`, `setCursor(c, f)`,
+     `print(v)`, `println(v)` y `write(c)`: lo que hace falta de
+     `LiquidCrystal_I2C`. `print` formatea igual que `Serial.print`. */
+  lcdCall(handle, method, e) {
+    const n = e.args.length;
+    const arg = i => this.expr(e.args[i]).c;
+    if (method === 'print' || method === 'println') {
+      if (n === 0) {
+        if (method === 'print') {
+          throw new CompileError('«{a}» espera {b} argumento(s) y recibe {c}', e.tok, { a: method, b: '1–2', c: 0 });
+        }
+        return { c: `rt.lcdPrint(${handle}, "", "str", undefined, true)`, t: T('uint') };
+      }
+      if (n > 2) throw new CompileError('«{a}» espera {b} argumento(s) y recibe {c}', e.tok, { a: method, b: '1–2', c: n });
+      const r = this.expr(e.args[0]);
+      const kind = isArr(r.t) ? (r.t.base === 'char' || r.t.base === 'uchar' ? 'chararr' : 'arr') : r.t.base;
+      if (kind === 'arr' || kind === 'void' || kind === 'fn' || kind === 'servo' || kind === 'dht' || kind === 'lcd') {
+        throw new CompileError('print no sabe imprimir {a}', e.args[0].tok, { a: typeText(r.t) });
+      }
+      const fmt = n > 1 ? arg(1) : 'undefined';
+      return {
+        c: `rt.lcdPrint(${handle}, ${r.c}, ${JSON.stringify(kind)}, ${fmt}, ${method === 'println'})`,
+        t: T('uint')
+      };
+    }
+    if (method === 'write') {
+      if (n !== 1) throw new CompileError('«{a}» espera {b} argumento(s) y recibe {c}', e.tok, { a: method, b: 1, c: n });
+      return { c: `rt.lcdWrite(${handle}, ${arg(0)})`, t: T('uint') };
+    }
+    /* Nombre en la librería → nombre en el motor y número de argumentos. */
+    const fijo = {
+      init: ['Init', 0], begin: ['Begin', 0],
+      backlight: ['Backlight', 0], noBacklight: ['NoBacklight', 0],
+      display: ['Display', 0], noDisplay: ['NoDisplay', 0],
+      cursor: ['CursorOn', 0], noCursor: ['NoCursor', 0],
+      blink: ['BlinkOn', 0], noBlink: ['NoBlink', 0],
+      clear: ['Clear', 0], home: ['Home', 0],
+      setCursor: ['SetCursor', 2]
+    }[method];
+    if (!fijo) throw new CompileError('LiquidCrystal_I2C no tiene «{a}»', e.tok, { a: method });
+    if (n !== fijo[1]) throw new CompileError('«{a}» espera {b} argumento(s) y recibe {c}', e.tok, { a: method, b: fijo[1], c: n });
+    const args = Array.from({ length: n }, (_, i) => arg(i));
+    return {
+      c: `rt.lcd${fijo[0]}(${handle}${args.length ? ', ' + args.join(', ') : ''})`,
+      t: T('void')
+    };
+  }
+
   strOf(r) {
     if (r.t.base === 'String') return r.c;
     if (r.t.base === 'char' && !isArr(r.t)) return `$chr(${r.c})`;
@@ -1525,6 +1606,12 @@ class Gen {
     if (e.f.k === 'member' && e.f.a.k === 'id' && this.dhts.has(e.f.a.v)) {
       const sym = this.lookup(e.f.a.v);
       return this.dhtCall(sym && sym.js ? sym.js : e.f.a.v, e.f.m, e);
+    }
+    /* Y con un `LiquidCrystal_I2C`: `lcd.print()` va al motor, que lo escribe
+       en la memoria de la pieza. */
+    if (e.f.k === 'member' && e.f.a.k === 'id' && this.lcds.has(e.f.a.v)) {
+      const sym = this.lookup(e.f.a.v);
+      return this.lcdCall(sym && sym.js ? sym.js : e.f.a.v, e.f.m, e);
     }
     if (e.f.k === 'id') name = e.f.v;
     else if (e.f.k === 'member' && e.f.a.k === 'id' && e.f.a.v === 'Serial') name = 'Serial.' + e.f.m;

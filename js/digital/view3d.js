@@ -533,6 +533,11 @@ export function createView3d(canvas, opts = {}) {
     ldrBody: new THREE.MeshStandardMaterial({ color: 0x4a3a22, roughness: 0.6 }),
     /* El DHT11 de los módulos azules: cuerpo claro con su rejilla. */
     dhtBody: new THREE.MeshStandardMaterial({ color: 0x2b5f8a, roughness: 0.55 }),
+    /* El LCD: placa azul y pantalla verde que brilla un poco. */
+    lcdBody: new THREE.MeshStandardMaterial({ color: 0x1f3b57, roughness: 0.5 }),
+    lcdScreen: new THREE.MeshStandardMaterial({
+      color: 0x0b3d22, emissive: 0x0d5c33, emissiveIntensity: 0.55, roughness: 0.45
+    }),
     horn: new THREE.MeshStandardMaterial({ color: 0xe8e8e8, roughness: 0.5 }),
     /* El DevKit es negro y la Pico verde oscuro; el Uno tiene el suyo. */
     pcbBlack: new THREE.MeshStandardMaterial({ color: 0x1a1a1a, roughness: 0.65, metalness: 0.05 }),
@@ -1228,6 +1233,9 @@ export function createView3d(canvas, opts = {}) {
     /* --- potenciómetro y LDR --- */
     for (const an of board.analogs || []) root.add(buildAnalog(an));
 
+    /* --- LCD 16×2 --- */
+    for (const lc of board.lcds || []) root.add(buildLcd(lc));
+
     /* --- servos --- */
     for (const sv of board.servos || []) {
       root.add(buildServo(sv, !!(highlightNet && sv.net === highlightNet)));
@@ -1414,6 +1422,47 @@ export function createView3d(canvas, opts = {}) {
       pinMeshes.push(hit);
     }
     g.add(flatLabel(`${sn.name || ''} · ${sn.cm} cm`, 0, 34, 90, 12, INK, 8, 0.4));
+    return g;
+  }
+
+  /* LCD 16×2 por I²C: la placa con su pantalla verde y las dos líneas que el
+     sketch ha escrito, encima. Sin luz de fondo el texto se apaga, que es lo
+     que se ve en la placa cuando se quita el jumper. */
+  function buildLcd(lc) {
+    const g = new THREE.Group();
+    const w = Math.max(60, lc.cols * 5.8 + 12);
+    g.position.set(bs.w + 100, 0, lc.y + 14);
+    const body = new THREE.Mesh(new RoundedBoxGeometry(w, 10, 40, 2, 2), matX.lcdBody);
+    body.position.y = 5;
+    body.castShadow = true;
+    body.receiveShadow = true;
+    body.userData.part = lc.comp;
+    g.add(body);
+    const screen = new THREE.Mesh(new THREE.BoxGeometry(w - 14, 1.2, 28), matX.lcdScreen);
+    screen.position.y = 10.2;
+    g.add(screen);
+    if (lc.on !== false) {
+      const color = lc.backlight === false ? '#4e7d5c' : '#8ef0a8';
+      for (let r = 0; r < lc.rows; r++) {
+        const txt = ((lc.lines && lc.lines[r]) || '').slice(0, lc.cols);
+        if (!txt.trim()) continue;
+        g.add(flatLabel(txt, 0, -6 + r * 12, w - 18, 9, color, 8, 11));
+      }
+    }
+    for (let k = 0; k < 4; k++) {
+      const leg = new THREE.Mesh(new THREE.BoxGeometry(4, 10, 4), matX.metal);
+      leg.position.set(-w / 2 + 4, 5, -9 + k * 6);
+      g.add(leg);
+      const hit = new THREE.Mesh(
+        new THREE.SphereGeometry(6, 10, 8),
+        new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false })
+      );
+      hit.position.set(bs.w + 100 - w / 2 + 4, 10, lc.y + 14 - 9 + k * 6);
+      hit.userData.pin = { comp: lc.comp, pin: k + 1 };
+      root.add(hit);
+      pinMeshes.push(hit);
+    }
+    g.add(flatLabel(lc.name || '', 0, 26, 90, 12, INK, 8, 0.4));
     return g;
   }
 
@@ -3142,6 +3191,10 @@ export function createView3d(canvas, opts = {}) {
       out.parts = new Set(switchMeshes.map(m => m.userData.switchComp || m.userData.switchName)).size;
       out.wires = new Set(wireMeshes.map(m => m.userData.wireId).filter(Boolean)).size || wireMeshes.length;
       out.displays = (lastBoard && lastBoard.displays || []).length;
+      /* Las piezas de fuera de la placa que tienen pieza propia en el 3D.
+         Lo usan las sondas: «está montada» no es que la escena exista. */
+      out.analogs = (lastBoard && lastBoard.analogs || []).length;
+      out.lcds = (lastBoard && lastBoard.lcds || []).length;
       out.leds = (lastBoard && lastBoard.leds || []).length;
       out.ledsOn = (lastBoard && lastBoard.leds || [])
         .filter(l => lastValues && lastValues.get(l.net)).length;

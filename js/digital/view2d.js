@@ -379,6 +379,60 @@ function drawAnalog(a) {
 }
 
 
+/* ---------- LCD 16×2 por I²C (plan 06 · N-08) ----------
+   La placa con su pantalla y las dos líneas que el sketch ha escrito. La
+   ventana enseña `cols` caracteres: lo que se escriba más allá sigue en la
+   memoria del controlador y no se ve, igual que en la placa. */
+function lcdWidth(lc) {
+  return Math.max(60, lc.cols * 5.8 + 12);
+}
+
+function drawLcd(lc) {
+  const w = lcdWidth(lc);
+  const h = Math.max(28, lc.rows * 9 + 10);
+  const x = lc.x - w / 2, y = lc.y;
+  const on = lc.on !== false;
+  const pads = [['1', 'V'], ['2', 'G'], ['3', 'D'], ['4', 'C']];
+  const linea = i => (lc.lines && lc.lines[i]) || '';
+  let out = `<g class="d2-lcd${lc.backlight === false ? ' no-light' : ''}" data-comp="${lc.comp}" ` +
+    `data-line0="${escapeXml(linea(0))}" data-line1="${escapeXml(linea(1))}">`;
+  out += `<rect class="d2-lc-body" x="${x.toFixed(1)}" y="${y.toFixed(1)}" ` +
+    `width="${w.toFixed(1)}" height="${h.toFixed(1)}" rx="3"/>`;
+  out += `<rect class="d2-lc-screen" x="${(x + 6).toFixed(1)}" y="${(y + 5).toFixed(1)}" ` +
+    `width="${(w - 12).toFixed(1)}" height="${(h - 10).toFixed(1)}" rx="2"/>`;
+  if (on) {
+    for (let r = 0; r < lc.rows; r++) {
+      const txt = linea(r).slice(0, lc.cols);
+      if (!txt) continue;
+      /* Los espacios, en non-breaking: si no, el SVG los colapsa y la línea
+         se pega a la izquierda aunque el cursor esté a la derecha. */
+      out += `<text class="d2-lc-txt" x="${(x + 9).toFixed(1)}" ` +
+        `y="${(y + 5 + (r + 1) * 8 - 2).toFixed(1)}" xml:space="preserve">` +
+        `${escapeXml(txt.replace(/ /g, '\u00a0'))}</text>`;
+    }
+    /* El cursor, si el sketch lo ha encendido y cae dentro de la ventana. */
+    if (lc.cursor && (lc.cy || 0) < lc.rows && (lc.cx || 0) < lc.cols) {
+      const cx0 = x + 9 + (lc.cx || 0) * 5.4;
+      const cy0 = y + 5 + (lc.cy || 0) * 8 + 6;
+      out += `<rect class="d2-lc-cursor" x="${cx0.toFixed(1)}" y="${cy0.toFixed(1)}" ` +
+        `width="4.6" height="1.6"/>`;
+    }
+  }
+  const step = (h - 8) / 3;
+  for (let k = 0; k < 4; k++) {
+    const py = y + 4 + k * step;
+    out += `<circle class="d2-pin d2-partpin" data-chip="${lc.comp}" data-pin="${k + 1}" ` +
+      `cx="${(x - 11).toFixed(1)}" cy="${py.toFixed(1)}" r="4.5" fill="transparent"/>`;
+    out += `<text class="d2-lc-pin" x="${(x - 11).toFixed(1)}" y="${(py + 2).toFixed(1)}" ` +
+      `text-anchor="middle">${pads[k][0]}</text>`;
+    out += `<text class="d2-lc-pinlbl" x="${(x + 2).toFixed(1)}" y="${(py + 2).toFixed(1)}" ` +
+      `text-anchor="start">${pads[k][1]}</text>`;
+  }
+  out += `<text class="d2-an-name" x="${lc.x.toFixed(1)}" y="${(y + h + 12).toFixed(1)}" ` +
+    `text-anchor="middle">${escapeXml(lc.name)}</text>`;
+  return out + '</g>';
+}
+
 const DS_W = DISPLAY.w;
 const DS_H = DISPLAY.h;
 
@@ -811,20 +865,26 @@ export function createView2d(svg, opts = {}) {
     const servos = board.servos || [];
     const sonars = board.sonars || [];
     const analogs = board.analogs || [];
+    const lcds = board.lcds || [];
     /* Los servos, los sensores y los módulos analógicos van en una columna
        propia a la derecha de los LED, y son más anchos que la tira: el
        lienzo tiene que darles sitio o el último queda cortado por el borde.
        El rótulo va centrado en la pieza y es más ancho que ella («DHT1 ·
-       24 °C · 50 %»), así que el margen tiene que cubrirlo entero. */
-    const extraR = (servos.length || sonars.length || analogs.length) ? 100 : 0;
+       24 °C · 50 %»), así que el margen tiene que cubrirlo entero. El LCD es
+       más ancho todavía: manda él cuando está. */
+    const lcdW = lcds.length ? Math.max(...lcds.map(lcdWidth)) : 0;
+    const extraR = Math.max(
+      (servos.length || sonars.length || analogs.length) ? 100 : 0,
+      lcds.length ? 100 + lcdW / 2 + 14 : 0);
     const W = STRIP_L + boardW + STRIP_R + extraR;
     /* El lienzo tiene que dar cabida a la tira entera: con ocho
        interruptores y ocho LED la columna pasa de la placa y antes se
        cortaba por abajo. La columna de piezas de fuera también crece: cada
-       servo, sensor o módulo analógico añade su alto. */
+       servo, sensor o módulo añade su alto, y el LCD el suyo. */
     const mcus = board.mcus || [];
-    const colBottom = servos.length || sonars.length || analogs.length
-      ? 46 + servos.length * SERVO_SLOT + (sonars.length + analogs.length) * 56 + 40
+    const colBottom = (servos.length || sonars.length || analogs.length || lcds.length)
+      ? 46 + servos.length * SERVO_SLOT + (sonars.length + analogs.length) * 56 +
+        lcds.length * 54 + 40
       : 0;
     const H = Math.max(bs.h + 24,
       colBottom + 16,
@@ -849,6 +909,7 @@ export function createView2d(svg, opts = {}) {
     servos.forEach(sv => { sv.x = OX + boardW + 100; });
     sonars.forEach(sn => { sn.x = OX + boardW + 100; });
     analogs.forEach(an => { an.x = OX + boardW + 100; });
+    lcds.forEach(lc => { lc.x = OX + boardW + 100; });
     /* Los visualizadores van SOBRE la placa, en la mitad derecha, que es
        donde deja las piezas el resto del entorno: fuera del tablero quedaban al borde
        del lienzo y no se podía ni pinchar su pata. */
@@ -1140,6 +1201,7 @@ export function createView2d(svg, opts = {}) {
       <g class="d2-servos">${servos.map(drawServo).join('')}</g>
       <g class="d2-sonars">${sonars.map(drawSonar).join('')}</g>
       <g class="d2-analogs">${analogs.map(drawAnalog).join('')}</g>
+      <g class="d2-lcds">${lcds.map(drawLcd).join('')}</g>
       <g class="d2-displays">${displays.map(drawDisplay).join('')}</g>
       <g class="d2-unos">${mcus.map(m => drawMcu(m, options.highlightNet || null,
         pin => { const t = board.terms && board.terms.get(m.comp + ':' + pin); return t ? netOfTerm(board, t) : null; })).join('')}</g>

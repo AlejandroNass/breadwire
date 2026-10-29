@@ -1641,6 +1641,16 @@ html[lang="ja"] .pal-grid{grid-template-columns:minmax(0,1fr)}
 .d2-an-pin{fill:#eef4f6;font:600 4.5px "JetBrains Mono",ui-monospace,monospace;pointer-events:none}
 .d2-an-pinlbl{fill:#cfe6f5;font:600 5px "JetBrains Mono",ui-monospace,monospace;pointer-events:none}
 
+/* ---------- LCD 16×2 por I²C en el 2D (plan 06 · N-08) ---------- */
+.d2-lc-body{fill:#1f3b57;stroke:#0f2437;stroke-width:1.1}
+.d2-lc-screen{fill:#0b3d22;stroke:#062a17;stroke-width:.8}
+.d2-lcd.no-light .d2-lc-screen{fill:#12301f}
+.d2-lc-txt{fill:#8ef0a8;font:600 7px "JetBrains Mono",ui-monospace,monospace;letter-spacing:.2px;pointer-events:none}
+.d2-lcd.no-light .d2-lc-txt{fill:#4e7d5c}
+.d2-lc-cursor{fill:#8ef0a8;pointer-events:none}
+.d2-lc-pin{fill:#eef4f6;font:600 4.5px "JetBrains Mono",ui-monospace,monospace;pointer-events:none}
+.d2-lc-pinlbl{fill:#cfe6f5;font:600 5px "JetBrains Mono",ui-monospace,monospace;pointer-events:none}
+
 /* ---------- Arduino: la pestaña del IDE ----------
    Los colores del IDE 2 de Arduino: el verde azulado (#00979d) en los
    botones y en las palabras clave, el naranja en las funciones del

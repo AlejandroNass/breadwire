@@ -110,6 +110,32 @@ export function attachMcu(labOf, comp0, hooks = {}) {
       }
       return null;
     },
+    /* El LCD que contesta en esa dirección de I²C, si está cableado. El I²C
+       no se simula, así que lo que se comprueba es lo que hace falta en la
+       placa: que la línea de datos del módulo llegue al micro. Si no llega,
+       se comporta como si no hubiera módulo y el motor avisa una vez. */
+    lcd(addr) {
+      const lab = getLab();
+      if (!lab || !lab.netOf) return null;
+      const mcuId = compOf().id;
+      for (const c of lab.comps) {
+        if (c.kind !== 'lcd') continue;
+        if ((c.addr ?? 0x27) !== (addr | 0)) continue;
+        const sda = lab.netOf(c.id, 3);
+        if (!sda) continue;
+        let llega = false;
+        for (let p = 1; p <= 26 && !llega; p++) if (lab.netOf(mcuId, p) === sda) llega = true;
+        if (!llega) continue;
+        /* La memoria vive en la pieza: es lo que la vista dibuja y lo que se
+           guarda con el montaje. */
+        if (!c.lines || !c.lines.length) {
+          c.lines = Array.from({ length: Math.max(1, c.rows || 2) }, () => '');
+          c.cx = 0; c.cy = 0;
+        }
+        return c;
+      }
+      return null;
+    },
     mode() {
       if (quiet) { dirty = true; return; }
       resolve();

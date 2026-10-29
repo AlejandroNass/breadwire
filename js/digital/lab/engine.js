@@ -386,6 +386,31 @@ export function addSonar(lab, name) {
   return comp;
 }
 
+/* LCD 16×2 por I²C (plan 06 · N-08). Cuatro patas —1 VCC, 2 GND, 3 SDA,
+   4 SCL— y una pantalla de dos filas de 16 caracteres. Lo que el sketch
+   escribe se guarda **en la pieza**, que es lo que la vista dibuja: la
+   memoria del HD44780 tiene 40 caracteres por fila aunque sólo se vean 16,
+   así que escribir en la columna 20 no se ve. Eso es lo que pasa en la placa
+   de verdad, y aquí también. */
+export const LCD_DDRAM = 40;
+
+export function addLcd(lab, name) {
+  const comp = {
+    id: nextId(lab, 'LCD'), kind: 'lcd', name: name || null,
+    addr: 0x27, cols: 16, rows: 2,
+    lines: ['', ''], cx: 0, cy: 0,
+    backlight: true, on: true, cursor: false, blink: false
+  };
+  lab.comps.push(comp);
+  return comp;
+}
+
+/* Dónde empieza cada fila en la memoria del controlador: la 0 en 0x00 y la
+   1 en 0x40. Con 40 columnas por fila, la segunda empieza en la 40. */
+export function lcdRows(comp) {
+  return Math.max(1, Math.min(4, (comp && comp.rows) || 2));
+}
+
 /* Potenciómetro y LDR (plan 06 · N-08). Los dos son módulos de tres patas
    —1 VCC, 2 AO, 3 GND— y los dos entregan en AO una tensión que el ADC
    convierte en un número. El motor es de 1 y 0 y no resuelve tensiones, así
@@ -1258,9 +1283,10 @@ export function labToBoard(lab, values) {
   const servos = [];
   const sonars = [];
   const analogs = [];
+  const lcds = [];
   const terms = new Map();
   const points = new Map();
-  let swSlot = 0, ledSlot = 0, dsSlot = 0, svSlot = 0, soSlot = 0, anSlot = 0;
+  let swSlot = 0, ledSlot = 0, dsSlot = 0, svSlot = 0, soSlot = 0, anSlot = 0, lcSlot = 0;
 
   /* Reparto de las tiras antes de recorrer nada: hace falta saber cuántas
      piezas hay en total para que el paso y las columnas salgan bien. */
@@ -1358,6 +1384,24 @@ export function labToBoard(lab, values) {
         terms.set(c.id + ':' + p, { kind: 'part', part: c.kind, comp: c.id, item, pin: p });
       }
       anSlot++;
+    } else if (c.kind === 'lcd') {
+      /* Cuatro patas —VCC, GND, SDA, SCL— y dos filas de memoria. La vista
+         enseña los `cols` primeros caracteres de cada fila; el resto sigue
+         en la memoria, como en la placa. */
+      const item = {
+        comp: c.id, name: c.name || c.id, index: lcSlot,
+        addr: c.addr ?? 0x27, cols: Math.max(8, Math.min(20, c.cols || 16)),
+        rows: lcdRows(c),
+        lines: Array.from({ length: lcdRows(c) }, (_, i) => (c.lines && c.lines[i]) || ''),
+        backlight: c.backlight !== false, on: c.on !== false,
+        cursor: !!c.cursor, blink: !!c.blink,
+        cx: c.cx || 0, cy: c.cy || 0
+      };
+      lcds.push(item);
+      for (const p of [1, 2, 3, 4]) {
+        terms.set(c.id + ':' + p, { kind: 'part', part: 'lcd', comp: c.id, item, pin: p });
+      }
+      lcSlot++;
     } else if (c.kind === 'servo') {
       /* Tres patas: 1 GND, 2 V+, 3 señal. El ángulo no sale de la red —el
          pulso no se simula— sino del `Servo` del sketch que esté atado a la
@@ -1435,6 +1479,9 @@ export function labToBoard(lab, values) {
      sabe aquí, cuando ya están contadas las tres listas. */
   sonars.forEach((sn, i) => { sn.y = 46 + (servos.length + i) * 56; });
   analogs.forEach((an, i) => { an.y = 46 + (servos.length + sonars.length + i) * 56; });
+  /* El LCD es más alto que las otras piezas: va debajo y con su propio paso. */
+  const lcdTop = 46 + servos.length * 56 + (sonars.length + analogs.length) * 56;
+  lcds.forEach((lc, i) => { lc.y = lcdTop + i * 54; });
 
   /* El ángulo de cada servo lo manda el sketch: se busca el `Servo` de cada
      micro que esté atado a una pata cuya red sea la de la señal del servo.
@@ -1530,6 +1577,7 @@ export function labToBoard(lab, values) {
     servos,
     sonars,
     analogs,
+    lcds,
     mcus,
     wires,
     buses,

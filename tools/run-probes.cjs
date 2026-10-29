@@ -135,6 +135,7 @@ const PROBES = [
   { file: 't-sonar.cjs' },
   { file: 't-analog.cjs' },
   { file: 't-dht.cjs' },
+  { file: 't-lcd.cjs' },
   { file: 't-versions.cjs' },
   { file: 't-wokwi.cjs' },
   { file: 't-lessons.cjs' },

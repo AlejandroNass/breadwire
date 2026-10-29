@@ -175,9 +175,11 @@ void loop() {
   await page.waitForTimeout(1400);
   const tres = await page.evaluate(() => {
     const cv = document.getElementById('threeD');
-    return { hay: !!window.__bw3d, ancho: cv ? cv.width : 0 };
+    const st = window.__bw3d ? window.__bw3d.stats() : null;
+    return { hay: !!window.__bw3d, ancho: cv ? cv.width : 0, analogs: st ? st.analogs : null };
   });
   check('el 3D monta las dos piezas sin romperse', tres.hay && tres.ancho > 0, 'ancho=' + tres.ancho);
+  check('y la escena las tiene dentro', tres.analogs === 2, JSON.stringify(tres));
 
   check('sin errores en la consola', errs.length === 0, errs.slice(0, 2).join(' | '));
 

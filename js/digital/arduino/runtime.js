@@ -49,6 +49,9 @@ const FRAME_STEPS = 60000;
 const SERVO_MIN_US = 544;
 const SERVO_MAX_US = 2400;
 
+/* La memoria de un HD44780: 40 caracteres por fila, se vean 16 o 20. */
+const DDRAM_COLS = 40;
+
 /* Mensajes como CLAVE con huecos, igual que los del compilador: el IDE
    los traduce con `t(clave, huecos)`. */
 const fillMsg = (key, params) => String(key).replace(/\{(\w+)\}/g, (m, k) => (params && params[k] !== undefined ? String(params[k]) : m));
@@ -112,6 +115,16 @@ function cString(arr) {
   return s;
 }
 
+/* Cómo se escribe un valor: lo mismo para el puerto serie y para el LCD, que
+   en Arduino formatean igual (`print(3.14159, 2)` son dos decimales). */
+function printText(v, kind, fmt) {
+  if (kind === 'str' || kind === 'String') return String(v);
+  if (kind === 'chararr') return cString(v);
+  if (kind === 'char' && fmt === undefined) return String.fromCharCode(v & 255);
+  if (kind === 'bool') return String(v);
+  return fmtNum(v, kind, fmt);
+}
+
 /* ---------- el micro ---------- */
 /* `io` = {
      write(pin, level)      el micro saca 0/1 por una pata de salida
@@ -123,6 +136,7 @@ function cString(arr) {
      pulse(pin) → µs|null   lo que dura el eco de un HC-SR04 cableado ahí
      analog(pin) → 0..1     lo que entrega un potenciómetro o una LDR
      dht(pin) → {t,h}|null  lo que mide el DHT11 cableado a esa pata
+     lcd(addr) → pieza|null  el LCD que contesta en esa dirección de I²C
    } */
 export function createMcu(compiled, io = {}, opts = {}) {
   /* La placa: la que diga quien monta el micro, o la del sketch
@@ -149,6 +163,9 @@ export function createMcu(compiled, io = {}, opts = {}) {
     /* Un manejador por cada `DHT` del sketch: en qué pata está su línea de
        datos. Lo que mide lo dice la pieza del montaje, no el motor. */
     dhts: [],
+    /* Un manejador por cada LCD del sketch: su dirección de I²C y su tamaño.
+       El texto vive en la pieza, que es lo que la vista dibuja. */
+    lcds: [],
     irq: new Map(),                      /* nº → { fn, mode, pin } */
     irqPrev: new Map(),                  /* nº → último nivel leído */
     irqPending: new Set(),               /* nº con una ISR esperando */
@@ -180,6 +197,41 @@ export function createMcu(compiled, io = {}, opts = {}) {
   const touch = () => { if (io.touch) io.touch(); };
   /* Lo que mide el DHT cableado a la pata de ese manejador, si lo hay. */
   const dhtOf = h => (h && io.dht ? io.dht(h.pin) : null);
+  /* El LCD que contesta en esa dirección, si está cableado. */
+  const lcdDev = h => (h && io.lcd ? io.lcd(h.addr) : null);
+  const hexOf = h => (((h && h.addr) || 0x27) >>> 0).toString(16).toUpperCase();
+  /* Un LCD que no contesta: se dice una vez y con el nombre del método, para
+     no tener cinco mensajes iguales que mantener. */
+  const lcdMissing = (h, what) => warn('{a}(): no hay ningún LCD en la dirección 0x{b}',
+    { a: what, b: hexOf(h) });
+
+  /* Escribe en la memoria del controlador: 40 caracteres por fila, el cursor
+     avanza y, al llegar al final de la memoria, salta a la fila siguiente.
+     Devuelve cuántos caracteres se escribieron, como la librería. */
+  function lcdPut(d, text, h) {
+    if (!d.lines || !d.lines.length) {
+      d.lines = Array.from({ length: (h && h.rows) || 2 }, () => '');
+    }
+    let n = 0;
+    for (const ch of text) {
+      if (ch === '\n') {
+        d.cx = 0;
+        d.cy = Math.min(d.lines.length - 1, (d.cy || 0) + 1);
+        continue;
+      }
+      const row = Math.max(0, Math.min(d.lines.length - 1, d.cy || 0));
+      const line = d.lines[row] || '';
+      d.lines[row] = line.padEnd(d.cx || 0, ' ').slice(0, d.cx || 0) + ch + line.slice((d.cx || 0) + 1);
+      d.cx = (d.cx || 0) + 1;
+      if (d.cx >= DDRAM_COLS) {
+        d.cx = 0;
+        d.cy = Math.min(d.lines.length - 1, row + 1);
+      }
+      n++;
+    }
+    touch();
+    return n;
+  }
 
   const pinOk = (p, what) => {
     if (!(p >= 0 && p < N_IO) || !B.exists.has(p)) {
@@ -462,6 +514,60 @@ export function createMcu(compiled, io = {}, opts = {}) {
       if (!v) { warn('readHumidity(): no hay ningún DHT en la pata {a}', { a: h ? h.pin : '?' }); return 0; }
       return v.h;
     },
+
+    /* --- LCD 16×2 por I²C (plan 06 · N-08) ---
+       La librería `LiquidCrystal_I2C`, reducida a lo que se ve: la memoria del
+       HD44780 tiene 40 caracteres por fila y la ventana enseña 16, así que
+       escribir en la columna 20 no se ve (y no se ve en la placa de verdad).
+       Lo que se escribe va a la PIEZA, que es lo que dibuja la vista. */
+    lcdNew(addr, cols, rows) {
+      const h = { addr: (addr | 0) || 0x27, cols: (cols | 0) || 16, rows: (rows | 0) || 2 };
+      mcu.lcds.push(h);
+      return h;
+    },
+    lcdInit(h) {
+      const d = lcdDev(h);
+      if (!d) { lcdMissing(h, 'init'); return; }
+      d.lines = Array.from({ length: h.rows }, () => '');
+      d.cx = 0; d.cy = 0; d.on = true; d.cursor = false; d.blink = false;
+      touch();
+    },
+    lcdBegin(h) { rt.lcdInit(h); },
+    lcdBacklight(h) { const d = lcdDev(h); if (d) { d.backlight = true; touch(); } },
+    lcdNoBacklight(h) { const d = lcdDev(h); if (d) { d.backlight = false; touch(); } },
+    lcdDisplay(h) { const d = lcdDev(h); if (d) { d.on = true; touch(); } },
+    lcdNoDisplay(h) { const d = lcdDev(h); if (d) { d.on = false; touch(); } },
+    lcdCursorOn(h) { const d = lcdDev(h); if (d) { d.cursor = true; touch(); } },
+    lcdNoCursor(h) { const d = lcdDev(h); if (d) { d.cursor = false; touch(); } },
+    lcdBlinkOn(h) { const d = lcdDev(h); if (d) { d.blink = true; touch(); } },
+    lcdNoBlink(h) { const d = lcdDev(h); if (d) { d.blink = false; touch(); } },
+    lcdClear(h) {
+      const d = lcdDev(h);
+      if (!d) { lcdMissing(h, 'clear'); return; }
+      d.lines = Array.from({ length: h.rows }, () => '');
+      d.cx = 0; d.cy = 0;
+      touch();
+    },
+    lcdHome(h) { const d = lcdDev(h); if (d) { d.cx = 0; d.cy = 0; touch(); } },
+    lcdSetCursor(h, col, row) {
+      const d = lcdDev(h);
+      if (!d) { lcdMissing(h, 'setCursor'); return; }
+      /* La ventana son `cols` caracteres, pero la memoria tiene 40: aquí se
+         puede aparcar el cursor fuera de la vista, como en la placa. */
+      d.cx = Math.max(0, Math.min(DDRAM_COLS - 1, col | 0));
+      d.cy = Math.max(0, Math.min(h.rows - 1, row | 0));
+      touch();
+    },
+    lcdPrint(h, v, kind, fmt, nl) {
+      const d = lcdDev(h);
+      if (!d) { lcdMissing(h, 'print'); return 0; }
+      return lcdPut(d, printText(v, kind, fmt) + (nl ? '\n' : ''), h);
+    },
+    lcdWrite(h, ch) {
+      const d = lcdDev(h);
+      if (!d) { lcdMissing(h, 'write'); return 0; }
+      return lcdPut(d, String.fromCharCode(ch & 255), h);
+    },
     interrupts() { mcu.irqOn = true; },
     noInterrupts() { mcu.irqOn = false; },
     /* random() de avr-libc es un generador de Park–Miller; con la misma
@@ -496,13 +602,7 @@ export function createMcu(compiled, io = {}, opts = {}) {
     Serial_begin(baud) { mcu.serialOn = true; mcu.baud = baud; },
     Serial_end() { mcu.serialOn = false; },
     serialPrint(v, kind, fmt, ln) {
-      let s;
-      if (kind === 'str' || kind === 'String') s = String(v);
-      else if (kind === 'chararr') s = cString(v);
-      else if (kind === 'char' && fmt === undefined) s = String.fromCharCode(v & 255);
-      else if (kind === 'bool') s = String(v);
-      else s = fmtNum(v, kind, fmt);
-      if (ln) s += '\r\n';
+      const s = printText(v, kind, fmt) + (ln ? '\r\n' : '');
       return sendSerial(s);
     },
     serialWrite(v, kind) {
@@ -626,6 +726,7 @@ export function createMcu(compiled, io = {}, opts = {}) {
     /* Los manejadores se vuelven a crear al reconstruir el programa. */
     mcu.servos.length = 0;
     mcu.dhts.length = 0;
+    mcu.lcds.length = 0;
     mcu.irqOn = true; mcu.inIsr = false;
     mcu.serialOn = false; mcu.serialIn = ''; mcu.serialOut = ''; mcu.txBlink = 0;
     mcu.rnd = 1;

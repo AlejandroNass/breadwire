@@ -90,7 +90,7 @@ import { initHelp } from '../help.js';
 initHelp('digital');
 import {
   createLab, addChip, addSwitch, addButton, addLed, addServo, addSonar, addClock, addVcc, addGnd,
-  addPot, addLdr, addDht,
+  addPot, addLdr, addDht, addLcd,
   addDisplay, addModule, syncModules, syncChips, moduleDef, boardPins,
   removeComp, removeWire, addWire, settle, tick, tickClocks, labFromBoard, labToBoard,
   compById, compByName, chipDef, chipFits, chipWidth, netState,
@@ -1094,6 +1094,7 @@ function renderPalette() {
     part('clk', t('Reloj')) +
     part('led', t('LED')) +
     part('display', t('7 segmentos')) +
+    part('lcd', t('LCD 16×2')) +
     part('uno', 'Arduino Uno') +
     part('vcc', 'VCC') +
     part('gnd', 'GND');
@@ -2509,6 +2510,7 @@ function addPart(kind) {
   else if (kind === 'pot') comp = addPot(S.lab);
   else if (kind === 'ldr') comp = addLdr(S.lab);
   else if (kind === 'dht') comp = addDht(S.lab);
+  else if (kind === 'lcd') comp = addLcd(S.lab);
   else if (kind === 'display') comp = addDisplay(S.lab);
   else if (kind === 'uno') comp = addMcu(S.lab, DEFAULT_SKETCH);
   else if (kind === 'vcc') comp = addVcc(S.lab);
@@ -2521,7 +2523,7 @@ function addPart(kind) {
     sw: 'Interruptor', btn: 'Pulsador', clk: 'Reloj', led: 'LED',
     display: 'Visualizador de 7 segmentos', vcc: 'VCC', gnd: 'GND', uno: 'Arduino Uno', servo: 'Servo',
     sonar: 'Sensor de ultrasonidos', pot: 'Potenciómetro', ldr: 'LDR',
-    dht: 'Sensor de temperatura y humedad'
+    dht: 'Sensor de temperatura y humedad', lcd: 'LCD 16×2'
   };
   setStatus(kind === 'uno'
     ? t('Arduino Uno añadido debajo de la protoboard. Escribe su sketch en la pestaña Arduino.')

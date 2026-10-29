@@ -308,7 +308,9 @@ async function run() {
       /* `Servo.h` ya está desde el 29 oct (plan 06 · N-08): aquí va otra
          que sigue sin estar. */
       ['#include <EEPROM.h>\nEEPROM.write(0, 1);\nvoid setup() {}\nvoid loop() {}', 'EEPROM.h', 'EEPROM', 2],
-      ['#include <LiquidCrystal_I2C.h>\nLiquidCrystal_I2C lcd(0x27, 16, 2);\nvoid setup() {}\nvoid loop() {}', 'LiquidCrystal_I2C.h', 'LiquidCrystal_I2C', 2]
+      /* `LiquidCrystal_I2C.h` entró el 29 oct (plan 06 · N-08): aquí va otra
+         que sigue sin estar. */
+      ['#include <Adafruit_NeoPixel.h>\nAdafruit_NeoPixel tira(8, 6);\nvoid setup() {}\nvoid loop() {}', 'Adafruit_NeoPixel.h', 'Adafruit_NeoPixel', 2]
     ];
     for (const [src, lib, a, line] of casos) {
       const r = compile(src);
