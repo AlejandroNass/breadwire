@@ -174,5 +174,10 @@ vez: `login.html` se aparta a `home.html` si ya está la marca
   desconocido cae en «No se pudo iniciar sesión».
 - `js/auth/session.js` · `cleanAuthUrl()` quita el `?code=` al volver, para que
   recargar no canjee un código gastado.
-- `js/auth/client.js` pide el SDK con `import()` dinámico: 217 KB que la
-  mayoría de las visitas no descarga.
+- `js/auth/client.js` pide el SDK con `import()` dinámico: 218 KB que **el
+  diseño dice** que sólo se descargan al entrar. **Medido el 28 oct en el
+  paquete, no es lo que pasa**: con las claves puestas, las doce páginas se lo
+  bajan al arrancar, porque `initTheme()` monta el bloque de cuenta y eso
+  restaura la sesión. Con `config.js` vacío no se pide nunca —y por eso no se
+  veía—. Es el mayor ahorro suelto que queda en la portada y el esquema;
+  está anotado en `planes/ESTADO.md` §4.
