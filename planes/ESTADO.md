@@ -1,7 +1,7 @@
 # Estado de breadwire
 
 Fecha: **28 de octubre de 2026** · Versión **1.0.0-beta.4** · último cierre con
-código: `9f0dddb` (la documentación al día) · publicado en
+código: `8c4ad11` (la sonda de la PWA) · publicado en
 <https://breadwire-beta.vercel.app>
 
 **Este es el documento de referencia del proyecto.** Dice qué está hecho y con
