@@ -1,7 +1,7 @@
 # Estado de breadwire
 
 Fecha: **28 de octubre de 2026** · Versión **1.0.0-beta.4** · último cierre con
-código: `700b322` (t-visual mira la app) · publicado en
+código: `446ee88` (la sonda del 555) · publicado en
 <https://breadwire-beta.vercel.app>
 
 **Este es el documento de referencia del proyecto.** Dice qué está hecho y con
@@ -33,7 +33,7 @@ manda el código y se anota.
 | --- | --- | --- |
 | Páginas | **12** | `ls *.html` |
 | Suites | **93 · 1 826 comprobaciones · 0 fallos** | `node tools/test.js` (~11 min; `modules` sola tarda ~7 min) |
-| Sondas de navegador | **85 activas** (+2 de `dist/`) · falla `t-visual` **sólo en la portada** (las seis pantallas de la app están a 0,00 % desde el 28) y `t-mobile` (un botón de 39 px de la **portada nueva**, que la otra mano tiene a medias) | `node tools/run-probes.cjs` (≈2 600 s) |
+| Sondas de navegador | **86 activas** (+2 de `dist/`) · falla `t-visual` **sólo en la portada** (las seis pantallas de la app están a 0,00 % desde el 28) y `t-mobile` (un botón de 39 px de la **portada nueva**, que la otra mano tiene a medias) | `node tools/run-probes.cjs` (≈2 650 s) |
 | Paquete publicado | **265 ficheros** | `find dist -type f \| wc -l` |
 | Integrados del entorno digital | **119** con símbolo propio | `LAB_CHIPS` |
 | Plantillas | **22**: 4 digitales + 18 de los otros entornos | `ejemplos/index.json`, `ejemplos/entornos.json` |
@@ -409,6 +409,13 @@ no se pierde cobertura.
 
 ## 7. Registro de cambios
 
+- **2026-10-28 (noche, 4)**: **la sonda del 555 llevaba dos días sin lanzarse.**
+  `tools/t-555.cjs` existía, pasaba (**29 ok** en 25 s) y §1.1 la citaba como
+  prueba de N-17, pero **no estaba en la tabla de `tools/run-probes.cjs`**: la
+  batería no la ejecutaba nunca. Es el mismo patrón que `eeprom.test.js` esta
+  misma noche. Añadida: **86 sondas activas**. Queda escrito en la tabla por qué
+  `t-all-chips.cjs` no está: no comprueba el producto, monta los 119 integrados
+  para sacar la captura del catálogo.
 - **2026-10-28 (noche, 3)**: **`t-visual` vuelve a mirar la app: seis pantallas a
   0,00 %.** El rojo de esta sonda no era rasterizado, como se creía: las
   referencias eran del **26** y el diseño había cambiado de verdad —el acento
