@@ -32,7 +32,7 @@ manda el código y se anota.
 | Qué | Cuánto | Cómo se mide |
 | --- | --- | --- |
 | Páginas | **12** | `ls *.html` |
-| Suites | **95 · 1 844 comprobaciones · 0 fallos** | `node tools/test.js` (~11 min; `modules` sola tarda ~7 min) |
+| Suites | **97 · 1 863 comprobaciones · 0 fallos** | `node tools/test.js` (~11 min; `modules` sola tarda ~7 min) |
 | Sondas de navegador | **86 activas** (+5 de `dist/`) · última pasada completa el 28: **87/90 en verde, 1 127 comprobaciones, 3 458 s** · quedan dos rojos y los dos son la portada nueva: `t-visual` (sólo `home` y `home-menu`, las seis pantallas de la app están a 0,00 %) y `t-mobile` | `node tools/run-probes.cjs --dist` (≈58 min) |
 | Paquete publicado | **265 ficheros** | `find dist -type f \| wc -l` |
 | Integrados del entorno digital | **119** con símbolo propio | `LAB_CHIPS` |
@@ -161,11 +161,13 @@ no está en esta tabla.
 ## 2. Bases: código escrito que todavía no usa nadie
 
 **Esto es lo más importante que hay que saber antes de seguir.** Hay ocho
-módulos escritos que **ninguna página carga**. Cuatro de ellos sí los ejecuta una
+módulos escritos que **ninguna página carga**. Seis de ellos sí los ejecuta una
 prueba —`js/digital/translate.js` en `analyze.test.js`, `js/digital/sim.js` en
-`digital.test.js`, `js/classpack.js` en `classpack.test.js` (28 oct) y
-`js/pcb/board.js` en `pcb-board.test.js` (29 oct)—, así que al menos se sabe
-que no revientan; a los otros cuatro no los toca nadie. No están «medio hechos»: están escritos y sin conectar. La tentación
+`digital.test.js`, `js/classpack.js` en `classpack.test.js` (28 oct),
+`js/pcb/board.js` en `pcb-board.test.js` y las islas `netlist` y `schematic`
+en `digital-netlist`/`digital-schematic.test.js` (29 oct)—, así que al menos se
+sabe que no revientan; a los otros dos —`js/auth/community.js` y
+`js/digital/arduino/upload.js`— no los toca nadie. No están «medio hechos»: están escritos y sin conectar. La tentación
 es contarlos como avance; en realidad son deuda.
 
 Se comprobó con `grep` sobre `*.html`: cero referencias desde las páginas.
@@ -176,10 +178,10 @@ Se comprobó con `grep` sobre `*.html`: cero referencias desde las páginas.
 | `js/pcb/board.js` | 138 | Huellas THT, colocación en rejilla, ratsnest (árbol mínimo por red), cruces = puentes, vista SVG | Enrutador, reglas de diseño, Gerber/KiCad y pantalla. **Ya tiene prueba**: `pcb-board.test.js` 12 |
 | `js/auth/community.js` | 69 | Denuncias, clases, tareas y entregas contra Supabase | El SQL **no está aplicado** (§4) y no hay pantallas; **y una prueba** |
 | `js/digital/arduino/upload.js` | 50 | Detección de Web Serial y apertura del puerto | **No se conecta a propósito**: para flashear hace falta un compilador nativo (`arduino-cli` o `avr-gcc` en WebAssembly) y el de breadwire produce JavaScript, no código máquina. Conectarlo hoy sería un botón que no puede hacer su trabajo. Mientras tanto, el `.ino` se descarga y lo sube cada uno (§1.1, 06 · N-09) |
-| `js/digital/netlist.js` | 232 | Modelo de netlist del entorno digital | Nada lo importa: isla |
+| `js/digital/netlist.js` | 232 | Modelo de netlist del entorno digital | Nada lo importa: isla. **Ya tiene prueba**: `digital-netlist.test.js` 12 (tablas de verdad) |
 | `js/digital/translate.js` | 148 | Traducción tabla/expresión del entorno digital | Nada lo importa: isla |
 | `js/digital/sim.js` | 73 | Simulación del entorno digital | Nada lo importa: isla |
-| `js/digital/schematic.js` | 260 | Dibujo del esquemático digital | Nada lo importa: isla |
+| `js/digital/schematic.js` | 260 | Dibujo del esquemático digital | Nada lo importa: isla. **Ya tiene prueba**: `digital-schematic.test.js` 7 |
 
 **1 034 líneas en total** (713 de las cuatro islas + 321 de las cuatro bases).
 `js/versions.js`, `js/design/wokwi.js`, `js/lessons.js`, `js/parts/catalog.js`,
@@ -411,6 +413,22 @@ no se pierde cobertura.
 ---
 
 ## 7. Registro de cambios
+
+- **2026-10-29 (madrugada, 4)**: **las dos islas puras del entorno digital,
+  probadas.** `js/digital/netlist.js` (232 líneas) y `js/digital/schematic.js`
+  (260) no los ejecutaba nadie. Ahora `digital-netlist.test.js` **12** y
+  `digital-schematic.test.js` **7**. En el netlist la prueba no mira la forma
+  del circuito sino **la tabla de verdad**: cada netlist se evalúa con
+  `gateEval` sobre las 2ⁿ combinaciones y se compara con la función escrita a
+  mano. Así se comprobó que `fromAst` aplana `A·(B·C)` a una AND de tres
+  entradas, que con más de cuatro se encadena **sin cambiar la función**, que
+  `fromNAND` da lo mismo con sólo NAND, y que el 0 y el 1 se fabrican con una
+  variable y su negada (sin inventar pines de alimentación). En el dibujo se
+  comprueba lo que sí se puede afirmar: nada se coloca a la izquierda de lo que
+  lo alimenta, la caja crece con el circuito y con valores se encienden los
+  cables y las cajas de las redes a 1.
+  **Los dos fallos fueron míos otra vez** —la tabla de `A·B + C'` y cuántas
+  combinaciones tiene cinco variables—, no del módulo.
 
 - **2026-10-29 (madrugada, 3)**: **la base de la placa (R5) tiene prueba.**
   `js/pcb/board.js` eran 138 líneas que no ejecutaba nadie —ninguna página lo
