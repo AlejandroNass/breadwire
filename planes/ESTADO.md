@@ -1,7 +1,7 @@
 # Estado de breadwire
 
 Fecha: **29 de octubre de 2026** · Versión **1.0.0-beta.4** · último cierre con
-código: `baee5e7` (el guardado de circuitos) · publicado en
+código: `d6889ee` (deshacer del digital) · publicado en
 <https://breadwire-beta.vercel.app>
 
 **Este es el documento de referencia del proyecto.** Dice qué está hecho y con
