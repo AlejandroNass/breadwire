@@ -1630,6 +1630,8 @@ html[lang="ja"] .pal-grid{grid-template-columns:minmax(0,1fr)}
 .d2-an-slot{stroke:#0d1720;stroke-width:4;stroke-linecap:round}
 .d2-an-knob{fill:#d8d2c4;stroke:#8d8577;stroke-width:1}
 .d2-an-eye{fill:#f0b451}
+.d2-dht .d2-an-body{fill:#2b5f8a;stroke:#173a55}
+.d2-an-grille{stroke:#0d1f2e;stroke-width:2.4;stroke-linecap:round}
 .d2-an-name{fill:#6f665a;font:600 6.5px "JetBrains Mono",ui-monospace,monospace;pointer-events:none}
 .d2-an-pin{fill:#eef4f6;font:600 4.5px "JetBrains Mono",ui-monospace,monospace;pointer-events:none}
 .d2-an-pinlbl{fill:#cfe6f5;font:600 5px "JetBrains Mono",ui-monospace,monospace;pointer-events:none}

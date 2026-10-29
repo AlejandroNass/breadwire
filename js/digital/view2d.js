@@ -331,18 +331,20 @@ function drawSonar(sn) {
   return out + '</g>';
 }
 
-/* ---------- potenciómetro y LDR (plan 06 · N-08) ----------
-   Los dos son módulos de tres patas —VCC, AO y GND— y los dos se mueven con
-   un deslizador. El potenciómetro enseña su cursor sobre una ranura; la LDR,
-   su cara, más clara cuanto más luz le llega. Las tres patas salen por la
-   izquierda, igual que en el HC-SR04. */
+/* ---------- potenciómetro, LDR y DHT11 (plan 06 · N-08) ----------
+   Los tres son módulos de tres patas —VCC, señal y GND— y los tres se mueven
+   con un deslizador. El potenciómetro enseña su cursor sobre una ranura; la
+   LDR, su cara, más clara cuanto más luz le llega; el DHT11, su rejilla y las
+   dos medidas. Las tres patas salen por la izquierda, como en el HC-SR04. */
 function drawAnalog(a) {
   const w = 44, h = 26;
   const x = a.x, y = a.y;
   const pot = a.kind === 'pot';
+  const dht = a.kind === 'dht';
   const pct = Math.max(0, Math.min(100, Number(a.pos) || 0));
-  const pads = [['1', 'V'], ['2', 'A'], ['3', 'G']];
-  let out = `<g class="d2-analog ${pot ? 'd2-pot' : 'd2-ldr'}" data-comp="${a.comp}" data-pct="${pct}">`;
+  const pads = [['1', 'V'], ['2', dht ? 'D' : 'A'], ['3', 'G']];
+  let out = `<g class="d2-analog ${pot ? 'd2-pot' : dht ? 'd2-dht' : 'd2-ldr'}" ` +
+    `data-comp="${a.comp}" data-pct="${pct}" data-t="${dht ? a.temp : ''}" data-h="${dht ? a.hum : ''}">`;
   out += `<rect class="d2-an-body" x="${(x - w / 2).toFixed(1)}" y="${y.toFixed(1)}" ` +
     `width="${w}" height="${h}" rx="3"/>`;
   if (pot) {
@@ -351,12 +353,19 @@ function drawAnalog(a) {
     out += `<line class="d2-an-slot" x1="${x0.toFixed(1)}" y1="${(y + h / 2).toFixed(1)}" ` +
       `x2="${x1.toFixed(1)}" y2="${(y + h / 2).toFixed(1)}"/>`;
     out += `<circle class="d2-an-knob" cx="${kx.toFixed(1)}" cy="${(y + h / 2).toFixed(1)}" r="5"/>`;
+  } else if (dht) {
+    /* La rejilla por la que respira el sensor. */
+    for (let k = 0; k < 4; k++) {
+      out += `<line class="d2-an-grille" x1="${(x - 9).toFixed(1)}" y1="${(y + 6 + k * 5).toFixed(1)}" ` +
+        `x2="${(x + 9).toFixed(1)}" y2="${(y + 6 + k * 5).toFixed(1)}"/>`;
+    }
   } else {
     out += `<circle class="d2-an-eye" cx="${x.toFixed(1)}" cy="${(y + h / 2).toFixed(1)}" r="8" ` +
       `style="opacity:${(0.25 + (0.75 * pct) / 100).toFixed(2)}"/>`;
   }
+  const rotulo = dht ? `${a.temp} °C · ${a.hum} %` : `${pct} %`;
   out += `<text class="d2-an-name" x="${x.toFixed(1)}" y="${(y + h + 12).toFixed(1)}" ` +
-    `text-anchor="middle">${escapeXml(a.name)} · ${pct} %</text>`;
+    `text-anchor="middle">${escapeXml(a.name)} · ${rotulo}</text>`;
   for (let k = 0; k < 3; k++) {
     const py = y + 4 + k * 9;
     out += `<circle class="d2-pin d2-partpin" data-chip="${a.comp}" data-pin="${k + 1}" ` +

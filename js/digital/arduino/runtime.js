@@ -122,6 +122,7 @@ function cString(arr) {
      touch()                «algo cambió, repinta» (el servo no escribe patas)
      pulse(pin) → µs|null   lo que dura el eco de un HC-SR04 cableado ahí
      analog(pin) → 0..1     lo que entrega un potenciómetro o una LDR
+     dht(pin) → {t,h}|null  lo que mide el DHT11 cableado a esa pata
    } */
 export function createMcu(compiled, io = {}, opts = {}) {
   /* La placa: la que diga quien monta el micro, o la del sketch
@@ -145,6 +146,9 @@ export function createMcu(compiled, io = {}, opts = {}) {
     /* Un mando por cada `Servo` del sketch: en qué pata está y cuánto gira.
        Lo lee el montaje para mover el cuerno del servo que toque. */
     servos: [],
+    /* Un manejador por cada `DHT` del sketch: en qué pata está su línea de
+       datos. Lo que mide lo dice la pieza del montaje, no el motor. */
+    dhts: [],
     irq: new Map(),                      /* nº → { fn, mode, pin } */
     irqPrev: new Map(),                  /* nº → último nivel leído */
     irqPending: new Set(),               /* nº con una ISR esperando */
@@ -174,6 +178,8 @@ export function createMcu(compiled, io = {}, opts = {}) {
   /* Aviso de «esto ha cambiado y hay que repintar». Las escrituras de pata
      ya lo hacen solas; el servo no toca ninguna pata, así que lo pide. */
   const touch = () => { if (io.touch) io.touch(); };
+  /* Lo que mide el DHT cableado a la pata de ese manejador, si lo hay. */
+  const dhtOf = h => (h && io.dht ? io.dht(h.pin) : null);
 
   const pinOk = (p, what) => {
     if (!(p >= 0 && p < N_IO) || !B.exists.has(p)) {
@@ -433,6 +439,29 @@ export function createMcu(compiled, io = {}, opts = {}) {
     },
     servoRead(h) { return h ? h.deg : 0; },
     servoDetach(h) { if (h) { h.pin = null; touch(); } },
+
+    /* --- DHT11 / DHT22 (plan 06 · N-08) ---
+       La librería DHT, reducida a lo que hace: un manejador por sensor con
+       su pata de datos y dos lecturas que preguntan al montaje. Sin sensor
+       cableado, la librería de verdad devuelve NaN; aquí se avisa y se
+       devuelve 0, porque el motor es numérico y un NaN se propaga por toda
+       la cuenta sin decir de dónde salió. */
+    dhtNew(pin) {
+      const h = { id: mcu.dhts.length, pin: pin | 0 };
+      mcu.dhts.push(h);
+      return h;
+    },
+    dhtBegin() { /* el motor no tiene línea de tiempo que arrancar */ },
+    dhtReadTemperature(h) {
+      const v = dhtOf(h);
+      if (!v) { warn('readTemperature(): no hay ningún DHT en la pata {a}', { a: h ? h.pin : '?' }); return 0; }
+      return v.t;
+    },
+    dhtReadHumidity(h) {
+      const v = dhtOf(h);
+      if (!v) { warn('readHumidity(): no hay ningún DHT en la pata {a}', { a: h ? h.pin : '?' }); return 0; }
+      return v.h;
+    },
     interrupts() { mcu.irqOn = true; },
     noInterrupts() { mcu.irqOn = false; },
     /* random() de avr-libc es un generador de Park–Miller; con la misma
@@ -596,6 +625,7 @@ export function createMcu(compiled, io = {}, opts = {}) {
     mcu.irq.clear(); mcu.irqPrev.clear(); mcu.irqPending.clear();
     /* Los manejadores se vuelven a crear al reconstruir el programa. */
     mcu.servos.length = 0;
+    mcu.dhts.length = 0;
     mcu.irqOn = true; mcu.inIsr = false;
     mcu.serialOn = false; mcu.serialIn = ''; mcu.serialOut = ''; mcu.txBlink = 0;
     mcu.rnd = 1;

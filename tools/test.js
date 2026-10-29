@@ -102,6 +102,7 @@ const SUITES = [
   { file: 'servo.test.js' },
   { file: 'sonar.test.js' },
   { file: 'analog-parts.test.js' },
+  { file: 'dht.test.js' },
   { file: 'estado.test.js' },
   { file: 'limits.test.js' },
   { file: 'status-text.test.js' },

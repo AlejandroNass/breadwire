@@ -531,6 +531,8 @@ export function createView3d(canvas, opts = {}) {
        cuerpo marrón con la cara sensible encima. */
     potBody: new THREE.MeshStandardMaterial({ color: 0x24405f, roughness: 0.5 }),
     ldrBody: new THREE.MeshStandardMaterial({ color: 0x4a3a22, roughness: 0.6 }),
+    /* El DHT11 de los módulos azules: cuerpo claro con su rejilla. */
+    dhtBody: new THREE.MeshStandardMaterial({ color: 0x2b5f8a, roughness: 0.55 }),
     horn: new THREE.MeshStandardMaterial({ color: 0xe8e8e8, roughness: 0.5 }),
     /* El DevKit es negro y la Pico verde oscuro; el Uno tiene el suyo. */
     pcbBlack: new THREE.MeshStandardMaterial({ color: 0x1a1a1a, roughness: 0.65, metalness: 0.05 }),
@@ -1423,9 +1425,10 @@ export function createView3d(canvas, opts = {}) {
     const g = new THREE.Group();
     g.position.set(bs.w + 100, 0, an.y + 13);
     const pot = an.kind === 'pot';
+    const dht = an.kind === 'dht';
     const pct = Math.max(0, Math.min(100, Number(an.pos) || 0));
     const body = new THREE.Mesh(new RoundedBoxGeometry(44, 18, 26, 2, 2),
-      pot ? matX.potBody : matX.ldrBody);
+      pot ? matX.potBody : dht ? matX.dhtBody : matX.ldrBody);
     body.position.y = 9;
     body.castShadow = true;
     body.receiveShadow = true;
@@ -1439,6 +1442,13 @@ export function createView3d(canvas, opts = {}) {
       knob.position.set(-14 + (28 * pct) / 100, 21, 0);
       knob.castShadow = true;
       g.add(knob);
+    } else if (dht) {
+      /* La rejilla por la que respira el sensor: cuatro ranuras hundidas. */
+      for (let k = 0; k < 4; k++) {
+        const slot = new THREE.Mesh(new THREE.BoxGeometry(18, 1.2, 2.2), matX.socket);
+        slot.position.set(0, 18.4, -7.5 + k * 5);
+        g.add(slot);
+      }
     } else {
       const face = new THREE.Mesh(
         new THREE.CylinderGeometry(8, 8, 1.6, 20),
@@ -1472,7 +1482,8 @@ export function createView3d(canvas, opts = {}) {
       root.add(hit);
       pinMeshes.push(hit);
     }
-    g.add(flatLabel(`${an.name || ''} · ${pct} %`, 0, 30, 90, 12, INK, 8, 0.4));
+    const rotulo = dht ? `${an.temp} °C · ${an.hum} %` : `${pct} %`;
+    g.add(flatLabel(`${an.name || ''} · ${rotulo}`, 0, 30, 90, 12, INK, 8, 0.4));
     return g;
   }
 

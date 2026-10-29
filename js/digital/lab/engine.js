@@ -405,6 +405,15 @@ export function addLdr(lab, name) {
   return comp;
 }
 
+/* DHT11 (plan 06 · N-08). Módulo de tres patas —1 VCC, 2 datos, 3 GND— que
+   mide temperatura y humedad. Son dos valores, así que la pieza lleva los dos
+   (`temp` y `hum`) y su panel tiene dos deslizadores. */
+export function addDht(lab, name) {
+  const comp = { id: nextId(lab, 'DHT'), kind: 'dht', name: name || null, temp: 24, hum: 50 };
+  lab.comps.push(comp);
+  return comp;
+}
+
 /* El valor que entrega un sensor analógico, de 0 a 1. Una sola función para
    las dos piezas: el potenciómetro guarda el cursor en `pos` y la LDR la luz
    en `lux`, los dos en tanto por ciento. */
@@ -1332,12 +1341,16 @@ export function labToBoard(lab, values) {
         terms.set(c.id + ':' + p, { kind: 'part', part: 'sonar', comp: c.id, item, pin: p });
       }
       soSlot++;
-    } else if (c.kind === 'pot' || c.kind === 'ldr') {
-      /* Tres patas: 1 VCC, 2 AO (lo que se lee), 3 GND. El valor sale de un
-         deslizador y lo lee `analogRead()` a través de `io.analog`. */
+    } else if (c.kind === 'pot' || c.kind === 'ldr' || c.kind === 'dht') {
+      /* Tres patas: 1 VCC, 2 la señal (AO en el potenciómetro y la LDR,
+         datos en el DHT), 3 GND. El valor sale de un deslizador y lo lee el
+         micro: `analogRead()` en los dos primeros, `readTemperature()` y
+         `readHumidity()` en el DHT. */
       const item = {
         comp: c.id, kind: c.kind, name: c.name || c.id, index: anSlot,
-        pos: c.kind === 'pot' ? (c.pos ?? 50) : (c.lux ?? 50),
+        pos: c.kind === 'pot' ? (c.pos ?? 50) : c.kind === 'ldr' ? (c.lux ?? 50) : 0,
+        temp: c.kind === 'dht' ? (c.temp ?? 24) : null,
+        hum: c.kind === 'dht' ? (c.hum ?? 50) : null,
         net: lab.netOf ? lab.netOf(c.id, 2) : null
       };
       analogs.push(item);

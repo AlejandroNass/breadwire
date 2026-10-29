@@ -90,7 +90,7 @@ import { initHelp } from '../help.js';
 initHelp('digital');
 import {
   createLab, addChip, addSwitch, addButton, addLed, addServo, addSonar, addClock, addVcc, addGnd,
-  addPot, addLdr,
+  addPot, addLdr, addDht,
   addDisplay, addModule, syncModules, syncChips, moduleDef, boardPins,
   removeComp, removeWire, addWire, settle, tick, tickClocks, labFromBoard, labToBoard,
   compById, compByName, chipDef, chipFits, chipWidth, netState,
@@ -2508,6 +2508,7 @@ function addPart(kind) {
   else if (kind === 'sonar') comp = addSonar(S.lab);
   else if (kind === 'pot') comp = addPot(S.lab);
   else if (kind === 'ldr') comp = addLdr(S.lab);
+  else if (kind === 'dht') comp = addDht(S.lab);
   else if (kind === 'display') comp = addDisplay(S.lab);
   else if (kind === 'uno') comp = addMcu(S.lab, DEFAULT_SKETCH);
   else if (kind === 'vcc') comp = addVcc(S.lab);
@@ -2519,7 +2520,8 @@ function addPart(kind) {
   const names = {
     sw: 'Interruptor', btn: 'Pulsador', clk: 'Reloj', led: 'LED',
     display: 'Visualizador de 7 segmentos', vcc: 'VCC', gnd: 'GND', uno: 'Arduino Uno', servo: 'Servo',
-    sonar: 'Sensor de ultrasonidos', pot: 'Potenciómetro', ldr: 'LDR'
+    sonar: 'Sensor de ultrasonidos', pot: 'Potenciómetro', ldr: 'LDR',
+    dht: 'Sensor de temperatura y humedad'
   };
   setStatus(kind === 'uno'
     ? t('Arduino Uno añadido debajo de la protoboard. Escribe su sketch en la pestaña Arduino.')
@@ -2588,7 +2590,9 @@ function selectSonar(comp) {
   sonarSel = comp.id;
   const ctl = $('sonarCtl'), inp = $('sonarCm'), out = $('sonarVal');
   const anCtl = $('anCtl');
+  const dhtCtl = $('dhtCtl');
   if (anCtl) anCtl.hidden = true;
+  if (dhtCtl) dhtCtl.hidden = true;
   if (!ctl || !inp) return;
   ctl.hidden = false;
   inp.value = String(comp.cm || 30);
@@ -2606,13 +2610,31 @@ function selectAnalog(comp) {
   analogSel = comp.id;
   const ctl = $('anCtl'), inp = $('anVal'), out = $('anOut'), lbl = $('anLbl');
   const snCtl = $('sonarCtl');
+  const dhtCtl = $('dhtCtl');
   if (snCtl) snCtl.hidden = true;
+  if (dhtCtl) dhtCtl.hidden = true;
   if (!ctl || !inp) return;
   const pct = analogPct(comp);
   ctl.hidden = false;
   if (lbl) lbl.textContent = t(comp.kind === 'pot' ? 'Posición' : 'Luz');
   inp.value = String(pct);
   if (out) out.textContent = pct + ' %';
+}
+
+/* El DHT11 se mira igual, pero tiene dos valores: temperatura y humedad, y
+   por eso dos deslizadores. */
+let dhtSel = null;
+function selectDht(comp) {
+  dhtSel = comp.id;
+  const ctl = $('dhtCtl'), tIn = $('dhtT'), hIn = $('dhtH'), out = $('dhtOut');
+  const snCtl = $('sonarCtl'), anCtl = $('anCtl');
+  if (snCtl) snCtl.hidden = true;
+  if (anCtl) anCtl.hidden = true;
+  if (!ctl || !tIn || !hIn) return;
+  ctl.hidden = false;
+  tIn.value = String(comp.temp ?? 24);
+  hIn.value = String(comp.hum ?? 50);
+  if (out) out.textContent = `${comp.temp ?? 24} °C · ${comp.hum ?? 50} %`;
 }
 
 function togglePart(compId) {
@@ -2629,10 +2651,18 @@ function togglePart(compId) {
       { name: t(comp.kind === 'pot' ? 'Potenciómetro' : 'LDR'), n: analogPct(comp) }));
     return;
   }
+  if (comp.kind === 'dht') {
+    selectDht(comp);
+    setStatus(t('{name} a {t} °C y {h} %. Mueve los deslizadores para cambiar lo que mide.',
+      { name: t('Sensor de temperatura y humedad'), t: comp.temp ?? 24, h: comp.hum ?? 50 }));
+    return;
+  }
   const ctl = $('sonarCtl');
   if (ctl) ctl.hidden = true;
   const anCtl = $('anCtl');
   if (anCtl) anCtl.hidden = true;
+  const dhtCtl = $('dhtCtl');
+  if (dhtCtl) dhtCtl.hidden = true;
   if (comp.kind === 'switch') {
     comp.closed = !comp.closed;
     if (comp.name && S.inputs[comp.name] !== undefined) {
@@ -4529,6 +4559,10 @@ function bind() {
     const b = $(id);
     if (b) b.addEventListener('click', () => addPart('ldr'));
   }
+  for (const id of ['btnAddDht', 'btnAddDht3']) {
+    const b = $(id);
+    if (b) b.addEventListener('click', () => addPart('dht'));
+  }
   /* El deslizador del módulo analógico: escribe en la pieza que se está
      mirando, sea el potenciómetro (su cursor) o la LDR (la luz). */
   const anVal = $('anVal');
@@ -4543,6 +4577,23 @@ function bind() {
       markCustom();
       afterInput();
     });
+  }
+  /* Los dos deslizadores del DHT11: temperatura y humedad. Escriben en la
+     pieza que se está mirando, como el de los módulos analógicos. */
+  const dhtT = $('dhtT'), dhtH = $('dhtH');
+  if (dhtT && dhtH) {
+    const aplicar = () => {
+      const comp = dhtSel && compById(S.lab, dhtSel);
+      if (!comp || comp.kind !== 'dht') return;
+      comp.temp = Math.max(0, Math.min(50, Number(dhtT.value) || 0));
+      comp.hum = Math.max(20, Math.min(90, Number(dhtH.value) || 0));
+      const out = $('dhtOut');
+      if (out) out.textContent = `${comp.temp} °C · ${comp.hum} %`;
+      markCustom();
+      afterInput();
+    };
+    dhtT.addEventListener('input', aplicar);
+    dhtH.addEventListener('input', aplicar);
   }
   /* El deslizador de la distancia del sensor. Aparece al pulsar un HC-SR04
      —es lo único que cambia de esa pieza— y no cuesta un ajuste en la

@@ -96,6 +96,20 @@ export function attachMcu(labOf, comp0, hooks = {}) {
       }
       return null;
     },
+    /* Lo que mide el DHT11 cableado a esa pata, si hay uno. `readTemperature`
+       y `readHumidity` lo preguntan; sin sensor devuelven 0 y avisan. */
+    dht(p) {
+      const lab = getLab();
+      if (!lab || !lab.netOf) return null;
+      const net = lab.netOf(compOf().id, mcuLabPin(p));
+      if (!net) return null;
+      for (const c of lab.comps) {
+        if (c.kind !== 'dht') continue;
+        if (lab.netOf(c.id, 2) !== net) continue;
+        return { t: c.temp ?? 24, h: c.hum ?? 50 };
+      }
+      return null;
+    },
     mode() {
       if (quiet) { dirty = true; return; }
       resolve();

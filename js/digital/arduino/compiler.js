@@ -40,7 +40,7 @@ const TYPE_WORDS = {
   char: 'char', byte: 'uchar', uint8_t: 'uchar', int8_t: 'char',
   int: 'int', short: 'int', int16_t: 'int', word: 'uint', uint16_t: 'uint',
   long: 'long', int32_t: 'long', uint32_t: 'ulong', size_t: 'uint',
-  float: 'float', double: 'float', String: 'String', Servo: 'servo'
+  float: 'float', double: 'float', String: 'String', Servo: 'servo', DHT: 'dht'
 };
 const QUALIFIERS = new Set(['const', 'volatile', 'static', 'unsigned', 'signed', 'PROGMEM', 'inline', 'register', 'extern']);
 const INTS = new Set(['bool', 'char', 'uchar', 'int', 'uint', 'long', 'ulong']);
@@ -48,7 +48,8 @@ const RANK = { int: 1, uint: 2, long: 3, ulong: 4, float: 5 };
 const SIZE = { bool: 1, char: 1, uchar: 1, int: 2, uint: 2, long: 4, ulong: 4, float: 4, String: 6, str: 2 };
 const TYPE_NAME = {
   void: 'void', bool: 'bool', char: 'char', uchar: 'byte', int: 'int', uint: 'unsigned int',
-  long: 'long', ulong: 'unsigned long', float: 'float', String: 'String', str: 'const char*', fn: 'función'
+  long: 'long', ulong: 'unsigned long', float: 'float', String: 'String', str: 'const char*', fn: 'función',
+  servo: 'Servo', dht: 'DHT'
 };
 
 const T = base => ({ base });
@@ -212,8 +213,10 @@ export function lex(src) {
    los condicionales #if 0/1, #ifdef, #ifndef, #else, #endif. */
 /* Las que el simulador entiende. `Servo.h` está desde el 29 oct: un `Servo`
    se declara como una variable más y `attach/write/read/detach` van al motor
-   (ver `runtime.js`), que es quien sabe a qué pata mira y cuánto gira. */
-const KNOWN_INCLUDES = new Set(['Arduino.h', 'stdint.h', 'stdlib.h', 'math.h', 'string.h', 'avr/pgmspace.h', 'pitches.h', 'SPI.h', 'Servo.h']);
+   (ver `runtime.js`), que es quien sabe a qué pata mira y cuánto gira.
+   `DHT.h` desde el mismo día: `begin`, `readTemperature` y `readHumidity`
+   preguntan al sensor del montaje, si lo hay. */
+const KNOWN_INCLUDES = new Set(['Arduino.h', 'stdint.h', 'stdlib.h', 'math.h', 'string.h', 'avr/pgmspace.h', 'pitches.h', 'SPI.h', 'Servo.h', 'DHT.h', 'DHT_U.h']);
 
 function preprocess(toks, warnings) {
   const macros = new Map();
@@ -385,7 +388,10 @@ function parse(toks) {
       if (!isTypeStart()) throw new CompileError('se esperaba una declaración antes de «{a}»', peek(), { a: peek().v });
       const type = parseType();
       const name = ident('el nombre');
-      if (is('(')) items.push(funcDecl(type, name));
+      /* `DHT dht(2, DHT11);` se parece a una función —tipo, nombre y
+         paréntesis— pero es una variable con constructor: el DHT no tiene
+         funciones que devuelvan un DHT, así que no hay ambigüedad. */
+      if (is('(') && type.base !== 'dht') items.push(funcDecl(type, name));
       else { items.push(varDecl(type, name)); expect(';', 'al final de la declaración'); }
     }
     return items;
@@ -447,6 +453,15 @@ function parse(toks) {
       let init = null;
       if (eat('=')) init = is('{') ? initList() : assignExpr();
       else if (is('(') && type.base === 'String') { next(); init = is(')') ? null : assignExpr(); expect(')'); }
+      else if (is('(') && type.base === 'dht') {
+        /* `DHT dht(2, DHT11)`: constructor con la pata y el tipo. Se
+           guardan los dos argumentos y los lee `declVar`. */
+        next();
+        const args = [];
+        if (!is(')')) { do { args.push(assignExpr()); } while (eat(',')); }
+        expect(')', 'al cerrar los argumentos');
+        init = { k: 'args', items: args, tok: type.tok };
+      }
       decls.push({ name: n, dims, init });
       if (!eat(',')) break;
       while (eat('*')) { /* int *a, *b — no hay punteros */ }
@@ -670,6 +685,11 @@ export const CONSTANTS = {
   LED_BUILTIN: 13, A0: 14, A1: 15, A2: 16, A3: 17, A4: 18, A5: 19,
   LSBFIRST: 0, MSBFIRST: 1, CHANGE: 1, FALLING: 2, RISING: 3,
   DEC: 10, HEX: 16, OCT: 8, BIN: 2, DEFAULT: 1, INTERNAL: 3, EXTERNAL: 0,
+  /* El tipo de sensor de la librería DHT. `DHT dht(2, DHT11)` lo lleva como
+     segundo argumento; el motor no cambia de comportamiento entre ellos
+     (los dos miden temperatura y humedad), pero el sketch tiene que compilar
+     como compila el de verdad. */
+  DHT11: 11, DHT21: 21, DHT22: 22,
   NULL: 0
 };
 /* Las constantes que ve el sketch dependen de la placa (LED_BUILTIN, A0…):
@@ -819,6 +839,9 @@ class Gen {
     /* Los `Servo` declarados en el sketch, por nombre. No son variables del
        montaje: son manejadores del motor, y sus métodos van a `rt.servo*`. */
     this.servos = new Set();
+    /* Los `DHT` del sketch, por nombre. Como el servo: no son variables del
+       montaje, son manejadores del motor, y sus métodos van a `rt.dht*`. */
+    this.dhts = new Set();
   }
 
   /* --- tabla de símbolos --- */
@@ -915,6 +938,7 @@ class Gen {
        «undefined no tiene el método attach». */
     for (const it of items) {
       if (it.k === 'var' && it.type.base === 'servo') for (const d of it.decls) this.servos.add(d.name);
+      if (it.k === 'var' && it.type.base === 'dht') for (const d of it.decls) this.dhts.add(d.name);
     }
 
     /* Primero se declaran todas las funciones: en C++ hace falta el
@@ -946,6 +970,14 @@ class Gen {
           /* Un `Servo` no es una variable del montaje: es un mando del motor,
              y se crea al construir el programa (`rt.servoNew()`). */
           if (sym.servo) { globals.push(`const ${sym.js} = rt.servoNew();`); continue; }
+          /* El DHT sí puede llevar la pata en una constante, y las constantes
+             se inicializan en `$init()`: el mando se crea ahí, no antes, o
+             `rt.dhtNew()` recibiría una variable todavía vacía. */
+          if (sym.dht) {
+            globals.push(`let ${sym.js};`);
+            inits.push(`${sym.js} = rt.dhtNew(${sym.pinC});`);
+            continue;
+          }
           globals.push(`let ${sym.js};`);
           inits.push(this.initCode(sym, d));
           gvars.push({ name: d.name.v, js: sym.js });
@@ -997,6 +1029,18 @@ class Gen {
       if (d.init) throw new CompileError('un Servo se declara sin valor: se configura con attach()', d.name);
       const sym = this.declare(d.name.v, { t: { base: 'servo' }, js: 'sv_' + d.name.v, servo: true }, d.name);
       this.servos.add(d.name.v);
+      return sym;
+    }
+    /* `DHT dht(2, DHT11)` sí lleva constructor: la pata de datos y el tipo
+       de sensor. Se guarda la pata ya compilada, que es lo que el motor
+       necesita para saber a quién preguntar. */
+    if (type.base === 'dht') {
+      if (d.dims.length) throw new CompileError('un DHT no puede ser un array', d.name);
+      const args = d.init && d.init.k === 'args' ? d.init.items : [];
+      if (args.length !== 2) throw new CompileError('un DHT se declara con la pata y el tipo: DHT dht(2, DHT11)', d.name);
+      const pinC = this.expr(args[0]).c;
+      const sym = this.declare(d.name.v, { t: { base: 'dht' }, js: 'dh_' + d.name.v, dht: true, pinC }, d.name);
+      this.dhts.add(d.name.v);
       return sym;
     }
     if (type.ptr) throw new CompileError('los punteros no están admitidos en el simulador', type.tok);
@@ -1137,6 +1181,7 @@ class Gen {
           const sym = this.declVar(s.type, d, false);
           if (sym.isStatic) continue;
           if (sym.servo) { out.push(`const ${sym.js} = rt.servoNew();`); continue; }
+          if (sym.dht) { out.push(`const ${sym.js} = rt.dhtNew(${sym.pinC});`); continue; }
           out.push(`let ${this.initCode(sym, d)}`);
         }
         return out.join('\n');
@@ -1444,6 +1489,21 @@ class Gen {
     throw new CompileError('Servo no tiene «{a}»', e.tok, { a: method });
   }
 
+  /* `begin()`, `readTemperature()` y `readHumidity()`: lo que hace falta de
+     la librería DHT. Las dos lecturas devuelven `float`, como la librería. */
+  dhtCall(handle, method, e) {
+    const n = e.args.length;
+    const want = (k, ret, t) => {
+      if (n !== k) throw new CompileError('«{a}» espera {b} argumento(s) y recibe {c}', e.tok, { a: method, b: k, c: n });
+      const a = n ? this.expr(e.args[0]).c : '';
+      return { c: `rt.dht${ret}(${handle}${n ? ', ' + a : ''})`, t: T(t) };
+    };
+    if (method === 'begin') return want(0, 'Begin', 'void');
+    if (method === 'readTemperature') return want(0, 'ReadTemperature', 'float');
+    if (method === 'readHumidity') return want(0, 'ReadHumidity', 'float');
+    throw new CompileError('DHT no tiene «{a}»', e.tok, { a: method });
+  }
+
   strOf(r) {
     if (r.t.base === 'String') return r.c;
     if (r.t.base === 'char' && !isArr(r.t)) return `$chr(${r.c})`;
@@ -1460,6 +1520,11 @@ class Gen {
       /* El nombre del sketch no es el del JavaScript generado (`sv_brazo`). */
       const sym = this.lookup(e.f.a.v);
       return this.servoCall(sym && sym.js ? sym.js : e.f.a.v, e.f.m, e);
+    }
+    /* Y lo mismo con un `DHT` declarado: `dht.begin()` va al motor. */
+    if (e.f.k === 'member' && e.f.a.k === 'id' && this.dhts.has(e.f.a.v)) {
+      const sym = this.lookup(e.f.a.v);
+      return this.dhtCall(sym && sym.js ? sym.js : e.f.a.v, e.f.m, e);
     }
     if (e.f.k === 'id') name = e.f.v;
     else if (e.f.k === 'member' && e.f.a.k === 'id' && e.f.a.v === 'Serial') name = 'Serial.' + e.f.m;
