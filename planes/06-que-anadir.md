@@ -125,10 +125,9 @@ monta, el LED del pin 2 parpadea **y la placa que se ve es la del ESP32**, en el
 
 - **Lo que hay**: 16 piezas con ficha en `js/parts/catalog.json` (límites de su
   hoja de datos) y su cargador.
-- **Falta**: el modelo de las otras seis. Las siete que cubren casi todo: HC-SR04
-  (`pulseIn` devuelve `distancia · 58 µs`, con deslizador), DHT11 (lectura
-  directa con deslizadores), LCD 16×2 I²C, WS2812 (colores en 3D), LDR y
-  potenciómetro con deslizador.
+- **Falta**: el modelo de las otras cinco. Las siete que cubren casi todo:
+  DHT11 (lectura directa con deslizadores), LCD 16×2 I²C, WS2812 (colores en
+  3D), LDR y potenciómetro con deslizador.
 
 **Hecho el 29 oct: el servo SG90, de punta a punta.** ✅ La aceptación está
 cumplida: **un sketch con `Servo.write(90)` mueve el servo en la vista 3D** (y
@@ -166,11 +165,33 @@ en la 2D).
   (en Chrome: la pieza se añade, se cablea, el sketch compila, el ángulo recorre
   0° y 180° y el 3D la monta).
 
-**Lo que queda de N-08**, y por qué no está: las otras seis piezas piden lo
+**Hecho el 29 oct (2): el HC-SR04, con su deslizador.** ✅ `pulseIn()` devuelve
+`distancia · 58` µs, que es lo que mide un HC-SR04 de verdad.
+
+- **El pulso no se simula**: el motor es de 1 y 0 y no tiene una línea de
+  tiempo por red. El sensor **contesta**: `pulseIn()` pregunta primero
+  `io.pulse(pata)` y, si hay un sensor cableado a esa pata, duerme lo que dura
+  el eco y devuelve ese número. Sin sensor, sigue midiendo de verdad, esperando
+  el flanco, y se queda en 0.
+- **La pieza** (`kind: 'sonar'`): cuatro patas —1 VCC, 2 TRIG, 3 ECHO, 4 GND—,
+  cuerpo azul con sus dos transductores, debajo de los servos en la misma
+  columna. En el 3D, la placa con los dos cilindros mirando adelante.
+- **El deslizador**: al pulsar el sensor sale en la barra (2–400 cm, de fábrica
+  30) y escribe en la pieza. No cuesta un grupo en la tuerca: aparece y se va
+  con la pieza.
+- **Tres trampas, todas del mismo tipo —una pata que se pierde en silencio—**:
+  `netOf()` quiere el **id** de la pieza, no el objeto (con el objeto concatena
+  `[object Object]:11` y devuelve una red nueva); la pata del sketch es el pin
+  del núcleo y hay que pasarla por `mcuLabPin`; y el cuerpo del sensor no
+  estaba en el camino de `onPart`, así que pulsarlo no hacía nada.
+- **Pruebas**: `sonar.test.js` **6** · `t-sonar.cjs` **13** (en Chrome: se
+  cablea, el sketch mide, a 30 cm enciende el LED y al mover el deslizador a
+  100 cm lo apaga).
+
+**Lo que queda de N-08**, y por qué no está: las otras cinco piezas piden lo
 mismo otra vez —modelo en el motor, pieza en el 2D y en el 3D y su prueba—, y
-dos de ellas (HC-SR04 y DHT11) necesitan además **un deslizador** para que el
-alumno diga «hay un obstáculo a 30 cm» o «hace 24 °C». Es la misma tarea
-repetida seis veces, no una sola: por eso va por piezas y no de golpe.
+el DHT11 necesita además su deslizador doble (temperatura y humedad). Es la
+misma tarea repetida cinco veces, no una sola: por eso va por piezas.
 
 ### N-12 · Aula sin servidor
 

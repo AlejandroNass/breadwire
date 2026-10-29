@@ -60,6 +60,25 @@ export function attachMcu(labOf, comp0, hooks = {}) {
       if (quiet) { dirty = true; return; }
       resolve();
     },
+    /* Cuánto dura el eco que llega por esa pata, si hay un sensor de
+       ultrasonidos cableado a ella. `pulseIn()` lo pregunta antes de ponerse
+       a esperar un flanco. */
+    pulse(p) {
+      const lab = getLab();
+      if (!lab || !lab.netOf) return null;
+      /* La pata del sketch es el pin del núcleo y el montaje cuenta patas de
+         la pieza (1–26): hay que pasarla por `mcuLabPin`. Y `netOf` quiere el
+         **id** de la pieza, no el objeto: con el objeto concatena
+         «[object Object]:11» y devuelve una red nueva, en silencio. */
+      const net = lab.netOf(compOf().id, mcuLabPin(p));
+      if (!net) return null;
+      for (const c of lab.comps) {
+        if (c.kind !== 'sonar') continue;
+        if (lab.netOf(c.id, 3) !== net) continue;
+        return Math.round((c.cm || 30) * 58);
+      }
+      return null;
+    },
     mode() {
       if (quiet) { dirty = true; return; }
       resolve();

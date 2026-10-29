@@ -5,6 +5,30 @@ detallado —qué hace cada entorno, qué está probado, qué falta y qué está
 roto— está en **`planes/ESTADO.md`**; cómo funciona por dentro, en
 `docs/PROYECTO.md`; las reglas para tocar el código, en `AGENTS.md`.
 
+## 29 de octubre de 2026 · el sensor de distancia, con su deslizador (plan 06 · N-08)
+
+`pulseIn()` no servía para nada sin un sensor que le contestara, y el HC-SR04 es
+la pieza que más se usa en clase. Ahora está: se añade desde la barra, se cablea
+—VCC, TRIG, ECHO y GND— y un sketch mide con ella.
+
+- **El pulso no se simula**: el motor es de 1 y 0 y no tiene una línea de tiempo
+  por red. El sensor **contesta**: `pulseIn()` pregunta primero si hay un sensor
+  cableado a esa pata y, si lo hay, duerme lo que dura el eco —58 µs por
+  centímetro— y devuelve ese número. Sin sensor sigue midiendo de verdad y se
+  queda en 0, como antes.
+- **El deslizador**: al pulsar el sensor aparece en la barra, de 2 a 400 cm (30
+  de fábrica). No añade un grupo a la tuerca: sale con la pieza y se va con ella.
+- **La pieza** está en el 2D —cuerpo azul con sus dos transductores y la
+  distancia escrita debajo— y en el 3D, con los dos cilindros mirando adelante.
+- **Tres trampas, todas la misma**: una pata que se pierde en silencio. `netOf()`
+  quiere el **id** de la pieza y no el objeto (con el objeto concatena
+  `[object Object]:11` y devuelve una red nueva sin avisar), la pata del sketch
+  es el pin del núcleo y hay que pasarla por `mcuLabPin`, y el cuerpo del sensor
+  no estaba en el camino de `onPart`, así que pulsarlo no hacía nada.
+
+Pruebas: `sonar.test.js` 6 · `t-sonar` 13 (en Chrome: se cablea, el sketch mide,
+a 30 cm enciende el LED de la 13 y al mover el deslizador a 100 cm lo apaga).
+
 ## 29 de octubre de 2026 · el servo ya se mueve (plan 06 · N-08)
 
 Un sketch con `#include <Servo.h>` no compilaba: el simulador contestaba «la

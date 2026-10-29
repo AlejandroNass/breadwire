@@ -344,6 +344,17 @@ export function createMcu(compiled, io = {}, opts = {}) {
       return v;
     },
     *pulseIn(p, level, timeout) {
+      /* Un sensor del montaje que responde sin pulsos: el HC-SR04 sabe cuánto
+         dura su eco —58 µs por centímetro— y lo dice aquí, en vez de que el
+         motor se quede esperando un flanco que no va a llegar. Sin sensor,
+         se sigue midiendo de verdad, pata a pata. */
+      if (level && io.pulse) {
+        const us = io.pulse(p);
+        if (us != null) {
+          if (us > 0) yield* sleepUntil(mcu.vt + us);
+          return us >>> 0;
+        }
+      }
       const limit = mcu.vt + (timeout || 1000000);
       const waitFor = function* (want) {
         while (rt.digitalRead(p) !== want) {

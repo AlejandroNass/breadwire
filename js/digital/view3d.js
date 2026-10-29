@@ -526,6 +526,7 @@ export function createView3d(canvas, opts = {}) {
     ledOff: new THREE.MeshStandardMaterial({ color: 0x7a6a40, roughness: 0.5 }),
     /* El SG90 es azul y su cuerno blanco. */
     servoBody: new THREE.MeshStandardMaterial({ color: 0x2f6fb0, roughness: 0.45 }),
+    sonarBody: new THREE.MeshStandardMaterial({ color: 0x1f3b57, roughness: 0.5 }),
     horn: new THREE.MeshStandardMaterial({ color: 0xe8e8e8, roughness: 0.5 }),
     /* El DevKit es negro y la Pico verde oscuro; el Uno tiene el suyo. */
     pcbBlack: new THREE.MeshStandardMaterial({ color: 0x1a1a1a, roughness: 0.65, metalness: 0.05 }),
@@ -1215,6 +1216,9 @@ export function createView3d(canvas, opts = {}) {
       root.add(buildLed(l, on, !!(highlightNet && l.net === highlightNet)));
     }
 
+    /* --- sensores de ultrasonidos --- */
+    for (const sn of board.sonars || []) root.add(buildSonar(sn));
+
     /* --- servos --- */
     for (const sv of board.servos || []) {
       root.add(buildServo(sv, !!(highlightNet && sv.net === highlightNet)));
@@ -1366,6 +1370,41 @@ export function createView3d(canvas, opts = {}) {
 
     /* Nivel, en la placa, delante de la pieza (como el 1/0 del 2D). */
     g.add(flatLabel(on ? '1' : '0', 0, 24, 14, 12, on ? '#1f8a4c' : INK_SOFT, 10));
+    return g;
+  }
+
+  /* HC-SR04: una placa azul con los dos transductores cilíndricos mirando
+     adelante y las cuatro patas por detrás. */
+  function buildSonar(sn) {
+    const g = new THREE.Group();
+    g.position.set(bs.w + 100, 0, sn.y + 13);
+    const body = new THREE.Mesh(new RoundedBoxGeometry(48, 22, 26, 2, 2), matX.sonarBody);
+    body.position.y = 11;
+    body.castShadow = true;
+    body.receiveShadow = true;
+    body.userData.part = sn.comp;
+    g.add(body);
+    for (const dz of [-11, 11]) {
+      const eye = new THREE.Mesh(new THREE.CylinderGeometry(8, 8, 8, 20), matX.metal);
+      eye.rotation.z = Math.PI / 2;
+      eye.position.set(26, 13, dz);
+      eye.castShadow = true;
+      g.add(eye);
+    }
+    for (let k = 0; k < 4; k++) {
+      const leg = new THREE.Mesh(new THREE.BoxGeometry(4, 12, 4), matX.metal);
+      leg.position.set(-24, 6, -9 + k * 6);
+      g.add(leg);
+      const hit = new THREE.Mesh(
+        new THREE.SphereGeometry(6, 10, 8),
+        new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false })
+      );
+      hit.position.set(bs.w + 100 - 24, 12, sn.y + 13 - 9 + k * 6);
+      hit.userData.pin = { comp: sn.comp, pin: k + 1 };
+      root.add(hit);
+      pinMeshes.push(hit);
+    }
+    g.add(flatLabel(`${sn.name || ''} · ${sn.cm} cm`, 0, 34, 90, 12, INK, 8, 0.4));
     return g;
   }
 

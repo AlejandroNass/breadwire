@@ -132,6 +132,7 @@ const PROBES = [
   { file: 't-placa.cjs' },
   { file: 't-placa-dibujo.cjs' },
   { file: 't-servo.cjs' },
+  { file: 't-sonar.cjs' },
   { file: 't-versions.cjs' },
   { file: 't-wokwi.cjs' },
   { file: 't-lessons.cjs' },

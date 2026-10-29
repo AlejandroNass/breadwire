@@ -1616,6 +1616,14 @@ html[lang="ja"] .pal-grid{grid-template-columns:minmax(0,1fr)}
 .d2-sv-pinlbl{fill:#eef4f6;font:600 5.5px "JetBrains Mono",ui-monospace,monospace;pointer-events:none}
 .d2-sv-name{pointer-events:none}
 
+/* ---------- sensor HC-SR04 en el 2D (plan 06 · N-08) ---------- */
+.d2-sn-body{fill:#1f3b57;stroke:#0f2437;stroke-width:1.1}
+.d2-sn-eye{fill:#c9cdd2;stroke:#6d747c;stroke-width:1}
+.d2-sn-eyein{fill:#3a4048}
+.d2-sn-name{fill:#6f665a;font:600 6.5px "JetBrains Mono",ui-monospace,monospace;pointer-events:none}
+.d2-sn-pin{fill:#eef4f6;font:600 4.5px "JetBrains Mono",ui-monospace,monospace;pointer-events:none}
+.d2-sn-pinlbl{fill:#cfe6f5;font:600 5px "JetBrains Mono",ui-monospace,monospace;pointer-events:none}
+
 /* ---------- Arduino: la pestaña del IDE ----------
    Los colores del IDE 2 de Arduino: el verde azulado (#00979d) en los
    botones y en las palabras clave, el naranja en las funciones del

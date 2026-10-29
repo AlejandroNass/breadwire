@@ -306,6 +306,34 @@ function drawServo(sv) {
   return out + '</g>';
 }
 
+/* ---------- sensor de ultrasonidos HC-SR04 (plan 06 · N-08) ----------
+   Dos transductores redondos y la distancia que mide, escrita debajo. Las
+   cuatro patas salen por la izquierda: VCC, TRIG, ECHO y GND. */
+function drawSonar(sn) {
+  const w = 48, h = 26;
+  const x = sn.x, y = sn.y;
+  const pads = [['1', 'V'], ['2', 'T'], ['3', 'E'], ['4', 'G']];
+  let out = `<g class="d2-sonar" data-comp="${sn.comp}" data-cm="${sn.cm}">`;
+  out += `<rect class="d2-sn-body" x="${(x - w / 2).toFixed(1)}" y="${y.toFixed(1)}" ` +
+    `width="${w}" height="${h}" rx="3"/>`;
+  for (const dx of [-11, 11]) {
+    out += `<circle class="d2-sn-eye" cx="${(x + dx).toFixed(1)}" cy="${(y + h / 2).toFixed(1)}" r="8"/>`;
+    out += `<circle class="d2-sn-eyein" cx="${(x + dx).toFixed(1)}" cy="${(y + h / 2).toFixed(1)}" r="4"/>`;
+  }
+  out += `<text class="d2-sn-name" x="${x.toFixed(1)}" y="${(y + h + 12).toFixed(1)}" ` +
+    `text-anchor="middle">${escapeXml(sn.name)} · ${sn.cm} cm</text>`;
+  for (let k = 0; k < 4; k++) {
+    const py = y + 4 + k * 6;
+    out += `<circle class="d2-pin d2-partpin" data-chip="${sn.comp}" data-pin="${k + 1}" ` +
+      `cx="${(x - w / 2 - 11).toFixed(1)}" cy="${py.toFixed(1)}" r="4.5" fill="transparent"/>`;
+    out += `<text class="d2-sn-pin" x="${(x - w / 2 - 11).toFixed(1)}" y="${(py + 2).toFixed(1)}" ` +
+      `text-anchor="middle">${pads[k][0]}</text>`;
+    out += `<text class="d2-sn-pinlbl" x="${(x - w / 2 + 2).toFixed(1)}" y="${(py + 2).toFixed(1)}" ` +
+      `text-anchor="start">${pads[k][1]}</text>`;
+  }
+  return out + '</g>';
+}
+
 /* ---------- visualizador de 7 segmentos ---------- */
 const DS_W = DISPLAY.w;
 const DS_H = DISPLAY.h;
@@ -737,10 +765,11 @@ export function createView2d(svg, opts = {}) {
     const boardW = cols * P + BOARD.marginX * 2;
     const displays = board.displays || [];
     const servos = board.servos || [];
-    /* Los servos van en una columna propia a la derecha de los LED, y son
-       más anchos que la tira: el lienzo tiene que darles sitio o el último
-       queda cortado por el borde. */
-    const extraR = servos.length ? 70 : 0;
+    const sonars = board.sonars || [];
+    /* Los servos y los sensores van en una columna propia a la derecha de
+       los LED, y son más anchos que la tira: el lienzo tiene que darles
+       sitio o el último queda cortado por el borde. */
+    const extraR = (servos.length || sonars.length) ? 70 : 0;
     const W = STRIP_L + boardW + STRIP_R + extraR;
     /* El lienzo tiene que dar cabida a la tira entera: con ocho
        interruptores y ocho LED la columna pasa de la placa y antes se
@@ -767,6 +796,7 @@ export function createView2d(svg, opts = {}) {
     /* Los servos, en su propia columna a la derecha de los LED: son más
        anchos y no caben en la tira. */
     servos.forEach(sv => { sv.x = OX + boardW + 100; });
+    sonars.forEach(sn => { sn.x = OX + boardW + 100; });
     /* Los visualizadores van SOBRE la placa, en la mitad derecha, que es
        donde deja las piezas el resto del entorno: fuera del tablero quedaban al borde
        del lienzo y no se podía ni pinchar su pata. */
@@ -1056,6 +1086,7 @@ export function createView2d(svg, opts = {}) {
       <g class="d2-switches">${sws}</g>
       <g class="d2-leds">${leds}</g>
       <g class="d2-servos">${servos.map(drawServo).join('')}</g>
+      <g class="d2-sonars">${sonars.map(drawSonar).join('')}</g>
       <g class="d2-displays">${displays.map(drawDisplay).join('')}</g>
       <g class="d2-unos">${mcus.map(m => drawMcu(m, options.highlightNet || null,
         pin => { const t = board.terms && board.terms.get(m.comp + ':' + pin); return t ? netOfTerm(board, t) : null; })).join('')}</g>
@@ -1155,6 +1186,14 @@ export function createView2d(svg, opts = {}) {
       if (comp && opts.onPart) { opts.onPart(comp); return; }
       if (opts.onToggle) opts.onToggle(swEl.getAttribute('data-var'));
       return;
+    }
+
+    /* El sensor de ultrasonidos se pulsa para decir cuánto mide: es lo único
+       que cambia de esa pieza, así que no hace falta un panel. */
+    const snEl = target.closest && target.closest('.d2-sonar');
+    if (snEl) {
+      const comp = snEl.getAttribute('data-comp');
+      if (comp && opts.onPart) { opts.onPart(comp); return; }
     }
 
     /* Bus: se elige entero. Un bus no es un cable, así que no pasa por

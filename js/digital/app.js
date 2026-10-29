@@ -89,7 +89,7 @@ import { initHelp } from '../help.js';
 
 initHelp('digital');
 import {
-  createLab, addChip, addSwitch, addButton, addLed, addServo, addClock, addVcc, addGnd,
+  createLab, addChip, addSwitch, addButton, addLed, addServo, addSonar, addClock, addVcc, addGnd,
   addDisplay, addModule, syncModules, syncChips, moduleDef, boardPins,
   removeComp, removeWire, addWire, settle, tick, tickClocks, labFromBoard, labToBoard,
   compById, compByName, chipDef, chipFits, chipWidth, netState,
@@ -2504,6 +2504,7 @@ function addPart(kind) {
   else if (kind === 'clk') comp = addClock(S.lab);
   else if (kind === 'led') comp = addLed(S.lab);
   else if (kind === 'servo') comp = addServo(S.lab);
+  else if (kind === 'sonar') comp = addSonar(S.lab);
   else if (kind === 'display') comp = addDisplay(S.lab);
   else if (kind === 'uno') comp = addMcu(S.lab, DEFAULT_SKETCH);
   else if (kind === 'vcc') comp = addVcc(S.lab);
@@ -2514,7 +2515,8 @@ function addPart(kind) {
   commit('add');
   const names = {
     sw: 'Interruptor', btn: 'Pulsador', clk: 'Reloj', led: 'LED',
-    display: 'Visualizador de 7 segmentos', vcc: 'VCC', gnd: 'GND', uno: 'Arduino Uno', servo: 'Servo'
+    display: 'Visualizador de 7 segmentos', vcc: 'VCC', gnd: 'GND', uno: 'Arduino Uno', servo: 'Servo',
+    sonar: 'Sensor de ultrasonidos'
   };
   setStatus(kind === 'uno'
     ? t('Arduino Uno añadido debajo de la protoboard. Escribe su sketch en la pestaña Arduino.')
@@ -2576,9 +2578,28 @@ function toggleInput(name) {
 }
 
 /* Pulsar una pieza del laboratorio (pulsador, reloj o interruptor). */
+/* El sensor de ultrasonidos que se está mirando: el deslizador de la
+   distancia escribe en él. */
+let sonarSel = null;
+function selectSonar(comp) {
+  sonarSel = comp.id;
+  const ctl = $('sonarCtl'), inp = $('sonarCm'), out = $('sonarVal');
+  if (!ctl || !inp) return;
+  ctl.hidden = false;
+  inp.value = String(comp.cm || 30);
+  if (out) out.textContent = (comp.cm || 30) + ' cm';
+}
+
 function togglePart(compId) {
   const comp = compById(S.lab, compId);
   if (!comp) return;
+  if (comp.kind === 'sonar') {
+    selectSonar(comp);
+    setStatus(t('Sensor a {n} cm. Mueve el deslizador para cambiar lo que mide.', { n: comp.cm || 30 }));
+    return;
+  }
+  const ctl = $('sonarCtl');
+  if (ctl) ctl.hidden = true;
   if (comp.kind === 'switch') {
     comp.closed = !comp.closed;
     if (comp.name && S.inputs[comp.name] !== undefined) {
@@ -4462,6 +4483,25 @@ function bind() {
   for (const id of ['btnAddServo', 'btnAddServo3']) {
     const b = $(id);
     if (b) b.addEventListener('click', () => addPart('servo'));
+  }
+  for (const id of ['btnAddSonar', 'btnAddSonar3']) {
+    const b = $(id);
+    if (b) b.addEventListener('click', () => addPart('sonar'));
+  }
+  /* El deslizador de la distancia del sensor. Aparece al pulsar un HC-SR04
+     —es lo único que cambia de esa pieza— y no cuesta un ajuste en la
+     tuerca: se va solo cuando se deja de mirar el sensor. */
+  const sonarCm = $('sonarCm');
+  if (sonarCm) {
+    sonarCm.addEventListener('input', () => {
+      const comp = sonarSel && compById(S.lab, sonarSel);
+      if (!comp || comp.kind !== 'sonar') return;
+      comp.cm = Math.max(2, Math.min(400, Number(sonarCm.value) || 30));
+      const out = $('sonarVal');
+      if (out) out.textContent = comp.cm + ' cm';
+      markCustom();
+      afterInput();
+    });
   }
   $('btnAddLed3').addEventListener('click', () => addPart('led'));
   /* Bancos de ocho: el mismo botón en el 2D y en el 3D. */

@@ -193,6 +193,13 @@
     <button class="sim-tool" id="btnAddSwBank" type="button" title="Añadir ocho interruptores de una vez (el banco de un contador de 4 bits)">×8</button>
     <button class="sim-tool" id="btnAddLed" type="button">LED</button>
     <button class="sim-tool" id="btnAddServo" type="button" title="Añadir un servo SG90 al lado de la placa">Servo</button>
+    <button class="sim-tool" id="btnAddSonar" type="button" title="Añadir un sensor de ultrasonidos HC-SR04 al lado de la placa">Sonar</button>
+    <!-- El deslizador de la distancia: aparece al pulsar un sensor. -->
+    <label class="sim-pick" id="sonarCtl" hidden>
+      <span>Distancia</span>
+      <input id="sonarCm" type="range" min="2" max="400" step="1" value="30" aria-label="Distancia que mide el sensor, en centímetros">
+      <output id="sonarVal">30 cm</output>
+    </label>
     <button class="sim-tool" id="btnAddLedBank" type="button" title="Añadir ocho LED de una vez">×8</button>
     <button class="sim-tool" id="btnAddUno" type="button" title="Añadir un Arduino Uno debajo de la protoboard">Arduino</button>
     <button class="sim-tool" id="btnZoom2d" type="button" title="Zoom a una zona: pulsa y arrastra un recuadro sobre la protoboard">Zoom</button>
@@ -233,6 +240,7 @@
     <button class="sim-tool" id="btnAddSwBank3" type="button" title="Añadir ocho interruptores de una vez (el banco de un contador de 4 bits)">×8</button>
     <button class="sim-tool" id="btnAddLed3" type="button">LED</button>
     <button class="sim-tool" id="btnAddServo3" type="button" title="Añadir un servo SG90 al lado de la placa">Servo</button>
+    <button class="sim-tool" id="btnAddSonar3" type="button" title="Añadir un sensor de ultrasonidos HC-SR04 al lado de la placa">Sonar</button>
     <button class="sim-tool" id="btnAddLedBank3" type="button" title="Añadir ocho LED de una vez">×8</button>
     <button class="sim-tool" id="btnAddUno3" type="button" title="Añadir un Arduino Uno debajo de la protoboard">Arduino</button>
     <button class="sim-tool" id="btnZoom3d" type="button" title="Zoom a una zona: pulsa y arrastra un recuadro sobre la protoboard">Zoom</button>

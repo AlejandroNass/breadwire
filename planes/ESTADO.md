@@ -88,6 +88,7 @@ no está en esta tabla.
 | **Interrupciones por pata**: la tabla va por número de interrupción y cada placa dice a qué pata mira (0 → D2 y 1 → D3 en el Uno; cualquier GPIO en el ESP32 y la Pico, con `digitalPinToInterrupt` devolviendo la pata) | `js/digital/arduino/runtime.js` | **`arduino-placa.test.js` 18** |
 | **La librería `Servo`** (29 oct, 06 · N-08): `#include <Servo.h>` ya no falta; `Servo brazo;` pide un mando al motor y `attach`/`write`/`writeMicroseconds`/`read`/`detach` se compilan contra él, con los topes del SG90 (544 µs = 0°, 2400 µs = 180°) | `js/digital/arduino/compiler.js`, `runtime.js` | **`servo.test.js` 11** |
 | **El servo SG90 en la placa**: pieza de tres patas en su columna, con el cuerno que gira con el ángulo que manda el sketch —de dónde sale: del `Servo` atado a la pata donde va la señal—, dibujada en el 2D y en el 3D | `js/digital/lab/engine.js`, `view2d.js`, `view3d.js`, `app.js`, `digital.html`, `css/digital.css` | **`t-servo` 10** |
+| **El sensor HC-SR04**: `pulseIn()` devuelve `distancia · 58` µs porque el sensor **contesta** (`io.pulse`), no porque se simule el pulso; pieza de cuatro patas con su deslizador de 2–400 cm, en el 2D y en el 3D | `js/digital/arduino/runtime.js`, `attach.js`, `lab/engine.js`, `view2d.js`, `view3d.js`, `app.js`, `digital.html` | **`sonar.test.js` 6 · `t-sonar` 13** |
 | **Pieza que se pasa de su hoja de datos**: anillo rojo y humo si supera el máximo absoluto, ámbar si pasa de lo recomendado, igual en el esquemático y en el 2D | `js/sim/limits.js`, `js/sim/schematic.js`, `js/sim/view2d.js` | **`limits.test.js` 12 · `t-brillo` 12** |
 | **Barra de la protoboard corta y con atajos**: una frase de 6 palabras (el detalle al `title`) y G/C/F/L en 2D, G/F/L en 3D, con su tecla en el tooltip | `js/protoboard/highlighting.js`, `main.js`, `configuration.js` | **`status-text.test.js` 7 · `t-atajos` 15** |
 | **Barra de la protoboard agrupada**: «Placa» (tamaño, nº de placas y rieles dentro), «Montaje» y «Editar»; 6 controles visibles a 1366 px en el 2D y 5 en el 3D, sin jerga | `js/protoboard/module-picker.js`, `configuration.js`, `css/theme.css` | **`t-barra` 22** |
@@ -218,7 +219,7 @@ dentro. Los planes 01, 02, 05 y **08** se borraron por cerrados (§5).
 | --- | --- | --- | --- |
 | **03** · PCBX, Tinkercad, Schematik | T1 galería pública · T4 clases · T5 insertar en otra web · R5 PCB de una cara | **4** | T1 ◑ · T4 ❌ · T5 ◑ (sólo decisión) · R5 ❌ |
 | **04** · el asistente | el banco con claves reales · B-11 cuota · B-10 WebLLM · B-12 más tipos de proyecto | **4** | banco (tuyo) · B-11 ◑ (cliente hecho; falta el secreto en Vercel) · B-10 ❌ · B-12 ❌ |
-| **06** · qué añadir | A: N-03 · B: N-08, N-12 · C: N-02, N-14, N-16 | **6** | 3 con el módulo ya escrito y sin conectar · 3 a largo plazo. **N-07 cerrada el 29 oct** (las tres placas se dibujan y las interrupciones van por pata) · **N-08 ◑**: el servo SG90 va de punta a punta, quedan seis piezas |
+| **06** · qué añadir | A: N-03 · B: N-08, N-12 · C: N-02, N-14, N-16 | **6** | 3 con el módulo ya escrito y sin conectar · 3 a largo plazo. **N-07 cerrada el 29 oct** (las tres placas se dibujan y las interrupciones van por pata) · **N-08 ◑**: el servo SG90 y el HC-SR04 van de punta a punta, quedan cinco piezas |
 | **07** · escalabilidad | E-01 carga · E-05 Supabase · E-06 partir `translator.js` · E-07 tipos | **4** | E-01 ◑ · E-05 ◑ (tuyo) · E-06 ◑ (el arnés hecho, falta el corte) · E-07 ◑ (decisión) |
 | **09** · interfaces | IF-02 esqueleto · IF-06 3D escaparate | **2** | IF-02 ❌ (toca las doce páginas) · IF-06 ◑ (la captura hecha; falta la transición de cámara, que es una decisión) |
 
@@ -420,6 +421,20 @@ no se pierde cobertura.
 ---
 
 ## 7. Registro de cambios
+
+- **2026-10-29 (mediodía)**: **el HC-SR04, con su deslizador (06 · N-08).**
+  `pulseIn()` devuelve `distancia · 58` µs, que es lo que mide el sensor de
+  verdad. El pulso no se simula —el motor es de 1 y 0—: el sensor **contesta**
+  a `io.pulse(pata)` y `pulseIn` duerme lo que dura el eco. Sin sensor sigue
+  midiendo de verdad y se queda en 0.
+  - Pieza de cuatro patas con sus dos transductores, en el 2D y en el 3D, y un
+    **deslizador** de 2–400 cm que aparece al pulsarla (sin grupo nuevo en la
+    tuerca).
+  - **Tres trampas del mismo tipo**: `netOf()` quiere el id y no el objeto (con
+    el objeto devuelve una red nueva en silencio), la pata del sketch hay que
+    pasarla por `mcuLabPin`, y el cuerpo del sensor no estaba en el camino de
+    `onPart`.
+  - **Pruebas**: `sonar.test.js` **6** · `t-sonar.cjs` **13**.
 
 - **2026-10-29 (mañana, 2)**: **el servo SG90, de punta a punta (06 · N-08).**
   La aceptación de la tarea era «un sketch con `Servo.write(90)` mueve el servo

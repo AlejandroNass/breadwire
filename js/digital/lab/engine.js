@@ -376,6 +376,16 @@ export function addLed(lab, name) {
   return comp;
 }
 
+/* Sensor de ultrasonidos HC-SR04 (plan 06 · N-08). Cuatro patas —1 VCC,
+   2 TRIG, 3 ECHO, 4 GND— y una distancia en centímetros que se mueve con un
+   deslizador. El eco dura 58 µs por centímetro: eso es lo que devuelve
+   `pulseIn()` cuando está cableado a su pata. */
+export function addSonar(lab, name) {
+  const comp = { id: nextId(lab, 'US'), kind: 'sonar', name: name || null, cm: 30 };
+  lab.comps.push(comp);
+  return comp;
+}
+
 /* Servo SG90 (plan 06 · N-08). Tres patas —1 GND, 2 V+, 3 señal— y un
    cuerno que gira. El pulso no se simula: lo que se guarda es el ángulo que
    manda el `Servo` del sketch, que es lo que la vista necesita. */
@@ -1208,9 +1218,10 @@ export function labToBoard(lab, values) {
   const leds = [];
   const displays = [];
   const servos = [];
+  const sonars = [];
   const terms = new Map();
   const points = new Map();
-  let swSlot = 0, ledSlot = 0, dsSlot = 0, svSlot = 0;
+  let swSlot = 0, ledSlot = 0, dsSlot = 0, svSlot = 0, soSlot = 0;
 
   /* Reparto de las tiras antes de recorrer nada: hace falta saber cuántas
      piezas hay en total para que el paso y las columnas salgan bien. */
@@ -1282,6 +1293,15 @@ export function labToBoard(lab, values) {
       leds.push(item);
       terms.set(c.id + ':1', { kind: 'part', part: 'led', comp: c.id, item });
       ledSlot++;
+    } else if (c.kind === 'sonar') {
+      /* Cuatro patas: 1 VCC, 2 TRIG, 3 ECHO, 4 GND. La distancia la pone el
+         alumno; el alto se reparte más abajo, debajo de los servos. */
+      const item = { comp: c.id, name: c.name || c.id, index: soSlot, cm: c.cm || 30, trig: lab.netOf ? lab.netOf(c.id, 2) : null, echo: lab.netOf ? lab.netOf(c.id, 3) : null };
+      sonars.push(item);
+      for (const p of [1, 2, 3, 4]) {
+        terms.set(c.id + ':' + p, { kind: 'part', part: 'sonar', comp: c.id, item, pin: p });
+      }
+      soSlot++;
     } else if (c.kind === 'servo') {
       /* Tres patas: 1 GND, 2 V+, 3 señal. El ángulo no sale de la red —el
          pulso no se simula— sino del `Servo` del sketch que esté atado a la
@@ -1354,6 +1374,10 @@ export function labToBoard(lab, values) {
     }
     mcus.push(item);
   }
+
+  /* Los sensores van debajo de los servos, en la misma columna: el alto se
+     sabe aquí, cuando ya están contadas las dos listas. */
+  sonars.forEach((sn, i) => { sn.y = 46 + (servos.length + i) * 56; });
 
   /* El ángulo de cada servo lo manda el sketch: se busca el `Servo` de cada
      micro que esté atado a una pata cuya red sea la de la señal del servo.
@@ -1447,6 +1471,7 @@ export function labToBoard(lab, values) {
     leds,
     displays,
     servos,
+    sonars,
     mcus,
     wires,
     buses,
