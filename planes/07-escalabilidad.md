@@ -56,6 +56,37 @@ propio IDE ya sabía decir «no se pudo cargar» si falla. Medido con las
 **≈3,3 MB a 2,2 MB**. Lo vigila `t-blocks`: comprueba que **no** está al cargar y
 que **sí** está al abrir el taller.
 
+**Hecho el 28 (noche): el paquete se minifica.** `build-deploy.js` pasa `js/`
+y `css/` por `esbuild` después de copiar y antes de calcular la versión (la
+versión tiene que salir de lo que se publica). **3 364 KB → 1 933 KB** en 188
+módulos y 14 hojas. Es opcional, como el ofuscador: si `esbuild` no está en el
+equipo, se publica sin minificar y el resumen lo dice.
+
+- **Trampa cobrada**: `esbuild` escapa a `\uXXXX` todo lo que no sea ASCII. Sin
+  `charset: 'utf8'`, `js/i18n-ja.js` pasaba de 234 KB a **327 KB** — minificar
+  lo hacía más grande. Con UTF-8 baja a 219 KB.
+- **Lo que se gana, medido en el paquete servido** (bytes decodificados de la
+  página y todos sus recursos): `index` 1 430 → **1 299 KB** · `home` 2 048 →
+  1 933 · `digital` 1 742 → 1 619 · `protoboard3d` 2 908 → 2 793 · `simulador`
+  1 176 → **1 055**.
+- **Lo que no se gana**: los diccionarios apenas se reducen (son cadenas, no
+  huecos) y `vendor/` no se toca. Siguen siendo el 30 % de cada página.
+- **La red que lo vigila**: `t-dist-pages.cjs` (24 ok) carga **las doce
+  páginas** del paquete y falla si alguna no responde 200, se queda sin título
+  o escribe un error en consola. Es lo que caza un minificador que rompe una
+  sola línea; las demás sondas de `dist/` miran una página a fondo y no verían
+  a las otras once.
+
+**Un hallazgo, y no es mío**: con la nube configurada, **todas** las páginas
+se descargan `vendor/supabase-js/supabase.mjs` (**218 KB**) al arrancar, porque
+`initTheme()` monta el bloque de cuenta y eso restaura la sesión. El propio
+`js/auth/client.js` dice en su cabecera que el SDK se pide «la primera vez que
+alguien pulsa Iniciar sesión», y con `config.js` vacío no se pide nunca — pero
+en producción las claves están puestas. Es el mayor ahorro suelto que queda en
+la portada y en el esquema: 218 KB para quien no tiene cuenta. Se arregla
+mostrando la cuenta desde lo guardado y pidiendo el SDK sólo al abrir el panel;
+es decisión de quien lleva `js/auth/`, así que aquí sólo queda medido.
+
 **Lo que queda, y por qué no se ha hecho hoy:**
 
 - **Por idioma** (lo más rentable): `js/i18n-ja.js` son **230 KB en todas las
@@ -66,10 +97,11 @@ que **sí** está al abrir el taller.
 - **Sacar el JS de `protoboard3d.html`** a `js/protoboard3d/*.js`.
 - **`protoboard3d.html` es la más pesada: 2,4 MB**, y 1,2 son `three.js` cargado
   de entrada. Se puede pedir después del primer pintado.
-- **Minificar** en `build-deploy.js` (hoy sólo se ofusca `translator.js`).
 - **Aceptación** (sigue pendiente): Lighthouse móvil ≥ 80 en `home.html` e
-  `index.html`; primera carga de `index.html` < 1 MB. Hoy `index.html` son
-  **1,4 MB** y no baja de 1 MB sin los diccionarios.
+  `index.html`; primera carga de `index.html` < 1 MB. Con la minificación,
+  `index.html` está en **1 299 KB**: los 300 que faltan son, casi enteros, los
+  diccionarios (405 KB) y el SDK de Supabase que se pide al arrancar (218 KB).
+  Sin tocar esas dos cosas, el objetivo no se alcanza.
 
 **Ojo**: toca las 12 páginas. Se hace **con el árbol commiteado** para poder
 volver atrás, y con `t-visual` en verde para saber si se ha movido algo.
@@ -190,6 +222,9 @@ tipar bien.
   contradecían (una daba E-01 como 🔴 y otra como ❌). Medidas actualizadas:
   `translator.js` 2 981 líneas / 128 KB, `protoboard3d.html` 3 218 / 164 KB,
   diccionarios 188 + 192 KB, `docs/PROYECTO.md` 571 líneas.
+- **2026-10-28 (noche, 3)**: **el paquete se minifica** (3 364 → 1 933 KB en
+  `js/` y `css/`), con `t-dist-pages` vigilando las doce páginas. Queda medido
+  el mayor ahorro suelto: 218 KB del SDK de Supabase en todas las páginas.
 - **2026-10-28 (noche, 2)**: **E-02 cerrada.** `css/` y `js/` a un año
   `immutable` con la versión del despliegue en la URL (610 referencias: HTML,
   módulos y la lista del service worker), y `t-cache` mide la segunda visita:

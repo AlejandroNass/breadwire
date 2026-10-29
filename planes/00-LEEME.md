@@ -84,7 +84,7 @@ abierto de cada uno está en `ESTADO.md` §5.
   exacta, literal. `DEFAULT_LANG = 'en'`. Lo vigila `tools/t-i18n-scan.cjs`.
 - Pruebas: `node tools/test.js` (**94 suites · 1 832 ok · 0 fallos · ~11 min**) y
   `--fast` (**91 · 1 822 · 96 s**). Sondas: `node tools/run-probes.cjs` (86
-  activas; `--dist` añade las 3 del paquete). Una sonda suelta se lanza con
+  activas; `--dist` añade las 4 del paquete). Una sonda suelta se lanza con
   `node tools/t-algo.cjs`, con el servidor en el 3000.
 - Reglas de la casa en `AGENTS.md`: copia en `backup/<fecha>-<motivo>/` antes
   de algo estructural; no borrar `.workbuddy-ai/`; **el árbol no lleva

@@ -33,7 +33,7 @@ manda el código y se anota.
 | --- | --- | --- |
 | Páginas | **12** | `ls *.html` |
 | Suites | **94 · 1 832 comprobaciones · 0 fallos** | `node tools/test.js` (~11 min; `modules` sola tarda ~7 min) |
-| Sondas de navegador | **86 activas** (+3 de `dist/`) · falla `t-visual` **sólo en la portada** (las seis pantallas de la app están a 0,00 % desde el 28) y `t-mobile` (un botón de 39 px de la **portada nueva**, que la otra mano tiene a medias) | `node tools/run-probes.cjs` (≈2 700 s) |
+| Sondas de navegador | **86 activas** (+4 de `dist/`) · falla `t-visual` **sólo en la portada** (las seis pantallas de la app están a 0,00 % desde el 28) y `t-mobile` (un botón de 39 px de la **portada nueva**, que la otra mano tiene a medias) | `node tools/run-probes.cjs` (≈2 750 s) |
 | Paquete publicado | **265 ficheros** | `find dist -type f \| wc -l` |
 | Integrados del entorno digital | **119** con símbolo propio | `LAB_CHIPS` |
 | Plantillas | **22**: 4 digitales + 18 de los otros entornos | `ejemplos/index.json`, `ejemplos/entornos.json` |
@@ -150,7 +150,7 @@ no está en esta tabla.
 | Qué | Dónde |
 | --- | --- |
 | Servidor de desarrollo sin dependencias | `tools/serve.js` (`PORT=3000 node tools/serve.js`) |
-| Paquete de publicación con ofuscación opcional, nube inyectada y **la versión del despliegue en las URLs** de `css/` y `js/` (`?v=bw-…`, lo que permite servirlas un año con `immutable`) | `tools/build-deploy.js`, `tools/asset-version.cjs` | **`t-cache` 7** (sonda de `dist/`) |
+| Paquete de publicación con ofuscación opcional, **minificación** de `js/` y `css/` (3 364 → 1 933 KB), nube inyectada y **la versión del despliegue en las URLs** de `css/` y `js/` (`?v=bw-…`, lo que permite servirlas un año con `immutable`) | `tools/build-deploy.js`, `tools/asset-version.cjs` | **`t-cache` 7 · `t-dist-pages` 24** (sondas de `dist/`) |
 | **Este documento se comprueba solo**: cada `*.test.js` y cada sonda que cita §1–§2 existe **y lo lanza un lanzador**, y lo que apuntan las dos tablas existe. Es el guardián de los tres huérfanos que aparecieron en dos noches | `tests/estado.test.js` | **`estado.test.js` 6** |
 | Lanzador de sondas que comprueba que el servidor del 3000 es de hoy | `tools/run-probes.cjs` |
 | Vigilancia de duplicados | `tools/dup-report.cjs --check` |
@@ -280,6 +280,7 @@ Lo que hoy está mal y se sabe. Comprobado, no supuesto.
 | **`t-visual` en rojo, pero sólo la portada (4 de 16)** | El 28 se miró qué era y **no era rasterizado**: las referencias eran del 26 y el diseño cambió de verdad —el acento pasó de coral a ámbar, que ya está en un commit, y el globo de misiones de IF-03 apareció en el esquema—. Las **seis pantallas de la app** se regeneraron y dan **0,00 % en dos pasadas seguidas**. Siguen rojas `home` y `home-menu` (×2 tamaños) porque la portada está en obras | Regenerar esas cuatro cuando aterrice la portada: `BW_VISUAL_UPDATE=1 BW_VISUAL_ONLY=home,home-menu node tools/t-visual.cjs`. Para mirar una sola pantalla, `BW_VISUAL_ONLY=index` |
 | **El disco del equipo llegó a 0 MB libres** (28 oct) | La batería completa pasó de 10 a 25 minutos sin cambiar una línea de código, `t-buttons-digital` parecía colgada y el propio asistente no podía escribir. Es el síntoma que ya avisaba `AGENTS.md` §7, pero por la puerta grande. Al cerrar esta foto quedan **4,1 GB libres** en `C:` | Mirar `df` **antes** de creer que un test se ha vuelto lento. Con 20 MB libres Chrome ya no arranca |
 | **1 034 líneas que nadie usa** (§2) | Están en el paquete publicado | Conectarlas o borrarlas. Las cuatro islas de `js/digital/` no las nombra ninguna página; de los ocho módulos, sólo tres los ejecuta una prueba |
+| **218 KB del SDK de Supabase en las doce páginas** | Medido el 28 en el paquete: `vendor/supabase-js/supabase.mjs` se descarga **al arrancar**, también para quien no tiene cuenta —`index.html` son 1 299 KB y 218 son esto—. `initTheme()` monta el bloque de cuenta y eso restaura la sesión. La cabecera de `js/auth/client.js` dice lo contrario («se pide la primera vez que alguien pulsa Iniciar sesión») y con `config.js` vacío es verdad, pero en producción las claves están puestas | Mostrar la cuenta desde lo guardado y pedir el SDK sólo al abrir el panel. Es de quien lleva `js/auth/`; aquí sólo queda medido |
 | **La interfaz sale en inglés por defecto** | `DEFAULT_LANG = 'en'`. Un alumno con el navegador limpio ve «Welcome to breadwire» | Decidir si el defecto pasa a `es`. Son `js/i18n.js` más el guion del `<head>` de las 12 páginas |
 | **`0002` sin aplicar** | `classes`, `class_members` y `reports` dan 404 `PGRST205` | Correr el SQL (§3.1) |
 | **La cuota por usuario del asistente no se ejerce** | El servidor verifica el token, pero el cliente no lo manda | `js/bot/` + `SUPABASE_JWT_SECRET` |
@@ -410,6 +411,18 @@ no se pierde cobertura.
 
 ## 7. Registro de cambios
 
+- **2026-10-28 (noche, 7)**: **el paquete se minifica: 3 364 → 1 933 KB.** E-01
+  tenía «minificar» en la lista desde el principio y ya está: `build-deploy.js`
+  pasa `js/` y `css/` por `esbuild` (opcional, como el ofuscador) después de
+  copiar y antes de calcular la versión. Medido en el paquete servido: `index`
+  1 430 → **1 299 KB** · `simulador` 1 176 → 1 055 · `protoboard3d` 2 908 →
+  2 793. **Trampa**: sin `charset: 'utf8'`, esbuild escapa el japonés a
+  `\uXXXX` y `js/i18n-ja.js` pasaba de 234 a 327 KB — minificar lo hacía más
+  grande. **La red**: `t-dist-pages.cjs` (24 ok) carga las doce páginas del
+  paquete y falla si alguna no da 200, se queda sin título o escribe un error
+  en consola; es lo que caza un minificador que rompe una línea. Y un hallazgo
+  que no es de esta tarea: **218 KB del SDK de Supabase en todas las páginas**,
+  porque la cuenta se monta al arrancar (§4).
 - **2026-10-28 (noche, 6)**: **este documento tiene quien lo vigile.**
   `tests/estado.test.js` (6 ok) lee §1 y §2 y comprueba que cada `*.test.js` y
   cada sonda que citan **existen y los lanza un lanzador**, y al revés: que lo

@@ -56,6 +56,11 @@ const path = require('path');
 let JavaScriptObfuscator = null;
 try { JavaScriptObfuscator = require('javascript-obfuscator'); } catch (_) { /* opcional */ }
 
+/* El minificador, igual: si está, se usa; si no, se publica sin minificar y
+   se dice. `--no-minify` lo apaga a mano para poder depurar el paquete. */
+let esbuild = null;
+try { esbuild = require('esbuild'); } catch (_) { /* opcional */ }
+
 const root = path.resolve(__dirname, '..');
 const dist = path.join(root, 'dist');
 
@@ -176,6 +181,51 @@ function pruneStale(rel = '') {
   });
 }
 
+/* --- Minificación (plan 07 · E-01) -------------------------------
+   Se minifica `js/` y `css/` del paquete, no del repositorio: el árbol que
+   se lee y se depura sigue siendo el de siempre. `sw.js` y `translator.js`
+   se quedan fuera —el primero porque el build le escribe la VERSION y la
+   lista CORE, y el segundo porque va ofuscado—, y `vendor/` también, que ya
+   viene minificado de fábrica.
+
+   Es opcional a propósito: si `esbuild` no está en el equipo, se publica sin
+   minificar y se dice en el resumen, igual que con el ofuscador. */
+function walkRel(dir, rel = '', out = []) {
+  for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+    const r = rel ? rel + '/' + e.name : e.name;
+    if (e.isDirectory()) walkRel(path.join(dir, e.name), r, out);
+    else out.push(r);
+  }
+  return out;
+}
+
+function minificar() {
+  const cuentas = { js: 0, css: 0, antes: 0, despues: 0 };
+  const errores = [];
+  for (const rel of walkRel(dist)) {
+    const esJs = rel.startsWith('js/') && rel.endsWith('.js');
+    const esCss = rel.startsWith('css/') && rel.endsWith('.css');
+    if (!esJs && !esCss) continue;
+    const abs = path.join(dist, rel.split('/').join(path.sep));
+    const antes = fs.readFileSync(abs, 'utf8');
+    try {
+      /* `charset: 'utf8'` no es un detalle: por defecto esbuild escapa todo lo
+         que no sea ASCII a `\uXXXX`, y el japonés de `js/i18n-ja.js` pasaba de
+         234 KB a 327 KB — minificar lo hacía **más grande**. */
+      const r = esbuild.transformSync(antes, esJs
+        ? { loader: 'js', format: 'esm', minify: true, target: 'es2020', charset: 'utf8' }
+        : { loader: 'css', minify: true, charset: 'utf8' });
+      cuentas.antes += Buffer.byteLength(antes);
+      cuentas.despues += Buffer.byteLength(r.code);
+      fs.writeFileSync(abs, r.code, 'utf8');
+      if (esJs) cuentas.js++; else cuentas.css++;
+    } catch (e) {
+      errores.push(rel + ': ' + (e && e.message));
+    }
+  }
+  return { cuentas, errores };
+}
+
 function main() {
   if (keep) {
     fs.mkdirSync(dist, { recursive: true });
@@ -273,6 +323,19 @@ function main() {
     process.exit(1);
   }
 
+  /* 2 quater) minificar, si hay minificador. Va **antes** de calcular la
+     versión: la versión tiene que salir del contenido que se publica. */
+  let minificado = null;
+  if (esbuild && !process.argv.includes('--no-minify')) {
+    const { cuentas, errores } = minificar();
+    if (errores.length) {
+      console.error('ERROR: no se pudo minificar ' + errores.length + ' archivo(s). Se aborta:');
+      errores.slice(0, 5).forEach(e => console.error('  ' + e));
+      process.exit(1);
+    }
+    minificado = cuentas;
+  }
+
   /* 3) la VERSION del service worker y la de los estáticos salen del
      contenido publicado: cualquier cambio en dist/ la sube sola, y quien
      tenga la app instalada recibe el JavaScript nuevo en la siguiente
@@ -308,6 +371,10 @@ function main() {
   console.log('  sw.js          VERSION = ' + swVersion + ' (del contenido publicado)');
   console.log('  estáticos      ' + (cuentas.html + cuentas.js + cuentas.sw) + ' referencias con ?v=' + V +
     '  (html ' + cuentas.html + ' · módulos ' + cuentas.js + ' · sw ' + cuentas.sw + ')');
+  console.log('  minificado     ' + (minificado
+    ? kb(minificado.antes) + ' → ' + kb(minificado.despues) +
+      '  (' + minificado.js + ' js · ' + minificado.css + ' css)'
+    : 'sin minificar (esbuild no está, o --no-minify)'));
   console.log('  grafo          ' + grafo.files.length + ' archivos alcanzados, ninguno falta');
   console.log('  nube           ' + cloud);
   console.log('  copiados       ' + FILES.concat(DIRS).join(', '));
