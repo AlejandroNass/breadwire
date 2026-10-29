@@ -145,6 +145,11 @@ const PROBES = [
   /* --- simulador analógico --- */
   { file: 't-sim-store.cjs' },
   { file: 't-sim-buttons.cjs', timeout: 480 },
+  { file: 't-555.cjs' },
+
+  /* `t-all-chips.cjs` **no** está en la tabla a propósito: no comprueba nada
+     del producto, monta los 119 integrados para sacar la captura del catálogo
+     y mirarla. Se lanza a mano cuando hace falta. */
 
   /* --- datos guardados: migración de patillaje (plan 02 · P0-04) --- */
   { file: 't-migrate.cjs' },
