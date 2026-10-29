@@ -1,7 +1,7 @@
 # Estado de breadwire
 
 Fecha: **29 de octubre de 2026** · Versión **1.0.0-beta.4** · último cierre con
-código: `0637c30` (N-07, las placas) · publicado en
+código: `29b410e` (el servo) · publicado en
 <https://breadwire-beta.vercel.app>
 
 **Este es el documento de referencia del proyecto.** Dice qué está hecho y con
