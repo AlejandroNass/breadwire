@@ -813,8 +813,10 @@ export function createView2d(svg, opts = {}) {
     const analogs = board.analogs || [];
     /* Los servos, los sensores y los módulos analógicos van en una columna
        propia a la derecha de los LED, y son más anchos que la tira: el
-       lienzo tiene que darles sitio o el último queda cortado por el borde. */
-    const extraR = (servos.length || sonars.length || analogs.length) ? 70 : 0;
+       lienzo tiene que darles sitio o el último queda cortado por el borde.
+       El rótulo va centrado en la pieza y es más ancho que ella («DHT1 ·
+       24 °C · 50 %»), así que el margen tiene que cubrirlo entero. */
+    const extraR = (servos.length || sonars.length || analogs.length) ? 100 : 0;
     const W = STRIP_L + boardW + STRIP_R + extraR;
     /* El lienzo tiene que dar cabida a la tira entera: con ocho
        interruptores y ocho LED la columna pasa de la placa y antes se
