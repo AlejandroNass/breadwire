@@ -33,7 +33,7 @@ manda el código y se anota.
 | --- | --- | --- |
 | Páginas | **12** | `ls *.html` |
 | Suites | **93 · 1 826 comprobaciones · 0 fallos** | `node tools/test.js` (~11 min; `modules` sola tarda ~7 min) |
-| Sondas de navegador | **86 activas** (+2 de `dist/`) · falla `t-visual` **sólo en la portada** (las seis pantallas de la app están a 0,00 % desde el 28) y `t-mobile` (un botón de 39 px de la **portada nueva**, que la otra mano tiene a medias) | `node tools/run-probes.cjs` (≈2 650 s) |
+| Sondas de navegador | **86 activas** (+3 de `dist/`) · falla `t-visual` **sólo en la portada** (las seis pantallas de la app están a 0,00 % desde el 28) y `t-mobile` (un botón de 39 px de la **portada nueva**, que la otra mano tiene a medias) | `node tools/run-probes.cjs` (≈2 700 s) |
 | Paquete publicado | **265 ficheros** | `find dist -type f \| wc -l` |
 | Integrados del entorno digital | **119** con símbolo propio | `LAB_CHIPS` |
 | Plantillas | **22**: 4 digitales + 18 de los otros entornos | `ejemplos/index.json`, `ejemplos/entornos.json` |
@@ -150,7 +150,7 @@ no está en esta tabla.
 | Qué | Dónde |
 | --- | --- |
 | Servidor de desarrollo sin dependencias | `tools/serve.js` (`PORT=3000 node tools/serve.js`) |
-| Paquete de publicación con ofuscación opcional y nube inyectada | `tools/build-deploy.js` |
+| Paquete de publicación con ofuscación opcional, nube inyectada y **la versión del despliegue en las URLs** de `css/` y `js/` (`?v=bw-…`, lo que permite servirlas un año con `immutable`) | `tools/build-deploy.js`, `tools/asset-version.cjs` | **`t-cache` 7** (sonda de `dist/`) |
 | Lanzador de sondas que comprueba que el servidor del 3000 es de hoy | `tools/run-probes.cjs` |
 | Vigilancia de duplicados | `tools/dup-report.cjs --check` |
 | Reglas de la casa (cabecera = marca + tuerca, no decir de dónde salió el material, copia antes de algo estructural) | `AGENTS.md` |
@@ -200,7 +200,7 @@ micro; `arduino.test.js` 30). Y `js/embed.js` lo importan `js/sim/app.js` y
 
 ## 3. Lo que falta
 
-### 3.0 El mapa: 22 tareas en cinco planes
+### 3.0 El mapa: 21 tareas en cinco planes
 
 Sólo quedan **cinco ficheros de plan vivos**, y esto es todo lo que tienen
 dentro. Los planes 01, 02, 05 y **08** se borraron por cerrados (§5).
@@ -210,7 +210,7 @@ dentro. Los planes 01, 02, 05 y **08** se borraron por cerrados (§5).
 | **03** · PCBX, Tinkercad, Schematik | T1 galería pública · T4 clases · T5 insertar en otra web · R5 PCB de una cara | **4** | T1 ◑ · T4 ❌ · T5 ◑ (sólo decisión) · R5 ❌ |
 | **04** · el asistente | el banco con claves reales · B-11 cuota · B-10 WebLLM · B-12 más tipos de proyecto | **4** | banco (tuyo) · B-11 ◑ (cliente hecho; falta el secreto en Vercel) · B-10 ❌ · B-12 ❌ |
 | **06** · qué añadir | A: N-03 · B: N-07, N-08, N-12 · C: N-02, N-14, N-16 | **7** | 3 con el módulo ya escrito y sin conectar · N-07 ◑ (selector hecho, falta dibujar la placa) · 3 a largo plazo |
-| **07** · escalabilidad | E-01 carga · E-02 caché · E-05 Supabase · E-06 partir `translator.js` · E-07 tipos | **5** | E-01 🔴 · E-02 ◑ · E-05 ◑ (tuyo) · E-06 ❌ · E-07 ◑ (decisión) |
+| **07** · escalabilidad | E-01 carga · E-05 Supabase · E-06 partir `translator.js` · E-07 tipos | **4** | E-01 ◑ · E-05 ◑ (tuyo) · E-06 ◑ (el arnés hecho, falta el corte) · E-07 ◑ (decisión) |
 | **09** · interfaces | IF-02 esqueleto · IF-06 3D escaparate | **2** | IF-02 ❌ (toca las doce páginas) · IF-06 ◑ (la captura hecha; falta la transición de cámara, que es una decisión) |
 
 **Lo que más se nota y menos cuesta** ya está hecho: cayeron el **depurador**
@@ -409,6 +409,20 @@ no se pierde cobertura.
 
 ## 7. Registro de cambios
 
+- **2026-10-28 (noche, 5)**: **E-02 cerrada: `css/` y `js/` a un año, sin
+  quedarse pegados.** `immutable` sin versión en la URL es una trampa —deja el
+  archivo viejo un año—, así que el build escribe la versión del despliegue (la
+  misma del service worker) en **610 referencias**: HTML, módulos (`from`,
+  `import()`, `new URL(...)`) y la lista `CORE` del worker. **Una sola versión
+  para todo**, no un hash por archivo: con hash por archivo hay que subir el del
+  padre cada vez que cambia un hijo, o el padre cacheado sigue pidiendo el hijo
+  viejo. **`vendor/` se queda en una semana** porque su importmap mapea un
+  **prefijo** (`three/addons/`) y un prefijo no admite `?v=`. El build **aborta**
+  si una referencia versionada apunta a un archivo que no está, y la sonda nueva
+  **`t-cache`** (7 ok, de `dist/`) lo mide contando peticiones en el servidor:
+  segunda visita, **0 archivos** de `css/` y `js/`. Trampa cobrada: bloquear el
+  service worker con `context.route` apaga la caché HTTP del contexto entero y
+  la prueba mediría cero siempre.
 - **2026-10-28 (noche, 4)**: **la sonda del 555 llevaba dos días sin lanzarse.**
   `tools/t-555.cjs` existía, pasaba (**29 ok** en 25 s) y §1.1 la citaba como
   prueba de N-17, pero **no estaba en la tabla de `tools/run-probes.cjs`**: la

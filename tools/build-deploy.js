@@ -273,19 +273,41 @@ function main() {
     process.exit(1);
   }
 
-  /* 3) la VERSION del service worker sale del contenido publicado:
-     cualquier cambio en dist/ la sube sola, y quien tenga la app
-     instalada recibe el JavaScript nuevo en la siguiente visita, sin
-     que nadie tenga que acordarse de editar sw.js (revisión 26 oct,
-     plan 06 · N-15). */
+  /* 3) la VERSION del service worker y la de los estáticos salen del
+     contenido publicado: cualquier cambio en dist/ la sube sola, y quien
+     tenga la app instalada recibe el JavaScript nuevo en la siguiente
+     visita, sin que nadie tenga que acordarse de editar sw.js (revisión
+     26 oct, plan 06 · N-15).
+
+     La misma versión se escribe en las URLs de `css/` y `js/` (`?v=bw-…`),
+     porque esas dos carpetas se sirven con `immutable` y un año de caché
+     (plan 07 · E-02): sin la marca, un archivo cambiado seguiría pegado en
+     el navegador de quien ya lo visitó. Una sola versión para todo el
+     despliegue, no un hash por archivo: con hash por archivo habría que
+     subir el del padre cada vez que cambia un hijo, o el padre cacheado
+     seguiría pidiendo el hijo viejo. */
   const swv = require('./sw-version.cjs');
-  const swVersion = swv.stamp(path.join(dist, 'sw.js'), swv.deriveVersion(dist));
+  const V = swv.deriveVersion(dist);
+
+  const av = require('./asset-version.cjs');
+  const cuentas = av.versionAssets(dist, V);
+  const check = av.checkAssets(dist);
+  if (check.rotas.length) {
+    console.error('ERROR: ' + check.rotas.length + ' referencia(s) versionada(s) apuntan a un archivo que no está. ' +
+      'Se aborta: en el navegador serían un 404 y la página se quedaría sin JavaScript.');
+    check.rotas.slice(0, 8).forEach(r => console.error('  ' + r.rel + '  →  ' + r.url + '  (falta ' + r.destino + ')'));
+    process.exit(1);
+  }
+
+  const swVersion = swv.stamp(path.join(dist, 'sw.js'), V);
 
   const kb = n => (n / 1024).toFixed(1) + ' KB';
   console.log('dist/ listo  (perfil: ' + perfil + (keep ? ', sin vaciar' : '') + ')');
   console.log('  translator.js  ' + kb(Buffer.byteLength(original)) + '  →  ' +
     kb(Buffer.byteLength(published)) + (noObfuscate ? '  (sin ofuscar)' : '  (ofuscado)'));
   console.log('  sw.js          VERSION = ' + swVersion + ' (del contenido publicado)');
+  console.log('  estáticos      ' + (cuentas.html + cuentas.js + cuentas.sw) + ' referencias con ?v=' + V +
+    '  (html ' + cuentas.html + ' · módulos ' + cuentas.js + ' · sw ' + cuentas.sw + ')');
   console.log('  grafo          ' + grafo.files.length + ' archivos alcanzados, ninguno falta');
   console.log('  nube           ' + cloud);
   console.log('  copiados       ' + FILES.concat(DIRS).join(', '));

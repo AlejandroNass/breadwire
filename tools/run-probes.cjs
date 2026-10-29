@@ -162,7 +162,10 @@ const PROBES = [
 
   /* --- el paquete publicado (necesitan --dist) --- */
   { file: 't-dist-lab.cjs', dist: true },
-  { file: 't-dist-extra.cjs', dist: true }
+  { file: 't-dist-extra.cjs', dist: true },
+  /* Se sirve `dist/` ella misma, con las cabeceras de `vercel.json`: la
+     caché de un año sólo se puede medir con las cabeceras de verdad. */
+  { file: 't-cache.cjs', dist: true }
 ];
 
 const args = process.argv.slice(2);

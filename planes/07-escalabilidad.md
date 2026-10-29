@@ -7,7 +7,9 @@ límites: `api/_lib/store.js`), **E-08** (fuera `eval`: CSP estricta en 11 de 12
 páginas) y **E-09** (documentación a dieta: `docs/PROYECTO.md` de 3 253 a 571
 líneas).
 
-Quedan cinco: **E-01, E-02, E-05, E-06 y E-07**.
+Quedan cuatro: **E-01, E-05, E-06 y E-07**. **E-02 se cerró el 28 oct** (caché
+de un año con las URLs versionadas) y su sección se queda porque cuenta la
+excepción de `vendor/` y la trampa que se cobró la prueba.
 
 ---
 
@@ -74,17 +76,44 @@ volver atrás, y con `t-visual` en verde para saber si se ha movido algo.
 
 ## E-02 · Caché agresiva
 
-**Estado: ◑.** Lo que hay en `vercel.json`: páginas `max-age=0,
-must-revalidate`; `css/`, `js/`, `ejemplos/` una hora + un día sirviendo
-mientras se renueva; `img/`, `icons/`, `vendor/` una semana; `/sw.js`
-`no-cache` con `Service-Worker-Allowed: /`; `/api/` `no-store`.
+**Estado: ✅ cerrado el 28 de octubre de 2026** (con una excepción razonada:
+`vendor/`, abajo).
 
-**Falta**: `max-age=31536000, immutable` para `vendor/`, `css/` y `js/`, que
-exige **nombre versionado** (hash en el nombre o `?v=<commit>` que inserte
-`build-deploy.js`). Sin eso, `immutable` deja versiones viejas pegadas.
+Lo que ya había en `vercel.json`: páginas `max-age=0, must-revalidate`;
+`img/`, `icons/`, `vendor/` una semana; `/sw.js` `no-cache` con
+`Service-Worker-Allowed: /`; `/api/` `no-store`.
 
-**Aceptación**: segunda visita = 0 bytes de `css/`, `js/` y `vendor/`
-(comprobado en la pestaña Red).
+**Lo que se hizo.** `css/` y `js/` pasan a `max-age=31536000, immutable`, y para
+que eso sea seguro —sin eso, `immutable` deja la versión vieja pegada un año—
+`tools/build-deploy.js` escribe la versión del despliegue en las URLs:
+
+- **Una sola versión para todo** (`?v=bw-…`, la misma que ya llevaba el service
+  worker, sacada del contenido publicado), **no un hash por archivo**. Con hash
+  por archivo hay que subir el del padre cada vez que cambia un hijo, o el padre
+  cacheado sigue pidiendo el hijo viejo: eso es un grafo de hashes y aquí no
+  hace falta.
+- Se versionan **610 referencias**: el HTML (`src=`/`href=`), los módulos
+  (`from './x.js'`, `import('./x.js')` y `new URL('./x.js', import.meta.url)`,
+  que es como se piden el Worker de «más fácil» y los catálogos JSON) y la lista
+  `CORE` del service worker, para que su precarga pida lo mismo que las páginas.
+- **El build aborta** si alguna referencia versionada apunta a un archivo que no
+  está: un `?v=` mal puesto no da error al construir, da un 404 en el navegador
+  y deja la página sin JavaScript.
+- **`vendor/` se queda como estaba** (una semana). Su `importmap` mapea un
+  **prefijo** (`three/addons/` → `./vendor/three/addons/`) y un prefijo no
+  admite `?v=`: se versionaría la mitad y quedaría peor. Además su versión está
+  fijada y no cambia entre despliegues.
+
+**Prueba**: `tools/t-cache.cjs` (7 ok, 11 s, sonda de `dist/`). Sirve `dist/`
+**con las cabeceras de `vercel.json`** —el servidor de desarrollo no las pone y
+la prueba no mediría nada— y cuenta las peticiones en el servidor, no en el
+navegador: la segunda visita pide **0 archivos** de `css/` y `js/` y sí revalida
+el HTML. Ojo, trampa cobrada: bloquear el service worker con `context.route`
+apaga la caché HTTP del contexto entero y la sonda mediría cero siempre; se
+anula el registro del worker en la página.
+
+**Aceptación**: cumplida para `css/` y `js/` (0 peticiones en la segunda
+visita); `vendor/` sigue en una semana, que es lo que permite su importmap.
 
 ## E-05 · Supabase en serio
 
@@ -161,6 +190,11 @@ tipar bien.
   contradecían (una daba E-01 como 🔴 y otra como ❌). Medidas actualizadas:
   `translator.js` 2 981 líneas / 128 KB, `protoboard3d.html` 3 218 / 164 KB,
   diccionarios 188 + 192 KB, `docs/PROYECTO.md` 571 líneas.
+- **2026-10-28 (noche, 2)**: **E-02 cerrada.** `css/` y `js/` a un año
+  `immutable` con la versión del despliegue en la URL (610 referencias: HTML,
+  módulos y la lista del service worker), y `t-cache` mide la segunda visita:
+  0 peticiones. `vendor/` se queda en una semana porque su importmap es un
+  prefijo y no admite `?v=`.
 - **2026-10-28 (noche)**: **E-06 deja de estar bloqueada.** El traductor está
   congelado en 60 casos (`translator-golden.test.js`, 61 s, marcada `slow`) con
   las opciones de la app, y la red se probó **en rojo a propósito** desactivando
