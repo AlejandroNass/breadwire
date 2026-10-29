@@ -33,7 +33,7 @@ manda el código y se anota.
 | --- | --- | --- |
 | Páginas | **12** | `ls *.html` |
 | Suites | **94 · 1 832 comprobaciones · 0 fallos** | `node tools/test.js` (~11 min; `modules` sola tarda ~7 min) |
-| Sondas de navegador | **86 activas** (+4 de `dist/`) · falla `t-visual` **sólo en la portada** (las seis pantallas de la app están a 0,00 % desde el 28) y `t-mobile` (un botón de 39 px de la **portada nueva**, que la otra mano tiene a medias) | `node tools/run-probes.cjs` (≈2 750 s) |
+| Sondas de navegador | **86 activas** (+4 de `dist/`) · última pasada completa el 28: **87/90 en verde, 1 127 comprobaciones, 3 458 s** · quedan dos rojos y los dos son la portada nueva: `t-visual` (sólo `home` y `home-menu`, las seis pantallas de la app están a 0,00 %) y `t-mobile` | `node tools/run-probes.cjs --dist` (≈58 min) |
 | Paquete publicado | **265 ficheros** | `find dist -type f \| wc -l` |
 | Integrados del entorno digital | **119** con símbolo propio | `LAB_CHIPS` |
 | Plantillas | **22**: 4 digitales + 18 de los otros entornos | `ejemplos/index.json`, `ejemplos/entornos.json` |
@@ -412,6 +412,15 @@ no se pierde cobertura.
 
 ## 7. Registro de cambios
 
+- **2026-10-28 (noche, 9)**: **pasada completa de sondas: 87/90 · 1 127
+  comprobaciones · 3 458 s**, y un rojo que el documento no sabía:
+  **`t-pwa` fallaba desde el rediseño de la portada**, pero no por la PWA. La
+  sonda exigía que `#lndTitle` dijera literalmente «breadwire»; la portada
+  nueva lo cambió por una frase y la sonda lo denunciaba como si la página no
+  abriera sin conexión —abría—. Ahora comprueba que el héroe está, tiene texto
+  y la portada lleva su `#lndBg`: la PWA en verde (6 ok) y la copia libre de
+  ataduras. Quedan dos rojos, los dos de la portada en obras: `t-visual` (sólo
+  `home` y `home-menu`) y `t-mobile`.
 - **2026-10-28 (noche, 8)**: **la minificación llega a producción.**
   `vercel.json` estrena `installCommand` (`npm i --no-save esbuild`): Vercel
   instala el minificador en el build y el sitio publicado deja de servir el

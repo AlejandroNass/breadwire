@@ -44,14 +44,20 @@ const check = (name, cond, extra = '') => {
   const controlled = await page.evaluate(() => !!(navigator.serviceWorker && navigator.serviceWorker.controller));
   check('la página queda controlada por el worker', controlled);
 
-  /* Sin red: la portada tiene que salir de la caché. */
+  /* Sin red: la portada tiene que salir de la caché.
+     Se comprueba que el **héroe de la portada** está y tiene texto, no que
+     diga una frase concreta: hasta el 28 oct el `#lndTitle` era la palabra
+     «breadwire» y la portada nueva lo cambió por una frase. Atarse a la copia
+     hacía que la sonda denunciara un rediseño como si fuera un fallo de la
+     PWA; lo que importa es que la página salga de la caché y sea la portada. */
   await context.setOffline(true);
   await page.reload({ waitUntil: 'domcontentloaded', timeout: 20000 }).catch(() => {});
-  const title = await page.evaluate(() => {
+  const portada = await page.evaluate(() => {
     const el = document.getElementById('lndTitle');
-    return el ? el.textContent.trim() : '';
-  }).catch(() => '');
-  check('la portada abre sin conexión', title === 'breadwire', 'titulo="' + title + '"');
+    return { hay: !!el, texto: el ? el.textContent.trim() : '', marca: !!document.getElementById('lndBg') };
+  }).catch(() => ({ hay: false, texto: '', marca: false }));
+  check('la portada abre sin conexión', portada.hay && portada.texto.length > 0 && portada.marca,
+    'titulo="' + portada.texto.slice(0, 40) + '"' + (portada.marca ? '' : ' · sin #lndBg'));
   await context.setOffline(false);
 
   console.log('');
