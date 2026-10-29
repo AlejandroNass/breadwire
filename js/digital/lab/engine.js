@@ -21,7 +21,8 @@
 
 import { LAB_CHIPS } from './catalog.js';
 import { CHIPS, chipForGate } from '../gates.js';
-import { buildBoard, pinHole, MAX_BANDS, BOARD, boardSize, stripSlots, UNO_PIN_COUNT, unoXY } from '../board.js';
+import { buildBoard, pinHole, MAX_BANDS, BOARD, boardSize, stripSlots, UNO_PIN_COUNT, MCU_IO_PINS, mcuXY } from '../board.js';
+import { getBoard } from '../arduino/boards.js';
 import {
   LIB_DEFS, libPins, libState, resetLibState, evalLib, nextLib, isSequential, edgeOf,
   isAstable, toggleTimer, defaultParams, clockTiming, clockPhaseStart
@@ -1298,19 +1299,28 @@ export function labToBoard(lab, values) {
     .map(c => (c.band || 0) + 1));
   for (const c of lab.comps) {
     if (c.kind !== 'mcu') continue;
-    const o = unoXY(mcus.length, bandsNow);
+    const o = mcuXY(mcus, mcus.length, bandsNow);
     const m = c._mcu || null;
     const level = {};
     for (let p = 1; p <= UNO_PIN_COUNT; p++) {
       const net = lab.netOf ? lab.netOf(c.id, p) : null;
       level[p] = net === 'VCC' ? 1 : net && values && values.has(net) ? (values.get(net) ? 1 : 0) : 0;
     }
+    /* La placa que se dibuja. Va en la PIEZA (`comp.board`, como el sketch),
+       así que viaja con el montaje y la vista sabe qué enseñar sin preguntar
+       al IDE. Sin elegir, el Uno, que es lo que había antes. */
+    const boardId = c.board || 'uno';
+    /* LED de la placa: el que dice `LED_BUILTIN` en su núcleo, que es D13 en
+       el Uno, GPIO 2 en el ESP32 y GPIO 25 en la Pico. Se busca su PATA
+       (pin del núcleo + 1). Si cae fuera de las 20 que saca la pieza —la
+       Pico—, no hay LED de placa que encender y no se inventa uno. */
+    const ledPad = getBoard(boardId).constants.LED_BUILTIN + 1;
     const item = {
       comp: c.id, name: c.name || c.id, index: mcus.length, x: o.x, y: o.y,
+      board: boardId,
       level,
-      /* LED de la placa. L está en D13 a través de un búfer: se enciende
-         con el nivel de la pata, sea quien sea el que la mueva. */
-      ledL: !!level[14],
+      ledL: ledPad <= MCU_IO_PINS && !!level[ledPad],
+      ledPad: ledPad <= MCU_IO_PINS ? ledPad : 0,
       ledTx: !!(m && m.txBlink > m.vt),
       ledOn: true,
       state: m ? m.state : 'stopped',

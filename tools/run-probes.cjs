@@ -130,6 +130,7 @@ const PROBES = [
   { file: 't-arduino.cjs' },
   { file: 't-debug.cjs' },
   { file: 't-placa.cjs' },
+  { file: 't-placa-dibujo.cjs' },
   { file: 't-versions.cjs' },
   { file: 't-wokwi.cjs' },
   { file: 't-lessons.cjs' },

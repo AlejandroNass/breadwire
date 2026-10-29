@@ -32,7 +32,7 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 import { setupRenderer, addStudio, aimKey, createAnimator, haloTexture, ease } from '../three-look.js';
 import { BOARD, boardSize, bandOffset, holeXY, railXY, pinHole, netPalette,
   DISPLAY, displayXY, displayPinXY, SEG_LINES, stripBottom,
-  UNO, unoPinXY, unoBottom } from './board.js';
+  UNO, unoPinXY, mcuPiece, mcuBottom } from './board.js';
 import { chipDef } from './lab/engine.js';
 
 const P = BOARD.pitch;
@@ -524,6 +524,9 @@ export function createView3d(canvas, opts = {}) {
     capCan: new THREE.MeshStandardMaterial({ color: 0x1d2b4a, roughness: 0.4, metalness: 0.4 }),
     tip: new THREE.MeshStandardMaterial({ color: 0xd8d2c4, roughness: 0.25, metalness: 0.95 }),
     ledOff: new THREE.MeshStandardMaterial({ color: 0x7a6a40, roughness: 0.5 }),
+    /* El DevKit es negro y la Pico verde oscuro; el Uno tiene el suyo. */
+    pcbBlack: new THREE.MeshStandardMaterial({ color: 0x1a1a1a, roughness: 0.65, metalness: 0.05 }),
+    pcbGreen: new THREE.MeshStandardMaterial({ color: 0x0d4a2f, roughness: 0.6, metalness: 0.05 }),
     ledAmber: new THREE.MeshStandardMaterial({ color: 0xffb020, emissive: 0xff9a00, emissiveIntensity: 2.2, roughness: 0.4 }),
     ledGreen: new THREE.MeshStandardMaterial({ color: 0x3ddc6a, emissive: 0x22c55e, emissiveIntensity: 2.0, roughness: 0.4 })
   };
@@ -535,6 +538,8 @@ export function createView3d(canvas, opts = {}) {
      a `disposeTree` qué texturas NO debe destruir. */
   const chipTexCache = new Map();
   const labelTexCache = new Map();
+  /* Serigrafía de las placas de pie (ESP32 y Pico): una por placa. */
+  const tallSilkCache = new Map();
   let boardTex = null;
   let boardTexKey = '';
 
@@ -572,6 +577,7 @@ export function createView3d(canvas, opts = {}) {
 
   function keepTextures() {
     const keep = new Set(chipTexCache.values());
+    for (const t of tallSilkCache.values()) keep.add(t);
     for (const t of labelTexCache.values()) keep.add(t);
     if (boardTex) keep.add(boardTex);
     return keep;
@@ -1210,7 +1216,10 @@ export function createView3d(canvas, opts = {}) {
     for (const d of board.displays || []) root.add(buildDisplay(d));
 
     /* --- Arduino Uno --- */
-    for (const m of board.mcus || []) root.add(buildUno(m, highlightNet));
+    for (const m of board.mcus || []) {
+      const pc = mcuPiece(m.board);
+      root.add(pc.outline === 'tall' ? buildModule(pc, m, highlightNet) : buildUno(m, highlightNet));
+    }
 
     /* La cámara SÓLO se reencuadra cuando cambia el tamaño del montaje.
        Antes se hacía en cada `render()`, y como arrastrar un integrado
@@ -1689,6 +1698,178 @@ export function createView3d(canvas, opts = {}) {
     }
 
     g.add(flatLabel(item.name || '', UNO.w / 2, UNO.h + 14, 80, 12, INK, 9, 0.4));
+    return g;
+  }
+
+  /* ---------- ESP32 y Pico ----------
+     La misma pieza (26 patas) que el Uno, dibujada como la placa que es:
+     circuito negro o verde, el módulo con su antena, el USB, los botones y
+     el chip. Las cotas salen de `mcuPiece` —las mismas que usa el 2D—, así
+     que cada pata cae en el mismo sitio en las dos vistas. */
+  function tallShape(pc) {
+    const w = pc.w, h = pc.h, r = 8;
+    const sh = new THREE.Shape();
+    sh.moveTo(r, 0);
+    sh.lineTo(w - r, 0);
+    sh.quadraticCurveTo(w, 0, w, r);
+    sh.lineTo(w, h - r);
+    sh.quadraticCurveTo(w, h, w - r, h);
+    sh.lineTo(r, h);
+    sh.quadraticCurveTo(0, h, 0, h - r);
+    sh.lineTo(0, r);
+    sh.quadraticCurveTo(0, 0, r, 0);
+    return sh;
+  }
+
+  function tallSilk(pc) {
+    if (tallSilkCache.has(pc.id)) return tallSilkCache.get(pc.id);
+    const { cv, ctx } = makeCanvas(pc.w, pc.h, 4);
+    ctx.clearRect(0, 0, pc.w, pc.h);
+    ctx.fillStyle = '#eef4f6';
+    ctx.textBaseline = 'middle';
+    ctx.textAlign = 'center';
+    ctx.font = '800 15px system-ui, sans-serif';
+    ctx.fillText(pc.title, pc.silk.title.x, pc.silk.title.y);
+    ctx.font = `700 7px ${MONO}`;
+    ctx.fillText(pc.mcuLabel, pc.silk.mcu.x, pc.silk.mcu.y);
+    /* Cada pata se rotula por dentro de la placa, como en el 2D. */
+    ctx.font = `600 5.5px ${MONO}`;
+    for (const p of pc.pins) {
+      const left = p.x < pc.w / 2;
+      ctx.textAlign = left ? 'left' : 'right';
+      ctx.fillText(p.label, p.x + (left ? 8 : -8), p.y + 2);
+    }
+    ctx.textAlign = 'center';
+    ctx.font = '600 5px system-ui, sans-serif';
+    for (const o of pc.parts) {
+      if (o.kind === 'button' && o.label) ctx.fillText(o.label, o.x + o.w / 2, o.y + o.h + 10);
+    }
+    const tex = textureOf(cv);
+    tallSilkCache.set(pc.id, tex);
+    return tex;
+  }
+
+  function buildModule(pc, item, hlNet) {
+    const g = new THREE.Group();
+    g.position.set(item.x, 0, item.y);
+
+    const pcbGeo = new THREE.ExtrudeGeometry(tallShape(pc), { depth: 9.4, bevelEnabled: false });
+    pcbGeo.rotateX(Math.PI / 2);
+    const pcb = new THREE.Mesh(pcbGeo, pc.id === 'pico' ? matX.pcbGreen : matX.pcbBlack);
+    pcb.position.y = UNO_TOP;
+    pcb.castShadow = true;
+    pcb.receiveShadow = true;
+    pcb.userData.mcu = item.comp;
+    g.add(pcb);
+    mcuMeshes.push(pcb);
+
+    const silk = new THREE.Mesh(new THREE.PlaneGeometry(pc.w, pc.h),
+      new THREE.MeshBasicMaterial({ map: tallSilk(pc), transparent: true, depthWrite: false }));
+    silk.rotation.x = -Math.PI / 2;
+    silk.position.set(pc.w / 2, UNO_TOP + 0.08, pc.h / 2);
+    g.add(silk);
+
+    const box = (o, hgt, material, y0 = UNO_TOP) => {
+      const m = new THREE.Mesh(new THREE.BoxGeometry(o.w, hgt, o.h), material);
+      m.position.set(o.x + o.w / 2, y0 + hgt / 2, o.y + o.h / 2);
+      m.castShadow = true;
+      m.userData.mcu = item.comp;
+      g.add(m);
+      mcuMeshes.push(m);
+      return m;
+    };
+    /* Cara rotulada encima de una caja (el módulo, el RP2040). */
+    const face = (o, y, text, color, size) => {
+      const f = new THREE.Mesh(new THREE.PlaneGeometry(o.w * 0.78, o.h * 0.5),
+        new THREE.MeshBasicMaterial({
+          map: cachedLabelTex(text, o.w * 0.78, o.h * 0.5, color, size), transparent: true, depthWrite: false
+        }));
+      f.rotation.x = -Math.PI / 2;
+      f.position.set(o.x + o.w / 2, y, o.y + o.h / 2);
+      g.add(f);
+    };
+
+    for (const o of pc.parts) {
+      if (o.kind === 'module') {
+        box(o, 26, matX.metal);
+        /* La antena: la tira de arriba del módulo, en negro. */
+        box({ x: o.x + 14, y: o.y + 10, w: o.w - 28, h: 30 }, 5, matX.black, UNO_TOP + 26);
+        face({ ...o, h: o.h - 70 }, UNO_TOP + 26.1, pc.mcuLabel, '#2b2f33', 8);
+      } else if (o.kind === 'usb') {
+        box(o, 38, matX.metal);
+      } else if (o.kind === 'chip') {
+        box(o, 12, matX.black);
+        if (o.label) face(o, UNO_TOP + 12.1, o.label, '#8f9aa3', 6);
+      } else if (o.kind === 'reg') {
+        box(o, 12, matX.black);
+      } else if (o.kind === 'button') {
+        box(o, 10, matX.metal);
+      }
+    }
+
+    const ledMesh = (o, on, colorMat) => {
+      if (!o) return;
+      const m = new THREE.Mesh(new THREE.BoxGeometry(9, 3, 5), on ? colorMat : matX.ledOff);
+      m.position.set(o.x, UNO_TOP + 1.5, o.y);
+      g.add(m);
+      if (!on) return;
+      const halo = new THREE.Sprite(new THREE.SpriteMaterial({
+        map: glowTexture(), blending: THREE.AdditiveBlending, depthWrite: false,
+        transparent: true, opacity: 0.7, color: colorMat === matX.ledGreen ? 0x66ff99 : 0xffcc66
+      }));
+      halo.scale.set(30, 30, 1);
+      halo.position.set(o.x, UNO_TOP + 6, o.y);
+      g.add(halo);
+    };
+    ledMesh(pc.leds.ON, item.ledOn, matX.ledGreen);
+    /* La Pico saca su LED por GPIO 25, que la pieza no dibuja: no hay LED
+       de placa que encender, y no se inventa uno. */
+    if (item.ledPad) ledMesh(pc.leds.L, item.ledL, matX.ledAmber);
+
+    /* Cabeceras: una tira por columna, de la primera pata a la última. */
+    for (const side of [0, 1]) {
+      const col = pc.pins.filter(p => (p.x < pc.w / 2 ? 0 : 1) === side);
+      if (!col.length) continue;
+      const y0 = Math.min(...col.map(p => p.y)) - 7.5;
+      const y1 = Math.max(...col.map(p => p.y)) + 7.5;
+      const hdr = new THREE.Mesh(new THREE.BoxGeometry(15, HDR_H, y1 - y0), matX.header);
+      hdr.position.set(col[0].x, UNO_TOP + HDR_H / 2, (y0 + y1) / 2);
+      hdr.castShadow = true;
+      hdr.userData.mcu = item.comp;
+      g.add(hdr);
+      mcuMeshes.push(hdr);
+    }
+    for (const p of pc.pins) {
+      const on = !p.deco && item.level && item.level[p.pin];
+      const sock = new THREE.Mesh(new THREE.BoxGeometry(5.6, 0.6, 5.6), on ? matX.socketOn : matX.socket);
+      sock.position.set(p.x, UNO_TOP + HDR_H + 0.3, p.y);
+      g.add(sock);
+      if (p.deco) continue;
+      const net = hlNet && lastBoard && netOfPart(lastBoard, item.comp, p.pin);
+      if (net && net === hlNet) {
+        const ring = hlRing(7, UNO_TOP + HDR_H + 1);
+        ring.position.x = p.x;
+        ring.position.z = p.y;
+        g.add(ring);
+      }
+      const hit = new THREE.Mesh(
+        new THREE.SphereGeometry(6, 10, 8),
+        new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false })
+      );
+      hit.position.set(item.x + p.x, UNO_TOP + HDR_H + 3, item.y + p.y);
+      hit.userData.pin = { comp: item.comp, pin: p.pin };
+      root.add(hit);
+      pinMeshes.push(hit);
+    }
+
+    if (item.state === 'running') {
+      const edgeGeo = new THREE.EdgesGeometry(new THREE.BoxGeometry(pc.w + 6, 2, pc.h + 6));
+      const halo = new THREE.LineSegments(edgeGeo, new THREE.LineBasicMaterial({ color: C.select, transparent: true, opacity: 0.9 }));
+      halo.position.set(pc.w / 2, UNO_TOP + 1, pc.h / 2);
+      g.add(halo);
+    }
+
+    g.add(flatLabel(item.name || '', pc.w / 2, pc.h + 14, 80, 12, INK, 9, 0.4));
     return g;
   }
 
@@ -2374,7 +2555,7 @@ export function createView3d(canvas, opts = {}) {
       stripBottom((lastBoard && lastBoard.leds || []).length, bs.h)
     );
     const z1 = Math.max(bs.h + 26, zStrip + 20,
-      unoBottom(((lastBoard && lastBoard.mcus) || []).length, bandCount));
+      mcuBottom((lastBoard && lastBoard.mcus) || [], bandCount));
     const cx = (x0 + x1) / 2;
     const cz = (z0 + z1) / 2;
     /* La luz principal sigue al montaje: con varias bandas la placa se

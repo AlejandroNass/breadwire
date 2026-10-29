@@ -65,18 +65,61 @@ el trabajo no es escribir, es conectar y probar.
   blink y **verlo parpadear** en el 2D; volver al Uno y ver que la que se mueve
   es la 13).
 
-**Lo que falta**, y es lo que de verdad queda de N-07:
+**Hecho el 29 oct: las placas se dibujan, y las interrupciones.**
 
-1. **Dibujar las placas** en el 2D y en el 3D. Hoy la pieza se llama «UNO» y
-   tiene su serigrafía aunque por dentro sea un ESP32: se puede cablear y
-   simular bien, pero no se parece a la placa que se elige.
-2. Las interrupciones en cualquier pata (hoy dos ranuras, D2/D3).
-3. Los 3,3 V en el motor: avisar si una pata recibe 5 V.
-4. Comprobar cada pata contra la hoja de datos de la DevKit v1 y de la Pico.
+1. **Dibujar las placas en el 2D y en el 3D.** ✅ La pieza ya no se llama «UNO»
+   pase lo que pase. `board.js` tiene una **pieza por placa** (`MCU_PIECES`:
+   `uno`, `esp32`, `pico`) con sus cotas, sus patas, sus piezas y su
+   serigrafía; el 2D (`drawTall`) y el 3D (`buildModule`) las leen de ahí, así
+   que añadir una placa es añadir una entrada y nada más.
+   - **La pieza eléctrica es la misma**: 26 patas, las 20 primeras de propósito
+     general (los pines 0–19 del núcleo, el corte de `MCU_IO_PINS`) y seis de
+     alimentación. Lo que cambia es dónde caen y qué pone la serigrafía.
+   - **El Uno va tumbado y ancho** (2700×2100 mil), con las cabeceras arriba y
+     abajo, **exactamente como estaba**: su dibujo no se ha tocado ni un píxel.
+     El **ESP32** (1000×1950) y la **Pico** (850×2000) van **de pie**, con una
+     columna de 13 patas a cada lado, como en la placa de verdad.
+   - Cada una con lo suyo: el ESP32 negro con el módulo `ESP-WROOM-32`, su
+     antena, USB abajo y los botones EN y BOOT; la Pico verde con el RP2040,
+     la flash, USB arriba y BOOTSEL. Y sus patas rotuladas **como en su placa**:
+     el Uno `D0…A5`, las otras dos por GPIO (`0…19`).
+   - **El LED de la placa ahora es el suyo**: se enciende el que dice
+     `LED_BUILTIN` en su núcleo (D13, GPIO 2), no siempre la pata 14. La Pico
+     saca su LED por GPIO 25, que la pieza no dibuja: no se enciende ninguno, y
+     no se inventa.
+   - **Un fallo de verdad que salió al hacerlo**: al cambiar de placa, el 2D
+     seguía enseñando el Uno. El IDE guardaba la placa en la pieza pero nadie
+     rehacía el modelo de la vista; ahora llama a `env.refresh()`.
+2. **Interrupciones en cualquier pata.** ✅ El motor tenía dos ranuras clavadas
+   (`irq[0]` → D2, `irq[1]` → D3, lo del ATmega328P). Ahora la tabla va por
+   número de interrupción y **cada placa dice a qué pata mira**: en el Uno
+   siguen siendo 0 y 1, y en el ESP32 y la Pico cualquier GPIO interrumpe, con
+   `digitalPinToInterrupt(p)` devolviendo la pata. El Uno avisa si se le pide
+   otra, como antes.
+   - **Pruebas**: `arduino-placa.test.js` **18** (las 12 de antes más seis de
+     interrupciones: la 5 del ESP32, la 15 de la Pico, las dos del Uno, el
+     aviso del Uno y que un nivel quieto no repite la ISR) y `mcu-placas.test.js`
+     **12** (las piezas: 26 patas, todas dentro del contorno, los rótulos, el
+     Uno sin mover y **cada placa de `boards.js` con pieza dibujada**).
+     Sonda nueva `t-placa-dibujo.cjs` **19 ok**, en Chrome: el 2D cambia de
+     placa al elegirla, las patas se rotulan por GPIO, la placa es más estrecha
+     que el Uno, el 3D la monta y volver al Uno devuelve el dibujo del Uno.
 
-**Aceptación**: cumplida en su primera mitad —se elige ESP32 en el IDE, se
-compila un blink, se monta y el LED del pin 2 parpadea—; la placa sigue
-dibujándose como un Uno.
+**Lo que queda de N-07, y por qué**:
+
+3. **Los 3,3 V en el motor**: avisar si una pata recibe 5 V. **No se puede
+   hacer hoy**: el motor es de 1 y 0, no modela tensión por red (decisión del
+   dueño, el MNA queda fuera). Para avisar de un 5 V en una pata de 3,3 V hay
+   que saber qué tensión lleva cada red, y eso es un modelo nuevo, no un aviso.
+4. **Comprobar cada pata contra la hoja de datos** de la DevKit v1 y de la Pico.
+   Las listas de `boards.js` están escritas de las hojas de datos, pero
+   **verificarlas pata por pata pide la hoja de datos delante** o una placa y un
+   polímetro. Es el mismo bloqueo que el 7477 (P1-01): inventarlo sería peor que
+   dejarlo.
+
+**Aceptación**: **cumplida**. Se elige ESP32 en el IDE, se compila un blink, se
+monta, el LED del pin 2 parpadea **y la placa que se ve es la del ESP32**, en el
+2D y en el 3D.
 
 ### N-08 · Piezas de Arduino con modelo
 

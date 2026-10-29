@@ -5,6 +5,46 @@ detallado —qué hace cada entorno, qué está probado, qué falta y qué está
 roto— está en **`planes/ESTADO.md`**; cómo funciona por dentro, en
 `docs/PROYECTO.md`; las reglas para tocar el código, en `AGENTS.md`.
 
+## 29 de octubre de 2026 · cada placa se dibuja como es (plan 06 · N-07)
+
+El selector de placa llevaba dos días funcionando por dentro: se elegía ESP32,
+el sketch se compilaba con sus constantes y el LED parpadeaba en su pata. Lo
+que no cuadraba era lo que se veía — la pieza se seguía llamando «UNO», con su
+serigrafía, aunque por dentro fuera un ESP32. Ahora cada placa se dibuja como
+es, en el 2D y en el 3D:
+
+- **Una pieza por placa** en `js/digital/board.js` (`MCU_PIECES`): cotas,
+  patas, piezas de la placa y serigrafía. El 2D y el 3D leen de ahí, así que
+  añadir una placa es añadir una entrada y nada más. **La pieza eléctrica es la
+  misma en las tres** —26 patas, las 20 primeras de propósito general—; lo que
+  cambia es dónde caen y qué pone encima.
+- **El Uno no se ha tocado**: sigue tumbado y ancho, con sus cabeceras arriba y
+  abajo. El **ESP32** y la **Pico** van **de pie**, estrechos, con una columna
+  de patas a cada lado. El ESP32 es negro, con el módulo `ESP-WROOM-32`, su
+  antena, USB abajo y los botones EN y BOOT; la Pico es verde, con el RP2040,
+  la flash, USB arriba y BOOTSEL.
+- **Las patas se rotulan como en su placa**: el Uno `D0…A5`; el ESP32 y la Pico
+  por GPIO (`0…19`). Antes un ESP32 enseñaba `D0…A5`, que es mentira.
+- **El LED de la placa es el suyo**: se enciende el de `LED_BUILTIN` de su
+  núcleo (D13, GPIO 2), no siempre la pata 14. La Pico saca el suyo por GPIO 25,
+  que la pieza no dibuja: no se enciende ninguno y no se inventa.
+- **Interrupciones en cualquier pata**: el motor tenía dos ranuras clavadas
+  (D2 y D3, lo del ATmega328P). Ahora la tabla va por número de interrupción y
+  cada placa dice a qué pata mira; en el ESP32 y la Pico cualquier GPIO
+  interrumpe y `digitalPinToInterrupt(p)` devuelve la pata. El Uno avisa si se
+  le pide otra, como antes.
+- **Un fallo de verdad, encontrado al hacerlo**: al cambiar de placa el 2D
+  seguía enseñando el Uno. El IDE guardaba la placa en la pieza, pero nadie
+  rehacía el modelo de la vista; ahora pide el repintado.
+
+Lo que **no** se ha hecho, y por qué: avisar de 5 V en una pata de 3,3 V pide
+un modelo de tensión por red, y el motor es de 1 y 0 (decisión del dueño); y
+comprobar el patillaje pata por pata pide la hoja de datos delante. Las dos
+quedan en `planes/ESTADO.md` §3.1.
+
+Pruebas: `mcu-placas.test.js` 12 · `arduino-placa.test.js` 18 (seis de
+interrupciones) · `t-placa-dibujo` 19 (en Chrome, 2D y 3D).
+
 ## 29 de octubre de 2026 · siete módulos que no ejecutaba nadie, con prueba
 
 Los ocho módulos que ninguna página carga (`planes/ESTADO.md` §2) eran la

@@ -760,14 +760,20 @@ export function createIde(env) {
     /* La placa va dentro de la pieza, como el sketch: viaja con el montaje. */
     if (env.onCode) env.onCode(c);
     syncBoards();
+    /* El montaje se vuelve a armar con la placa nueva: la pieza dibujada es
+       otra (otro contorno, otras cotas, otras patas), así que la vista no
+       puede seguir con el modelo de antes. Sin esto el 2D seguía enseñando
+       el Uno hasta que algo más rehiciera la placa. */
+    if (env.refresh) env.refresh();
     const b = getBoard(id);
     /* Se compila primero y se cuenta la placa después: `verify()` empieza
        limpiando la consola, así que lo que se escriba antes se pierde. */
     const res = verify(true);
     log(`${t('Placa')} · <b>${esc(b.name)}</b> · ${b.mcu} · ${b.vcc} V · ${b.clockMHz} MHz · ${1 << b.adcBits} ${t('niveles de ADC')}`, 'ok');
     if (b.nIO > MCU_IO_PINS) {
-      /* Decirlo en vez de dejarlo a la imaginación: la pieza dibujada es
-         la del Uno y no tiene sitio para más. */
+      /* Decirlo en vez de dejarlo a la imaginación: la pieza dibujada —sea
+         la del Uno, la del ESP32 o la de la Pico— saca 20 patas de propósito
+         general y no tiene sitio para más. */
       log(esc(t('La pieza dibujada saca {n} patas: de esta placa sólo se pueden cablear las {a}–{b}.', { n: MCU_IO_PINS, a: 0, b: MCU_IO_PINS - 1 })), 'warn');
     }
     if (res && corriendo) upload();

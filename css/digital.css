@@ -1590,6 +1590,20 @@ html[lang="ja"] .pal-grid{grid-template-columns:minmax(0,1fr)}
 .d2-uno-hdrlbl{fill:#e6fbfb;font:700 7px system-ui,sans-serif;letter-spacing:.08em;opacity:.85}
 .d2-uno.run .d2-uno-pcb{stroke:#00e0ff;stroke-width:2.2}
 
+/* ---------- ESP32 y Pico en la protoboard 2D ----------
+   La misma pieza que el Uno (26 patas) pero de pie y estrecha, con su
+   color, su módulo y sus botones. Los colores son los de la placa de
+   verdad: el DevKit es negro y la Pico verde oscuro. */
+.d2-mcu-pcb{fill:#1a1a1a;stroke:#000;stroke-width:1.4}
+.d2-mcu-pcb.pico{fill:#0d4a2f;stroke:#07331f}
+.d2-mcu-shield{fill:#b9bec4;stroke:#7d848c;stroke-width:1.1}
+.d2-mcu-ant{stroke:#8e959c;stroke-width:1.6;fill:none;opacity:.9}
+.d2-mcu-btn{fill:#2a2a2a;stroke:#5a5a5a;stroke-width:.9}
+.d2-mcu-btnlbl{fill:#cfc9bd;font:600 6px "JetBrains Mono",ui-monospace,monospace;letter-spacing:.04em}
+.d2-mcu-logo{fill:#fff;font:800 15px system-ui,sans-serif;letter-spacing:.1em;opacity:.92}
+.d2-mcu-shieldlbl{fill:#33383d;font:700 7.5px "JetBrains Mono",ui-monospace,monospace;letter-spacing:.04em}
+.d2-mcu.run .d2-mcu-pcb{stroke:#00e0ff;stroke-width:2.2}
+
 /* ---------- Arduino: la pestaña del IDE ----------
    Los colores del IDE 2 de Arduino: el verde azulado (#00979d) en los
    botones y en las palabras clave, el naranja en las funciones del

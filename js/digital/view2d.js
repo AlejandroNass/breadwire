@@ -15,7 +15,8 @@
 
 import {
   BOARD, boardSize, holeXY, railXY, pinHole, netPalette,
-  DISPLAY, displayXY, SEG_LINES, stripBottom, UNO, unoXY, unoPinXY, unoBottom
+  DISPLAY, displayXY, SEG_LINES, stripBottom, UNO, unoPinXY,
+  mcuPiece, mcuXY, mcuBottom
 } from './board.js';
 import { chipPinout } from './gates.js';
 import { chipDef } from './lab/engine.js';
@@ -361,6 +362,94 @@ function drawUno(item, hlNet, netOfPin) {
   return `<g class="d2-uno${item.state === 'running' ? ' run' : ''}" data-comp="${item.comp}">${s}${pins}</g>`;
 }
 
+/* La placa que toca: el Uno tiene su dibujo de siempre, y el ESP32 y la
+   Pico uno genérico que se lee de `board.js` (patas, piezas y rótulos).
+   Así el Uno no cambia ni un píxel y las otras dos no duplican código. */
+function drawMcu(item, hlNet, netOfPin) {
+  const pc = mcuPiece(item.board);
+  if (!pc.outline || pc.outline === 'uno') return drawUno(item, hlNet, netOfPin);
+  return drawTall(pc, item, hlNet, netOfPin);
+}
+
+/* ---------- ESP32 y Pico ----------
+   De pie y estrechas, con una columna de patas a cada lado. Todo sale de
+   la pieza (`mcuPiece`): dónde va el módulo, el USB, los botones, qué
+   pone en el chip y cómo se llama cada pata. Añadir una placa es añadir
+   una entrada en `board.js`, no tocar esto. */
+function drawTall(pc, item, hlNet, netOfPin) {
+  const x0 = item.dx, y0 = item.dy;
+  const f = v => v.toFixed(1);
+  const box = (o, cls, extra = '') =>
+    `<rect class="${cls}" x="${f(x0 + o.x)}" y="${f(y0 + o.y)}" width="${f(o.w)}" height="${f(o.h)}" ${extra}/>`;
+
+  let s = `<rect class="d2-mcu-pcb ${pc.id}" x="${f(x0)}" y="${f(y0)}" ` +
+    `width="${f(pc.w)}" height="${f(pc.h)}" rx="6"/>`;
+
+  for (const o of pc.parts) {
+    if (o.kind === 'module') {
+      s += box(o, 'd2-mcu-shield', 'rx="3"');
+      /* La antena del módulo: tres trazos en el borde de arriba. */
+      const ay = y0 + o.y + 10;
+      s += `<path class="d2-mcu-ant" d="M${f(x0 + o.x + 20)},${f(ay)} h${f(o.w - 40)} ` +
+        `M${f(x0 + o.x + 20)},${f(ay + 10)} h${f(o.w - 40)} M${f(x0 + o.x + 20)},${f(ay + 20)} h${f(o.w - 40)}"/>`;
+      /* Sobre el blindaje gris, el rótulo va oscuro: el color claro de los
+         integrados se perdía en el metal. */
+      s += `<text class="d2-mcu-shieldlbl" x="${f(x0 + o.x + o.w / 2)}" y="${f(y0 + o.y + o.h - 12)}" ` +
+        `text-anchor="middle">${pc.mcuLabel}</text>`;
+    } else if (o.kind === 'chip') {
+      s += box(o, 'd2-uno-mcu', 'rx="2"');
+      if (o.label) {
+        s += `<text class="d2-uno-chip" x="${f(x0 + o.x + o.w / 2)}" y="${f(y0 + o.y + o.h / 2 + 3)}" ` +
+          `text-anchor="middle">${o.label}</text>`;
+      }
+    } else if (o.kind === 'usb') {
+      s += box(o, 'd2-uno-usb', 'rx="2"');
+    } else if (o.kind === 'reg') {
+      s += box(o, 'd2-uno-mcu', 'rx="1.5"');
+    } else if (o.kind === 'button') {
+      s += box(o, 'd2-mcu-btn', 'rx="3"');
+      if (o.label) {
+        s += `<text class="d2-mcu-btnlbl" x="${f(x0 + o.x + o.w / 2)}" y="${f(y0 + o.y + o.h + 11)}" ` +
+          `text-anchor="middle">${o.label}</text>`;
+      }
+    }
+  }
+
+  /* Rótulos: el nombre de la placa y el del montaje. */
+  s += `<text class="d2-mcu-logo" x="${f(x0 + pc.silk.title.x)}" y="${f(y0 + pc.silk.title.y)}" ` +
+    `text-anchor="middle">${pc.title}</text>`;
+  s += `<text class="d2-uno-name" x="${f(x0 + pc.silk.sub.x)}" y="${f(y0 + pc.silk.sub.y)}" ` +
+    `text-anchor="middle">${escapeXml(item.name)}</text>`;
+
+  /* LED de la placa: el de encendido y el del pin de `LED_BUILTIN`. */
+  const led = (o, on, cls, label) => on === undefined ? '' :
+    `<rect class="d2-uno-led ${cls}${on ? ' on' : ''}" x="${f(x0 + o.x - 5)}" y="${f(y0 + o.y - 3)}" ` +
+    `width="10" height="6" rx="1"/>` +
+    `<text class="d2-uno-ledlbl" x="${f(x0 + o.x - 9)}" y="${f(y0 + o.y + 3)}" text-anchor="end">${label}</text>`;
+  s += led(pc.leds.ON, item.ledOn, 'green', 'ON');
+  /* Sin LED de placa que enseñar (la Pico saca su LED por una pata que la
+     pieza no dibuja) el hueco se queda vacío, que es la verdad. */
+  if (item.ledPad) s += led(pc.leds.L, item.ledL, 'amber', 'L');
+
+  /* Patas: zócalo, rótulo y el círculo que se cablea. */
+  let pins = '';
+  for (const p of pc.pins) {
+    const px = x0 + p.x, py = y0 + p.y;
+    const lvl = !p.deco && item.level && item.level[p.pin];
+    const hl = !p.deco && hlNet && netOfPin && netOfPin(p.pin) === hlNet;
+    s += `<rect class="d2-uno-sock${lvl ? ' on' : ''}" x="${f(px - 3)}" y="${f(py - 3)}" ` +
+      `width="6" height="6" rx="1"/>`;
+    const left = p.x < pc.w / 2;
+    s += `<text class="d2-uno-pin" x="${f(left ? px + 8 : px - 8)}" y="${f(py + 2.5)}" ` +
+      `text-anchor="${left ? 'start' : 'end'}">${p.label}</text>`;
+    if (hl) pins += `<circle class="d2-nethl" cx="${f(px)}" cy="${f(py)}" r="8"/>`;
+    pins += `<circle class="d2-pin d2-partpin" data-chip="${item.comp}" data-pin="${p.pin}" ` +
+      `cx="${f(px)}" cy="${f(py)}" r="5" fill="transparent"><title>${escapeXml(p.name)}</title></circle>`;
+  }
+
+  return `<g class="d2-uno d2-mcu${item.state === 'running' ? ' run' : ''}" data-comp="${item.comp}">${s}${pins}</g>`;
+}
+
 /* Contorno del Uno: el rectángulo con la esquina recortada del lado de
    las analógicas, como el de verdad. */
 function unoOutline(x0, y0) {
@@ -616,7 +705,7 @@ export function createView2d(svg, opts = {}) {
     const H = Math.max(bs.h + 24,
       stripBottom((board.switches || []).length, bs.h) + 16,
       stripBottom((board.leds || []).length, bs.h) + 16,
-      unoBottom(mcus.length, bands) + 12);
+      mcuBottom(mcus, bands) + 12);
     OX = STRIP_L;
     OY = 12;
     geom = { cols, boardW };
@@ -638,9 +727,10 @@ export function createView2d(svg, opts = {}) {
       d.x = OX + o.x;
       d.y = OY + o.y;
     });
-    /* El Uno, debajo de la placa. */
+    /* El micro, debajo de la placa. Cada placa mide lo suyo —el ESP32 y la
+       Pico son la mitad de anchos—, así que la fila se coloca sumando. */
     mcus.forEach((m, i) => {
-      const o = unoXY(i, bands);
+      const o = mcuXY(mcus, i, bands);
       m.dx = OX + o.x;
       m.dy = OY + o.y;
     });
@@ -918,7 +1008,7 @@ export function createView2d(svg, opts = {}) {
       <g class="d2-switches">${sws}</g>
       <g class="d2-leds">${leds}</g>
       <g class="d2-displays">${displays.map(drawDisplay).join('')}</g>
-      <g class="d2-unos">${mcus.map(m => drawUno(m, options.highlightNet || null,
+      <g class="d2-unos">${mcus.map(m => drawMcu(m, options.highlightNet || null,
         pin => { const t = board.terms && board.terms.get(m.comp + ':' + pin); return t ? netOfTerm(board, t) : null; })).join('')}</g>
       ${mark}
       <g class="d2-hover"></g>`;

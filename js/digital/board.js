@@ -440,6 +440,10 @@ export const SEG_LINES = {
    SDA/SCL y la que no se usa. */
 const MIL = 0.15;
 export const UNO = {
+  id: 'uno',
+  title: 'UNO',
+  mcuLabel: 'ATMEGA328P',
+  outline: 'uno',
   w: 2700 * MIL,
   h: 2100 * MIL,
   pins: [
@@ -460,7 +464,7 @@ export const UNO = {
     { pin: 23, name: 'GND', x: 1640, y: 2000 },
     { pin: 25, name: 'VIN', x: 1740, y: 2000 },
     ...Array.from({ length: 6 }, (_, k) => ({ pin: k + 15, name: 'A' + k, x: 1900 + 100 * k, y: 2000 }))
-  ].map(p => ({ ...p, x: p.x * MIL, y: p.y * MIL })),
+  ].map(p => ({ ...p, x: p.x * MIL, y: p.y * MIL, label: p.name.replace(/^D/, '') })),
   /* piezas de la placa, para dibujar (mismas cotas) */
   usb: { x: -250 * MIL, y: 1250 * MIL, w: 650 * MIL, h: 470 * MIL },
   jack: { x: -80 * MIL, y: 150 * MIL, w: 560 * MIL, h: 360 * MIL },
@@ -490,8 +494,10 @@ export function unoXY(index = 0, bands = 1) {
   };
 }
 
+/* Pata de la placa que se está dibujando: el Uno lee su tabla de siempre y
+   el ESP32 y la Pico la suya. */
 export function unoPinXY(item, pin) {
-  const p = unoPin(pin);
+  const p = mcuPin(pin, (item && item.board) || 'uno');
   if (!p) return { x: item.x, y: item.y };
   return { x: item.x + p.x, y: item.y + p.y };
 }
@@ -500,6 +506,125 @@ export function unoPinXY(item, pin) {
 export function unoBottom(count, bands = 1) {
   return count ? unoXY(0, bands).y + UNO.h + 20 : 0;
 }
+
+/* ---------- las otras placas: ESP32 y Pico ----------
+   La PIEZA es la misma en las tres: 26 patas, las 20 primeras de propósito
+   general —que son los pines 0–19 del núcleo, el corte de `MCU_IO_PINS`— y
+   las seis últimas de alimentación. Lo que cambia es el DIBUJO: el Uno va
+   tumbado y ancho, con las cabeceras arriba y abajo; el ESP32 y la Pico van
+   de pie y estrechos, con una columna de patas a cada lado, que es como
+   están en la placa de verdad.
+
+   El reparto es el de un DIP: se baja por la izquierda (1–13) y se sube por
+   la derecha (14–26, de arriba abajo). El motor y el compilador sólo usan el
+   NÚMERO de pata, así que esto no cambia nada eléctrico: cambia dónde se
+   pincha y qué pone la serigrafía. */
+
+/* Nombre de la pata 1–20 en el dibujo: el pin del núcleo. En el Uno se llama
+   D0…D13 y A0…A5; en el ESP32 y la Pico, GPIO 0…19. */
+const ioLabel = pin => String(pin - 1);
+
+const POWER_5V = { 21: '5V', 22: 'GND', 23: 'GND', 24: '3V3', 25: 'VIN', 26: 'GND' };
+const POWER_PICO = { 21: 'VBUS', 22: 'GND', 23: 'GND', 24: '3V3', 25: 'VSYS', 26: 'GND' };
+
+/* Placa de pie: dos columnas de 13 patas a 100 mil. El resto del alto queda
+   para las piezas (el módulo arriba en el ESP32, el USB abajo). */
+function tallPins(w, power) {
+  const out = [];
+  const y0 = 300, step = 100;
+  for (let k = 0; k < 13; k++) out.push({ pin: k + 1, name: ioLabel(k + 1), x: 60, y: y0 + step * k });
+  for (let k = 0; k < 13; k++) {
+    const pin = 14 + k;
+    out.push({ pin, name: pin <= 20 ? ioLabel(pin) : power[pin], x: w - 60, y: y0 + step * k });
+  }
+  /* `label` es lo que se imprime y `name` lo que sale en el título del
+     ratón: aquí son lo mismo. */
+  return out.map(p => ({ ...p, x: p.x * MIL, y: p.y * MIL, label: p.name }));
+}
+
+/* Las piezas de la placa se dan en mil y se convierten una vez, para que las
+   dos vistas (2D y 3D) lean las mismas cotas sin acordarse de multiplicar. */
+const inBoard = o => ({ ...o, x: o.x * MIL, y: o.y * MIL, w: o.w * MIL, h: o.h * MIL });
+const at = (x, y) => ({ x: x * MIL, y: y * MIL });
+
+export const ESP32 = {
+  id: 'esp32',
+  title: 'ESP32',
+  mcuLabel: 'ESP32-WROOM-32',
+  outline: 'tall',
+  w: 1000 * MIL,
+  h: 1950 * MIL,
+  pins: tallPins(1000, POWER_5V),
+  parts: [
+    { kind: 'module', x: 120, y: 120, w: 760, h: 700 },
+    { kind: 'usb', x: 380, y: 1810, w: 240, h: 110 },
+    { kind: 'button', x: 150, y: 1560, w: 130, h: 120, label: 'EN' },
+    { kind: 'button', x: 720, y: 1560, w: 130, h: 120, label: 'BOOT' },
+    { kind: 'reg', x: 160, y: 1720, w: 140, h: 90 }
+  ].map(inBoard),
+  leds: { L: at(640, 1700), ON: at(770, 1700) },
+  silk: { title: at(500, 980), sub: at(500, 1040), mcu: at(500, 1110) }
+};
+
+export const PICO = {
+  id: 'pico',
+  title: 'PICO',
+  mcuLabel: 'RP2040',
+  outline: 'tall',
+  w: 850 * MIL,
+  h: 2000 * MIL,
+  pins: tallPins(850, POWER_PICO),
+  parts: [
+    { kind: 'chip', x: 250, y: 760, w: 350, h: 350, label: 'RP2040' },
+    { kind: 'chip', x: 285, y: 1220, w: 280, h: 200, label: 'FLASH' },
+    { kind: 'usb', x: 300, y: 40, w: 250, h: 150 },
+    { kind: 'button', x: 330, y: 1500, w: 190, h: 100, label: 'BOOTSEL' }
+  ].map(inBoard),
+  leds: { L: at(640, 1450), ON: at(120, 1450) },
+  silk: { title: at(425, 540), sub: at(425, 600), mcu: at(425, 690) }
+};
+
+export const MCU_PIECES = { uno: UNO, esp32: ESP32, pico: PICO };
+
+/* La pieza que se dibuja para una placa. Cualquier cosa rara cae en el Uno,
+   que es lo que había antes de que hubiera más placas. */
+export function mcuPiece(board) {
+  return MCU_PIECES[board] || UNO;
+}
+
+/* Índice de patas por pieza, hecho una vez: `mcuPin` se llama una vez por
+   pata y por repintado, y buscar en un array de 26 cada vez se nota. */
+const PIN_INDEX = new WeakMap();
+export function mcuPin(pin, board = 'uno') {
+  const pc = mcuPiece(board);
+  let m = PIN_INDEX.get(pc);
+  if (!m) {
+    m = new Map(pc.pins.filter(p => !p.deco).map(p => [p.pin, p]));
+    PIN_INDEX.set(pc, m);
+  }
+  return m.get(pin) || null;
+}
+
+/* Esquina de cada placa, debajo de la última banda. Se suman los anchos de
+   las que van delante: el ESP32 y la Pico son la mitad de anchos que el Uno,
+   así que caben más en la misma fila. */
+export function mcuXY(items, index, bands = 1) {
+  let x = BOARD.marginX + 160;
+  for (let k = 0; k < index; k++) x += mcuPiece(items[k] && items[k].board).w + 60;
+  return { x, y: boardSize(bands).h + 46 };
+}
+
+/* Lo que ocupan las placas por debajo del tablero (para dar alto al lienzo).
+   Se mide la más alta, no la primera: una Pico y un Uno juntos ocupan lo del
+   Uno. */
+export function mcuBottom(items, bands = 1) {
+  let y = 0;
+  (items || []).forEach((m, i) => {
+    y = Math.max(y, mcuXY(items, i, bands).y + mcuPiece(m && m.board).h + 20);
+  });
+  return y;
+}
+
 
 /* ---------- 4. cableado ---------- */
 /* Devuelve la lista de cables con sus dos extremos ya resueltos a

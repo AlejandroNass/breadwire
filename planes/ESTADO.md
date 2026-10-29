@@ -32,8 +32,8 @@ manda el código y se anota.
 | Qué | Cuánto | Cómo se mide |
 | --- | --- | --- |
 | Páginas | **12** | `ls *.html` |
-| Suites | **101 · 1 908 comprobaciones · 0 fallos** | `node tools/test.js` (**742 s**; `modules` sola tarda ~8 min) |
-| Sondas de navegador | **86 activas** (+5 de `dist/`) · última pasada completa el 28: **87/90 en verde, 1 127 comprobaciones, 3 458 s** · quedan dos rojos y los dos son la portada nueva: `t-visual` (sólo `home` y `home-menu`, las seis pantallas de la app están a 0,00 %) y `t-mobile` | `node tools/run-probes.cjs --dist` (≈58 min) |
+| Suites | **102 · 1 926 comprobaciones · 0 fallos** | `node tools/test.js` (**1 229 s**; `modules` sola tarda **857 s**) |
+| Sondas de navegador | **87 activas** (+5 de `dist/`) · última pasada completa el 28: **87/90 en verde, 1 127 comprobaciones, 3 458 s** · quedan dos rojos y los dos son la portada nueva: `t-visual` (sólo `home` y `home-menu`, las seis pantallas de la app están a 0,00 %) y `t-mobile` | `node tools/run-probes.cjs --dist` (≈58 min) |
 | Paquete publicado | **265 ficheros** | `find dist -type f \| wc -l` |
 | Integrados del entorno digital | **119** con símbolo propio | `LAB_CHIPS` |
 | Plantillas | **22**: 4 digitales + 18 de los otros entornos | `ejemplos/index.json`, `ejemplos/entornos.json` |
@@ -83,7 +83,9 @@ no está en esta tabla.
 | Lista de materiales con CSV y columnas de proveedor | `js/design/bom.js` | `design.test.js` |
 | **Exportar a Wokwi**: el netlist → `diagram.json` descargable desde «Exportar esquema» (la fuente de tensión no tiene equivalente allí y se avisa de lo que queda fuera) | `js/design/wokwi.js` + `js/editor/export-project.js` | **`wokwi.test.js` 8 · `t-wokwi` 6** |
 | **Ficha de la pieza**: nombre, límites de la hoja de datos y aviso (o error) cuando lo medido se pasa, en el panel del Simulador; y `V_SUPPLY` en el ERC (la fuente contra lo que aguanta la pieza) | `js/parts/catalog.js`, `js/sim/app.js`, `js/design/erc.js` | **`catalog.test.js` 17 · `t-ficha` 9** |
-| **Selector de placa** en el IDE: Uno / ESP32 / Pico, guardado en la pieza, con la RAM y las constantes de cada una y el corte de las patas que la pieza dibujada no saca | `js/digital/arduino/boards.js`, `ide.js`, `js/digital/board.js` | **`arduino-placa.test.js` 12 · `t-placa` 17** |
+| **Selector de placa** en el IDE: Uno / ESP32 / Pico, guardado en la pieza, con la RAM y las constantes de cada una y el corte de las patas que la pieza dibujada no saca | `js/digital/arduino/boards.js`, `ide.js`, `js/digital/board.js` | **`arduino-placa.test.js` 18 · `t-placa` 17** |
+| **Cada placa se dibuja como es** (29 oct, 06 · N-07): una pieza por placa en `board.js` —cotas, patas, piezas y serigrafía—, leída igual por el 2D y el 3D. El Uno sigue tumbado y sin tocar; el ESP32 y la Pico van de pie, con su módulo, su chip, sus botones y sus patas rotuladas por GPIO. El LED de la placa es el de `LED_BUILTIN` de su núcleo | `js/digital/board.js`, `view2d.js`, `view3d.js`, `css/digital.css` | **`mcu-placas.test.js` 12 · `t-placa-dibujo` 19** |
+| **Interrupciones por pata**: la tabla va por número de interrupción y cada placa dice a qué pata mira (0 → D2 y 1 → D3 en el Uno; cualquier GPIO en el ESP32 y la Pico, con `digitalPinToInterrupt` devolviendo la pata) | `js/digital/arduino/runtime.js` | **`arduino-placa.test.js` 18** |
 | **Pieza que se pasa de su hoja de datos**: anillo rojo y humo si supera el máximo absoluto, ámbar si pasa de lo recomendado, igual en el esquemático y en el 2D | `js/sim/limits.js`, `js/sim/schematic.js`, `js/sim/view2d.js` | **`limits.test.js` 12 · `t-brillo` 12** |
 | **Barra de la protoboard corta y con atajos**: una frase de 6 palabras (el detalle al `title`) y G/C/F/L en 2D, G/F/L en 3D, con su tecla en el tooltip | `js/protoboard/highlighting.js`, `main.js`, `configuration.js` | **`status-text.test.js` 7 · `t-atajos` 15** |
 | **Barra de la protoboard agrupada**: «Placa» (tamaño, nº de placas y rieles dentro), «Montaje» y «Editar»; 6 controles visibles a 1366 px en el 2D y 5 en el 3D, sin jerga | `js/protoboard/module-picker.js`, `configuration.js`, `css/theme.css` | **`t-barra` 22** |
@@ -152,7 +154,7 @@ no está en esta tabla.
 | Servidor de desarrollo sin dependencias | `tools/serve.js` (`PORT=3000 node tools/serve.js`) |
 | Paquete de publicación con ofuscación opcional, **minificación** de `js/` y `css/` (3 364 → 1 933 KB), nube inyectada y **la versión del despliegue en las URLs** de `css/` y `js/` (`?v=bw-…`, lo que permite servirlas un año con `immutable`) | `tools/build-deploy.js`, `tools/asset-version.cjs` | **`t-cache` 7 · `t-dist-pages` 24** (sondas de `dist/`) |
 | **Este documento se comprueba solo**: cada `*.test.js` y cada sonda que cita §1–§2 existe **y lo lanza un lanzador**, y lo que apuntan las dos tablas existe. Es el guardián de los tres huérfanos que aparecieron en dos noches | `tests/estado.test.js` | **`estado.test.js` 6** |
-| **Mapa de lo que ninguna suite ejecuta**: corre la batería con la cobertura de V8 y lista los módulos de `js/` que no toca ninguna prueba. Con la batería completa, **147 de 188** medidos el 29 oct (con la suite de `circuitos` son algunos más); los que quedan son casi todos la capa de DOM, que se prueba con las 86 sondas y no con suites | `tools/coverage-map.cjs` | `--all` 147/188 · `--fast` 116/188 |
+| **Mapa de lo que ninguna suite ejecuta**: corre la batería con la cobertura de V8 y lista los módulos de `js/` que no toca ninguna prueba. Con la batería completa, **147 de 188** medidos el 29 oct (con la suite de `circuitos` son algunos más); los que quedan son casi todos la capa de DOM, que se prueba con las 87 sondas y no con suites | `tools/coverage-map.cjs` | `--all` 147/188 · `--fast` 116/188 |
 | Lanzador de sondas que comprueba que el servidor del 3000 es de hoy | `tools/run-probes.cjs` |
 | Vigilancia de duplicados | `tools/dup-report.cjs --check` |
 | Reglas de la casa (cabecera = marca + tuerca, no decir de dónde salió el material, copia antes de algo estructural) | `AGENTS.md` |
@@ -205,7 +207,7 @@ micro; `arduino.test.js` 30). Y `js/embed.js` lo importan `js/sim/app.js` y
 
 ## 3. Lo que falta
 
-### 3.0 El mapa: 21 tareas en cinco planes
+### 3.0 El mapa: 20 tareas en cinco planes
 
 Sólo quedan **cinco ficheros de plan vivos**, y esto es todo lo que tienen
 dentro. Los planes 01, 02, 05 y **08** se borraron por cerrados (§5).
@@ -214,7 +216,7 @@ dentro. Los planes 01, 02, 05 y **08** se borraron por cerrados (§5).
 | --- | --- | --- | --- |
 | **03** · PCBX, Tinkercad, Schematik | T1 galería pública · T4 clases · T5 insertar en otra web · R5 PCB de una cara | **4** | T1 ◑ · T4 ❌ · T5 ◑ (sólo decisión) · R5 ❌ |
 | **04** · el asistente | el banco con claves reales · B-11 cuota · B-10 WebLLM · B-12 más tipos de proyecto | **4** | banco (tuyo) · B-11 ◑ (cliente hecho; falta el secreto en Vercel) · B-10 ❌ · B-12 ❌ |
-| **06** · qué añadir | A: N-03 · B: N-07, N-08, N-12 · C: N-02, N-14, N-16 | **7** | 3 con el módulo ya escrito y sin conectar · N-07 ◑ (selector hecho, falta dibujar la placa) · 3 a largo plazo |
+| **06** · qué añadir | A: N-03 · B: N-08, N-12 · C: N-02, N-14, N-16 | **6** | 3 con el módulo ya escrito y sin conectar · 3 a largo plazo. **N-07 cerrada el 29 oct** (las tres placas se dibujan y las interrupciones van por pata) |
 | **07** · escalabilidad | E-01 carga · E-05 Supabase · E-06 partir `translator.js` · E-07 tipos | **4** | E-01 ◑ · E-05 ◑ (tuyo) · E-06 ◑ (el arnés hecho, falta el corte) · E-07 ◑ (decisión) |
 | **09** · interfaces | IF-02 esqueleto · IF-06 3D escaparate | **2** | IF-02 ❌ (toca las doce páginas) · IF-06 ◑ (la captura hecha; falta la transición de cámara, que es una decisión) |
 
@@ -244,6 +246,8 @@ desbloquean.
 | **E-05 · Supabase Pro** | El plan gratuito se pausa sin uso y tiene topes | Cuando haya usuarios de verdad |
 | **Ofuscar en producción** | El paquete ya **minifica** en Vercel: `installCommand` instala `esbuild` en el build. Pero `translator.js` sigue saliendo **sin ofuscar**, porque el ofuscador no se instala allí | Decidir si se añade `javascript-obfuscator` al `installCommand`. Cambia el `translator.js` que reciben todos y su versión en Vercel no es la que se probó aquí: si se hace, hay que mirar la primera publicación con lupa |
 | **P1-01 · el 7477** | Es el único integrado sin patillaje verificado; inventarlo sería peor que dejarlo | Conseguir la hoja de datos o un chip y medirlo |
+| **Patillaje del ESP32 y de la Pico** | Lo que queda de N-07: las listas de `boards.js` están escritas de las hojas de datos, pero nadie las ha comprobado pata por pata. Inventar una pata es peor que dejarla | Conseguir las hojas de datos de la DevKit v1 y de la Pico, o una de cada y un polímetro |
+| **Avisar de 5 V en una pata de 3,3 V** | Lo otro que queda de N-07. Hoy no se puede: el motor es de 1 y 0 y no sabe qué tensión lleva cada red | Decidir si entra un modelo de tensión por red. Es un modelo nuevo, no un aviso |
 | **Borrar las islas de `js/digital/`** | 713 líneas que no usa nadie (§2) | Decidir; se lleva por delante tres suites que las nombran |
 
 **El paso a paso de los paneles** (qué se pega en Google Cloud, en Supabase y
@@ -259,7 +263,6 @@ Ordenado por lo que rinde. Cada uno tiene su diseño en el plan que se cita.
 | Qué | Plan | Tamaño | Nota |
 | --- | --- | --- | --- |
 | Conectar lo que queda de §2: el paquete de clase (`js/classpack.js`) | 06 · N-12 | días | Del catálogo, Wokwi, las versiones, las lecciones y el 555 ya no queda nada: están conectados. Las cuatro islas de `js/digital/` son decisión del dueño, no trabajo |
-| **Dibujar** el ESP32 y la Pico en el 2D y el 3D | 06 · N-07 | días | El selector está hecho y probado (27 oct); la pieza se sigue dibujando como un Uno |
 | Galería pública con moderación | 03 · T1 | 2–3 días | Ya hay `is_public`; falta el botón «Denunciar» y aplicar `0002` |
 | Clases para profesores | 03 · T4 | 1–2 semanas | Necesita `0002` aplicado |
 | IF-02 · esqueleto común de las 12 páginas | 09 | semanas | Hay 5 clases de cabecera distintas; unificarlas es el primer paso |
@@ -415,6 +418,35 @@ no se pierde cobertura.
 ---
 
 ## 7. Registro de cambios
+
+- **2026-10-29 (mañana)**: **N-07 cerrada: cada placa se dibuja como es.** El
+  selector llevaba desde el 27 compilando y simulando bien, pero la pieza se
+  seguía llamando «UNO»: se cableaba un ESP32 sobre el dibujo de un Uno.
+  - `board.js` estrena **una pieza por placa** (`MCU_PIECES`: `uno`, `esp32`,
+    `pico`) con cotas, patas, piezas de la placa y serigrafía, y `mcuPiece`,
+    `mcuPin`, `mcuXY` y `mcuBottom` para leerla. El **Uno no se ha tocado** ni
+    un píxel; el **ESP32** (1000×1950 mil) y la **Pico** (850×2000) van de pie,
+    con una columna de 13 patas a cada lado.
+  - El 2D (`drawTall`) y el 3D (`buildModule`) leen las dos de la misma pieza:
+    módulo con antena, USB, botones EN/BOOT y chip RP2040 con su flash. Las
+    patas se rotulan **como en su placa** (el Uno `D0…A5`, las otras por GPIO) y
+    el LED de la placa es el de `LED_BUILTIN` de su núcleo, no siempre la 14.
+  - **El fallo de verdad**: al cambiar de placa el 2D seguía enseñando el Uno
+    porque nadie rehacía el modelo de la vista; el IDE ahora llama a
+    `env.refresh()`.
+  - **Interrupciones por pata**: la tabla del motor pasa de dos ranuras fijas
+    (D2/D3) a un mapa por número de interrupción, y cada placa dice a qué pata
+    mira. En el ESP32 y la Pico cualquier GPIO interrumpe y
+    `digitalPinToInterrupt(p)` devuelve la pata; el Uno sigue con 0 y 1 y avisa
+    si se le pide otra.
+  - **Pruebas**: `mcu-placas.test.js` **12** (nueva) · `arduino-placa.test.js`
+    **18** (seis de interrupciones) · `t-placa-dibujo.cjs` **19** (nueva, en
+    Chrome: el 2D cambia de placa, las patas se rotulan por GPIO, la placa es
+    más estrecha, el 3D la monta y volver al Uno devuelve el dibujo del Uno).
+  - **Queda fuera de N-07, y va a §3.1**: el aviso de 5 V en una pata de 3,3 V
+    (pide un modelo de tensión por red) y comprobar el patillaje contra la hoja
+    de datos (pide la hoja delante). La tarea se cierra con la aceptación
+    cumplida: **la placa que se ve es la que se elige**.
 
 - **2026-10-29 (madrugada, 9)**: **pasada completa con las 101 suites: 1 908
   comprobaciones, 0 fallos, 742 s.** Los números de §0 llevaban toda la noche

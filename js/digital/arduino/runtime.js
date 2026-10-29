@@ -130,9 +130,13 @@ export function createMcu(compiled, io = {}, opts = {}) {
     out: new Array(N_IO).fill(0),        /* nivel que saca (PORTx) */
     pwm: new Array(N_IO).fill(-1),       /* ciclo 0–255, o -1 si no hay PWM */
     tones: new Map(),                    /* pata → { hz, until } */
-    irq: [null, null],                   /* { fn, mode } por D2/D3 */
-    irqPrev: [null, null],
-    irqPending: [false, false],
+    /* Interrupciones externas. En el Uno hay dos —0 → D2 y 1 → D3, como el
+       ATmega328P—; en el ESP32 y la Pico cualquier GPIO interrumpe y
+       `digitalPinToInterrupt(p)` devuelve la propia pata. La tabla va por
+       NÚMERO DE INTERRUPCIÓN y cada entrada guarda a qué pata mira. */
+    irq: new Map(),                      /* nº → { fn, mode, pin } */
+    irqPrev: new Map(),                  /* nº → último nivel leído */
+    irqPending: new Set(),               /* nº con una ISR esperando */
     irqOn: true,
     inIsr: false,
     serialIn: '',
@@ -343,14 +347,25 @@ export function createMcu(compiled, io = {}, opts = {}) {
       if (!(yield* waitFor(level ? 0 : 1))) return 0;
       return Math.round(mcu.vt - t0) >>> 0;
     },
-    digitalPinToInterrupt: p => (p === 2 ? 0 : p === 3 ? 1 : -1),
+    /* En el Uno, `digitalPinToInterrupt(2)` es 0 y `(3)` es 1; en las otras
+       dos, la pata misma. Devuelve -1 donde no hay interrupción, como el
+       núcleo. */
+    digitalPinToInterrupt: p => (B.board.interrupts === 'all'
+      ? (p >= 0 && p < N_IO ? p : -1)
+      : (p === 2 ? 0 : p === 3 ? 1 : -1)),
     attachInterrupt(n, fn, mode) {
-      if (n !== 0 && n !== 1) { warn('attachInterrupt: el Uno sólo tiene las interrupciones 0 (D2) y 1 (D3)'); return; }
-      mcu.irq[n] = { fn, mode };
-      mcu.irqPrev[n] = rd(n + 2);
-      mcu.irqPending[n] = false;
+      const pin = pinOfIrq(n);
+      if (pin == null) {
+        warn(B.board.interrupts === 'all'
+          ? 'attachInterrupt: esa interrupción no existe en esta placa'
+          : 'attachInterrupt: el Uno sólo tiene las interrupciones 0 (D2) y 1 (D3)');
+        return;
+      }
+      mcu.irq.set(n, { fn, mode, pin });
+      mcu.irqPrev.set(n, rd(pin));
+      mcu.irqPending.delete(n);
     },
-    detachInterrupt(n) { if (n === 0 || n === 1) { mcu.irq[n] = null; mcu.irqPending[n] = false; } },
+    detachInterrupt(n) { mcu.irq.delete(n); mcu.irqPrev.delete(n); mcu.irqPending.delete(n); },
     interrupts() { mcu.irqOn = true; },
     noInterrupts() { mcu.irqOn = false; },
     /* random() de avr-libc es un generador de Park–Miller; con la misma
@@ -452,39 +467,45 @@ export function createMcu(compiled, io = {}, opts = {}) {
   }
 
   /* --- interrupciones externas --- */
+  /* Número de interrupción → pata que mira. El Uno tiene dos, en D2 y D3
+     (0 y 1); el ESP32 y la Pico dejan interrumpir por cualquier GPIO y su
+     `digitalPinToInterrupt(p)` devuelve la pata. `null` si no existe. */
+  function pinOfIrq(n) {
+    if (B.board.interrupts === 'all') return (n >= 0 && n < N_IO) ? n : null;
+    return (n === 0 || n === 1) ? n + 2 : null;
+  }
   /* Se miran después de cada cambio en las patas D2/D3 (lo llama el
      laboratorio al resolver) y se despachan en el siguiente punto de
      control. Modos de `Arduino.h`: CHANGE = 1, FALLING = 2, RISING = 3;
      LOW = 0 dispara mientras la pata siga a 0. */
   function sense() {
-    for (let n = 0; n < 2; n++) {
-      const h = mcu.irq[n];
-      if (!h) continue;
-      const v = rd(n + 2);
-      const prev = mcu.irqPrev[n];
+    for (const [n, h] of mcu.irq) {
+      const v = rd(h.pin);
+      const prev = mcu.irqPrev.get(n);
       if (h.mode === 0 ? v === 0
         : h.mode === 1 ? prev !== null && v !== prev
           : h.mode === 2 ? prev === 1 && v === 0
             : h.mode === 3 ? prev === 0 && v === 1 : false) {
-        mcu.irqPending[n] = true;
+        mcu.irqPending.add(n);
       }
-      mcu.irqPrev[n] = v;
+      mcu.irqPrev.set(n, v);
     }
   }
   function pending() {
-    return mcu.irqOn && (mcu.irqPending[0] || mcu.irqPending[1]);
+    return mcu.irqOn && mcu.irqPending.size > 0;
   }
   function runIsrs() {
     if (!pending()) return;
-    for (let n = 0; n < 2; n++) {
-      if (!mcu.irqPending[n] || !mcu.irq[n]) continue;
+    for (const n of [...mcu.irqPending]) {
+      const h = mcu.irq.get(n);
+      if (!h) { mcu.irqPending.delete(n); continue; }
       /* En modo LOW, `sense()` la vuelve a marcar si la pata sigue a 0. */
-      mcu.irqPending[n] = false;
+      mcu.irqPending.delete(n);
       mcu.inIsr = true;
       try {
         /* Una ISR no puede dormir: se corre entera, con su propio tope
            para que una ISR con un bucle infinito no cuelgue la página. */
-        const g = mcu.irq[n].fn();
+        const g = h.fn();
         let guard = 0;
         for (let r = g.next(); !r.done; r = g.next()) {
           if (++guard > 100000) throw new SketchError('la rutina de interrupción no termina');
@@ -505,7 +526,7 @@ export function createMcu(compiled, io = {}, opts = {}) {
     mcu.vt = 0; mcu.target = 0; mcu.steps = 0;
     mcu.mode.fill(0); mcu.out.fill(0); mcu.pwm.fill(-1);
     for (const p of [...mcu.tones.keys()]) stopTone(p);
-    mcu.irq = [null, null]; mcu.irqPrev = [null, null]; mcu.irqPending = [false, false];
+    mcu.irq.clear(); mcu.irqPrev.clear(); mcu.irqPending.clear();
     mcu.irqOn = true; mcu.inIsr = false;
     mcu.serialOn = false; mcu.serialIn = ''; mcu.serialOut = ''; mcu.txBlink = 0;
     mcu.rnd = 1;

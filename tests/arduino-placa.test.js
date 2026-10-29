@@ -143,6 +143,95 @@ void loop(){ digitalWrite(19, HIGH); delay(5); digitalWrite(19, LOW); delay(5); 
     assert.deepEqual(avisos, []);
   });
 
+  /* ---------- interrupciones: dos en el Uno, cualquiera en las otras ----------
+     El motor tenía las interrupciones clavadas en dos ranuras (0 → D2,
+     1 → D3), que es lo que tiene el ATmega328P. En el ESP32 y la Pico
+     cualquier GPIO interrumpe, y su `digitalPinToInterrupt(p)` devuelve la
+     pata. */
+  function microIrq(src, board) {
+    const c = compile(src, { board });
+    assert.ok(c.ok, 'no compila: ' + JSON.stringify(c.errors));
+    const writes = [];
+    const avisos = [];
+    let nivel = 0;
+    const m = createMcu(c, {
+      write: (pin, level) => writes.push([pin, level]),
+      read: () => nivel,
+      warn: w => avisos.push(w.msg)
+    }, { board });
+    m.reset();
+    /* `setup()` corre en el primer `run()`: hasta que no se avanza, la
+       interrupción no está registrada y un flanco no dispararía nada. */
+    m.run(5);
+    /* Un flanco: se cambia lo que lee la pata y se avisa al motor, que es
+       lo que hace el laboratorio cuando resuelve. */
+    const pulso = v => { nivel = v; m.sense(); m.run(20); };
+    return { m, writes, avisos, pulso };
+  }
+
+  const ISR = pin => `volatile int n = 0;
+void isr() { n++; digitalWrite(13, HIGH); }
+void setup() {
+  pinMode(${pin}, INPUT);
+  pinMode(13, OUTPUT);
+  attachInterrupt(digitalPinToInterrupt(${pin}), isr, RISING);
+}
+void loop() { delay(1); }`;
+
+  await test('en el ESP32 interrumpe cualquier pata: la 5 también', () => {
+    const { writes, avisos, pulso } = microIrq(ISR(5), 'esp32');
+    assert.deepEqual(avisos, [], 'avisó de algo: ' + avisos.join(' | '));
+    pulso(1);
+    assert.ok(writes.some(([p, v]) => p === 13 && v === 1), 'la ISR no corrió: ' + JSON.stringify(writes));
+  });
+
+  await test('y en la Pico, la 15', () => {
+    const { writes, avisos, pulso } = microIrq(ISR(15), 'pico');
+    assert.deepEqual(avisos, []);
+    pulso(1);
+    assert.ok(writes.some(([p, v]) => p === 13 && v === 1), JSON.stringify(writes));
+  });
+
+  await test('en el Uno las de siempre siguen siendo D2 (0) y D3 (1)', () => {
+    const dos = microIrq(ISR(2), 'uno');
+    dos.pulso(1);
+    assert.ok(dos.writes.some(([p, v]) => p === 13 && v === 1), 'la 0 (D2) no dispara');
+    const tres = microIrq(ISR(3), 'uno');
+    tres.pulso(1);
+    assert.ok(tres.writes.some(([p, v]) => p === 13 && v === 1), 'la 1 (D3) no dispara');
+  });
+
+  await test('en el Uno, una pata que no es D2 ni D3 avisa y no registra nada', () => {
+    const { writes, avisos, pulso } = microIrq(ISR(5), 'uno');
+    assert.ok(avisos.some(w => /sólo tiene las interrupciones/.test(w)), 'no avisó: ' + avisos.join(' | '));
+    pulso(1);
+    assert.ok(!writes.some(([p, v]) => p === 13 && v === 1), 'disparó donde no debía');
+  });
+
+  await test('el flanco es lo que dispara: un nivel quieto no repite la ISR', () => {
+    const { writes, pulso } = microIrq(ISR(5), 'esp32');
+    pulso(1);
+    const primera = writes.filter(([p, v]) => p === 13 && v === 1).length;
+    pulso(1);
+    const segunda = writes.filter(([p, v]) => p === 13 && v === 1).length;
+    assert.equal(segunda, primera, 'con la pata quieta en 1 volvió a disparar');
+  });
+
+  await test('`detachInterrupt` deja de disparar', () => {
+    const src = `volatile int n = 0;
+void isr() { n++; digitalWrite(13, HIGH); }
+void setup() {
+  pinMode(5, INPUT);
+  pinMode(13, OUTPUT);
+  attachInterrupt(digitalPinToInterrupt(5), isr, RISING);
+  detachInterrupt(digitalPinToInterrupt(5));
+}
+void loop() { delay(1); }`;
+    const { writes, pulso } = microIrq(src, 'esp32');
+    pulso(1);
+    assert.ok(!writes.some(([p, v]) => p === 13 && v === 1), 'disparó después de soltarla');
+  });
+
   console.log('\n' + passed + ' ok, ' + failed + ' fallos');
   process.exit(failed ? 1 : 0);
 }
