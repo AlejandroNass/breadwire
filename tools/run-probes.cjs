@@ -136,6 +136,7 @@ const PROBES = [
   { file: 't-analog.cjs' },
   { file: 't-dht.cjs' },
   { file: 't-lcd.cjs' },
+  { file: 't-ws2812.cjs' },
   { file: 't-versions.cjs' },
   { file: 't-wokwi.cjs' },
   { file: 't-lessons.cjs' },

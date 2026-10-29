@@ -411,6 +411,22 @@ export function lcdRows(comp) {
   return Math.max(1, Math.min(4, (comp && comp.rows) || 2));
 }
 
+/* Tira de LED WS2812 (plan 06 · N-08, PLAN 2.1). Tres patas —1 VCC, 2 DIN,
+   3 GND— y N píxeles con su color. El color se guarda como `[r, g, b]` en la
+   **pieza**, que es lo que la vista dibuja; el sketch escribe en el búfer del
+   mando y `show()` lo vuelca aquí. Hasta que no hay `show()`, la tira no se
+   enciende: es lo que pasa en la placa y el error que más se comete. */
+export function addStrip(lab, name, n = 8) {
+  const total = Math.max(1, Math.min(60, n | 0 || 8));
+  const comp = {
+    id: nextId(lab, 'LEDS'), kind: 'strip', name: name || null,
+    n: total, pixels: Array.from({ length: total }, () => [0, 0, 0]),
+    brightness: 255
+  };
+  lab.comps.push(comp);
+  return comp;
+}
+
 /* Potenciómetro y LDR (plan 06 · N-08). Los dos son módulos de tres patas
    —1 VCC, 2 AO, 3 GND— y los dos entregan en AO una tensión que el ADC
    convierte en un número. El motor es de 1 y 0 y no resuelve tensiones, así
@@ -1271,6 +1287,11 @@ export function labFromNetlist(netlist) {
   return labFromBoard(buildBoard(netlist));
 }
 
+/* Dónde empieza la columna de piezas de fuera de la placa. Va por debajo de la
+   chapa de estado del lienzo («Sin errores»): si empieza a ras de arriba, la
+   tapa, y con la tira de LED —que es ancha— se comía media pieza. */
+export const PIECES_TOP = 84;
+
 /* ---------- adaptador para las vistas ---------- */
 /* Devuelve un objeto con la misma forma que `buildBoard()` para que las
    vistas 2D y 3D lo dibujen sin cambios. */
@@ -1284,9 +1305,10 @@ export function labToBoard(lab, values) {
   const sonars = [];
   const analogs = [];
   const lcds = [];
+  const strips = [];
   const terms = new Map();
   const points = new Map();
-  let swSlot = 0, ledSlot = 0, dsSlot = 0, svSlot = 0, soSlot = 0, anSlot = 0, lcSlot = 0;
+  let swSlot = 0, ledSlot = 0, dsSlot = 0, svSlot = 0, soSlot = 0, anSlot = 0, lcSlot = 0, stSlot = 0;
 
   /* Reparto de las tiras antes de recorrer nada: hace falta saber cuántas
      piezas hay en total para que el paso y las columnas salgan bien. */
@@ -1402,6 +1424,20 @@ export function labToBoard(lab, values) {
         terms.set(c.id + ':' + p, { kind: 'part', part: 'lcd', comp: c.id, item, pin: p });
       }
       lcSlot++;
+    } else if (c.kind === 'strip') {
+      /* Tres patas: 1 VCC, 2 DIN, 3 GND. Los píxeles se copian tal cual: la
+         vista los pinta y no tiene que saber de búferes. */
+      const item = {
+        comp: c.id, name: c.name || c.id, index: stSlot,
+        n: Math.max(1, Math.min(60, c.n | 0 || 8)),
+        pixels: (c.pixels || []).map(p => [p[0] | 0, p[1] | 0, p[2] | 0]),
+        brightness: c.brightness ?? 255
+      };
+      strips.push(item);
+      for (const p of [1, 2, 3]) {
+        terms.set(c.id + ':' + p, { kind: 'part', part: 'strip', comp: c.id, item, pin: p });
+      }
+      stSlot++;
     } else if (c.kind === 'servo') {
       /* Tres patas: 1 GND, 2 V+, 3 señal. El ángulo no sale de la red —el
          pulso no se simula— sino del `Servo` del sketch que esté atado a la
@@ -1409,7 +1445,7 @@ export function labToBoard(lab, values) {
       const sig = lab.netOf ? lab.netOf(c.id, 3) : null;
       /* El alto va aquí y no en la vista: el 3D puede dibujar el montaje sin
          que el 2D se haya abierto nunca. */
-      const item = { comp: c.id, name: c.name || c.id, index: svSlot, net: sig, angle: 90, y: 46 + svSlot * 62 };
+      const item = { comp: c.id, name: c.name || c.id, index: svSlot, net: sig, angle: 90, y: PIECES_TOP + svSlot * 62 };
       servos.push(item);
       for (const p of [1, 2, 3]) {
         terms.set(c.id + ':' + p, { kind: 'part', part: 'servo', comp: c.id, item, pin: p });
@@ -1477,11 +1513,14 @@ export function labToBoard(lab, values) {
 
   /* Los sensores van debajo de los servos, en la misma columna: el alto se
      sabe aquí, cuando ya están contadas las tres listas. */
-  sonars.forEach((sn, i) => { sn.y = 46 + (servos.length + i) * 56; });
-  analogs.forEach((an, i) => { an.y = 46 + (servos.length + sonars.length + i) * 56; });
+  sonars.forEach((sn, i) => { sn.y = PIECES_TOP + (servos.length + i) * 56; });
+  analogs.forEach((an, i) => { an.y = PIECES_TOP + (servos.length + sonars.length + i) * 56; });
   /* El LCD es más alto que las otras piezas: va debajo y con su propio paso. */
-  const lcdTop = 46 + servos.length * 56 + (sonars.length + analogs.length) * 56;
+  const lcdTop = PIECES_TOP + servos.length * 56 + (sonars.length + analogs.length) * 56;
   lcds.forEach((lc, i) => { lc.y = lcdTop + i * 54; });
+  /* La tira, debajo del LCD: es una fila de cuadrados y necesita poco alto. */
+  const stripTop = lcdTop + lcds.length * 54;
+  strips.forEach((st, i) => { st.y = stripTop + i * 44; });
 
   /* El ángulo de cada servo lo manda el sketch: se busca el `Servo` de cada
      micro que esté atado a una pata cuya red sea la de la señal del servo.
@@ -1578,6 +1617,7 @@ export function labToBoard(lab, values) {
     sonars,
     analogs,
     lcds,
+    strips,
     mcus,
     wires,
     buses,

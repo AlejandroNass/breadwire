@@ -533,6 +533,8 @@ export function createView3d(canvas, opts = {}) {
     ldrBody: new THREE.MeshStandardMaterial({ color: 0x4a3a22, roughness: 0.6 }),
     /* El DHT11 de los módulos azules: cuerpo claro con su rejilla. */
     dhtBody: new THREE.MeshStandardMaterial({ color: 0x2b5f8a, roughness: 0.55 }),
+    /* La tira: la regleta negra y los píxeles, que se pintan con su color. */
+    stripBody: new THREE.MeshStandardMaterial({ color: 0x1b2a33, roughness: 0.6 }),
     /* El LCD: placa azul y pantalla verde que brilla un poco. */
     lcdBody: new THREE.MeshStandardMaterial({ color: 0x1f3b57, roughness: 0.5 }),
     lcdScreen: new THREE.MeshStandardMaterial({
@@ -1236,6 +1238,9 @@ export function createView3d(canvas, opts = {}) {
     /* --- LCD 16×2 --- */
     for (const lc of board.lcds || []) root.add(buildLcd(lc));
 
+    /* --- tira WS2812 --- */
+    for (const st of board.strips || []) root.add(buildStrip(st));
+
     /* --- servos --- */
     for (const sv of board.servos || []) {
       root.add(buildServo(sv, !!(highlightNet && sv.net === highlightNet)));
@@ -1422,6 +1427,49 @@ export function createView3d(canvas, opts = {}) {
       pinMeshes.push(hit);
     }
     g.add(flatLabel(`${sn.name || ''} · ${sn.cm} cm`, 0, 34, 90, 12, INK, 8, 0.4));
+    return g;
+  }
+
+  /* Tira WS2812: una regleta con un cubo por píxel, del color que tenga. Los
+     píxeles van con `MeshBasicMaterial` (sin luz): un LED encendido se ve
+     encendido, que es lo que hace falta, y un apagado se ve negro. */
+  function buildStrip(st) {
+    const g = new THREE.Group();
+    const n = Math.max(1, st.n || 1);
+    const step = Math.min(6, 60 / n);
+    const w = n * step;
+    g.position.set(bs.w + 100, 0, st.y + 6);
+    const body = new THREE.Mesh(new RoundedBoxGeometry(w + 4, 3, 10, 1, 1), matX.stripBody);
+    body.position.y = 1.5;
+    body.castShadow = true;
+    body.receiveShadow = true;
+    body.userData.part = st.comp;
+    g.add(body);
+    for (let i = 0; i < n; i++) {
+      const [r, gg, b] = (st.pixels && st.pixels[i]) || [0, 0, 0];
+      const on = r + gg + b > 0;
+      const px = new THREE.Mesh(
+        new THREE.BoxGeometry(step * 0.78, 3, step * 0.78),
+        new THREE.MeshBasicMaterial({ color: on ? (r << 16) | (gg << 8) | b : 0x101418 })
+      );
+      px.position.set(-w / 2 + step * (i + 0.5), 4, 0);
+      px.userData.part = st.comp;
+      g.add(px);
+    }
+    for (let k = 0; k < 3; k++) {
+      const leg = new THREE.Mesh(new THREE.BoxGeometry(4, 8, 4), matX.metal);
+      leg.position.set(-w / 2 - 3, 4, -3 + k * 3);
+      g.add(leg);
+      const hit = new THREE.Mesh(
+        new THREE.SphereGeometry(6, 10, 8),
+        new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false })
+      );
+      hit.position.set(bs.w + 100 - w / 2 - 3, 8, st.y + 6 - 3 + k * 3);
+      hit.userData.pin = { comp: st.comp, pin: k + 1 };
+      root.add(hit);
+      pinMeshes.push(hit);
+    }
+    g.add(flatLabel(`${st.name || ''} · ${n}`, 0, 18, 90, 12, INK, 8, 0.4));
     return g;
   }
 
@@ -3195,6 +3243,7 @@ export function createView3d(canvas, opts = {}) {
          Lo usan las sondas: «está montada» no es que la escena exista. */
       out.analogs = (lastBoard && lastBoard.analogs || []).length;
       out.lcds = (lastBoard && lastBoard.lcds || []).length;
+      out.strips = (lastBoard && lastBoard.strips || []).length;
       out.leds = (lastBoard && lastBoard.leds || []).length;
       out.ledsOn = (lastBoard && lastBoard.leds || [])
         .filter(l => lastValues && lastValues.get(l.net)).length;

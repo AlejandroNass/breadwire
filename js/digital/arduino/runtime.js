@@ -137,6 +137,7 @@ function printText(v, kind, fmt) {
      analog(pin) → 0..1     lo que entrega un potenciómetro o una LDR
      dht(pin) → {t,h}|null  lo que mide el DHT11 cableado a esa pata
      lcd(addr) → pieza|null  el LCD que contesta en esa dirección de I²C
+     neo(pin) → pieza|null   la tira de LED cableada a esa pata de datos
    } */
 export function createMcu(compiled, io = {}, opts = {}) {
   /* La placa: la que diga quien monta el micro, o la del sketch
@@ -166,6 +167,9 @@ export function createMcu(compiled, io = {}, opts = {}) {
     /* Un manejador por cada LCD del sketch: su dirección de I²C y su tamaño.
        El texto vive en la pieza, que es lo que la vista dibuja. */
     lcds: [],
+    /* Y uno por cada tira de LED: su pata, su número de píxeles y su búfer.
+       El color que se ve vive en la pieza y lo copia `show()`. */
+    neos: [],
     irq: new Map(),                      /* nº → { fn, mode, pin } */
     irqPrev: new Map(),                  /* nº → último nivel leído */
     irqPending: new Set(),               /* nº con una ISR esperando */
@@ -204,6 +208,10 @@ export function createMcu(compiled, io = {}, opts = {}) {
      no tener cinco mensajes iguales que mantener. */
   const lcdMissing = (h, what) => warn('{a}(): no hay ningún LCD en la dirección 0x{b}',
     { a: what, b: hexOf(h) });
+  /* La tira cableada a la pata de datos de ese mando, si la hay. */
+  const neoDev = h => (h && io.neo ? io.neo(h.pin) : null);
+  const neoMissing = (h, what) => warn('{a}(): no hay ninguna tira de LED en la pata {b}',
+    { a: what, b: h ? h.pin : '?' });
 
   /* Escribe en la memoria del controlador: 40 caracteres por fila, el cursor
      avanza y, al llegar al final de la memoria, salta a la fila siguiente.
@@ -568,6 +576,65 @@ export function createMcu(compiled, io = {}, opts = {}) {
       if (!d) { lcdMissing(h, 'write'); return 0; }
       return lcdPut(d, String.fromCharCode(ch & 255), h);
     },
+
+    /* --- Tira WS2812 (plan 06 · N-08, PLAN 2.1) ---
+       La librería `Adafruit_NeoPixel` reducida a lo que hace: un mando por
+       tira con su búfer de píxeles. `setPixelColor` y `fill` escriben en el
+       BÚFER; `show()` lo vuelca a la pieza y pide repintado. Hasta que no hay
+       `show()`, la tira no se enciende: es lo que pasa en la placa.
+       El color se guarda como un número, igual que la librería:
+       `(r << 16) | (g << 8) | b`. */
+    neoNew(n, pin) {
+      const total = Math.max(1, Math.min(300, n | 0 || 8));
+      const h = { n: total, pin: pin | 0, buf: new Array(total).fill(0), bright: 255 };
+      mcu.neos.push(h);
+      return h;
+    },
+    neoBegin() { /* el motor no tiene nada que arrancar */ },
+    neoColor(r, g, b) { return (((r & 255) << 16) | ((g & 255) << 8) | (b & 255)) >>> 0; },
+    neoSetPixelColor(h, i, r, g, b) {
+      if (!h) return;
+      const k = i | 0;
+      if (k < 0 || k >= h.buf.length) {
+        warn('setPixelColor({a}): esa tira sólo tiene {b} píxeles', { a: k, b: h.buf.length });
+        return;
+      }
+      h.buf[k] = rt.neoColor(r, g, b);
+    },
+    neoSetPixel(h, i, color) {
+      if (!h) return;
+      const k = i | 0;
+      if (k < 0 || k >= h.buf.length) {
+        warn('setPixelColor({a}): esa tira sólo tiene {b} píxeles', { a: k, b: h.buf.length });
+        return;
+      }
+      h.buf[k] = color >>> 0;
+    },
+    /* `fill(color)`, `fill(color, primero)` o `fill(color, primero, cuántos)`:
+       lo que deje el compilador en `first`/`count` (o undefined). */
+    neoFill(h, color, first, count) {
+      if (!h) return;
+      const a = Math.max(0, first === undefined ? 0 : first | 0);
+      const n = Math.max(0, count === undefined ? h.buf.length - a : count | 0);
+      for (let k = a; k < Math.min(h.buf.length, a + n); k++) h.buf[k] = color >>> 0;
+    },
+    neoClear(h) { if (h) h.buf.fill(0); },
+    neoBrightness(h, v) { if (h) h.bright = Math.max(0, Math.min(255, v | 0)); },
+    neoGetBrightness(h) { return h ? h.bright : 0; },
+    neoNumPixels(h) { return h ? h.buf.length : 0; },
+    /* El pestillo: el búfer pasa a la pieza, con el brillo aplicado —como la
+       librería, que lo escala al enseñar y no al guardar—. */
+    neoShow(h) {
+      const d = neoDev(h);
+      if (!d) { neoMissing(h, 'show'); return; }
+      const b = h.bright / 255;
+      d.pixels = h.buf.map(px => [
+        Math.round(((px >>> 16) & 255) * b),
+        Math.round(((px >>> 8) & 255) * b),
+        Math.round((px & 255) * b)
+      ]);
+      touch();
+    },
     interrupts() { mcu.irqOn = true; },
     noInterrupts() { mcu.irqOn = false; },
     /* random() de avr-libc es un generador de Park–Miller; con la misma
@@ -727,6 +794,7 @@ export function createMcu(compiled, io = {}, opts = {}) {
     mcu.servos.length = 0;
     mcu.dhts.length = 0;
     mcu.lcds.length = 0;
+    mcu.neos.length = 0;
     mcu.irqOn = true; mcu.inIsr = false;
     mcu.serialOn = false; mcu.serialIn = ''; mcu.serialOut = ''; mcu.txBlink = 0;
     mcu.rnd = 1;

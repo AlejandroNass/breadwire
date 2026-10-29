@@ -19,7 +19,7 @@ import {
   mcuPiece, mcuXY, mcuBottom
 } from './board.js';
 import { chipPinout } from './gates.js';
-import { chipDef } from './lab/engine.js';
+import { chipDef, PIECES_TOP } from './lab/engine.js';
 
 const P = BOARD.pitch;
 const STRIP_L = 86;      /* ancho de la tira de interruptores */
@@ -430,6 +430,57 @@ function drawLcd(lc) {
   }
   out += `<text class="d2-an-name" x="${lc.x.toFixed(1)}" y="${(y + h + 12).toFixed(1)}" ` +
     `text-anchor="middle">${escapeXml(lc.name)}</text>`;
+  return out + '</g>';
+}
+
+/* ---------- tira WS2812 (plan 06 · N-08, PLAN 2.1) ----------
+   Una fila de cuadrados con su color. El cuadrado se encoge si la tira es
+   larga: 8 píxeles caben a 12 y 60 a 5, así que nunca se come el lienzo. */
+function stripSize(st) {
+  return Math.max(5, Math.min(12, Math.floor(96 / Math.max(1, st.n))));
+}
+function stripWidth(st) {
+  const s = stripSize(st);
+  const gap = Math.max(1, Math.round(s * 0.18));
+  return st.n * (s + gap) - gap;
+}
+
+function drawStrip(st) {
+  const s = stripSize(st);
+  const gap = Math.max(1, Math.round(s * 0.18));
+  const w = stripWidth(st);
+  const x0 = st.x - w / 2;
+  const y = st.y;
+  const px = i => (st.pixels && st.pixels[i]) || [0, 0, 0];
+  let out = `<g class="d2-strip" data-comp="${st.comp}" data-n="${st.n}" ` +
+    `data-px="${st.pixels.map(p => p.join(',')).join(';')}">`;
+  /* La tira por detrás: se ve el hueco entre píxeles. */
+  out += `<rect class="d2-st-body" x="${(x0 - 3).toFixed(1)}" y="${(y - 3).toFixed(1)}" ` +
+    `width="${(w + 6).toFixed(1)}" height="${(s + 6).toFixed(1)}" rx="3"/>`;
+  for (let i = 0; i < st.n; i++) {
+    const [r, g, b] = px(i);
+    const on = r + g + b > 0;
+    const x = x0 + i * (s + gap);
+    out += `<rect class="d2-st-px${on ? ' on' : ''}" data-i="${i}" x="${x.toFixed(1)}" ` +
+      `y="${y.toFixed(1)}" width="${s}" height="${s}" rx="2" ` +
+      `style="fill:rgb(${r},${g},${b})"/>`;
+  }
+  /* Las patas, cada 6 unidades: con menos, los círculos se pisan y el clic
+     cae en la de al lado (pasó en la primera versión de esta pieza). */
+  const pads = [['1', 'V'], ['2', 'D'], ['3', 'G']];
+  for (let k = 0; k < 3; k++) {
+    const py = y + k * 6;
+    out += `<circle class="d2-pin d2-partpin" data-chip="${st.comp}" data-pin="${k + 1}" ` +
+      `cx="${(x0 - 11).toFixed(1)}" cy="${py.toFixed(1)}" r="4.5" fill="transparent"/>`;
+    out += `<text class="d2-lc-pin" x="${(x0 - 11).toFixed(1)}" y="${(py + 2).toFixed(1)}" ` +
+      `text-anchor="middle">${pads[k][0]}</text>`;
+    /* La letra, a la izquierda del número: dentro de la tira se comería el
+       primer píxel (y el color es justo lo que hay que ver). */
+    out += `<text class="d2-lc-pinlbl" x="${(x0 - 19).toFixed(1)}" y="${(py + 2).toFixed(1)}" ` +
+      `text-anchor="end">${pads[k][1]}</text>`;
+  }
+  out += `<text class="d2-an-name" x="${st.x.toFixed(1)}" y="${(y + s + 12).toFixed(1)}" ` +
+    `text-anchor="middle">${escapeXml(st.name)} · ${st.n}</text>`;
   return out + '</g>';
 }
 
@@ -866,6 +917,7 @@ export function createView2d(svg, opts = {}) {
     const sonars = board.sonars || [];
     const analogs = board.analogs || [];
     const lcds = board.lcds || [];
+    const strips = board.strips || [];
     /* Los servos, los sensores y los módulos analógicos van en una columna
        propia a la derecha de los LED, y son más anchos que la tira: el
        lienzo tiene que darles sitio o el último queda cortado por el borde.
@@ -873,18 +925,20 @@ export function createView2d(svg, opts = {}) {
        24 °C · 50 %»), así que el margen tiene que cubrirlo entero. El LCD es
        más ancho todavía: manda él cuando está. */
     const lcdW = lcds.length ? Math.max(...lcds.map(lcdWidth)) : 0;
+    const stripW = strips.length ? Math.max(...strips.map(stripWidth)) : 0;
     const extraR = Math.max(
       (servos.length || sonars.length || analogs.length) ? 100 : 0,
-      lcds.length ? 100 + lcdW / 2 + 14 : 0);
+      lcds.length ? 100 + lcdW / 2 + 14 : 0,
+      strips.length ? 100 + stripW / 2 + 14 : 0);
     const W = STRIP_L + boardW + STRIP_R + extraR;
     /* El lienzo tiene que dar cabida a la tira entera: con ocho
        interruptores y ocho LED la columna pasa de la placa y antes se
        cortaba por abajo. La columna de piezas de fuera también crece: cada
        servo, sensor o módulo añade su alto, y el LCD el suyo. */
     const mcus = board.mcus || [];
-    const colBottom = (servos.length || sonars.length || analogs.length || lcds.length)
-      ? 46 + servos.length * SERVO_SLOT + (sonars.length + analogs.length) * 56 +
-        lcds.length * 54 + 40
+    const colBottom = (servos.length || sonars.length || analogs.length || lcds.length || strips.length)
+      ? PIECES_TOP + servos.length * SERVO_SLOT + (sonars.length + analogs.length) * 56 +
+        lcds.length * 54 + strips.length * 44 + 40
       : 0;
     const H = Math.max(bs.h + 24,
       colBottom + 16,
@@ -910,6 +964,7 @@ export function createView2d(svg, opts = {}) {
     sonars.forEach(sn => { sn.x = OX + boardW + 100; });
     analogs.forEach(an => { an.x = OX + boardW + 100; });
     lcds.forEach(lc => { lc.x = OX + boardW + 100; });
+    strips.forEach(st => { st.x = OX + boardW + 100; });
     /* Los visualizadores van SOBRE la placa, en la mitad derecha, que es
        donde deja las piezas el resto del entorno: fuera del tablero quedaban al borde
        del lienzo y no se podía ni pinchar su pata. */
@@ -1202,6 +1257,7 @@ export function createView2d(svg, opts = {}) {
       <g class="d2-sonars">${sonars.map(drawSonar).join('')}</g>
       <g class="d2-analogs">${analogs.map(drawAnalog).join('')}</g>
       <g class="d2-lcds">${lcds.map(drawLcd).join('')}</g>
+      <g class="d2-strips">${strips.map(drawStrip).join('')}</g>
       <g class="d2-displays">${displays.map(drawDisplay).join('')}</g>
       <g class="d2-unos">${mcus.map(m => drawMcu(m, options.highlightNet || null,
         pin => { const t = board.terms && board.terms.get(m.comp + ':' + pin); return t ? netOfTerm(board, t) : null; })).join('')}</g>

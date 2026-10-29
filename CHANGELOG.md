@@ -5,6 +5,35 @@ detallado —qué hace cada entorno, qué está probado, qué falta y qué está
 roto— está en **`planes/ESTADO.md`**; cómo funciona por dentro, en
 `docs/PROYECTO.md`; las reglas para tocar el código, en `AGENTS.md`.
 
+## 29 de octubre de 2026 · la tira WS2812, y con ella las siete piezas de Arduino (PLAN 2.1)
+
+La última de las siete. `#include <Adafruit_NeoPixel.h>` ya no contesta «la
+biblioteca aún no está»: se declara `Adafruit_NeoPixel tira(8, 6, NEO_GRB +
+NEO_KHZ800)`, se cablea —VCC, DIN y GND— y `tira.show()` enciende los píxeles de
+la placa, en el 2D y en el 3D.
+
+- **El búfer y el pestillo, como en la placa**: `setPixelColor` y `fill` escriben
+  en el búfer del mando, y **`show()` lo vuelca en la pieza**. Sin `show()` no se
+  enciende nada, que es el error que más se comete con estas tiras; ahora se ve
+  en el simulador en vez de descubrirse en el taller.
+- **El color se guarda como `r, g, b`** y `Color(r,g,b)` empaqueta como la
+  librería, `(r << 16) | (g << 8) | b`. Las banderas `NEO_*` del constructor
+  existen para que compile pero el motor no las distingue: el orden de los bytes
+  y la velocidad de la línea no cambian nada aquí.
+- **`setBrightness` se aplica al enseñar**, no al guardar (como la librería): el
+  búfer guarda el color y el brillo lo escala `show()`.
+- **La pieza**: una regleta con ocho píxeles de su color en el 2D y cubos
+  emisivos en el 3D. Si se pide un píxel que no existe, avisa y no rompe; sin
+  tira cableada, avisa y no inventa.
+- **De paso, un defecto que se veía**: la columna de piezas de fuera de la placa
+  empezaba a ras del borde superior del lienzo y la chapa de estado («Sin
+  errores») tapaba la primera. Con la tira —que es ancha— se comía media. Ahora
+  la columna empieza por debajo (`PIECES_TOP`).
+
+Pruebas: `ws2812.test.js` **12** · `t-ws2812` **13** (en Chrome: sin `show()` no
+hay color y con `show()` sí, el brillo a la mitad y el 3D con la tira dentro) ·
+`--fast` 105/105 · 1 997.
+
 ## 29 de octubre de 2026 · `@ts-check` en Análisis, y el «0 dB» del Bode (PLAN 0.5)
 
 Los tres módulos puros de Análisis —números complejos, calculadora y análisis—

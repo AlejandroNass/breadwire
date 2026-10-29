@@ -969,6 +969,15 @@ export const DICT = {
     'breadwire · Simulador de circuitos (beta)': 'breadwire · Circuit simulator (beta)',
     /* La insignia «beta» de las cinco páginas: en japonés es ベータ. */
     'beta': 'beta',
+    /* --- PLAN 2.1 · la tira WS2812 --- */
+    'Tira de LED': 'LED strip',
+    'una tira de LED no puede ser un array': 'an LED strip cannot be an array',
+    'una tira se declara con sus píxeles y su pata: Adafruit_NeoPixel tira(8, 6, NEO_GRB + NEO_KHZ800)': 'a strip is declared with its pixels and its pin: Adafruit_NeoPixel strip(8, 6, NEO_GRB + NEO_KHZ800)',
+    'Adafruit_NeoPixel no tiene «{a}»': 'Adafruit_NeoPixel has no «{a}»',
+    '«{a}» espera 2 o 4 argumentos y recibe {b}': '«{a}» expects 2 or 4 arguments and gets {b}',
+    '«{a}» espera de 1 a 3 argumentos y recibe {b}': '«{a}» expects 1 to 3 arguments and gets {b}',
+    'setPixelColor({a}): esa tira sólo tiene {b} píxeles': 'setPixelColor({a}): that strip only has {b} pixels',
+    '{a}(): no hay ninguna tira de LED en la pata {b}': '{a}(): no LED strip is wired to pin {b}',
     'Pulsador': 'Push button',
     'Potenciómetro': 'Potentiometer',
     'Transistor': 'Transistor',

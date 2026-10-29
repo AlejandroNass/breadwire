@@ -90,7 +90,7 @@ import { initHelp } from '../help.js';
 initHelp('digital');
 import {
   createLab, addChip, addSwitch, addButton, addLed, addServo, addSonar, addClock, addVcc, addGnd,
-  addPot, addLdr, addDht, addLcd,
+  addPot, addLdr, addDht, addLcd, addStrip,
   addDisplay, addModule, syncModules, syncChips, moduleDef, boardPins,
   removeComp, removeWire, addWire, settle, tick, tickClocks, labFromBoard, labToBoard,
   compById, compByName, chipDef, chipFits, chipWidth, netState,
@@ -2511,6 +2511,7 @@ function addPart(kind) {
   else if (kind === 'ldr') comp = addLdr(S.lab);
   else if (kind === 'dht') comp = addDht(S.lab);
   else if (kind === 'lcd') comp = addLcd(S.lab);
+  else if (kind === 'strip') comp = addStrip(S.lab);
   else if (kind === 'display') comp = addDisplay(S.lab);
   else if (kind === 'uno') comp = addMcu(S.lab, DEFAULT_SKETCH);
   else if (kind === 'vcc') comp = addVcc(S.lab);
@@ -2523,7 +2524,7 @@ function addPart(kind) {
     sw: 'Interruptor', btn: 'Pulsador', clk: 'Reloj', led: 'LED',
     display: 'Visualizador de 7 segmentos', vcc: 'VCC', gnd: 'GND', uno: 'Arduino Uno', servo: 'Servo',
     sonar: 'Sensor de ultrasonidos', pot: 'Potenciómetro', ldr: 'LDR',
-    dht: 'Sensor de temperatura y humedad', lcd: 'LCD 16×2'
+    dht: 'Sensor de temperatura y humedad', lcd: 'LCD 16×2', strip: 'Tira de LED'
   };
   setStatus(kind === 'uno'
     ? t('Arduino Uno añadido debajo de la protoboard. Escribe su sketch en la pestaña Arduino.')
@@ -4554,7 +4555,7 @@ function bind() {
     b.addEventListener('click', () => {
       const s = $(sel);
       const kind = s ? s.value : 'servo';
-      if (['servo', 'sonar', 'pot', 'ldr', 'dht'].includes(kind)) addPart(kind);
+      if (['servo', 'sonar', 'pot', 'ldr', 'dht', 'lcd', 'strip'].includes(kind)) addPart(kind);
     });
   }
   /* El deslizador del módulo analógico: escribe en la pieza que se está

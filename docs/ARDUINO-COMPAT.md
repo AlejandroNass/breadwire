@@ -61,15 +61,16 @@ comas o espacios, se dibujan como gráfica.
 | `Servo.h` | **Sí**: `Servo brazo;` con `attach`, `write`, `writeMicroseconds`, `read` y `detach`. El pulso no se simula: se guarda el ángulo y la pieza del montaje lo obedece |
 | `DHT.h` | **Sí**: `DHT dht(2, DHT11)` con `begin`, `readTemperature` y `readHumidity`. Sin el sensor cableado avisa y devuelve 0 (la librería de verdad devuelve `NaN`) |
 | `LiquidCrystal_I2C.h` | **Sí**: `LiquidCrystal_I2C lcd(0x27, 16, 2)` con `init`/`begin`, `backlight`, `noBacklight`, `display`, `noDisplay`, `cursor`, `noCursor`, `blink`, `noBlink`, `clear`, `home`, `setCursor(col, fila)`, `print(v[, dec])`, `println(v[, dec])` y `write(c)`. La memoria tiene 40 caracteres por fila y se ven 16: lo que se escribe en la columna 20 no se ve, como en la placa |
-| `Wire.h` (I²C), `LiquidCrystal.h`, `Adafruit_NeoPixel.h`… | **Todavía no.** El IDE avisa en la línea donde se usa la primera cosa de la biblioteca |
+| `Adafruit_NeoPixel.h` | **Sí**: `Adafruit_NeoPixel tira(8, 6, NEO_GRB + NEO_KHZ800)` con `begin`, `show`, `setPixelColor(i, r, g, b)` / `setPixelColor(i, color)`, `Color(r, g, b)`, `fill`, `clear`, `setBrightness`, `getBrightness` y `numPixels`. Las banderas del constructor (`NEO_RGB`, `NEO_GRB`, `NEO_RGBW`, `NEO_KHZ800`, `NEO_KHZ400`) existen para que compile pero el motor **no las distingue**: el color se guarda siempre como `r, g, b`. `setPixelColor` y `fill` escriben en el búfer y **`show()` lo vuelca en la tira**: sin `show()`, nada se enciende |
+| `Wire.h` (I²C), `LiquidCrystal.h`… | **Todavía no.** El IDE avisa en la línea donde se usa la primera cosa de la biblioteca |
 
 `DHT_U.h` se acepta como cabecera (es la que trae el paquete del sensor); lo
 que se compila es lo de `DHT.h`.
 
 Las piezas con modelo propio (servo, sensor ultrasónico, potenciómetro, LDR,
 DHT11, LCD por I²C, tira de LED…) están en el plan 06 · N-08. Cuando una entra,
-su biblioteca pasa de la última fila a la de arriba. Ya han entrado el servo,
-el DHT11 y el LCD; queda la tira de LED.
+su biblioteca pasa de la última fila a la de arriba. Ya han entrado las siete:
+el servo, el DHT11, el LCD y la tira de LED.
 
 ## Cómo comprobar un sketch sin abrir la app
 

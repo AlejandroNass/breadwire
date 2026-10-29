@@ -41,7 +41,7 @@ const TYPE_WORDS = {
   int: 'int', short: 'int', int16_t: 'int', word: 'uint', uint16_t: 'uint',
   long: 'long', int32_t: 'long', uint32_t: 'ulong', size_t: 'uint',
   float: 'float', double: 'float', String: 'String', Servo: 'servo', DHT: 'dht',
-  LiquidCrystal_I2C: 'lcd'
+  LiquidCrystal_I2C: 'lcd', Adafruit_NeoPixel: 'neo'
 };
 const QUALIFIERS = new Set(['const', 'volatile', 'static', 'unsigned', 'signed', 'PROGMEM', 'inline', 'register', 'extern']);
 const INTS = new Set(['bool', 'char', 'uchar', 'int', 'uint', 'long', 'ulong']);
@@ -50,7 +50,7 @@ const SIZE = { bool: 1, char: 1, uchar: 1, int: 2, uint: 2, long: 4, ulong: 4, f
 const TYPE_NAME = {
   void: 'void', bool: 'bool', char: 'char', uchar: 'byte', int: 'int', uint: 'unsigned int',
   long: 'long', ulong: 'unsigned long', float: 'float', String: 'String', str: 'const char*', fn: 'función',
-  servo: 'Servo', dht: 'DHT', lcd: 'LiquidCrystal_I2C'
+  servo: 'Servo', dht: 'DHT', lcd: 'LiquidCrystal_I2C', neo: 'Adafruit_NeoPixel'
 };
 
 const T = base => ({ base });
@@ -217,7 +217,8 @@ export function lex(src) {
    (ver `runtime.js`), que es quien sabe a qué pata mira y cuánto gira.
    `DHT.h` desde el mismo día: `begin`, `readTemperature` y `readHumidity`
    preguntan al sensor del montaje, si lo hay. */
-const KNOWN_INCLUDES = new Set(['Arduino.h', 'stdint.h', 'stdlib.h', 'math.h', 'string.h', 'avr/pgmspace.h', 'pitches.h', 'SPI.h', 'Servo.h', 'DHT.h', 'DHT_U.h', 'LiquidCrystal_I2C.h']);
+const KNOWN_INCLUDES = new Set(['Arduino.h', 'stdint.h', 'stdlib.h', 'math.h', 'string.h', 'avr/pgmspace.h', 'pitches.h', 'SPI.h', 'Servo.h', 'DHT.h', 'DHT_U.h', 'LiquidCrystal_I2C.h',
+  'Adafruit_NeoPixel.h']);
 
 function preprocess(toks, warnings) {
   const macros = new Map();
@@ -392,7 +393,7 @@ function parse(toks) {
       /* `DHT dht(2, DHT11);` se parece a una función —tipo, nombre y
          paréntesis— pero es una variable con constructor: el DHT no tiene
          funciones que devuelvan un DHT, así que no hay ambigüedad. */
-      if (is('(') && type.base !== 'dht' && type.base !== 'lcd') items.push(funcDecl(type, name));
+      if (is('(') && type.base !== 'dht' && type.base !== 'lcd' && type.base !== 'neo') items.push(funcDecl(type, name));
       else { items.push(varDecl(type, name)); expect(';', 'al final de la declaración'); }
     }
     return items;
@@ -454,7 +455,7 @@ function parse(toks) {
       let init = null;
       if (eat('=')) init = is('{') ? initList() : assignExpr();
       else if (is('(') && type.base === 'String') { next(); init = is(')') ? null : assignExpr(); expect(')'); }
-      else if (is('(') && (type.base === 'dht' || type.base === 'lcd')) {
+      else if (is('(') && (type.base === 'dht' || type.base === 'lcd' || type.base === 'neo')) {
         /* `DHT dht(2, DHT11)` y `LiquidCrystal_I2C lcd(0x27, 16, 2)`:
            constructor con argumentos. Se guardan tal cual y los lee
            `declVar`. */
@@ -692,6 +693,11 @@ export const CONSTANTS = {
      (los dos miden temperatura y humedad), pero el sketch tiene que compilar
      como compila el de verdad. */
   DHT11: 11, DHT21: 21, DHT22: 22,
+  /* Las banderas de `Adafruit_NeoPixel`. Aquí son **opacas**: el motor no
+     distingue el orden de los bytes ni la velocidad de la línea, porque el
+     color se guarda siempre como `r, g, b`. Existen para que
+     `NEO_GRB + NEO_KHZ800` compile, que es como se escribe siempre. */
+  NEO_RGB: 1, NEO_GRB: 2, NEO_RGBW: 3, NEO_KHZ800: 0, NEO_KHZ400: 4,
   NULL: 0
 };
 /* Las constantes que ve el sketch dependen de la placa (LED_BUILTIN, A0…):
@@ -846,6 +852,8 @@ class Gen {
     this.dhts = new Set();
     /* Y los LCD, por nombre: `lcd.print()` también va al motor. */
     this.lcds = new Set();
+    /* Y las tiras de LED: `tira.show()` va al motor. */
+    this.neos = new Set();
   }
 
   /* --- tabla de símbolos --- */
@@ -944,6 +952,7 @@ class Gen {
       if (it.k === 'var' && it.type.base === 'servo') for (const d of it.decls) this.servos.add(d.name);
       if (it.k === 'var' && it.type.base === 'dht') for (const d of it.decls) this.dhts.add(d.name);
       if (it.k === 'var' && it.type.base === 'lcd') for (const d of it.decls) this.lcds.add(d.name);
+      if (it.k === 'var' && it.type.base === 'neo') for (const d of it.decls) this.neos.add(d.name);
     }
 
     /* Primero se declaran todas las funciones: en C++ hace falta el
@@ -987,6 +996,12 @@ class Gen {
           if (sym.lcd) {
             globals.push(`let ${sym.js};`);
             inits.push(`${sym.js} = rt.lcdNew(${sym.addrC}, ${sym.cols}, ${sym.rows});`);
+            continue;
+          }
+          /* Y la tira: su pata también puede ser una constante. */
+          if (sym.neo) {
+            globals.push(`let ${sym.js};`);
+            inits.push(`${sym.js} = rt.neoNew(${sym.n}, ${sym.pinC});`);
             continue;
           }
           globals.push(`let ${sym.js};`);
@@ -1052,6 +1067,26 @@ class Gen {
       const pinC = this.expr(args[0]).c;
       const sym = this.declare(d.name.v, { t: { base: 'dht' }, js: 'dh_' + d.name.v, dht: true, pinC }, d.name);
       this.dhts.add(d.name.v);
+      return sym;
+    }
+    /* `Adafruit_NeoPixel tira(8, 6, NEO_GRB + NEO_KHZ800)`: cuántos píxeles,
+       en qué pata y las banderas (que aquí son opacas). */
+    if (type.base === 'neo') {
+      if (d.dims.length) throw new CompileError('una tira de LED no puede ser un array', d.name);
+      const args = d.init && d.init.k === 'args' ? d.init.items : [];
+      if (args.length < 2 || args.length > 3) {
+        throw new CompileError('una tira se declara con sus píxeles y su pata: Adafruit_NeoPixel tira(8, 6, NEO_GRB + NEO_KHZ800)', d.name);
+      }
+      let n = 8;
+      try { n = this.constEval(args[0]); } catch (_) { /* tamaño no constante */ }
+      const pinC = this.expr(args[1]).c;
+      /* La tercera son banderas: se compila para que no quede sin usar, pero
+         no cambia nada. */
+      if (args[2]) this.expr(args[2]);
+      const sym = this.declare(d.name.v, {
+        t: { base: 'neo' }, js: 'np_' + d.name.v, neo: true, n, pinC
+      }, d.name);
+      this.neos.add(d.name.v);
       return sym;
     }
     /* `LiquidCrystal_I2C lcd(0x27, 16, 2)`: la dirección de I²C y el tamaño.
@@ -1215,6 +1250,7 @@ class Gen {
           if (sym.servo) { out.push(`const ${sym.js} = rt.servoNew();`); continue; }
           if (sym.dht) { out.push(`const ${sym.js} = rt.dhtNew(${sym.pinC});`); continue; }
           if (sym.lcd) { out.push(`const ${sym.js} = rt.lcdNew(${sym.addrC}, ${sym.cols}, ${sym.rows});`); continue; }
+          if (sym.neo) { out.push(`const ${sym.js} = rt.neoNew(${sym.n}, ${sym.pinC});`); continue; }
           out.push(`let ${this.initCode(sym, d)}`);
         }
         return out.join('\n');
@@ -1585,6 +1621,41 @@ class Gen {
     };
   }
 
+  /* `begin()`, `show()`, `setPixelColor(i, r, g, b)`, `setPixelColor(i, c)`,
+     `Color(r, g, b)`, `fill(c[, primero[, cuántos]])`, `clear()`,
+     `setBrightness(v)`, `getBrightness()` y `numPixels()`: lo que hace falta de
+     `Adafruit_NeoPixel`. */
+  neoCall(handle, method, e) {
+    const n = e.args.length;
+    const arg = i => this.expr(e.args[i]).c;
+    const arity = (k, msg) => {
+      if (n !== k) throw new CompileError('«{a}» espera {b} argumento(s) y recibe {c}', e.tok, { a: method, b: k, c: n });
+    };
+    if (method === 'begin') { arity(0); return { c: `rt.neoBegin(${handle})`, t: T('void') }; }
+    if (method === 'show') { arity(0); return { c: `rt.neoShow(${handle})`, t: T('void') }; }
+    if (method === 'clear') { arity(0); return { c: `rt.neoClear(${handle})`, t: T('void') }; }
+    if (method === 'Color') {
+      arity(3);
+      return { c: `rt.neoColor(${arg(0)}, ${arg(1)}, ${arg(2)})`, t: T('ulong') };
+    }
+    if (method === 'setPixelColor') {
+      /* Dos formas, como la librería: con los tres colores o con el número que
+         devuelve `Color()`. */
+      if (n === 4) return { c: `rt.neoSetPixelColor(${handle}, ${arg(0)}, ${arg(1)}, ${arg(2)}, ${arg(3)})`, t: T('void') };
+      if (n === 2) return { c: `rt.neoSetPixel(${handle}, ${arg(0)}, ${arg(1)})`, t: T('void') };
+      throw new CompileError('«{a}» espera 2 o 4 argumentos y recibe {b}', e.tok, { a: method, b: n });
+    }
+    if (method === 'fill') {
+      if (n < 1 || n > 3) throw new CompileError('«{a}» espera de 1 a 3 argumentos y recibe {b}', e.tok, { a: method, b: n });
+      const a = Array.from({ length: n }, (_, i) => arg(i));
+      return { c: `rt.neoFill(${handle}, ${a.join(', ')})`, t: T('void') };
+    }
+    if (method === 'setBrightness') { arity(1); return { c: `rt.neoBrightness(${handle}, ${arg(0)})`, t: T('void') }; }
+    if (method === 'getBrightness') { arity(0); return { c: `rt.neoGetBrightness(${handle})`, t: T('uchar') }; }
+    if (method === 'numPixels') { arity(0); return { c: `rt.neoNumPixels(${handle})`, t: T('uint') }; }
+    throw new CompileError('Adafruit_NeoPixel no tiene «{a}»', e.tok, { a: method });
+  }
+
   strOf(r) {
     if (r.t.base === 'String') return r.c;
     if (r.t.base === 'char' && !isArr(r.t)) return `$chr(${r.c})`;
@@ -1612,6 +1683,11 @@ class Gen {
     if (e.f.k === 'member' && e.f.a.k === 'id' && this.lcds.has(e.f.a.v)) {
       const sym = this.lookup(e.f.a.v);
       return this.lcdCall(sym && sym.js ? sym.js : e.f.a.v, e.f.m, e);
+    }
+    /* Y con una tira: `tira.show()` vuelca el búfer en la pieza. */
+    if (e.f.k === 'member' && e.f.a.k === 'id' && this.neos.has(e.f.a.v)) {
+      const sym = this.lookup(e.f.a.v);
+      return this.neoCall(sym && sym.js ? sym.js : e.f.a.v, e.f.m, e);
     }
     if (e.f.k === 'id') name = e.f.v;
     else if (e.f.k === 'member' && e.f.a.k === 'id' && e.f.a.v === 'Serial') name = 'Serial.' + e.f.m;

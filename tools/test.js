@@ -104,6 +104,7 @@ const SUITES = [
   { file: 'analog-parts.test.js' },
   { file: 'dht.test.js' },
   { file: 'lcd.test.js' },
+  { file: 'ws2812.test.js' },
   { file: 'estado.test.js' },
   { file: 'limits.test.js' },
   { file: 'status-text.test.js' },

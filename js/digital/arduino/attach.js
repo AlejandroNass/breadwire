@@ -136,6 +136,25 @@ export function attachMcu(labOf, comp0, hooks = {}) {
       }
       return null;
     },
+    /* La tira de LED cableada a esa pata de datos, si la hay. El protocolo de
+       un solo hilo no se simula: lo que se comprueba es que el DIN del módulo
+       llegue al micro, igual que con el LCD. */
+    neo(p) {
+      const lab = getLab();
+      if (!lab || !lab.netOf) return null;
+      const net = lab.netOf(compOf().id, mcuLabPin(p));
+      if (!net) return null;
+      for (const c of lab.comps) {
+        if (c.kind !== 'strip') continue;
+        if (lab.netOf(c.id, 2) !== net) continue;
+        /* La tira guarda sus píxeles en la pieza: es lo que se dibuja. */
+        if (!c.pixels || !c.pixels.length) {
+          c.pixels = Array.from({ length: Math.max(1, Math.min(60, c.n | 0 || 8)) }, () => [0, 0, 0]);
+        }
+        return c;
+      }
+      return null;
+    },
     mode() {
       if (quiet) { dirty = true; return; }
       resolve();
