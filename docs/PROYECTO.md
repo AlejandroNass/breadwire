@@ -216,15 +216,17 @@ al recargar; mientras el montaje sea la traducción automática, la clave se bor
 ## 7. Calidad
 
 ```
-node tools/test.js                                    73 suites · 1613 ok   (571 s)
-node tools/test.js --fast                             71 suites · 1605 ok   (58 s)
+node tools/test.js                                    94 suites · 1 832 ok  (~11 min)
+node tools/test.js --fast                             91 suites · 1 822 ok  (96 s)
 ```
 
-Las dos cifras son de la pasada completa del 26 de octubre (§4.48). La
-diferencia son `modules` y `multiboard`, las dos suites lentas: `--fast` las
-deja fuera y se queda en 71 suites y 1605 comprobaciones. Trece de las 73
-necesitan `--experimental-vm-modules` porque levantan un DOM falso con `vm`;
-`tools/test.js` ya se lo pasa a las que lo piden.
+Las dos cifras son de la pasada del 28 de octubre. La diferencia son las
+**tres suites lentas** —`modules` (~7 min), `multiboard` y
+`translator-golden`, que traduce 60 circuitos para vigilar que el traductor no
+cambie—: `--fast` las deja fuera y se queda en 91 suites y 1 822
+comprobaciones. Trece de las 94 necesitan `--experimental-vm-modules` porque
+levantan un DOM falso con `vm`; `tools/test.js` ya se lo pasa a las que lo
+piden.
 
 `tools/test.js` es el «npm test» del proyecto (no hay `package.json` a
 propósito): un proceso por suite, `--fast` deja fuera las dos lentas, `--list`
@@ -385,8 +387,8 @@ página se desborda, ningún botón baja de 40 px en el lado corto, el pellizco 
 dos dedos hace zoom y un dedo arrastra la vista —los dos gestos se miden por lo
 que se ve (`#zoomLevel` y el `transform` del lienzo), no por un global—.
 
-Las 68 sondas de Chrome se lanzan de una vez con `node tools/run-probes.cjs`
-(y con `--dist`, dos más contra el paquete):
+Las 86 sondas de Chrome se lanzan de una vez con `node tools/run-probes.cjs`
+(y con `--dist`, cuatro más contra el paquete):
 cada una declara si quiere el **host** o la **página** en `BW_URL`, el lanzador
 levanta sólo los servidores que hacen falta (3000 y, con `--dist`, 3110 para
 `dist/`), pone 240 s por sonda —y la sonda que lo necesita pide el suyo con
@@ -451,19 +453,44 @@ Comprobación del laboratorio en navegador real (19 oct):
 
 ### Publicación
 
-`tools/build-deploy.js` genera `dist/` con `translator.js` ofuscado
-(108,3 KB → 112,8 KB, perfil «ligero»). `dist/` se regeneró tras el último
-cambio: los 11 HTML y `css/` son idénticos a las fuentes, e incluye
-`js/digital/lab/{catalog,catalog-more,engine}.js`, `js/digital/chip-symbols.js`
-(los símbolos de los 117 integrados) y
-**`js/digital/appearance.js`** (§4.22), **`vendor/three/`** (three.js y sus tres
-addons servidos desde el propio sitio, §4.7) y **`vendor/fonts/`** con
-`css/fonts.css` (las ocho `woff2` locales, §4.14). `tools/t-chips.cjs` se pasa
-también contra el 3110: el publicado se comporta igual que el de trabajo. Último
-pase sobre `dist/`: `t-audit-features` **31/31**,
-`t-dist-lab` y `t-dist-extra` sin errores de consola y con los dos PDF válidos.
-`t-audit-features` necesita `BW_URL` **con la página**: `…/digital.html`, no sólo
-el host.
+`tools/build-deploy.js` arma `dist/` en seis pasos, y los seis importan:
+
+1. **Copia** las páginas, `css/`, `js/`, `vendor/`, `api/`, `ejemplos/`, `img/`,
+   `icons/` y `formato/`, y **ofusca `translator.js`** si el equipo tiene
+   `javascript-obfuscator` (126,9 → 122,8 KB, perfil «ligero»). Si no lo tiene,
+   avisa y lo publica en claro.
+2. **Inyecta la nube**: lee `SUPABASE_URL`/`SUPABASE_ANON_KEY` del entorno o de
+   `supabase/cloud.json` y las escribe **sólo** en `dist/js/auth/config.js`. En
+   el repositorio ese archivo va vacío a propósito.
+3. **Comprueba el grafo de módulos** (`tools/imports.cjs`): si una página pide
+   un archivo que no está en `dist/`, **aborta**. Un `import` roto no rompe ese
+   archivo: deja la página entera sin JavaScript, que es lo que pasó el 27 oct.
+4. **Minifica** `js/` y `css/` con `esbuild` (3 364 → 1 933 KB en 188 módulos y
+   14 hojas), si está. `sw.js` y `translator.js` se quedan fuera: al primero le
+   escribe la versión y la lista `CORE`, y el segundo va ofuscado. Ojo con
+   `charset`: sin `utf8`, esbuild escapa el japonés a `\uXXXX` y `i18n-ja.js`
+   **crecía** de 234 a 327 KB.
+5. **Versiona las URLs**: saca una versión del contenido ya publicado
+   (`bw-…`, la misma que el service worker) y la escribe en **608 referencias**
+   —el HTML, los `import`/`import()`/`new URL(...)` de los módulos y la lista
+   `CORE` del worker—. Es lo que permite servir `css/` y `js/` con un año de
+   `immutable` sin que nadie se quede con la versión vieja. **Una sola versión
+   para todo el despliegue**, no un hash por archivo: con hash por archivo hay
+   que subir el del padre cada vez que cambia un hijo, o el padre cacheado
+   sigue pidiendo el hijo viejo. Si alguna referencia versionada apunta a un
+   archivo que no está, **aborta** (sería un 404 y una página muerta).
+   `vendor/` no se versiona: su `importmap` mapea un **prefijo**
+   (`three/addons/`), y un prefijo no admite `?v=`; va con una semana de caché.
+
+`vercel.json` añade lo que el build no puede: `installCommand` para que Vercel
+instale `esbuild` (si fallara, el build publica igual, sin minificar), las
+cabeceras de seguridad por página y la caché.
+
+Cuatro sondas miran el paquete, no las fuentes: `t-dist-lab` (el entorno digital
+de punta a punta), `t-dist-extra`, **`t-dist-pages`** (las doce páginas: HTTP
+200, título y cero errores de consola) y **`t-cache`** (sirve `dist/` con las
+cabeceras de `vercel.json` y cuenta peticiones: la segunda visita no pide ni un
+`css/` ni un `js/`). Se lanzan con `node tools/run-probes.cjs --dist`.
 
 ## 8. Deuda conocida
 
@@ -501,10 +528,10 @@ programa.
 
 **Esta es la beta funcional: `1.0.0-beta.4`.** Los cuatro entornos hacen lo que
 dicen que hacen y está comprobado función por función
-(`docs/VERIFICACION-2026-10-26.md`): **73 suites · 1 622 comprobaciones**,
-**70 sondas de Chrome**, **12 páginas sin un error de consola** y **`dist/`
-idéntico al árbol** (263 ficheros, 0 fallos). El árbol se queda en **31 MB** con
-lo que la aplicación necesita y nada más.
+(`docs/VERIFICACION-2026-10-26.md`): **94 suites · 1 832 comprobaciones**,
+**86 sondas de Chrome** (+4 del paquete), **12 páginas sin un error de consola**
+y **`dist/` idéntico al árbol** (272 ficheros, 0 fallos). El árbol se queda en
+**31 MB** con lo que la aplicación necesita y nada más.
 
 > **El estado al día y la lista de lo que falta viven en
 > `planes/ESTADO.md`**, no aquí. Este documento cuenta **cómo funciona** el
@@ -565,8 +592,8 @@ integrado y el MNA con tensiones de verdad.
 node tools/audit-integrity.cjs    # import, símbolos, referencias y rutas
 node tools/audit-catalog.cjs      # las 119 piezas, los 58 menús, los dos diccionarios
 node tools/audit-pages.cjs        # las 12 páginas en Chrome, consola limpia
-node tools/test.js                # 73 suites (--fast deja fuera las dos lentas)
-node tools/run-probes.cjs         # 70 sondas de Chrome (usa -v para ver todo)
+node tools/test.js                # 94 suites (--fast deja fuera las tres lentas)
+node tools/run-probes.cjs         # 86 sondas de Chrome (usa -v para ver todo)
 node tools/build-deploy.js --keep # regenera dist/
 node tools/audit-dist.cjs         # dist/ contra el árbol, byte a byte
 ```
@@ -591,9 +618,9 @@ integrado y el MNA con tensiones de verdad.
 ```
 node tools/audit-integrity.cjs    # import, símbolos, referencias y rutas
 node tools/audit-catalog.cjs      # las 119 piezas, los 58 menús, los dos diccionarios
-node tools/audit-pages.cjs        # las 11 páginas en Chrome, consola limpia
-node tools/test.js                # 73 suites (--fast deja fuera las dos lentas)
-node tools/run-probes.cjs         # 68 sondas de Chrome (usa -v para ver todo)
+node tools/audit-pages.cjs        # las 12 páginas en Chrome, consola limpia
+node tools/test.js                # 94 suites (--fast deja fuera las tres lentas)
+node tools/run-probes.cjs         # 86 sondas de Chrome (usa -v para ver todo)
 node tools/build-deploy.js --keep # regenera dist/
 node tools/audit-dist.cjs         # dist/ contra el árbol, byte a byte
 ```

@@ -22,6 +22,11 @@ además incluye un simulador analógico y un entorno de electrónica digital.
 - **Sin `package.json` ni `node_modules` en el repo.** Cero dependencias en
   ejecución. Three.js y Blockly están **vendorizados** en `vendor/` y se sirven
   desde el propio sitio: las vistas 3D ya no dependen de un CDN.
+- **El paquete sí se compila, pero fuera del repositorio**: `build-deploy.js`
+  ofusca `translator.js` y minifica `js/` y `css/` **si el equipo tiene** el
+  ofuscador o `esbuild` (en Vercel los instala el `installCommand`). Si no
+  están, publica igual sin ellos y lo dice. `node_modules/` está en
+  `.gitignore`: nunca entra al árbol.
 - El idioma **fuente es el español**: los textos se escriben en español y se
   traducen al inglés en `js/i18n.js`.
 
