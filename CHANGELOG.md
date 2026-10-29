@@ -5,6 +5,71 @@ detallado —qué hace cada entorno, qué está probado, qué falta y qué está
 roto— está en **`planes/ESTADO.md`**; cómo funciona por dentro, en
 `docs/PROYECTO.md`; las reglas para tocar el código, en `AGENTS.md`.
 
+## 29 de octubre de 2026 · siete módulos que no ejecutaba nadie, con prueba
+
+Los ocho módulos que ninguna página carga (`planes/ESTADO.md` §2) eran la
+deuda más silenciosa del proyecto: código escrito, publicado, y sin una sola
+comprobación de que funcionara. Ya no:
+
+- **`js/pcb/board.js`** (138 líneas, la base de la placa de una cara) —
+  huellas, colocación, ratsnest por árbol mínimo, cruces y SVG: 12.
+- **`js/digital/netlist.js`** (232) — se prueba **por tabla de verdad**, no por
+  la forma del circuito: `fromAst`, `fromSOP` y `fromNAND` tienen que dar la
+  misma función, y la dan.
+- **`js/digital/schematic.js`** (260) — nada se dibuja a la izquierda de lo que
+  lo alimenta, y con valores se encienden los cables de las redes a 1: 7.
+- **`js/classpack.js`** (el paquete de clase sin servidor): 11.
+- **`js/auth/community.js`** (denuncias y clases): 8.
+
+Al probarlos salieron tres fallos de verdad: un `null` que se colaba como id de
+reto en el paquete de clase, un error del servidor que se contaba como
+`[object Object]` cuando llegaba sin mensaje, y un resolvedor de `import` que no
+reconocía la forma minificada (`import{a}from"./x.js"`) y se dejaba 132
+archivos por el camino sin avisar.
+
+Queda uno sin prueba, `js/digital/arduino/upload.js`, porque pide un puerto
+serie de verdad.
+
+Pruebas: **98 suites · 1 871 comprobaciones · 0 fallos** (antes, 93).
+
+## 28 de octubre de 2026 · la segunda visita ya no descarga la app (plan 07 · E-02)
+
+`css/` y `js/` se sirven con **un año de caché e `immutable`**, y para que eso
+no deje a nadie con la versión vieja, el build escribe la versión del despliegue
+en **608 URLs** (`?v=bw-…`): las del HTML, las de los `import` de los módulos y
+las de la lista que precarga el service worker. **Una sola versión para todo el
+despliegue**, no un hash por archivo: con hash por archivo habría que subir el
+del padre cada vez que cambia un hijo, o el padre cacheado seguiría pidiendo el
+hijo viejo.
+
+`vendor/` se queda como estaba, con una semana de caché: su `importmap` mapea un
+**prefijo** (`three/addons/`) y un prefijo no admite `?v=`.
+
+Y si algo se rompiera, **el build no publica**: aborta si una referencia
+versionada apunta a un archivo que no está, porque eso en el navegador es un 404
+y una página sin JavaScript.
+
+Pruebas: `tools/t-cache.cjs` (7) sirve el paquete con las cabeceras de
+`vercel.json` y cuenta las peticiones **en el servidor**: la segunda visita no
+pide ni un solo archivo de `css/` ni de `js/`.
+
+## 28 de octubre de 2026 · el paquete, un 40 % más pequeño (plan 07 · E-01)
+
+`js/` y `css/` se minifican al publicar: **3 364 KB → 1 933 KB**. En lo que
+recibe el visitante, `index` baja de 1 430 a **1 299 KB** y `simulador` de 1 176
+a 1 055.
+
+El árbol que se lee y se depura no cambia: se minifica la copia publicada, y si
+el equipo no tiene `esbuild`, se publica igual sin minificar y el resumen del
+build lo dice.
+
+Una trampa que costó una vuelta: sin `charset: 'utf8'`, esbuild escapa el
+japonés a `\uXXXX` y `js/i18n-ja.js` **crecía** de 234 a 327 KB. Minificar lo
+hacía más grande.
+
+Pruebas: `tools/t-dist-pages.cjs` (24) carga las doce páginas del paquete y
+falla si alguna no da 200, se queda sin título o escribe un error en consola.
+
 ## 28 de octubre de 2026 · llevarse el sketch a una placa de verdad (plan 06 · N-09)
 
 El IDE del entorno digital tiene **«Descargar .ino»**: baja el sketch en C++ de
