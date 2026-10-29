@@ -10,6 +10,13 @@
    y después se ejecuta normal. `BW_VISUAL_BREAK=1` invierte los colores a
    propósito para comprobar que la sonda caza un CSS roto.
 
+   Para mirar sólo algunas pantallas —mientras una está en obras y las demás
+   no— se filtran por nombre, separadas por comas:
+     BW_VISUAL_ONLY=index,simulador node tools/t-visual.cjs
+     BW_VISUAL_UPDATE=1 BW_VISUAL_ONLY=index,protoboard node tools/t-visual.cjs
+   Las que no se nombran ni se miran ni se tocan. Un nombre que no existe es
+   un error, no un «no hay nada que hacer»: si no, una errata daría verde.
+
    El fondo animado de la portada se oculta y las animaciones/transiciones
    se desactivan: una sonda que falla porque el degradado iba por otro píxel
    no sirve para nada. */
@@ -42,6 +49,16 @@ const SCREENS = [
   { name: 'simulador', path: '/simulador.html', wait: 1200 }
 ];
 
+/* `BW_VISUAL_ONLY=index,simulador` mira sólo esas. Sin la variable, las ocho. */
+const ONLY = (process.env.BW_VISUAL_ONLY || '').split(',').map(s => s.trim()).filter(Boolean);
+const desconocidas = ONLY.filter(n => !SCREENS.some(s => s.name === n));
+if (desconocidas.length) {
+  console.error('BW_VISUAL_ONLY tiene nombres que no existen: ' + desconocidas.join(', '));
+  console.error('Las que hay: ' + SCREENS.map(s => s.name).join(', '));
+  process.exit(1);
+}
+const ELEGIDAS = ONLY.length ? SCREENS.filter(s => ONLY.includes(s.name)) : SCREENS;
+
 const STYLE = `*,*::before,*::after{animation:none!important;transition:none!important;caret-color:transparent!important}
 #lndBg{visibility:hidden!important}` + (BREAK ? '\nhtml{filter:invert(1)!important}' : '');
 
@@ -73,7 +90,7 @@ function fail(msg) { ko++; console.log('FALLO - ' + msg); }
     });
     const page = await context.newPage();
 
-    for (const s of SCREENS) {
+    for (const s of ELEGIDAS) {
       const file = path.join(BASE_DIR, s.name + '-' + vp.width + '.png');
       const diffFile = path.join(DIFF_DIR, s.name + '-' + vp.width + '.png');
       try {

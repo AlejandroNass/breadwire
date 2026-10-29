@@ -33,7 +33,7 @@ manda el código y se anota.
 | --- | --- | --- |
 | Páginas | **12** | `ls *.html` |
 | Suites | **93 · 1 826 comprobaciones · 0 fallos** | `node tools/test.js` (~11 min; `modules` sola tarda ~7 min) |
-| Sondas de navegador | **85 activas** (+2 de `dist/`) · fallan `t-visual` (rasterizado de Chrome, de antes) y `t-mobile` (un botón de 39 px de la **portada nueva**, que la otra mano tiene a medias) | `node tools/run-probes.cjs` (≈2 600 s) |
+| Sondas de navegador | **85 activas** (+2 de `dist/`) · falla `t-visual` **sólo en la portada** (las seis pantallas de la app están a 0,00 % desde el 28) y `t-mobile` (un botón de 39 px de la **portada nueva**, que la otra mano tiene a medias) | `node tools/run-probes.cjs` (≈2 600 s) |
 | Paquete publicado | **265 ficheros** | `find dist -type f \| wc -l` |
 | Integrados del entorno digital | **119** con símbolo propio | `LAB_CHIPS` |
 | Plantillas | **22**: 4 digitales + 18 de los otros entornos | `ejemplos/index.json`, `ejemplos/entornos.json` |
@@ -55,9 +55,9 @@ retos, las plantillas, la PWA y los tres idiomas. La puerta del sitio es
 ### Lo siguiente, en una línea
 
 Tres cosas: **cerrar lo del dueño** (copia fuera del disco, revisión legal,
-dominio), **conectar las bases que ya están escritas** (ocho módulos sin
-interfaz, §2) y **regenerar las referencias visuales** para que `t-visual`
-vuelva a verde (§4).
+dominio), **conectar lo que queda de §2** (el paquete de clase y las cuatro
+islas de `js/digital/`) y **regenerar las cuatro referencias de la portada** en
+cuanto aterrice el rediseño, que es lo único que queda rojo en `t-visual` (§4).
 
 ---
 
@@ -276,7 +276,7 @@ Lo que hoy está mal y se sabe. Comprobado, no supuesto.
 
 | Qué | Cómo se ve | Qué haría falta |
 | --- | --- | --- |
-| **`t-visual` en rojo (16 de 16)** | Las referencias PNG se grabaron con otro Chrome; difieren al ~99,9 % **también en seis páginas que nadie ha tocado** (simulador 99,85 %, digital 99,96 %). Regenerarlas da 0,00 % en la pasada siguiente, así que el CSS está bien: es rasterizado | `BW_VISUAL_UPDATE=1 node tools/t-visual.cjs` y commitear los 16 PNG. **No se hizo el 27 oct** porque otra sesión tenía CSS en vuelo y habría bendecido trabajo a medias |
+| **`t-visual` en rojo, pero sólo la portada (4 de 16)** | El 28 se miró qué era y **no era rasterizado**: las referencias eran del 26 y el diseño cambió de verdad —el acento pasó de coral a ámbar, que ya está en un commit, y el globo de misiones de IF-03 apareció en el esquema—. Las **seis pantallas de la app** se regeneraron y dan **0,00 % en dos pasadas seguidas**. Siguen rojas `home` y `home-menu` (×2 tamaños) porque la portada está en obras | Regenerar esas cuatro cuando aterrice la portada: `BW_VISUAL_UPDATE=1 BW_VISUAL_ONLY=home,home-menu node tools/t-visual.cjs`. Para mirar una sola pantalla, `BW_VISUAL_ONLY=index` |
 | **El disco del equipo llegó a 0 MB libres** (28 oct) | La batería completa pasó de 10 a 25 minutos sin cambiar una línea de código, `t-buttons-digital` parecía colgada y el propio asistente no podía escribir. Es el síntoma que ya avisaba `AGENTS.md` §7, pero por la puerta grande. Al cerrar esta foto quedan **4,1 GB libres** en `C:` | Mirar `df` **antes** de creer que un test se ha vuelto lento. Con 20 MB libres Chrome ya no arranca |
 | **1 034 líneas que nadie usa** (§2) | Están en el paquete publicado | Conectarlas o borrarlas. Las cuatro islas de `js/digital/` no las nombra ninguna página; de los ocho módulos, sólo tres los ejecuta una prueba |
 | **La interfaz sale en inglés por defecto** | `DEFAULT_LANG = 'en'`. Un alumno con el navegador limpio ve «Welcome to breadwire» | Decidir si el defecto pasa a `es`. Son `js/i18n.js` más el guion del `<head>` de las 12 páginas |
@@ -409,6 +409,17 @@ no se pierde cobertura.
 
 ## 7. Registro de cambios
 
+- **2026-10-28 (noche, 3)**: **`t-visual` vuelve a mirar la app: seis pantallas a
+  0,00 %.** El rojo de esta sonda no era rasterizado, como se creía: las
+  referencias eran del **26** y el diseño había cambiado de verdad —el acento
+  pasó de coral a ámbar (ya en un commit) y el globo de misiones de IF-03 entró
+  en el esquema—. Se regeneraron las **12 referencias de las seis pantallas de
+  la app** (index, protoboard, protoboard3d, digital, digital2d, simulador) y
+  dan 0,00 % en dos pasadas seguidas. Las **cuatro de la portada** siguen rojas
+  a propósito: `home.html` y `css/home.css` están en obras y regenerarlas ahora
+  bendeciría un diseño a medias. La sonda estrena **`BW_VISUAL_ONLY`** para
+  mirar o regenerar una pantalla suelta (`BW_VISUAL_ONLY=index node
+  tools/t-visual.cjs`); un nombre mal escrito es un error, no un verde.
 - **2026-10-28 (noche, 2)**: **el traductor queda congelado (E-06) y el paquete
   de clase, probado (N-12).** E-06 pedía, con esas palabras, congelar los 60
   casos antes de tocar una línea. Ya está:
