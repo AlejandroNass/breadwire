@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>breadwire · Inicio</title>
+<meta name="description" content="breadwire: diseña, simula y monta circuitos electrónicos en el navegador. Traductor de esquemático, Electrónica digital, Simulador de circuitos y Análisis de circuitos. Versión beta.">
 <link rel="icon" type="image/svg+xml" href="breadwire-logo.svg">
 <script src="js/gate.js"></script>
 <link rel="stylesheet" href="css/fonts.css">
@@ -11,7 +12,7 @@
 /* Aplica el tema guardado antes del primer pintado (evita el parpadeo).
    Mismo comportamiento que las tres vistas: la portada hereda el tema. */
 (function(){function q(e){var v=e&&e.viewTransition;if(v){v.ready.catch(function(){});v.finished.catch(function(){});v.updateCallbackDone&&v.updateCallbackDone.catch(function(){});}}try{addEventListener('pagereveal',q);addEventListener('pageswap',q);}catch(_){}})();
-(function(){try{var A={'default':'#ffc83d',toast:'#00e0ff',dark:'#7dd3fc',midnight:'#a78bfa',neon:'#2ffcb4',pcb:'#e0b04a',light:'#e5484d',sepia:'#b87333',ivory:'#d97757',workbuddy:'#12c29b',deepseek:'#4d6bfe',japan:'#e8452c'};var t=JSON.parse(localStorage.getItem('wireboard.theme.v1')||'null')||{};var custom=t.base==='custom'||t.base==='custom-light';var base=(A[t.base]||custom)?t.base:'default';var accent=custom?(t.accent||'#00e0ff'):A[base];var hex=String(accent).replace('#','');if(hex.length===3)hex=hex[0]+hex[0]+hex[1]+hex[1]+hex[2]+hex[2];var n=parseInt(hex,16);if(isNaN(n))n=0x00e0ff;var d=document.documentElement;d.setAttribute('data-theme',base);d.style.setProperty('--accent',accent);d.style.setProperty('--accent-rgb',((n>>16)&255)+', '+((n>>8)&255)+', '+(n&255));}catch(_){}})();
+(function(){try{var A={'default':'#ffc83d',toast:'#00e0ff',dark:'#7dd3fc',midnight:'#a78bfa',neon:'#2ffcb4',pcb:'#e0b04a',light:'#e5484d',sepia:'#b87333',ivory:'#d97757',workbuddy:'#12c29b',deepseek:'#4d6bfe',japan:'#e8452c'};var t=JSON.parse(localStorage.getItem('wireboard.theme.v1')||'null')||{};var custom=t.base==='custom'||t.base==='custom-light';var base=(A[t.base]||custom)?t.base:'default';var accent=custom?(t.accent||'#00e0ff'):A[base];var hex=String(accent).replace('#','');if(hex.length===3)hex=hex[0]+hex[0]+hex[1]+hex[1]+hex[2]+hex[2];var n=parseInt(hex,16);if(isNaN(n))n=0x00e0ff;var d=document.documentElement;d.setAttribute('data-theme',base);var g=JSON.parse(localStorage.getItem('wireboard.bg.v1')||'null')||{};d.setAttribute('data-bg',g.mode==='solid'?'solid':(['corriente','osciloscopio','binario','nodos','ondas'].indexOf(g.style)>=0?g.style:'corriente'));d.style.setProperty('--accent',accent);d.style.setProperty('--accent-rgb',((n>>16)&255)+', '+((n>>8)&255)+', '+(n&255));}catch(_){}})();
 </script>
 <script>
 /* Idioma guardado, antes del primer pintado: fija <html lang> y, si no es
@@ -27,101 +28,92 @@
   <link rel="apple-touch-icon" href="icons/icon-192.png">
   <script type="module" src="./js/pwa.js"></script>
 </head>
-<body>
+<body class="bw-landing">
 
-<!-- Cabecera: los dos iconos de información + la tuerca de configuración
-     (esta última la construye js/theme.js, que la cuelga de este <header>). -->
+<!-- El logo, una sola vez por página: colores fijos de la marca (no
+     cambian con el tema). Se usa con <use href="#bwMark">. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="bwMarkWire" x1="44" y1="36" x2="24" y2="22" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#b87333"/><stop offset=".5" stop-color="#d4af37"/><stop offset="1" stop-color="#00e0ff"/></linearGradient>
+  </defs>
+  <symbol id="bwMark" viewBox="0 0 48 48">
+    <path d="M8,41.5 L8,19 C8,12.4 12.6,7.8 18.2,7.8 C21.6,7.8 23.3,9.9 24,11.6 C24.7,9.9 26.4,7.8 29.8,7.8 C35.4,7.8 40,12.4 40,19 L40,41.5 Z" fill="#f2e8d5" fill-opacity=".1" stroke="#c08a4e" stroke-width="2.4" stroke-linejoin="round"/>
+    <g fill="#c08a4e" fill-opacity=".45"><circle cx="15" cy="17" r="1.15"/><circle cx="24" cy="17" r="1.15"/><circle cx="33" cy="17" r="1.15"/><circle cx="15" cy="34" r="1.15"/><circle cx="24" cy="34" r="1.15"/><circle cx="33" cy="34" r="1.15"/></g>
+    <path d="M44,36 L33,36 L33,28 L24,28 L24,22" fill="none" stroke="url(#bwMarkWire)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="24" cy="22" r="3.4" fill="#00e0ff" fill-opacity=".35"/>
+    <circle cx="24" cy="22" r="2" fill="#00e0ff"/>
+  </symbol>
+</svg>
+
+<!-- Cabecera: la marca a la izquierda; a la derecha, entrar, qué es,
+     contacto y la tuerca (la cuelga js/theme.js de este <header>). -->
 <header class="lnd-head">
+  <a class="lnd-brand" href="home.html" aria-label="breadwire, portada">
+    <svg class="lnd-mark" aria-hidden="true"><use href="#bwMark"/></svg>
+    <span class="lnd-name">breadwire</span>
+    <span class="bw-badge">beta</span>
+  </a>
   <div class="lnd-icons">
-    <!-- La puerta: el único enlace de la cabecera que no informa, sino que
-         lleva a entrar. Nace oculto y lo enseña el guion del pie de la
-         página solo si hay nube configurada y no hay sesión; sin nube no
-         hay a dónde entrar y el enlace sobraría. -->
-    <a class="lnd-ic lnd-ic-enter" id="lndEnter" href="login.html?next=home.html" hidden>
+    <a class="lnd-ic lnd-ic-enter" id="lndEnter" href="login.html?next=home.html" title="Entrar" aria-label="Entrar">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8.4" r="3.6"/><path d="M4.8 20c0-3.6 3.2-5.6 7.2-5.6s7.2 2 7.2 5.6"/></svg>
+      <span class="lnd-ic-av" aria-hidden="true"></span>
       <span class="lnd-ic-txt" aria-hidden="true">Entrar</span>
     </a>
     <button class="lnd-ic" id="btnAbout" type="button" title="¿Qué es breadwire?" aria-label="¿Qué es breadwire?">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 10.6v5.6"/><circle cx="12" cy="7.4" r="1.15" fill="currentColor" stroke="none"/></svg>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 10.6v5.6"/><circle cx="12" cy="7.4" r="1.15" fill="currentColor" stroke="none"/></svg>
       <span class="lnd-ic-txt" aria-hidden="true">Qué es</span>
     </button>
     <button class="lnd-ic" id="btnInfo" type="button" title="Contacto" aria-label="Contacto">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.6 2.6 8.2 12 12.8l9.4-4.6z"/><path d="M6 10.4V15c0 1.5 2.7 2.7 6 2.7s6-1.2 6-2.7v-4.6"/><path d="M21.4 8.2v5.4"/></svg>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>
       <span class="lnd-ic-txt" aria-hidden="true">Contacto</span>
     </button>
   </div>
 </header>
 
-<!-- Fondo vivo: una rejilla de huecos de protoboard por la que corren
-     pulsos de corriente. Lo dibuja js/home-hero.js; sin JS o con
-     movimiento reducido queda quieto o no está, y la portada sigue
-     entera: nada de lo que se lee depende de él. -->
+<!-- Barra de secciones (fuera de la cabecera): se queda pegada arriba al
+     bajar y marca la sección en la que se está. -->
+<nav class="lnd-secnav" id="lndSecnav" aria-label="Secciones de la portada">
+  <div class="bw-wrap lnd-secnav-in">
+    <a class="lnd-secnav-brand" href="#inicio" aria-label="breadwire, arriba"><svg aria-hidden="true"><use href="#bwMark"/></svg><span>breadwire</span></a>
+    <a href="#entornos">Entornos</a>
+    <a href="#como-funciona">Cómo funciona</a>
+    <a href="#especificaciones">Especificaciones</a>
+    <a href="#aprender">Aprender</a>
+    <a href="#colegios">Colegios</a>
+    <button class="bw-btn bw-btn--sm lnd-secnav-go" id="lndSecGo" type="button">Empezar</button>
+  </div>
+</nav>
+
+<!-- Fondo vivo (opcional: tuerca → Animación del fondo). -->
 <canvas class="lnd-bg" id="lndBg" aria-hidden="true"></canvas>
 <div class="lnd-spot" aria-hidden="true"></div>
 
-<!-- Portada (plan 09 · IF-01): qué es breadwire en cinco segundos.
-     Regla de esta página: el texto y los botones son SIEMPRE visibles.
-     Las animaciones sólo añaden; ninguna arranca desde opacidad 0, porque
-     una pestaña en segundo plano congela las animaciones y el texto se
-     quedaría invisible. -->
 <main class="lnd-page" id="lndMain">
-  <section class="lnd-hero" aria-labelledby="lndTitle">
-    <div class="lnd-copy">
-      <svg class="lnd-mark" viewBox="0 0 48 48" fill="none" aria-hidden="true"><defs><linearGradient id="bwWire" x1="44" y1="36" x2="24" y2="22" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="var(--metal-copper)"/><stop offset=".5" stop-color="var(--metal-solder)"/><stop offset="1" stop-color="var(--accent)"/></linearGradient><filter id="bwSoft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2"/></filter><filter id="bwLed" x="-250%" y="-250%" width="600%" height="600%"><feGaussianBlur stdDeviation="2.4" result="g"/><feMerge><feMergeNode in="g"/><feMergeNode in="g"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><path d="M8,41.5 L8,19 C8,12.4 12.6,7.8 18.2,7.8 C21.6,7.8 23.3,9.9 24,11.6 C24.7,9.9 26.4,7.8 29.8,7.8 C35.4,7.8 40,12.4 40,19 L40,41.5 Z" fill="var(--bread-miga)" fill-opacity=".12" stroke="var(--bread-crust)" stroke-width="2.4" stroke-linejoin="round"/><g fill="var(--bread-miga)" fill-opacity=".32"><circle cx="15" cy="17" r="1.15"/><circle cx="24" cy="17" r="1.15"/><circle cx="33" cy="17" r="1.15"/><circle cx="15" cy="34" r="1.15"/><circle cx="24" cy="34" r="1.15"/><circle cx="33" cy="34" r="1.15"/></g><path class="lnd-mark-wire" pathLength="1" d="M44,36 L33,36 L33,28 L24,28 L24,22" stroke="var(--accent)" stroke-opacity=".5" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" filter="url(#bwSoft)"/><path class="lnd-mark-wire" pathLength="1" d="M44,36 L33,36 L33,28 L24,28 L24,22" stroke="url(#bwWire)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><g class="lnd-mark-led"><circle cx="24" cy="22" r="3.2" fill="var(--accent)" filter="url(#bwLed)"/><circle cx="24" cy="22" r="1.5" fill="#f2fbff"/></g></svg>
-      <h1 class="lnd-name" id="lndTitle">breadwire</h1>
-
-      <!-- Titular y resumen de cada entorno. Rotan con la escena; pulsar el
-           titular pasa al siguiente. Los tres textos están en el HTML (así
-           los traduce el diccionario) y sólo se ve el del entorno activo. -->
-      <div class="lnd-rot" id="lndRot" data-env="traductor">
-        <button class="lnd-lead-btn" id="lndLead" type="button">
-          <span class="lnd-lead" data-env="traductor">Dibuja un esquema. breadwire te dice dónde va cada cable.</span>
-          <span class="lnd-lead" data-env="digital">Escribe una tabla de verdad. breadwire la monta con chips reales.</span>
-          <span class="lnd-lead" data-env="simulador">Dibuja un circuito. breadwire te dice cuánta corriente pasa.</span>
-          <span class="lnd-lead" data-env="circuitos">Dibuja un circuito de alterna. breadwire lo resuelve con fasores.</span>
-        </button>
-        <div class="lnd-tags">
-          <p class="lnd-tag" data-env="traductor">Dibuja un esquema y obtén la protoboard real, montada y cableada.</p>
-          <p class="lnd-tag" data-env="digital">De la tabla a la expresión mínima, al esquema de compuertas y a los integrados 74xx en la protoboard, con Arduino y bloques.</p>
-          <p class="lnd-tag" data-env="simulador">Tensiones y corrientes en cada pieza, la corriente moviéndose por los cables, osciloscopio y polímetro.</p>
-          <p class="lnd-tag" data-env="circuitos">Impedancias, fasores de tensión y corriente, potencia compleja y factor de potencia; y en continua, nodos, mallas y Thévenin.</p>
-        </div>
-      </div>
-
-      <div class="lnd-envtabs" id="lndEnvTabs" role="tablist" aria-label="Entornos">
-        <button type="button" role="tab" data-env="traductor" aria-selected="true">Traductor</button>
-        <button type="button" role="tab" data-env="digital" aria-selected="false">Digital</button>
-        <button type="button" role="tab" data-env="simulador" aria-selected="false">Simulador</button>
-        <button type="button" role="tab" data-env="circuitos" aria-selected="false">Circuitos</button>
-      </div>
-
-      <div class="lnd-ctas">
-        <div class="lnd-play-wrap">
-          <button class="lnd-play" id="btnPlay" type="button" aria-label="Empezar a construir" aria-expanded="false" aria-controls="lndMenu">
-            <span class="lnd-play-glow" aria-hidden="true"></span>
-            <span class="lnd-play-ico" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13"/><path d="M12.5 6 18.5 12l-6 6"/></svg>
-            </span>
-            <span class="lnd-play-txt">Empezar</span>
+  <!-- Héroe: una promesa fija, dos caminos y el producto de verdad. La
+       ventana recorre los cuatro entornos: cada escena se dibuja sola y
+       luego se funde con una captura real de ese entorno. -->
+  <section class="lnd-hero" id="inicio" aria-labelledby="lndTitle">
+    <div class="bw-wrap lnd-hero-grid">
+      <div class="lnd-copy">
+        <div class="lnd-hero-brand" aria-hidden="true"><svg class="lnd-hero-mark"><use href="#bwMark"/></svg><span>breadwire</span></div>
+        <p class="bw-eyebrow">Banco de trabajo de electrónica</p>
+        <h1 class="lnd-h1" id="lndTitle">Diseña, simula y monta circuitos en el navegador.</h1>
+        <p class="lnd-sub">Cuatro entornos en una sola web para el esquema, la lógica digital, la simulación y el análisis en alterna.</p>
+        <div class="lnd-ctas">
+          <button class="bw-btn lnd-play" id="btnPlay" type="button" aria-label="Empezar a construir" aria-expanded="false" aria-controls="lndMenu">
+            <span>Empezar</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13"/><path d="M12.5 6 18.5 12l-6 6"/></svg>
           </button>
+          <a class="bw-btn bw-btn--ghost lnd-try" id="lndTry" href="index.html?ejemplo=led&amp;ir=3d">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 7.5v9L12 21l8-4.5v-9z"/><path d="M4 7.5 12 12l8-4.5M12 12v9"/></svg>
+            <span>Probar con un ejemplo</span>
+          </a>
         </div>
-        <!-- Un circuito ya montado: el editor carga el LED de ejemplo y
-             salta al 3D (js/editor/main.js, `?ejemplo=led&ir=3d`). -->
-        <a class="lnd-try" id="lndTry" href="index.html?ejemplo=led&amp;ir=3d">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 7.5v9L12 21l8-4.5v-9z"/><path d="M4 7.5 12 12l8-4.5M12 12v9"/></svg>
-          <span>Probar con un ejemplo</span>
-        </a>
       </div>
-    </div>
 
-    <!-- Escenas: lo que hace cada entorno, contado en ocho segundos. Rotan
-         con el titular. js/home-hero.js pone on1…on5 en la escena activa y
-         `data-step` en el contenedor (lo lee la mascota). Sin JS, con
-         movimiento reducido o con la pestaña oculta se ve el final, quieto. -->
-    <div class="lnd-stage-wrap" id="lndStageWrap" data-env="traductor" data-step="5">
-      <!-- La mascota de breadwire. Reacciona a cada paso de la escena
-           (`data-step` en .lnd-stage-wrap) y saluda al cambiar de entorno o
-           al pulsarla. Todo el movimiento es transform/opacity. -->
+      <!-- La ventana del producto. La mascota está de pie encima (fuera del
+           marco); `data-step` y `data-env` los lee ella y la sonda. -->
+      <div class="lnd-stage-wrap" id="lndStageWrap" data-env="traductor" data-step="5">
       <button class="lnd-mascot" id="lndMascot" type="button" aria-label="La mascota de breadwire">
         <svg viewBox="-16 -30 176 176" fill="none" aria-hidden="true">
           <defs>
@@ -142,12 +134,19 @@
               <g class="mc-flame mc-flame-r"><path d="M95 88 Q101.5 120 108 88 Z" fill="#ff8a1f"/><path d="M98 88 Q101.5 106 105 88 Z" fill="#fff1a8"/></g>
             </g>
             <path class="mc-shell" d="M25 100 V48 C25 32 36 22 48 22 C54 22 58 25 60 29 C62 25 66 22 72 22 C84 22 95 32 95 48 V100 Q95 104 91 104 H29 Q25 104 25 100 Z" stroke-width="3"/>
+            <g class="mc-antenna">
+              <path d="M60 23 V6" stroke-width="2.4" stroke-linecap="round"/>
+              <circle class="mc-ant-glow" cx="60" cy="4" r="7.5"/>
+              <circle class="mc-ant-ball" cx="60" cy="4" r="3.8"/>
+            </g>
             <g class="mc-crumbs"><circle cx="40" cy="36" r="1.6"/><circle cx="78" cy="34" r="1.6"/><circle cx="58" cy="42" r="1.4"/><circle cx="34" cy="62" r="1.4"/><circle cx="86" cy="60" r="1.4"/><circle cx="50" cy="84" r="1.3"/><circle cx="72" cy="80" r="1.3"/></g>
             <g class="mc-face">
               <g class="mc-eyes mc-eyes-a"><text x="48" y="68">0</text><text x="72" y="68">1</text></g>
               <g class="mc-eyes mc-eyes-b"><text x="48" y="68">1</text><text x="72" y="68">1</text></g>
               <g class="mc-eyes mc-eyes-x"><text x="48" y="68">×</text><text x="72" y="68">×</text></g>
               <g class="mc-eyes mc-eyes-o"><text x="48" y="67">−</text><text x="72" y="67">−</text></g>
+              <g class="mc-eyes mc-eyes-w"><text x="48" y="67">~</text><text x="72" y="67">~</text></g>
+              <g class="mc-eyes mc-eyes-ex"><text x="48" y="68">!</text><text x="72" y="68">!</text></g>
             </g>
             <!-- Gafas y tubo de buceo. -->
             <g class="mc-dive">
@@ -159,7 +158,6 @@
             <!-- Siesta y baile. -->
             <g class="mc-zzz"><text x="92" y="22">z</text><text x="100" y="10">z</text><text x="109" y="-3">Z</text></g>
             <g class="mc-notes"><text x="2" y="34">♪</text><text x="104" y="24">♫</text><text x="54" y="0">♪</text></g>
-            <g class="mc-blush"><ellipse cx="38" cy="74" rx="4.5" ry="2.4"/><ellipse cx="82" cy="74" rx="4.5" ry="2.4"/></g>
             <g class="mc-circuit"><circle cx="37" cy="90" r="7" stroke-width="2.4"/><path d="M34 88 h6 M37 85 v6 M34 94 h6" stroke-width="1.6"/><path d="M44 90 H58 V96 H72" stroke-width="2.6"/><circle class="mc-led" cx="75" cy="96" r="3.2"/></g>
 
             <!-- Lo que le pasa: descarga, humo, idea y corazones. -->
@@ -176,7 +174,78 @@
               <rect x="55.5" y="-3.5" width="9" height="6" rx="1.4" fill="#9aa0a8"/>
               <text class="mc-idea" x="88" y="-6">V = I·R</text>
             </g>
-            <g class="mc-fx mc-hearts"><path d="M38 14 c-2.4 -4 -8 -2.4 -8 1.6 c0 4 8 8 8 8 c0 0 8 -4 8 -8 c0 -4 -5.6 -5.6 -8 -1.6 Z"/><path d="M86 8 c-2 -3.4 -6.8 -2 -6.8 1.4 c0 3.4 6.8 6.8 6.8 6.8 c0 0 6.8 -3.4 6.8 -6.8 c0 -3.4 -4.8 -4.8 -6.8 -1.4 Z"/></g>
+            <!-- Cosas de electrónica: la batería que se carga, la pantalla
+                 del osciloscopio, el polímetro que se mide a sí mismo y el
+                 cortocircuito de su placa. -->
+            <g class="mc-fx mc-batt">
+              <rect x="42" y="-24" width="34" height="16" rx="3" fill="var(--mc-fill)" stroke="var(--mc-line)" stroke-width="2.2"/>
+              <rect x="76" y="-19" width="4" height="6" rx="1" fill="var(--mc-line)"/>
+              <rect class="mc-batt-lvl" x="45" y="-21" width="28" height="10" rx="1.5" fill="#4ade80"/>
+              <path d="M61 -23 l-6 9 h5 l-3 7 l8 -10 h-5 l3 -6 Z" fill="#fff8c4" stroke="#7a5d00" stroke-width=".6"/>
+            </g>
+            <g class="mc-fx mc-scope">
+              <rect x="30" y="-34" width="60" height="30" rx="5" fill="#071210" stroke="var(--mc-line)" stroke-width="2"/>
+              <path d="M30 -19 H90 M60 -34 V-4" stroke="#1d3a30" stroke-width="1"/>
+              <path class="mc-scope-wave" pathLength="1" d="M33 -19 C38 -31 43 -31 48 -19 S58 -7 63 -19 S73 -31 78 -19 S85 -9 87 -14" stroke="#4ade80" stroke-width="2" fill="none" stroke-linecap="round"/>
+            </g>
+            <g class="mc-fx mc-phasor">
+              <circle cx="60" cy="-14" r="15" fill="#0d1424" stroke="var(--mc-line)" stroke-width="2"/>
+              <path d="M45 -14 H75 M60 -29 V1" stroke="#3a4f78" stroke-width="1"/>
+              <g class="mc-ph-v"><path d="M60 -14 H72" stroke="#ffc83d" stroke-width="2.2" stroke-linecap="round"/><path d="M74 -14 l-4 -2.6 v5.2 Z" fill="#ffc83d"/></g>
+              <g class="mc-ph-i"><path d="M60 -14 L68 -8" stroke="#5b8cff" stroke-width="2.2" stroke-linecap="round"/><path d="M70 -6.5 l-4.6 -.4 l2.4 -3.6 Z" fill="#5b8cff"/></g>
+            </g>
+            <g class="mc-fx mc-meter">
+              <path d="M-4 88 C6 98 26 100 37 92" stroke="#e5484d" stroke-width="1.6" fill="none"/>
+              <path d="M-2 92 C14 110 50 108 72 96" stroke="#2b2f36" stroke-width="1.6" fill="none"/>
+              <rect x="-20" y="50" width="30" height="44" rx="5" fill="#f5c518" stroke="#8a6d00" stroke-width="1.4"/>
+              <rect x="-16" y="54" width="22" height="12" rx="2" fill="#c9d7b8"/>
+              <text class="mc-meter-v" x="-5" y="63.5">9.00</text>
+              <circle cx="-5" cy="79" r="6.5" fill="#2b2f36"/><path d="M-5 79 l3.5 -4" stroke="#f5c518" stroke-width="1.6" stroke-linecap="round"/>
+            </g>
+            <g class="mc-fx mc-short">
+              <path d="M75 82 l3 8 l8 -3 l-5 7 l9 4 l-9 2 l3 8 l-7 -5 l-4 8 l-1 -9 l-9 1 l6 -6 l-7 -6 l9 0 Z" fill="#fff3a0" stroke="#ff9f1a" stroke-width="1"/>
+              <circle cx="88" cy="80" r="2.2" fill="#ffd43b"/><circle cx="64" cy="84" r="1.8" fill="#ffd43b"/><circle cx="92" cy="104" r="1.6" fill="#ffd43b"/>
+            </g>
+
+            <!-- La pantalla del pecho: saluda, dice OK!, enseña el código de
+                 colores de una resistencia o una onda senoidal. -->
+            <g class="mc-screen">
+              <rect x="35" y="78" width="50" height="21" rx="4" fill="#071210" stroke="var(--mc-line)" stroke-width="1.8"/>
+              <text class="mc-scr-txt" x="60" y="92.5">:)</text>
+              <g class="mc-scr-res">
+                <path d="M39 88.5 H45 M75 88.5 H81" stroke="#b8bcc2" stroke-width="1.4"/>
+                <rect x="45" y="84.5" width="30" height="8" rx="4" fill="#d9b98c"/>
+                <rect x="50" y="84.5" width="3" height="8" fill="#7a4a1f"/><rect x="56" y="84.5" width="3" height="8" fill="#111"/>
+                <rect x="62" y="84.5" width="3" height="8" fill="#c0392b"/><rect x="69" y="84.5" width="2.4" height="8" fill="#c9a227"/>
+              </g>
+              <path class="mc-scr-sine" pathLength="1" d="M38 88.5 C41 81 44 81 47 88.5 S53 96 56 88.5 S62 81 65 88.5 S71 96 74 88.5 S80 81 82 86" stroke="#4ade80" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+            </g>
+            <g class="mc-shades">
+              <path d="M34 56 H86" stroke="#0b0b0f" stroke-width="2.4"/>
+              <rect x="36" y="55" width="21" height="13" rx="4" fill="#0b0b0f"/>
+              <rect x="63" y="55" width="21" height="13" rx="4" fill="#0b0b0f"/>
+              <path d="M39 58 l5 0 M66 58 l5 0" stroke="#7dd3fc" stroke-width="1.6" stroke-linecap="round"/>
+            </g>
+            <g class="mc-fx mc-sweat" fill="#7dd3fc">
+              <path d="M92 38 q4 7 0 10 q-4 -3 0 -10 Z"/>
+              <path d="M27 46 q3.5 6 0 8.5 q-3.5 -2.5 0 -8.5 Z"/>
+              <path d="M98 56 q3 5 0 7 q-3 -2 0 -7 Z"/>
+            </g>
+            <g class="mc-fx mc-confetti">
+              <text x="20" y="10">1</text><text x="44" y="-6">0</text><text x="76" y="-8">1</text><text x="100" y="8">0</text>
+              <rect x="30" y="0" width="4" height="4" fill="#ffc83d"/><rect x="62" y="-14" width="4" height="4" fill="#4ade80"/>
+              <rect x="90" y="-2" width="4" height="4" fill="#ff7a59"/><rect x="10" y="22" width="4" height="4" fill="#e070d6"/>
+            </g>
+            <g class="mc-fx mc-juggle">
+              <g class="mc-jg mc-jg-1"><path d="M-6 0 H-3 M3 0 H6" stroke="#b8bcc2" stroke-width="1.2"/><rect x="-3.5" y="-2.2" width="7" height="4.4" rx="2" fill="#d9b98c"/><rect x="-1.2" y="-2.2" width="1.2" height="4.4" fill="#c0392b"/></g>
+              <g class="mc-jg mc-jg-2"><path d="M-4 -3 V3 M-1 -3 V3" stroke="#9aa0a8" stroke-width="1.6"/><path d="M-7 0 H-4 M-1 0 H2" stroke="#b8bcc2" stroke-width="1.2"/></g>
+              <g class="mc-jg mc-jg-3"><rect x="-5" y="-3" width="10" height="6" rx="1" fill="#222428"/><path d="M-3 -3 V-5 M0 -3 V-5 M3 -3 V-5 M-3 3 V5 M0 3 V5 M3 3 V5" stroke="#b8bcc2" stroke-width="1"/></g>
+            </g>
+            <g class="mc-fx mc-csparks" fill="#ffe066">
+              <path d="M60 -12 l1.6 4 l4 1.6 l-4 1.6 l-1.6 4 l-1.6 -4 l-4 -1.6 l4 -1.6 Z"/>
+              <path d="M2 84 l1.4 3.4 l3.4 1.4 l-3.4 1.4 l-1.4 3.4 l-1.4 -3.4 l-3.4 -1.4 l3.4 -1.4 Z"/>
+              <path d="M118 84 l1.4 3.4 l3.4 1.4 l-3.4 1.4 l-1.4 3.4 l-1.4 -3.4 l-3.4 -1.4 l3.4 -1.4 Z"/>
+            </g>
 
             <!-- Accesorios: uno por tema (css/home.css los enciende). -->
             <g class="mc-acc mc-acc-wb">
@@ -283,6 +352,13 @@
           </g>
           <g class="mc-arm mc-arm-r">
             <path d="M93 72 C104 74 110 80 110 88" stroke-width="3"/><circle cx="110" cy="93" r="5.5" stroke-width="3"/>
+            <g class="mc-iron">
+              <rect x="104" y="96" width="9" height="20" rx="3" fill="#2f6fd6" stroke="#1b3f80" stroke-width="1"/>
+              <rect x="105.5" y="116" width="6" height="7" fill="#b8bcc2"/>
+              <path d="M108.5 123 L106 134 L108.5 136 L111 134 Z" fill="#8a8f96"/>
+              <circle class="mc-iron-hot" cx="108.5" cy="136" r="2.6" fill="#ff8a1f"/>
+              <g class="mc-iron-smoke" fill="#b9c0c8"><circle cx="104" cy="128" r="2.6"/><circle cx="114" cy="124" r="2.2"/><circle cx="108" cy="118" r="2"/></g>
+            </g>
             <g class="mc-radio">
               <rect x="104" y="72" width="13" height="26" rx="3" fill="#18181c" stroke="#3a3a42" stroke-width="1"/>
               <path d="M114 72 V54" stroke="#18181c" stroke-width="2.6" stroke-linecap="round"/>
@@ -312,6 +388,15 @@
         </svg>
         <span class="lnd-bubble" id="lndBubble" role="status" hidden></span>
       </button>
+        <div class="lnd-win" role="group" aria-label="Demostración del producto">
+          <div class="lnd-win-bar">
+            <div class="lnd-envtabs" id="lndEnvTabs" role="tablist" aria-label="Entornos"><button type="button" role="tab" id="lndTab-traductor" data-env="traductor" aria-controls="lndStageBody" aria-selected="true"><span class="bw-dot" aria-hidden="true"></span>Traductor</button><button type="button" role="tab" id="lndTab-digital" data-env="digital" aria-controls="lndStageBody" aria-selected="false" tabindex="-1"><span class="bw-dot" aria-hidden="true"></span>Digital</button><button type="button" role="tab" id="lndTab-simulador" data-env="simulador" aria-controls="lndStageBody" aria-selected="false" tabindex="-1"><span class="bw-dot" aria-hidden="true"></span>Simulador</button><button type="button" role="tab" id="lndTab-circuitos" data-env="circuitos" aria-controls="lndStageBody" aria-selected="false" tabindex="-1"><span class="bw-dot" aria-hidden="true"></span>Análisis</button></div>
+            <button class="lnd-pause" id="lndPause" type="button" aria-pressed="false" title="Pausar el recorrido" aria-label="Pausar el recorrido">
+              <svg class="i-pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6.5" y="5" width="4" height="14" rx="1"/><rect x="13.5" y="5" width="4" height="14" rx="1"/></svg>
+              <svg class="i-play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>
+            </button>
+          </div>
+          <div class="lnd-win-body" id="lndStageBody" role="tabpanel" aria-labelledby="lndTab-traductor">
       <div class="lnd-scenes" aria-hidden="true">
         <svg class="lnd-stage lnd-scene on1 on2 on3 on4 on5 is-on" id="lndStage" data-env="traductor" viewBox="0 0 640 220" fill="none">
           <defs>
@@ -577,332 +662,415 @@
           </g>
         </svg>
       </div>
-      <ol class="lnd-steps-bar" id="lndPills">
-        <li data-s="1" class="on"><span data-env="traductor">Esquema</span><span data-env="digital">Tabla</span><span data-env="simulador">Circuito</span><span data-env="circuitos">Circuito</span></li>
-        <li data-s="3" class="on"><span data-env="traductor">Montaje</span><span data-env="digital">Integrados</span><span data-env="simulador">Osciloscopio</span><span data-env="circuitos">Impedancias</span></li>
-        <li data-s="4" class="on"><span data-env="traductor">Cableado</span><span data-env="digital">Cableado</span><span data-env="simulador">Curva</span><span data-env="circuitos">Fasores</span></li>
-        <li data-s="5" class="on now"><span data-env="traductor">¡Funciona!</span><span data-env="digital">¡Funciona!</span><span data-env="simulador">¡Medido!</span><span data-env="circuitos">¡Resuelto!</span></li>
-      </ol>
+          <div class="lnd-shots">
+            <img class="lnd-shot" data-env="traductor" src="img/home/guia/traductor-3.jpg" width="1200" height="720" style="--z:1.8;--o:47% 59%" alt="Montaje 3D de una pila, una resistencia y un LED, generado a partir del esquema." decoding="async" fetchpriority="high">
+            <img class="lnd-shot" data-env="digital" src="img/home/digital-3d.jpg" width="1500" height="980" style="--z:1.26;--o:97% 91%" alt="Protoboard 3D con los integrados 74LS08 y 74LS32 y un Arduino Uno, junto al esquema sincronizado y la comprobación fila por fila." decoding="async" loading="lazy">
+            <img class="lnd-shot" data-env="simulador" src="img/home/guia/simulador-3.jpg" width="1200" height="720" style="--z:1.22;--o:30% 92%" alt="Osciloscopio de dos canales con la curva de carga de un condensador." decoding="async" loading="lazy">
+            <img class="lnd-shot" data-env="circuitos" src="img/home/guia/circuitos-2.jpg" width="1200" height="720" style="--z:1.3;--o:34% 58%" alt="Diagrama fasorial de un RLC serie a 60 Hz con tensiones, corrientes, impedancia y potencia." decoding="async" loading="lazy">
+            <span class="lnd-shot-tag">Captura real</span>
+          </div>
+          </div>
+          <ol class="lnd-steps-bar" id="lndPills">
+            <li data-s="1" class="on"><span data-env="traductor">Esquema</span><span data-env="digital">Tabla</span><span data-env="simulador">Circuito</span><span data-env="circuitos">Circuito</span></li>
+            <li data-s="3" class="on"><span data-env="traductor">Montaje</span><span data-env="digital">Integrados</span><span data-env="simulador">Osciloscopio</span><span data-env="circuitos">Impedancias</span></li>
+            <li data-s="4" class="on"><span data-env="traductor">Cableado</span><span data-env="digital">Cableado</span><span data-env="simulador">Curva</span><span data-env="circuitos">Fasores</span></li>
+            <li data-s="5" class="on now"><span data-env="traductor">Verificado</span><span data-env="digital">Verificado</span><span data-env="simulador">Medido</span><span data-env="circuitos">Resuelto</span></li>
+          </ol>
+          <div class="lnd-rot" id="lndRot" data-env="traductor">
+            <p class="lnd-lead-btn" id="lndLead">
+              <span class="lnd-lead" data-env="traductor">Dibuja un esquema. breadwire te dice dónde va cada cable.</span>
+              <span class="lnd-lead" data-env="digital">Escribe una tabla de verdad. breadwire la monta con chips reales.</span>
+              <span class="lnd-lead" data-env="simulador">Dibuja un circuito. breadwire te dice cuánta corriente pasa.</span>
+              <span class="lnd-lead" data-env="circuitos">Dibuja un circuito de alterna. breadwire lo resuelve con fasores.</span>
+            </p>
+          </div>
+        </div>
+      </div>
     </div>
   </section>
 
-  <!-- Los tres entornos como guía: pulsar una tarjeta explica qué es y
-       cómo se usa; el botón de la guía lleva al entorno (pedido del dueño:
-       que no lleve de golpe). Las capturas son reales (tools/shots-home.cjs). -->
-  <section class="lnd-envs" aria-labelledby="lndEnvsTitle">
-    <h2 class="lnd-h2" id="lndEnvsTitle">Cuatro entornos, un mismo circuito</h2>
-    <p class="lnd-sub">Pulsa uno para ver qué hace y cómo empezar.</p>
-    <div class="lnd-env-grid">
-      <a class="lnd-env lnd-env-main" href="index.html" data-env="traductor" aria-controls="lndGuide" aria-expanded="false" data-metric="entorno_abierto" data-entorno="traductor">
-        <img src="img/home/traductor.jpg" alt="" width="720" height="405" loading="lazy" decoding="async">
-        <span class="lnd-env-txt">
-          <span class="lnd-env-t">Traductor de esquemático </span>
-          <span class="lnd-env-s">Esquema → protoboard, montaje y guía</span>
-          <span class="lnd-env-more">Qué es y cómo se usa</span>
-        </span>
-      </a>
-      <a class="lnd-env lnd-env-digital" href="digital.html" data-env="digital" aria-controls="lndGuide" aria-expanded="false" data-metric="entorno_abierto" data-entorno="digital">
-        <img src="img/home/digital.jpg" alt="" width="696" height="392" loading="lazy" decoding="async">
-        <span class="lnd-env-txt">
-          <span class="lnd-env-t">Electrónica digital <span class="dig-beta">beta</span></span>
-          <span class="lnd-env-s">Tablas de verdad, compuertas, protoboard 2D y 3D</span>
-          <span class="lnd-env-more">Qué es y cómo se usa</span>
-        </span>
-      </a>
-      <a class="lnd-env lnd-env-beta" href="simulador.html" data-env="simulador" aria-controls="lndGuide" aria-expanded="false" data-metric="entorno_abierto" data-entorno="simulador">
-        <img src="img/home/simulador.jpg" alt="" width="688" height="387" loading="lazy" decoding="async">
-        <span class="lnd-env-txt">
-          <span class="lnd-env-t">Simulador de circuitos <span class="lnd-beta">beta</span></span>
-          <span class="lnd-env-s">Dibuja, resuelve y mira el circuito en 2D y 3D</span>
-          <span class="lnd-env-more">Qué es y cómo se usa</span>
-        </span>
-      </a>
-      <a class="lnd-env lnd-env-circ" href="circuitos.html" data-env="circuitos" aria-controls="lndGuide" aria-expanded="false" data-metric="entorno_abierto" data-entorno="circuitos">
-        <img src="img/home/circuitos.jpg" alt="" width="696" height="392" loading="lazy" decoding="async">
-        <span class="lnd-env-txt">
-          <span class="lnd-env-t">Análisis de circuitos <span class="circ-beta">beta</span></span>
-          <span class="lnd-env-s">CC y CA con fasores, impedancias y potencias</span>
-          <span class="lnd-env-more">Qué es y cómo se usa</span>
-        </span>
-      </a>
+  <!-- Los entornos: las cuatro puertas, una vez, con su color propio.
+       Pulsar una tarjeta enseña su recorrido en «Cómo funciona» (Ctrl o el
+       botón central la abren en otra pestaña, como cualquier enlace). -->
+  <section class="lnd-envs lnd-band lnd-band-alt" id="entornos" aria-labelledby="lndEnvsTitle">
+    <div class="bw-wrap">
+      <header class="lnd-sec-head">
+        <p class="bw-eyebrow">Los entornos</p>
+        <h2 class="lnd-h2" id="lndEnvsTitle">Cuatro entornos, un solo banco de trabajo.</h2>
+        <p class="lnd-sub">Elige por dónde empezar: montar un esquema, diseñar desde la lógica, medir un circuito o resolverlo en alterna.</p>
+      </header>
+      <div class="lnd-env-grid">
+        <a class="lnd-env" href="index.html" data-env="traductor" data-metric="guia_vista" data-entorno="traductor">
+          <span class="lnd-env-shot bw-crop"><img src="img/home/guia/traductor-2.jpg" width="1200" height="720" style="--z:2.2;--o:0% 58%;object-position:0 50%" alt="" loading="lazy" decoding="async"></span>
+          <span class="lnd-env-txt">
+            <span class="lnd-env-row"><span class="bw-envtile" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="2.6"/><path d="M7.5 3.5v17M16.5 3.5v17"/><circle cx="12" cy="8.4" r="1.5"/><circle cx="12" cy="15.6" r="1.5"/></svg></span><span class="lnd-env-n">01</span></span>
+            <span class="lnd-env-t">Traductor de esquemático</span>
+            <span class="lnd-env-s">Del esquema a la protoboard real, con guía de montaje en 2D y 3D.</span>
+          </span>
+          <span class="lnd-env-go"><span>Ver cómo funciona</span><span aria-hidden="true">↓</span></span>
+        </a>
+        <a class="lnd-env" href="digital.html" data-env="digital" data-metric="guia_vista" data-entorno="digital">
+          <span class="lnd-env-shot bw-crop"><img src="img/home/digital-3d.jpg" width="1500" height="980" style="--z:1.79;--o:58% 68%;object-position:50% 50%" alt="" loading="lazy" decoding="async"></span>
+          <span class="lnd-env-txt">
+            <span class="lnd-env-row"><span class="bw-envtile" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3.5" width="18" height="17" rx="2"/><path d="M3 9h18M3 14.5h18M9.5 3.5v17"/></svg></span><span class="lnd-env-n">02</span></span>
+            <span class="lnd-env-t">Electrónica digital</span>
+            <span class="lnd-env-s">De la tabla de verdad a integrados 74xx en la protoboard, con Arduino Uno.</span>
+          </span>
+          <span class="lnd-env-go"><span>Ver cómo funciona</span><span aria-hidden="true">↓</span></span>
+        </a>
+        <a class="lnd-env" href="simulador.html" data-env="simulador" data-metric="guia_vista" data-entorno="simulador">
+          <span class="lnd-env-shot bw-crop"><img src="img/home/simulador.jpg" width="688" height="387" style="--z:1;--o:50% 50%;object-position:50% 50%" alt="" loading="lazy" decoding="async"></span>
+          <span class="lnd-env-txt">
+            <span class="lnd-env-row"><span class="bw-envtile" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7.5h4.2M16.8 7.5H21"/><rect x="7.2" y="4.8" width="9.6" height="5.4" rx="1.2"/><path d="M3 16.5h6.5M15.5 16.5H21"/><path d="M9.5 13.6 13 19.4M9.5 19.4 13 13.6"/><path d="M13 16.5h2.5"/></svg></span><span class="lnd-env-n">03</span></span>
+            <span class="lnd-env-t">Simulador de circuitos</span>
+            <span class="lnd-env-s">Tensión y corriente de cada pieza, polímetro y osciloscopio.</span>
+          </span>
+          <span class="lnd-env-go"><span>Ver cómo funciona</span><span aria-hidden="true">↓</span></span>
+        </a>
+        <a class="lnd-env" href="circuitos.html" data-env="circuitos" data-metric="guia_vista" data-entorno="circuitos">
+          <span class="lnd-env-shot bw-crop"><img src="img/home/guia/circuitos-2.jpg" width="1200" height="720" style="--z:1.45;--o:36% 56%;object-position:50% 50%" alt="" loading="lazy" decoding="async"></span>
+          <span class="lnd-env-txt">
+            <span class="lnd-env-row"><span class="bw-envtile" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 12 18 7.5M15.2 7.4H18v2.8"/><path d="M12 12 8 16"/><path d="M3.5 12h17"/></svg></span><span class="lnd-env-n">04</span></span>
+            <span class="lnd-env-t">Análisis de circuitos</span>
+            <span class="lnd-env-s">CC y CA con fasores, potencia compleja, Thévenin y Bode.</span>
+          </span>
+          <span class="lnd-env-go"><span>Ver cómo funciona</span><span aria-hidden="true">↓</span></span>
+        </a>
+      </div>
     </div>
-    <div class="lnd-guide" id="lndGuide" hidden>
-      <button class="lnd-x lnd-guide-x" id="lndGuideClose" type="button" title="Cerrar" aria-label="Cerrar">✕</button>
-      <article class="lnd-guide-env" data-env="traductor" hidden>
+  </section>
+
+  <!-- Cómo funciona: el recorrido de cada entorno con sus capturas reales,
+       siempre a la vista. Los puntos de la captura señalan lo que importa. -->
+  <section class="lnd-show lnd-band" id="como-funciona" aria-labelledby="lndShowTitle">
+    <div class="bw-wrap">
+      <header class="lnd-sec-head">
+        <p class="bw-eyebrow">Cómo funciona</p>
+        <h2 class="lnd-h2" id="lndShowTitle">Del circuito al resultado, en tres pasos.</h2>
+        <p class="lnd-sub">Capturas reales de cada entorno, en el orden en que se usa.</p>
+      </header>
+      <div class="lnd-show-tabs" role="tablist" aria-label="Entornos"><button type="button" role="tab" id="gtab-traductor" data-env="traductor" aria-controls="guia-traductor" aria-selected="true"><span class="bw-dot" aria-hidden="true"></span>Traductor</button><button type="button" role="tab" id="gtab-digital" data-env="digital" aria-controls="guia-digital" aria-selected="false" tabindex="-1"><span class="bw-dot" aria-hidden="true"></span>Digital</button><button type="button" role="tab" id="gtab-simulador" data-env="simulador" aria-controls="guia-simulador" aria-selected="false" tabindex="-1"><span class="bw-dot" aria-hidden="true"></span>Simulador</button><button type="button" role="tab" id="gtab-circuitos" data-env="circuitos" aria-controls="guia-circuitos" aria-selected="false" tabindex="-1"><span class="bw-dot" aria-hidden="true"></span>Análisis</button></div>
+      <div class="lnd-guide" id="lndGuide" data-env="traductor">
+      <article class="lnd-guide-env" data-env="traductor" id="guia-traductor" role="tabpanel" aria-labelledby="gtab-traductor">
         <div class="lnd-guide-grid">
           <div class="lnd-guide-text">
-            <h3>Traductor de esquemático </h3>
+            <p class="bw-eyebrow lnd-guide-eb">Traductor de esquemático</p>
+            <h3>Dibujas el esquema; breadwire lo monta en la protoboard.</h3>
             <p>Dibujas el esquema como en un cuaderno y breadwire decide dónde va cada pieza en la protoboard, qué riel lleva cada red y por dónde corren los cables. Después te guía para montarlo, paso a paso.</p>
-            <h4 class="lnd-guide-h">Cómo se usa</h4>
-            <ol class="lnd-gsteps" role="tablist" aria-label="Cómo se usa">
-              <li><button type="button" role="tab" data-g="0" aria-selected="true">
+            <h4 class="lnd-guide-h bw-eyebrow">Cómo se usa</h4>
+            <ol class="lnd-gsteps" aria-label="Cómo se usa">
+              <li><button type="button" data-g="0" aria-pressed="true">
                 <span class="lnd-gn">1</span>
                 <span class="lnd-gt"><b>Dibuja el esquema</b><small>Arrastra pila, resistencia y LED y únelos; la revisión avisa de lo que falta.</small></span>
               </button></li>
-              <li><button type="button" role="tab" data-g="1" aria-selected="false">
+              <li><button type="button" data-g="1" aria-pressed="false">
                 <span class="lnd-gn">2</span>
                 <span class="lnd-gt"><b>Míralo montado</b><small>Cada pieza en su sitio de la protoboard y los cables tendidos, sin cruces raros.</small></span>
               </button></li>
-              <li><button type="button" role="tab" data-g="2" aria-selected="false">
+              <li><button type="button" data-g="2" aria-pressed="false">
                 <span class="lnd-gn">3</span>
                 <span class="lnd-gt"><b>Móntalo en 3D</b><small>Gira la placa, sigue la guía paso a paso y monta el circuito de verdad.</small></span>
               </button></li>
             </ol>
+            <ul class="lnd-caps"><li><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.4 6.6 11.4 12.5 5"/></svg><span>Revisión eléctrica del esquema mientras dibujas, por ejemplo un LED sin resistencia que lo limite.</span></li><li><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.4 6.6 11.4 12.5 5"/></svg><span>Comprueba cada red del montaje, en una o varias protoboards.</span></li><li><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.4 6.6 11.4 12.5 5"/></svg><span>Guía de montaje paso a paso con la polaridad marcada, también en PDF.</span></li><li><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.4 6.6 11.4 12.5 5"/></svg><span>Exporta a SPICE, KiCad y Wokwi, con lista de materiales.</span></li></ul>
+            <div class="lnd-guide-acts">
+              <a class="lnd-guide-go bw-btn" href="index.html">Abrir el Traductor</a>
+              <a class="lnd-guide-alt bw-btn bw-btn--ghost" href="index.html?ejemplo=led&amp;ir=3d">Ver el ejemplo montado en 3D</a>
+            </div>
           </div>
           <figure class="lnd-gshots">
-            <div class="lnd-gchrome" aria-hidden="true"><i></i><i></i><i></i><span>breadwire / traductor</span></div>
-            <div class="lnd-gimgs">
+            <div class="lnd-gimgs bw-shot">
               <img data-g="0" class="on" src="img/home/guia/traductor-1.jpg" alt="Dibuja el esquema" width="1200" height="720" loading="lazy" decoding="async">
               <img data-g="1" class="" src="img/home/guia/traductor-2.jpg" alt="Míralo montado" width="1200" height="720" loading="lazy" decoding="async">
               <img data-g="2" class="" src="img/home/guia/traductor-3.jpg" alt="Móntalo en 3D" width="1200" height="720" loading="lazy" decoding="async">
             </div>
-            <div class="lnd-gbar" aria-hidden="true"><span></span></div>
+            <figcaption class="lnd-gcap"><span class="lnd-gcap-n">01 / 03</span><span class="lnd-gcap-t">Dibuja el esquema</span></figcaption>
           </figure>
         </div>
-        <ul class="lnd-gfeats"><li>Revisión en vivo mientras dibujas: patas sueltas, cortos, LED sin resistencia.</li><li>Montaje automático en 2D y 3D, en una o varias protoboards.</li><li>Guía paso a paso con la polaridad marcada.</li><li>Lista de materiales y exportación a SPICE y KiCad.</li></ul>
-        <p class="lnd-guide-start">Para empezar: abre el ejemplo del LED o dibuja una pila, una resistencia y un LED.</p>
-        <div class="lnd-guide-acts">
-          <a class="lnd-guide-go" href="index.html">Abrir el Traductor <span aria-hidden="true">→</span></a>
-          <a class="lnd-guide-alt" href="index.html?ejemplo=led&amp;ir=3d">Ver el ejemplo montado en 3D</a>
-        </div>
       </article>
-      <article class="lnd-guide-env" data-env="digital" hidden>
+      <article class="lnd-guide-env" data-env="digital" id="guia-digital" role="tabpanel" aria-labelledby="gtab-digital" hidden>
         <div class="lnd-guide-grid">
           <div class="lnd-guide-text">
-            <h3>Entorno de Electrónica digital <span class="dig-beta">beta</span></h3>
+            <p class="bw-eyebrow lnd-guide-eb">Electrónica digital</p>
+            <h3>De la tabla de verdad a integrados 74xx reales.</h3>
             <p>Escribes una tabla de verdad o una expresión y breadwire saca la expresión mínima, dibuja el circuito de compuertas y lo monta con integrados 74xx reales en la protoboard. También puedes dibujar a mano, simular y programar un Arduino.</p>
-            <h4 class="lnd-guide-h">Cómo se usa</h4>
-            <ol class="lnd-gsteps" role="tablist" aria-label="Cómo se usa">
-              <li><button type="button" role="tab" data-g="0" aria-selected="true">
+            <h4 class="lnd-guide-h bw-eyebrow">Cómo se usa</h4>
+            <ol class="lnd-gsteps" aria-label="Cómo se usa">
+              <li><button type="button" data-g="0" aria-pressed="true">
                 <span class="lnd-gn">1</span>
                 <span class="lnd-gt"><b>Escribe la tabla</b><small>Marca las salidas de cada fila o escribe la expresión; la mínima sale al momento.</small></span>
               </button></li>
-              <li><button type="button" role="tab" data-g="1" aria-selected="false">
+              <li><button type="button" data-g="1" aria-pressed="false">
                 <span class="lnd-gn">2</span>
                 <span class="lnd-gt"><b>Mira las compuertas</b><small>El esquema se dibuja solo; puedes simularlo y retocarlo a mano.</small></span>
               </button></li>
-              <li><button type="button" role="tab" data-g="2" aria-selected="false">
+              <li><button type="button" data-g="2" aria-pressed="false">
                 <span class="lnd-gn">3</span>
                 <span class="lnd-gt"><b>Con chips reales</b><small>Lo monta con integrados 74xx en la protoboard 2D y 3D, con su patillaje.</small></span>
               </button></li>
             </ol>
+            <ul class="lnd-caps"><li><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.4 6.6 11.4 12.5 5"/></svg><span>Expresión mínima exacta con Quine–McCluskey; avisa cuando la forma es aproximada.</span></li><li><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.4 6.6 11.4 12.5 5"/></svg><span>Cuatro implementaciones: suma de productos, producto de sumas, sólo 2 entradas y sólo NAND.</span></li><li><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.4 6.6 11.4 12.5 5"/></svg><span>Monta con integrados de la serie 74 y comprueba el montaje fila por fila contra la tabla.</span></li><li><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.4 6.6 11.4 12.5 5"/></svg><span>Arduino Uno con IDE en C++, bloques y depurador paso a paso; exporta a VHDL.</span></li></ul>
+            <div class="lnd-guide-acts">
+              <a class="lnd-guide-go bw-btn" href="digital.html">Abrir el entorno Digital</a>
+              <a class="lnd-guide-alt bw-btn bw-btn--ghost" href="#plantillas">Ver las plantillas digitales</a>
+            </div>
           </div>
           <figure class="lnd-gshots">
-            <div class="lnd-gchrome" aria-hidden="true"><i></i><i></i><i></i><span>breadwire / digital</span></div>
-            <div class="lnd-gimgs">
+            <div class="lnd-gimgs bw-shot">
               <img data-g="0" class="on" src="img/home/guia/digital-1.jpg" alt="Escribe la tabla" width="1200" height="720" loading="lazy" decoding="async">
-              <img data-g="1" class="" src="img/home/guia/digital-2.jpg" alt="Mira las compuertas" width="1200" height="720" loading="lazy" decoding="async">
-              <img data-g="2" class="" src="img/home/guia/digital-3.jpg" alt="Con chips reales" width="1200" height="720" loading="lazy" decoding="async">
+              <img data-g="1" class="is-trim" src="img/home/guia/digital-2.jpg" alt="Mira las compuertas" width="1200" height="720" loading="lazy" decoding="async">
+              <img data-g="2" class="is-trim" src="img/home/guia/digital-3.jpg" alt="Con chips reales" width="1200" height="720" loading="lazy" decoding="async">
             </div>
-            <div class="lnd-gbar" aria-hidden="true"><span></span></div>
+            <figcaption class="lnd-gcap"><span class="lnd-gcap-n">01 / 03</span><span class="lnd-gcap-t">Escribe la tabla</span></figcaption>
           </figure>
         </div>
-        <ul class="lnd-gfeats"><li>De la tabla a la expresión mínima exacta (Quine–McCluskey).</li><li>Esquemático con compuertas, plexores, memoria y buses.</li><li>119 integrados con el patillaje de su hoja de datos, en 2D y 3D.</li><li>Arduino Uno con su IDE, monitor serie y bloques; retos con corrección.</li></ul>
-        <p class="lnd-guide-start">Para empezar: abre una plantilla o un reto, o escribe tu propia tabla.</p>
-        <div class="lnd-guide-acts">
-          <a class="lnd-guide-go" href="digital.html">Abrir el entorno Digital <span aria-hidden="true">→</span></a>
-          <a class="lnd-guide-alt" href="#plantillas">Ver plantillas y retos</a>
-        </div>
       </article>
-      <article class="lnd-guide-env" data-env="simulador" hidden>
+      <article class="lnd-guide-env" data-env="simulador" id="guia-simulador" role="tabpanel" aria-labelledby="gtab-simulador" hidden>
         <div class="lnd-guide-grid">
           <div class="lnd-guide-text">
-            <h3>Simulador de circuitos <span class="lnd-beta">beta</span></h3>
+            <p class="bw-eyebrow lnd-guide-eb">Simulador de circuitos</p>
+            <h3>Mide el circuito como en el laboratorio.</h3>
             <p>Dibujas un circuito y breadwire calcula la tensión y la corriente de cada pieza. Puedes ver la corriente moviéndose por los cables, medir con el polímetro y seguir las señales en el osciloscopio.</p>
-            <h4 class="lnd-guide-h">Cómo se usa</h4>
-            <ol class="lnd-gsteps" role="tablist" aria-label="Cómo se usa">
-              <li><button type="button" role="tab" data-g="0" aria-selected="true">
+            <h4 class="lnd-guide-h bw-eyebrow">Cómo se usa</h4>
+            <ol class="lnd-gsteps" aria-label="Cómo se usa">
+              <li><button type="button" data-g="0" aria-pressed="true">
                 <span class="lnd-gn">1</span>
                 <span class="lnd-gt"><b>Dibuja el circuito</b><small>Piezas de la paleta o uno de los ejemplos; la corriente se ve moverse.</small></span>
               </button></li>
-              <li><button type="button" role="tab" data-g="1" aria-selected="false">
+              <li><button type="button" data-g="1" aria-pressed="false">
                 <span class="lnd-gn">2</span>
                 <span class="lnd-gt"><b>Velo en la placa</b><small>La vista 2D enseña el mismo circuito montado, con sus tensiones y corrientes.</small></span>
               </button></li>
-              <li><button type="button" role="tab" data-g="2" aria-selected="false">
+              <li><button type="button" data-g="2" aria-pressed="false">
                 <span class="lnd-gn">3</span>
                 <span class="lnd-gt"><b>Mide y observa</b><small>Polímetro y osciloscopio: la carga de un condensador, filtros y rectificadores.</small></span>
               </button></li>
             </ol>
+            <ul class="lnd-caps"><li><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.4 6.6 11.4 12.5 5"/></svg><span>Resuelve en continua y en transitorio: tensión y corriente de cada pieza.</span></li><li><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.4 6.6 11.4 12.5 5"/></svg><span>Polímetro, generador de funciones y osciloscopio de dos canales.</span></li><li><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.4 6.6 11.4 12.5 5"/></svg><span>La corriente se ve moverse por cada cable.</span></li><li><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.4 6.6 11.4 12.5 5"/></svg><span>Avisa cuando una pieza supera su hoja de datos.</span></li></ul>
+            <div class="lnd-guide-acts">
+              <a class="lnd-guide-go bw-btn" href="simulador.html">Abrir el Simulador</a>
+              <a class="lnd-guide-alt bw-btn bw-btn--ghost" href="simulador.html?ejemplo=rcCharge">Ver la carga de un condensador</a>
+            </div>
           </div>
           <figure class="lnd-gshots">
-            <div class="lnd-gchrome" aria-hidden="true"><i></i><i></i><i></i><span>breadwire / simulador</span></div>
-            <div class="lnd-gimgs">
+            <div class="lnd-gimgs bw-shot">
               <img data-g="0" class="on" src="img/home/guia/simulador-1.jpg" alt="Dibuja el circuito" width="1200" height="720" loading="lazy" decoding="async">
               <img data-g="1" class="" src="img/home/guia/simulador-2.jpg" alt="Velo en la placa" width="1200" height="720" loading="lazy" decoding="async">
               <img data-g="2" class="" src="img/home/guia/simulador-3.jpg" alt="Mide y observa" width="1200" height="720" loading="lazy" decoding="async">
             </div>
-            <div class="lnd-gbar" aria-hidden="true"><span></span></div>
+            <figcaption class="lnd-gcap"><span class="lnd-gcap-n">01 / 03</span><span class="lnd-gcap-t">Dibuja el circuito</span></figcaption>
           </figure>
         </div>
-        <ul class="lnd-gfeats"><li>Resistencias, fuentes, diodos, LED, condensadores y bobinas.</li><li>La corriente animada en cada cable, más rápida cuanta más corriente.</li><li>Polímetro (V, A, Ω), generador de funciones y osciloscopio de dos canales.</li><li>Análisis en el tiempo: carga de un condensador, filtros, rectificador.</li></ul>
-        <p class="lnd-guide-start">Para empezar: elige uno de los ocho ejemplos de la lista de arriba a la derecha.</p>
-        <div class="lnd-guide-acts">
-          <a class="lnd-guide-go" href="simulador.html">Abrir el Simulador <span aria-hidden="true">→</span></a>
-          <a class="lnd-guide-alt" href="simulador.html?ejemplo=rcCharge">Ver la carga de un condensador</a>
-        </div>
       </article>
-      <article class="lnd-guide-env" data-env="circuitos" hidden>
+      <article class="lnd-guide-env" data-env="circuitos" id="guia-circuitos" role="tabpanel" aria-labelledby="gtab-circuitos" hidden>
         <div class="lnd-guide-grid">
           <div class="lnd-guide-text">
-            <h3>Análisis de circuitos <span class="circ-beta">beta</span></h3>
+            <p class="bw-eyebrow lnd-guide-eb">Análisis de circuitos</p>
+            <h3>Resuelve en continua y en alterna, con fasores.</h3>
             <p>El entorno de Circuitos 1 y 2. Dibujas el circuito y breadwire lo resuelve en continua o en alterna con fasores: la tensión, la corriente, la impedancia y la potencia de cada pieza, en forma rectangular y polar, con el diagrama fasorial y el equivalente de Thévenin.</p>
-            <h4 class="lnd-guide-h">Cómo se usa</h4>
-            <ol class="lnd-gsteps" role="tablist" aria-label="Cómo se usa">
-              <li><button type="button" role="tab" data-g="0" aria-selected="true">
+            <h4 class="lnd-guide-h bw-eyebrow">Cómo se usa</h4>
+            <ol class="lnd-gsteps" aria-label="Cómo se usa">
+              <li><button type="button" data-g="0" aria-pressed="true">
                 <span class="lnd-gn">1</span>
                 <span class="lnd-gt"><b>Dibuja y elige CC o CA</b><small>Fuentes de alterna con su fasor, R, L, C o una impedancia Z = R + jX; la frecuencia, arriba.</small></span>
               </button></li>
-              <li><button type="button" role="tab" data-g="1" aria-selected="false">
+              <li><button type="button" data-g="1" aria-pressed="false">
                 <span class="lnd-gn">2</span>
                 <span class="lnd-gt"><b>Mira los fasores</b><small>El diagrama fasorial de tensiones y corrientes, y las ondas en el tiempo de cada pieza.</small></span>
               </button></li>
-              <li><button type="button" role="tab" data-g="2" aria-selected="false">
+              <li><button type="button" data-g="2" aria-pressed="false">
                 <span class="lnd-gn">3</span>
                 <span class="lnd-gt"><b>Calcula con ayuda</b><small>Calculadora de fasores, impedancia de cada elemento y Thévenin desde cualquier pieza.</small></span>
               </button></li>
             </ol>
+            <ul class="lnd-caps"><li><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.4 6.6 11.4 12.5 5"/></svg><span>Fasores en forma rectangular y polar: V, I, Z y S de cada pieza.</span></li><li><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.4 6.6 11.4 12.5 5"/></svg><span>Potencia compleja, factor de potencia y balance de potencias.</span></li><li><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.4 6.6 11.4 12.5 5"/></svg><span>Thévenin y Norton desde cualquier pieza.</span></li><li><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.4 6.6 11.4 12.5 5"/></svg><span>Diagrama fasorial, diagrama de Bode y calculadora de fasores.</span></li></ul>
+            <div class="lnd-guide-acts">
+              <a class="lnd-guide-go bw-btn" href="circuitos.html">Abrir Análisis de circuitos</a>
+              <a class="lnd-guide-alt bw-btn bw-btn--ghost" href="circuitos.html?ejemplo=fp">Ver la corrección del factor de potencia</a>
+            </div>
           </div>
           <figure class="lnd-gshots">
-            <div class="lnd-gchrome" aria-hidden="true"><i></i><i></i><i></i><span>breadwire / circuitos</span></div>
-            <div class="lnd-gimgs">
+            <div class="lnd-gimgs bw-shot">
               <img data-g="0" class="on" src="img/home/guia/circuitos-1.jpg" alt="Dibuja y elige CC o CA" width="1200" height="720" loading="lazy" decoding="async">
               <img data-g="1" class="" src="img/home/guia/circuitos-2.jpg" alt="Mira los fasores" width="1200" height="720" loading="lazy" decoding="async">
               <img data-g="2" class="" src="img/home/guia/circuitos-3.jpg" alt="Calcula con ayuda" width="1200" height="720" loading="lazy" decoding="async">
             </div>
-            <div class="lnd-gbar" aria-hidden="true"><span></span></div>
+            <figcaption class="lnd-gcap"><span class="lnd-gcap-n">01 / 03</span><span class="lnd-gcap-t">Dibuja y elige CC o CA</span></figcaption>
           </figure>
         </div>
-        <ul class="lnd-gfeats"><li>Análisis nodal en CC y en CA (régimen senoidal permanente).</li><li>V, I, Z y S de cada pieza en rectangular y polar.</li><li>Potencia compleja, factor de potencia y balance de potencias.</li><li>Thévenin y Norton desde un nodo o desde la carga, con la máxima transferencia.</li></ul>
-        <p class="lnd-guide-start">Para empezar: abre el ejemplo RLC serie y pulsa una pieza para ver sus fasores.</p>
-        <div class="lnd-guide-acts">
-          <a class="lnd-guide-go" href="circuitos.html">Abrir Análisis de circuitos <span aria-hidden="true">→</span></a>
-          <a class="lnd-guide-alt" href="circuitos.html?ejemplo=fp">Ver la corrección del factor de potencia</a>
-        </div>
       </article>
+      </div>
     </div>
   </section>
 
-  <section class="lnd-tpls" id="lecciones" aria-labelledby="lndLesTitle">
-    <div class="lnd-tpls-txt">
-      <h2 class="lnd-h2" id="lndLesTitle">Lecciones guiadas</h2>
-      <p>Un circuito, varios entornos y un paso a paso. Se guarda por dónde vas.</p>
+  <!-- Especificaciones: la ficha técnica, con cifras que salen del código y
+       de sus pruebas. Nada de logotipos de clientes ni de testimonios. -->
+  <section class="lnd-specs lnd-band lnd-band-alt" id="especificaciones" aria-labelledby="lndSpecTitle">
+    <div class="bw-wrap lnd-specs-grid">
+      <header class="lnd-sec-head lnd-specs-head">
+        <p class="bw-eyebrow">Especificaciones</p>
+        <h2 class="lnd-h2" id="lndSpecTitle">Lo que hace, con cifras que se pueden comprobar.</h2>
+        <p class="lnd-sub">Cada dato de esta ficha sale del código de breadwire y de sus pruebas automáticas.</p>
+        <a class="bw-link" href="formato/proyecto.schema.json">Formato del proyecto (JSON Schema)</a>
+        <p class="lnd-notes"><sup>1</sup> El patillaje del 7477 todavía no está verificado contra su hoja de datos.<br><sup>2</sup> Cifras medidas el 27 de octubre de 2026; se vuelven a medir en cada versión.</p>
+      </header>
+      <div class="lnd-specs-body">
+        <div class="lnd-spec-group"><h3 class="bw-eyebrow">Diseño y montaje</h3><dl><div class="lnd-spec-row"><dt>Montaje en protoboard</dt><dd>2D y 3D, en una o varias placas, con guía paso a paso y la polaridad marcada. La guía también sale en PDF A4, una página por paso.</dd></div><div class="lnd-spec-row"><dt>Verificación física</dt><dd>Cada montaje se comprueba red por red: cortos, huecos repetidos y patas repartidas entre dos placas.</dd></div><div class="lnd-spec-row"><dt>Cableado</dt><dd>Árbol mínimo con distancias reales: en el medidor de desfase (2×2 placas) pasó de 64 a 56 cables.</dd></div><div class="lnd-spec-row"><dt>Lógica digital</dt><dd>Minimización exacta (Quine–McCluskey y Petrick) hasta 9 variables y 7 salidas; por encima de 6 variables, si la función es densa, se marca como forma aproximada. Cuatro implementaciones: suma de productos, producto de sumas, sólo 2 entradas y sólo NAND.</dd></div><div class="lnd-spec-row"><dt>Integrados</dt><dd>119 piezas: 118 integrados de la serie 74, del 7400 al 747266 (con el 74HC595), y una PLA. Patillaje y símbolo contrastados con la hoja de datos.<sup>1</sup></dd></div><div class="lnd-spec-row"><dt>Microcontrolador</dt><dd>Arduino Uno (ATmega328P) en la placa: compilador propio de C++ con errores por línea, monitor serie, trazador, bloques (Blockly) y depurador con pausa, paso a paso y puntos de ruptura.</dd></div></dl></div>
+        <div class="lnd-spec-group"><h3 class="bw-eyebrow">Simulación y análisis</h3><dl><div class="lnd-spec-row"><dt>Simulación</dt><dd>Punto de operación en continua y análisis transitorio. Fuentes de tensión y de corriente, generador de funciones, resistencia, condensador, bobina, diodo (modelo de Shockley), LED e interruptor.</dd></div><div class="lnd-spec-row"><dt>Instrumentos</dt><dd>Polímetro y osciloscopio de dos canales. La corriente se ve moverse por cada cable.</dd></div><div class="lnd-spec-row"><dt>Límites de la hoja de datos</dt><dd>Ámbar al pasar el valor recomendado; anillo rojo y humo al pasar el máximo absoluto.</dd></div><div class="lnd-spec-row"><dt>Análisis de circuitos</dt><dd>CC y CA con fasores en forma rectangular y polar, impedancias, Thévenin y Norton, potencia compleja, factor de potencia y diagrama de Bode.</dd></div></dl></div>
+        <div class="lnd-spec-group"><h3 class="bw-eyebrow">Plataforma y formatos</h3><dl><div class="lnd-spec-row"><dt>Exportación</dt><dd>SPICE (.cir), KiCad (.net), Wokwi (diagram.json) y VHDL (.vhd); PDF A4, PNG, SVG y CSV de la tabla de verdad y de la lista de materiales.</dd></div><div class="lnd-spec-row"><dt>Revisión de diseño</dt><dd>Revisión eléctrica (ERC): LED sin resistencia, patas sueltas, polaridad, integrados sin alimentación y más; lista de materiales y lista de la compra.</dd></div><div class="lnd-spec-row"><dt>Proyecto</dt><dd>En el Traductor y en Electrónica digital: archivo .breadwire.json con su JSON Schema publicado, versiones guardadas y enlace para compartir sin nube.</dd></div><div class="lnd-spec-row"><dt>Plataforma</dt><dd>Aplicación web instalable (PWA). three.js, Blockly y las tipografías se sirven desde el propio sitio, sin CDN.</dd></div><div class="lnd-spec-row"><dt>Idiomas</dt><dd>Español, inglés y japonés.</dd></div><div class="lnd-spec-row"><dt>Calidad</dt><dd>Más de 1 700 comprobaciones automáticas, en integración continua (GitHub Actions).<sup>2</sup></dd></div><div class="lnd-spec-row"><dt>Versión</dt><dd>1.0.0-beta.4. Es una beta: puede tener errores.</dd></div></dl></div>
+      <p class="lnd-notes lnd-notes-after"><sup>1</sup> El patillaje del 7477 todavía no está verificado contra su hoja de datos.<br><sup>2</sup> Cifras medidas el 27 de octubre de 2026; se vuelven a medir en cada versión.</p>
+      </div>
     </div>
-    <div class="bw-les-list" id="lessonsList" hidden></div>
   </section>
 
-  <section class="lnd-tpls" id="plantillas" aria-labelledby="lndTplTitle">
-    <div class="lnd-tpls-txt">
-      <h2 class="lnd-h2" id="lndTplTitle">Plantillas</h2>
-      <p>Proyectos listos de los cuatro entornos, por nivel, y retos con corrección.</p>
+  <!-- Aprender y enseñar: la lección que cruza tres entornos, las plantillas
+       y los retos. Mismos id que antes (las sondas y js/lessons-ui.js). -->
+  <section class="lnd-learn lnd-band" id="aprender" aria-labelledby="lndLearnTitle">
+    <div class="bw-wrap">
+      <header class="lnd-sec-head">
+        <p class="bw-eyebrow">Aprender y enseñar</p>
+        <h2 class="lnd-h2" id="lndLearnTitle">Empieza con algo que ya funciona.</h2>
+        <p class="lnd-sub">Una lección guiada, 22 plantillas ordenadas por nivel y 10 retos que se corrigen solos.</p>
+      </header>
+      <section class="lnd-tile lnd-les" id="lecciones" aria-labelledby="lndLesTitle">
+        <div class="lnd-les-main">
+          <p class="bw-eyebrow">Empieza aquí</p>
+          <h3 id="lndLesTitle">Lección guiada</h3>
+          <p>Un circuito, varios entornos y un paso a paso. Se guarda por dónde vas.</p>
+          <div class="bw-les-list" id="lessonsList" hidden></div>
+        </div>
+        <ol class="lnd-flow"><li data-env="circuitos"><span class="bw-eyebrow">01 · Calcula</span><b>Análisis de circuitos</b><span>V = I·R en cada resistencia del divisor.</span></li><li data-env="simulador"><span class="bw-eyebrow">02 · Mide</span><b>Simulador de circuitos</b><span>El polímetro en el punto medio marca la mitad de la pila.</span></li><li data-env="traductor"><span class="bw-eyebrow">03 · Monta</span><b>Traductor de esquemático</b><span>La protoboard y su guía, para hacerlo de verdad.</span></li></ol>
+      </section>
+      <div class="lnd-learn-grid">
+        <section class="lnd-tile" id="plantillas" aria-labelledby="lndTplTitle">
+          <p class="bw-eyebrow">Plantillas</p>
+          <h3 id="lndTplTitle">Plantillas</h3>
+          <p>Proyectos listos de los cuatro entornos, ordenados por nivel.</p>
+          <p class="lnd-tile-data">2 del Traductor · 4 digitales · 8 del Simulador · 8 de Análisis</p>
+          <div class="lnd-tpls-chips" id="lndTplChips" role="group" aria-label="Plantillas por entorno"><button type="button" data-env="traductor"><span class="bw-dot" aria-hidden="true"></span>Traductor</button><button type="button" data-env="digital"><span class="bw-dot" aria-hidden="true"></span>Digital</button><button type="button" data-env="simulador"><span class="bw-dot" aria-hidden="true"></span>Simulador</button><button type="button" data-env="circuitos"><span class="bw-dot" aria-hidden="true"></span>Análisis</button></div>
+          <div class="lnd-tile-foot"><button class="bw-btn bw-btn--ghost" id="btnTemplatesMain" type="button">Ver las plantillas</button></div>
+        </section>
+        <section class="lnd-tile" id="retos" aria-labelledby="lndRetosTitle">
+          <p class="bw-eyebrow">Retos</p>
+          <h3 id="lndRetosTitle">Retos con corrección</h3>
+          <p>Diez ejercicios que se corrigen solos, para practicar en clase o en casa.</p>
+          <div class="lnd-tile-foot"><button class="bw-btn bw-btn--ghost" id="btnChallengesMain" type="button">Ver los retos</button></div>
+        </section>
+      </div>
     </div>
-    <button class="lnd-tpls-btn" id="btnTemplatesMain" type="button">Ver las plantillas</button>
   </section>
 
-  <!-- Para colegios y docentes (plan 08 · C-03): lo que un centro necesita
-       saber antes de aprobar la herramienta. Sólo hechos comprobables del
-       código; nada de sellos legales que no se han revisado. -->
-  <section class="lnd-school" id="colegios" aria-labelledby="lndSchoolTitle">
-    <div class="lnd-school-head">
-      <h2 class="lnd-h2" id="lndSchoolTitle">Para colegios y docentes</h2>
-      <p class="lnd-sub">Lo que un centro suele preguntar antes de usarlo en clase.</p>
+  <!-- Para colegios y docentes (plan 08 · C-03): lo que un centro pregunta
+       antes de aprobar la herramienta, y qué entorno va con cada asignatura.
+       Sólo hechos comprobables del código. -->
+  <section class="lnd-school lnd-band lnd-band-alt" id="colegios" aria-labelledby="lndSchoolTitle">
+    <div class="bw-wrap lnd-school-grid2">
+      <div class="lnd-school-head">
+        <p class="bw-eyebrow">Para colegios y docentes</p>
+        <h2 class="lnd-h2" id="lndSchoolTitle">Lista para el aula.</h2>
+        <p class="lnd-sub">Lo que un centro suele preguntar antes de usarlo en clase.</p>
+        <ul class="lnd-school-grid"><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M4.8 20c0-3.6 3.2-5.6 7.2-5.6s7.2 2 7.2 5.6"/><path d="M3 3l18 18"/></svg><span><b>Sin cuenta</b><span>Se usa entero sin registrarse. La cuenta es opcional y sólo para guardar en la nube (a partir de 13 años).</span></span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4.5 6v5.5c0 4.6 3.2 8.4 7.5 9.5 4.3-1.1 7.5-4.9 7.5-9.5V6z"/><path d="m8.8 12 2.2 2.2 4.2-4.4"/></svg><span><b>Sin datos personales</b><span>Sin cuenta, los circuitos se guardan en el propio navegador. Si usas el asistente, tu pregunta y el circuito se envían a un proveedor de IA para responder. Sin anuncios.</span></span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 8.5a15 15 0 0 1 20 0M5.5 12a10 10 0 0 1 13 0M9 15.5a5 5 0 0 1 6 0"/><circle cx="12" cy="19" r="1.2" fill="currentColor" stroke="none"/></svg><span><b>Sin conexión</b><span>Los entornos que ya hayas abierto siguen funcionando sin internet, y se puede instalar como aplicación.</span></span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19V5M4 19h16"/><path d="M8 15l3-4 3 2 4-6"/></svg><span><b>Analítica sin cookies</b><span>La analítica es opcional, no usa cookies y nunca envía datos personales.</span></span></li></ul>
+        <div class="lnd-school-acts">
+          <a class="bw-btn" href="#aprender">Ver la lección guiada</a>
+          <button class="bw-btn bw-btn--ghost" id="btnSchoolContact" type="button">Escribir para un centro</button>
+        </div>
+        <p class="lnd-school-legal"><a class="bw-link" href="privacidad.html">Privacidad</a><a class="bw-link" href="condiciones.html">Condiciones de uso</a></p>
+      </div>
+      <div class="lnd-subjects">
+        <p class="bw-eyebrow">Qué entorno usar en cada asignatura</p>
+        <ul><li><a href="circuitos.html" data-env="circuitos"><span class="bw-envtile" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 12 18 7.5M15.2 7.4H18v2.8"/><path d="M12 12 8 16"/><path d="M3.5 12h17"/></svg></span><span><b>Circuitos eléctricos</b><span>Análisis de circuitos · CC y CA, fasores, potencia y Thévenin</span></span><span class="lnd-chev" aria-hidden="true">›</span></a></li><li><a href="digital.html" data-env="digital"><span class="bw-envtile" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3.5" width="18" height="17" rx="2"/><path d="M3 9h18M3 14.5h18M9.5 3.5v17"/></svg></span><span><b>Sistemas digitales</b><span>Electrónica digital · lógica combinacional, integrados 74xx y Arduino</span></span><span class="lnd-chev" aria-hidden="true">›</span></a></li><li><a href="simulador.html" data-env="simulador"><span class="bw-envtile" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7.5h4.2M16.8 7.5H21"/><rect x="7.2" y="4.8" width="9.6" height="5.4" rx="1.2"/><path d="M3 16.5h6.5M15.5 16.5H21"/><path d="M9.5 13.6 13 19.4M9.5 19.4 13 13.6"/><path d="M13 16.5h2.5"/></svg></span><span><b>Laboratorio de electrónica</b><span>Simulador de circuitos · polímetro, osciloscopio y transitorios</span></span><span class="lnd-chev" aria-hidden="true">›</span></a></li><li><a href="index.html" data-env="traductor"><span class="bw-envtile" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="2.6"/><path d="M7.5 3.5v17M16.5 3.5v17"/><circle cx="12" cy="8.4" r="1.5"/><circle cx="12" cy="15.6" r="1.5"/></svg></span><span><b>Taller y montaje</b><span>Traductor de esquemático · del esquema a la protoboard, con guía</span></span><span class="lnd-chev" aria-hidden="true">›</span></a></li></ul>
+      </div>
     </div>
-    <ul class="lnd-school-grid">
-      <li><b>Sin cuenta</b><span>Se usa entero sin registrarse. La cuenta es opcional y sólo para guardar en la nube (a partir de 13 años).</span></li>
-      <li><b>Sin datos personales</b><span>Sin cuenta no se recoge nada: los circuitos se guardan en el propio navegador. Sin anuncios.</span></li>
-      <li><b>Sin conexión</b><span>Tras la primera visita funciona sin internet y se puede instalar como aplicación.</span></li>
-      <li><b>Sin instalar</b><span>Funciona en el navegador del aula, en Windows, macOS, Linux y Chromebook.</span></li>
-      <li><b>Retos con corrección</b><span>Ejercicios que se corrigen solos, plantillas por nivel y una guía paso a paso del montaje.</span></li>
-      <li><b>Tres idiomas</b><span>Español, inglés y japonés, y contraste comprobado en los temas claros y oscuros.</span></li>
-    </ul>
-    <p class="lnd-school-foot" data-i18n-html>Detalle en <a href="privacidad.html">Privacidad</a> y <a href="condiciones.html">Condiciones de uso</a>. Para un centro: <a href="mailto:juan.vargas43@uptc.edu.co">juan.vargas43@uptc.edu.co</a> · <a href="mailto:nestor.menjuren@uptc.edu.co">nestor.menjuren@uptc.edu.co</a></p>
   </section>
 
-  <footer class="lnd-foot">
-    <a href="privacidad.html">Privacidad</a>
-    <span aria-hidden="true">·</span>
-    <a href="condiciones.html">Condiciones de uso</a>
+  <!-- Cierre: una invitación clara y honesta con la beta. -->
+  <section class="lnd-close lnd-band" aria-labelledby="lndCloseTitle">
+    <div class="bw-wrap lnd-close-in">
+      <div>
+        <h2 class="lnd-h2" id="lndCloseTitle">¿Listo para montar tu primer circuito?</h2>
+        <p>breadwire está en beta: si algo falla, cuéntanoslo. <button class="bw-link lnd-contact" type="button" data-open-info>Contacto</button></p>
+      </div>
+      <div class="lnd-close-acts">
+        <button class="bw-btn" type="button" data-open-menu>Empezar</button>
+        <a class="bw-btn bw-btn--ghost" href="index.html?ejemplo=led&amp;ir=3d">Ver un circuito montado en 3D</a>
+      </div>
+    </div>
+  </section>
+
+  <footer class="lnd-foot lnd-foot-pro" role="contentinfo">
+    <div class="bw-wrap lnd-foot-grid">
+      <div class="lnd-foot-brand">
+        <svg aria-hidden="true"><use href="#bwMark"/></svg>
+        <div><b>breadwire</b><span>Electrónica, del esquema a la protoboard.</span></div>
+      </div>
+      <nav class="lnd-foot-cols" aria-label="Pie de página">
+        <div><h3 class="bw-eyebrow">Entornos</h3><a href="index.html">Traductor</a><a href="digital.html">Digital</a><a href="simulador.html">Simulador</a><a href="circuitos.html">Análisis</a></div>
+        <div><h3 class="bw-eyebrow">Aprender</h3><a href="#aprender">Lecciones guiadas</a><a href="#plantillas">Plantillas</a><a href="#retos">Retos</a><a href="#colegios">Para colegios y docentes</a></div>
+        <div><h3 class="bw-eyebrow">breadwire</h3><button type="button" data-open-about>Qué es</button><a href="#especificaciones">Especificaciones</a><button type="button" data-open-info>Contacto</button><a href="login.html?next=home.html">Entrar</a></div>
+        <div><h3 class="bw-eyebrow">Legal</h3><a href="privacidad.html">Privacidad</a><a href="condiciones.html">Condiciones de uso</a></div>
+      </nav>
+      <div class="lnd-foot-bottom">
+        <span>© 2026 breadwire · versión beta</span>
+        <span class="lnd-foot-lang" role="group" aria-label="Idioma"><button type="button" data-lang="es" translate="no">Español</button><button type="button" data-lang="en" translate="no">English</button><button type="button" data-lang="ja" translate="no">日本語</button></span>
+      </div>
+    </div>
   </footer>
 </main>
 
-<!-- Menú lateral -->
+<!-- Menú lateral: «Empezar» es elegir un entorno. -->
 <div class="lnd-scrim" id="lndScrim" hidden></div>
 <aside class="lnd-menu" id="lndMenu" aria-hidden="true" aria-label="Menú principal">
   <div class="lnd-menu-head">
-    <h2>Menú</h2>
+    <h2>Elige un entorno</h2>
     <button class="lnd-x" id="btnMenuClose" type="button" title="Cerrar el menú" aria-label="Cerrar el menú">✕</button>
   </div>
-
   <nav class="lnd-nav">
-    <!-- Un único puente al programa: «Traductor de esquemático» lleva
-         directo a la interfaz (index.html). Ni subgrupo de vistas ni
-         botón intermedio: el usuario pidió que el menú sea la puerta
-         y nada más. -->
-    <a class="lnd-item lnd-item-main" id="lndGo" href="index.html">
-      <span class="lnd-ico" aria-hidden="true">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="2.6"/><path d="M7.5 3.5v17M16.5 3.5v17"/><circle cx="12" cy="8.4" r="1.5"/><circle cx="12" cy="15.6" r="1.5"/></svg>
-      </span>
-      <span class="lnd-item-txt">
-        <span class="lnd-item-t">Traductor de esquemático</span>
-        <span class="lnd-item-s">Esquema → protoboard, montaje y guía</span>
-      </span>
+    <a class="lnd-item lnd-item-main" id="lndGo" data-peek="traductor" data-env="traductor" href="index.html">
+      <span class="lnd-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="2.6"/><path d="M7.5 3.5v17M16.5 3.5v17"/><circle cx="12" cy="8.4" r="1.5"/><circle cx="12" cy="15.6" r="1.5"/></svg></span>
+      <span class="lnd-item-txt"><span class="lnd-item-t">Traductor de esquemático</span><span class="lnd-item-s">Del esquema a la protoboard real, con guía de montaje en 2D y 3D.</span></span>
       <span class="lnd-chev" aria-hidden="true">→</span>
     </a>
-
-    <!-- Segundo entorno, aparte del traductor: el simulador. Es una beta y
-         así se anuncia; no comparte nada con el traductor más allá del tema
-         y el idioma, así que lo que se rompa aquí no toca el esquema. -->
-    <a class="lnd-item lnd-item-beta" id="lndSim" href="simulador.html">
-      <span class="lnd-ico" aria-hidden="true">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7.5h4.2M16.8 7.5H21"/><rect x="7.2" y="4.8" width="9.6" height="5.4" rx="1.2"/><path d="M3 16.5h6.5M15.5 16.5H21"/><path d="M9.5 13.6 13 19.4M9.5 19.4 13 13.6"/><path d="M13 16.5h2.5"/></svg>
-      </span>
-      <span class="lnd-item-txt">
-        <span class="lnd-item-t">Simulador de circuitos <span class="lnd-beta">beta</span></span>
-        <span class="lnd-item-s">Dibuja, resuelve y mira el circuito en 2D y 3D</span>
-      </span>
+    <a class="lnd-item lnd-item-digital" id="lndDig" data-peek="digital" data-env="digital" href="digital.html">
+      <span class="lnd-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3.5" width="18" height="17" rx="2"/><path d="M3 9h18M3 14.5h18M9.5 3.5v17"/></svg></span>
+      <span class="lnd-item-txt"><span class="lnd-item-t">Electrónica digital</span><span class="lnd-item-s">De la tabla de verdad a integrados 74xx en la protoboard, con Arduino Uno.</span></span>
       <span class="lnd-chev" aria-hidden="true">→</span>
     </a>
-
-    <!-- Tercer entorno: electrónica digital. Es una beta aparte, con su
-         propio traductor de tablas de verdad y simulación de compuertas. -->
-    <a class="lnd-item lnd-item-digital" id="lndDig" href="digital.html">
-      <span class="lnd-ico" aria-hidden="true">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3.5" width="18" height="17" rx="2"/><path d="M3 9h18M3 14.5h18M9.5 3.5v17"/></svg>
-      </span>
-      <span class="lnd-item-txt">
-        <span class="lnd-item-t">Entorno de Electrónica digital <span class="dig-beta">beta</span></span>
-        <span class="lnd-item-s">Tablas de verdad, compuertas, protoboard 2D y 3D</span>
-      </span>
+    <a class="lnd-item lnd-item-beta" id="lndSim" data-peek="simulador" data-env="simulador" href="simulador.html">
+      <span class="lnd-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7.5h4.2M16.8 7.5H21"/><rect x="7.2" y="4.8" width="9.6" height="5.4" rx="1.2"/><path d="M3 16.5h6.5M15.5 16.5H21"/><path d="M9.5 13.6 13 19.4M9.5 19.4 13 13.6"/><path d="M13 16.5h2.5"/></svg></span>
+      <span class="lnd-item-txt"><span class="lnd-item-t">Simulador de circuitos</span><span class="lnd-item-s">Tensión y corriente de cada pieza, polímetro y osciloscopio.</span></span>
       <span class="lnd-chev" aria-hidden="true">→</span>
     </a>
-
-    <!-- Cuarto entorno: análisis de circuitos (Circuitos 1 y 2). -->
-    <a class="lnd-item lnd-item-circ" id="lndCirc" href="circuitos.html">
-      <span class="lnd-ico" aria-hidden="true">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 12 18 7.5M15.2 7.4H18v2.8"/><path d="M12 12 8 16"/><path d="M3.5 12h17"/></svg>
-      </span>
-      <span class="lnd-item-txt">
-        <span class="lnd-item-t">Análisis de circuitos <span class="circ-beta">beta</span></span>
-        <span class="lnd-item-s">CC y CA con fasores, impedancias y potencias</span>
-      </span>
+    <a class="lnd-item lnd-item-circ" id="lndCirc" data-peek="circuitos" data-env="circuitos" href="circuitos.html">
+      <span class="lnd-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 12 18 7.5M15.2 7.4H18v2.8"/><path d="M12 12 8 16"/><path d="M3.5 12h17"/></svg></span>
+      <span class="lnd-item-txt"><span class="lnd-item-t">Análisis de circuitos</span><span class="lnd-item-s">CC y CA con fasores, potencia compleja, Thévenin y Bode.</span></span>
       <span class="lnd-chev" aria-hidden="true">→</span>
     </a>
-
-    <!-- Plantillas: proyectos hechos, con su nivel y su tiempo, que se
-         abren de un clic. Es un botón y no un enlace porque no navega:
-         abre el selector (plan 03 · R6). -->
-    <button class="lnd-item lnd-item-tpl" id="btnTemplates" type="button">
-      <span class="lnd-ico" aria-hidden="true">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.2" y="4" width="7.4" height="7.4" rx="1.4"/><rect x="13.4" y="4" width="7.4" height="7.4" rx="1.4"/><rect x="3.2" y="14.6" width="7.4" height="5.4" rx="1.4"/><path d="M13.4 17.3h7.4M13.4 20.2h4.6"/></svg>
-      </span>
-      <span class="lnd-item-txt">
-        <span class="lnd-item-t">Plantillas</span>
-        <span class="lnd-item-s">Proyectos listos por nivel, de un clic</span>
-      </span>
+    <hr class="lnd-nav-sep">
+    <button class="lnd-item lnd-item-tpl" id="btnTemplates" data-peek="plantillas" type="button">
+      <span class="lnd-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3.2" y="4" width="7.4" height="7.4" rx="1.4"/><rect x="13.4" y="4" width="7.4" height="7.4" rx="1.4"/><rect x="3.2" y="14.6" width="7.4" height="5.4" rx="1.4"/><path d="M13.4 17.3h7.4M13.4 20.2h4.6"/></svg></span>
+      <span class="lnd-item-txt"><span class="lnd-item-t">Plantillas y retos</span><span class="lnd-item-s">Proyectos listos y retos con corrección</span></span>
       <span class="lnd-chev" aria-hidden="true">→</span>
     </button>
+    <a class="lnd-item lnd-item-try" href="index.html?ejemplo=led&amp;ir=3d">
+      <span class="lnd-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 7.5v9L12 21l8-4.5v-9z"/><path d="M4 7.5 12 12l8-4.5M12 12v9"/></svg></span>
+      <span class="lnd-item-txt"><span class="lnd-item-t">Probar con un ejemplo</span><span class="lnd-item-s">Un LED montado en 3D</span></span>
+      <span class="lnd-chev" aria-hidden="true">→</span>
+    </a>
   </nav>
 </aside>
+
+<div class="lnd-peek" id="lndPeek" hidden aria-live="polite">
+  <div class="lnd-peek-guide" id="lndPeekGuide" aria-hidden="true"></div>
+  <p class="lnd-peek-say"><b class="lnd-peek-mode" id="lndPeekMode"></b></p>
+  <article class="lnd-peek-card" id="lndPeekCard">
+    <div class="lnd-peek-shot"><img id="lndPeekImg" src="img/home/traductor.jpg" alt="" width="720" height="405" decoding="async"><img id="lndPeekImg2" class="lnd-peek-next" src="img/home/traductor.jpg" alt="" width="720" height="405" decoding="async"></div>
+    <div class="lnd-peek-body">
+      <p class="lnd-peek-eb" id="lndPeekTitle"></p>
+      <h3 id="lndPeekWhat"></h3>
+      <span class="lnd-peek-go">Abrir <span aria-hidden="true">›</span></span>
+    </div>
+  </article>
+</div>
 
 <!-- Selector de plantillas (plan 03 · R6). Es un <dialog> nativo: el foco,
      el Escape y el fondo ya vienen resueltos por el navegador, y no hay que
@@ -916,13 +1084,13 @@
     <button type="button" data-mode="templates" aria-pressed="true">Plantillas</button>
     <button type="button" data-mode="challenges" aria-pressed="false">Retos</button>
   </div>
-  <p class="tpl-lead" id="tplLead">Proyectos hechos de los tres entornos. Abrir uno sustituye lo que tengas en ese entorno.</p>
+  <p class="tpl-lead" id="tplLead">Proyectos hechos de los cuatro entornos. Abrir uno sustituye lo que tengas en ese entorno.</p>
   <div class="tpl-filter tpl-envbar" id="tplEnv" role="group" aria-label="Filtrar por entorno">
     <button type="button" data-env="all" aria-pressed="true">Todos</button>
     <button type="button" data-env="traductor" aria-pressed="false">Traductor</button>
     <button type="button" data-env="digital" aria-pressed="false">Digital</button>
     <button type="button" data-env="simulador" aria-pressed="false">Simulador</button>
-    <button type="button" data-env="circuitos" aria-pressed="false">Circuitos</button>
+    <button type="button" data-env="circuitos" aria-pressed="false">Análisis</button>
   </div>
   <div class="tpl-filter" id="tplFilter" role="group" aria-label="Filtrar por nivel">
     <button type="button" data-level="all" aria-pressed="true">Todas</button>
@@ -934,73 +1102,26 @@
   <p class="tpl-msg" id="tplMsg" role="status"></p>
 </dialog>
 
-<!-- Modal: qué es breadwire (interactivo: recorrido por pasos) -->
+<!-- Modal: qué es breadwire (corto; el detalle está en la página). -->
 <div class="lnd-modal" id="modalAbout" hidden role="dialog" aria-modal="true" aria-labelledby="aboutTitle">
   <div class="lnd-card lnd-card-wide">
     <button class="lnd-x" type="button" data-close title="Cerrar" aria-label="Cerrar">✕</button>
-    <div class="lnd-brandline">
-      <svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><defs><linearGradient id="bwWire2" x1="44" y1="36" x2="24" y2="22" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="var(--metal-copper)"/><stop offset=".5" stop-color="var(--metal-solder)"/><stop offset="1" stop-color="var(--accent)"/></linearGradient></defs><path d="M8,41.5 L8,19 C8,12.4 12.6,7.8 18.2,7.8 C21.6,7.8 23.3,9.9 24,11.6 C24.7,9.9 26.4,7.8 29.8,7.8 C35.4,7.8 40,12.4 40,19 L40,41.5 Z" fill="var(--bread-miga)" fill-opacity=".12" stroke="var(--bread-crust)" stroke-width="2.4" stroke-linejoin="round"/><g fill="var(--bread-miga)" fill-opacity=".32"><circle cx="15" cy="17" r="1.15"/><circle cx="24" cy="17" r="1.15"/><circle cx="33" cy="17" r="1.15"/><circle cx="15" cy="34" r="1.15"/><circle cx="24" cy="34" r="1.15"/><circle cx="33" cy="34" r="1.15"/></g><path d="M44,36 L33,36 L33,28 L24,28 L24,22" stroke="url(#bwWire2)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="22" r="3" fill="var(--accent)"/></svg>
-      <strong>breadwire</strong>
-    </div>
+    <div class="lnd-brandline"><svg aria-hidden="true"><use href="#bwMark"/></svg><strong>breadwire</strong></div>
     <h2 id="aboutTitle">¿Qué es breadwire?</h2>
-    <p class="lnd-about-lead" data-i18n-html><strong>breadwire</strong> es un banco de trabajo de electrónica en el navegador: dibujas un circuito y te dice cómo montarlo en una protoboard real, y comprueba que funciona.</p>
-
-    <div class="lnd-steps" id="aboutSteps" role="tablist" aria-label="Recorrido de breadwire">
-      <button class="lnd-step-btn on" type="button" role="tab" data-step="0" aria-selected="true" aria-controls="aboutPanel0" id="aboutTab0">
-        <span class="lnd-step-n">1</span><span class="lnd-step-t">Traductor</span>
-      </button>
-      <button class="lnd-step-btn" type="button" role="tab" data-step="1" aria-selected="false" aria-controls="aboutPanel1" id="aboutTab1">
-        <span class="lnd-step-n">2</span><span class="lnd-step-t">Digital</span>
-      </button>
-      <button class="lnd-step-btn" type="button" role="tab" data-step="2" aria-selected="false" aria-controls="aboutPanel2" id="aboutTab2">
-        <span class="lnd-step-n">3</span><span class="lnd-step-t">Simulador</span>
-      </button>
-      <button class="lnd-step-btn" type="button" role="tab" data-step="4" aria-selected="false" aria-controls="aboutPanel4" id="aboutTab4">
-        <span class="lnd-step-n">4</span><span class="lnd-step-t">Circuitos</span>
-      </button>
-      <button class="lnd-step-btn" type="button" role="tab" data-step="3" aria-selected="false" aria-controls="aboutPanel3" id="aboutTab3">
-        <span class="lnd-step-n">5</span><span class="lnd-step-t">Por qué fiarse</span>
-      </button>
+    <p>breadwire es un banco de trabajo de electrónica que funciona en el navegador. Reúne cuatro entornos: el Traductor de esquemático, Electrónica digital, el Simulador de circuitos y Análisis de circuitos.</p>
+    <p>Es una versión beta, en desarrollo activo: puede tener errores.</p>
+    <dl class="lnd-about-dl">
+      <div class="lnd-spec-row"><dt>Dónde se guarda tu trabajo</dt><dd>En este navegador. La cuenta en la nube es opcional.</dd></div>
+      <div class="lnd-spec-row"><dt>Idiomas</dt><dd>Español, inglés y japonés.</dd></div>
+      <div class="lnd-spec-row"><dt>Formato</dt><dd>Proyecto .breadwire.json con su JSON Schema publicado.</dd></div>
+    </dl>
+    <div class="lnd-about-acts">
+      <a class="bw-btn bw-btn--ghost bw-btn--sm" href="#como-funciona" data-close>Ver cómo funciona</a>
+      <a class="bw-link" href="#especificaciones" data-close>Especificaciones</a>
     </div>
-
-    <div class="lnd-panels">
-      <div class="lnd-panel on" id="aboutPanel0" role="tabpanel" aria-labelledby="aboutTab0" data-step="0">
-        <h3>Del esquema a la protoboard</h3>
-        <p>Dibujas el esquema como en un cuaderno y breadwire decide dónde va cada pieza en la protoboard, qué riel lleva cada red y por dónde corren los cables. Después te guía para montarlo, paso a paso.</p>
-        <ul><li>Revisión en vivo mientras dibujas: patas sueltas, cortos, LED sin resistencia.</li><li>Montaje automático en 2D y 3D, en una o varias protoboards.</li><li>Guía paso a paso con la polaridad marcada.</li><li>Lista de materiales y exportación a SPICE y KiCad.</li></ul>
-      </div>
-      <div class="lnd-panel" id="aboutPanel1" role="tabpanel" aria-labelledby="aboutTab1" data-step="1">
-        <h3>De la tabla de verdad a los chips</h3>
-        <p>Escribes una tabla de verdad o una expresión y breadwire saca la expresión mínima, dibuja el circuito de compuertas y lo monta con integrados 74xx reales en la protoboard. También puedes dibujar a mano, simular y programar un Arduino.</p>
-        <ul><li>De la tabla a la expresión mínima exacta (Quine–McCluskey).</li><li>Esquemático con compuertas, plexores, memoria y buses.</li><li>119 integrados con el patillaje de su hoja de datos, en 2D y 3D.</li><li>Arduino Uno con su IDE, monitor serie y bloques; retos con corrección.</li></ul>
-      </div>
-      <div class="lnd-panel" id="aboutPanel2" role="tabpanel" aria-labelledby="aboutTab2" data-step="2">
-        <h3>Tensiones, corrientes y señales</h3>
-        <p>Dibujas un circuito y breadwire calcula la tensión y la corriente de cada pieza. Puedes ver la corriente moviéndose por los cables, medir con el polímetro y seguir las señales en el osciloscopio.</p>
-        <ul><li>Resistencias, fuentes, diodos, LED, condensadores y bobinas.</li><li>La corriente animada en cada cable, más rápida cuanta más corriente.</li><li>Polímetro (V, A, Ω), generador de funciones y osciloscopio de dos canales.</li><li>Análisis en el tiempo: carga de un condensador, filtros, rectificador.</li></ul>
-      </div>
-      <div class="lnd-panel" id="aboutPanel4" role="tabpanel" aria-labelledby="aboutTab4" data-step="4">
-        <h3>Del circuito a sus fasores</h3>
-        <p>El entorno de Circuitos 1 y 2. Dibujas el circuito y breadwire lo resuelve en continua o en alterna con fasores: la tensión, la corriente, la impedancia y la potencia de cada pieza, en forma rectangular y polar, con el diagrama fasorial y el equivalente de Thévenin.</p>
-        <ul><li>Análisis nodal en CC y en CA (régimen senoidal permanente).</li><li>V, I, Z y S de cada pieza en rectangular y polar.</li><li>Potencia compleja, factor de potencia y balance de potencias.</li><li>Thévenin y Norton desde un nodo o desde la carga, con la máxima transferencia.</li></ul>
-      </div>
-      <div class="lnd-panel" id="aboutPanel3" role="tabpanel" aria-labelledby="aboutTab3" data-step="3">
-        <h3>Comprueba lo que monta</h3>
-        <p>breadwire no se limita a dibujar: cada montaje se verifica red por red antes de enseñarlo, la lógica se minimiza de forma exacta y el patillaje de cada integrado sale de su hoja de datos.</p>
-        <ul>
-          <li>Revisión de diseño (ERC) en los tres entornos.</li>
-          <li>Asistente que propone circuitos y un motor que los comprueba antes de aplicarlos.</li>
-          <li>Plantillas y retos con corrección automática.</li>
-          <li>Sin cuenta y sin instalar; funciona sin conexión y en español, inglés y japonés.</li>
-        </ul>
-      </div>
-    </div>
-
-    <p class="lnd-about-foot">Tu trabajo se guarda en tu navegador; la cuenta es opcional.</p>
   </div>
 </div>
 
-<!-- Modal: información y contacto -->
 <div class="lnd-modal" id="modalInfo" hidden role="dialog" aria-modal="true" aria-labelledby="infoTitle">
   <div class="lnd-card">
     <button class="lnd-x" type="button" data-close title="Cerrar" aria-label="Cerrar">✕</button>
@@ -1027,13 +1148,29 @@
   var play = document.getElementById('btnPlay');
   var closeBtn = document.getElementById('btnMenuClose');
 
+  var opener = null;
   function openMenu(open){
+    if (open) opener = document.activeElement;
     menu.classList.toggle('open', open);
     menu.setAttribute('aria-hidden', open ? 'false' : 'true');
     play.setAttribute('aria-expanded', open ? 'true' : 'false');
-    if (open){ scrim.hidden = false; requestAnimationFrame(function(){ scrim.classList.add('show'); }); }
-    else { scrim.classList.remove('show'); setTimeout(function(){ if(!menu.classList.contains('open')) scrim.hidden = true; }, 300); }
+    if (open){
+      scrim.hidden = false; requestAnimationFrame(function(){ scrim.classList.add('show'); });
+      setTimeout(function(){ var f = menu.querySelector('.lnd-item'); if (f) f.focus(); }, 60);
+    } else {
+      scrim.classList.remove('show'); setTimeout(function(){ if(!menu.classList.contains('open')) scrim.hidden = true; }, 300);
+      if (opener && opener.focus && document.contains(opener)) opener.focus({ preventScroll: true });
+      opener = null;
+    }
   }
+  /* Con el menú abierto, el tabulador no se escapa a la página de detrás. */
+  menu.addEventListener('keydown', function(e){
+    if (e.key !== 'Tab') return;
+    var f = Array.prototype.filter.call(menu.querySelectorAll('a,button'), function(x){ return x.offsetParent !== null; });
+    if (!f.length) return;
+    if (e.shiftKey && document.activeElement === f[0]) { f[f.length - 1].focus(); e.preventDefault(); }
+    else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { f[0].focus(); e.preventDefault(); }
+  });
 
   play.addEventListener('click', function(){ openMenu(!menu.classList.contains('open')); });
   closeBtn.addEventListener('click', function(){ openMenu(false); });
@@ -1043,19 +1180,26 @@
      de navegación—: «Traductor de esquemático» (index.html) y «Simulador de
      circuitos» (simulador.html). Al pulsarlos se cierra el menú para que la
      transición a la interfaz sea limpia. */
-  ['lndGo', 'lndSim', 'lndDig'].forEach(function(id){
+  ['lndGo', 'lndSim', 'lndDig', 'lndCirc'].forEach(function(id){
     var go = document.getElementById(id);
     if (go) go.addEventListener('click', function(){ openMenu(false); });
   });
 
+  var modalOpener = null;
   function openModal(id){
     var m = document.getElementById(id);
     if (!m) return;
+    modalOpener = document.activeElement;
     m.hidden = false;
     var x = m.querySelector('[data-close]');
     if (x) x.focus();
   }
-  function closeModal(m){ if (m) m.hidden = true; }
+  function closeModal(m){
+    if (!m) return;
+    m.hidden = true;
+    if (modalOpener && modalOpener.focus && document.contains(modalOpener)) modalOpener.focus({ preventScroll: true });
+    modalOpener = null;
+  }
 
   /* Recorrido por pasos del modal «¿Qué es breadwire?»: cada botón
      enciende su panel. Se reutiliza un único manejador delegado. */
@@ -1089,7 +1233,18 @@
   /* La fila «Plantillas» del cuerpo abre el mismo selector que el cajón:
      un solo selector, dos puertas. */
   var tplMain = document.getElementById('btnTemplatesMain');
-  if (tplMain) tplMain.addEventListener('click', function(){ document.getElementById('btnTemplates').click(); });
+  function tplMode(){ var m = document.querySelector('#tplMode [data-mode="templates"]'); if (m) m.click(); }
+  if (tplMain) tplMain.addEventListener('click', function(){ document.getElementById('btnTemplates').click(); tplMode(); });
+  /* Las pastillas de cada entorno abren el mismo selector ya filtrado. */
+  var chips = document.getElementById('lndTplChips');
+  if (chips) chips.addEventListener('click', function(e){
+    var b = e.target.closest ? e.target.closest('[data-env]') : null;
+    if (!b) return;
+    document.getElementById('btnTemplates').click();
+    tplMode();
+    var f = document.querySelector('#tplEnv [data-env="' + b.getAttribute('data-env') + '"]');
+    if (f) f.click();
+  });
   document.getElementById('btnInfo').addEventListener('click', function(){ openModal('modalInfo'); });
 
   Array.prototype.forEach.call(document.querySelectorAll('.lnd-modal'), function(m){
@@ -1101,6 +1256,7 @@
 
   window.addEventListener('keydown', function(e){
     if (e.key !== 'Escape') return;
+    if (document.querySelector('dialog[open]')) return;
     var open = Array.prototype.filter.call(document.querySelectorAll('.lnd-modal'), function(m){ return !m.hidden; });
     if (open.length){ closeModal(open[open.length - 1]); return; }
     if (menu.classList.contains('open')) openMenu(false);
@@ -1130,13 +1286,38 @@
   initTheme({ help: false });
   /* Sin proveedor configurado no hace nada (plan 05 · U-05). */
   initMetrics();
-  /* La puerta «Entrar» de la cabecera. Nace oculta: se enseña cuando hay
-     nube configurada y no hay sesión, y se esconde en cuanto alguien
-     entra (con sesión, la cuenta vive en el engranaje). Sin nube no hay
-     a dónde entrar, así que se queda oculta y no promete nada. */
+  /* La puerta de la cuenta en la cabecera. Nace oculta y sale una sola
+     vez, cuando ya se sabe si hay sesión (así no parpadea): sin sesión es
+     «Entrar»; con sesión, «Tu cuenta» con su inicial, y abre la cuenta
+     en la tuerca. Sin nube no hay a dónde entrar y se queda oculta. */
   if (CLOUD_ENABLED) {
     const enter = document.getElementById('lndEnter');
-    const sync = user => { if (enter) enter.hidden = !!user; };
+    const txt = enter && enter.querySelector('.lnd-ic-txt');
+    const av = enter && enter.querySelector('.lnd-ic-av');
+    let shown = false;
+    const sync = user => {
+      if (!enter) return;
+      const meta = (user && user.user_metadata) || {};
+      const name = String(meta.full_name || meta.name || (user && user.email) || '');
+      enter.classList.toggle('is-user', !!user);
+      if (txt) txt.textContent = user ? t('Tu cuenta') : t('Entrar');
+      const label = user ? t('Tu cuenta') : t('Entrar');
+      enter.setAttribute('aria-label', label);
+      enter.title = user && name ? name : label;
+      if (av) av.textContent = name.slice(0, 1).toUpperCase() || '?';
+      if (!shown) { shown = true; enter.hidden = false; enter.classList.add('lnd-ic-in'); }
+    };
+    if (enter) enter.addEventListener('click', e => {
+      if (!enter.classList.contains('is-user')) return;
+      /* Sin esto el clic sigue hasta la ventana, que cierra el panel. */
+      e.preventDefault();
+      e.stopPropagation();
+      const gear = document.getElementById('themeGear');
+      const pop = document.getElementById('settingsPop');
+      if (gear && pop && pop.hidden) gear.click();
+      const acc = pop && pop.querySelector('[data-group="account"]');
+      if (acc && !acc.classList.contains('open')) acc.querySelector('.sp-group-head').click();
+    });
     session.onAuth(sync);
     session.ready().then(() => sync(session.currentUser())).catch(() => {});
   }

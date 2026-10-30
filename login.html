@@ -3,7 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>breadwire · Entrar</title>
+<title>breadwire — banco de trabajo de electrónica en el navegador</title>
+<meta name="description" content="Diseña, simula y monta circuitos electrónicos en el navegador: Traductor de esquemático, Electrónica digital, Simulador de circuitos y Análisis de circuitos. Versión beta.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="breadwire — banco de trabajo de electrónica en el navegador">
+<meta property="og:description" content="Diseña, simula y monta circuitos electrónicos en el navegador: Traductor de esquemático, Electrónica digital, Simulador de circuitos y Análisis de circuitos. Versión beta.">
+<meta property="og:url" content="https://breadwire-beta.vercel.app/">
+<meta property="og:image" content="https://breadwire-beta.vercel.app/img/home/digital-3d.jpg">
+<meta property="og:image:width" content="1500">
+<meta property="og:image:height" content="980">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/svg+xml" href="breadwire-logo.svg">
 <link rel="stylesheet" href="css/fonts.css">
 <script>
@@ -53,60 +62,69 @@
 <link rel="stylesheet" href="css/theme.css">
 <link rel="stylesheet" href="css/login.css">
   <link rel="manifest" href="manifest.webmanifest">
-  <meta name="theme-color" content="#14110f">
+  <meta name="theme-color" content="#0b1a33">
   <link rel="apple-touch-icon" href="icons/icon-192.png">
   <script type="module" src="./js/pwa.js"></script>
 </head>
-<body data-no-account>
+<body class="bw-landing" data-no-account>
 
-<!-- Cabecera: marca + tuerca (la tuerca la construye js/theme.js y se
-     cuelga de este <header>). Sin botones nuevos: la regla de la casa. -->
+<!-- El logo, una sola vez por página: colores fijos de la marca (no
+     cambian con el tema) y sin desenfoques. Se usa con <use href="#bwMark">. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="bwMarkWire" x1="44" y1="36" x2="24" y2="22" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#b87333"/><stop offset=".5" stop-color="#d4af37"/><stop offset="1" stop-color="#00e0ff"/></linearGradient>
+  </defs>
+  <symbol id="bwMark" viewBox="0 0 48 48">
+    <path d="M8,41.5 L8,19 C8,12.4 12.6,7.8 18.2,7.8 C21.6,7.8 23.3,9.9 24,11.6 C24.7,9.9 26.4,7.8 29.8,7.8 C35.4,7.8 40,12.4 40,19 L40,41.5 Z" fill="#f2e8d5" fill-opacity=".1" stroke="#c08a4e" stroke-width="2.4" stroke-linejoin="round"/>
+    <g fill="#c08a4e" fill-opacity=".45"><circle cx="15" cy="17" r="1.15"/><circle cx="24" cy="17" r="1.15"/><circle cx="33" cy="17" r="1.15"/><circle cx="15" cy="34" r="1.15"/><circle cx="24" cy="34" r="1.15"/><circle cx="33" cy="34" r="1.15"/></g>
+    <path d="M44,36 L33,36 L33,28 L24,28 L24,22" fill="none" stroke="url(#bwMarkWire)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="24" cy="22" r="3.4" fill="#00e0ff" fill-opacity=".35"/>
+    <circle cx="24" cy="22" r="2" fill="#00e0ff"/>
+  </symbol>
+</svg>
+
+<!-- Cabecera: la marca a la izquierda y la tuerca a la derecha (la cuelga
+     js/theme.js de este <header>). Nada más: la regla de la casa. -->
 <header class="lgn-head">
-  <a class="lgn-brand" href="home.html" title="Volver a breadwire">
-    <svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><defs><linearGradient id="bwWire" x1="44" y1="36" x2="24" y2="22" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="var(--metal-copper)"/><stop offset=".5" stop-color="var(--metal-solder)"/><stop offset="1" stop-color="var(--accent)"/></linearGradient><filter id="bwSoft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2"/></filter><filter id="bwLed" x="-250%" y="-250%" width="600%" height="600%"><feGaussianBlur stdDeviation="2.4" result="g"/><feMerge><feMergeNode in="g"/><feMergeNode in="g"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><path d="M8,41.5 L8,19 C8,12.4 12.6,7.8 18.2,7.8 C21.6,7.8 23.3,9.9 24,11.6 C24.7,9.9 26.4,7.8 29.8,7.8 C35.4,7.8 40,12.4 40,19 L40,41.5 Z" fill="var(--bread-miga)" fill-opacity=".12" stroke="var(--bread-crust)" stroke-width="2.4" stroke-linejoin="round"/><g fill="var(--bread-miga)" fill-opacity=".32"><circle cx="15" cy="17" r="1.15"/><circle cx="24" cy="17" r="1.15"/><circle cx="33" cy="17" r="1.15"/><circle cx="15" cy="34" r="1.15"/><circle cx="24" cy="34" r="1.15"/><circle cx="33" cy="34" r="1.15"/></g><path d="M44,36 L33,36 L33,28 L24,28 L24,22" stroke="var(--accent)" stroke-opacity=".5" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" filter="url(#bwSoft)"/><path d="M44,36 L33,36 L33,28 L24,28 L24,22" stroke="url(#bwWire)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="22" r="3.2" fill="var(--accent)" filter="url(#bwLed)"/><circle cx="24" cy="22" r="1.5" fill="#f2fbff"/></svg>
-    <h1>breadwire</h1>
+  <a class="lgn-brand" href="home.html" aria-label="breadwire, portada">
+    <svg class="lgn-mark-head" aria-hidden="true"><use href="#bwMark"/></svg>
+    <span class="lgn-wordmark">breadwire</span>
+    <span class="bw-badge">beta</span>
   </a>
 </header>
 
-<main class="lgn-main">
+<main class="lgn-main" data-step="welcome">
+  <!-- 1 · Qué es breadwire, antes de pedir nada. -->
+  <section class="lgn-intro" aria-labelledby="lgnIntroName">
+    <h1 class="lgn-intro-name" id="lgnIntroName">El banco de trabajo de electrónica en tu navegador.</h1>
+    <p class="lgn-intro-lead">Dibuja un esquema y míralo montado en una protoboard real. Simula, analiza en alterna y pasa de la tabla de verdad a integrados 74xx.</p>
+  </section>
+
+  <!-- 2 · El acceso. La cuenta es opcional: lo primero es empezar. -->
   <section class="lgn-card">
 
-    <!-- ---------- Paso 1 · la bienvenida ----------
-         Lo primero que ve quien llega. Un solo botón grande: «Entrar».
-         El camino sin cuenta está justo debajo, más discreto, porque la
-         app funciona entera sin cuenta y esconderlo sería una trampa. -->
     <div class="lgn-step lgn-welcome" id="stepWelcome">
-      <svg class="lgn-mark" viewBox="0 0 48 48" fill="none" aria-hidden="true"><defs><linearGradient id="lgWire" x1="44" y1="36" x2="24" y2="22" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="var(--metal-copper)"/><stop offset=".5" stop-color="var(--metal-solder)"/><stop offset="1" stop-color="var(--accent)"/></linearGradient><filter id="lgSoft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2"/></filter><filter id="lgLed" x="-250%" y="-250%" width="600%" height="600%"><feGaussianBlur stdDeviation="2.4" result="g"/><feMerge><feMergeNode in="g"/><feMergeNode in="g"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><path d="M8,41.5 L8,19 C8,12.4 12.6,7.8 18.2,7.8 C21.6,7.8 23.3,9.9 24,11.6 C24.7,9.9 26.4,7.8 29.8,7.8 C35.4,7.8 40,12.4 40,19 L40,41.5 Z" fill="var(--bread-miga)" fill-opacity=".12" stroke="var(--bread-crust)" stroke-width="2.4" stroke-linejoin="round"/><g fill="var(--bread-miga)" fill-opacity=".32"><circle cx="15" cy="17" r="1.15"/><circle cx="24" cy="17" r="1.15"/><circle cx="33" cy="17" r="1.15"/><circle cx="15" cy="34" r="1.15"/><circle cx="24" cy="34" r="1.15"/><circle cx="33" cy="34" r="1.15"/></g><path d="M44,36 L33,36 L33,28 L24,28 L24,22" stroke="var(--accent)" stroke-opacity=".5" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" filter="url(#lgSoft)"/><path d="M44,36 L33,36 L33,28 L24,28 L24,22" stroke="url(#lgWire)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="22" r="3.2" fill="var(--accent)" filter="url(#lgLed)"/><circle cx="24" cy="22" r="1.5" fill="#f2fbff"/></svg>
-
-      <h2 class="lgn-title" id="lgnTitle">Bienvenido a breadwire</h2>
-      <p class="lgn-sub">Dibuja un circuito y míralo montado en la protoboard. Sin instalar nada.</p>
-
-      <button class="lgn-go" id="btnEnter" type="button">
-        <span>Entrar</span>
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12h13"/><path d="M12.5 6 18.5 12l-6 6"/></svg>
-      </button>
-
-      <a class="lgn-skip lgn-skip-wide" id="lgnSkip" href="home.html">
-        <span>Seguir sin cuenta</span>
-        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13"/><path d="M12 6l6 6-6 6"/></svg>
-      </a>
-
-      <div class="lgn-foot">
-        <p class="lgn-legal">Al entrar aceptas que guardemos tu nombre, correo y foto solo para identificarte. Puedes borrar tu cuenta cuando quieras.</p>
-        <p class="lgn-links">
-          <a href="privacidad.html">Privacidad</a>
-          <span aria-hidden="true">·</span>
-          <a href="condiciones.html">Condiciones de uso</a>
-        </p>
+      <h2 class="lgn-title bw-eyebrow" id="lgnTitle">Empieza ahora</h2>
+      <div class="lgn-acts">
+        <a class="lgn-skip bw-btn" id="lgnSkip" href="home.html">
+          <span>Empezar sin cuenta</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12h13"/><path d="M12.5 6 18.5 12l-6 6"/></svg>
+        </a>
+        <button class="bw-btn bw-btn--ghost" id="btnEnter" type="button">Iniciar sesión</button>
       </div>
+      <p class="lgn-note">Sin cuenta, tu trabajo se guarda en este navegador.</p>
+      <p class="lgn-acc">Guarda tus circuitos en tu cuenta y ábrelos en cualquier equipo.</p>
+      <p class="lgn-links">
+        <a href="privacidad.html">Privacidad</a>
+        <span aria-hidden="true">·</span>
+        <a href="condiciones.html">Condiciones de uso</a>
+      </p>
     </div>
 
-    <!-- ---------- Paso 2 · cómo entrar ----------
-         Las dos formas de entrar, tal cual estaban. Se llega aquí pulsando
-         «Entrar», o de golpe si se viene con `?next=` desde el engranaje
-         (ahí el usuario ya dijo que quería entrar). -->
+    <!-- Las dos formas de entrar. Se llega pulsando «Iniciar sesión», o de
+         golpe si se viene con `?next=` desde el engranaje. -->
     <div class="lgn-step" id="stepEnter" hidden>
-      <button class="lgn-back" id="btnBack" type="button">
+      <button class="lgn-back bw-btn bw-btn--ghost bw-btn--sm" id="btnBack" type="button">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.5 12h-13"/><path d="M11.5 6 5.5 12l6 6"/></svg>
         <span>Volver</span>
       </button>
@@ -115,8 +133,7 @@
       <p class="lgn-sub">Guarda tus circuitos en tu cuenta y ábrelos en cualquier equipo.</p>
 
       <!-- Botón oficial de Google: logo «G» de cuatro colores y el texto
-           oficial. Se usa redirección, no ventana emergente: los
-           bloqueadores y Safari en iOS cierran las emergentes. -->
+           oficial. Se usa redirección, no ventana emergente. -->
       <button class="gbtn" id="btnGoogle" type="button">
         <svg class="gbtn-ico" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
           <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
@@ -129,8 +146,6 @@
 
       <p class="lgn-or"><span>o</span></p>
 
-      <!-- Enlace mágico: sin contraseña. Si el correo no llega, el botón de
-           Google sigue siendo el camino principal. -->
       <form class="lgn-row" id="lgnForm" novalidate>
         <label class="lgn-sr" for="lgnEmail">Tu correo electrónico</label>
         <input class="lgn-input" id="lgnEmail" type="email" inputmode="email"
@@ -153,6 +168,42 @@
     </div>
 
   </section>
+
+  <!-- 3 · El producto de verdad: una captura real de cada entorno, la que
+       se toque en los cuatro accesos de abajo. Empieza por Digital. -->
+  <figure class="lgn-intro-shot" id="lgnShot" data-env="digital">
+    <div class="lgn-shot-box bw-crop">
+      <img id="lgnShotImg" src="img/home/digital-3d.jpg" width="1500" height="980" decoding="async" fetchpriority="high"
+           style="--z:1.26;--o:97% 91%"
+           alt="Protoboard 3D con los integrados 74LS08 y 74LS32 y un Arduino Uno, junto al esquema sincronizado y la comprobación fila por fila.">
+      <img id="lgnShotNext" class="lgn-shot-next" src="img/home/digital-3d.jpg" width="1500" height="980" decoding="async" alt="" aria-hidden="true">
+    </div>
+    <figcaption id="lgnShotCap"><span class="bw-dot" aria-hidden="true"></span><span class="cap-env">Electrónica digital</span><span>· Captura real</span></figcaption>
+  </figure>
+
+  <!-- 4 · Los cuatro entornos, cada uno con SU color (no el del tema). -->
+  <nav class="lgn-envs" aria-label="Los cuatro entornos">
+    <a class="lgn-env" data-env="traductor" data-gate-pass href="index.html">
+      <span class="bw-envtile" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="2.6"/><path d="M7.5 3.5v17M16.5 3.5v17"/><circle cx="12" cy="8.4" r="1.5"/><circle cx="12" cy="15.6" r="1.5"/></svg></span>
+      <span class="lgn-env-txt"><b>Traductor de esquemático</b><span>Del esquema a la protoboard real, con guía de montaje en 2D y 3D.</span></span>
+      <span class="lgn-env-chev" aria-hidden="true">›</span>
+    </a>
+    <a class="lgn-env is-active" data-env="digital" data-gate-pass href="digital.html">
+      <span class="bw-envtile" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3.5" width="18" height="17" rx="2"/><path d="M3 9h18M3 14.5h18M9.5 3.5v17"/></svg></span>
+      <span class="lgn-env-txt"><b>Electrónica digital</b><span>De la tabla de verdad a integrados 74xx en la protoboard, con Arduino Uno.</span></span>
+      <span class="lgn-env-chev" aria-hidden="true">›</span>
+    </a>
+    <a class="lgn-env" data-env="simulador" data-gate-pass href="simulador.html">
+      <span class="bw-envtile" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7.5h4.2M16.8 7.5H21"/><rect x="7.2" y="4.8" width="9.6" height="5.4" rx="1.2"/><path d="M3 16.5h6.5M15.5 16.5H21"/><path d="M9.5 13.6 13 19.4M9.5 19.4 13 13.6"/><path d="M13 16.5h2.5"/></svg></span>
+      <span class="lgn-env-txt"><b>Simulador de circuitos</b><span>Tensión y corriente de cada pieza, polímetro y osciloscopio.</span></span>
+      <span class="lgn-env-chev" aria-hidden="true">›</span>
+    </a>
+    <a class="lgn-env" data-env="circuitos" data-gate-pass href="circuitos.html">
+      <span class="bw-envtile" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 12 18 7.5M15.2 7.4H18v2.8"/><path d="M12 12 8 16"/><path d="M3.5 12h17"/></svg></span>
+      <span class="lgn-env-txt"><b>Análisis de circuitos</b><span>CC y CA con fasores, potencia compleja, Thévenin y Bode.</span></span>
+      <span class="lgn-env-chev" aria-hidden="true">›</span>
+    </a>
+  </nav>
 </main>
 
 <!-- Sin cuenta se entra SIEMPRE.
@@ -168,12 +219,12 @@
      el mínimo para que la puerta nunca sea una pared. -->
 <script>
 (function () {
-  var a = document.getElementById('lgnSkip');
-  if (!a) return;
-  a.addEventListener('click', function () {
+  function mark() {
     try { localStorage.setItem('breadwire.welcome.v1', '1'); } catch (_) {}
     try { sessionStorage.setItem('breadwire.gate.v1', '1'); } catch (_) {}
-  });
+  }
+  var links = document.querySelectorAll('#lgnSkip,[data-gate-pass]');
+  for (var i = 0; i < links.length; i++) links[i].addEventListener('click', mark);
 })();
 </script>
 
@@ -251,8 +302,10 @@
     const toWelcome = which === 'welcome';
     stepWelcome.hidden = !toWelcome;
     stepEnter.hidden = toWelcome;
+    const main = document.querySelector('.lgn-main');
+    if (main) main.dataset.step = toWelcome ? 'welcome' : 'enter';
     if (!moveFocus) return;
-    const target = toWelcome ? btnEnter : (btnGoogle.disabled ? btnBack : btnGoogle);
+    const target = toWelcome ? (btnEnter.hidden ? $('lgnSkip') : btnEnter) : (btnGoogle.disabled ? btnBack : btnGoogle);
     target.focus();
   }
   btnEnter.addEventListener('click', () => step('enter'));
@@ -287,7 +340,54 @@
     btnEmail.disabled = true;
     email.disabled = true;
     show('err', t('La cuenta no está disponible en este equipo.'));
+    /* Y no se ofrece «Iniciar sesión»: llevaría a un error. Empezar sin
+       cuenta queda como el único camino, que es el de verdad. */
+    btnEnter.hidden = true;
+    const acc = document.querySelector('.lgn-acc');
+    if (acc) acc.hidden = true;
   }
+
+  /* La captura cambia con el entorno que se señala (ratón o teclado). Sin
+     reproducción automática: la página está quieta hasta que se la toca. */
+  const SHOTS = {
+    traductor: { src: 'img/home/guia/traductor-3.jpg', w: 1200, h: 720, z: '1.8', o: '47% 59%', name: 'Traductor de esquemático',
+      alt: 'Montaje 3D de una pila, una resistencia y un LED, generado a partir del esquema.' },
+    digital: { src: 'img/home/digital-3d.jpg', w: 1500, h: 980, z: '1.26', o: '97% 91%', name: 'Electrónica digital',
+      alt: 'Protoboard 3D con los integrados 74LS08 y 74LS32 y un Arduino Uno, junto al esquema sincronizado y la comprobación fila por fila.' },
+    simulador: { src: 'img/home/guia/simulador-3.jpg', w: 1200, h: 720, z: '1.3', o: '72% 84%', name: 'Simulador de circuitos',
+      alt: 'Osciloscopio de dos canales con la curva de carga de un condensador.' },
+    circuitos: { src: 'img/home/guia/circuitos-2.jpg', w: 1200, h: 720, z: '1.3', o: '72% 84%', name: 'Análisis de circuitos',
+      alt: 'Diagrama fasorial de un RLC serie a 60 Hz con tensiones, corrientes, impedancia y potencia.' }
+  };
+  const fig = $('lgnShot'), shotImg = $('lgnShotImg'), shotNext = $('lgnShotNext');
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let shotEnv = 'digital', swapT = 0;
+  function showShot(env) {
+    const d = SHOTS[env];
+    if (!d || env === shotEnv || !fig) return;
+    shotEnv = env;
+    fig.dataset.env = env;
+    const cap = fig.querySelector('.cap-env');
+    if (cap) cap.textContent = t(d.name);
+    for (const a of document.querySelectorAll('.lgn-env')) a.classList.toggle('is-active', a.dataset.env === env);
+    const put = img => {
+      img.src = d.src; img.width = d.w; img.height = d.h;
+      img.style.setProperty('--z', d.z); img.style.setProperty('--o', d.o);
+    };
+    clearTimeout(swapT);
+    if (still || !shotNext) { put(shotImg); shotImg.alt = t(d.alt); return; }
+    put(shotNext);
+    shotNext.classList.add('on');
+    swapT = setTimeout(() => { put(shotImg); shotImg.alt = t(d.alt); shotNext.classList.remove('on'); }, 180);
+  }
+  for (const a of document.querySelectorAll('.lgn-env')) {
+    a.addEventListener('pointerenter', () => showShot(a.dataset.env));
+    a.addEventListener('focus', () => showShot(a.dataset.env));
+  }
+  /* Las otras tres capturas se piden cuando el navegador está libre. */
+  (window.requestIdleCallback || (f => setTimeout(f, 1200)))(() => {
+    for (const d of Object.values(SHOTS)) { const im = new Image(); im.src = d.src; }
+  });
 
   btnGoogle.addEventListener('click', async () => {
     busy(true);
@@ -319,7 +419,7 @@
           una pared delante de un problema.
        3. Lo demás → el saludo, salvo que se venga con `?next=`. */
   (async () => {
-    if (cameToSignIn) step('enter', false);
+    if (cameToSignIn && CLOUD_ENABLED) step('enter', false);
     await session.ready();
     const prev = takeError();
     if (prev) { step('enter', false); show('err', t(prev)); }

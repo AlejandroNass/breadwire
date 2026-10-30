@@ -36,7 +36,7 @@ const CONTENT = {
 };
 
 const LEVELS = ['beginner', 'intermediate', 'advanced'];
-const LEAD_TPL = 'Proyectos hechos de los tres entornos. Abrir uno sustituye lo que tengas en ese entorno.';
+const LEAD_TPL = 'Proyectos hechos de los cuatro entornos. Abrir uno sustituye lo que tengas en ese entorno.';
 const LEAD_CH = 'Un enunciado, una tabla que completar y corrección automática. Sin cuenta.';
 
 let items = [];

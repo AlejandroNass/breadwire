@@ -116,6 +116,50 @@ const PREVIEW = {
   japan: ['#131015', '#1d181d', '#e8452c']
 };
 
+/* ---------- fondo: sólido o interactivo ----------
+   Va aparte del tema (su propia clave) porque vale igual con cualquier
+   tema, secreto o «Color propio». `data-bg` en <html> lo lee el CSS
+   (`solid` quita el brillo y la rejilla) y `js/home-bg.js` (qué fondo
+   animado pinta la portada). Con movimiento reducido el fondo animado
+   no se mueve, se elija lo que se elija. */
+export const BG_KEY = 'wireboard.bg.v1';
+export const BG_STYLES = ['corriente', 'osciloscopio', 'binario', 'nodos', 'ondas'];
+const BG_LABELS = { corriente: 'Corriente', osciloscopio: 'Señal', binario: 'Binario', nodos: 'Nodos', ondas: 'Ondas' };
+const BG_ICONS = {
+  corriente: '<path d="M3 17h5v-6h6V7h7"/><circle cx="21" cy="7" r="1.6" fill="currentColor" stroke="none"/>',
+  osciloscopio: '<path d="M2 12c2.5-7 5-7 7.5 0s5 7 7.5 0 3.5-5 5-3"/>',
+  binario: '<path d="M6 4v6M10 4h3v6h-3zM6 14h3v6H6zM14 14v6"/>',
+  nodos: '<circle cx="5" cy="7" r="2"/><circle cx="18" cy="5" r="2"/><circle cx="12" cy="18" r="2"/><path d="M7 7.5l9-2M6.2 8.8l4.8 7.6M17 7l-4 9"/>',
+  ondas: '<circle cx="12" cy="12" r="2"/><path d="M7.5 7.5a6.4 6.4 0 0 0 0 9M16.5 7.5a6.4 6.4 0 0 1 0 9M4.6 4.6a10.5 10.5 0 0 0 0 14.8M19.4 4.6a10.5 10.5 0 0 1 0 14.8"/>'
+};
+let bg = { mode: 'live', style: 'corriente' };
+
+function readBg() {
+  try {
+    const v = JSON.parse(localStorage.getItem(BG_KEY) || 'null') || {};
+    return {
+      mode: v.mode === 'solid' ? 'solid' : 'live',
+      style: BG_STYLES.indexOf(v.style) >= 0 ? v.style : 'corriente'
+    };
+  } catch (_) { return { mode: 'live', style: 'corriente' }; }
+}
+
+function applyBg() {
+  const el = rootEl();
+  if (el && typeof el.setAttribute === 'function') el.setAttribute('data-bg', bg.mode === 'solid' ? 'solid' : bg.style);
+}
+
+export function getBg() { return { mode: bg.mode, style: bg.style }; }
+
+export function setBg(next) {
+  bg = { ...bg, ...(next || {}) };
+  if (BG_STYLES.indexOf(bg.style) < 0) bg.style = 'corriente';
+  if (bg.mode !== 'solid') bg.mode = 'live';
+  try { localStorage.setItem(BG_KEY, JSON.stringify(bg)); } catch (_) {}
+  applyBg();
+  syncUI();
+}
+
 const listeners = new Set();
 let current = { base: 'default', accent: DEFAULT_ACCENT };
 let ui = null;
@@ -386,6 +430,18 @@ function buildUI(opts) {
     '</div>' +
     '<p class="sp-hint">Un fondo neutro con el color que elijas. Al elegir un tema, se usa el del tema.</p></div>' +
     '</div>' +
+    /* El fondo vale para los temas, los secretos y el «Color propio»:
+       por eso va fuera de los dos paneles, al final del grupo. */
+    '<div class="sp-sec sp-bgsec"><label>Animación del fondo</label>' +
+    '<div class="sp-seg sp-bgmode" role="radiogroup" aria-label="Animación del fondo">' +
+    '<button type="button" data-bgmode="solid" role="radio" aria-checked="false"><span>Sólido</span></button>' +
+    '<button type="button" data-bgmode="live" role="radio" aria-checked="true"><span>Interactivo</span></button>' +
+    '</div>' +
+    '<div class="sp-bgstyles" role="radiogroup" aria-label="Estilo del fondo">' +
+    BG_STYLES.map(s => `<button type="button" class="sp-bgstyle" data-bgstyle="${s}" role="radio" aria-checked="false">` +
+      `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${BG_ICONS[s]}</svg>` +
+      `<span>${BG_LABELS[s]}</span></button>`).join('') +
+    '</div></div>' +
     '</div></div>';
 
   /* El grupo de idioma lo aporta i18n: así su lista y sus manejadores
@@ -461,6 +517,13 @@ function buildUI(opts) {
       setTheme({ base: lastTheme || 'default' });
     }
   }));
+
+  /* Fondo sólido o interactivo, y cuál de los animados. Elegir un estilo
+     es pedir el fondo interactivo. */
+  const bgModeBtns = all('.sp-bgmode [data-bgmode]');
+  bgModeBtns.forEach(btn => btn.addEventListener('click', () => setBg({ mode: btn.getAttribute('data-bgmode') })));
+  const bgStyleBtns = all('.sp-bgstyles [data-bgstyle]');
+  bgStyleBtns.forEach(btn => btn.addEventListener('click', () => setBg({ mode: 'live', style: btn.getAttribute('data-bgstyle') })));
 
   /* Fondo oscuro o claro del «Color propio». */
   const appBtns = all('.sp-appearance [data-appearance]');
@@ -552,7 +615,7 @@ function buildUI(opts) {
   window.addEventListener('click', () => togglePop(false));
   window.addEventListener('keydown', e => { if (e && e.key === 'Escape') togglePop(false); });
 
-  return { gear, pop, segBtns, appBtns, swBtns, modeBtns, panes: all('.sp-pane'), fromAccent };
+  return { gear, pop, segBtns, appBtns, swBtns, modeBtns, bgModeBtns, bgStyleBtns, panes: all('.sp-pane'), fromAccent };
 }
 
 /* ---------- grupos de fuera ----------
@@ -617,6 +680,21 @@ function syncUI() {
   });
   ui.swBtns.forEach(btn => btn.classList.toggle('on', custom &&
     (btn.getAttribute('data-accent') || '').toUpperCase() === current.accent.toUpperCase()));
+  const solid = bg.mode === 'solid';
+  if (ui.bgModeBtns) ui.bgModeBtns.forEach(btn => {
+    const on = (btn.getAttribute('data-bgmode') === 'solid') === solid;
+    btn.classList.toggle('on', on);
+    btn.setAttribute('aria-checked', String(on));
+  });
+  if (ui.bgStyleBtns) ui.bgStyleBtns.forEach(btn => {
+    const on = !solid && btn.getAttribute('data-bgstyle') === bg.style;
+    btn.classList.toggle('on', on);
+    btn.setAttribute('aria-checked', String(on));
+  });
+  if (ui.pop && typeof ui.pop.querySelector === 'function') {
+    const box = ui.pop.querySelector('.sp-bgstyles');
+    if (box && box.classList) box.classList.toggle('off', solid);
+  }
 }
 
 /* ---------- la cuenta, si está configurada ----------
@@ -654,6 +732,8 @@ function maybeStartAccount() {
 export function initTheme(opts) {
   current = readStored();
   applyThemeVars();
+  bg = readBg();
+  applyBg();
   try { ui = buildUI(opts); } catch (_) { ui = null; }
   /* Lecciones guiadas: la barra de abajo. Si algo falla (sin JSON, sin red),
      la página sigue igual: la lección es una ayuda, no un requisito. */
@@ -667,6 +747,7 @@ export function initTheme(opts) {
       syncUI();
       notify();
     }
+    if (e && e.key === BG_KEY) { bg = readBg(); applyBg(); syncUI(); }
   });
   return getTheme();
 }

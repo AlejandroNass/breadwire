@@ -1,70 +1,148 @@
 /* ============================================================
-   breadwire · pantalla de inicio (home.html)
+   breadwire · portada (home.html)
    ------------------------------------------------------------
-   Capa nueva y aislada: no toca editor.css ni protoboard.css.
-   Consume los mismos tokens de css/theme.css, así que hereda los
-   seis temas base y el color de acento sin duplicar nada.
-   Prefijo de clases: lnd- (landing).
+   Orden: el bloque de marca (compartido con css/login.css), las piezas
+   que se conservan (escenas, mascota, menú, diálogos) y la página.
+   ============================================================ */
+/* MARCA:INICIO ================================================
+   Bloque compartido por la portada (css/home.css) y la entrada
+   (css/login.css). Es idéntico en los dos archivos: si se cambia en uno,
+   se copia en el otro.
+
+   Reparto de colores (para que nada «se vea del mismo color»):
+   (R1) --accent, el color del tema, es SÓLO acción: el botón principal en
+        los temas oscuros, los enlaces y el foco.
+   (R2) --env-*, el color de cada entorno, es SÓLO identidad: la barra de
+        su tarjeta, su icono, su punto y el subrayado de su pestaña. Son
+        cuatro tonos fijos (azul, verde, coral y orquídea) que no salen
+        del tema, así que nunca coinciden entre sí ni con el acento.
+   (R3) --ok y --warn significan estado, nada más.
+   (R4) --text-mute no se usa para texto (no llega a 4,5:1 en sepia).
+   ============================================================ */
+:root{
+  --env-trad:#4FA3FF; --env-trad-rgb:79,163,255;
+  --env-dig:#3ECF74;  --env-dig-rgb:62,207,116;
+  --env-sim:#FF7A59;  --env-sim-rgb:255,122,89;
+  --env-circ:#E070D6; --env-circ-rgb:224,112,214;
+  --cta-bg:var(--accent); --cta-ink:#0b0d12;
+  --bw-mono:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
+  --fs-hero:clamp(36px,2.6vw + 22px,60px);
+  --fs-h2:clamp(28px,1.4vw + 20px,40px);
+  --fs-h3:clamp(20px,.5vw + 17px,24px);
+  --fs-lede:clamp(17px,.3vw + 15px,19px);
+  --sec-y:clamp(56px,6vw,96px);
+  --gut:clamp(16px,4vw,40px);
+}
+/* En los temas claros, los cuatro tonos se oscurecen (texto ≥ 4,7:1) y el
+   botón principal pasa a tinta: un botón rojo o amarillo sobre blanco se
+   lee como «error» o no llega al contraste. */
+html:is([data-theme="light"],[data-theme="sepia"],[data-theme="ivory"],[data-theme="workbuddy"],[data-theme="deepseek"],[data-theme="custom-light"]){
+  --env-trad:#1957C2; --env-trad-rgb:25,87,194;
+  --env-dig:#166B37;  --env-dig-rgb:22,107,55;
+  --env-sim:#AD3B0B;  --env-sim-rgb:173,59,11;
+  --env-circ:#9B2C8E; --env-circ-rgb:155,44,142;
+  --cta-bg:var(--text); --cta-ink:var(--surface);
+}
+html[data-theme="custom"]{--cta-bg:var(--text);--cta-ink:var(--bg)}
+[data-env="traductor"]{--env:var(--env-trad);--env-rgb:var(--env-trad-rgb)}
+[data-env="digital"]{--env:var(--env-dig);--env-rgb:var(--env-dig-rgb)}
+[data-env="simulador"]{--env:var(--env-sim);--env-rgb:var(--env-sim-rgb)}
+[data-env="circuitos"]{--env:var(--env-circ);--env-rgb:var(--env-circ-rgb)}
+
+/* Fondo de página liso (sin brillos de tema) y caja de borde en todo. */
+html[data-theme] body.bw-landing{background:var(--bg);background-image:none}
+.bw-landing *,.bw-landing *::before,.bw-landing *::after{box-sizing:border-box}
+.bw-landing :is(h1,h2,h3,h4,p){text-wrap:pretty}
+.bw-landing :is(h1,h2,h3){text-wrap:balance}
+
+/* El ancho de la página: 1120 px de contenido con su margen. */
+.bw-wrap{width:100%;max-width:calc(1120px + 2 * var(--gut));margin-inline:auto;padding-inline:var(--gut)}
+
+/* Botones: uno relleno por sección, el resto fantasma. */
+.bw-btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  min-height:48px;padding:0 22px;border-radius:8px;border:1px solid transparent;
+  font:600 16px/1 var(--sans);text-decoration:none;white-space:nowrap;cursor:pointer;
+  background:var(--cta-bg);color:var(--cta-ink);
+  transition:background-color .15s ease,border-color .15s ease,transform .15s ease,filter .15s ease;
+}
+.bw-btn[hidden]{display:none}
+.bw-btn:hover{filter:brightness(1.08)}
+.bw-btn:active{transform:translateY(1px)}
+.bw-btn svg{width:18px;height:18px;flex:none}
+.bw-btn--ghost{background:transparent;color:var(--text);border-color:var(--border-hi,var(--border))}
+.bw-btn--ghost:hover{filter:none;background:color-mix(in srgb,var(--text) 7%,transparent)}
+.bw-btn--sm{min-height:40px;padding:0 16px;font-size:15px}
+.bw-link{
+  display:inline-flex;align-items:center;gap:6px;min-height:40px;
+  font:600 15px var(--sans);color:var(--accent-ink);text-decoration:none;cursor:pointer;
+  background:none;border:0;padding:0;
+}
+.bw-link::after{content:"→";transition:transform .15s ease}
+.bw-link:hover{text-decoration:underline;text-underline-offset:4px}
+.bw-link:hover::after{transform:translateX(3px)}
+:is(.bw-btn,.bw-link,.bw-landing a,.bw-landing button):focus-visible{outline:2px solid var(--accent-ink);outline-offset:2px}
+
+/* Etiquetas: el «beta» (uno solo por página) y los rótulos. */
+.bw-badge{
+  display:inline-flex;align-items:center;padding:2px 6px;border-radius:4px;
+  font:500 11px/1.3 var(--bw-mono);letter-spacing:.08em;text-transform:uppercase;
+  color:var(--text-dim);border:1px solid var(--border-hi,var(--border));
+}
+.bw-eyebrow{
+  margin:0;font:500 12px/1.3 var(--bw-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--text-dim);
+}
+:lang(ja) .bw-eyebrow{text-transform:none;letter-spacing:.04em;font-size:13px}
+
+/* La marca de cada entorno: un cuadro con su icono y un punto. */
+.bw-envtile{
+  display:inline-grid;place-items:center;width:36px;height:36px;flex:none;border-radius:8px;
+  color:var(--env,var(--text-dim));
+  background:color-mix(in srgb,var(--env,var(--text)) 14%,var(--surface));
+  border:1px solid color-mix(in srgb,var(--env,var(--text)) 40%,transparent);
+}
+.bw-envtile svg{width:20px;height:20px;display:block}
+.bw-dot{display:inline-block;width:8px;height:8px;border-radius:2px;flex:none;background:var(--env,var(--text-dim))}
+
+/* Las capturas: un marco plano y oscuro (todas están en el tema azul),
+   que en los temas claros se lee como la ventana de la aplicación. */
+.bw-shot{margin:0;background:#0b1a33;border:1px solid var(--border);border-radius:12px;overflow:hidden}
+.bw-shot img{display:block;width:100%;height:auto}
+.bw-crop{position:relative;overflow:hidden;background:#0b1a33}
+.bw-crop img{display:block;width:100%;height:100%;object-fit:cover;transform:scale(var(--z,1));transform-origin:var(--o,50% 50%)}
+
+/* La tuerca, neutra en la cabecera de estas dos páginas. */
+html :is(.lnd-head,.lgn-head) #themeGear{
+  width:40px;height:40px;border-radius:8px;background:transparent;box-shadow:none;
+  border:1px solid var(--border);color:var(--text-dim);
+}
+html :is(.lnd-head,.lgn-head) #themeGear:hover{color:var(--text);background:color-mix(in srgb,var(--text) 7%,transparent)}
+html :is(.lnd-head,.lgn-head) #themeGear svg{width:18px;height:18px;filter:none}
+
+/* Con movimiento reducido, nada se mueve (la única excepción a la regla
+   de no usar !important en estas hojas). */
+@media (prefers-reduced-motion:reduce){
+  .bw-landing *,.bw-landing *::before,.bw-landing *::after{animation:none !important;transition:none !important;scroll-behavior:auto !important}
+}
+/* Japonés: los titulares se cortan por frases, no a mitad de palabra; el
+   enlace en sepia, un punto más oscuro (4,5:1 sobre el fondo alterno); y
+   en el tema Japón el Simulador se aleja del bermellón del acento. */
+:lang(ja) .bw-landing :is(h1,h2,h3,p,b,span){word-break:auto-phrase}
+:lang(ja) .bw-landing .lnd-h1{max-width:11em}
+html[data-theme="sepia"] .bw-link{color:#7A4A1F}
+html[data-theme="japan"]{--env-sim:#FFA65C;--env-sim-rgb:255,166,92}
+/* MARCA:FIN ================================================== */
+
+/* ============================================================
+   PIEZAS QUE SE CONSERVAN (escenas, mascota, menú, diálogos)
+   ------------------------------------------------------------
+   Familias de reglas que pintan otros módulos o que el dueño pidió
+   expresamente (la mascota y sus animaciones, la vista previa del
+   menú, los puntos de la guía). Se traen tal cual; el diseño de la
+   página va después y manda.
    ============================================================ */
 
-html{min-height:100%}
-body{
-  margin:0;min-height:100%;
-  font-family:var(--sans);
-  color:var(--text);
-  background:var(--bg);
-  background-image:var(--body-glow);
-  -webkit-font-smoothing:antialiased;
-}
-
-/* ---------- Cabecera: iconos + tuerca de configuración ----------
-   La tuerca la cuelga js/theme.js de este <header>; queda a la derecha
-   de los dos iconos. La barra es transparente para no competir con la
-   portada, y solo captura clics en sus controles. En escritorio los
-   iconos llevan su rótulo (plan 09 · I-5: un birrete solo no se
-   entiende). */
-.lnd-head{
-  position:fixed;top:0;left:0;right:0;z-index:35;
-  display:flex;align-items:center;justify-content:flex-end;gap:10px;
-  padding:14px 16px;pointer-events:none;
-}
-.lnd-head .hdr-settings{pointer-events:auto}
-.lnd-icons{display:flex;gap:10px;pointer-events:auto}
-.lnd-ic{
-  min-width:42px;height:42px;padding:0 10px;
-  display:inline-flex;align-items:center;justify-content:center;gap:8px;
-  border-radius:12px;cursor:pointer;
-  font:500 13px var(--sans);
-  color:var(--text-dim);
-  background:var(--glass-2);
-  border:1px solid var(--glass-border);
-  box-shadow:var(--glass-specular);
-  transition:color .2s,border-color .2s,transform .15s,background .2s;
-}
-.lnd-ic svg{width:22px;height:22px;display:block;flex:none}
-.lnd-ic:hover{
-  color:var(--accent-ink);border-color:rgba(var(--accent-rgb),.45);
-  background:var(--glass-3);transform:translateY(-1px);
-}
-.lnd-ic:focus-visible{outline:2px solid var(--accent-ink);outline-offset:2px}
-@media (max-width:760px){.lnd-ic-txt{display:none}.lnd-ic{padding:0}}
-
-/* «Entrar» (la puerta de la cabecera). Va en el acento porque es la única
-   acción de la barra; los otros dos iconos informan y se quedan en gris.
-   Es un `<a>`, así que hay que quitarle el subrayado y el color de enlace. */
-.lnd-ic-enter{
-  text-decoration:none;
-  color:var(--accent-ink);
-  border-color:rgba(var(--accent-rgb),.55);
-  background:linear-gradient(180deg,rgba(var(--accent-rgb),.22),rgba(var(--accent-rgb),.1));
-}
-.lnd-ic-enter:hover{
-  color:var(--accent-ink);
-  border-color:var(--accent);
-  background:linear-gradient(180deg,rgba(var(--accent-rgb),.34),rgba(var(--accent-rgb),.16));
-}
-.lnd-ic-enter[hidden]{display:none}
-
+/* ---------- Fondo vivo (lienzo, rejilla y foco) ---------- */
 /* ---------- Fondo vivo ----------
    RENDIMIENTO: la rejilla de huecos es una imagen CSS fija (se pinta una
    vez); el lienzo sólo lleva los pulsos de corriente, sin máscara; el foco
@@ -97,63 +175,8 @@ body::before{
   box-sizing:border-box;
 }
 
-/* ---------- Héroe: texto a la izquierda, escena a la derecha ----------
-   El texto NO tiene animación de entrada: si la pestaña nace oculta las
-   animaciones no corren, y un texto que entra desde opacidad 0 se queda
-   invisible. Lo que se mueve es decorativo. */
-.lnd-hero{
-  display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);
-  align-items:start;gap:40px;
-  padding-top:8px;
-}
-.lnd-copy{display:flex;flex-direction:column;align-items:flex-start;gap:8px;min-width:0}
 
-.lnd-mark{
-  width:72px;height:72px;margin-bottom:4px;
-  filter:drop-shadow(0 0 22px rgba(var(--accent-rgb),calc(.45 * var(--glow,1))));
-}
-/* El cable del logo se tiende al cargar y el LED respira. Si la animación
-   no corre, el cable se queda tendido: el estado de partida es el final. */
-@media (prefers-reduced-motion:no-preference){
-  .lnd-mark-wire{animation:lndWire 1.1s .3s ease-out backwards}
-  .lnd-mark-led{transform-box:fill-box;transform-origin:center;animation:lndLed 2.8s 1.2s ease-in-out infinite}
-}
-.lnd-mark-wire{stroke-dasharray:1}
-@keyframes lndWire{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
-@keyframes lndLed{0%,100%{opacity:.78;transform:scale(.92)}50%{opacity:1;transform:scale(1.12)}}
-
-/* El nombre: el degradado de siempre debajo y un destello que lo cruza
-   encima. Las dos capas van recortadas al texto, así que aunque el
-   destello no se mueva, el nombre se lee. */
-.lnd-name{
-  margin:0;font-size:clamp(44px,6.4vw,76px);font-weight:600;letter-spacing:.01em;
-  line-height:1;
-  background-image:
-    linear-gradient(105deg,transparent 40%,rgba(255,255,255,.75) 50%,transparent 60%),
-    linear-gradient(90deg,var(--head-grad-a),var(--head-grad-b));
-  background-size:250% 100%,100% 100%;
-  background-position:120% 0,0 0;
-  background-repeat:no-repeat;
-  -webkit-background-clip:text;background-clip:text;color:transparent;
-}
-@media (prefers-reduced-motion:no-preference){
-  .lnd-name{animation:lndNameShine 7s 1.6s ease-in-out infinite}
-}
-@keyframes lndNameShine{0%{background-position:120% 0,0 0}22%,100%{background-position:-20% 0,0 0}}
-
-.lnd-lead{
-  margin:0;max-width:20ch;
-  font-size:clamp(22px,2.9vw,34px);font-weight:600;line-height:1.16;letter-spacing:-.01em;
-  color:var(--text);text-wrap:balance;
-}
-.lnd-tag{
-  margin:0;max-width:44ch;font-size:clamp(14px,1.5vw,16px);
-  color:var(--text-dim);line-height:1.55;
-}
-.lnd-ctas{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:18px}
-
-/* ---------- Escena: del esquema a la protoboard ---------- */
-.lnd-stage-wrap{min-width:0;position:relative;padding-top:104px}
+/* ---------- Escenas del héroe: estados on1…on5 ---------- */
 .lnd-stage{display:block;width:100%;height:auto;overflow:visible;transition:opacity .5s}
 .lnd-stage.out{opacity:0}
 .lnd-stage.reset,.lnd-stage.reset *{transition:none !important}
@@ -214,182 +237,12 @@ body::before{
 @keyframes lsFlow{to{stroke-dashoffset:-.12}}
 @keyframes lsGlow{0%,100%{transform:scale(.92)}50%{transform:scale(1.08)}}
 
-/* Tira de pasos bajo la escena: se enciende el paso en curso. */
-.lnd-steps-bar{
-  list-style:none;margin:10px auto 0;padding:0;
-  display:flex;justify-content:center;align-items:center;gap:6px;flex-wrap:wrap;
-  font:500 11.5px var(--mono);letter-spacing:.08em;text-transform:uppercase;
-}
-.lnd-steps-bar li{
-  padding:4px 10px;border-radius:999px;color:var(--text-mute);
-  border:1px solid var(--glass-border);background:var(--glass-control);
-  transition:color .3s,border-color .3s,background .3s,box-shadow .3s;
-}
-.lnd-steps-bar li.on{color:var(--accent-ink);border-color:rgba(var(--accent-rgb),.55);background:rgba(var(--accent-rgb),.14)}
-.lnd-steps-bar li.now{box-shadow:0 0 0 3px rgba(var(--accent-rgb),.18)}
-.lnd-steps-bar li[data-s="5"].on{color:var(--ok);border-color:rgba(var(--ok-rgb),.55);background:rgba(var(--ok-rgb),.14)}
 
-/* ---------- Botón «Empezar» ----------
-   Un borde por el que corre la corriente (un degradado cónico que gira),
-   dos ondas que salen de él para llamar la vista, un brillo que lo cruza
-   al pasar el ratón y una onda donde se pulsa. El ratón lo atrae un poco
-   (--tx/--ty, js/home-hero.js). */
-@property --ang{syntax:'<angle>';initial-value:0deg;inherits:false}
-.lnd-play-wrap{position:relative;display:inline-block;border-radius:999px}
-.lnd-play{
-  --tx:0px;--ty:0px;
-  position:relative;isolation:isolate;overflow:hidden;
-  display:inline-flex;align-items:center;gap:14px;
-  padding:16px 36px 16px 20px;border-radius:999px;
-  cursor:pointer;border:2px solid transparent;
-  color:var(--on-accent,#04121a);
-  font:650 18px var(--sans);letter-spacing:.01em;
-  background:
-    radial-gradient(circle at 32% 25%,rgba(var(--accent-rgb),1),rgba(var(--accent-rgb),.84)) padding-box,
-    conic-gradient(from var(--ang),rgba(var(--accent-rgb),.35) 0deg,#fff 40deg,rgba(var(--accent-rgb),.9) 80deg,rgba(var(--accent-rgb),.35) 140deg,rgba(var(--accent-rgb),.35) 360deg) border-box;
-  box-shadow:0 0 0 1px rgba(255,255,255,.14) inset,0 14px 40px rgba(var(--accent-rgb),.38);
-  transform:translate(var(--tx),var(--ty));
-  transition:transform .25s cubic-bezier(.22,.61,.36,1),box-shadow .25s,filter .2s;
-}
-.lnd-play-glow{
-  position:absolute;inset:0;z-index:-1;border-radius:inherit;pointer-events:none;
-  background:linear-gradient(105deg,transparent 30%,rgba(255,255,255,.55) 48%,transparent 66%);
-  transform:translateX(-120%);
-}
-.lnd-play-ico{width:32px;height:32px;flex:none;display:inline-flex;align-items:center;justify-content:center;
-  border-radius:50%;background:rgba(255,255,255,.24);transition:transform .25s}
-.lnd-play-ico svg{width:20px;height:20px;display:block}
-.lnd-play-txt{white-space:nowrap}
-.lnd-play:hover{
-  transform:translate(var(--tx),var(--ty)) scale(1.06);
-  box-shadow:0 0 0 1px rgba(255,255,255,.2) inset,0 18px 60px rgba(var(--accent-rgb),.6),0 0 0 6px rgba(var(--accent-rgb),.12);
-}
-.lnd-play:hover .lnd-play-ico{transform:translateX(4px) rotate(-8deg)}
-.lnd-play:active{transform:translate(var(--tx),var(--ty)) scale(.97)}
-.lnd-play:focus-visible{outline:2px solid var(--accent-ink);outline-offset:5px}
-.lnd-play[aria-expanded="true"]{filter:brightness(.92)}
-.lnd-ripple{
-  position:absolute;border-radius:50%;pointer-events:none;z-index:-1;
-  width:16px;height:16px;margin:-8px 0 0 -8px;
-  background:rgba(255,255,255,.65);
-  animation:lndRipple .65s ease-out forwards;
-}
-@keyframes lndRipple{to{transform:scale(28);opacity:0}}
-@media (prefers-reduced-motion:no-preference){
-  .lnd-play{animation:lndSpin 3.2s linear infinite}
-  .lnd-play:hover .lnd-play-glow{animation:lndSheen .9s ease-out}
-  .lnd-play-wrap::before,.lnd-play-wrap::after{
-    content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
-    border:2px solid rgba(var(--accent-rgb),.55);
-    animation:lndRing 2.8s cubic-bezier(.2,.6,.3,1) infinite;
-  }
-  .lnd-play-wrap::after{animation-delay:1.4s}
-  .lnd-play-wrap:hover::before,.lnd-play-wrap:hover::after,
-  .lnd-play-wrap:has([aria-expanded="true"])::before,
-  .lnd-play-wrap:has([aria-expanded="true"])::after{animation:none;opacity:0}
-}
-@keyframes lndSpin{to{--ang:360deg}}
-@keyframes lndSheen{to{transform:translateX(120%)}}
-@keyframes lndRing{0%{transform:scale(1);opacity:.85}80%,100%{transform:scale(1.3,1.8);opacity:0}}
-
-/* «Probar con un ejemplo»: el segundo botón, de cristal. */
-.lnd-try{
-  display:inline-flex;align-items:center;gap:10px;
-  min-height:48px;padding:0 20px;border-radius:999px;box-sizing:border-box;
-  font:550 15px var(--sans);color:var(--text);text-decoration:none;
-  background:var(--glass-2);border:1px solid var(--glass-border);
-  box-shadow:var(--glass-specular);
-  transition:border-color .2s,color .2s,transform .15s,background .2s;
-}
-.lnd-try svg{width:19px;height:19px;flex:none;color:var(--accent-ink)}
-.lnd-try:hover{border-color:rgba(var(--accent-rgb),.55);background:var(--glass-3);transform:translateY(-1px)}
-.lnd-try:focus-visible{outline:2px solid var(--accent-ink);outline-offset:3px}
-
-/* ---------- Los tres entornos ---------- */
-.lnd-h2{margin:0;font-size:clamp(20px,2.2vw,26px);font-weight:600;letter-spacing:-.01em;color:var(--text)}
-.lnd-envs{margin-top:28px}
-.lnd-env-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:16px}
-.lnd-env{
-  --tone:var(--accent-rgb);
-  display:flex;flex-direction:column;overflow:hidden;
-  border-radius:16px;text-decoration:none;color:var(--text);
-  background:var(--glass-2);border:1px solid var(--glass-border);
-  box-shadow:var(--glass-specular);
-  transition:transform .25s cubic-bezier(.22,.61,.36,1),border-color .25s,box-shadow .25s;
-}
-.lnd-env-digital{--tone:var(--ok-rgb)}
-.lnd-env-main .lnd-env-more{color:var(--accent-ink)}
-.lnd-env-beta{--tone:var(--warn-rgb)}
-.lnd-env img{
-  display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;
-  border-bottom:1px solid var(--glass-border);background:var(--bg2);
-  transition:transform .5s cubic-bezier(.22,.61,.36,1);
-}
-.lnd-env-txt{display:flex;flex-direction:column;gap:4px;padding:14px 16px 16px;border-top:2px solid rgba(var(--tone),.55)}
-.lnd-env-t{font-size:15.5px;font-weight:600;line-height:1.25}
-.lnd-env-s{font-size:13px;color:var(--text-dim);line-height:1.45}
-.lnd-env:hover{transform:translateY(-4px);border-color:rgba(var(--tone),.5);box-shadow:0 18px 44px rgba(var(--tone),.16)}
-.lnd-env:hover img{transform:scale(1.03)}
-.lnd-env:focus-visible{outline:2px solid var(--accent-ink);outline-offset:3px}
-
-/* Aparecer al bajar: sólo un pequeño desplazamiento, nunca desde
-   invisible (si el observador no salta, la tarjeta ya está ahí). */
-@media (prefers-reduced-motion:no-preference){
-  .lnd-env.in,.lnd-tpls.in{animation:lndRise .6s cubic-bezier(.22,.61,.36,1) both}
-  .lnd-env-grid .lnd-env:nth-child(2).in{animation-delay:.08s}
-  .lnd-env-grid .lnd-env:nth-child(3).in{animation-delay:.16s}
-}
-@keyframes lndRise{from{transform:translateY(16px)}to{transform:none}}
-
-/* ---------- Plantillas ---------- */
-.lnd-tpls{
-  display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;
-  margin-top:20px;padding:18px 20px;border-radius:16px;
-  background:var(--glass-2);border:1px solid var(--glass-border);box-shadow:var(--glass-specular);
-}
-.lnd-tpls-txt p{margin:4px 0 0;color:var(--text-dim);font-size:14px}
-.lnd-tpls-btn{
-  min-height:44px;padding:0 18px;border-radius:999px;cursor:pointer;
-  font:550 14px var(--sans);color:var(--accent-ink);
-  background:rgba(var(--accent-rgb),.14);border:1px solid rgba(var(--accent-rgb),.6);
-  transition:background .2s,transform .15s;
-}
-.lnd-tpls-btn:hover{background:rgba(var(--accent-rgb),.24);transform:translateY(-1px)}
-.lnd-tpls-btn:focus-visible{outline:2px solid var(--accent-ink);outline-offset:3px}
-
-/* ---------- Pie ---------- */
-.lnd-foot{
-  display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap;
-  margin-top:28px;padding-top:16px;border-top:1px solid var(--glass-border);
-  font-size:12px;color:var(--text-mute);text-align:center;
-}
-.lnd-foot a{display:inline-flex;align-items:center;min-height:40px;color:var(--text-dim);text-decoration:none}
-.lnd-foot a:hover{color:var(--accent-ink)}
-
-/* ---------- Pantallas estrechas: una columna, centrada ---------- */
-@media (max-width:900px){
-  .lnd-hero{grid-template-columns:minmax(0,1fr);gap:24px;min-height:0;padding-top:12px}
-  .lnd-copy{align-items:center;text-align:center}
-  .lnd-lead,.lnd-tag{margin-left:auto;margin-right:auto}
-  .lnd-lead-btn{text-align:center}
-  .lnd-ctas,.lnd-envtabs{justify-content:center}
-  .lnd-rot{align-items:center}
-  .lnd-guide-grid{grid-template-columns:minmax(0,1fr)}
-  .lnd-gfeats{grid-template-columns:minmax(0,1fr)}
-  .lnd-env-grid{grid-template-columns:minmax(0,1fr)}
-}
-@media (max-width:520px){
-  .lnd-page{padding:4px 16px 24px}
-  .lnd-mark{width:56px;height:56px}
-  .lnd-play{padding:13px 26px 13px 16px;font-size:16px}
-  .lnd-tpls{flex-direction:column;align-items:stretch;text-align:center}
-}
-
+/* ---------- Menú lateral (cajón de «Empezar») ---------- */
 /* ---------- Menú lateral izquierdo ---------- */
 .lnd-scrim{
   position:fixed;inset:0;z-index:40;
-  background:rgba(0,0,0,.5);
-  backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px);
+  background:rgba(0,0,0,.6);
   opacity:0;transition:opacity .28s;
 }
 .lnd-scrim.show{opacity:1}
@@ -400,7 +253,6 @@ body::before{
   background:var(--glass-solid);
   border-right:1px solid var(--glass-border);
   box-shadow:var(--glass-shadow);
-  backdrop-filter:blur(var(--blur-3));-webkit-backdrop-filter:blur(var(--blur-3));
   transform:translateX(-104%);
   transition:transform .32s cubic-bezier(.22,.61,.36,1);
   visibility:hidden;
@@ -518,55 +370,8 @@ body::before{
 .lnd-sub-label{font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--text-mute);padding:2px 0 2px 8px}
 .lnd-acc-body .lnd-item{padding:9px 12px;font-size:13.5px;background:transparent;border-color:transparent}
 .lnd-acc-body .lnd-item:hover{background:var(--glass-control);border-color:var(--glass-border)}
-/* ---------- Botón «Empecemos» (interactivo) ----------
-   Es el punto de arranque: abre la aplicación. Se usa un relleno de
-   acento translúcido con texto en `--accent-ink`, que es legible en los
-   seis temas (el acento puro no lo sería en los claros). */
-.lnd-start{
-  position:relative;overflow:hidden;
-  margin-top:10px;width:100%;
-  display:flex;align-items:center;justify-content:center;gap:10px;
-  padding:13px 16px;border-radius:12px;cursor:pointer;
-  font:500 15px var(--sans);
-  color:var(--accent-ink);
-  background:linear-gradient(180deg,rgba(var(--accent-rgb),.24),rgba(var(--accent-rgb),.10));
-  border:1px solid rgba(var(--accent-rgb),.5);
-  box-shadow:0 8px 22px rgba(var(--accent-rgb),.16), var(--glass-specular);
-  transition:transform .18s ease, box-shadow .25s ease, background .25s ease, border-color .2s ease;
-}
-.lnd-start-ico{width:18px;height:18px;flex:none;transition:transform .22s ease}
-.lnd-start:hover{
-  transform:translateY(-2px);
-  background:linear-gradient(180deg,rgba(var(--accent-rgb),.34),rgba(var(--accent-rgb),.16));
-  border-color:rgba(var(--accent-rgb),.78);
-  box-shadow:0 16px 34px rgba(var(--accent-rgb),.3), var(--glass-specular);
-}
-.lnd-start:hover .lnd-start-ico{transform:translateX(4px)}
-.lnd-start:active{transform:translateY(0) scale(.98)}
-.lnd-start:focus-visible{outline:2px solid var(--accent-ink);outline-offset:3px}
-/* Barrido de brillo al pasar el ratón. */
-.lnd-start::after{
-  content:'';position:absolute;top:0;bottom:0;left:0;width:40%;
-  background:linear-gradient(100deg,transparent,rgba(255,255,255,.45),transparent);
-  transform:translateX(-260%);pointer-events:none;
-}
-.lnd-start:hover::after{animation:lndShine .7s ease}
 
-/* ---------- Animaciones ----------
-   Todo el movimiento va bajo `prefers-reduced-motion` para no molestar a
-   quien lo tenga desactivado. */
-@media (prefers-reduced-motion: no-preference){
-  /* Los elementos del desplegable entran escalonados. */
-  .lnd-acc.open .lnd-acc-body > *{animation:lndItem .34s both}
-  .lnd-acc.open .lnd-acc-body > *:nth-child(1){animation-delay:.02s}
-  .lnd-acc.open .lnd-acc-body > *:nth-child(2){animation-delay:.07s}
-  .lnd-acc.open .lnd-acc-body > *:nth-child(3){animation-delay:.12s}
-  .lnd-acc.open .lnd-acc-body > *:nth-child(4){animation-delay:.17s}
-  .lnd-acc.open .lnd-acc-body > *:nth-child(5){animation-delay:.22s}
-}
-@keyframes lndItem{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:none}}
-@keyframes lndShine{to{transform:translateX(420%)}}
-
+/* ---------- Modales ---------- */
 /* ---------- Modales ---------- */
 /* El `display:flex` de abajo ganaría al `display:none` que el navegador
    da a [hidden], así que hay que reponerlo explícitamente: sin esto, el
@@ -606,50 +411,8 @@ body::before{
 .lnd-brandline svg{width:34px;height:34px;flex:none;filter:drop-shadow(0 0 10px rgba(var(--accent-rgb),calc(.5 * var(--glow,1))))}
 .lnd-brandline strong{font-size:16px;font-weight:600;letter-spacing:.02em}
 
-/* ---------- Modal «¿Qué es breadwire?»: recorrido por pasos ---------- */
-.lnd-card-wide{width:min(640px,100%)}
-.lnd-about-lead{margin-bottom:16px}
-/* Fila de botones de paso: cada uno enciende su panel. */
-.lnd-steps{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:14px}
-.lnd-step-btn{
-  display:flex;flex-direction:column;align-items:flex-start;gap:6px;
-  padding:10px 11px;border-radius:11px;cursor:pointer;text-align:left;
-  font:inherit;color:var(--text-dim);
-  background:var(--glass-control);border:1px solid var(--glass-border);
-  transition:background .2s,border-color .2s,color .2s,transform .15s;
-}
-.lnd-step-btn:hover{background:var(--glass-control-hi);border-color:var(--border-hi);transform:translateY(-1px)}
-.lnd-step-btn:focus-visible{outline:2px solid var(--accent-ink);outline-offset:2px}
-.lnd-step-n{
-  width:22px;height:22px;flex:none;border-radius:50%;
-  display:inline-flex;align-items:center;justify-content:center;
-  font:600 12px var(--mono);
-  background:var(--glass-control-hi);color:var(--text-mute);
-  border:1px solid var(--glass-border);
-  transition:background .2s,color .2s,border-color .2s;
-}
-.lnd-step-t{font-size:12.5px;font-weight:500;line-height:1.25}
-.lnd-step-btn.on{
-  color:var(--text);
-  background:linear-gradient(180deg,rgba(var(--accent-rgb),.18),rgba(var(--accent-rgb),.06));
-  border-color:rgba(var(--accent-rgb),.55);
-}
-.lnd-step-btn.on .lnd-step-n{
-  background:rgba(var(--accent-rgb),.9);color:#04121a;border-color:transparent;
-}
-/* Paneles: solo el activo se ve. */
-.lnd-panels{position:relative;min-height:186px}
-.lnd-panel{display:none}
-.lnd-panel.on{display:block;animation:lndPanel .3s ease both}
-@keyframes lndPanel{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-@media (prefers-reduced-motion:reduce){.lnd-panel.on{animation:none}}
-.lnd-panel h3{margin-top:0}
-.lnd-about-foot{margin-top:16px!important;padding-top:12px;border-top:1px solid var(--border);font-size:13px}
-kbd{
-  font-family:var(--mono);font-size:11.5px;padding:1px 6px;border-radius:5px;
-  background:var(--glass-control-hi);border:1px solid var(--glass-border);color:var(--text-dim);
-}
 
+/* ---------- Contacto: lista de correos ---------- */
 /* ---------- Lista de desarrolladores (con su correo) ---------- */
 .lnd-devs{list-style:none;padding-left:0;margin:0 0 4px}
 .lnd-devs li{
@@ -678,6 +441,8 @@ kbd{
   .lnd-steps{grid-template-columns:repeat(2,1fr)}
 }
 
+
+/* ---------- Selector de plantillas ---------- */
 /* ============================================================
    Plantillas de proyecto (plan 03 · R6)
    ------------------------------------------------------------
@@ -751,48 +516,20 @@ kbd{
 .tpl-empty{margin:8px 0;color:var(--text-mute);font-size:13px}
 .tpl-msg{margin:0 18px 16px;font-size:12px;color:var(--err);min-height:1em}
 
-/* ============================================================
-   Portada con tres entornos (26 oct, segunda versión)
-   ------------------------------------------------------------
-   Titular, resumen, escena y pastillas existen tres veces en el HTML
-   y se apilan en la misma celda; sólo se ve el del entorno activo
-   (`data-env` en #lndRot y #lndStageWrap, js/home-hero.js). Sin JS se
-   queda el Traductor, que es el que marca el HTML.
-   ============================================================ */
-.lnd-rot{display:flex;flex-direction:column;align-items:flex-start;gap:8px;margin-top:10px;min-width:0;width:100%}
-.lnd-lead-btn{
-  display:grid;margin:0;padding:0;border:0;background:none;color:inherit;font:inherit;
-  text-align:left;cursor:pointer;border-radius:10px;
-}
-.lnd-lead-btn:focus-visible{outline:2px solid var(--accent-ink);outline-offset:6px}
-.lnd-lead-btn .lnd-lead,.lnd-tags .lnd-tag{grid-area:1/1}
-.lnd-tags{display:grid}
-.lnd-lead-btn .lnd-lead,.lnd-tags .lnd-tag{
-  opacity:0;visibility:hidden;transform:translateY(8px);
-  transition:opacity .45s ease,transform .45s cubic-bezier(.22,.61,.36,1),visibility 0s .45s;
-}
-.lnd-rot[data-env="traductor"] [data-env="traductor"],
-.lnd-rot[data-env="digital"] [data-env="digital"],
-.lnd-rot[data-env="simulador"] [data-env="simulador"]{
-  opacity:1;visibility:visible;transform:none;
-  transition:opacity .45s ease .12s,transform .45s cubic-bezier(.22,.61,.36,1) .12s,visibility 0s;
-}
-.lnd-lead-btn:hover .lnd-lead{text-decoration:underline;text-decoration-color:rgba(var(--accent-rgb),.5);text-underline-offset:6px;text-decoration-thickness:2px}
 
-/* Pestañas de entorno, bajo el resumen */
-.lnd-envtabs{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
-.lnd-envtabs button{
-  min-height:40px;padding:0 15px;border-radius:999px;cursor:pointer;
-  font:550 13px var(--sans);color:var(--text-dim);
-  background:var(--glass-control);border:1px solid var(--glass-border);
-  transition:color .2s,border-color .2s,background .2s;
+/* ---------- Plantillas: etiqueta de entorno ---------- */
+/* Plantillas de los tres entornos: filtro y etiqueta de entorno */
+.tpl-envbar{padding-top:10px}
+.tpl-envbar[hidden]{display:none}
+.tpl-env{
+  font:600 10px var(--mono);letter-spacing:.06em;text-transform:uppercase;
+  padding:2px 7px;border-radius:999px;border:1px solid currentColor;
 }
-.lnd-envtabs button:hover{color:var(--text);border-color:var(--border-hi)}
-.lnd-envtabs button[aria-selected="true"]{color:var(--accent-ink);border-color:rgba(var(--accent-rgb),.6);background:rgba(var(--accent-rgb),.14)}
-.lnd-envtabs button:focus-visible{outline:2px solid var(--accent-ink);outline-offset:2px}
-.lnd-envtabs button[data-env="digital"][aria-selected="true"]{color:var(--ok);border-color:rgba(var(--ok-rgb),.6);background:rgba(var(--ok-rgb),.14)}
-.lnd-envtabs button[data-env="simulador"][aria-selected="true"]{color:var(--warn);border-color:rgba(var(--warn-rgb),.6);background:rgba(var(--warn-rgb),.14)}
+.tpl-env-traductor{color:var(--accent-ink)}
+.tpl-env-digital{color:var(--ok)}
+.tpl-env-simulador{color:var(--warn)}
 
+/* ---------- Escenas apiladas, Digital y Simulador ---------- */
 /* Escenas apiladas */
 .lnd-scenes{display:grid}
 .lnd-scenes .lnd-scene{grid-area:1/1;opacity:0;visibility:hidden;transition:opacity .5s,visibility 0s .5s}
@@ -840,6 +577,8 @@ kbd{
   .lnd-stage.on2 .ls-flow-sch{animation:lsFlow 1.4s linear infinite}
 }
 
+
+/* ---------- La mascota ---------- */
 /* ============================================================
    La mascota: el pan con ojos binarios. Arriba a la derecha de la
    escena, de pie sobre la placa.
@@ -933,12 +672,8 @@ html[data-theme="workbuddy"] .lnd-mascot.gag .mc-face{display:inline}
 /* Poses según el paso de la escena */
 [data-step="0"] > .lnd-mascot,[data-step="1"] > .lnd-mascot,[data-step="2"] > .lnd-mascot,
 [data-step="3"] > .lnd-mascot,[data-step="4"] > .lnd-mascot{--ex:-2.5px}
-[data-step="0"] > .lnd-mascot .mc-body,
-[data-step="1"] > .lnd-mascot .mc-body{transform:translateX(-3px) rotate(-6deg)}
 [data-step="1"] > .lnd-mascot .mc-arm-l{transform:rotate(28deg)}
-[data-step="2"] > .lnd-mascot .mc-body{transform:translateY(-10px)}
 [data-step="3"] > .lnd-mascot .mc-arm-l{transform:rotate(38deg)}
-[data-step="3"] > .lnd-mascot .mc-body{transform:rotate(-4deg)}
 [data-step="4"] > .lnd-mascot .mc-arm-l{transform:rotate(58deg)}
 [data-step="4"] > .lnd-mascot .mc-arm-r{transform:rotate(-58deg)}
 [data-step="5"] > .lnd-mascot .mc-arm-l{transform:rotate(80deg)}
@@ -948,10 +683,6 @@ html[data-theme="workbuddy"] .lnd-mascot.gag .mc-face{display:inline}
 [data-step="5"] > .lnd-mascot .mc-led{fill:var(--mc-led-on)}
 
 @media (prefers-reduced-motion:no-preference){
-  .lnd-mascot svg{animation:mcBob 3.2s ease-in-out infinite}
-  .lnd-mascot .mc-shadow{animation:mcShadow 3.2s ease-in-out infinite}
-  [data-step="5"] > .lnd-mascot svg{animation:mcJoy .8s ease-in-out infinite}
-  [data-step="5"] > .lnd-mascot .mc-shadow{animation:mcShadow .8s ease-in-out infinite}
   [data-step="5"] > .lnd-mascot .mc-spark path{animation:mcSpark 1.6s ease-out infinite}
   [data-step="5"] > .lnd-mascot .mc-spark path:nth-child(2){animation-delay:.5s}
   [data-step="5"] > .lnd-mascot .mc-spark path:nth-child(3){animation-delay:1s}
@@ -961,9 +692,7 @@ html[data-theme="workbuddy"] .lnd-mascot.gag .mc-face{display:inline}
   [data-step="5"] > .lnd-mascot .mc-eyes-a{animation:none}
   .lnd-mascot.wave .mc-arm-r{animation:mcWave .42s ease-in-out 3}
   .lnd-mascot.hop svg{animation:mcHop .6s cubic-bezier(.3,.7,.4,1)}
-  .lnd-mascot:hover .mc-body{transform:rotate(-5deg) scale(1.03)}
   .lnd-mascot .mc-claude-spark{transform-box:fill-box;transform-origin:center;animation:mcSpin 6s linear infinite}
-  .lnd-mascot.gag svg{animation:mcSwag 1.1s ease-in-out infinite}
   .lnd-mascot.gag .mc-gun-glint{animation:mcGlint 1.4s ease-in-out infinite}
   .lnd-mascot.gag .mc-gun-led-a{animation:mcLed .5s steps(2) infinite}
   .lnd-mascot.gag .mc-gun-led-b{animation:mcLed .5s .25s steps(2) infinite}
@@ -982,11 +711,8 @@ html[data-theme="workbuddy"] .lnd-mascot.gag .mc-face{display:inline}
 .lnd-mascot .mc-fx{opacity:0;pointer-events:none}
 .lnd-mascot .mc-bolts{fill:#ffe14d;stroke:#fff8c4;stroke-width:.6}
 .lnd-mascot .mc-smoke{fill:#9aa0a8}
-.lnd-mascot .mc-hearts{fill:#ff5c8a}
 .lnd-mascot .mc-idea{fill:var(--mc-eye);font:700 9px var(--mono)}
-.lnd-mascot .mc-blush{fill:#ff7a9a;opacity:0;transition:opacity .4s}
 .lnd-mascot .mc-shell,.lnd-mascot .mc-crumbs circle{transition:fill .5s,stroke .3s}
-[data-step="5"] > .lnd-mascot .mc-blush{opacity:.55}
 .lnd-mascot.zap :is(.mc-eyes-a,.mc-eyes-b),.lnd-mascot.burn :is(.mc-eyes-a,.mc-eyes-b){opacity:0;animation:none}
 .lnd-mascot.zap .mc-eyes-x{opacity:1}
 .lnd-mascot.burn .mc-eyes-o{opacity:1}
@@ -1007,8 +733,6 @@ html[data-theme="workbuddy"] .lnd-mascot.gag .mc-face{display:inline}
   .lnd-mascot.burn svg{animation:mcDaze 1.3s ease-in-out infinite}
   .lnd-mascot.crazy .mc-face{animation:mcDizzy .5s ease-in-out infinite}
   .lnd-mascot.think .mc-bulb{animation:mcBulb 1.2s ease-in-out infinite}
-  [data-step="5"] > .lnd-mascot .mc-hearts{animation:mcHearts 2.4s ease-out infinite}
-  [data-step="5"] > .lnd-mascot .mc-hearts path:last-child{animation:inherit;animation-delay:.6s}
 }
 @keyframes mcZap{0%{transform:translate(-2px,1px)}50%{transform:translate(2px,-1px)}100%{transform:translate(-1px,-2px)}}
 @keyframes mcFlick{50%{opacity:.15}}
@@ -1016,16 +740,11 @@ html[data-theme="workbuddy"] .lnd-mascot.gag .mc-face{display:inline}
 @keyframes mcDaze{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
 @keyframes mcDizzy{0%,100%{transform:translate(var(--ex),var(--ey)) rotate(-8deg)}50%{transform:translate(var(--ex),var(--ey)) rotate(8deg)}}
 @keyframes mcBulb{0%,100%{opacity:.75}50%{opacity:1}}
-@keyframes mcHearts{0%{opacity:0;transform:translateY(8px)}25%{opacity:1}100%{opacity:0;transform:translateY(-16px)}}
-@keyframes mcBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
-@keyframes mcShadow{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(.85);opacity:.7}}
-@keyframes mcJoy{0%,100%{transform:translateY(0) rotate(0)}30%{transform:translateY(-9px) rotate(-3deg)}60%{transform:translateY(-4px) rotate(3deg)}}
 @keyframes mcHop{0%{transform:translateY(0) scale(1,1)}20%{transform:translateY(2px) scale(1.08,.9)}50%{transform:translateY(-18px) scale(.94,1.08) rotate(-6deg)}80%{transform:translateY(0) scale(1.06,.94)}100%{transform:none}}
 @keyframes mcBlink{0%,94%,100%{opacity:1}96%{opacity:0}}
 @keyframes mcWave{0%,100%{transform:rotate(-70deg)}50%{transform:rotate(-115deg)}}
 @keyframes mcSpark{0%{opacity:0;transform:scale(.2) rotate(0)}30%{opacity:1;transform:scale(1.1) rotate(45deg)}100%{opacity:0;transform:scale(.4) rotate(90deg)}}
 @keyframes mcSpin{to{transform:rotate(360deg)}}
-@keyframes mcSwag{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(3deg) translateY(-3px)}}
 @keyframes mcGlint{0%,60%,100%{opacity:0;transform:scale(.3)}75%{opacity:1;transform:scale(1.3)}}
 @keyframes mcLed{50%{opacity:.25}}
 @keyframes mcHat{from{transform:translateY(-26px) rotate(-12deg);opacity:0}to{transform:none;opacity:1}}
@@ -1043,193 +762,8 @@ html[data-theme="workbuddy"] .lnd-mascot.gag .mc-face{display:inline}
   .lnd-bubble{animation:lndPop .25s ease both}
 }
 
-/* ============================================================
-   Guía de entornos: la tarjeta abre su explicación aquí debajo; el
-   botón de la guía es el que lleva al entorno.
-   ============================================================ */
-.lnd-sub{margin:6px 0 0;color:var(--text-dim);font-size:14px}
-.lnd-env{cursor:pointer}
-.lnd-env-more{
-  display:inline-flex;align-items:center;gap:6px;margin-top:6px;
-  font:600 12.5px var(--sans);color:rgb(var(--tone));
-}
-.lnd-env-more::after{content:"";width:7px;height:7px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg) translateY(-2px);transition:transform .25s}
-.lnd-env.is-open{border-color:rgba(var(--tone),.75);box-shadow:0 0 0 3px rgba(var(--tone),.18)}
-.lnd-env.is-open .lnd-env-more::after{transform:rotate(-135deg) translateY(-2px)}
 
-.lnd-guide{
-  position:relative;margin-top:16px;padding:48px 24px 20px;border-radius:16px;
-  background:var(--glass-2);border:1px solid var(--glass-border);box-shadow:var(--glass-specular);
-}
-.lnd-guide[hidden]{display:none}
-@media (prefers-reduced-motion:no-preference){
-  .lnd-guide:not([hidden]){animation:lndPanel .3s ease both}
-}
-.lnd-guide-x{position:absolute;top:12px;right:12px}
-.lnd-guide-env h3{margin:0 40px 8px 0;font-size:18px;font-weight:600;color:var(--text)}
-.lnd-guide-env p{margin:0 0 10px;font-size:14.5px;line-height:1.6;color:var(--text-dim);max-width:78ch}
-/* Guía interactiva: texto y pasos a la izquierda, capturas reales a la
-   derecha. Los pasos avanzan solos (barra de progreso) y se pueden
-   pulsar; pasar el ratón por la captura la detiene. */
-.lnd-guide-grid{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.15fr);gap:24px;align-items:start}
-.lnd-guide-h{margin:14px 0 8px;font:600 11.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--text-mute)}
-.lnd-gsteps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
-.lnd-gsteps button{
-  display:flex;align-items:flex-start;gap:12px;width:100%;padding:10px 12px;border-radius:12px;cursor:pointer;
-  text-align:left;font:inherit;color:var(--text-dim);background:transparent;border:1px solid transparent;
-  transition:background .25s,border-color .25s,color .25s,transform .2s;
-}
-.lnd-gsteps button:hover{background:var(--glass-control);transform:translateX(2px)}
-.lnd-gsteps button[aria-selected="true"]{color:var(--text);background:rgba(var(--accent-rgb),.10);border-color:rgba(var(--accent-rgb),.45)}
-.lnd-gsteps button:focus-visible{outline:2px solid var(--accent-ink);outline-offset:2px}
-.lnd-gn{
-  flex:none;width:28px;height:28px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;
-  font:700 13px var(--mono);color:var(--text-mute);border:1.5px solid var(--glass-border-hi);transition:all .25s;
-}
-.lnd-gsteps button[aria-selected="true"] .lnd-gn{color:var(--on-accent,#fff);background:var(--accent);border-color:var(--accent)}
-.lnd-gt{display:flex;flex-direction:column;gap:2px;min-width:0}
-.lnd-gt b{font-size:14.5px;font-weight:600;color:inherit}
-.lnd-gt small{font-size:13px;line-height:1.45;color:var(--text-dim)}
-.lnd-gshots{
-  margin:0;position:relative;border-radius:14px;overflow:hidden;
-  background:var(--bg2);border:1px solid var(--glass-border-hi);
-  box-shadow:0 22px 50px rgba(0,0,0,.28);
-}
-.lnd-gchrome{display:flex;align-items:center;gap:6px;padding:8px 12px;background:var(--glass-3);border-bottom:1px solid var(--glass-border)}
-.lnd-gchrome i{width:9px;height:9px;border-radius:50%;background:#ff5f57}
-.lnd-gchrome i:nth-child(2){background:#febc2e}
-.lnd-gchrome i:nth-child(3){background:#28c840}
-.lnd-gchrome span{margin-left:10px;padding:2px 12px;border-radius:999px;font:500 11px var(--mono);color:var(--text-mute);background:var(--glass-control)}
-.lnd-gimgs{position:relative;aspect-ratio:5/3;overflow:hidden}
-.lnd-gimgs img{
-  position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top left;
-  opacity:0;transform:scale(1.06);transition:opacity .6s ease,transform 4.8s ease-out;
-}
-.lnd-gimgs img.on{opacity:1;transform:scale(1)}
-.lnd-gbar{height:3px;background:var(--glass-control)}
-.lnd-gbar span{display:block;height:100%;width:0;background:var(--accent)}
-.lnd-gshots.run .lnd-gbar span{animation:lndGbar var(--gdur,5s) linear forwards}
-.lnd-gshots:hover .lnd-gbar span{animation-play-state:paused}
-@keyframes lndGbar{to{width:100%}}
-.lnd-gfeats{list-style:none;margin:16px 0 12px;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.lnd-gfeats li{
-  position:relative;padding:9px 12px 9px 32px;border-radius:10px;font-size:13.5px;line-height:1.45;color:var(--text-dim);
-  background:var(--glass-control);border:1px solid var(--glass-border);
-}
-.lnd-gfeats li::before{
-  content:"";position:absolute;left:12px;top:14px;width:9px;height:9px;border-radius:2px;
-  background:var(--accent);box-shadow:0 0 0 3px rgba(var(--accent-rgb),.18);
-}
-@media (prefers-reduced-motion:no-preference){
-  .lnd-guide-env:not([hidden]) .lnd-guide-text{animation:lndSlideR .45s cubic-bezier(.22,.61,.36,1) both}
-  .lnd-guide-env:not([hidden]) .lnd-gshots{animation:lndSlideL .5s .06s cubic-bezier(.22,.61,.36,1) both}
-  .lnd-guide-env:not([hidden]) .lnd-gfeats li{animation:lndPop .4s cubic-bezier(.34,1.56,.64,1) both}
-  .lnd-guide-env:not([hidden]) .lnd-gfeats li:nth-child(2){animation-delay:.06s}
-  .lnd-guide-env:not([hidden]) .lnd-gfeats li:nth-child(3){animation-delay:.12s}
-  .lnd-guide-env:not([hidden]) .lnd-gfeats li:nth-child(4){animation-delay:.18s}
-}
-@keyframes lndSlideR{from{transform:translateX(-14px)}to{transform:none}}
-@keyframes lndSlideL{from{transform:translateX(14px)}to{transform:none}}
-@media (prefers-reduced-motion:reduce){.lnd-gimgs img{transition:none;transform:none}}
-.lnd-guide-start{
-  padding:10px 12px;border-radius:10px;border-left:3px solid var(--accent);
-  background:rgba(var(--accent-rgb),.08);color:var(--text) !important;
-}
-.lnd-guide-acts{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:6px}
-.lnd-guide-go{
-  display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 20px;border-radius:999px;
-  font:600 14.5px var(--sans);text-decoration:none;color:var(--on-accent,#fff);background:var(--accent);
-  transition:transform .15s,filter .2s;
-}
-.lnd-guide-go:hover{transform:translateY(-1px);filter:brightness(1.08)}
-.lnd-guide-alt{
-  display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:999px;
-  font:550 14px var(--sans);text-decoration:none;color:var(--text);
-  border:1px solid var(--glass-border);background:var(--glass-control);
-}
-.lnd-guide-alt:hover{border-color:rgba(var(--accent-rgb),.55)}
-.lnd-guide-go:focus-visible,.lnd-guide-alt:focus-visible{outline:2px solid var(--accent-ink);outline-offset:3px}
-.lnd-guide[data-env="digital"] .lnd-guide-start{border-left-color:var(--ok);background:rgba(var(--ok-rgb),.08)}
-.lnd-guide[data-env="simulador"] .lnd-guide-start{border-left-color:var(--warn);background:rgba(var(--warn-rgb),.08)}
-
-@media (max-width:900px){
-  .lnd-stage-wrap{padding-top:84px}
-  .lnd-mascot{width:122px;height:122px;right:2%}
-}
-@media (max-width:520px){
-  .lnd-stage-wrap{padding-top:70px}
-  .lnd-mascot{width:100px;height:100px}
-  .lnd-bubble{max-width:180px;font-size:12px}
-  .lnd-guide{padding:18px 16px}
-}
-
-/* Plantillas de los tres entornos: filtro y etiqueta de entorno */
-.tpl-envbar{padding-top:10px}
-.tpl-envbar[hidden]{display:none}
-.tpl-env{
-  font:600 10px var(--mono);letter-spacing:.06em;text-transform:uppercase;
-  padding:2px 7px;border-radius:999px;border:1px solid currentColor;
-}
-.tpl-env-traductor{color:var(--accent-ink)}
-.tpl-env-digital{color:var(--ok)}
-.tpl-env-simulador{color:var(--warn)}
-
-/* ---------- Movimiento de la página (26 oct) ----------
-   Todo con transform/opacity: el compositor lo mueve sin repintar. */
-.lnd-scenes{transition:transform .5s cubic-bezier(.22,.61,.36,1);will-change:transform}
-.lnd-try svg{transition:transform .5s cubic-bezier(.34,1.56,.64,1)}
-.lnd-try:hover svg{transform:rotate(-20deg) scale(1.12)}
-@media (prefers-reduced-motion:no-preference){
-  .lnd-h2.in,.lnd-sub.in{animation:lndRise .6s cubic-bezier(.22,.61,.36,1) both}
-  .lnd-sub.in{animation-delay:.08s}
-  .lnd-steps-bar li.now{animation:lndNow 1.6s ease-in-out infinite}
-  html.lnd-hero-off .lnd-steps-bar li.now{animation-play-state:paused}
-}
-@keyframes lndNow{0%,100%{box-shadow:0 0 0 3px rgba(var(--accent-rgb),.18)}50%{box-shadow:0 0 0 6px rgba(var(--accent-rgb),.06)}}
-@media (prefers-reduced-motion:reduce){.lnd-scenes{transition:none}}
-
-/* ---------- Cuarto entorno: Análisis de circuitos ---------- */
-.lnd-env-circ{--tone:var(--circ-rgb)}
-@media (max-width:1180px){.lnd-env-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-/* Su color es el violeta: cada entorno tiene el suyo (Traductor el del
-   tema, Digital verde, Simulador ámbar, Análisis violeta). */
-:root{--circ:#a78bfa;--circ-rgb:167,139,250}
-html:is([data-theme="light"],[data-theme="sepia"],[data-theme="ivory"],[data-theme="deepseek"],[data-theme="workbuddy"],[data-theme="custom-light"]){--circ:#6d4fd8;--circ-rgb:109,79,216}
-.lnd-item-circ{
-  flex-direction:row;align-items:center;gap:12px;
-  border-color:rgba(var(--circ-rgb),.28);
-  background:linear-gradient(180deg,rgba(var(--circ-rgb),.10),rgba(var(--circ-rgb),.03));
-}
-.lnd-item-circ:hover{border-color:rgba(var(--circ-rgb),.55)}
-.lnd-item-circ .lnd-ico{
-  width:34px;height:34px;flex:none;border-radius:9px;
-  display:inline-flex;align-items:center;justify-content:center;
-  color:var(--circ);background:rgba(var(--circ-rgb),.14);
-}
-.lnd-item-circ .lnd-ico svg{width:20px;height:20px;display:block}
-.lnd-item-circ .lnd-item-txt{flex:1}
-.circ-beta{
-  font:600 9px var(--mono);letter-spacing:.13em;text-transform:uppercase;
-  padding:2px 6px;margin-left:5px;border-radius:4px;vertical-align:2px;
-  color:var(--circ);border:1px solid rgba(var(--circ-rgb),.45);
-  background:rgba(var(--circ-rgb),.12);
-}
-
-/* Las cuatro tarjetas, iguales: misma altura, el título en una línea con
-   su etiqueta y «Qué es y cómo se usa» siempre abajo. */
-.lnd-env-txt{flex:1}
-.lnd-env-t{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
-.lnd-env-t :is(.lnd-beta,.dig-beta,.circ-beta){margin-left:0;vertical-align:0}
-.lnd-env-more{margin-top:auto;padding-top:8px}
-.lnd-envtabs button[data-env="circuitos"][aria-selected="true"]{color:var(--circ);border-color:rgba(var(--circ-rgb),.6);background:rgba(var(--circ-rgb),.14)}
-[data-env="circuitos"] .lnd-steps-bar span[data-env="circuitos"]{display:inline}
-.lnd-rot[data-env="circuitos"] [data-env="circuitos"]{
-  opacity:1;visibility:visible;transform:none;
-  transition:opacity .45s ease .12s,transform .45s cubic-bezier(.22,.61,.36,1) .12s,visibility 0s;
-}
-.lnd-guide[data-env="circuitos"] .lnd-guide-start{border-left-color:var(--circ);background:rgba(var(--circ-rgb),.08)}
-.tpl-env-circuitos{color:var(--circ)}
-
+/* ---------- Escena de Análisis: fasores ---------- */
 /* Escena: el plano de fasores */
 .lnd-stage .ls-z{fill:#c9d6ee;font:600 12px var(--mono)}
 .lnd-stage .ls-z-s{font-size:8px;baseline-shift:sub}
@@ -1252,6 +786,8 @@ html:is([data-theme="light"],[data-theme="sepia"],[data-theme="ivory"],[data-the
 .lnd-stage.on4 .ls-heads{opacity:1}
 .lnd-stage .ls-res{font-size:13px}
 
+
+/* ---------- La mascota: aventuras, grieta y mar binario ---------- */
 /* ============================================================
    Más vida para la mascota (26 oct)
    ------------------------------------------------------------
@@ -1369,49 +905,884 @@ html:is([data-theme="light"],[data-theme="sepia"],[data-theme="ivory"],[data-the
 @keyframes seaWave{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 @keyframes seaBubble{0%{transform:translateY(0);opacity:0}15%{opacity:1}100%{transform:translateY(-260px) translateX(12px);opacity:0}}
 
-/* ---------- Para colegios y docentes (C-03) ---------- */
-.lnd-school{
-  margin-top:20px;padding:20px 22px;border-radius:16px;
-  background:var(--glass-2);border:1px solid var(--glass-border);box-shadow:var(--glass-specular);
-}
-.lnd-school-grid{list-style:none;margin:14px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.lnd-school-grid li{
-  position:relative;display:flex;flex-direction:column;gap:3px;padding:12px 14px 12px 40px;border-radius:12px;
-  background:var(--glass-control);border:1px solid var(--glass-border);
-}
-.lnd-school-grid li::before{
-  content:"✓";position:absolute;left:13px;top:11px;width:18px;height:18px;border-radius:50%;
-  display:grid;place-items:center;font:800 11px var(--sans);
-  color:var(--on-accent,#0b1a33);background:var(--ok);
-}
-.lnd-school-grid b{font-size:14px;color:var(--text)}
-.lnd-school-grid span{font-size:13px;line-height:1.5;color:var(--text-dim)}
-.lnd-school-foot{margin:12px 0 0;font-size:12.5px;color:var(--text-mute)}
-.lnd-school-foot a{display:inline-flex;align-items:center;min-height:40px;color:var(--accent-ink);text-decoration:none;text-decoration-line:underline;text-decoration-color:rgba(var(--accent-rgb),.45);text-underline-offset:3px}
-@media (max-width:900px){.lnd-school-grid{grid-template-columns:minmax(0,1fr)}}
-@media (prefers-reduced-motion:no-preference){.lnd-school.in{animation:lndRise .6s cubic-bezier(.22,.61,.36,1) both}}
 
-/* ---------- Lecciones guiadas (plan 06 · N-13) ----------
-   La tarjeta de la portada. Los estilos de la barra de los entornos están
-   en `css/shell.css`: esta hoja no se carga fuera de la portada. */
-#lecciones{display:flex;flex-wrap:wrap;gap:14px}
-.bw-les-list{display:flex;flex-wrap:wrap;gap:12px;flex:1 1 100%}
-.bw-les-card{
-  flex:1 1 260px;max-width:360px;display:flex;flex-direction:column;gap:4px;
-  padding:14px 16px;border-radius:14px;
-  background:var(--glass-control);border:1px solid var(--glass-border);
-  box-shadow:var(--glass-specular);
+/* ---------- Fondo sólido, cuenta, mascota tranquila, sentada, aparcada y vista previa ---------- */
+/* ---------- Fondo sólido (tuerca → Animación del fondo) ---------- */
+html[data-bg="solid"] body::before,
+html[data-bg="solid"] .lnd-bg,
+html[data-bg="solid"] .lnd-spot{display:none}
+.lnd-bg.ready{opacity:1}
+
+/* ---------- La cuenta en la cabecera ---------- */
+.lnd-ic-av{display:none}
+.lnd-ic-enter.is-user .lnd-ic-av{
+  display:grid;place-items:center;width:26px;height:26px;margin-left:-4px;border-radius:50%;flex:none;
+  font:700 12px var(--sans);color:var(--on-accent,#0b1a33);background:var(--accent) center/cover no-repeat;
 }
-.bw-les-card.done{border-color:var(--ok)}
-.bw-les-title{margin:0;font:600 15px var(--sans);color:var(--text);line-height:1.3}
-.bw-les-meta{margin:0;font:500 11.5px var(--mono);color:var(--text-mute)}
-.bw-les-prog{margin:2px 0 10px;font:600 11.5px var(--sans);color:var(--accent-ink)}
-/* El botón se pinta aquí y no con `sim-tool`: en la portada no se carga la
-   hoja del simulador, así que salía como un enlace pelado. */
+.lnd-ic-enter.is-user svg{display:none}
+@media (prefers-reduced-motion:no-preference){
+  .lnd-ic-enter.lnd-ic-in{animation:lndIcIn .35s cubic-bezier(.34,1.56,.64,1) both}
+}
+@keyframes lndIcIn{from{opacity:0;transform:translateY(-6px) scale(.92)}to{opacity:1;transform:none}}
+
+/* ---------- La mascota, quieta ----------
+   El cuerpo no se mece: sólo se mueve en sus animaciones (jetpack,
+   buceo, baile, calambre…). En la escena levanta los brazos y cambia
+   los ojos con cada paso, nada más. */
+.lnd-mascot{touch-action:manipulation;-webkit-tap-highlight-color:transparent;
+  transition:transform 1.4s cubic-bezier(.45,.05,.3,1)}
+/* A veces sale sin accesorio: sólo el pan. */
+.lnd-mascot.bare:not(.gag) .mc-acc{display:none}
+html[data-theme="workbuddy"] .lnd-mascot.bare .mc-face{display:inline}
+
+/* Lo nuevo de electrónica: oculto hasta su animación. */
+.lnd-mascot .mc-iron{display:none}
+.lnd-mascot :is(.mc-eyes-w,.mc-eyes-ex){opacity:0}
+.lnd-mascot .mc-meter-v{fill:#1d2a12;font:700 8px var(--mono);text-anchor:middle}
+.lnd-mascot .mc-batt-lvl{transform-box:fill-box;transform-origin:0 50%;transform:scaleX(.08)}
+.lnd-mascot .mc-scope-wave{stroke-dasharray:1 1;stroke-dashoffset:1}
+.lnd-mascot :is(.mc-iron-smoke circle,.mc-iron-hot){transform-box:fill-box;transform-origin:center}
+
+.lnd-mascot.charge .mc-batt,.lnd-mascot.scope .mc-scope,.lnd-mascot.meter .mc-meter,.lnd-mascot.short .mc-short{opacity:1}
+.lnd-mascot.solder .mc-iron{display:inline}
+.lnd-stage-wrap .lnd-mascot.solder .mc-arm-r{transform:rotate(38deg)}
+.lnd-mascot.solder{--ey:2px;--ex:1px}
+.lnd-stage-wrap .lnd-mascot.meter .mc-arm-l{transform:rotate(-20deg)}
+.lnd-mascot.meter{--ex:-2.5px;--ey:1.5px}
+.lnd-stage-wrap .lnd-mascot:is(.count,.charge,.solder,.meter) .mc-eyes-a{opacity:1;animation:none}
+.lnd-stage-wrap .lnd-mascot:is(.count,.charge,.solder,.meter) .mc-eyes-b{opacity:0}
+.lnd-stage-wrap .lnd-mascot.scope :is(.mc-eyes-a,.mc-eyes-b),
+.lnd-stage-wrap .lnd-mascot.short :is(.mc-eyes-a,.mc-eyes-b){opacity:0;animation:none}
+.lnd-mascot.scope .mc-eyes-w,.lnd-mascot.short .mc-eyes-ex{opacity:1}
+.lnd-mascot.count .mc-led{fill:var(--mc-led-on)}
+.lnd-stage-wrap .lnd-mascot.scope .mc-arm-l{transform:rotate(70deg)}
+.lnd-stage-wrap .lnd-mascot.charge .mc-arm-r{transform:rotate(-70deg)}
+.lnd-stage-wrap .lnd-mascot:is(.count,.charge,.solder,.meter,.scope,.short) .mc-spark{display:none}
+@media (prefers-reduced-motion:no-preference){
+  .lnd-mascot.count .mc-led{animation:mcLed .38s steps(2) infinite}
+  .lnd-mascot.charge .mc-batt-lvl{animation:mcCharge 2.6s cubic-bezier(.4,0,.2,1) forwards}
+  .lnd-mascot.charge .mc-batt path{animation:mcLed .5s steps(2) infinite}
+  .lnd-mascot.scope .mc-scope-wave{animation:mcTrace 1.2s linear infinite}
+  .lnd-mascot.solder .mc-iron-hot{animation:mcHot .5s ease-in-out infinite alternate}
+  .lnd-mascot.solder .mc-iron-smoke circle{animation:mcSmoke 1.4s ease-out infinite}
+  .lnd-mascot.solder .mc-iron-smoke circle:nth-child(2){animation-delay:.45s}
+  .lnd-mascot.solder .mc-iron-smoke circle:nth-child(3){animation-delay:.9s}
+  .lnd-mascot.short svg{animation:mcZap .09s steps(2) infinite}
+  .lnd-mascot.short .mc-short{animation:mcFlick .12s steps(2) infinite}
+  .lnd-mascot.short .mc-led{animation:mcDisco .24s steps(1) infinite}
+  .lnd-mascot :is(.mc-batt,.mc-scope,.mc-meter){transform-box:fill-box;transform-origin:50% 100%}
+  .lnd-mascot.charge .mc-batt,.lnd-mascot.scope .mc-scope,.lnd-mascot.meter .mc-meter{animation:mcRise .35s cubic-bezier(.34,1.56,.64,1) both}
+}
+@keyframes mcCharge{
+  0%{transform:scaleX(.08);fill:#e5484d}
+  45%{fill:#facc15}
+  85%,100%{transform:scaleX(1);fill:#4ade80}
+}
+@keyframes mcTrace{from{stroke-dashoffset:1}to{stroke-dashoffset:-1}}
+@keyframes mcHot{from{fill:#ff8a1f;transform:scale(.8)}to{fill:#fff1a8;transform:scale(1.25)}}
+@keyframes mcRise{from{opacity:0;transform:translateY(6px) scale(.85)}to{opacity:1;transform:none}}
+
+/* ---------- Sentada encima de la placa ----------
+   js/home-hero.js calcula el sitio (--sx, --sy) y la mueve con una
+   transición; mientras va, anda; sentada, balancea los pies despacio y
+   al rato se duerme. */
+.lnd-mascot.sit{transform:translate(var(--sx,0),var(--sy,0))}
+.lnd-mascot.sit .mc-shadow{opacity:0;transition:opacity .4s}
+.lnd-stage-wrap .lnd-mascot.seated .mc-arm-l{transform:rotate(16deg)}
+.lnd-stage-wrap .lnd-mascot.seated .mc-arm-r{transform:rotate(-16deg)}
+.lnd-stage-wrap .lnd-mascot.seated .mc-eyes-a{opacity:1}
+.lnd-stage-wrap .lnd-mascot.seated .mc-eyes-b{opacity:0}
+.lnd-stage-wrap .lnd-mascot.seated .mc-spark{display:none}
+.lnd-stage-wrap .lnd-mascot.nap :is(.mc-eyes-a,.mc-eyes-b){opacity:0;animation:none}
+.lnd-stage-wrap .lnd-mascot.nap .mc-eyes-o{opacity:1}
+@media (prefers-reduced-motion:no-preference){
+  .lnd-mascot.moving .mc-leg-l{animation:mcStep .3s ease-in-out infinite alternate}
+  .lnd-mascot.moving .mc-leg-r{animation:mcStep .3s ease-in-out infinite alternate-reverse}
+  .lnd-mascot.seated .mc-leg-l{animation:mcDangle 2.6s ease-in-out infinite alternate}
+  .lnd-mascot.seated .mc-leg-r{animation:mcDangle 2.6s .9s ease-in-out infinite alternate-reverse}
+  .lnd-stage-wrap .lnd-mascot.seated:not(.nap) .mc-eyes-a{animation:mcBlink 6s 1s infinite}
+  .lnd-mascot.nap .mc-leg{animation:none}
+}
+@keyframes mcDangle{from{transform:rotate(-9deg)}to{transform:rotate(11deg)}}
+@media (prefers-reduced-motion:reduce){.lnd-mascot{transition:none}}
+
+/* ---------- Aparcada al bajar por la página ----------
+   Pequeña, abajo a la izquierda (abajo a la derecha está el aviso de la
+   nube) y tranquila: parpadea y mira, nada más. */
+.lnd-stage-wrap .lnd-mascot.docked{
+  position:fixed;top:auto;right:auto;left:14px;bottom:14px;z-index:30;
+  width:96px;height:96px;transform:none;transition:none;
+  background:radial-gradient(closest-side,rgba(var(--accent-rgb),.2),transparent 78%);
+}
+.lnd-stage-wrap .lnd-mascot.docked .mc-arm{transform:none}
+.lnd-stage-wrap .lnd-mascot.docked .mc-eyes-a{opacity:1}
+.lnd-stage-wrap .lnd-mascot.docked .mc-eyes-b{opacity:0}
+.lnd-stage-wrap .lnd-mascot.docked :is(.mc-spark,.mc-fx){display:none}
+.lnd-mascot.docked .mc-led{fill:var(--mc-led-on)}
+.lnd-mascot.docked .lnd-bubble{right:auto;left:calc(100% + 4px);top:auto;bottom:46px;border-radius:14px 14px 14px 4px}
+@media (prefers-reduced-motion:no-preference){
+  .lnd-stage-wrap .lnd-mascot.docked{animation:mcDockIn .45s cubic-bezier(.34,1.56,.64,1) both}
+}
+@keyframes mcDockIn{from{opacity:0;transform:translateY(24px) scale(.6)}to{opacity:1;transform:none}}
+/* En el móvil, más pequeña y a la derecha, donde tapa menos texto. */
+@media (max-width:620px){
+  .lnd-stage-wrap .lnd-mascot.docked{width:58px;height:58px;left:auto;right:8px;bottom:8px}
+  .lnd-mascot.docked .lnd-bubble{left:auto;right:calc(100% + 4px);border-radius:14px 14px 4px 14px}
+}
+@media print{.lnd-mascot.docked{display:none}}
+
+/* ---------- «Empezar»: vista previa con la mascota guía ---------- */
+.lnd-peek{
+  --pk:var(--accent-ink);--pk-rgb:var(--accent-rgb);
+  position:fixed;z-index:50;top:0;left:calc(min(360px,86vw) + 36px + 34px);
+  width:min(430px,calc(100vw - min(360px,86vw) - 36px - 64px));
+  transform:translateY(var(--py,80px));opacity:0;
+  transition:transform .38s cubic-bezier(.22,.61,.36,1),opacity .25s;
+  pointer-events:none;
+}
+.lnd-peek.show{opacity:1;pointer-events:auto}
+.lnd-peek[hidden]{display:none}
+.lnd-peek[data-env="digital"]{--pk:var(--ok);--pk-rgb:var(--ok-rgb)}
+.lnd-peek[data-env="simulador"]{--pk:var(--warn);--pk-rgb:var(--warn-rgb)}
+.lnd-peek[data-env="circuitos"]{--pk:var(--circ);--pk-rgb:var(--circ-rgb)}
+.lnd-peek-guide{position:relative;height:112px;margin:0 0 -16px -18px}
+.lnd-peek-guide .lnd-mascot.mc-guide{
+  position:absolute;left:0;top:0;width:132px;height:132px;cursor:default;
+  --ex:-2.6px;--ey:.5px;background:none;transition:none;
+}
+.lnd-peek-guide .mc-guide .mc-arm-l{transform:rotate(52deg)}
+.lnd-peek-guide .mc-guide .mc-arm-r{transform:rotate(-30deg)}
+.lnd-peek-guide .mc-guide :is(.mc-spark,.mc-fx,.mc-out,.mc-gun,.mc-radio,.mc-iron,.mc-jet,.mc-dive,.mc-zzz,.mc-notes){display:none}
+.lnd-peek-say{
+  position:absolute;left:124px;top:12px;margin:0;max-width:310px;padding:9px 13px;
+  border-radius:14px 14px 14px 4px;font:500 13px/1.45 var(--sans);color:var(--text);
+  background:var(--bg2);border:1px solid rgba(var(--pk-rgb),.55);box-shadow:0 10px 28px rgba(0,0,0,.3);
+}
+.lnd-peek-card{
+  position:relative;overflow:hidden;cursor:pointer;border-radius:18px;
+  background:var(--glass-solid);border:1px solid rgba(var(--pk-rgb),.5);
+  box-shadow:0 24px 60px rgba(0,0,0,.4),0 0 0 4px rgba(var(--pk-rgb),.08);
+  transition:border-color .3s,box-shadow .3s;
+}
+.lnd-peek-card:hover{border-color:var(--pk)}
+.lnd-peek-shot{position:relative;aspect-ratio:16/9;overflow:hidden;background:var(--bg2);border-bottom:3px solid var(--pk)}
+.lnd-peek-shot > img{width:100%;height:100%;object-fit:cover;display:block}
+.lnd-peek-shot.mosaic > img{display:none}
+.lnd-peek-mos{display:none}
+.lnd-peek-shot.mosaic .lnd-peek-mos{display:grid;grid-template-columns:1fr 1fr;gap:3px;height:100%}
+.lnd-peek-mos img{width:100%;height:100%;object-fit:cover;display:block;min-height:0}
+.lnd-peek-body{padding:14px 18px 16px}
+.lnd-peek-body h3{margin:0 0 6px;font-size:17px;font-weight:650;color:var(--pk)}
+.lnd-peek-what{margin:0 0 10px;font-size:13.5px;line-height:1.55;color:var(--text-dim)}
+.lnd-peek-body h4{margin:0 0 6px;font:600 10.5px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--text-mute)}
+.lnd-peek-body ul{list-style:none;margin:0 0 10px;padding:0;display:flex;flex-direction:column;gap:5px}
+.lnd-peek-body li{position:relative;padding-left:18px;font-size:13px;line-height:1.45;color:var(--text)}
+.lnd-peek-body li::before{content:"";position:absolute;left:2px;top:.5em;width:7px;height:7px;border-radius:2px;background:var(--pk)}
+.lnd-peek-how{margin:0;padding:8px 11px;border-radius:10px;font-size:12.5px;line-height:1.45;color:var(--text-dim);background:rgba(var(--pk-rgb),.1)}
+.lnd-peek-how b{color:var(--text);font-weight:600}
+@media (prefers-reduced-motion:no-preference){
+  .lnd-peek-card.swap .lnd-peek-shot,.lnd-peek-card.swap .lnd-peek-body{animation:lndPeekSwap .32s ease both}
+  .lnd-peek.show .mc-guide{animation:mcDockIn .5s .1s cubic-bezier(.34,1.56,.64,1) both}
+  .lnd-peek .mc-guide.hop svg{animation:mcHop .6s cubic-bezier(.3,.7,.4,1)}
+}
+@media (prefers-reduced-motion:reduce){.lnd-peek{transition:none}}
+@keyframes lndPeekSwap{from{opacity:.2;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (max-width:979px){.lnd-peek{display:none}}
+
+
+/* ---------- La mascota: contorno del pan y modo fasores ---------- */
+/* ---------- La mascota: el contorno SIEMPRE del color del pan ----------
+   Es el mismo trazo del logo (--bread-crust). Con el tema cambian el
+   relleno, los ojos, el LED y el accesorio; el borde no. */
+.lnd-mascot,.lnd-mascot.mc-guide{--mc-line:var(--bread-crust,#c08a4e) !important}
+
+/* Modo Circuitos: un diagrama fasorial sobre la cabeza, con la tensión y
+   la corriente girando juntas. */
+.lnd-mascot.phasor .mc-phasor{opacity:1}
+.lnd-mascot :is(.mc-ph-v,.mc-ph-i){transform-box:view-box;transform-origin:60px -14px}
+.lnd-stage-wrap .lnd-mascot.phasor .mc-arm-r{transform:rotate(-70deg)}
+.lnd-stage-wrap .lnd-mascot.phasor .mc-spark{display:none}
+@media (prefers-reduced-motion:no-preference){
+  .lnd-mascot.phasor .mc-phasor{transform-box:fill-box;transform-origin:50% 100%;animation:mcRise .35s cubic-bezier(.34,1.56,.64,1) both}
+  .lnd-mascot.phasor :is(.mc-ph-v,.mc-ph-i){animation:mcSpin 3.2s linear infinite}
+}
+
+
+/* ---------- Vista previa del menú: modos de la mascota ---------- */
+/* ---------- La guía del menú: despacio y explicada ----------
+   La mascota cambia de modo con cada entorno (suelda en el Traductor,
+   cuenta en binario en Digital, osciloscopio en el Simulador, fasores en
+   Circuitos) y lo dice en el bocadillo, escribiendo. La captura cambia
+   con un fundido largo y el panel se desliza sin prisa. */
+.lnd-peek{transition:transform .7s cubic-bezier(.22,.61,.36,1),opacity .45s ease}
+.lnd-peek-guide .mc-guide :is(.mc-fx,.mc-iron){display:revert}
+.lnd-peek-guide .mc-guide .mc-iron{display:none}
+.lnd-peek-guide .mc-guide.solder .mc-iron{display:inline}
+.lnd-peek-guide .mc-guide.solder .mc-arm-r{transform:rotate(30deg)}
+.lnd-peek-guide .mc-guide.scope :is(.mc-eyes-a,.mc-eyes-b){opacity:0;animation:none}
+.lnd-peek-guide .mc-guide.scope .mc-eyes-w{opacity:1}
+.lnd-peek-guide .mc-guide.count .mc-eyes-a{animation:none}
+.lnd-peek-guide .mc-guide .mc-meter{display:none}
+.lnd-peek-guide .mc-guide{transition:none}
+.lnd-peek-say{display:flex;flex-direction:column;gap:3px;min-width:220px;min-height:46px}
+.lnd-peek-mode{font:700 10.5px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--pk)}
+.lnd-peek-say span::after{content:"";display:inline-block;width:2px;height:1em;margin-left:2px;vertical-align:-2px;background:currentColor;opacity:0}
+.lnd-peek-say.typing span::after{opacity:.7}
+.lnd-peek-shot .lnd-peek-next{position:absolute;inset:0;opacity:0;transition:opacity .6s ease}
+.lnd-peek-shot .lnd-peek-next.on{opacity:1}
+.lnd-peek-body{transition:opacity .35s ease}
+.lnd-peek-body.fade{opacity:0}
+.lnd-peek-card,.lnd-peek-say{transition:border-color .5s ease,box-shadow .5s ease}
+@media (prefers-reduced-motion:no-preference){
+  .lnd-peek-card.swap .lnd-peek-shot,.lnd-peek-card.swap .lnd-peek-body{animation:none}
+}
+@media (prefers-reduced-motion:reduce){
+  .lnd-peek-shot .lnd-peek-next,.lnd-peek-body{transition:none}
+}
+
+/* ---------- Menú: entradas y vista previa ---------- */
+/* ---------- Menú: entradas neutras; el color del entorno al verla ----------
+   Todas iguales en reposo. La que se está viendo (o la que tiene el
+   ratón encima) se tiñe de su color con una barra a la izquierda; así
+   el color aparece también en la primera, el Traductor. */
+.lnd-nav .lnd-item{
+  --c:var(--accent);--c-rgb:var(--accent-rgb);
+  position:relative;border:1px solid transparent;background:transparent;
+  transition:background .3s ease,border-color .3s ease,transform .3s ease;
+}
+.lnd-nav .lnd-item-digital{--c:var(--ok);--c-rgb:var(--ok-rgb)}
+.lnd-nav .lnd-item-beta{--c:var(--warn);--c-rgb:var(--warn-rgb)}
+.lnd-nav .lnd-item-circ{--c:var(--circ);--c-rgb:var(--circ-rgb)}
+.lnd-nav .lnd-item-tpl{--c:var(--text-dim);--c-rgb:var(--accent-rgb)}
+.lnd-nav .lnd-item::before{
+  content:"";position:absolute;left:0;top:12px;bottom:12px;width:3px;border-radius:3px;
+  background:var(--c);transform:scaleY(0);transition:transform .3s ease;
+}
+.lnd-nav .lnd-item:is(:hover,:focus-visible,.is-peek){
+  background:rgba(var(--c-rgb),.1);border-color:rgba(var(--c-rgb),.35);transform:none;
+}
+.lnd-nav .lnd-item:is(:hover,:focus-visible,.is-peek)::before{transform:scaleY(1)}
+.lnd-nav .lnd-item .lnd-ico{color:var(--c);background:rgba(var(--c-rgb),.12);border-color:transparent}
+.lnd-nav .lnd-item-tpl .lnd-ico{color:var(--text-dim);background:var(--glass-control)}
+.lnd-nav .lnd-item .lnd-chev{transition:transform .3s ease,color .3s}
+.lnd-nav .lnd-item:is(:hover,.is-peek) .lnd-chev{transform:translateX(3px);color:var(--c)}
+
+/* ---------- La vista previa del menú: imagen y una frase ---------- */
+.lnd-peek-say{min-width:0;min-height:0;padding:7px 12px;top:34px}
+.lnd-peek-mode{font-size:11px}
+.lnd-peek-shot{aspect-ratio:5/3}
+.lnd-peek-shot > img{object-position:top left}
+@media (prefers-reduced-motion:no-preference){
+  .lnd-peek-shot > img:not(.lnd-peek-next){animation:lndKen 9s ease-out both}
+}
+@keyframes lndKen{from{transform:scale(1.07)}to{transform:scale(1)}}
+.lnd-peek-body{padding:18px 22px 20px}
+.lnd-peek-eb{margin:0 0 6px;font:600 11.5px var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--pk)}
+.lnd-peek-body h3{margin:0;font-size:22px;font-weight:650;line-height:1.2;letter-spacing:-.015em;color:var(--text)}
+.lnd-peek-go{display:inline-flex;align-items:center;gap:6px;margin-top:12px;font:600 14px var(--sans);color:var(--pk)}
+.lnd-peek-go span{transition:transform .25s}
+.lnd-peek-card:hover .lnd-peek-go span{transform:translateX(3px)}
+
+
+/* ---------- Guía: puntos del recorrido ---------- */
+/* Los puntos del recorrido. */
+.lnd-hots{position:absolute;inset:0;z-index:2;opacity:0;visibility:hidden;transition:opacity .4s,visibility 0s .4s}
+.lnd-hots.on{opacity:1;visibility:visible;transition:opacity .5s .3s}
+.lnd-hot{
+  position:absolute;width:30px;height:30px;margin:-15px 0 0 -15px;padding:0;border:0;border-radius:50%;
+  background:none;cursor:pointer;
+}
+.lnd-hot-dot{
+  position:absolute;inset:7px;border-radius:50%;background:#fff;
+  box-shadow:0 0 0 3px var(--gc,var(--accent)),0 4px 14px rgba(0,0,0,.45);
+  transition:transform .3s cubic-bezier(.34,1.56,.64,1);
+}
+.lnd-hot.lit .lnd-hot-dot,.lnd-hot:hover .lnd-hot-dot,.lnd-hot:focus-visible .lnd-hot-dot{transform:scale(1.25)}
+.lnd-hot-tip{
+  position:absolute;left:calc(100% + 6px);top:50%;width:max-content;max-width:230px;
+  padding:8px 12px;border-radius:10px;font:600 13px/1.35 var(--sans);text-align:left;
+  color:#0b1220;background:#fff;box-shadow:0 12px 30px rgba(0,0,0,.35);
+  opacity:0;transform:translate(-6px,-50%);pointer-events:none;
+  transition:opacity .35s ease,transform .35s ease;
+}
+.lnd-hot.left .lnd-hot-tip{left:auto;right:calc(100% + 6px);transform:translate(6px,-50%)}
+.lnd-hot.up .lnd-hot-tip{top:auto;bottom:calc(100% + 4px);left:50%;transform:translate(-50%,6px)}
+.lnd-hot.up.left .lnd-hot-tip{left:auto;right:-10px;transform:translate(0,6px)}
+.lnd-hot.lit .lnd-hot-tip,.lnd-hot:hover .lnd-hot-tip,.lnd-hot:focus-visible .lnd-hot-tip{opacity:1;transform:translate(0,-50%)}
+.lnd-hot.up.lit .lnd-hot-tip,.lnd-hot.up:hover .lnd-hot-tip,.lnd-hot.up:focus-visible .lnd-hot-tip{transform:translate(-50%,0)}
+.lnd-hot.up.left.lit .lnd-hot-tip,.lnd-hot.up.left:hover .lnd-hot-tip{transform:none}
+.lnd-hot:focus-visible{outline:2px solid #fff;outline-offset:2px}
+@media (prefers-reduced-motion:no-preference){
+  .lnd-hot::after{
+    content:"";position:absolute;inset:4px;border-radius:50%;border:2px solid var(--gc,var(--accent));
+    animation:lndHotPing 2.4s ease-out infinite;
+  }
+}
+@keyframes lndHotPing{0%{transform:scale(.7);opacity:.9}80%,100%{transform:scale(1.9);opacity:0}}
+@media (max-width:900px){
+  .lnd-guide-grid{grid-template-columns:minmax(0,1fr)}
+  .lnd-hot-tip{max-width:160px;font-size:12px}
+}
+
+
+/* ============================================================
+   LA PÁGINA (28 oct) · cabecera, barra de secciones, héroe con la
+   ventana del producto, entornos, cómo funciona, especificaciones,
+   aprender, colegios, cierre y pie.
+   Referencias: ni.com, la página de OrCAD y labcenter.com. Mucho aire,
+   tipografía grande, un solo color de acción (el del tema) y un color
+   fijo por entorno sólo como marca de identidad.
+   ============================================================ */
+html{scroll-behavior:smooth}
+body.bw-landing{margin:0;min-height:100%;font:400 16px/1.6 var(--sans);color:var(--text);-webkit-font-smoothing:antialiased}
+.lnd-page{position:relative;z-index:1;max-width:none;margin:0;padding:0}
+.lnd-page section[id]{scroll-margin-top:64px}
+/* Los titulares llevan la tipografía del tema secreto si la tiene
+   (--display); en los demás, la de la casa. */
+.lnd-h1,.lnd-h2,.lnd-sec-head h2,.lnd-tile h3,.lnd-guide-env h3{font-family:var(--display,var(--sans))}
+
+/* ---------- cabecera ---------- */
+.lnd-head{
+  position:relative;z-index:30;display:flex;align-items:center;gap:12px;
+  height:64px;padding-inline:max(var(--gut),calc((100% - 1120px) / 2));
+  background:var(--bg);border-bottom:1px solid var(--border);
+}
+.lnd-brand{display:inline-flex;align-items:center;gap:10px;min-height:40px;color:var(--text);text-decoration:none;border-radius:8px}
+.lnd-head .lnd-mark{width:36px;height:36px;flex:none;filter:none}
+html[data-theme] .lnd-head .lnd-name{
+  margin:0;font-size:24px;line-height:1;font-weight:600;letter-spacing:-.02em;
+  color:var(--text);background:none;-webkit-text-fill-color:currentColor;animation:none;
+}
+.lnd-brand .bw-badge{margin-left:4px}
+.lnd-icons{display:flex;align-items:center;gap:4px;margin-left:auto}
+.lnd-ic{
+  display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 12px;border-radius:8px;
+  font:500 15px var(--sans);color:var(--text-dim);text-decoration:none;cursor:pointer;
+  background:transparent;border:1px solid transparent;transition:color .15s,background-color .15s,border-color .15s;
+}
+.lnd-ic svg{width:18px;height:18px;flex:none}
+.lnd-ic:hover{color:var(--text);background:color-mix(in srgb,var(--text) 7%,transparent)}
+.lnd-ic-enter{color:var(--text);border-color:var(--border-hi,var(--border))}
+.lnd-ic-enter[hidden]{display:none}
+.lnd-head .hdr-settings{position:relative;margin-left:4px}
+
+/* ---------- barra de secciones (se pega arriba) ---------- */
+.lnd-secnav{display:none}
+@media (min-width:900px){
+  .lnd-secnav{
+    display:block;position:sticky;top:0;z-index:40;height:48px;
+    background:var(--bg);border-bottom:1px solid var(--border);
+  }
+}
+.lnd-secnav-in{display:flex;align-items:center;gap:4px;height:100%}
+.lnd-secnav a{
+  display:inline-flex;align-items:center;height:48px;padding:0 12px;
+  font:500 15px var(--sans);color:var(--text-dim);text-decoration:none;
+  border-bottom:2px solid transparent;transition:color .15s,border-color .15s;
+}
+.lnd-secnav a:hover{color:var(--text)}
+.lnd-secnav a[aria-current]{color:var(--text);border-bottom-color:var(--accent-ink)}
+/* La marca pequeña no ocupa sitio hasta que la cabecera se va: así los
+   enlaces empiezan alineados con el contenido. */
+a.lnd-secnav-brand{gap:8px;max-width:0;padding:0;margin:0 0 0 -12px;overflow:hidden;color:var(--text);font-weight:600;opacity:0;visibility:hidden;white-space:nowrap;transition:opacity .2s,max-width .25s ease,visibility 0s .25s}
+.lnd-secnav-brand svg{width:22px;height:22px}
+.lnd-secnav.is-stuck .lnd-secnav-brand{max-width:200px;margin:0 8px 0 0;padding:0 16px 0 0;opacity:1;visibility:visible;transition:opacity .2s,max-width .25s ease}
+.lnd-secnav-go{margin-left:auto;visibility:hidden}
+.lnd-secnav.show-go .lnd-secnav-go{visibility:visible}
+
+/* ---------- bandas ---------- */
+.lnd-band{padding-block:var(--sec-y)}
+.lnd-band-alt{background:var(--bg2);border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+.lnd-sec-head{max-width:720px;margin-bottom:48px}
+.lnd-sec-head .bw-eyebrow{margin-bottom:12px}
+.lnd-h2,.lnd-sec-head h2{margin:0;font-size:var(--fs-h2);line-height:1.1;font-weight:600;letter-spacing:-.02em;color:var(--text)}
+.lnd-sub{margin:16px 0 0;max-width:60ch;font-size:var(--fs-lede);line-height:1.55;color:var(--text-dim)}
+
+/* ---------- héroe ---------- */
+.lnd-hero{padding:48px 0 56px}
+.lnd-hero-grid{display:grid;grid-template-columns:minmax(0,1fr);row-gap:40px}
+@media (min-width:1100px){.lnd-hero-grid{grid-template-columns:minmax(0,5fr) minmax(0,7fr);column-gap:56px;align-items:center}}
+.lnd-copy{min-width:0;max-width:640px}
+.lnd-h1{
+  margin:16px 0 20px;max-width:15ch;font-size:var(--fs-hero);line-height:1.04;font-weight:600;
+  letter-spacing:-.025em;color:var(--text);
+}
+.lnd-copy .lnd-sub{margin-top:0;max-width:46ch}
+.lnd-ctas{display:flex;flex-wrap:wrap;gap:12px;margin-top:32px}
+.lnd-try svg{width:18px;height:18px}
+
+/* La ventana del producto, con la mascota de pie encima. */
+.lnd-stage-wrap{position:relative;min-width:0;padding-top:96px}
+.lnd-hero .lnd-mascot{width:124px;height:124px;top:-18px;right:6%}
+.lnd-win{
+  position:relative;display:grid;grid-template-rows:auto auto auto auto;
+  background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden;
+}
+.lnd-win-bar{display:flex;align-items:center;min-width:0;padding:0 6px 0 8px;border-bottom:1px solid var(--border)}
+.lnd-envtabs{display:flex;min-width:0;overflow-x:auto;scrollbar-width:none}
+.lnd-envtabs::-webkit-scrollbar{display:none}
+.lnd-envtabs button,.lnd-show-tabs button{
+  display:inline-flex;align-items:center;gap:8px;flex:none;height:48px;padding:0 14px;margin-bottom:-1px;
+  font:500 15px var(--sans);color:var(--text-dim);background:none;border:0;border-bottom:2px solid transparent;cursor:pointer;
+  transition:color .15s,border-color .15s;
+}
+.lnd-envtabs button:hover,.lnd-show-tabs button:hover{color:var(--text)}
+.lnd-envtabs button[aria-selected="true"],.lnd-show-tabs button[aria-selected="true"]{color:var(--text);border-bottom-color:var(--env)}
+.lnd-pause{
+  display:grid;place-items:center;width:40px;height:40px;margin-left:auto;flex:none;border-radius:8px;
+  color:var(--text-dim);background:none;border:1px solid transparent;cursor:pointer;
+}
+.lnd-pause:hover{color:var(--text);border-color:var(--border)}
+.lnd-pause svg{width:16px;height:16px}
+.lnd-pause .i-play,.lnd-pause[aria-pressed="true"] .i-pause{display:none}
+.lnd-pause[aria-pressed="true"] .i-play{display:block}
+.lnd-win-body{
+  position:relative;display:grid;place-items:center;aspect-ratio:16/10;overflow:hidden;
+  background:var(--bg) radial-gradient(color-mix(in srgb,var(--text) 10%,transparent) 1px,transparent 1.5px) 0 0/16px 16px;
+}
+.lnd-win-body .lnd-scenes{width:calc(100% - 40px)}
+/* Los acentos de la escena toman el color del entorno, no el del tema. */
+.lnd-stage .ls-hop-head,.lnd-stage .ls-hop-pulse{stroke:var(--env)}
+.lnd-win-body .lnd-scenes{position:relative;z-index:1}
+.lnd-shots{position:absolute;inset:0;z-index:2;pointer-events:none}
+.lnd-shot{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;
+  transform:scale(var(--z,1));transform-origin:var(--o,50% 50%);transition:opacity .5s ease}
+.lnd-stage-wrap.is-real[data-env="traductor"] .lnd-shot[data-env="traductor"],
+.lnd-stage-wrap.is-real[data-env="digital"] .lnd-shot[data-env="digital"],
+.lnd-stage-wrap.is-real[data-env="simulador"] .lnd-shot[data-env="simulador"],
+.lnd-stage-wrap.is-real[data-env="circuitos"] .lnd-shot[data-env="circuitos"]{opacity:1}
+.lnd-shot-tag{
+  position:absolute;left:12px;bottom:12px;padding:3px 6px;border-radius:4px;
+  font:500 11px/1.3 var(--bw-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--text);
+  background:color-mix(in srgb,var(--surface) 92%,transparent);border:1px solid var(--border);
+  opacity:0;transition:opacity .4s ease;
+}
+.lnd-stage-wrap.is-real .lnd-shot-tag{opacity:1}
+.lnd-sea{inset:0;left:0;right:0;top:0;bottom:0;border-radius:0}
+
+/* Pasos de la escena, debajo: el actual se marca con el color del entorno. */
+.lnd-steps-bar{
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:0;padding:0;list-style:none;
+  counter-reset:paso;border-top:1px solid var(--border);
+}
+.lnd-steps-bar li{
+  counter-increment:paso;display:flex;align-items:center;gap:6px;min-width:0;min-height:44px;padding:0 12px;
+  font:500 12px var(--bw-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--text-dim);
+  border-top:2px solid transparent;margin-top:-1px;background:none;border-radius:0;box-shadow:none;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:color .3s,border-color .3s;
+}
+.lnd-steps-bar li::before{content:"0" counter(paso);color:var(--text-dim)}
+.lnd-steps-bar li.on{border-top-color:var(--env)}
+.lnd-steps-bar li.now{color:var(--text)}
+[data-env="circuitos"] .lnd-steps-bar span[data-env="circuitos"]{display:inline}
+.lnd-rot{padding:14px 16px 16px;border-top:1px solid var(--border)}
+.lnd-lead-btn{display:grid;margin:0}
+.lnd-lead{
+  grid-area:1/1;min-height:2.9em;font:500 17px/1.45 var(--sans);color:var(--text);
+  opacity:0;visibility:hidden;transition:opacity .35s ease,visibility 0s .35s;
+}
+.lnd-rot[data-env="traductor"] .lnd-lead[data-env="traductor"],
+.lnd-rot[data-env="digital"] .lnd-lead[data-env="digital"],
+.lnd-rot[data-env="simulador"] .lnd-lead[data-env="simulador"],
+.lnd-rot[data-env="circuitos"] .lnd-lead[data-env="circuitos"]{opacity:1;visibility:visible;transition:opacity .35s ease}
+
+/* ---------- entornos ---------- */
+.lnd-env-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:stretch}
+@media (min-width:640px){.lnd-env-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}}
+@media (min-width:1100px){.lnd-env-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.lnd-env{
+  position:relative;display:flex;flex-direction:column;height:100%;min-width:0;overflow:hidden;
+  border-radius:12px;background:var(--surface);border:1px solid var(--border);color:var(--text);text-decoration:none;
+  transition:border-color .15s ease,transform .15s ease;
+}
+.lnd-env::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;z-index:1;background:var(--env)}
+.lnd-env:hover{border-color:var(--border-hi,var(--border));transform:translateY(-2px)}
+.lnd-env.is-open{border-color:var(--env)}
+.lnd-env-shot{display:block;aspect-ratio:16/10;border-bottom:1px solid var(--border)}
+.lnd-env-shot img{border:0;border-radius:0;box-shadow:none}
+.lnd-env-txt{display:flex;flex-direction:column;gap:10px;flex:1;padding:20px 20px 0}
+.lnd-env-row{display:flex;align-items:center;justify-content:space-between}
+.lnd-env-row .bw-envtile{width:32px;height:32px}
+.lnd-env-n{font:500 12px var(--bw-mono);color:var(--text-dim)}
+.lnd-env-t{font:600 20px/1.25 var(--sans);letter-spacing:-.01em;color:var(--text)}
+.lnd-env-s{font-size:15px;line-height:1.5;color:var(--text-dim);min-height:4.5em}
+.lnd-env-go{
+  display:flex;align-items:center;justify-content:space-between;min-height:48px;margin-top:16px;padding:0 20px;
+  border-top:1px solid var(--border);font:600 15px var(--sans);color:var(--text);
+}
+.lnd-env-go span:last-child{transition:transform .15s ease}
+.lnd-env:hover .lnd-env-go span:last-child{transform:translateY(3px)}
+
+/* ---------- cómo funciona ---------- */
+.lnd-show-tabs{display:flex;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--border)}
+.lnd-show-tabs::-webkit-scrollbar{display:none}
+.lnd-show-tabs button{border-bottom-width:3px}
+.lnd-guide{margin:0;padding:0;background:none;border:0;border-radius:0;box-shadow:none}
+.lnd-guide-env[hidden]{display:none}
+.lnd-guide-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:32px;margin-top:40px}
+@media (min-width:1100px){.lnd-guide-grid{grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:56px;align-items:start}}
+@media (max-width:1099px){.lnd-gshots{order:-1}}
+.lnd-guide-text{min-width:0}
+.lnd-guide-env p.lnd-guide-eb{font:500 12px/1.3 var(--bw-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--env);max-width:none}
+.lnd-guide-env h3{margin:12px 0;font-size:var(--fs-h3);line-height:1.25;font-weight:600;letter-spacing:-.01em;color:var(--text)}
+.lnd-guide-env p{margin:0;max-width:56ch;font-size:16px;line-height:1.6;color:var(--text-dim)}
+.lnd-guide-h{margin:28px 0 8px}
+.lnd-gsteps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
+.lnd-gsteps button{
+  display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px;width:100%;min-height:64px;padding:12px 14px;
+  text-align:left;font:inherit;color:var(--text);background:transparent;border:0;border-left:2px solid transparent;
+  border-radius:0 8px 8px 0;cursor:pointer;transition:background-color .15s,border-color .15s;
+}
+.lnd-gsteps button:hover{background:color-mix(in srgb,var(--text) 5%,transparent)}
+.lnd-gsteps button[aria-pressed="true"]{background:color-mix(in srgb,var(--env) 9%,transparent);border-left-color:var(--env)}
+.lnd-gn{font:500 13px/1.6 var(--bw-mono);color:var(--text-dim)}
+.lnd-gsteps button[aria-pressed="true"] .lnd-gn{color:var(--text)}
+.lnd-gt{display:flex;flex-direction:column;gap:2px;min-width:0}
+.lnd-gt b{font-size:16px;font-weight:600}
+.lnd-gt small{font-size:14px;line-height:1.45;color:var(--text-dim)}
+.lnd-gsteps button:not([aria-pressed="true"]) small{display:none}
+.lnd-caps{list-style:none;margin:24px 0 0;padding:0;display:flex;flex-direction:column;gap:10px}
+.lnd-caps li{display:grid;grid-template-columns:16px minmax(0,1fr);gap:10px;align-items:start;font-size:15px;line-height:1.5;color:var(--text)}
+.lnd-caps svg{width:16px;height:16px;margin-top:3px;color:var(--env)}
+.lnd-guide-acts{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+.lnd-gshots{margin:0;min-width:0}
+.lnd-gimgs{position:relative;aspect-ratio:1200/720}
+.lnd-gimgs img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:left top;opacity:0;transition:opacity .2s ease}
+.lnd-gimgs img.on{opacity:1}
+.lnd-gimgs img.is-trim{object-position:top;transform:scale(1.045);transform-origin:50% 0}
+.lnd-gcap{display:flex;gap:12px;margin-top:12px;font:500 13px var(--bw-mono);color:var(--text-dim)}
+.lnd-gcap-t{font-family:var(--sans);color:var(--text)}
+.lnd-hot-dot{box-shadow:0 0 0 3px var(--env),0 4px 14px rgba(0,0,0,.45)}
+.lnd-hot::after{border-color:var(--env)}
+
+/* ---------- especificaciones ---------- */
+.lnd-specs-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:40px}
+@media (min-width:1100px){
+  .lnd-specs-grid{grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:56px;align-items:start}
+  .lnd-specs-head{position:sticky;top:72px;margin-bottom:0}
+}
+.lnd-specs-head .bw-link{margin-top:20px}
+.lnd-notes{margin:32px 0 0;font-size:13px;line-height:1.6;color:var(--text-dim)}
+.lnd-specs-body{display:flex;flex-direction:column;gap:40px;min-width:0}
+.lnd-spec-group h3{margin:0 0 8px}
+.lnd-spec-group dl{margin:0}
+.lnd-spec-row{display:grid;grid-template-columns:200px minmax(0,1fr);column-gap:24px;padding:14px 0;border-top:1px solid var(--border)}
+.lnd-spec-group .lnd-spec-row:last-child{border-bottom:1px solid var(--border)}
+.lnd-spec-row dt{font:600 15px/1.5 var(--sans);color:var(--text)}
+.lnd-spec-row dd{margin:0;font-size:15px;line-height:1.55;color:var(--text-dim);font-variant-numeric:tabular-nums}
+.lnd-spec-row sup,.lnd-notes sup{font-size:.7em;line-height:0}
+@media (max-width:639px){.lnd-spec-row{grid-template-columns:minmax(0,1fr);row-gap:4px}}
+
+/* ---------- aprender ---------- */
+.lnd-tile{
+  display:flex;flex-direction:column;align-items:flex-start;gap:0;min-width:0;padding:28px;
+  background:var(--surface);border:1px solid var(--border);border-radius:12px;
+}
+.lnd-tile .bw-eyebrow{margin-bottom:8px}
+.lnd-tile h3{margin:0;font-size:var(--fs-h3);line-height:1.25;font-weight:600;letter-spacing:-.01em;color:var(--text)}
+.lnd-tile > p,.lnd-les-main > p{margin:8px 0 0;font-size:15px;line-height:1.55;color:var(--text-dim);max-width:52ch}
+.lnd-les{display:grid;grid-template-columns:minmax(0,1fr);gap:32px}
+@media (min-width:1100px){.lnd-les{grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:48px;align-items:start}}
+.lnd-les-main{min-width:0}
+.lnd-flow{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+@media (min-width:640px){.lnd-flow{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.lnd-flow li{display:flex;flex-direction:column;gap:4px;padding-top:12px;border-top:2px solid var(--env);min-width:0}
+.lnd-flow .bw-eyebrow{color:var(--env);margin:0}
+.lnd-flow b{font:600 15px/1.35 var(--sans);color:var(--text)}
+.lnd-flow li > span:last-child{font-size:14px;line-height:1.5;color:var(--text-dim)}
+.lnd-learn-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:24px;margin-top:24px;align-items:stretch}
+@media (min-width:900px){.lnd-learn-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.lnd-tile-data{font:500 13px/1.5 var(--bw-mono) !important;color:var(--text-dim)}
+.lnd-tpls-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.lnd-tpls-chips button{
+  display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 14px;border-radius:8px;cursor:pointer;
+  font:500 14px var(--sans);color:var(--text);background:transparent;border:1px solid var(--border-hi,var(--border));
+}
+.lnd-tpls-chips button:hover{background:color-mix(in srgb,var(--text) 6%,transparent)}
+.lnd-tile-foot{margin-top:auto;padding-top:24px}
+/* La tarjeta de la lección (la pinta js/lessons-ui.js). */
+.bw-les-list{display:flex;flex-direction:column;gap:12px;width:100%;margin-top:20px}
+.bw-les-list[hidden]{display:none}
+.bw-les-card{display:flex;flex-direction:column;gap:4px;padding:16px 0 0;border-top:1px solid var(--border)}
+.bw-les-card.done .bw-les-prog{color:var(--ok)}
+.bw-les-title{margin:0;font:600 16px/1.35 var(--sans);color:var(--text)}
+.bw-les-meta,.bw-les-prog{margin:0;font:500 13px var(--bw-mono);color:var(--text-dim)}
 .bw-les-go{
-  align-self:flex-start;margin-top:auto;padding:7px 14px;border-radius:9px;
-  text-decoration:none;font:600 12.5px var(--sans);
-  color:var(--on-accent,#fff);background:var(--accent);border:1px solid transparent;
+  align-self:flex-start;display:inline-flex;align-items:center;min-height:48px;margin-top:12px;padding:0 22px;
+  border-radius:8px;border:0;text-decoration:none;font:600 16px var(--sans);background:var(--cta-bg);color:var(--cta-ink);
 }
 .bw-les-go:hover{filter:brightness(1.08)}
 
+/* ---------- colegios ---------- */
+.lnd-school-grid2{display:grid;grid-template-columns:minmax(0,1fr);gap:40px}
+@media (min-width:1100px){.lnd-school-grid2{grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:56px;align-items:start}}
+.lnd-school-head{min-width:0}
+.lnd-school-head .bw-eyebrow{margin-bottom:12px}
+.lnd-school-head .lnd-sub{max-width:46ch}
+.lnd-school-grid{list-style:none;margin:28px 0 0;padding:0}
+.lnd-school-grid li{display:grid;grid-template-columns:24px minmax(0,1fr);gap:12px;padding:16px 0;border-top:1px solid var(--border)}
+.lnd-school-grid li svg{width:20px;height:20px;margin-top:2px;color:var(--text-dim)}
+.lnd-school-grid li > span{display:flex;flex-direction:column;gap:2px}
+.lnd-school-grid b{font:600 16px/1.4 var(--sans);color:var(--text)}
+.lnd-school-grid li > span > span{font-size:15px;line-height:1.5;color:var(--text-dim)}
+.lnd-school-acts{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+.lnd-school-legal{display:flex;flex-wrap:wrap;gap:4px 24px;margin:16px 0 0}
+.lnd-subjects{min-width:0;padding:8px 24px;background:var(--surface);border:1px solid var(--border);border-radius:12px}
+.lnd-subjects .bw-eyebrow{padding:16px 0}
+.lnd-subjects ul{list-style:none;margin:0;padding:0}
+.lnd-subjects a{
+  display:grid;grid-template-columns:36px minmax(0,1fr) 16px;align-items:center;gap:16px;min-height:72px;padding:12px 0;
+  border-top:1px solid var(--border);color:var(--text);text-decoration:none;
+}
+.lnd-subjects a > span:nth-child(2){display:flex;flex-direction:column;gap:2px}
+.lnd-subjects b{font:600 16px/1.35 var(--sans)}
+.lnd-subjects a > span:nth-child(2) > span{font-size:14px;line-height:1.45;color:var(--text-dim)}
+.lnd-subjects .lnd-chev{font-size:20px;color:var(--text-dim);transition:transform .15s}
+.lnd-subjects a:hover .lnd-chev{transform:translateX(3px);color:var(--env)}
+
+/* ---------- cierre ---------- */
+.lnd-close{border-top:1px solid var(--border);padding-block:64px}
+.lnd-close-in{display:grid;grid-template-columns:minmax(0,1fr);gap:24px}
+@media (min-width:900px){.lnd-close-in{grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:32px}}
+.lnd-close p{margin:12px 0 0;max-width:52ch;font-size:15px;line-height:1.6;color:var(--text-dim)}
+.lnd-close .bw-link{min-height:0;display:inline;font-size:15px}
+.lnd-close-acts{display:flex;flex-wrap:wrap;gap:12px}
+
+/* ---------- pie ---------- */
+.lnd-foot.lnd-foot-pro{
+  display:block;margin:0;padding:56px 0 24px;text-align:left;font-size:15px;
+  background:var(--bg2);border-top:1px solid var(--border);
+}
+.lnd-foot-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:32px}
+@media (min-width:1100px){.lnd-foot-grid{grid-template-columns:minmax(0,4fr) minmax(0,8fr)}}
+.lnd-foot-brand{display:flex;align-items:flex-start;gap:12px}
+.lnd-foot-brand svg{width:32px;height:32px;flex:none}
+.lnd-foot-brand div{display:flex;flex-direction:column;gap:4px}
+.lnd-foot-brand b{font:600 18px/1.3 var(--sans);color:var(--text)}
+.lnd-foot-brand span{font-size:14px;color:var(--text-dim)}
+.lnd-foot-cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 32px}
+@media (min-width:640px){.lnd-foot-cols{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.lnd-foot-cols div{display:flex;flex-direction:column;align-items:flex-start}
+.lnd-foot-cols h3{margin:0 0 8px}
+.lnd-foot.lnd-foot-pro :is(a,button){
+  display:inline-flex;align-items:center;min-height:40px;padding:0;background:none;border:0;cursor:pointer;
+  font:400 15px var(--sans);color:var(--text-dim);text-decoration:none;text-align:left;
+}
+.lnd-foot.lnd-foot-pro :is(a,button):hover{color:var(--text)}
+.lnd-foot-bottom{
+  grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 24px;
+  margin-top:8px;padding-top:16px;border-top:1px solid var(--border);font:500 12px var(--bw-mono);color:var(--text-dim);
+}
+.lnd-foot-lang{display:flex;gap:4px}
+.lnd-foot.lnd-foot-pro .lnd-foot-lang button{padding:0 10px;font:500 13px var(--sans);border-radius:6px}
+.lnd-foot.lnd-foot-pro .lnd-foot-lang button[aria-pressed="true"]{color:var(--text);background:color-mix(in srgb,var(--text) 8%,transparent)}
+
+/* ---------- el menú «Empezar» ---------- */
+.lnd-menu{width:min(400px,calc(100vw - 48px));padding:24px;background:var(--surface);border-right:1px solid var(--border);box-shadow:0 24px 64px rgba(0,0,0,.35)}
+.lnd-menu-head h2{font:500 12px var(--bw-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--text-dim)}
+.lnd-nav{gap:4px}
+.lnd-nav .lnd-item[data-env]{--c:var(--env);--c-rgb:var(--env-rgb)}
+.lnd-nav .lnd-item{
+  display:grid;grid-template-columns:36px minmax(0,1fr) 16px;align-items:center;gap:12px;min-height:64px;padding:12px;
+  border-radius:8px;text-decoration:none;color:var(--text);
+}
+.lnd-nav .lnd-ico{width:36px;height:36px;display:grid;place-items:center;border-radius:8px;border:1px solid color-mix(in srgb,var(--c) 40%,transparent)}
+.lnd-nav .lnd-item-tpl .lnd-ico,.lnd-nav .lnd-item-try .lnd-ico{border-color:var(--border);color:var(--text-dim);background:transparent}
+.lnd-item-t{font:600 16px/1.3 var(--sans)}
+.lnd-item-s{font-size:14px;line-height:1.4;color:var(--text-dim)}
+.lnd-nav-sep{width:100%;height:1px;margin:8px 0;border:0;background:var(--border)}
+.lnd-scrim{background:rgba(0,0,0,.5)}
+.lnd-peek{left:calc(min(400px,100vw - 48px) + 34px)}
+.lnd-peek[data-env="traductor"]{--pk:var(--env-trad);--pk-rgb:var(--env-trad-rgb)}
+.lnd-peek[data-env="digital"]{--pk:var(--env-dig);--pk-rgb:var(--env-dig-rgb)}
+.lnd-peek[data-env="simulador"]{--pk:var(--env-sim);--pk-rgb:var(--env-sim-rgb)}
+.lnd-peek[data-env="circuitos"]{--pk:var(--env-circ);--pk-rgb:var(--env-circ-rgb)}
+.lnd-peek[data-env="plantillas"]{--pk:var(--accent-ink);--pk-rgb:var(--accent-rgb)}
+
+/* ---------- selector de plantillas y modales ---------- */
+.tpl-env-traductor{color:var(--env-trad)}
+.tpl-env-digital{color:var(--env-dig)}
+.tpl-env-simulador{color:var(--env-sim)}
+.tpl-env-circuitos{color:var(--env-circ)}
+.lnd-card{border-radius:12px}
+.lnd-brandline svg{width:40px;height:40px;filter:none}
+.lnd-about-dl{margin:16px 0 0}
+.lnd-about-dl .lnd-spec-row{grid-template-columns:minmax(0,180px) minmax(0,1fr);padding:10px 0}
+.lnd-about-acts{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;margin-top:20px}
+.lnd-card .lnd-about-acts a{border-bottom:0}
+
+/* ---------- pantallas pequeñas ---------- */
+@media (max-width:1099px){
+  .lnd-hero{padding:40px 0 48px}
+  .lnd-copy{max-width:640px}
+  .lnd-stage-wrap{max-width:760px}
+}
+@media (max-width:639px){
+  .lnd-head{height:56px}
+  .lnd-head .lnd-mark{width:30px;height:30px}
+  html[data-theme] .lnd-head .lnd-name{font-size:20px}
+  .lnd-brand .bw-badge{display:none}
+  .lnd-ic-txt{display:none}
+  .lnd-ic{width:40px;padding:0;justify-content:center}
+  .lnd-hero{padding:32px 0 40px}
+  .lnd-ctas .bw-btn{width:100%}
+  .lnd-hero .lnd-mascot{width:96px;height:96px;top:-4px}
+  .lnd-stage-wrap{padding-top:76px}
+  .lnd-steps-bar li{padding:0 8px;font-size:11px}
+  .lnd-tile{padding:20px}
+  .lnd-sec-head{margin-bottom:32px}
+  .lnd-close-acts .bw-btn{width:100%}
+}
+@media (max-width:399px){.lnd-steps-bar li::before{display:none}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+/* Objetivos táctiles de 40 px como mínimo (los puntos de la guía, el
+   enlace de contacto del cierre) y entradas del menú de la misma altura. */
+.lnd-hot{width:40px;height:40px;margin:-20px 0 0 -20px}
+.lnd-hot-dot{inset:12px}
+.lnd-hot::after{inset:9px}
+.lnd-close .bw-link.lnd-contact{display:inline-flex;min-height:40px;vertical-align:middle}
+.lnd-nav .lnd-item{min-height:88px}
+
+/* ============================================================
+   La marca encima del titular y más vida para la mascota (28 oct)
+   ------------------------------------------------------------
+   En reposo: flota despacio (la sombra se encoge cuando sube), parpadea
+   en binario («0 1» → «1 0» o un apagón de pantalla CRT), la bola de su
+   antena late y los brazos y las piernas se mecen un poco.
+   Al pasar el ratón: saluda con «:)» en la pantalla del pecho y, si se
+   queda, da un consejo. Al pulsarla: chispas de la antena y las manos y
+   una vibración corta.
+   Según la pestaña: el código de colores de una resistencia (Traductor),
+   los ojos contando en binario (Digital), una senoide en el pecho
+   (Simulador) y gafas oscuras (Análisis).
+   Reacciones: cortocircuito (suda, «× ×» y humo negro), éxito (salta,
+   confeti de ceros y unos y «OK!») y cargando (malabares con una
+   resistencia, un condensador y un chip).
+   Las animaciones nuevas usan las propiedades `translate` y `rotate`,
+   que se suman al `transform` de las de siempre sin pisarlas.
+   ============================================================ */
+.lnd-hero-brand{display:flex;align-items:center;gap:14px;margin-bottom:28px}
+.lnd-hero-mark{width:56px;height:56px;flex:none}
+.lnd-hero-brand span{font:600 clamp(30px,2.6vw,38px)/1 var(--display,var(--sans));letter-spacing:-.025em;color:var(--text)}
+@media (max-width:639px){.lnd-hero-brand{margin-bottom:20px}.lnd-hero-mark{width:44px;height:44px}}
+
+.lnd-mascot .mc-antenna path{stroke:var(--mc-line)}
+.lnd-mascot .mc-ant-ball{fill:#b197fc;stroke:var(--mc-line);stroke-width:1.2}
+.lnd-mascot .mc-ant-glow{fill:#b197fc;opacity:0}
+.lnd-mascot .mc-ant-glow,.lnd-mascot .mc-ant-ball{transform-box:fill-box;transform-origin:center}
+.lnd-mascot :is(.mc-screen,.mc-shades,.mc-scr-res,.mc-scr-sine,.mc-scr-txt){opacity:0;transition:opacity .25s ease}
+.lnd-mascot .mc-scr-txt{fill:#4ade80;font:700 10px var(--bw-mono,monospace);text-anchor:middle}
+.lnd-mascot .mc-scr-sine{stroke-dasharray:1 1;stroke-dashoffset:1}
+.lnd-mascot .mc-circuit{transition:opacity .25s ease}
+.lnd-mascot .mc-confetti text{fill:var(--mc-eye);font:800 9px var(--bw-mono,monospace)}
+.lnd-mascot :is(.mc-sweat path,.mc-confetti > *,.mc-csparks path,.mc-jg){transform-box:fill-box;transform-origin:center}
+
+/* La pantalla del pecho se enciende al saludar, al celebrar y según la pestaña. */
+.lnd-mascot:is(.hello,.party,.ctx-traductor,.ctx-simulador) .mc-screen{opacity:1}
+.lnd-mascot:is(.hello,.party,.ctx-traductor,.ctx-simulador) .mc-circuit{opacity:0}
+.lnd-mascot:is(.hello,.party) .mc-scr-txt{opacity:1}
+.lnd-mascot.ctx-traductor:not(.hello):not(.party) .mc-scr-res{opacity:1}
+.lnd-mascot.ctx-simulador:not(.hello):not(.party) .mc-scr-sine{opacity:1}
+.lnd-mascot.ctx-circuitos .mc-shades{opacity:1}
+.lnd-stage-wrap .lnd-mascot.ctx-digital .mc-eyes-a{opacity:1;animation:none}
+.lnd-stage-wrap .lnd-mascot.ctx-digital .mc-eyes-b{opacity:0}
+/* Pánico (cortocircuito): «× ×», sudor y humo negro. */
+.lnd-stage-wrap .lnd-mascot.panic :is(.mc-eyes-a,.mc-eyes-b){opacity:0;animation:none}
+.lnd-mascot.panic .mc-eyes-x,.lnd-mascot.panic .mc-sweat,.lnd-mascot.panic .mc-smoke{opacity:1}
+.lnd-mascot.panic .mc-smoke{fill:#2b2b2e}
+/* Éxito y malabares. */
+.lnd-mascot.party .mc-confetti,.lnd-mascot.juggle .mc-juggle,.lnd-mascot.clicky .mc-csparks{opacity:1}
+.lnd-stage-wrap .lnd-mascot.party :is(.mc-eyes-a){opacity:0;animation:none}
+.lnd-stage-wrap .lnd-mascot.party .mc-eyes-b{opacity:1}
+.lnd-stage-wrap .lnd-mascot.party .mc-arm-l{transform:rotate(80deg)}
+.lnd-stage-wrap .lnd-mascot.party .mc-arm-r{transform:rotate(-80deg)}
+/* La pantalla y las gafas no salen en la guía del menú ni aparcada. */
+.lnd-mascot.docked :is(.mc-screen,.mc-shades),.mc-guide :is(.mc-screen,.mc-shades,.mc-sweat,.mc-confetti,.mc-juggle,.mc-csparks){display:none}
+
+@media (prefers-reduced-motion:no-preference){
+  /* Reposo: flotar, latir, mecerse. */
+  .lnd-mascot svg{animation:mcFloat 3.6s ease-in-out infinite}
+  .lnd-mascot .mc-shadow{animation:mcFloatShadow 3.6s ease-in-out infinite}
+  .lnd-mascot:is(.sit,.docked) svg,
+  .lnd-mascot:is(.sit,.docked) .mc-shadow{animation:none}
+  .lnd-mascot .mc-ant-ball{animation:mcAntBall 2.4s ease-in-out infinite}
+  .lnd-mascot .mc-ant-glow{animation:mcAntGlow 2.4s ease-out infinite}
+  .lnd-mascot .mc-arm-l{animation:mcSwayL 4.2s ease-in-out infinite}
+  .lnd-mascot .mc-arm-r{animation:mcSwayR 4.2s ease-in-out infinite}
+  .lnd-mascot .mc-leg-l{animation:mcSwayLeg 4.6s ease-in-out infinite}
+  .lnd-mascot .mc-leg-r{animation:mcSwayLeg 4.6s 1.2s ease-in-out infinite reverse}
+  /* Parpadeo CRT: los ojos se aplastan en una raya y vuelven. */
+  .lnd-mascot.crt .mc-eyes{transform-box:fill-box;transform-origin:center;animation:mcCrt .28s ease-in-out}
+  /* Saludo y chispas del clic, con una vibración corta. */
+  .lnd-mascot.hello .mc-arm-r{animation:mcWave .42s ease-in-out 2}
+  .lnd-mascot.clicky .mc-csparks path{animation:mcSpark .5s ease-out}
+  .lnd-mascot.clicky .mc-shell{animation:mcBuzz .3s steps(3)}
+  /* Senoide del pecho. */
+  .lnd-mascot.ctx-simulador .mc-scr-sine{animation:mcTrace 1.2s linear infinite}
+  /* Pánico: sudor que cae y temblor. */
+  .lnd-mascot.panic svg{animation:mcZap .12s steps(2) infinite}
+  .lnd-mascot.panic .mc-sweat path{animation:mcSweat .9s ease-in infinite}
+  .lnd-mascot.panic .mc-sweat path:nth-child(2){animation-delay:.3s}
+  .lnd-mascot.panic .mc-sweat path:nth-child(3){animation-delay:.6s}
+  .lnd-mascot.panic .mc-smoke{animation:mcSmoke 1.1s ease-out infinite}
+  /* Éxito: saltos y confeti. */
+  .lnd-mascot.party svg{animation:mcHop .6s cubic-bezier(.3,.7,.4,1) 3}
+  .lnd-mascot.party .mc-confetti > *{animation:mcConfetti 1.3s ease-out infinite}
+  .lnd-mascot.party .mc-confetti > :nth-child(2n){animation-delay:.25s}
+  .lnd-mascot.party .mc-confetti > :nth-child(3n){animation-delay:.5s}
+  /* Malabares: tres piezas en una órbita sobre las manos. */
+  .lnd-mascot.juggle .mc-jg{animation:mcJuggle 1.5s linear infinite}
+  .lnd-mascot.juggle .mc-jg-2{animation-delay:-.5s}
+  .lnd-mascot.juggle .mc-jg-3{animation-delay:-1s}
+  .lnd-stage-wrap .lnd-mascot.juggle .mc-arm-l{animation:mcFlap .25s ease-in-out infinite alternate}
+  .lnd-stage-wrap .lnd-mascot.juggle .mc-arm-r{animation:mcFlap .25s .12s ease-in-out infinite alternate-reverse}
+}
+@keyframes mcFloat{0%,100%{translate:0 0}50%{translate:0 -5px}}
+@keyframes mcFloatShadow{0%,100%{translate:0 0;scale:1;opacity:1}50%{translate:0 5px;scale:.8;opacity:.6}}
+@keyframes mcAntBall{0%,100%{scale:1}50%{scale:1.18}}
+@keyframes mcAntGlow{0%{opacity:.55;scale:.6}100%{opacity:0;scale:1.6}}
+@keyframes mcSwayL{0%,100%{rotate:0deg}50%{rotate:5deg}}
+@keyframes mcSwayR{0%,100%{rotate:0deg}50%{rotate:-5deg}}
+@keyframes mcSwayLeg{0%,100%{rotate:-3deg}50%{rotate:3deg}}
+@keyframes mcCrt{0%,100%{scale:1 1;filter:none}45%{scale:1.3 .08;filter:brightness(2)}}
+@keyframes mcBuzz{0%,100%{translate:0 0}33%{translate:-1.5px 0}66%{translate:1.5px 0}}
+@keyframes mcSweat{0%{opacity:0;translate:0 -2px}20%{opacity:1}100%{opacity:0;translate:0 14px}}
+@keyframes mcConfetti{0%{opacity:0;translate:0 6px;rotate:0deg}25%{opacity:1}100%{opacity:0;translate:0 -18px;rotate:120deg}}
+@keyframes mcJuggle{
+  0%{translate:16px 82px}12.5%{translate:22px 40px}25%{translate:38px 12px}37.5%{translate:60px 2px}
+  50%{translate:82px 12px}62.5%{translate:98px 40px}75%{translate:104px 82px}87.5%{translate:60px 96px}100%{translate:16px 82px}
+}
+
+/* ---------- arreglos de la revisión (28 oct) ---------- */
+/* El mar binario del buceo, por encima de la captura real. */
+.lnd-win-body .lnd-sea{z-index:3}
+/* Aparcada, sigue parpadeando (el resto de animaciones sí se paran). */
+html.lnd-hero-off .lnd-mascot.docked .mc-eyes-a{animation-play-state:running}
+/* Sólo la captura del paso elegido existe para los lectores de pantalla. */
+.lnd-gimgs img{visibility:hidden;transition:opacity .2s ease,visibility 0s .2s}
+.lnd-gimgs img.on{visibility:visible;transition:opacity .2s ease}
+/* En el móvil caben las cuatro pestañas de la ventana. */
+@media (max-width:480px){
+  .lnd-envtabs{flex:1}
+  .lnd-envtabs button{flex:1 1 0;min-width:0;justify-content:center;padding:0 4px;gap:5px;font-size:13px}
+  .lnd-envtabs .bw-dot{display:none}
+  .lnd-show-tabs button{padding:0 10px;font-size:14px}
+}
+/* La captura del recorrido acompaña al leer los pasos. */
+@media (min-width:1100px){.lnd-gshots{position:sticky;top:72px}}
+/* Sin huecos grandes: la ruta de la lección centrada y el mapa de
+   asignaturas pegado mientras se lee la columna de al lado. */
+@media (min-width:1100px){
+  .lnd-les{align-items:center}
+  .lnd-subjects{position:sticky;top:72px}
+  .lnd-env-t{min-height:2.5em}
+}
+/* «Contacto» dentro de la frase, en su línea base (40 px de alto con relleno). */
+.lnd-close .bw-link.lnd-contact{display:inline;min-height:0;padding-block:10px;margin-block:-10px;vertical-align:baseline}
+/* Las notas de la ficha: arriba en escritorio, debajo de la ficha en el móvil. */
+.lnd-notes-after{display:none}
+@media (max-width:1099px){.lnd-specs-head .lnd-notes{display:none}.lnd-notes-after{display:block}}
+/* En el móvil, la mascota aparcada es más pequeña y deja ver el texto. */
+@media (max-width:620px){.lnd-stage-wrap .lnd-mascot.docked{width:46px;height:46px;opacity:.85}}
+.lnd-tile-data{text-wrap:balance}
