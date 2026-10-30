@@ -5,6 +5,19 @@ detallado —qué hace cada entorno, qué está probado, qué falta y qué está
 roto— está en **`planes/ESTADO.md`**; cómo funciona por dentro, en
 `docs/PROYECTO.md`; las reglas para tocar el código, en `AGENTS.md`.
 
+## 29 de octubre de 2026 · el manifest ya no promete el sitio entero sin conexión (PLAN 1.4)
+
+La descripción que se ve al instalar la aplicación decía «Funciona sin conexión»,
+sin más. Y no es verdad: el service worker precarga una lista corta y guarda lo
+que vas visitando, así que **lo que ya abriste sigue funcionando y una página que
+nunca abriste da «Sin conexión y sin copia de esta página»**. Ahora la
+descripción dice eso mismo, que es lo que ya decían la portada, `ai-info.md` y
+`llms.txt`.
+
+Una línea de `manifest.webmanifest`. Lo que se arregla no es el producto, es la
+promesa: un chico que instala la aplicación en el móvil y abre el simulador en el
+autobús sin haberlo abierto antes merece saber qué va a pasar.
+
 ## 29 de octubre de 2026 · la revisión del diseño mira corrientes y potencias (PLAN 2.3)
 
 El ERC avisaba de lo que se ve en el netlist —cortos, LED sin resistencia, patas

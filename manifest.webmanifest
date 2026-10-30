@@ -1,7 +1,7 @@
 {
   "name": "breadwire — circuitos en protoboard",
   "short_name": "breadwire",
-  "description": "Del esquema dibujado al montaje en protoboard, con simulador y electrónica digital. Funciona sin conexión.",
+  "description": "Del esquema dibujado al montaje en protoboard, con simulador y electrónica digital. Lo que ya abriste sigue funcionando sin conexión.",
   "lang": "es",
   "start_url": "./home.html",
   "scope": "./",
