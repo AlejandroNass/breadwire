@@ -104,12 +104,15 @@ html[data-theme] body.bw-landing{background:var(--bg);background-image:none}
 .bw-envtile svg{width:20px;height:20px;display:block}
 .bw-dot{display:inline-block;width:8px;height:8px;border-radius:2px;flex:none;background:var(--env,var(--text-dim))}
 
-/* Las capturas: un marco plano y oscuro (todas están en el tema azul),
-   que en los temas claros se lee como la ventana de la aplicación. */
+/* Las capturas: un marco plano y oscuro (las de serie están en el tema
+   azul), que en los temas claros se lee como la ventana de la aplicación. */
 .bw-shot{margin:0;background:#0b1a33;border:1px solid var(--border);border-radius:12px;overflow:hidden}
 .bw-shot img{display:block;width:100%;height:auto}
 .bw-crop{position:relative;overflow:hidden;background:#0b1a33}
 .bw-crop img{display:block;width:100%;height:100%;object-fit:cover;transform:scale(var(--z,1));transform-origin:var(--o,50% 50%)}
+/* Los temas secretos tienen sus propias capturas (js/theme-shots.js):
+   el marco va del color de su página, no del azul. */
+html:is([data-theme="workbuddy"],[data-theme="deepseek"],[data-theme="ivory"],[data-theme="japan"]) :is(.bw-shot,.bw-crop){background:var(--bg)}
 
 /* La tuerca, neutra en la cabecera de estas dos páginas. */
 html :is(.lnd-head,.lgn-head) #themeGear{
@@ -586,8 +589,9 @@ body::before{
      piezas, levanta los brazos con los cables y lo celebra («0 1» →
      «1 1», su LED se enciende y salen chispas).
    · Cambia con el tema: colores propios y un accesorio por tema
-     (máscara de WorkBuddy, capucha de tiburón en DeepSeek, la chispa de
-     Claude como antena, hachimaki en Japón…).
+     (orejas, bigotes y cola de gato en WorkBuddy, capucha de ballena con
+     su chorro en DeepSeek, la chispa de Claude como antena, hachimaki con
+     sakura en Japón…). Ningún accesorio le tapa la cara.
    · Los ojos siguen al ratón; al pulsarla salta y da un consejo; a veces
      sale con sombrero y su fusil electrónico de oro.
    Todo es transform/opacity; nada de filtros sobre lo que se mueve.
@@ -646,12 +650,12 @@ html[data-theme="midnight"] .lnd-mascot .mc-acc-night,
 html[data-theme="light"] .lnd-mascot .mc-acc-paper,
 html[data-theme="sepia"] .lnd-mascot .mc-acc-sepia{display:inline}
 .lnd-mascot .mc-cap-b{fill:#10264d;font:800 9px var(--sans);text-anchor:middle}
-/* Con la máscara puesta, los ojos binarios quedan debajo. */
-html[data-theme="workbuddy"] .lnd-mascot .mc-face{display:none}
+/* Lo que sólo existe mientras se mueve: quieto, no se ve. */
+.lnd-mascot :is(.mc-ds-spout,.mc-jp-petal){opacity:0}
+.lnd-mascot .mc-claude-halo{opacity:.12}
 
 /* Sombrero y fusil: tapan el accesorio del tema mientras duran */
 .lnd-mascot.gag .mc-acc{display:none}
-html[data-theme="workbuddy"] .lnd-mascot.gag .mc-face{display:inline}
 /* Modo secreto: un vestuario por activación (js/home-hero.js). */
 .lnd-mascot.gag-heis :is(.mc-out-heis,.mc-gun),
 .lnd-mascot.gag-vaquero .mc-out-vaquero,
@@ -693,6 +697,18 @@ html[data-theme="workbuddy"] .lnd-mascot.gag .mc-face{display:inline}
   .lnd-mascot.wave .mc-arm-r{animation:mcWave .42s ease-in-out 3}
   .lnd-mascot.hop svg{animation:mcHop .6s cubic-bezier(.3,.7,.4,1)}
   .lnd-mascot .mc-claude-spark{transform-box:fill-box;transform-origin:center;animation:mcSpin 6s linear infinite}
+  /* Los temas secretos, cada uno con su tic (los dibujos están en home.html):
+     el gato mueve la cola y las orejas, la ballena echa su chorro, la chispa
+     de Claude respira y en Japón ondean las cintas y cae un pétalo. */
+  .lnd-mascot .mc-wb-tail{transform-box:fill-box;transform-origin:0 70%;animation:mcTail 2.4s ease-in-out infinite}
+  .lnd-mascot .mc-wb-ear{transform-box:fill-box;transform-origin:50% 100%}
+  .lnd-mascot .mc-wb-ear-l{animation:mcEarL 5.2s ease-in-out infinite}
+  .lnd-mascot .mc-wb-ear-r{animation:mcEarR 7.4s 1.3s ease-in-out infinite}
+  .lnd-mascot .mc-wb-bell circle{transform-box:fill-box;transform-origin:50% 0;animation:mcBell 2.4s ease-in-out infinite}
+  .lnd-mascot .mc-ds-spout{transform-box:fill-box;transform-origin:50% 100%;animation:mcSpout 5.5s 1s ease-out infinite}
+  .lnd-mascot .mc-claude-halo{transform-box:fill-box;transform-origin:center;animation:mcHalo 3.2s ease-in-out infinite}
+  .lnd-mascot .mc-jp-tails{transform-box:fill-box;transform-origin:0 50%;animation:mcFlutter 1.3s ease-in-out infinite}
+  .lnd-mascot .mc-jp-petal{transform-box:fill-box;transform-origin:center;animation:mcPetal 6.5s 1.5s ease-in infinite}
   .lnd-mascot.gag .mc-gun-glint{animation:mcGlint 1.4s ease-in-out infinite}
   .lnd-mascot.gag .mc-gun-led-a{animation:mcLed .5s steps(2) infinite}
   .lnd-mascot.gag .mc-gun-led-b{animation:mcLed .5s .25s steps(2) infinite}
@@ -745,6 +761,14 @@ html[data-theme="workbuddy"] .lnd-mascot.gag .mc-face{display:inline}
 @keyframes mcWave{0%,100%{transform:rotate(-70deg)}50%{transform:rotate(-115deg)}}
 @keyframes mcSpark{0%{opacity:0;transform:scale(.2) rotate(0)}30%{opacity:1;transform:scale(1.1) rotate(45deg)}100%{opacity:0;transform:scale(.4) rotate(90deg)}}
 @keyframes mcSpin{to{transform:rotate(360deg)}}
+@keyframes mcTail{0%,100%{transform:rotate(0)}50%{transform:rotate(-14deg)}}
+@keyframes mcEarL{0%,86%,100%{transform:rotate(0)}89%{transform:rotate(-16deg)}92%{transform:rotate(4deg)}95%{transform:rotate(-8deg)}}
+@keyframes mcEarR{0%,88%,100%{transform:rotate(0)}91%{transform:rotate(16deg)}95%{transform:rotate(-4deg)}}
+@keyframes mcBell{0%,100%{transform:rotate(-12deg)}50%{transform:rotate(12deg)}}
+@keyframes mcSpout{0%,62%{opacity:0;transform:scale(.6,.1)}68%{opacity:1;transform:scale(1,1.08)}80%{opacity:1;transform:scale(1.05,1)}100%{opacity:0;transform:scale(1.2,.9) translateY(-6px)}}
+@keyframes mcHalo{0%,100%{opacity:.08;transform:scale(.8)}50%{opacity:.22;transform:scale(1.15)}}
+@keyframes mcFlutter{0%,100%{transform:rotate(0) skewY(0)}50%{transform:rotate(7deg) skewY(-6deg)}}
+@keyframes mcPetal{0%,55%{opacity:0;transform:translate(0,0) rotate(0)}60%{opacity:1}100%{opacity:0;transform:translate(-26px,90px) rotate(260deg)}}
 @keyframes mcGlint{0%,60%,100%{opacity:0;transform:scale(.3)}75%{opacity:1;transform:scale(1.3)}}
 @keyframes mcLed{50%{opacity:.25}}
 @keyframes mcHat{from{transform:translateY(-26px) rotate(-12deg);opacity:0}to{transform:none;opacity:1}}
@@ -933,7 +957,6 @@ html[data-bg="solid"] .lnd-spot{display:none}
   transition:transform 1.4s cubic-bezier(.45,.05,.3,1)}
 /* A veces sale sin accesorio: sólo el pan. */
 .lnd-mascot.bare:not(.gag) .mc-acc{display:none}
-html[data-theme="workbuddy"] .lnd-mascot.bare .mc-face{display:inline}
 
 /* Lo nuevo de electrónica: oculto hasta su animación. */
 .lnd-mascot .mc-iron{display:none}

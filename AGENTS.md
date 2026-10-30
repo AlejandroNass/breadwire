@@ -157,6 +157,7 @@ tools/                 serve.js, test.js, build-deploy.js (aborta si falta un m�
                        t-*.cjs (93 sondas en run-probes), _pw.cjs, probe-noise.cjs, sw-version.cjs,
                        audit-*.cjs (las cuatro auditorías), imports.cjs (el grafo de módulos),
                        make-icons.cjs (los PNG de la PWA), shots-home.cjs (las imágenes de img/home/),
+                       shots-temas.cjs (las mismas en cada tema secreto, en img/home/temas/<tema>/),
                        shots-*.cjs/.mjs (capturas para revisar a ojo; dejan sus PNG en shots/)
 docs/                  PROYECTO.md, DIAGRAMA-FLUJO.md, DISENO.md, FORMATO-PROYECTO.md, BIBLIOTECA-DIGITAL.md,
                        ARDUINO-COMPAT.md, CUENTA-Y-NUBE.md; historia/ guarda revisiones y registros fechados

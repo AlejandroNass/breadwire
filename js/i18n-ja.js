@@ -2552,6 +2552,7 @@ export const JA = {
   'Estilo del fondo': '背景のスタイル',
   'Binario': 'バイナリ',
   'Ondas': '波',
+  'Del tema': 'テーマ',
   'Sirve para': 'できること',
   'Cómo se usa:': '使い方:',
   'Plantillas por entorno': '環境別のテンプレート',

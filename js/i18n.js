@@ -2767,6 +2767,7 @@ export const DICT = {
     'Estilo del fondo': 'Background style',
     'Binario': 'Binary',
     'Ondas': 'Waves',
+    'Del tema': 'Theme',
     'Sirve para': 'Good for',
     'Cómo se usa:': 'How to use it:',
     'Plantillas por entorno': 'Templates by environment',

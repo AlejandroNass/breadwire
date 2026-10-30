@@ -5,6 +5,28 @@ detallado —qué hace cada entorno, qué está probado, qué falta y qué está
 roto— está en **`planes/ESTADO.md`**; cómo funciona por dentro, en
 `docs/PROYECTO.md`; las reglas para tocar el código, en `AGENTS.md`.
 
+## 29 de octubre de 2026 · los temas secretos, con su idea
+
+Los cuatro temas secretos (WorkBuddy, DeepSeek, Claude y Japón) sólo
+cambiaban los colores: el fondo animado era el mismo que en los demás, las
+capturas reales de la portada salían con la interfaz azul marino en medio de
+una página blanca, y en WorkBuddy una máscara tapaba la cara de la mascota.
+
+- **Un fondo por tema** («Del tema» en la tuerca, el de serie): pétalos de
+  sakura que el ratón aparta y una ráfaga de vez en cuando (Japón); burbujas y
+  la ballena que cruza y echa su chorro (DeepSeek); la chispa de Claude,
+  repartida, que respira y se enciende cerca del ratón (Claude); huellas de
+  gato que pasean y vienen a ver qué haces (WorkBuddy). Elegir un tema secreto
+  pasa el fondo a «Del tema»; en los demás temas, «Del tema» es la corriente.
+- **Capturas en el tema**: las 17 de la portada y la puerta, sacadas otra vez
+  con cada tema (`tools/shots-temas.cjs`, en `img/home/temas/<tema>/`) y
+  cambiadas al vuelo por `js/theme-shots.js`.
+- **La mascota, vestida y no tapada**: en WorkBuddy es un gato (orejas que se
+  mueven, bigotes, cola y cascabel) con sus ojos binarios; la ballena de
+  DeepSeek echa su chorro; la chispa de Claude respira con un halo; en Japón
+  ondean las cintas del hachimaki, lleva una flor de sakura y le cae un pétalo.
+- Con movimiento reducido no se mueve nada, como siempre.
+
 ## 1.0.0-beta.5 — 29 de octubre de 2026 · la beta publicada
 
 La versión que se publica en <https://breadwire-beta.vercel.app>. Recoge todo lo

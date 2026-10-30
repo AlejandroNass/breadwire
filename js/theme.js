@@ -123,25 +123,28 @@ const PREVIEW = {
    animado pinta la portada). Con movimiento reducido el fondo animado
    no se mueve, se elija lo que se elija. */
 export const BG_KEY = 'wireboard.bg.v1';
-export const BG_STYLES = ['corriente', 'osciloscopio', 'binario', 'nodos', 'ondas'];
-const BG_LABELS = { corriente: 'Corriente', osciloscopio: 'Señal', binario: 'Binario', nodos: 'Nodos', ondas: 'Ondas' };
+/* «tema» es el de la idea de cada tema secreto (sakura, la ballena, las
+   chispas, las huellas; js/home-bg.js) y, en los demás, la corriente. */
+export const BG_STYLES = ['tema', 'corriente', 'osciloscopio', 'binario', 'nodos', 'ondas'];
+const BG_LABELS = { tema: 'Del tema', corriente: 'Corriente', osciloscopio: 'Señal', binario: 'Binario', nodos: 'Nodos', ondas: 'Ondas' };
 const BG_ICONS = {
+  tema: '<path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M18.4 5.6l-2.8 2.8M8.4 15.6l-2.8 2.8"/>',
   corriente: '<path d="M3 17h5v-6h6V7h7"/><circle cx="21" cy="7" r="1.6" fill="currentColor" stroke="none"/>',
   osciloscopio: '<path d="M2 12c2.5-7 5-7 7.5 0s5 7 7.5 0 3.5-5 5-3"/>',
   binario: '<path d="M6 4v6M10 4h3v6h-3zM6 14h3v6H6zM14 14v6"/>',
   nodos: '<circle cx="5" cy="7" r="2"/><circle cx="18" cy="5" r="2"/><circle cx="12" cy="18" r="2"/><path d="M7 7.5l9-2M6.2 8.8l4.8 7.6M17 7l-4 9"/>',
   ondas: '<circle cx="12" cy="12" r="2"/><path d="M7.5 7.5a6.4 6.4 0 0 0 0 9M16.5 7.5a6.4 6.4 0 0 1 0 9M4.6 4.6a10.5 10.5 0 0 0 0 14.8M19.4 4.6a10.5 10.5 0 0 1 0 14.8"/>'
 };
-let bg = { mode: 'live', style: 'corriente' };
+let bg = { mode: 'live', style: 'tema' };
 
 function readBg() {
   try {
     const v = JSON.parse(localStorage.getItem(BG_KEY) || 'null') || {};
     return {
       mode: v.mode === 'solid' ? 'solid' : 'live',
-      style: BG_STYLES.indexOf(v.style) >= 0 ? v.style : 'corriente'
+      style: BG_STYLES.indexOf(v.style) >= 0 ? v.style : 'tema'
     };
-  } catch (_) { return { mode: 'live', style: 'corriente' }; }
+  } catch (_) { return { mode: 'live', style: 'tema' }; }
 }
 
 function applyBg() {
@@ -153,7 +156,7 @@ export function getBg() { return { mode: bg.mode, style: bg.style }; }
 
 export function setBg(next) {
   bg = { ...bg, ...(next || {}) };
-  if (BG_STYLES.indexOf(bg.style) < 0) bg.style = 'corriente';
+  if (BG_STYLES.indexOf(bg.style) < 0) bg.style = 'tema';
   if (bg.mode !== 'solid') bg.mode = 'live';
   try { localStorage.setItem(BG_KEY, JSON.stringify(bg)); } catch (_) {}
   applyBg();
@@ -499,6 +502,9 @@ function buildUI(opts) {
   segBtns.forEach(btn => btn.addEventListener('click', () => {
     const b = btn.getAttribute('data-base');
     setBase(b);
+    /* Un tema secreto trae su fondo: se pasa a «Del tema» (si el fondo
+       está en sólido, se respeta). */
+    if (SECRET_THEMES.indexOf(b) >= 0 && bg.mode !== 'solid' && bg.style !== 'tema') setBg({ style: 'tema' });
     lastPicks.push(b);
     if (lastPicks.length > SECRET_COMBO.length) lastPicks.shift();
     if (lastPicks.join() === SECRET_COMBO.join()) revealSecret(pop, true);

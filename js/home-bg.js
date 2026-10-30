@@ -1,7 +1,7 @@
 /* ============================================================
    Fondos vivos de la portada (27 oct)
    ------------------------------------------------------------
-   El lienzo `#lndBg` pinta uno de cinco fondos, el que diga
+   El lienzo `#lndBg` pinta uno de seis fondos, el que diga
    `html[data-bg]` (lo pone js/theme.js; «Animación del fondo» en la
    tuerca). Con `solid` no se pinta nada y el bucle se para.
 
@@ -16,6 +16,10 @@
      nodos         una red de pads que se conectan entre sí y con el
                    ratón, con señales viajando por los enlaces.
      ondas         ondas de campo que salen de unas antenas y del ratón.
+     tema          el de la idea de cada tema secreto: pétalos de sakura
+                   (Japón), burbujas y la ballena (DeepSeek), chispas
+                   (Claude) y huellas de gato (WorkBuddy); en los demás
+                   temas, la corriente.
 
    RENDIMIENTO
      · un solo lienzo a densidad 1, sin sombras ni filtros: sólo trazos
@@ -343,7 +347,280 @@ if (cv && cv.getContext && !still) {
     };
   }
 
-  const ENGINES = { corriente: Corriente, osciloscopio: Osciloscopio, binario: Binario, nodos: Nodos, ondas: Ondas };
+  /* ================================================================
+     Los fondos de los temas secretos («Del tema» en la tuerca). Cada
+     uno es la idea del tema, no el acento pintado encima de otro:
+     ================================================================ */
+
+  /* ---------------- Japón: pétalos de sakura ----------------
+     Caen girando y meciéndose; el ratón es viento que los aparta y, de
+     vez en cuando, una ráfaga los lleva de lado a todos a la vez. */
+  function Sakura() {
+    const PINK = ['255,183,197', '247,166,185', '255,214,224', '238,140,160'];
+    let ps = [], gust = 0, gustAt = 0, gustStart = -1e9;
+    const count = () => clamp(Math.round((W * H) / 38000), 16, 44);
+    const make = top => ({
+      x: rand(-40, W + 40), y: top ? rand(-H, H) : rand(-80, -20),
+      vy: rand(22, 48), sway: rand(14, 34), ph: rand(0, 6.28), w: rand(0.6, 1.4),
+      r: rand(0, 6.28), vr: rand(-1.6, 1.6), s: rand(7, 12), c: pick(PINK), a: rand(0.45, 0.85),
+      vx: 0, flip: rand(0, 6.28)
+    });
+    function petal(p) {
+      /* Un pétalo: dos curvas y la muesca de la punta. El «flip» lo
+         estrecha como si girara sobre sí mismo. */
+      const sq = 0.35 + 0.65 * Math.abs(Math.cos(p.flip));
+      ctx.save();
+      ctx.translate(p.x, p.y); ctx.rotate(p.r); ctx.scale(sq, 1);
+      ctx.fillStyle = `rgba(${p.c},${p.a})`;
+      ctx.beginPath();
+      ctx.moveTo(0, -p.s);
+      ctx.quadraticCurveTo(p.s * 0.95, -p.s * 0.3, 0, p.s);
+      ctx.quadraticCurveTo(-p.s * 0.95, -p.s * 0.3, 0, -p.s);
+      ctx.fill();
+      ctx.fillStyle = `rgba(232,69,44,${p.a * 0.35})`;
+      ctx.beginPath(); ctx.arc(0, p.s * 0.55, p.s * 0.16, 0, 6.283); ctx.fill();
+      ctx.restore();
+    }
+    return {
+      frame(dt, ts) {
+        while (ps.length < count()) ps.push(make(true));
+        /* La ráfaga: cada 9–16 s, sube y baja en 2,5 s hacia un lado. */
+        if (!gustAt) gustAt = ts + rand(4000, 8000);
+        if (ts > gustAt) { gust = Math.random() < 0.5 ? -1 : 1; gustStart = ts; gustAt = ts + rand(9000, 16000); }
+        const since = ts - gustStart;
+        const wind = since < 2500 ? Math.sin((since / 2500) * Math.PI) * 70 * gust : 0;
+        for (let i = ps.length - 1; i >= 0; i--) {
+          const p = ps[i];
+          p.ph += p.w * dt;
+          const dx = p.x - mouse.x, dy = p.y - mouse.y, d = Math.hypot(dx, dy);
+          if (d < 140 && d > 0.1) { const f = (1 - d / 140) * 260; p.vx += (dx / d) * f * dt; p.vy += (dy / d) * f * 0.25 * dt; }
+          p.vx *= 1 - Math.min(1, dt * 1.6);
+          p.vy += (rand(28, 40) - p.vy) * dt * 0.4;
+          p.x += (Math.sin(p.ph) * p.sway + p.vx + wind) * dt;
+          p.y += p.vy * dt;
+          p.r += p.vr * dt; p.flip += p.w * 1.7 * dt;
+          if (p.y > H + 30 || p.x < -80 || p.x > W + 80) ps[i] = make(false);
+          else petal(p);
+        }
+      },
+      click(x, y) {
+        for (let k = 0; k < 12; k++) {
+          const p = make(false); p.x = x; p.y = y;
+          const a = rand(0, 6.28), v = rand(60, 160);
+          p.vx = Math.cos(a) * v; p.vy = Math.sin(a) * v * 0.6 - 20;
+          ps.push(p);
+        }
+        if (ps.length > 90) ps.splice(0, ps.length - 90);
+      }
+    };
+  }
+
+  /* ---------------- DeepSeek: el mar de la ballena ----------------
+     Burbujas que suben con su brillo y, cada tanto, la ballena cruza
+     despacio con la cola batiendo y suelta un chorro de burbujas. El
+     ratón suelta burbujas al moverse. */
+  function Abismo() {
+    let bs = [], whale = null, nextWhale = 0, moveAt = 0;
+    const count = () => clamp(Math.round((W * H) / 42000), 12, 34);
+    const bubble = (x, y, small) => ({
+      x, y, r: small ? rand(2, 5) : rand(3, 11), vy: rand(18, 46), ph: rand(0, 6.28), a: rand(0.18, 0.4)
+    });
+    function drawWhale(w, ts) {
+      const tail = Math.sin(ts / 420) * 0.32;
+      ctx.save();
+      ctx.translate(w.x, w.y + Math.sin(ts / 1300) * 10);
+      ctx.scale(w.dir * w.s, w.s);
+      ctx.fillStyle = col(0.11);
+      ctx.strokeStyle = col(0.2);
+      ctx.lineWidth = 2 / w.s;
+      /* El cuerpo: cabeza redonda, vientre largo y el pedúnculo. */
+      ctx.beginPath();
+      ctx.moveTo(60, 0);
+      ctx.bezierCurveTo(60, -34, 10, -40, -30, -22);
+      ctx.bezierCurveTo(-60, -10, -80, -4, -96, -2);
+      ctx.lineTo(-96, 4);
+      ctx.bezierCurveTo(-70, 12, -30, 26, 10, 26);
+      ctx.bezierCurveTo(44, 26, 60, 16, 60, 0);
+      ctx.fill(); ctx.stroke();
+      /* La cola: una aleta en V que bate. */
+      ctx.save();
+      ctx.translate(-96, 1); ctx.rotate(tail);
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.bezierCurveTo(-14, -6, -26, -22, -34, -26);
+      ctx.bezierCurveTo(-28, -10, -24, -2, -22, 1);
+      ctx.bezierCurveTo(-24, 4, -28, 12, -34, 26);
+      ctx.bezierCurveTo(-26, 22, -14, 8, 0, 2);
+      ctx.fill(); ctx.stroke();
+      ctx.restore();
+      /* Aleta, ojo y los surcos de la garganta. */
+      ctx.beginPath(); ctx.moveTo(8, 18); ctx.quadraticCurveTo(-4, 40, -20, 36); ctx.quadraticCurveTo(-8, 26, -6, 20); ctx.fill();
+      ctx.fillStyle = col(0.45);
+      ctx.beginPath(); ctx.arc(36, -2, 3, 0, 6.283); ctx.fill();
+      ctx.strokeStyle = col(0.14);
+      for (let k = 0; k < 3; k++) { ctx.beginPath(); ctx.moveTo(48 - k * 4, 12 + k * 3); ctx.quadraticCurveTo(20, 22 + k * 2, -8, 20 + k * 2); ctx.stroke(); }
+      ctx.restore();
+    }
+    return {
+      frame(dt, ts) {
+        while (bs.length < count()) bs.push(bubble(rand(0, W), rand(0, H + 40)));
+        if (mouse.moved && ts - mouse.t < 90 && ts > moveAt) { bs.push(bubble(mouse.x, mouse.y, true)); moveAt = ts + 110; }
+        if (!whale && ts > nextWhale) {
+          const dir = Math.random() < 0.5 ? 1 : -1;
+          whale = { dir, s: clamp(W / 1400, 0.7, 1.25), x: dir > 0 ? -220 : W + 220, y: rand(H * 0.3, H * 0.82), v: rand(38, 56), spout: ts + rand(3000, 7000) };
+        }
+        ctx.lineWidth = 1.3;
+        for (let i = bs.length - 1; i >= 0; i--) {
+          const b = bs[i];
+          b.ph += dt * 2;
+          b.y -= b.vy * dt;
+          b.x += Math.sin(b.ph) * 8 * dt;
+          if (b.y < -20) { bs.splice(i, 1); continue; }
+          ctx.strokeStyle = col(b.a);
+          ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, 6.283); ctx.stroke();
+          ctx.fillStyle = col(b.a * 0.9);
+          ctx.beginPath(); ctx.arc(b.x - b.r * 0.35, b.y - b.r * 0.35, Math.max(0.8, b.r * 0.22), 0, 6.283); ctx.fill();
+        }
+        if (bs.length > 120) bs.splice(0, bs.length - 120);
+        if (whale) {
+          whale.x += whale.v * whale.dir * dt;
+          drawWhale(whale, ts);
+          if (ts > whale.spout) {
+            const hx = whale.x + 40 * whale.dir * whale.s, hy = whale.y - 34 * whale.s;
+            for (let k = 0; k < 7; k++) bs.push(bubble(hx + rand(-8, 8), hy - k * 7, true));
+            whale.spout = ts + rand(5000, 9000);
+          }
+          if ((whale.dir > 0 && whale.x > W + 240) || (whale.dir < 0 && whale.x < -240)) { whale = null; nextWhale = ts + rand(8000, 15000); }
+        }
+      },
+      click(x, y) { for (let k = 0; k < 9; k++) bs.push(bubble(x + rand(-14, 14), y + rand(-10, 10))); }
+    };
+  }
+
+  /* ---------------- Claude: chispas ----------------
+     La chispa de Claude (rayos de largo distinto alrededor de un centro)
+     repartida por el fondo: respiran y giran despacio; cerca del ratón
+     se encienden y giran más deprisa, como pensando. Un clic abre una. */
+  function Chispas() {
+    let sp = [], blooms = [];
+    const count = () => clamp(Math.round((W * H) / 52000), 10, 28);
+    const make = () => {
+      const n = 8 + ((Math.random() * 5) | 0);
+      return {
+        x: rand(0, W), y: rand(0, H), s: rand(6, 16), r: rand(0, 6.28), vr: rand(-0.25, 0.25),
+        ph: rand(0, 6.28), a: rand(0.16, 0.36), vx: rand(-4, 4), vy: rand(-4, 4),
+        rays: Array.from({ length: n }, (_, k) => ({ ang: (k / n) * 6.283 + rand(-0.12, 0.12), len: rand(0.55, 1) }))
+      };
+    };
+    function spark(x, y, s, r, a, rays) {
+      ctx.save(); ctx.translate(x, y); ctx.rotate(r);
+      ctx.strokeStyle = col(a); ctx.lineWidth = Math.max(1.4, s * 0.2); ctx.lineCap = 'round';
+      ctx.beginPath();
+      for (const ry of rays) { const L = s * ry.len; ctx.moveTo(Math.cos(ry.ang) * s * 0.18, Math.sin(ry.ang) * s * 0.18); ctx.lineTo(Math.cos(ry.ang) * L, Math.sin(ry.ang) * L); }
+      ctx.stroke(); ctx.restore();
+    }
+    return {
+      frame(dt) {
+        while (sp.length < count()) sp.push(make());
+        for (const p of sp) {
+          const near = Math.max(0, 1 - Math.hypot(p.x - mouse.x, p.y - mouse.y) / 200);
+          p.ph += dt * (0.8 + near * 2);
+          p.r += (p.vr + near * 1.8) * dt;
+          p.x += p.vx * dt; p.y += p.vy * dt;
+          if (p.x < -30) p.x = W + 30; else if (p.x > W + 30) p.x = -30;
+          if (p.y < -30) p.y = H + 30; else if (p.y > H + 30) p.y = -30;
+          const breathe = 0.85 + Math.sin(p.ph) * 0.15;
+          spark(p.x, p.y, p.s * breathe * (1 + near * 0.35), p.r, p.a * (1 + near * 1.6), p.rays);
+        }
+        for (let i = blooms.length - 1; i >= 0; i--) {
+          const b = blooms[i];
+          b.t += dt;
+          const k = b.t / 1.4;
+          if (k >= 1) { blooms.splice(i, 1); continue; }
+          spark(b.x, b.y, 10 + k * 46, b.r + k * 1.2, 0.5 * (1 - k), b.rays);
+        }
+      },
+      click(x, y) { const m = make(); blooms.push({ x, y, t: 0, r: rand(0, 6.28), rays: m.rays }); }
+    };
+  }
+
+  /* ---------------- WorkBuddy: huellas de gato ----------------
+     Dos o tres gatos invisibles pasean por la página dejando huellas
+     que se borran solas; uno se acerca al ratón si está quieto, como
+     quien viene a ver qué haces. Un clic deja una huella y un corazón. */
+  function Huellas() {
+    let walkers = [], prints = [], hearts = [];
+    const STEP = 26, LIFE = 6;
+    const mk = () => ({ x: rand(0, W), y: rand(0, H), a: rand(0, 6.28), turn: 0, acc: 0, side: 1 });
+    function paw(x, y, ang, alpha, s) {
+      ctx.save(); ctx.translate(x, y); ctx.rotate(ang + Math.PI / 2); ctx.scale(s, s);
+      ctx.fillStyle = col(alpha);
+      ctx.beginPath(); ctx.ellipse(0, 3, 5.2, 4.4, 0, 0, 6.283); ctx.fill();
+      for (const [tx, ty] of [[-5.4, -3.4], [-1.9, -6.6], [1.9, -6.6], [5.4, -3.4]]) { ctx.beginPath(); ctx.ellipse(tx, ty, 1.9, 2.4, 0, 0, 6.283); ctx.fill(); }
+      ctx.restore();
+    }
+    function heart(x, y, s, a) {
+      ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+      ctx.fillStyle = col(a);
+      ctx.beginPath(); ctx.moveTo(0, 4);
+      ctx.bezierCurveTo(-8, -2, -5, -9, 0, -4.5); ctx.bezierCurveTo(5, -9, 8, -2, 0, 4); ctx.fill();
+      ctx.restore();
+    }
+    return {
+      frame(dt, ts) {
+        const want = clamp(Math.round(W / 600), 2, 3);
+        while (walkers.length < want) walkers.push(mk());
+        const idle = ts - mouse.t > 1500 && mouse.x > -1e3;
+        walkers.forEach((w, i) => {
+          /* Pasea con giros suaves; el primero, si el ratón está quieto, va hacia él. */
+          if (i === 0 && idle && Math.hypot(mouse.x - w.x, mouse.y - w.y) > 60) {
+            const want = Math.atan2(mouse.y - w.y, mouse.x - w.x);
+            let d = want - w.a; while (d > Math.PI) d -= 6.283; while (d < -Math.PI) d += 6.283;
+            w.a += clamp(d, -1.5 * dt, 1.5 * dt);
+          } else {
+            if (Math.random() < dt * 0.6) w.turn = rand(-0.9, 0.9);
+            w.a += w.turn * dt;
+          }
+          const v = i === 0 && idle && Math.hypot(mouse.x - w.x, mouse.y - w.y) <= 60 ? 0 : 46;
+          w.x += Math.cos(w.a) * v * dt; w.y += Math.sin(w.a) * v * dt;
+          if (w.x < -40 || w.x > W + 40 || w.y < -40 || w.y > H + 40) { w.a += Math.PI; w.x = clamp(w.x, -39, W + 39); w.y = clamp(w.y, -39, H + 39); }
+          w.acc += v * dt;
+          if (w.acc >= STEP) {
+            w.acc = 0; w.side = -w.side;
+            const nx = -Math.sin(w.a) * 6 * w.side, ny = Math.cos(w.a) * 6 * w.side;
+            prints.push({ x: w.x + nx, y: w.y + ny, a: w.a, t: 0, s: 1 });
+          }
+        });
+        for (let i = prints.length - 1; i >= 0; i--) {
+          const p = prints[i];
+          p.t += dt;
+          if (p.t > LIFE) { prints.splice(i, 1); continue; }
+          const fade = p.t < 0.25 ? p.t / 0.25 : 1 - (p.t - 0.25) / (LIFE - 0.25);
+          paw(p.x, p.y, p.a, 0.3 * fade, p.s);
+        }
+        for (let i = hearts.length - 1; i >= 0; i--) {
+          const h = hearts[i];
+          h.t += dt; h.y -= 26 * dt;
+          if (h.t > 1.6) { hearts.splice(i, 1); continue; }
+          heart(h.x + Math.sin(h.t * 5) * 4, h.y, 1.2 + h.t * 0.5, 0.5 * (1 - h.t / 1.6));
+        }
+        if (prints.length > 160) prints.splice(0, prints.length - 160);
+      },
+      click(x, y) {
+        prints.push({ x, y, a: -Math.PI / 2, t: 0, s: 1.8 });
+        hearts.push({ x, y: y - 22, t: 0 });
+      }
+    };
+  }
+
+  const ENGINES = {
+    corriente: Corriente, osciloscopio: Osciloscopio, binario: Binario, nodos: Nodos, ondas: Ondas,
+    sakura: Sakura, abismo: Abismo, chispas: Chispas, huellas: Huellas
+  };
+  /* «Del tema»: el fondo de su idea en los temas secretos; en los demás,
+     la corriente de siempre. */
+  const OF_THEME = { japan: 'sakura', deepseek: 'abismo', ivory: 'chispas', workbuddy: 'huellas' };
+  const resolve = want => (want === 'tema' ? OF_THEME[root.getAttribute('data-theme')] || 'corriente' : want);
 
   function size() {
     W = innerWidth; H = innerHeight;
@@ -368,7 +645,7 @@ if (cv && cv.getContext && !still) {
   function halt() { if (raf) cancelAnimationFrame(raf); raf = 0; }
 
   function choose() {
-    const want = root.getAttribute('data-bg') || 'corriente';
+    const want = resolve(root.getAttribute('data-bg') || 'tema');
     if (want === style) return;
     style = want;
     halt();
@@ -383,8 +660,9 @@ if (cv && cv.getContext && !still) {
   choose();
   let resizeT = 0;
   addEventListener('resize', () => { clearTimeout(resizeT); resizeT = setTimeout(size, 150); });
-  new MutationObserver(recs => {
-    if (recs.some(r => r.attributeName === 'data-bg')) choose();
+  new MutationObserver(() => {
+    /* Con «Del tema», cambiar de tema también cambia de fondo. */
+    choose();
     readColor();
   }).observe(root, { attributes: true, attributeFilter: ['data-theme', 'style', 'data-bg'] });
   document.addEventListener('visibilitychange', () => { if (document.hidden) halt(); else run(); });

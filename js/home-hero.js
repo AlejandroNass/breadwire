@@ -25,6 +25,7 @@
 
 import { t, setLang } from './i18n.js';
 import './home-bg.js';
+import { themedShot } from './theme-shots.js';
 
 const still = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 const $ = id => document.getElementById(id);
@@ -717,7 +718,7 @@ const PEEK = {
   circuitos: { t: 'Análisis de circuitos', tag: 'Circuitos 1 y 2, resueltos y explicados.', mode: ['phasor', 'Modo Circuitos'] },
   plantillas: { t: 'Plantillas', tag: 'Empieza con algo que ya funciona.', mode: ['think', 'Modo Plantillas'] }
 };
-const shotsOf = k => (k === 'plantillas' ? ENVS.map(e => `img/home/${e}.jpg`) : [1, 2, 3].map(n => `img/home/guia/${k}-${n}.jpg`));
+const shotsOf = k => (k === 'plantillas' ? ENVS.map(e => `img/home/${e}.jpg`) : [1, 2, 3].map(n => `img/home/guia/${k}-${n}.jpg`)).map(s => themedShot(s));
 const menu = $('lndMenu');
 const peek = $('lndPeek');
 if (menu && peek) {

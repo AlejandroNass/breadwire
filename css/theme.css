@@ -690,7 +690,7 @@ html[data-theme="japan"] body{
 .sp-mode button{flex:1;justify-content:center}
 /* Animación del fondo: sólido o interactivo, y cuál (js/theme.js). */
 .sp-bgsec{margin-top:14px;padding-top:12px;border-top:1px solid var(--glass-border)}
-.sp-bgstyles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin-top:7px;transition:opacity .2s}
+.sp-bgstyles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-top:7px;transition:opacity .2s}
 .sp-bgstyles.off{opacity:.45}
 .sp-bgstyle{
   display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0;padding:7px 2px 6px;

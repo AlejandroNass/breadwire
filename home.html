@@ -248,11 +248,15 @@
             </g>
 
             <!-- Accesorios: uno por tema (css/home.css los enciende). -->
+            <!-- WorkBuddy: el pan se hace gato (orejas, bigotes, cola y
+                 cascabel) sin taparle la cara: los ojos binarios siguen. -->
             <g class="mc-acc mc-acc-wb">
-              <path d="M33 52 L37 33 L51 46 Z M87 52 L83 33 L69 46 Z" fill="url(#mcWb)"/>
-              <rect x="29" y="45" width="62" height="37" rx="12" fill="url(#mcWb)"/>
-              <path d="M25 62 H29 M91 62 H95" stroke="#0a8f74" stroke-width="2.4" stroke-linecap="round"/>
-              <path d="M46 58 L51 68 M67 55 L72 65" stroke="#fff" stroke-width="5.4" stroke-linecap="round"/>
+              <path class="mc-wb-tail" d="M93 96 C110 98 117 84 111 72 C107 64 112 56 118 59" stroke="url(#mcWb)" stroke-width="6" stroke-linecap="round" fill="none"/>
+              <g class="mc-wb-ear mc-wb-ear-l"><path d="M29 38 L31 10 L52 25 Z" fill="url(#mcWb)" stroke="#0a8f74" stroke-width="2" stroke-linejoin="round"/><path d="M33 31 L34.5 17 L45 25 Z" fill="#ffd1dc"/></g>
+              <g class="mc-wb-ear mc-wb-ear-r"><path d="M91 38 L89 10 L68 25 Z" fill="url(#mcWb)" stroke="#0a8f74" stroke-width="2" stroke-linejoin="round"/><path d="M87 31 L85.5 17 L75 25 Z" fill="#ffd1dc"/></g>
+              <path d="M57 74 l3 2.6 l3 -2.6" stroke="#0a8f74" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+              <g class="mc-wb-whisk" stroke="#0a8f74" stroke-width="1.6" stroke-linecap="round"><path d="M33 70 L14 66 M33 74 L13 75 M87 70 L106 66 M87 74 L107 75"/></g>
+              <g class="mc-wb-bell"><path d="M27 101 Q60 108 93 101" stroke="#12c29b" stroke-width="4" stroke-linecap="round" fill="none"/><circle cx="60" cy="108" r="5" fill="#f5c542" stroke="#a87a0c" stroke-width="1.3"/><path d="M57 109 H63" stroke="#a87a0c" stroke-width="1.2"/></g>
             </g>
             <g class="mc-acc mc-acc-ds">
               <path d="M53 25 C57 9 66 1 76 -2 C71 8 71 17 73 27 Z" fill="#3b56e6"/>
@@ -261,8 +265,13 @@
               <path d="M29 39 l5 1.6 M29 43 l5 1" stroke="#2a43c7" stroke-width="1.5" stroke-linecap="round"/>
               <circle cx="40" cy="36" r="3.3" fill="#fff"/><circle cx="41" cy="36.5" r="1.7" fill="#0b1440"/>
               <circle cx="80" cy="36" r="3.3" fill="#fff"/><circle cx="79" cy="36.5" r="1.7" fill="#0b1440"/>
+              <g class="mc-ds-spout" stroke="#7f9bff" stroke-width="2.4" stroke-linecap="round" fill="none">
+                <path d="M42 24 Q40 12 31 8 M42 24 V5 M42 24 Q44 12 53 8"/>
+                <circle cx="29" cy="7" r="2" fill="#bccaff" stroke="none"/><circle cx="42" cy="2" r="2.2" fill="#bccaff" stroke="none"/><circle cx="55" cy="7" r="2" fill="#bccaff" stroke="none"/>
+              </g>
             </g>
             <g class="mc-acc mc-acc-claude">
+              <circle class="mc-claude-halo" cx="60" cy="5" r="15" fill="#d97757"/>
               <path d="M60 29 V12" stroke="#d97757" stroke-width="2.4" stroke-linecap="round"/>
               <g class="mc-claude-spark" stroke="#d97757" stroke-width="3.2" stroke-linecap="round">
                 <path d="M60 -4 V14 M51 5 H69 M53.6 -1.4 L66.4 11.4 M66.4 -1.4 L53.6 11.4 M56.5 -3.2 L63.5 13.2 M63.5 -3.2 L56.5 13.2"/>
@@ -271,7 +280,13 @@
             <g class="mc-acc mc-acc-jp">
               <path d="M24 42 C44 37 76 37 96 42 L96 50 C76 45 44 45 24 50 Z" fill="#fff" stroke="#e7dccf" stroke-width="1"/>
               <circle cx="60" cy="44.5" r="4.4" fill="#e8452c"/>
-              <path d="M96 44 C104 41 110 47 116 42 M96 48 C104 51 106 58 113 61" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/>
+              <g class="mc-jp-tails"><path d="M96 44 C104 41 110 47 116 42 M96 48 C104 51 106 58 113 61" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/></g>
+              <g class="mc-jp-sakura" transform="translate(32 40)">
+                <path d="M0 0 L-7 -9" stroke="#5b3a2e" stroke-width="1.6" stroke-linecap="round"/>
+                <g fill="#ffb7c5" stroke="#f08aa3" stroke-width=".6"><circle cx="0" cy="-4.2" r="3"/><circle cx="4" cy="-1.3" r="3"/><circle cx="2.5" cy="3.4" r="3"/><circle cx="-2.5" cy="3.4" r="3"/><circle cx="-4" cy="-1.3" r="3"/></g>
+                <circle r="1.6" fill="#e8452c"/>
+              </g>
+              <path class="mc-jp-petal" d="M0 -4 Q3.6 -1.2 0 4 Q-3.6 -1.2 0 -4 Z" fill="#ffb7c5" transform="translate(30 44)"/>
             </g>
             <g class="mc-acc mc-acc-neon">
               <rect x="32" y="53" width="56" height="19" rx="9.5" fill="rgba(47,252,180,.22)" stroke="#2ffcb4" stroke-width="2.4"/>
