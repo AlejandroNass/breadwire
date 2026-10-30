@@ -1,6 +1,6 @@
 /* Sonda de la auditoría del entorno digital.
 
-   Recorre, UNO POR UNO, los puntos de `docs/AUDITORIA-DIGITAL-2026-10-21.md`
+   Recorre, UNO POR UNO, los puntos de `docs/historia/AUDITORIA-DIGITAL-2026-10-21.md`
    que estaban abiertos, y comprueba en Chrome que de verdad funcionan. No
    busca que el botón exista: busca que haga lo que dice.
 

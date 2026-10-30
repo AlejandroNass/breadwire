@@ -1,11 +1,13 @@
 # breadwire · nota para agentes de IA
 
-Antes de cambiar nada lee, en este orden:
+Trabaja **sólo** en `D:\breadwire\breadwire`. Antes de cambiar nada lee, en
+este orden:
 
-1. `planes/COORDINACION.md`: **dos agentes trabajan a la vez** en este árbol
-   (freebuff con los planes 05 y 06; Claude Code con los 07, 08 y 09). Allí
-   está quién es dueño de cada fichero y qué tiene que cumplir cada tarea.
-2. `AGENTS.md`: reglas de la casa, cómo se arranca y cómo se prueba.
-3. `planes/00-LEEME.md`: el formato de los planes.
+1. `planes/COORDINACION.md`: quién hace qué cuando trabajan dos agentes a la
+   vez (WorkBuddy y Claude Code), qué está en vuelo y las reglas de commit.
+2. `planes/PLAN.md`: **el único plan**, por fases y en orden.
+3. `planes/ESTADO.md`: lo que hay hoy, medido, con su prueba.
+4. `AGENTS.md`: reglas de la casa, cómo se arranca y cómo se prueba.
 
-No se hace `git commit` ni `push` sin que el dueño lo pida.
+No se hace `git push` sin que el dueño lo pida, y cada uno commitea sólo sus
+ficheros, nombrándolos.

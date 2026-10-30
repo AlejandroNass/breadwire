@@ -1,6 +1,6 @@
 # breadwire — information for AI assistants
 
-breadwire is a free electronics workbench that runs in the browser (static site, no build step, works offline, no account required). Interface languages: Spanish (source), English, Japanese.
+breadwire is a free electronics workbench that runs in the browser (static site, no build step, no account required; environments already opened keep working offline). Interface languages: Spanish (source), English, Japanese.
 
 ## What it does
 
@@ -42,4 +42,4 @@ breadwire includes a chat assistant that turns a request ("a 2-bit adder", "LED 
 ## Links
 
 - Site index for AI tools: [/llms.txt](/llms.txt)
-- Pages: `/home.html`, `/index.html` (schematic), `/protoboard.html` (2D), `/protoboard3d.html` (3D), `/digital.html`, `/simulador.html`, `/projects.html`
+- Pages: `/home.html`, `/index.html` (schematic), `/protoboard.html` (2D), `/protoboard3d.html` (3D), `/digital.html`, `/simulador.html`, `/circuitos.html` (circuit analysis), `/projects.html`, and `/login.html` (welcome page)

@@ -49,12 +49,12 @@ además incluye un simulador analógico y un entorno de electrónica digital.
    ni navegación en `<header>`. Los pasos del traductor van en su caja
    (`.step-box`), fuera de la cabecera.
 5. **No se cambia de entorno desde dentro de un entorno.** Se cambia pulsando el
-   pan (`.brand` / `.sim-brand` → `home.html`), donde están las tres tarjetas.
+   pan (`.brand` / `.sim-brand` → `home.html`), donde están las cuatro tarjetas de entorno.
 6. **Antes de tocar nada estructural, haz copia** en `backup/<fecha>-<motivo>/`
    (ver §6).
 7. **No borres `.workbuddy-ai/`**: guarda la memoria de trabajo del proyecto.
 8. **Aquí pueden trabajar dos manos a la vez.** El reparto está en
-   `planes/COORDINACION.md` §6: la **interfaz** —páginas, `css/`, `vendor/`,
+   `planes/COORDINACION.md` §2 (por tarea, según el `Quién` de `planes/PLAN.md`; antes era por carpetas): la **interfaz** —páginas, `css/`, `vendor/`,
    `translator.js`, `js/i18n*.js` y **todo `js/` que una página cargue**, que
    incluye `js/auth/`, `js/bot/`, `js/design/` y `js/parts/`— la lleva Claude
    Code con el dueño; las **herramientas y la verificación** (`tools/`,
@@ -93,7 +93,7 @@ Páginas:
 | Página | Qué es |
 | --- | --- |
 | `start.html` | puerta de entrada (`entryHtml`), redirige a `home.html` |
-| `home.html` | portada: las tres tarjetas de entorno |
+| `home.html` | portada: héroe con los cuatro entornos, sus tarjetas y la ficha técnica |
 | `index.html` | **Traductor** · editor de esquemático (paso 1) |
 | `protoboard.html` | **Traductor** · montaje 2D (paso 2) |
 | `protoboard3d.html` | **Traductor** · montaje 3D (paso 3) |
@@ -105,7 +105,7 @@ Páginas:
 ```
 translator.js          motor de traducción (script clásico, 127 KB) — NO tocar a la ligera
 api/                   proxy opcional del asistente (`bot.js`) y su lógica (`_lib/`)
-supabase/              migración SQL con tablas, bucket y políticas RLS (0001 aplicada; 0002 pendiente, `planes/ESTADO.md` §3.1)
+supabase/              migración SQL con tablas, bucket y políticas RLS (0001 aplicada; 0002 pendiente, `planes/PLAN.md` D-1)
 css/theme.css          variables de tema (claro/oscuro), tipografías, cristal
 css/shell.css          cabecera compartida (tuerca) + caja de pasos .step-box
 css/editor.css         editor de esquemático
@@ -152,9 +152,9 @@ vendor/                three.js, blockly y el cliente de Supabase, servidos desd
 ejemplos/              plantillas (.breadwire.json) y retos (retos/index.json)
 formato/               JSON Schema del proyecto, publicado
 
-tests/                85 suites de node (sin dependencias); `modules` y `multiboard` son lentas de verdad (14 y 3 min)
+tests/                107 suites de node (sin dependencias); `modules` y `multiboard` son lentas de verdad (14 y 3 min)
 tools/                 serve.js, build-deploy.js (aborta si falta un módulo), render-multiboard.js,
-                       t-*.cjs (85 sondas), _pw.cjs, probe-noise.cjs, sw-version.cjs,
+                       t-*.cjs (92 sondas), _pw.cjs, probe-noise.cjs, sw-version.cjs,
                        shots-pasos.mjs, imports.cjs (el grafo de módulos)
 docs/                  DIAGRAMA-FLUJO.md (referencia), REVISION-PROYECTO-*.md, PROYECTO.md
 backup/                copias fechadas del árbol completo
@@ -164,8 +164,8 @@ dist/                  paquete de publicación (generado; no editar a mano)
 ## 5. Pruebas
 
 ```bash
-node tools/test.js                    # 73 suites · 1622 ok · ~11 min
-node tools/test.js --fast             # 71 suites · 1614 ok · ~89 s
+node tools/test.js                    # todas; la última completa (29 oct): 101 · 1 908 ok · ~13 min
+node tools/test.js --fast             # 104 suites · 1 972 ok · ~72 s (29 oct)
 node tests/arduino.test.js                          # 27 ok (compilador, micro, laboratorio)
 node tests/logic-proof.test.js                      # 5 ok (QM y placa contra fuerza bruta)
 node tests/datasheet.test.js                        # 18 ok (pinouts; vectores reales sólo si hay fixture)
@@ -444,8 +444,8 @@ enlaza `css/theme.css` y `css/shell.css`, añade `js/i18n-boot.js` y
   bruta, cadena tabla → placa → patas y pinouts contra el datasheet).
 
 - 12 páginas sirviendo 200 por HTTP, **0 errores de consola** en Chrome real.
-- **73 suites · 1622 comprobaciones** en verde; `--fast`, 71 · 1614 · 89 s.
-- **71 sondas** de Chrome activas (más 2 de `dist/`); el lanzador pone el servidor y la URL de cada una, y
+- Las cifras al día están en `planes/ESTADO.md` §0 (29 oct: `--fast` 104 · 1 972 ok).
+- **92 sondas** de Chrome en la tabla (más 5 de `dist/`); el lanzador pone el servidor y la URL de cada una, y
   la sonda que lo necesita pide su propio tope con `timeout` en la tabla (la
   auditoría de botones recarga la página por cada botón).
 - **Blockly** en el IDE del Arduino (`vendor/blockly/`, `js/digital/arduino/blocks.js`):
