@@ -350,7 +350,7 @@ function main() {
      subir el del padre cada vez que cambia un hijo, o el padre cacheado
      seguiría pidiendo el hijo viejo. */
   const swv = require('./sw-version.cjs');
-  const V = swv.deriveVersion(dist);
+  const V = swv.deriveVersion(dist, { salt: fs.readFileSync(path.join(__dirname, 'asset-version.cjs'), 'utf8') });
 
   const av = require('./asset-version.cjs');
   const cuentas = av.versionAssets(dist, V);

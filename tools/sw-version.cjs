@@ -31,8 +31,14 @@ function walk(dir, out = []) {
   return out;
 }
 
-function deriveVersion(distDir, { skip = ['sw.js'] } = {}) {
+/* `salt`: lo que, sin estar en dist/, cambia lo que se publica. El build
+   pasa el texto de asset-version.cjs: si cambia cómo se ponen los `?v=`,
+   cambia la versión, y nadie se queda con un módulo viejo guardado bajo una
+   URL que ahora sirve otro contenido (pasó el 30 oct: dos despliegues con
+   la misma bw-… y distinto home-hero.js). */
+function deriveVersion(distDir, { skip = ['sw.js'], salt = '' } = {}) {
   const hash = crypto.createHash('sha256');
+  if (salt) hash.update(salt + '\0');
   for (const file of walk(distDir)) {
     const rel = path.relative(distDir, file).split(path.sep).join('/');
     if (skip.includes(rel)) continue;
