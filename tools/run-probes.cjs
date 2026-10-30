@@ -145,6 +145,7 @@ const PROBES = [
   { file: 't-atajos.cjs' },
   { file: 't-barra.cjs' },
   { file: 't-misiones.cjs' },
+  { file: 't-ask.cjs' },
   { file: 't-flow3d.cjs' },
   { file: 't-guia-pdf.cjs' },
   { file: 't-captura.cjs' },

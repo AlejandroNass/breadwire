@@ -14,6 +14,7 @@
    ============================================================ */
 
 import { t, lang } from './i18n.js';
+import { askConfirm } from './ask.js';
 import { applyProject, isProject, migrateProject } from './project-model.js';
 import { loadChallenges, startChallenge, challengeKind, completedChallenges } from './challenge.js';
 import { track } from './metrics.js';
@@ -130,11 +131,11 @@ function paint() {
 /* Abrir un reto: se escribe su tabla de arranque y se va al entorno
    digital, donde la barra del reto corrige. Si hay trabajo que perder,
    se pregunta con la misma clave que una plantilla. */
-function openChallenge(index) {
+async function openChallenge(index) {
   const ch = challenges[index];
   if (!ch) return;
   const kind = challengeKind(ch);
-  if (hasWork(kind) && !window.confirm(t('Se reemplazará el proyecto que tienes abierto. ¿Continuar?'))) return;
+  if (hasWork(kind) && !(await askConfirm(t('Se reemplazará el proyecto que tienes abierto. ¿Continuar?')))) return;
   try {
     track('reto_abierto', { file: ch.id, kind });
     startChallenge(ch);
@@ -160,7 +161,7 @@ async function open(index) {
   /* El aviso es la MISMA clave que usa abrir un archivo desde el
      engranaje: dos textos distintos para la misma promesa acaban
      diciendo cosas distintas. */
-  if (hasWork(kind) && !window.confirm(t('Se reemplazará el proyecto que tienes abierto. ¿Continuar?'))) return;
+  if (hasWork(kind) && !(await askConfirm(t('Se reemplazará el proyecto que tienes abierto. ¿Continuar?')))) return;
   try {
     const res = await fetch('ejemplos/' + it.file, { cache: 'no-cache' });
     if (!res.ok) throw new Error('HTTP ' + res.status);

@@ -9,6 +9,9 @@
 
    Usa `BW_URL` (por defecto el 3000). */
 const { chromium } = require('./_pw.cjs');
+/* El aviso de la transición de vista al navegar no es un fallo de la
+   aplicación (AGENTS.md §5): se filtra con el módulo, como en t-lessons. */
+const { esRuidoDeNavegacion } = require('./probe-noise.cjs');
 const BASE = (process.env.BW_URL || 'http://127.0.0.1:3000').replace(/\/$/, '');
 
 let ok = 0, bad = 0;
@@ -21,8 +24,8 @@ function check(name, cond, info) {
   const browser = await chromium.launch({ channel: 'chrome' });
   const page = await browser.newPage({ viewport: { width: 1400, height: 940 } });
   const errs = [];
-  page.on('pageerror', e => errs.push(String(e)));
-  page.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
+  page.on('pageerror', e => { if (!esRuidoDeNavegacion(e)) errs.push(String(e)); });
+  page.on('console', m => { if (m.type() === 'error' && !esRuidoDeNavegacion(m.text())) errs.push(m.text()); });
 
   await page.addInitScript(() => {
     localStorage.setItem('wireboard.lang.v1', 'es');

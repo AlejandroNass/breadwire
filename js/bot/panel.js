@@ -13,6 +13,7 @@
    ============================================================ */
 
 import { T } from '../design/i18n.js';
+import { askConfirm } from '../ask.js';
 import { lang } from '../i18n.js';
 import { runAssistant } from './run.js';
 import { createProxyCall } from './client.js';
@@ -196,7 +197,7 @@ export function createBotPanel() {
       b.addEventListener('click', async () => {
         b.disabled = true;
         const here = (location.pathname.split('/').pop() || '');
-        if (result.kind === 'digital' && !confirm(T('Esto sustituye el circuito del entorno digital. ¿Seguir?'))) { b.disabled = false; return; }
+        if (result.kind === 'digital' && !(await askConfirm(T('Esto sustituye el circuito del entorno digital. ¿Seguir?'), { ok: 'Sustituir' }))) { b.disabled = false; return; }
         const out = result.kind === 'digital' ? await applyDigital(result) : await applyAnalog(result);
         if (out.ok && out.here) {
           refreshExplain();

@@ -1,564 +1,870 @@
-# Plan único de breadwire
+# Plan definitivo de verificación y acabado de breadwire
 
-Fecha: **29 de octubre de 2026** · versión **1.0.0-beta.5** · copia de trabajo
-**`D:\breadwire\breadwire`**
+Fecha: **30 de octubre de 2026** · parte de la versión **1.0.0-beta.5** y termina
+en la **1.0.0** · copia de trabajo **`D:\breadwire\breadwire`** · lo ejecuta
+**WorkBuddy (WB)**, solo, de principio a fin, con esta guía escrita por Claude
+Code (CC).
 
-**Este es el único plan.** Sustituye a `00-LEEME.md`, a los planes 03
-(PCBX/Tinkercad/Schematik), 04 (asistente), 06 (qué añadir), 07
-(escalabilidad) y 09 (interfaces), a `RESUMEN-2026-10-27.md`,
-`REPORTE-2026-10-28.md` y `VERIFICACION-2026-10-26.md`. Todo lo que les quedaba
-está aquí, con el diseño que hace falta para hacerlo; los ficheros viejos están
-en `backup/2026-10-29-pre-plan-unico/planes/` y en git.
+**Este es el único plan.** Sustituye al del 29 oct (archivado en
+`docs/historia/PLAN-hasta-2026-10-30.md`): todo lo que aquel tenía pendiente
+está dentro de este, en su fase. Lo que se mide va a `planes/ESTADO.md`; lo
+que se hace, al registro del final de este fichero y al `CHANGELOG.md`.
 
-Tres documentos y nada más:
-
-| Fichero | Para qué |
-| --- | --- |
-| **`planes/PLAN.md`** (este) | Qué hay que hacer, en qué orden, quién y cómo se sabe que está hecho |
-| **`planes/ESTADO.md`** | Qué hay hoy, medido: lo hecho con su prueba, lo escrito sin conectar y lo roto |
-| **`planes/COORDINACION.md`** | Quién toca qué fichero cuando trabajan dos agentes a la vez |
-
-## Cómo se usa
-
-- **Se hace en orden de fases.** Dentro de una fase, en el orden de la tabla,
-  salvo que una tarea esté bloqueada: entonces se salta y se apunta por qué.
-- **Cada tarea tiene aceptación.** Sin la prueba o la sonda que la demuestra no
-  se marca hecha. «Debería funcionar» no cierra nada.
-- **Al cerrar una tarea**: se borra de aquí (o se marca ✅ con la fecha si
-  conviene dejar rastro un par de días), se añade su fila en `ESTADO.md` §1 con
-  la prueba, y una línea en `CHANGELOG.md`. **Nunca** se escribe el estado de
-  una tarea en dos sitios.
-- **Quién**: **WB** = WorkBuddy · **CC** = Claude Code · **Dueño** = Alejandro.
-  El reparto fino de ficheros está en `COORDINACION.md`.
-- Marcas: ❌ sin empezar · ◑ a medias (y qué falta) · ⛔ bloqueada (y por qué).
-- **IDs viejos entre paréntesis** (N-08, E-01, IF-02…) para poder buscar en
-  git y en `CHANGELOG.md`.
-
-## Mapa en una pantalla
-
-| Fase | Qué | Tareas | Quién |
-| --- | --- | --- | --- |
-| **0** | Proteger lo hecho: una sola copia, subir lo commiteado, commitear lo que falta | 5 | Dueño + CC + WB |
-| **1** | Lo roto y lo que dice cosas falsas | 10 | WB + CC |
-| **D** | Decisiones del dueño (con recomendación) | 18 | Dueño |
-| **2** | Terminar lo empezado, sin depender de nadie | 7 | WB + CC |
-| **3** | Rendimiento (E-01) | 4 | WB + CC |
-| **4** | Con la nube: galería y clases | 2 | WB + CC |
-| **5** | La interfaz grande: un esqueleto para todos los entornos | 2 | CC |
-| **6** | El asistente con modelos de verdad, y más | 3 | WB |
-| **7** | Lo grande y a largo plazo | 5 | — |
-| **8** | Medir con personas | 2 | Dueño |
+**El objetivo**: que cada pantalla, cada botón, cada símbolo, cada conexión,
+cada cálculo y cada línea de código de breadwire estén **comprobados contra
+una fuente de verdad** —las leyes de la electrónica de los libros, las hojas
+de datos de los fabricantes y las normas de simbología— y que lo estén **con
+una prueba que lo vigile para siempre**, no con una revisión a ojo que se
+olvida. Y que el entorno de Análisis de circuitos quede construido de verdad:
+un simulador de fasores e impedancias para circuitos de cualquier tamaño.
 
 ---
 
-## Fase 0 · Proteger lo hecho (hoy)
+## Índice
 
-Nada de esto es nuevo trabajo. Es que lo que ya está **no se pierda** y que el
-sitio tenga lo que dicen los documentos.
-
-| # | Tarea | Quién | Aceptación |
-| --- | --- | --- | --- |
-| **0.1** | **Una sola copia.** Desde el 29 se trabaja **sólo en `D:\breadwire\breadwire`**. La copia de `C:\Users\Alejandro\Documents\Algoritmos\WireBoard\breadwire\breadwire\breadwire` está en `2fe6369` (51 commits atrás) y su disco tiene **211 MB libres**: Chrome ya no arranca con 20 MB y las sondas fallan raro. Se cierra todo lo que la use, y el dueño decide si se borra (recomendado, después de 0.2) | Dueño | Ningún agente ni servidor usa `C:`; `C:` con > 5 GB libres |
-| **0.2** | ✅ **29 oct** · publicado como `1.0.0-beta.5`, con el visto bueno del dueño · **Subir los commits.** `master` va **51 por delante** de `origin/master`: el sitio publicado y la única copia fuera de este disco son del 28. Es la tarea U-02 por la vía rápida | Dueño (da el visto bueno) · WB | `git status -sb` sin «ahead»; en el sitio, las URLs de `css/` y `js/` llevan `?v=bw-…` y `digital.html` tiene el desplegable de sensores |
-| **0.3** | ✅ **29 oct** · `966d9ef`, referencias de `t-visual` regeneradas (16/16) · **Commitear la portada y la puerta nuevas** (`home.html`, `login.html`, `css/home.css`, `css/login.css`, `css/theme.css`, `js/home-hero.js`, `js/home-bg.js`, `js/theme.js`, `js/templates.js`, `img/home/digital-3d.jpg` y sus claves en `js/i18n*.js`) y **regenerar sus referencias visuales**: `BW_VISUAL_UPDATE=1 BW_VISUAL_ONLY=home,home-menu node tools/t-visual.cjs` | CC (commit, con permiso del dueño) · WB (referencias) | `t-visual` 16/16 · `t-home` 23 · `t-a11y` 14 |
-| **0.4** | ✅ **29 oct** · **La cuota por usuario del servidor** (B-11): `api/bot.js` lee el token con `userFromRequest()` y cuenta por `u:<id>`. Siete casos nuevos en `bot-auth.test.js` con un token firmado dentro de la prueba: dos usuarios con la misma IP no comparten contador; firma mala, caducado, `role: anon` y sin secreto caen a la IP | WB | `bot-auth.test.js` **15** · `jwt.test.js` 12 |
-| **0.5** | ✅ **29 oct** · **Los `@ts-check` de `js/circuitos/`** (E-07): commiteados tal cual —los tres módulos puros y el «0 dB» del Bode, que sin el arreglo se leía «-0,0000 dB»—. **No se comprobó con `tsc`**: no está instalado y `C:` tiene 65 MB libres, así que bajarlo por `npx` era el camino a que Chrome dejara de arrancar (eso es D-14, en el CI) | WB | `git status` limpio en `js/circuitos/` · `circuitos.test.js` 15 · `t-templates` 18 · el panel del Bode enseña «0 dB» |
-
----
-
-## Fase 1 · Lo roto y lo que dice cosas falsas
-
-Todo medido el 29 oct. Lo primero que se arregla es lo que **ve un usuario** o
-lo que **promete algo que no es**.
-
-| # | Qué falla | Dónde | Arreglo | Quién | Aceptación |
-| --- | --- | --- | --- | --- | --- |
-| **1.1** | ✅ **29 oct** · `t-mobile` 5/6: la × del globo de misiones medía **22 × 22 px** (mínimo 40). Ahora la caja del botón mide 40 × 40 con márgenes negativos, así que el dibujo y el globo no se mueven (el área va en el botón y no en un `::before` porque la sonda mide la caja) | `.bw-mis-x` en `css/editor.css` | WB | `t-mobile` **6/6** · `t-misiones` **17** · `t-visual` index **0,00 %** |
-| **1.2** | ✅ **29 oct** · `t-i18n-scan`: faltaba la clave del `aria-label` del deslizador del HC-SR04. Repasados **todos** los textos de N-08 (los cinco de la barra de sensores, los deslizadores, el LCD) y añadidas, además, las claves de **cinco títulos de página** que no estaban (el navegador traduce `document.title`) y la de la insignia «beta» | `js/i18n.js`, `js/i18n-ja.js` (bloque `PLAN 1.2`) | WB | `t-i18n-scan` **0 en `en`** · `i18n.test.js` 9. En `ja` queda **1**, y es un falso positivo de CC: el `placeholder` `you@example.com` de `login.html` (aviso en `COORDINACION` §6) |
-| **1.3** | **La privacidad no cuenta lo que hace el asistente.** `privacidad.html` dice «Sin cuenta, breadwire… no recoge nada», pero al usar el asistente la pregunta y el circuito salen hacia Gemini o Groq. Tampoco los nombra entre los proveedores | `privacidad.html` | Añadir el asistente: qué se envía, a quién y que no se guarda en breadwire; quitar el «no recoge nada» absoluto. **Lo revisa quien haga la revisión legal (D-6)** | CC (texto) · Dueño (revisión) | El texto nombra el proveedor; `t-i18n-scan` 0 |
-| **1.4** | ✅ **29 oct (WB)** · **«Funciona sin conexión» sin matiz**: el `description` del manifest prometía el sitio entero. Ahora dice «lo que ya abriste sigue funcionando sin conexión», que es lo que hace `sw.js` (precarga una lista corta y guarda lo que visitas; una página que nunca abriste da 503). `ai-info.md`, `llms.txt` y la portada **ya lo decían bien**: el único que prometía de más era el manifest. Era de CC, pero el fichero no es de los suyos y la portada ya estaba | `manifest.webmanifest` | WB | `pwa.test.js` 8 · `t-pwa` 6 · el `grep` de «Funciona sin conexión» no devuelve nada vivo |
-| **1.5** | ✅ **29 oct** · **Documentos desfasados**: repasado `docs/PROYECTO.md` entero contra `ESTADO.md` §0 (cifras de suites y sondas, doce páginas, cuatro entornos, tres placas y seis piezas de Arduino) y quitada la referencia a los planes `03`–`09`, que ya no existen. `llms.txt`, `ai-info.md`, `knowledge.md` y `AGENTS.md` ya estaban al día. **Lo que el `grep` sigue encontrando es historia** (`CHANGELOG.md`, `docs/historia/`, `.workbuddy-ai/memory/`) o **textos de la portada de CC** (`js/i18n*.js`: «de los tres entornos»), avisados en `COORDINACION` §6 | `docs/PROYECTO.md`, `js/shell.js` | WB | `grep` sin restos en los documentos vivos · `estado.test.js` 6 |
-| **1.6** | ✅ **29 oct** · **Afirmaciones sin prueba en Análisis**: el barrido de Bode no tenía prueba. Dos casos nuevos en `circuitos.test.js` que leen R, C y L **del ejemplo** y comparan con la fórmula: el corte del RC sale a **0,0023 %** de 1/(2πRC) (tolerancia 0,1 %) y el ancho de banda del RLC a **0,0040 %** de R/(2πL) (tolerancia 0,5 %). La resolución del barrido (400 y 600 puntos) sobra: no hubo que tocar ninguna tolerancia | `tests/circuitos.test.js` | WB | `circuitos.test.js` **15** |
-| **1.7** | ✅ **29 oct** · **El paquete de clase emparejaba por título**: dos clases con el mismo nombre se mezclaban al corregir. El paquete lleva **`id`** (`newPackId()`: `crypto.randomUUID()` o, si no está, hora + aleatorio), el resultado del alumno copia ese `packId` y la hoja empareja por él. Un resultado **viejo** (sin `packId`) cae al título y su fila sale con `legacy: true`; un paquete viejo, sin id, empareja por título | `js/classpack.js` | WB | `classpack.test.js` **15** (antes 11) |
-| **1.8** | ✅ **29 oct** · **`t-lessons` fallaba a veces** con un `pageerror` de la transición de vista al navegar. El filtro ya existía en `probe-noise.cjs`: la sonda no lo usaba y metía **todo** en `errs`. Ahora lo usa en `pageerror` y en `console`, y la propia sonda comprueba que el filtro descarta la transición y **no** una excepción real | `tools/t-lessons.cjs` | WB | `t-lessons` **14** en **tres pasadas seguidas** (13 + el control del filtro) |
-| **1.9** | **Capturas de la guía en español también en inglés y japonés** | `img/home/guia/*` (portada) | Capturas por idioma (`…-en.jpg`, `…-ja.jpg`) elegidas por `lang`, o rótulos neutros. Depende de que la interfaz esté traducida al 100 % | CC | En `?lang=ja` la guía no enseña texto en español |
-| **1.10** | **Duplicados vivos** que señala `dup-report` (p. ej. `updateZoomLabel` en dos sitios: la guía del módulo en `state` y la del 3D en globales) | `js/protoboard/` contra el JS en línea de `protoboard3d.html` (14 funciones, todas razonadas) | Se resuelve con 3.4, no suelto (G-2) | CC | Se cierra con 3.4 |
+- [§0 · Cómo se trabaja este plan (léelo entero antes de empezar)](#0)
+- [§1 · Las fuentes de verdad](#1)
+- [Fase 0 · Arranque y base de verificación](#fase-0)
+- [Fase 1 · La interfaz entera: coherente, profesional, sin un botón muerto](#fase-1)
+- [Fase 2 · Traductor de esquemático (esquema → protoboard 2D/3D)](#fase-2)
+- [Fase 3 · Electrónica digital (tabla, compuertas, 74xx, Arduino)](#fase-3)
+- [Fase 4 · Simulador analógico (botones, optimización, lo que falta)](#fase-4)
+- [Fase 5 · Análisis de circuitos: el simulador de fasores e impedancias](#fase-5)
+- [Fase 6 · Plantillas, retos y lecciones](#fase-6)
+- [Fase 7 · El código entero, línea a línea](#fase-7)
+- [Fase 8 · Cierre: la 1.0.0](#fase-8)
+- [Anexos A–F](#anexos) · [Registro](#registro)
 
 ---
 
-## Decisiones del dueño
+<a id="0"></a>
+## §0 · Cómo se trabaja este plan (léelo entero antes de empezar)
 
-Ordenadas por lo que desbloquean. Cada una dice **qué recomiendo** y qué pasa
-si no se decide. Ninguna se puede hacer desde el código; las que llevan
-«(técnico: …)» tienen una parte que hace un agente después.
+### 0.1 · Autonomía: no se pregunta a nadie
 
-| # | Decisión | Recomiendo | Desbloquea |
-| --- | --- | --- | --- |
-| **D-1** | **Aplicar `supabase/migrations/0002_comunidad_y_clases.sql`** (Supabase → SQL Editor → Run). Hoy `classes`, `class_members` y `reports` dan 404 | Sí, ya | Fase 4 (galería con denuncias y clases) |
-| **D-2** | **`SUPABASE_JWT_SECRET` en Vercel** | Sí, ya (una variable) | La cuota por usuario del asistente (0.4) |
-| **D-3** | **`GEMINI_API_KEY` y `GROQ_API_KEY` en Vercel** (nunca en el repo) | Sí | 6.1: saber si el asistente sirve con modelos de verdad |
-| **D-4** | **Publicar la pantalla de consentimiento de Google** (Google Auth Platform → Audience). En modo Prueba sólo entran las cuentas añadidas a mano | Sí, después de D-6 | Que cualquier alumno entre con Google |
-| **D-5** | **El dominio `breadwire.vercel.app`**: lo tiene un proyecto viejo de un amigo (su `/` da 308 a `/home.html`). Él tiene que borrarlo; después se asigna aquí y se actualizan las *Redirect URLs* de Supabase y Google | Pedírselo | Un enlace definitivo sin comprar dominio |
-| **D-6** | **Revisión legal** de `privacidad.html` y `condiciones.html` (L-16), con el texto del asistente de 1.3 | Antes de abrir a menores | D-4, colegios |
-| **D-7** | **Copia fuera del disco** (U-02): además de GitHub (0.2), que OneDrive suba de verdad `C:\Users\Alejandro\OneDrive\breadwire-respaldo\` —o moverla a `D:`— y una copia semanal de `backup/` | Sí | Dormir tranquilo |
-| **D-8** | **N-03 · un botón Esquema ↔ Simulador.** Choca con la regla «no se cambia de entorno desde dentro de un entorno». Los adaptadores ya están (`js/analog/convert.js`, `analog-convert.test.js` 15) | Que la regla ceda **sólo** para «Simular este circuito» (Traductor → Simulador). La vuelta pide un colocador automático de esquema que no existe: dejarla para después | 2.6 |
-| **D-9** | **Borrar las cuatro islas de `js/digital/`** (`netlist.js`, `translate.js`, `sim.js`, `schematic.js`: 713 líneas que ninguna página carga, de una versión vieja del entorno digital) | **Borrar**, con sus suites (`analyze`, `digital-netlist`, `digital-schematic` y la parte de `digital` que usa `sim.js`) | −713 líneas en el paquete |
-| **D-10** | **`js/digital/arduino/upload.js`** (Web Serial): no puede flashear porque el compilador de breadwire produce JavaScript, no código máquina | Sacarlo del paquete publicado y dejarlo en el repo; el `.ino` descargable ya cubre «llevarlo a la placa» | — |
-| **D-11** | **Idioma por defecto.** Hoy `DEFAULT_LANG = 'en'`: un alumno con el navegador limpio ve «Welcome to breadwire» | **`es`**, o mejor: el del navegador si es `es`, `en` o `ja`, y `es` si no (técnico: `js/i18n.js` y el guion del `<head>` de las 12 páginas) | Primera impresión en colegios |
-| **D-12** | **T5 · dejar insertar breadwire en otras webs** (`frame-ancestors` y `X-Frame-Options` sólo para `simulador.html` y `circuitos.html`). `?embed=1` ya funciona y no toca el almacén del visitante | Sí, sólo esas dos rutas, si se quiere que los profesores lo pongan en su aula virtual. Contra: cualquiera puede ponerlo en un sitio con publicidad | 2.7 |
-| **D-13** | **IF-06 · ¿al terminar de traducir se va solo al 3D?** La captura PNG ya está | Ofrecerlo (un botón «Verlo en 3D» que vuela la cámara), no llevar al usuario sin preguntar | 2.5 |
-| **D-14** | **E-07 · `typescript` como dependencia de desarrollo** para comprobar los `@ts-check` en CI (hoy sin `package.json` a propósito) | Sí, sólo en el CI (`npx -p typescript tsc -p jsconfig.json`), sin `package.json` | Que los tipos sirvan de algo |
-| **D-15** | **E-05 · Supabase**: poner en GitHub (Settings → Secrets) `SUPABASE_URL` y `SUPABASE_ANON_KEY`, que es lo que lee `supabase-keepalive.yml` (sin ellos no hace nada y el plan gratuito se pausa); el plan Pro (25 $/mes) cuando haya usuarios | Secreto ya; Pro después | Que la nube no se duerma |
-| **D-16** | **Ofuscar `translator.js` en producción** (añadir `javascript-obfuscator` al `installCommand`) | No por ahora: cambia lo que reciben todos con una versión que no se probó aquí | — |
-| **D-17** | **Patillajes sin verificar**: el **7477** (P1-01) y las patas del **ESP32 DevKit v1** y la **Pico** (escritas de las hojas de datos, nunca comprobadas pata a pata) | Conseguir las hojas o una placa y un polímetro; mientras, el 7477 sigue marcado como no verificado | Que no haya una pata inventada |
-| **D-18** | **¿Modelo de tensión por red?** Para avisar de 5 V en una pata de 3,3 V (lo último de N-07) el motor digital tendría que saber tensiones, no sólo 1 y 0. Es un modelo nuevo | No ahora | El aviso de 3,3 V |
+- **WB trabaja solo.** No pide confirmación ni visto bueno al dueño ni a CC
+  para ninguna tarea de este plan. Las decisiones que antes eran del dueño ya
+  están tomadas (§0.7). Lo que el plan no prevé se decide con las reglas de
+  §0.6 y se apunta en el registro con una línea: *qué se decidió y por qué*.
+- **WB puede tocar cualquier fichero** que pida una tarea —páginas, CSS, JS
+  de la interfaz, `translator.js`, herramientas, pruebas, documentos—
+  (`AGENTS.md` regla 8 y `COORDINACION.md` §2, cambiados el 30 oct para esto).
+  Sólo se respeta lo que otro agente tenga **en vuelo** (`COORDINACION.md` §3).
+- **Nada se queda parado.** Si una tarea se atasca (§0.5), se documenta y se
+  pasa a la siguiente. El plan no se detiene nunca a esperar a nadie.
+- **Publicar también es automático**: al cerrar en verde la puerta de una
+  fase (§0.4) se hace `git push` a `origin/master`, Vercel publica, y se
+  comprueba el sitio publicado. Si la puerta no está en verde, no se publica.
 
-**Alumnos sin correo** (de T4): cuentas creadas por el profesor con usuario y
-PIN, por una Edge Function. Es la única forma de que un alumno de 12 años entre
-sin correo propio. **Se decide al llegar a 4.2.**
+### 0.2 · El entorno de trabajo (cada sesión)
 
----
+1. `cd D:\breadwire\breadwire` · `git status` limpio o con lo tuyo · `git pull`
+   (si `origin` va por delante).
+2. **Disco**: `df -h /c /d`. Las sondas se lanzan **siempre** con
+   `TEMP=D:\tmp TMP=D:\tmp` (el perfil de Chrome va a `os.tmpdir()`; con `C:`
+   justo, Chrome falla con errores que parecen de la aplicación).
+3. **Servidor**: `node tools/serve.js` en el 3000 (o deja que lo levante
+   `tools/run-probes.cjs`). Para probar lo publicado con la nube puesta:
+   `NODE_PATH=D:/tmp/bwbuild/node_modules node tools/build-deploy.js --keep` y
+   `node tools/serve.js 3110 --root=dist` (la sección «Tu cuenta» de la tuerca
+   **sólo existe** con la nube configurada: hay cosas que en el 3000 no se ven).
+4. **Chrome**: si **ninguna** página carga (ni `https://example.com`), es el
+   Chrome del equipo, no breadwire (pasó el 30 oct tras actualizarse a la 156):
+   cierra todos los `chrome.exe`, vuelve a probar con un script mínimo y, si
+   sigue, apúntalo como bloqueo de entorno y sigue con tareas que no necesiten
+   navegador (suites, revisión de código, documentación).
+5. **Herramientas de desarrollo fuera del repo** (nunca `package.json` ni
+   `node_modules` en el árbol): `npm i --no-save --prefix D:/tmp/bwbuild esbuild`
+   y, para los tipos, `npm i --no-save --prefix D:/tmp/bwtools typescript`.
 
-## Fase 2 · Terminar lo empezado
+### 0.3 · El ritual de cada tarea (siempre, sin saltarse pasos)
 
-| # | Tarea | Estado | Quién | Diseño y aceptación |
-| --- | --- | --- | --- | --- |
-| **2.1** | ✅ **29 oct** · **La tira WS2812** (N-08, la séptima y última pieza de Arduino): `Adafruit_NeoPixel tira(8, 6, NEO_GRB + NEO_KHZ800)` con su librería, búfer y pestillo (`show()`), pieza de tres patas con sus píxeles en el 2D y en el 3D. **De paso**: la columna de piezas empieza más abajo (`PIECES_TOP`), porque la chapa de estado del lienzo tapaba la primera y con la tira se comía media | WB | `ws2812.test.js` **12** · `t-ws2812` **13**: antes de `show()` no hay color y después sí |
-| **2.2** | **Paquete de clase: las tres pantallas** (N-12, «aula sin servidor»): crear el paquete (elegir retos + instrucciones), abrir uno como alumno, y la hoja del profesor que corrige **30 `.breadwire.json` arrastrados** y saca un CSV. Es T4 **sin** Supabase | ❌ (el módulo `js/classpack.js` está y tiene prueba; antes, 1.7) | CC (pantallas) · WB (pruebas) | 30 ficheros arrastrados dan una tabla con la nota de cada uno; sonda nueva `t-classpack` |
-| **2.3** | ✅ **29 oct** · **El ERC mira corrientes y potencias** (lo que quedó de S3): `checkAnalog(netlist, { measured })` con dos reglas nuevas, **`I_OVER`** y **`P_OVER`** (error por encima del máximo absoluto, aviso por encima del recomendado), juzgadas con el **mismo `checkLimits` que el Simulador** para que no digan cosas distintas. `measuredOf(circuit, result)` en `js/sim/limits.js` arma el mapa `id → { i, v, p }` desde el solver. **Sin `measured` no hay reglas nuevas**: el ERC hace exactamente lo de antes. **Lo que no se pudo hacer**: «el panel de Revisión lo enseña en el Simulador» — el Simulador **no tiene** panel de Revisión (sólo lo tienen el Traductor y el Digital, y ninguno tiene solver); montarlo es una pantalla, y queda avisado en `COORDINACION` §6 | `js/design/erc.js`, `js/sim/limits.js` | WB | `design.test.js` **43** (4 casos nuevos: sin medidas, 35 mA error, 25 mA aviso, 1,1 W error) · `limits.test.js` **13** |
-| **2.4** | **Cerrar B-11 del todo**: tras 0.4 y D-2, comprobar en producción que dos sesiones detrás de la misma IP no se comen la cuota entre ellas | ◑ | WB | Prueba manual apuntada en `ESTADO.md` §1 con la fecha |
-| **2.5** | **IF-06 · el 3D como escaparate**: tras traducir, botón «Verlo en 3D» que lleva al 3D y hace una vuelta de cámara de 2–3 s (una vez por sesión, desactivable en la tuerca, respetando `prefers-reduced-motion`) | ◑ (la captura PNG, hecha) · espera D-13 | CC | Sonda: traducir → botón → el 3D abre y la cámara se mueve; con movimiento reducido, no |
-| **2.6** | **N-03 · «Simular este circuito»** en el Traductor, con `netlistToSim()`; lo que no tiene equivalente (`skipped`) se enseña, no se calla | ⛔ espera D-8 | CC | En `index.html` el botón abre `simulador.html` con el mismo circuito midiendo igual que `analog-convert.test.js` |
-| **2.7** | **T5 · insertar**: las dos rutas en `vercel.json` y una página de prueba local con el `<iframe>` | ⛔ espera D-12 | WB | `t-csp` con el caso nuevo: `simulador.html?embed=1` se deja enmarcar desde otro origen y el resto no; el almacén del visitante queda intacto |
+1. **Lee** la fila entera y los ficheros que nombra. Lee el código antes de
+   cambiarlo; no supongas.
+2. **Mide primero** (regla de `AGENTS.md`: «cifras: medir primero, escribir
+   después»). Apunta el número de partida.
+3. **Escribe la prueba que falla** (suite en `tests/` si no necesita
+   navegador; sonda `tools/t-*.cjs` si lo necesita, registrada en la tabla de
+   `tools/run-probes.cjs`; auditoría `tools/audit-*.cjs` si es una regla para
+   todo el árbol). **Compruébala en rojo** contra el código actual: una prueba
+   que nunca falló no demuestra nada.
+4. **Arregla.** El cambio más pequeño que hace verde la prueba sin romper
+   ninguna otra.
+5. **Verde**: la prueba nueva, `node tools/test.js --fast` entero y las
+   sondas de la zona tocada (tabla de §0.4).
+6. **Textos**: todo texto visible nuevo con su clave en `DICT.en` **y** en
+   `DICT.ja` (`tests/i18n.test.js` lo exige). Sin `confirm()`, `alert()` ni
+   `prompt()`: se usa `js/ask.js` (`askConfirm`, `askText`).
+7. **Commit** con los ficheros **nombrados** (`git add a b c`, nunca
+   `git add -A` ni `git add .`: el árbol tiene `libros/`, `backup/`, `dist/`…).
+   Mensaje: `F<fase>.<tarea>: qué y por qué`, y la línea
+   `Co-Authored-By` que use WB.
+8. **Registra**: fila marcada ✅ con fecha y commit en este plan, cifra nueva
+   en `ESTADO.md` §0 si cambió, entrada en `CHANGELOG.md` si lo nota el usuario.
 
-### 2.1 · Cómo se hace la WS2812 (del plan 06, para que sea media hora)
+### 0.4 · Las puertas de fase (lo que tiene que estar en verde para publicar)
 
-1. **El mando**: `Adafruit_NeoPixel tira(8, 6, NEO_GRB + NEO_KHZ800)` con tres
-   argumentos; el tercero son banderas opacas. Definir `NEO_RGB`, `NEO_GRB`,
-   `NEO_RGBW`, `NEO_KHZ800` y `NEO_KHZ400` para que compile; el color se guarda
-   siempre como `r, g, b` (decirlo en la ayuda).
-2. **El búfer y el pestillo**: `setPixelColor` y `fill` escriben en el búfer
-   del mando; **`show()` lo copia a la pieza** y pide repintado (`touch()`).
-   Hasta que no hay `show()`, no se enciende nada: es el error que más se
-   comete y la prueba que vale.
-3. **La pieza** (`kind: 'strip'`, patas VCC, DIN, GND) con `pixels` (un
-   `[r,g,b]` por píxel) y `brightness`, que se aplica **al enseñar**, no al
-   guardar. En el 2D, N cuadrados de su color; en el 3D, una regleta de N cubos
-   emisivos.
-4. **La sonda**: montar, cablear DIN, encender el píxel 3 en rojo y comprobar
-   antes y después de `show()`. **Trampa conocida** (la del LCD): el 3D se
-   captura antes del primer fotograma y sale negro; comprobar con `stats()`.
+Al terminar las tareas de una fase:
 
----
-
-## Fase 3 · Rendimiento (E-01)
-
-Objetivo: **primera carga de `index.html` < 1 MB** y Lighthouse móvil ≥ 80 en
-`home.html` e `index.html`. Hoy `index.html` pesa **1 299 KB** en el paquete
-minificado; los diccionarios son 405 KB y el SDK de Supabase 218 KB. **Se hace
-con el árbol commiteado** (0.2, 0.3) y `t-visual` en verde.
-
-| # | Tarea | Quién | Diseño y aceptación |
-| --- | --- | --- | --- |
-| **3.1** | **Diccionarios por idioma.** `js/i18n-ja.js` (230 KB) y `js/i18n.js` (224 KB) viajan en **todas** las páginas, también en español. Ya **no está bloqueado**: la portada nueva está terminada | WB | Cargar sólo el diccionario del idioma activo (`import()` al elegir idioma; el español no necesita ninguno). `i18n.test.js` y `t-i18n-scan` en los tres idiomas; en español, 0 bytes de diccionario |
-| **3.2** | **Sacar del paquete lo que nadie carga**: las islas (si D-9 dice borrar), `upload.js` (D-10) | WB | `audit-dist` sin esos ficheros; `t-dist-pages` 24 |
-| **3.3** | **El SDK de Supabase sólo cuando hace falta** (218 KB por visita también sin cuenta). Dos pasos: `hasStoredSession()` en `js/auth/client.js` (busca la clave `sb-…-auth-token` en `localStorage` sin crear el cliente) y cargar de verdad al abrir el panel, al pulsar «Entrar» y **al volver de Google**. **La trampa**: al volver de Google la URL trae `?code=` y **todavía no hay sesión guardada** (la canjea el propio SDK): hay que cargarlo siempre que la URL traiga `code`/`error` o el `hash` traiga `access_token`. Si el SDK cambia el nombre de su clave, el fallo sería silencioso: la prueba tiene que fijarlo | CC (es `js/auth/`) · WB (sonda) | Sin sesión guardada: 0 peticiones a `vendor/supabase-js/`; con sesión: sí; volviendo de Google: sí; `t-account` 35. **Probarlo contra el Supabase de verdad antes de publicar** |
-| **3.4** | **`protoboard3d.html` (2,4 MB, la más pesada)**: su JS en línea a `js/protoboard3d/*.js` y `three.js` (1,2 MB) pedido después del primer pintado | CC | `t-mount-3d` 29 · `t-3d-parity` · `t-flow3d` 15 · `t-captura` 8 iguales; la página pinta antes de bajar `three.js` |
-
----
-
-## Fase 4 · Con la nube (después de D-1)
-
-| # | Tarea | Quién | Diseño y aceptación |
-| --- | --- | --- | --- |
-| **4.1** | **T1 · Galería pública con moderación.** Ya hay `is_public`, compartir y «Copiar y editar» (`remix_of`) en `projects.html`. Falta: la galería (`galeria.html` o una pestaña de `projects.html`) que lee `projects where is_public` paginado, con miniatura, autor y nivel; abrir en solo lectura; y **«Denunciar»** → tabla `reports`: tres denuncias la retiran | CC (pantalla) · WB (sonda con la nube simulada) | Un proyecto público aparece, se abre sin sesión y se copia a una cuenta; denunciado tres veces, desaparece |
-| **4.2** | **T4 · Clases profesor/alumno.** Tablas en `0002` (`classes`, `class_members`, `assignments`, `submissions`, función `join_class(code)`); cliente ya escrito en `js/auth/community.js` (`createClass`, `myClasses`, `assign`, `submissionsOf`, `joinClass`, `myAssignments`, `submit`; `community.test.js` 8). Falta: pantalla del profesor (crear clase, ver código, poner tareas, ver entregas) y del alumno (entrar con el código, ver tareas, entregar). **Corrección automática**: digital → comparar tablas de verdad (`labToTable`); analógico → netlist normalizado (mismas piezas y valores, mismas conexiones salvo nombres de red) + ERC sin errores. **RLS**: el profesor lee las de su clase; el alumno, sólo las suyas | CC · WB | Un profesor crea una clase, un alumno entra con el código, entrega un reto y ve su nota; el profesor ve todas; ningún alumno ve las de otro (probado con dos usuarios de verdad) |
-
----
-
-## Fase 5 · Un esqueleto para todos los entornos (IF-02)
-
-**El trabajo más caro de todo el plan.** Hoy hay **5 clases de cabecera**
-distintas en las 12 páginas y tres entornos con tres disposiciones: el
-Traductor con paleta a la derecha, el Simulador con paleta a la izquierda e
-inspector a la derecha, el Digital con una barra de menús de dos filas.
-
-```
-┌─────────────────────────────────────────────────────────────────┐
-│ marca                                                   tuerca  │  ← cabecera (regla de la casa)
-├─────────────────────────────────────────────────────────────────┤
-│ [Archivo] [Editar] [Ver]   herramientas del modo   | Esquema 2D 3D │  ← barra única
-├──────────┬──────────────────────────────────────────┬───────────┤
-│ Paleta   │                 lienzo                   │ Inspector │
-│ (izq.)   │                                          │ (der.)    │
-├──────────┴──────────────────────────────────────────┴───────────┤
-│ estado corto · zoom · avisos                                    │
-└─────────────────────────────────────────────────────────────────┘
+```bash
+TEMP=D:\tmp TMP=D:\tmp node tools/test.js                 # la completa (~11 min)
+node tools/audit-integrity.cjs && node tools/audit-catalog.cjs && node tools/audit-pages.cjs
+NODE_PATH=D:/tmp/bwbuild/node_modules node tools/build-deploy.js --keep
+NODE_PATH=D:/tmp/bwbuild/node_modules node tools/audit-dist.cjs
+TEMP=D:\tmp TMP=D:\tmp node tools/run-probes.cjs          # las ~94 sondas (~45 min)
+TEMP=D:\tmp TMP=D:\tmp node tools/run-probes.cjs --dist dist
 ```
 
-| # | Tarea | Quién | Aceptación |
+Todo en verde → `git push origin master` → esperar el despliegue (el
+`sw.js` publicado cambia de `VERSION`) → `BW_URL=https://breadwire-beta.vercel.app
+node tools/t-dist-pages.cjs` y `t-dist-lab`, `t-dist-extra` contra el sitio →
+apuntar en el registro «Fase N publicada, versión bw-…». Si algo está en rojo:
+se arregla dentro de la fase; no se pasa a la siguiente con la puerta en rojo
+(salvo un bloqueo de entorno documentado, §0.5).
+
+### 0.5 · Cuando algo se atasca
+
+- **Tres intentos** distintos y sigue fallando → para esa tarea: deja una
+  prueba marcada `skip` **con el motivo y la fecha** (nunca borrada), apunta el
+  bloqueo en `ESTADO.md` §«Bloqueos» (qué, por qué, qué se probó, qué haría
+  falta) y pasa a la siguiente tarea. Vuelve a los bloqueos al final de la fase.
+- **Una sonda en rojo que no es de la aplicación** (disco, Chrome, servidor
+  viejo en el 3000): `AGENTS.md` §7 tiene las trampas conocidas. Se arregla el
+  entorno, no se «arregla» la sonda para que pase.
+- **Nunca** se baja un umbral, se borra una comprobación o se cambia un valor
+  esperado para que una prueba pase sin demostrar con una fuente (§1) que el
+  valor viejo estaba mal.
+
+### 0.6 · Reglas de decisión (para lo que el plan no prevé)
+
+En este orden, la primera que aplique gana:
+
+1. **La física manda**: lo que digan las leyes (libros, §1.1) y la hoja de
+   datos del fabricante (§1.2) gana a lo que hace hoy el código, a la costumbre
+   y a la comodidad.
+2. **No se pierde nada que funcione**: ninguna función visible se quita sin
+   una que la sustituya y haga lo mismo o más.
+3. **Lo más pequeño que resuelve**: entre dos arreglos correctos, el que toca
+   menos ficheros.
+4. **Coherencia antes que novedad**: si dos pantallas hacen lo mismo de forma
+   distinta, se unifican a la mejor de las dos antes de añadir nada.
+5. **El alumno primero**: ante la duda de diseño, lo que entiende a la primera
+   un estudiante de 15 años sin leer instrucciones.
+6. **Sin dependencias en ejecución, sin CDN**: lo que haga falta se escribe o se
+   vendoriza en `vendor/` con su versión fijada y su licencia.
+
+### 0.7 · Decisiones ya tomadas (antes eran «del dueño»)
+
+| Antes | Decisión | Dónde se hace |
+| --- | --- | --- |
+| D-8 · botón Esquema ↔ Simulador | **Sí**, sólo «Simular este circuito» en el Traductor (la regla «no se cambia de entorno desde dentro» cede sólo ahí) | F2.10 |
+| D-9 · las cuatro islas de `js/digital/` | **Borrar** (`netlist.js`, `translate.js`, `sim.js`, `schematic.js`) con sus suites, después de comprobar que nada vivo las importa | F7.3 |
+| D-10 · `upload.js` (Web Serial) | **Fuera del paquete publicado**; se queda en el repo | F7.3 |
+| D-11 · idioma por defecto | **El del navegador si es `es`, `en` o `ja`; si no, `es`** | F1.5 |
+| D-12 · insertar breadwire en otras webs | **Sí**, sólo `simulador.html` y `circuitos.html` con `?embed=1` | F4.8 |
+| D-13 · ir solo al 3D al traducir | **No**: un botón «Verlo en 3D» con vuelta de cámara (IF-06) | F2.9 |
+| D-14 · comprobar los `@ts-check` | **Sí**, con `typescript` fuera del repo (§0.2) y en el CI con `npx` | F7.2 |
+| D-16 · ofuscar `translator.js` | **No** | — |
+| D-17 · patillajes sin verificar (7477, ESP32, Pico) | Se verifican con la hoja oficial (§1.2) | F3.1 |
+| D-18 · modelo de tensión por red en el digital | **No** en esta versión | — |
+
+### 0.8 · Fuera del alcance de WB (nada del plan espera por esto)
+
+Necesitan cuentas o personas que WB no tiene. Se apuntan en `ESTADO.md` y no
+bloquean ninguna tarea: aplicar la migración `supabase/migrations/0002` (D-1),
+`SUPABASE_JWT_SECRET` y las claves del asistente en Vercel (D-2, D-3),
+publicar la pantalla de consentimiento de Google (D-4), el dominio
+`breadwire.vercel.app` (D-5), la revisión legal de `privacidad.html` y
+`condiciones.html` por un abogado (D-6: WB sí deja el texto **exacto** de lo que
+hace la aplicación, F1.9), la copia fuera del disco (D-7) y los secretos de
+GitHub para `supabase-keepalive.yml` (D-15). También quedan fuera, por grandes,
+la galería pública con moderación, las clases con Supabase, la PCB de una cara,
+la foto del montaje real, la colaboración en tiempo real y el asistente sin
+conexión (fases 4, 6.3 y 7 del plan anterior).
+
+### 0.9 · Lo que no se hace nunca
+
+- Versionar, subir, publicar o copiar en el repo **nada de `libros/`** (11 GB,
+  con derechos de autor; está en `.gitignore`). De los libros se toman
+  **datos y fórmulas**, se citan (libro, edición, capítulo, página) y no se
+  copian párrafos, figuras ni enunciados.
+- Copiar al repo hojas de datos en PDF. Se guarda la **URL oficial, la revisión
+  y la página** (`docs/FUENTES.md`, §1.2).
+- Secretos en el repo, `git push --force`, reescribir historia, `git add -A`.
+- Convertir `translator.js` en módulo o cambiar su lógica sin los 60 casos
+  congelados (`translator-golden.test.js`) en verde antes y después.
+- `confirm()`, `alert()`, `prompt()` del navegador (F1.8 lo vigila).
+- Dependencias en ejecución o recursos de un CDN.
+
+---
+
+<a id="1"></a>
+## §1 · Las fuentes de verdad
+
+Todo lo que este plan llama «verificado» lo está **contra una de estas
+fuentes, citada**. Lo que no tiene fuente no está verificado.
+
+### 1.1 · Las leyes de la electrónica: `libros/` (local, no se versiona)
+
+La biblioteca del dueño está en `D:\breadwire\breadwire\libros\`, clasificada
+por el número del principio del nombre (`libros/0 Sistema libros.txt`). **No
+hace falta leerla entera**: se consulta lo que pida cada tarea. Qué usar para qué:
+
+| Para | Categoría | Ejemplos (nombre del fichero) |
+| --- | --- | --- |
+| Leyes de Ohm y Kirchhoff, nodos, mallas, Thévenin/Norton, superposición, máxima transferencia | 10, 11 | `10-A … Sadiku` (Fundamentos de circuitos eléctricos 5ta), `10-A … Hayt-Kemmerly-Durbin`, `10-A … Boylestad` (Introducción al Análisis), `10-A … Nilsson-Riedel`, `10-A … Dorf-Svoboda`, `10-B … Irwin`, `11 … Edminister` (Schaum, con problemas resueltos), `11 … Garcia-Moreno` (problemas resueltos) |
+| Corriente alterna: fasores, impedancia, potencia compleja, factor de potencia, resonancia, trifásicos | 12, 13 | `12 Circuitos de corriente alterna 4ta - Kerchner-Corcoran`, `12 Solucion de problemas Circuitos CA - Rairán-Ortiz-Guevara`, `12 Circuitos Trifásicos Problemas Resueltos - Bachiller-Cano-Moreno`, `13 … Spinadel` (magnéticos, acoplamiento) |
+| Componentes y su comportamiento (diodo, LED, zener, BJT, condensadores) | 1, 14, 15, 20 | `1 B Componentes Basicos de electronica`, `20-A … Floyd` (Dispositivos 8va), `20-A … Boylestad-Nashelsky`, `20-A … Malvino-Bates` |
+| Amplificadores operacionales y comparadores | 22 | `22-A … Coughlin-Driscoll`, `22-A … Sergio Franco` |
+| Lógica, álgebra de Boole, mapas de Karnaugh, combinacional y secuencial, 74xx | 30 | `30-A … Floyd` (Fundamentos de Sistemas Digitales 9na), `30-A … Tocci-Widmer-Moss`, `30-B … Wakerly`, `30-A … Morris Mano` |
+| Microcontroladores y Arduino | 31, 32, 91 | `91 Arduino …`, `32 … ESP32 …` (y la documentación oficial, §1.2, que manda) |
+| Instrumentos: polímetro, osciloscopio, generador | 50 | `50-B … Cooper y Helfrick`, `50-A … Pallas Areny` |
+| **Simbología** | 1A | `1A Simbologia electronica.jpg` |
+
+**Cómo se cita** (en las pruebas y en `docs/REGLAS-ELECTRONICA.md`):
+`Sadiku, Fundamentos de circuitos eléctricos, 5.ª ed., cap. 9, ej. 9.12, p. 380`.
+Se copian **los datos numéricos** del enunciado y **la solución**, nunca el texto.
+
+**Tarea transversal**: `docs/REGLAS-ELECTRONICA.md` (F0.3) es el reglamento de
+breadwire —cada regla en una línea, con su fórmula y su cita— y toda prueba
+de comportamiento eléctrico nombra la regla que comprueba.
+
+### 1.2 · Las hojas de datos: sólo del fabricante
+
+- **Válido**: el PDF de la web del **fabricante** (ti.com, onsemi.com,
+  nexperia.com, st.com, vishay.com, microchip.com, analog.com, allegromicro.com,
+  diodes.com, kingbrightusa.com, bourns.com, murata.com, nichicon.co.jp,
+  panasonic, omron, C&K) y la documentación oficial de placas (docs.arduino.cc,
+  espressif.com, raspberrypi.com). Para las hojas históricas (Hitachi HD44780),
+  la copia que el fabricante sucesor o un distribuidor oficial (Digi-Key,
+  Mouser) sirva **del fabricante**.
+- **No válido**: foros, blogs, Wikipedia, «pinout» de webs de terceros,
+  imágenes sueltas, módulos chinos sin hoja. Si sólo hay eso, la pieza queda
+  marcada **«sin verificar»** en la interfaz (como hoy el 7477) hasta tenerla.
+- **Dónde se apunta**: `docs/FUENTES.md` (F0.4), una fila por pieza:
+  pieza · fabricante · referencia exacta · URL · revisión de la hoja · fecha de
+  consulta · páginas usadas (patillaje, valores máximos, curva). Y en
+  `tests/fixtures/hojas/<pieza>.json` los datos que comprueban las pruebas
+  (patas, funciones, máximos), con la misma cita en un campo `fuente`.
+
+### 1.3 · Las normas de los símbolos
+
+- **Esquemas analógicos**: **IEEE Std 315-1975 / ANSI Y32.2** (resistencia en
+  zigzag, que es lo que breadwire dibuja hoy). Una sola norma en todo el
+  proyecto: Traductor, Simulador y Análisis dibujan **el mismo símbolo** para la
+  misma pieza: los tres entornos dibujan hoy cada uno sus símbolos con su
+  propio código, así que F1.2 y F2.1 comparan los tres dibujos de cada pieza
+  común (fuente, tierra, resistencia, condensador, bobina, diodo, LED,
+  interruptor) y los unifican donde difieran.
+- **Puertas lógicas**: **IEEE Std 91-1984 / ANSI Y32.14, formas distintivas**
+  (AND en «D», OR curvada, círculo de negación). Los integrados, como
+  rectángulo con las patas numeradas **como en la hoja** (vista superior,
+  muesca a la izquierda, pata 1 abajo a la izquierda en el dibujo de placa).
+- **Polaridades y marcas obligatorias**: ánodo/cátodo (barra = cátodo), `+` en
+  electrolíticos y fuentes, flecha del emisor (NPN hacia fuera, PNP hacia
+  dentro), flechas de luz (LED hacia fuera, fotodiodo y LDR hacia dentro),
+  punto de polaridad en transformadores, rayo del zener.
+- Lo que no esté en IEEE 315 (ACS712, módulos, LCD) se dibuja como bloque con
+  los nombres de pata **de su hoja**.
+
+---
+
+<a id="fase-0"></a>
+## Fase 0 · Arranque y base de verificación
+
+Lo que el resto del plan necesita para poder decir «verificado».
+
+| # | Qué | Cómo, paso a paso | Hecho cuando |
 | --- | --- | --- | --- |
-| **5.1** | **`css/workspace.css`** con `.ws-bar`, `.ws-palette`, `.ws-canvas`, `.ws-inspector`, y la sonda **`t-skeleton`** que mide con `getBoundingClientRect` que paleta, lienzo, inspector y vistas están en el mismo sitio | CC (CSS) · WB (sonda) | `t-skeleton` en verde sobre `simulador.html` antes de tocar nada más |
-| **5.2** | **Una página por vez**, con `t-visual` delante: `simulador` → `circuitos` → `digital` → `index` → `protoboard` → `protoboard3d` → `projects`. Paleta siempre a la izquierda con buscador; inspector a la derecha con pestañas Revisión (ERC) · Piezas (BOM) · Asistente; vistas arriba a la derecha (Esquema · 2D · 3D, y Tabla en el digital). El menú de dos filas del Digital entra **dentro** de la barra única. `home`, `login` y las de texto se quedan como están | CC | `t-skeleton` en las tres páginas de trabajo; `t-visual` sin cambios fuera de lo que se movió a propósito; las sondas de cada página verdes |
+| **F0.1** | **Publicar lo que está sin subir** | `git log origin/master..HEAD`: hay commits del 30 oct (mascota, la tuerca, `js/ask.js`). Puerta corta: `--fast`, `audit-integrity`, `audit-pages`, `t-ask`, `t-gear`, `t-home`, `t-visual`; push; comprobar el sitio | `origin/master` = `HEAD`; en el sitio la tuerca abre con «Tu cuenta» a 14 px |
+| **F0.2** | **La carpeta de trabajo de la verificación** | Crea `docs/verificacion/` con un `LEEME.md` que explique sus ficheros: `inventario-ui.json` (F1.1), `revision-codigo.md` (F7.1), `piezas/<entorno>.md` (fichas de F2–F5) | Existe y está enlazado desde `README.md` |
+| **F0.3** | **`docs/REGLAS-ELECTRONICA.md`**: el reglamento | Con §1.1, escribe las reglas que usa breadwire, agrupadas: CC (Ohm, KCL, KVL, divisor, serie/paralelo, potencia, Thévenin/Norton, superposición, máxima transferencia), transitorio (RC, RL, RLC: τ, amortiguamiento), semiconductores (Shockley, Vf de los LED por color, zener, BJT corte/saturación, β), CA (fasor, Z de R/L/C, potencia compleja S = V·I*, fp, resonancia, Bode, trifásicos), digital (Boole, De Morgan, QM, TTL: niveles VIL/VIH/VOL/VOH, entradas al aire = 1 en TTL LS, fan-out), instrumentos (resistencia interna del voltímetro ideal = ∞, amperímetro = 0). **Una regla por línea, con fórmula y cita** | Cada regla con cita; ninguna sin fuente |
+| **F0.4** | **`docs/FUENTES.md`** y `tests/fixtures/hojas/` | Tabla vacía con las columnas de §1.2 y una fila por **cada pieza de los cuatro entornos** (Anexo A). Se rellena en F2–F5 | Todas las piezas con su fila (aunque esté «pendiente») |
+| **F0.5** | **El inventario de interfaz** (`tools/ui-inventory.cjs`) | Sonda que abre las 12 páginas (y cada pestaña o vista que cambie la barra: Traductor 3 pasos; Digital Tabla/Esquemático/2D/3D/Arduino; Simulador Esquemático/2D/3D; Análisis Esquemático/Fasores/Bode/Calculadora) y lista **todo** lo interactivo: `button`, `a[href]`, `input`, `select`, `textarea`, `[role=button]`, `[role=menuitem]`, `[tabindex]`, entradas de menús desplegables y del menú contextual. Por cada uno: página, vista, selector estable, texto visible, `aria-label`, tamaño, si está visible. Escribe `docs/verificacion/inventario-ui.json` | El JSON existe; el número total queda en `ESTADO.md` §0 |
+| **F0.6** | **Disco y entorno estables** | Comprueba §0.2 de punta a punta y apunta en `AGENTS.md` §5 cualquier paso que falte | Una puerta de fase completa sin un rojo de entorno |
 
 ---
 
-## Fase 6 · El asistente
+<a id="fase-1"></a>
+## Fase 1 · La interfaz entera: coherente, profesional, sin un botón muerto
 
-Lo que **no** se toca sin motivo: `api/bot.js` y `api/_lib/`, `js/bot/validate.js`,
-`prompt.js`, `run.js`, `facts.js`, y el esquema JSON y los *few-shot*: son el
-contrato con el modelo. **La salida del modelo es un dato**: se valida y nunca
-se ejecuta.
+**Primero esto**, antes que los entornos. Las 12 páginas: `start`, `login`,
+`home`, `index`, `protoboard`, `protoboard3d`, `simulador`, `digital`,
+`circuitos`, `projects`, `privacidad`, `condiciones`. Sí, **también las legales**.
 
-| # | Tarea | Quién | Aceptación |
+| # | Qué | Cómo, paso a paso | Hecho cuando |
 | --- | --- | --- | --- |
-| **6.1** | **El banco con modelos de verdad** (tras D-3): `node tools/bot-eval.mjs --provider gemini` y `--provider groq`. Hoy da 60/60 **con el proveedor de mentira**: eso prueba la fontanería, no el modelo | WB | ≥ 90 % de circuitos válidos en los 60 casos con los dos; si baja, se ajusta el prompt antes de seguir |
-| **6.2** | **B-12 · más tipos de proyecto**: secuenciales (el modelo elige `74161`, `74193`…, se valida contra `LAB_CHIPS` y se simula con `settle`; hay que ampliar el esquema con estado y reloj) y **sensores de Arduino**, que ya existen (N-08) | WB | «un contador de 0 a 9 con 74161» simula y cuenta; «un detector de distancia con HC-SR04» da un sketch que compila |
-| **6.3** | **B-10 · el asistente sin conexión** con WebLLM: `vendor/web-llm/` fijado (sin CDN), modelo ≈3–4 B q4 con gramática JSON del esquema, descarga bajo demanda con aviso del tamaño, sólo si existe `navigator.gpu`. Hoy el asistente es lo único que necesita red | WB | En un portátil con GPU responde sin red y el circuito pasa el validador igual que con la nube |
+| **F1.1** | **Cada botón sirve** (`tools/t-every-control.cjs`) | Con `inventario-ui.json`: para cada control, en una página recién cargada (o en el estado que necesite, que la sonda prepara), púlsalo y comprueba **un efecto observable**: cambia el DOM, se abre un panel o diálogo, cambia la URL, sale una descarga (`page.waitForEvent('download')`), cambia `localStorage`, o el lienzo pinta otra cosa (hash de un `toDataURL`). Si un control **no debe** hacer nada en ese estado, tiene que estar `disabled` o `aria-disabled="true"` **y** con `title` que diga por qué. Nada de «no hace nada y no lo dice». Los que ya cubren `t-buttons*`, `t-menu-all`, `t-sim-buttons` se reutilizan, no se duplican | 0 controles sin efecto ni explicación en las 12 páginas; cero errores de consola durante el barrido |
+| **F1.2** | **Coherencia visual** (`tools/audit-style.cjs`) | En cada página y vista, con `getComputedStyle`: lista los valores **distintos** de tamaño de letra, peso, alto de botón, radio, separación entre botones y color de texto. Define la escala en `docs/DISENO.md` (tipos: 12/13/14/16/20/28/40; alto de botón 32 en barras y 40 en táctil; radios 6/8/12; separaciones 4/8/12/16/24) y la auditoría falla si una página usa un valor fuera de escala. Arregla cada desvío en el CSS de esa página. **Los símbolos** compartidos (fuente, tierra, condensador, resistencia…) se dibujan igual en Traductor, Simulador y Análisis (§1.3): un solo origen de verdad para el dibujo, `js/parts/symbols-ieee.js` (nuevo) que importen los tres | La auditoría en verde en las 12 páginas; `symbology.test.js` ampliado: el mismo símbolo en los tres entornos |
+| **F1.3** | **Nada desajustado** (`tools/t-layout.cjs`) | En 1920×1080, 1366×768, 1024×768, 768×1024 y 390×844, en las 12 páginas y sus vistas: (a) **nada se sale**: ningún elemento visible con `scrollWidth > clientWidth` en texto, ningún scroll horizontal de página; (b) **nada se pisa**: los rectángulos de dos controles interactivos visibles no se cortan; (c) **nada fuera de pantalla**: menús, desplegables, globos y diálogos dentro del viewport; (d) **los táctiles**: en 390 px, todo control ≥ 40 × 40 (la regla de `t-mobile`, ahora en todo). Captura de cada caso en `shots/layout/` para revisarlo | 0 fallos en las 5 medidas × 12 páginas |
+| **F1.4** | **Los 13 temas, en todas partes** (`tools/t-themes-all.cjs`) | Los 13 temas (`default`, `dark`, `midnight`, `neon`, `pcb`, `light`, `sepia`, `workbuddy`, `deepseek`, `ivory`, `japan`, `custom`, `custom-light`) × las 12 páginas: (a) **contraste WCAG AA** calculado de verdad (texto ≥ 4,5:1, texto grande y controles ≥ 3:1) sobre cada texto visible y su fondo efectivo; (b) ningún color fijo que desaparezca en un tema claro u oscuro (blanco sobre blanco, negro sobre negro); (c) la tuerca abierta con **todas** las secciones desplegadas —«Tu cuenta» incluida, contra `dist/` con nube— sin un icono > 24 px (el fallo del 30 oct); (d) `t-visual` con referencia por tema para `home`, `index`, `digital`, `simulador`, `circuitos` (5 × 13 imágenes, en `tests/visual-baseline/temas/`). Revisa además que **los temas secretos** conserven su homenaje (`docs/DISENO.md` §temas: mascota, fondo, tipografía y capturas de `img/home/temas/`) y que **los normales** conserven su pieza de electrónica | 0 fallos de contraste; las 65 referencias creadas y en verde |
+| **F1.5** | **Tres idiomas sin una frase suelta** | (a) `DEFAULT_LANG`: el del navegador si es `es`/`en`/`ja`, si no `es` (D-11) en `js/i18n.js` y en el guion del `<head>` de las 12 páginas; (b) `t-i18n-scan` con `BW_LANG=en`, `es` y `ja` en **todas** las vistas (no sólo al cargar: también con menús abiertos, diálogos, tuerca, asistente, guía de montaje) → 0; (c) textos que vienen de datos (nombres de piezas, ejemplos, retos, mensajes del ERC) también traducidos; (d) en `ja` y `en`, ningún texto cortado (F1.3 con los tres idiomas); (e) PLAN viejo 1.9: las capturas de la guía de la portada por idioma (`img/home/guia/*-en.jpg`, `*-ja.jpg`, y las de cada tema secreto) con `tools/shots-temas.cjs` ampliado a `--lang` | `t-i18n-scan` 0 en los 3 idiomas en todas las vistas |
+| **F1.6** | **Accesible** (`t-a11y` ampliada) | En las 12 páginas: todo control con nombre accesible; toda imagen con `alt` (vacío si es decorativa); todo `input` con `label`; un solo `h1`; encabezados sin saltos; foco visible en todo; orden de tabulación lógico; los diálogos (`js/ask.js`, menús, tuerca) atrapan el foco y lo devuelven; Esc cierra; `prefers-reduced-motion` para **toda** animación (portada, mascota, fondos, 3D) | `t-a11y` en verde con las reglas nuevas en las 12 páginas |
+| **F1.7** | **La portada, al detalle** | Cada enlace del menú «Empezar», de la barra de secciones, del pie, de las tarjetas y de la guía; la escena animada de los 4 entornos; la mascota: cada aventura (`zap`, `burn`, `crazy`, `think`, `walk`, `jet` —va al esquema, falla y se estrella—, `dive` —la ola de ceros y unos—, `dance`, `count`, `charge`, `solder`, `scope`, `short`, `meter`, `phasor`, `panic`, `party`, `juggle`), el modo secreto de 7 toques y su vestuario, la mirada al ratón y **la luz que sigue al ratón** (`.lnd-spot`). Para poder probarlas: `?mascota=<fx>` en la URL de la portada lanza esa aventura (sólo eso; sin `?`, nada cambia) y `tools/t-mascota.cjs` las recorre todas en los 13 temas comprobando que no hay error, que vuelve a su sitio y que nada queda fuera de la pantalla | `t-mascota` en verde: 18 aventuras × 13 temas |
+| **F1.8** | **Ni un diálogo del navegador** | `tools/audit-integrity.cjs` falla si encuentra `confirm(`, `alert(` o `prompt(` en `js/` o en el JS en línea de las páginas (salvo comentarios). Ya se cambiaron los 9 que había por `js/ask.js` (30 oct; `t-ask` 18) | La auditoría lo vigila; 0 |
+| **F1.9** | **Las páginas legales dicen la verdad** | `privacidad.html` y `condiciones.html` contra lo que **hace** el código: qué se guarda en `localStorage` (lista de claves `wireboard.*`/`breadwire.*`), qué sale del navegador y a quién (Supabase si hay cuenta; Gemini o Groq si se usa el asistente —PLAN viejo 1.3—; la analítica de `js/metrics.js` si está activa; Google al entrar con Google; Vercel como alojamiento), qué no se recoge, cómo se borra la cuenta (existe en la tuerca) y la edad mínima. Una prueba (`tests/legal.test.js`) cruza la lista de claves de `localStorage` del código con la de la página | El texto describe exactamente el código; la prueba lo mantiene |
+| **F1.10** | **Puerta, cuenta y proyectos** | `login.html` (bienvenida, «Entrar», Google), la puerta (`js/gate.js`), `projects.html` (lista, abrir, renombrar con `askText`, compartir, «Copiar y editar», borrar con deshacer), la sección «Tu cuenta» (entrar, salir, exportar, borrar) con la nube simulada de `tests/` y contra `dist/` | `t-gate`, `t-account`, `t-projects`, `t-share` en verde; cada botón de F1.1 en estas páginas |
+| **F1.11** | **Rendimiento de cada página** (`tools/t-perf.cjs`) | Por página, en frío (sin caché) y en caliente: bytes de JS y CSS transferidos, LCP, CLS, tiempo hasta interactivo, memoria tras 60 s. Presupuestos: LCP < 2,5 s y CLS < 0,1 en todas; JS de la portada < 600 KB; ninguna página > 1,5 MB de JS salvo el 3D. Lo que no cumpla va a F7.4 con su número | La tabla de cifras en `ESTADO.md` §0; las que fallan, con tarea en F7.4 |
+| **F1.12** | **Consola limpia en uso real** | `audit-pages` sólo mira la carga. Ahora: un recorrido de 2 min por página haciendo lo habitual (colocar piezas, cablear, simular, cambiar de vista, abrir la tuerca, cambiar tema e idioma) sin un error ni un aviso propio en consola | 0 errores en el recorrido de las 12 páginas |
 
-Y, aparte, **historial de conversaciones** (`bot_threads` con RLS, migración
-`0003`): sólo si alguien lo pide.
+**Puerta de la fase 1**: §0.4 + `t-every-control`, `audit-style`, `t-layout`,
+`t-themes-all`, `t-mascota`, `t-perf` en verde. Publica.
 
 ---
 
-## Fase 7 · Lo grande y a largo plazo
+<a id="fase-2"></a>
+## Fase 2 · Traductor de esquemático (esquema → protoboard 2D/3D)
 
-| # | Tarea | Nota |
+Páginas `index.html` (esquema), `protoboard.html` (2D), `protoboard3d.html`
+(3D); código `translator.js`, `js/editor/` (22 módulos), `js/protoboard/`
+(25), `js/design/` (ERC, BOM, guía, exportar), `js/parts/`.
+
+### F2.1 · Las 34 piezas, una a una, contra su hoja
+
+Para **cada** pieza de la paleta (Anexo A.1) se rellena una ficha en
+`docs/verificacion/piezas/traductor.md` con la plantilla del Anexo B, y la
+pieza **no está verificada** hasta que su ficha tiene todos los «sí»:
+
+1. **Pieza real de referencia**: qué componente concreto dibuja breadwire
+   (p. ej. «LED rojo de 5 mm, Kingbright L-53SRD») y su hoja (§1.2), apuntada
+   en `docs/FUENTES.md`.
+2. **Símbolo** (`js/editor/components.js` y lo que lo dibuja): forma según
+   IEEE 315 (§1.3), marcas de polaridad, rótulos de pata; igual en esquema,
+   en la paleta, en el PDF y en el SVG exportado.
+3. **Patas**: nombres y numeración **iguales a la hoja** (las patas de
+   `components.js`: hoy `npn`/`pnp`/`transistor` son `B, C, E`; `lm358` `OUT1,
+   IN1-…`; `lm311` `GND, IN+…`; `display` `VSS, VDD…`). Comprueba el orden
+   físico: **el patillaje del encapsulado** (TO-92 del 2N2222A es E-B-C y del
+   BC547 es C-B-E: breadwire tiene que decir **cuál** dibuja y dibujarlo así en
+   2D y 3D).
+4. **Huella en la placa (2D y 3D)**: separación de patas en múltiplos de
+   2,54 mm como la pieza real (resistencia ¼ W axial a 10,16 mm; LED 5 mm a
+   2,54 mm; TO-92 a 2,54 mm; DIP-8 a 2,54 × 7,62 mm **sobre el canal**; TO-220
+   del 7805 a 2,54 mm), orientación de polaridad visible (pata larga/franja/
+   muesca/bisel), colores y bandas (código IEC 60062 para resistencias, con la
+   tolerancia).
+5. **Pulsador de 4 patas** (6 × 6 mm, p. ej. Omron B3F): qué pares están unidos
+   por dentro según la hoja, y que el Traductor lo coloque **cruzando el canal**
+   para que el contacto sea el que dice el esquema (error clásico de alumno).
+6. **Valores por defecto y límites** (para el ERC y la ficha de la pieza):
+   tensión/corriente/potencia máximas de la hoja, Vf del LED por color, Vz del
+   zener, β típica, caída del 7805 y sus condensadores recomendados (la hoja de
+   ST pide 0,33 µF a la entrada y 0,1 µF a la salida).
+7. **Exportaciones**: modelo SPICE que se escribe (`.model` coherente con la
+   hoja o el modelo del fabricante citado), huella KiCad (nombre real de la
+   librería oficial de KiCad, p. ej. `Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal`),
+   pieza Wokwi equivalente o motivo de que no la haya.
+8. **Prueba**: `tests/fixtures/hojas/<pieza>.json` con patas, encapsulado y
+   máximos (y su `fuente`), y `tests/parts-datasheet.test.js` (nueva) que
+   compara `components.js`, el dibujo 2D, el modelo 3D y el exportador contra el
+   fixture. Amplía `symbology.test.js` (plano = 2D = 3D = hoja).
+
+### F2.2 · El algoritmo de traducción
+
+| # | Qué | Cómo | Hecho cuando |
+| --- | --- | --- | --- |
+| **F2.2a** | **Invariantes físicos** | `tests/helpers/physical-check.js` ya comprueba huecos repetidos, cortos y patas partidas. Añade: (1) cada red del esquema = un conjunto conexo en la placa (por tiras, rieles y puentes) y **ninguna** fusión de dos redes; (2) los DIP **siempre** sobre el canal; (3) polaridad: la orientación física coincide con la del esquema (ánodo/cátodo, `+`/`−`, E/B/C); (4) rieles: `+` y `−` nunca unidos por la colocación; con varias placas, cada una con sus rieles (`railNodeId`); (5) ninguna pata fuera de la placa ni en un hueco inexistente | `physical-check` con las 5 reglas; los 60 casos `translator-golden` y los de `translator-circuits.json` las cumplen |
+| **F2.2b** | **Fuzzing** (`tests/translator-fuzz.test.js`) | Generador con semilla fija de 1 000 circuitos aleatorios **eléctricamente válidos** (2–40 piezas de la paleta, redes conexas, sin cortos de fuente): traducir, `verifyTranslation`, `physical-check`. Cualquier fallo se congela como caso nuevo en `translator-circuits.json` con su semilla | 1 000/1 000 o cada fallo arreglado y congelado |
+| **F2.2c** | **Determinismo y estabilidad** | El mismo esquema da **exactamente** el mismo montaje (dos veces, en Worker y en línea, en 2D y en 3D); mover una pieza del esquema sin cambiar redes no cambia el montaje | Prueba nueva; 0 diferencias |
+| **F2.2d** | **Calidad del montaje** | Métricas por caso (cables, longitud total, rodeo máximo, cruces, puentes sobre piezas): `node tools/make-translator-golden.cjs` las congela. Objetivo: ninguna empeora; donde «Más fácil de montar» dé más cables que el modo normal, revisar por qué | Tabla de métricas en `ESTADO.md`; ninguna regresión |
+| **F2.2e** | **Rendimiento** | Tiempo de traducir 5, 20, 40 y 80 piezas, y el mando de densidad (el que hace tardar 14 min a `modules.test.js`): perfilar con `--cpu-prof`, quitar trabajo repetido. Presupuesto: < 300 ms para 20 piezas, < 2 s para 80 | Presupuestos cumplidos o tarea en F7.4 con el perfil |
+| **F2.2f** | **`translator.js` línea a línea** | 127 KB, script clásico. Revisión completa con la lista de F7.1 (no se toca la lógica sin la red de F2.2a–c en verde antes y después). Partir en `js/translator/*.js` (E-06, PLAN viejo 7.1) **sólo** si la revisión lo pide, con la envoltura que siga exponiendo lo mismo en `window` | `docs/verificacion/revision-codigo.md` con `translator.js` revisado entero |
+
+### F2.3 · Cada botón del Traductor
+
+Con F1.1 y, además, comprobando **el resultado** y no sólo «algo cambia»:
+barra del esquema (Deshacer, Rehacer, Seleccionar `V`, Cable `W`, Rotar `R`,
+Borrar `Supr`, Fijar, Archivo, Limpiar todo, el buscador de la paleta, cada
+categoría y cada pieza), barra del 2D (Placa: tamaño, módulos y rieles; Montaje
+compacto ↔ espaciado; «Más fácil de montar»; Guía de montaje; Sólo conexiones;
+Recolocar fuentes; Fijar), barra del 3D (las mismas más Corriente, Editar, vista,
+captura PNG), el menú contextual del 2D y del 3D, los atajos de teclado
+(`t-atajos`), el zoom, «Exportar esquema» (SPICE, KiCad, Wokwi, PDF, PNG, SVG,
+`.breadwire.json`), lista de materiales y de la compra (CSV), revisión (ERC),
+versiones guardadas, compartir por URL.
+
+**Deshacer/Rehacer**: cada acción que cambia el esquema es deshacible y, tras
+deshacer todo, el esquema es **idéntico** al de partida (prueba: secuencia
+aleatoria de 200 acciones y vuelta atrás; `history.js`).
+
+### F2.4 · Revisión eléctrica (ERC), materiales y guía
+
+| # | Qué | Hecho cuando |
 | --- | --- | --- |
-| **7.1** | **E-06 · partir `translator.js`** en `js/translator/placement.js`, `routing.js`, `verify.js`, `ease.js`, con una envoltura que siga exponiendo lo mismo en `window`. **La red ya está**: 60 casos congelados (`translator-golden.test.js`, `node tools/test.js golden`, 61 s) | Aceptación: `translator.test.js` 36 y los 60 *golden* idénticos. Es la deuda técnica más grande; se hace con calma, no junto a otra cosa |
-| **7.2** | **R5 · PCB de una cara**: base en `js/pcb/board.js` (huellas THT, rejilla, ratsnest, cruces = puentes, vista SVG; `pcb-board.test.js` 12). Falta enrutador (el A* de `translator.js` sobre 1,27 mm), DRC, contorno, **Gerber RS-274X** y **Excellon**, y la pantalla | **No recomendado antes de tener usuarios**: es el terreno de KiCad y compañía; breadwire gana en protoboard y enseñanza |
-| **7.3** | **N-02 · foto del montaje real**: comparar la foto de la protoboard con la traducción («el cable rojo de la fila 12 debería ir a la 14») | La función que nadie tiene. Empezar por un prototipo que sólo detecte la rejilla y los LEDs |
-| **7.4** | **N-14 · colaboración en tiempo real** (Supabase Realtime) | Sólo si los usuarios lo piden |
-| **7.5** | **N-16 · biblioteca de piezas de la comunidad** | Necesita moderación (4.1) y un formato de pieza estable |
+| **F2.4a** | Cada una de las **18 reglas** del ERC (`js/design/erc.js`) con su regla en `REGLAS-ELECTRONICA.md`, su umbral sacado de la hoja (F2.1.6) y un caso positivo y uno negativo (ya existen: comprobar que el umbral es el de la hoja, no uno inventado) | 18 reglas con cita y umbral de la hoja |
+| **F2.4b** | Reglas que faltan, cada una con su prueba: LED sin resistencia **calculando** la corriente con la fuente real (no sólo «no hay resistencia»), resistencia que se pasa de su potencia (`P = I²R` con lo que mide el solver: la 2.3 del plan viejo quedó en el motor **sin pantalla**: ponerla en el panel de revisión del Traductor con «Simular este circuito», F2.10), 7805 sin sus condensadores, zener sin resistencia, base de transistor sin resistencia, condensador electrolítico al revés, entrada de comparador/operacional al aire, transformador con la tensión de primario fuera de rango | Cada regla nueva con su caso positivo y negativo |
+| **F2.4c** | La **guía de montaje** (pasos en lenguaje llano, PDF): los pasos llevan a **este** montaje y en un orden que un alumno puede seguir (primero alimentación, luego piezas, luego puentes), sin pasos repetidos ni que falte una pata | Prueba que reconstruye el montaje siguiendo sólo los pasos y lo compara con la traducción |
+| **F2.4d** | **Lista de materiales**: cantidades, valores normalizados (series E12/E24 para resistencias, E6 para condensadores), CSV genérico y de montaje (Comment/Designator/Footprint) | Prueba con los ejemplos; los valores fuera de serie salen avisados |
 
-**Lo que no hay que añadir**: más cobertura de la serie 74xx (ya está al 74/74
-y 69/69: cada hora ahí no diferencia al producto).
+### F2.5 · Las vistas 2D y 3D
 
----
+`t-3d-parity` dice «REVISAR» por 2 px cian desde el 24 oct: encontrar qué
+pinta esos 2 px y dejarla en verde limpio. Paridad completa: misma pieza,
+mismo hueco, mismo color de cable, misma orientación en 2D y 3D para los 60
+casos congelados. Rendimiento del 3D: FPS ≥ 50 con 40 piezas en un portátil
+medio (medir con `performance.now` en `requestAnimationFrame`), memoria
+estable al cambiar 20 veces de montaje (sin fugas de geometrías/texturas:
+`renderer.info.memory`).
 
-## Fase 8 · Medir con personas
+### F2.6–F2.10
 
-| # | Tarea | Aceptación |
+| # | Qué | Hecho cuando |
 | --- | --- | --- |
-| **8.1** | **Cinco usuarios reales** (compañeros, un profesor): «monta un LED con resistencia» sin explicar nada, y apuntar dónde se atascan. Vale más que cualquier fila de este plan | Las notas, en `docs/` con la fecha; lo que salga entra aquí como tareas |
-| **8.2** | **Tiempo hasta el primer montaje** (de abrir la portada a ver un circuito en 3D, con el evento `traduccion_hecha`) y abandono por página (`js/metrics.js`, si el dueño activa la medición) | Objetivo < 60 s para alguien nuevo |
+| **F2.6** | **Exportaciones válidas de verdad**: el `.cir` se analiza con un parser SPICE propio (`tests/helpers/spice-parse.js`: cada línea de elemento válida, nodos coherentes, `.model` presentes, `.end`); si `ngspice` está disponible en `D:/tmp/bwtools`, además se simula y se compara con el Simulador de breadwire; el `.net` de KiCad con un parser de S-expresiones; `diagram.json` de Wokwi contra su esquema; el PDF con su número de páginas y texto | Prueba por formato con los 60 casos |
+| **F2.7** | **Formato de proyecto**: `formato/proyecto.schema.json` contra cada `.breadwire.json` que breadwire escribe (Traductor, Digital, ejemplos, plantillas); ida y vuelta sin pérdida | `schema-lite` en verde para todos |
+| **F2.8** | **Fugas**: `js/editor` y `js/protoboard` sin escuchadores ni temporizadores que sobrevivan a cambiar de vista 50 veces (contar con `getEventListeners` vía CDP y `performance.memory`) | Memoria estable (±5 %) |
+| **F2.9** | **IF-06 · «Verlo en 3D»** (D-13): tras traducir, botón que lleva al 3D y hace una vuelta de cámara de 2–3 s (una vez por sesión, desactivable en la tuerca, sin movimiento con `prefers-reduced-motion`) | Sonda nueva en verde |
+| **F2.10** | **«Simular este circuito»** (D-8, N-03): en el Traductor, con `netlistToSim()` (`js/analog/convert.js`, 15 pruebas); lo que no tiene equivalente se **enseña** (lista de piezas que el Simulador aún no tiene), no se calla. Y el resultado del solver vuelve al panel de revisión del Traductor (reglas `I_OVER`/`P_OVER`) | En `index.html` el botón abre `simulador.html` con el mismo circuito midiendo igual; la revisión muestra corrientes |
+
+**Puerta de la fase 2**: §0.4 + `parts-datasheet.test.js`, `translator-fuzz`,
+`t-3d-parity` limpia, las 34 fichas con todos los «sí». Publica.
 
 ---
 
-## Lo que no sirve (y qué se hace con ello)
+<a id="fase-3"></a>
+## Fase 3 · Electrónica digital (tabla, compuertas, 74xx, Arduino)
 
-| Qué | Por qué no sirve | Qué se hace |
+Página `digital.html`; código `js/digital/` (28 módulos; `app.js` tiene
+≈ 6 200 líneas), `js/digital/lab/` (catálogo de **119 integrados** y la PLA,
+`engine.js`), `js/digital/arduino/` (compilador, micro, IDE, Blockly, placas).
+
+| # | Qué | Cómo | Hecho cuando |
+| --- | --- | --- | --- |
+| **F3.1** | **Los 119 integrados contra su hoja** | Para cada chip de `js/digital/lab/catalog.js` y `catalog-more.js`: hoja del fabricante (TI `SN74LSxx`/`SN74HCxx` primero; si TI no lo fabrica, onsemi o Nexperia), y en `tests/fixtures/hojas/74xx/<chip>.json`: patillaje completo (VCC y GND incluidas: 14/16/20 patas), **tabla de funciones** de la hoja, tipo de salida (tótem, colector abierto, tres estados), y para los secuenciales el flanco activo, las entradas asíncronas (clear/preset y su prioridad) y la secuencia de cuenta. `tests/catalog-datasheet.test.js` (nueva) compara patas y **simula la tabla de funciones entera** contra el motor (`engine.js`). Incluye D-17: el **7477** (hoy «sin verificar») y las patas del **ESP32 DevKit** y la **Pico** contra Espressif y Raspberry Pi | 119/119 con fixture y tabla de funciones en verde; el 7477 deja de estar marcado o queda marcado con motivo citado |
+| **F3.2** | **Símbolos de puertas e integrados** | Formas distintivas IEEE 91 (§1.3) para NOT/AND/OR/NAND/NOR/XOR/XNOR de 2–4 entradas; integrados como rectángulo con patas numeradas como la hoja; los mismos en el esquemático, el 2D, el 3D, el SVG/PNG/PDF exportados (`chip-symbols.test.js`, `t-digital-symbols`) | Prueba de igualdad de símbolos entre las cuatro salidas |
+| **F3.3** | **Álgebra correcta** | QM + Petrick: hoy exhaustivo hasta 4 variables (`logic-proof.test.js`). Amplía a 5 y 6 variables con 2 000 funciones aleatorias (semilla fija) y **con indiferencias**; comprueba que SOP, POS, sólo-NAND y sólo-NOR son equivalentes a la tabla por fuerza bruta y que la SOP es **mínima** (comparar con Petrick exhaustivo en 4 variables); expresiones escritas a mano (precedencia, `'`, `¬`, `!`, `·`, `+`, `⊕`, paréntesis) con un parser probado contra 200 expresiones | Todo en verde |
+| **F3.4** | **Tabla ↔ circuito ↔ placa** | La cadena entera: tabla → esquema de puertas → integrados reales → placa → simulación da **la misma tabla** (`logic-proof` ya lo hace con ejemplos: hacerlo con 300 tablas aleatorias de 2–5 entradas y 1–3 salidas); «Tabla desde el circuito» al revés | 300/300 |
+| **F3.5** | **El laboratorio (placa digital)** | Reglas eléctricas con cita (§1.1 cat. 30 y las hojas): entrada TTL LS al aire = 1 (y aviso del ERC), salidas unidas = conflicto, fan-out ≤ 10 LS, VCC y GND de cada chip obligatorias (sin ellas el chip no funciona y se dice), reloj (frecuencias, flancos), interruptores con rebote opcional, displays de 7 segmentos de ánodo y cátodo común con su patillaje, LED con resistencia. `t-lab-drives`, `t-lab-save`, `t-lib-wiring`, `t-pla`, `t-bus`, `t-clock`, `t-display*` | Cada regla con prueba |
+| **F3.6** | **Biblioteca de componentes del esquemático** | Buses 1–32 bits, plexores, aritmética, memoria, biestables, contadores, RAM/ROM, E/S (`docs/BIBLIOTECA-DIGITAL.md`): cada componente con prueba de comportamiento contra su definición del libro (cat. 30) y su límite documentado; subcircuitos anidados (3 niveles, ida y vuelta por JSON); hojas múltiples; editor de apariencia; exportar **VHDL**: cada `.vhd` se analiza con un parser propio y, si hay GHDL en `D:/tmp/bwtools`, se compila y se simula contra la tabla | Todo con prueba |
+| **F3.7** | **Arduino: el lenguaje** | Contra la referencia oficial (docs.arduino.cc/language-reference): cada función de `docs/ARDUINO-COMPAT.md` con prueba de comportamiento (tipos del ATmega328P: `int` 16 bits con desbordamiento real, `long` 32, `float` 32; `millis`/`micros`/`delay` con el reloj virtual; `digitalWrite`/`Read`, `pinMode` con `INPUT_PULLUP`; `analogRead` 10 bits en el Uno y 12 en el ESP32; `analogWrite` sólo en las patas PWM de cada placa —Uno: 3, 5, 6, 9, 10, 11—; `tone`; interrupciones `attachInterrupt` en las patas que permite cada placa; `Serial`); lo no soportado da **error con línea** y no un fallo silencioso | `arduino.test.js` y familia ampliados; cada fila de `ARDUINO-COMPAT.md` enlaza su prueba |
+| **F3.8** | **Arduino: placas y piezas** | Uno, ESP32 y Pico dibujados y mapeados según su documentación oficial (patas, LED_BUILTIN, PWM, ADC, 3,3 V vs 5 V con aviso); las 7 piezas (servo SG90, HC-SR04, potenciómetro, LDR, DHT11, LCD 16×2 I²C, WS2812) con su hoja: ángulo/pulso del SG90 (544–2400 µs), `pulseIn` del HC-SR04 (58 µs/cm), rango del DHT11 (0–50 °C, 20–90 %), memoria del HD44780 (40 columnas), orden de color GRB de la WS2812; sus librerías contra su documentación (Servo, DHT de Adafruit, LiquidCrystal_I2C, Adafruit_NeoPixel) | Cada pieza con fixture y prueba |
+| **F3.9** | **Blockly, depurador, trazador** | Los bloques generan **el mismo C++** que se escribiría a mano y compila (`blocks.test.js`); pausa, paso a paso, puntos de ruptura, variables globales (`t-debug`); el trazador serie | Todo en verde |
+| **F3.10** | **Cada botón del entorno digital** | Con F1.1: las cinco pestañas, la barra de cada una, los menús Archivo/Edición/Proyecto/Simular/Ayuda **entrada por entrada** (`t-menu-all`, `t-menu-parity`), el selector de integrados con buscador, «Generar circuito», «Tabla desde el circuito», CSV, Guardar/Abrir, Deshacer/Rehacer, Fijar, retos (barra del reto) | 0 entradas sin efecto |
+| **F3.11** | **El código** | `js/digital/app.js` (≈ 6 200 líneas) se parte por responsabilidades (tabla, esquemático, laboratorio, menús, persistencia) **sin cambiar comportamiento** (todas las pruebas de F3 en verde antes y después); revisión F7.1 de todo `js/digital/` | `app.js` < 1 500 líneas; revisión registrada |
+
+**Puerta de la fase 3**: §0.4 + `catalog-datasheet` 119/119 + F3.3–F3.4.
+Publica.
+
+---
+
+<a id="fase-4"></a>
+## Fase 4 · Simulador analógico (botones, optimización, lo que falta)
+
+Página `simulador.html`; código `js/sim/` (17 módulos). **Aquí falta mucho
+trabajo**: esta fase deja los botones y el código impecables y, además, la
+lista ordenada de lo que falta, empezando por lo más útil.
+
+| # | Qué | Cómo | Hecho cuando |
+| --- | --- | --- | --- |
+| **F4.1** | **Cada botón** | Esquemático/2D/3D, Seleccionar, Cable, Rotar, Borrar, Limpiar, Medidas, Corriente, Simular, Osciloscopio, Ejemplo, Insertar, la paleta entera, el panel de cada pieza (cada campo con sus unidades y límites), los nodos, el polímetro (V, A, Ω; en serie y en paralelo), el generador (seno, cuadrada, triangular; amplitud, frecuencia, offset), el osciloscopio (2 canales, V/div, tiempo/div, disparo, medidas Vpp/media/f) | F1.1 en verde aquí; `t-sim-buttons`, `t-scope`, `t-gizmo`, `t-555`, `t-ficha`, `t-brillo` |
+| **F4.2** | **Correcto contra los libros** | Cada ejemplo y cada pieza con su caso analítico citado (§1.1): divisor, serie/paralelo, LED (Shockley con Is y n del modelo), diodo, carga RC (τ, 63,2 % en τ), RL, filtro RC en fc (−3 dB, −45°), rectificador de media onda (pico menos Vf, rizado con C), 555 astable (f = 1,44/((R1+2R2)C), ciclo de trabajo) y monoestable (T = 1,1RC). Tolerancia ≤ 1 % frente a la fórmula salvo lo que la fórmula aproxima (citar) | `transient.test.js` y familia con la regla citada en cada caso |
+| **F4.3** | **Instrumentos como los de verdad** | Polímetro ideal (V: resistencia ∞; A: 0) y la opción realista con resistencia interna de la hoja de un polímetro común; osciloscopio con disparo por flanco y nivel, acoplamiento CC/CA; coherente con §1.1 cat. 50 | Pruebas por instrumento |
+| **F4.4** | **Optimización del motor** | Perfilar `solver.js` y `transient.js` con circuitos de 10, 50 y 200 nodos: (a) factorizar una vez lo que no cambia (ya se hace) y reutilizar la estructura; (b) matriz dispersa (CSR) cuando n > 30; (c) paso de tiempo adaptativo con control de error (LTE) en lugar de paso fijo; (d) Newton con limitación de paso para diodos (la trampa de Shockley de `AGENTS.md`); (e) nada de redibujar el lienzo entero por paso. Presupuestos: 200 nodos en CC < 30 ms; transitorio de 1 000 pasos de 50 nodos < 200 ms; la página fluida (≥ 50 FPS) con la corriente animada | Cifras antes/después en `ESTADO.md`; presupuestos cumplidos |
+| **F4.5** | **El código** | Revisión F7.1 de todo `js/sim/`; `app.js` partido si > 1 500 líneas; sin fugas al cambiar de vista; `store.js` (la trampa de los dos filtros: tipo y campo) con prueba para cada tipo | Revisión registrada |
+| **F4.6** | **Lo que falta, en orden** (cada uno con símbolo IEEE 315, hoja, modelo citado, prueba analítica y plantilla): 1) **transistor NPN/PNP** (Ebers-Moll, con β de la hoja del 2N2222A/2N2907A); 2) **zener**; 3) **potenciómetro**; 4) **operacional** (ideal y con saturación a los raíles; LM358 de la hoja); 5) **comparador** (LM311); 6) **interruptor y pulsador** con rebote opcional; 7) **transformador** (relación de espiras, ideal); 8) **puente rectificador** y **regulador 7805**; 9) **LDR y termistor** (con su curva); 10) **zumbador y motor** como cargas. Las piezas que ya existen en el Traductor (F2.1) reutilizan su ficha | Cada pieza añadida con su prueba y su plantilla (F6) |
+| **F4.7** | **Guardar, abrir, compartir** | `store.js`, `.breadwire.json` del Simulador con el esquema de `formato/` (hoy sólo el Traductor y el Digital lo usan: unificar), compartir por URL, versiones | Ida y vuelta sin pérdida para todas las piezas |
+| **F4.8** | **Insertar en otras webs** (D-12, T5): `simulador.html?embed=1` y `circuitos.html?embed=1` se dejan enmarcar (`frame-ancestors` y `X-Frame-Options` sólo para esas dos rutas en `vercel.json`), sin tocar el almacén del visitante; página de prueba local con el `<iframe>` | `t-csp` con el caso nuevo |
+
+**Puerta de la fase 4**: §0.4 + F4.2 con citas + presupuestos de F4.4.
+Publica.
+
+---
+
+<a id="fase-5"></a>
+## Fase 5 · Análisis de circuitos: el simulador de fasores e impedancias
+
+Página `circuitos.html`; código `js/circuitos/` (6 módulos, ≈ 1 800 líneas:
+`complex.js`, `analysis.js`, `calc.js`, `examples.js`, `store.js`, `app.js`).
+Hoy resuelve CC y CA con fasores, Thévenin, potencia compleja y Bode con 10
+tipos de pieza (`resistor`, `capacitor`, `inductor`, `impedance`, `vsource`,
+`isource`, `vac`, `iac`, `switch`, `ground`).
+
+**La idea**: un simulador en el que sea **muy fácil** montar y resolver un
+circuito de **cualquier tamaño** con impedancias y fasores, **con la lógica
+real** de la teoría de circuitos —la de los libros de la categoría 10–13—, y
+que además **enseñe** cómo se resuelve. Esta fase lo define entero.
+
+### F5.1 · Las reglas (estrictas)
+
+Este entorno se basa **sólo** en las reglas de `REGLAS-ELECTRONICA.md` §CA y
+§CC, con cita. En concreto:
+
+- **Fasores**: `v(t) = Vm·cos(ωt + φ)` ↔ `V = Vm∠φ` (pico) o `V = (Vm/√2)∠φ`
+  (eficaz). breadwire trabaja en **eficaz por defecto** y lo dice en la
+  pantalla (hoy hay un selector «Eficaces (RMS)»: se mantiene y todo resultado
+  dice en qué está). Convención del **coseno** (Sadiku, Hayt): documentarlo.
+- **Impedancias**: `Z_R = R`, `Z_L = jωL`, `Z_C = 1/(jωC) = −j/(ωC)`; admitancias
+  `Y = 1/Z`; asociación serie y paralelo; ω = 2πf.
+- **Leyes**: KCL y KVL en fasores; Ohm fasorial `V = Z·I`.
+- **Potencia**: `S = V·I*` (eficaces) = P + jQ; `|S|` aparente; fp = cos(θv − θi)
+  con «en atraso/adelanto»; **balance de Tellegen**: la suma de S entregada =
+  la suma de S absorbida (hoy ya se comprueba: mantenerlo en pantalla).
+- **Teoremas**: Thévenin y Norton entre **dos nodos cualesquiera** (no sólo
+  respecto a tierra), superposición (también con fuentes de **frecuencias
+  distintas**, sumando en el tiempo, nunca fasores de ω distintas), máxima
+  transferencia de potencia (`Z_L = Z_th*`).
+- **Resonancia**: serie y paralelo, ω0 = 1/√(LC), Q, ancho de banda.
+- **Trifásicos**: secuencia positiva, Y y Δ, equilibrados y desequilibrados,
+  tensiones de línea y de fase (`V_L = √3·V_F∠30°` en Y), potencia trifásica,
+  neutro con y sin impedancia.
+- **Acoplamiento magnético**: inductancia mutua `M`, convención de puntos,
+  transformador ideal (relación n, reflexión de impedancias `Z' = Z/n²`).
+
+### F5.2 · El motor: análisis nodal modificado en complejos
+
+| # | Qué | Cómo | Hecho cuando |
+| --- | --- | --- | --- |
+| **F5.2a** | **`js/circuitos/mna.js`** (nuevo) | Ensambla la matriz MNA compleja por *stamps* (uno por tipo de elemento, en `elements.js`, F5.3): nodos + una incógnita por fuente de tensión, fuente dependiente con tensión, inductor acoplado y transformador ideal. Resuelve con **LU con pivoteo parcial** en complejos (`complex.js`); dispersa (CSR) por encima de 40 incógnitas. Detecta y **explica** los circuitos imposibles: nodo flotante (sin camino a tierra), lazo de fuentes de tensión, corte de fuentes de corriente, matriz singular por valores cero (L o C = 0 a ω ≠ 0), y señala las piezas implicadas | Pruebas de cada caso imposible con su mensaje |
+| **F5.2b** | **Varias frecuencias** | Si hay fuentes de ω distintas: se resuelve una vez por frecuencia (más la CC) con las demás anuladas (tensión → corto, corriente → abierto) y se suma **en el tiempo**; la pantalla lo dice («hay 2 frecuencias: los fasores se dan por frecuencia y la forma de onda total es la suma») | Caso del libro con dos frecuencias en verde |
+| **F5.2c** | **Exactitud** | Error relativo ≤ 1e-9 frente a la solución exacta en circuitos construidos con solución cerrada; residuo `‖A·x − b‖ / ‖b‖` < 1e-10 comprobado tras cada resolución (si no, aviso de mal condicionamiento) | Prueba de residuo en todos los ejemplos |
+| **F5.2d** | **Tamaño y velocidad** | Generador de redes en escalera y malla de 10, 50, 100, 200 y 500 nodos: 200 nodos < 50 ms; barrido de 200 frecuencias de un circuito de 50 nodos < 1 s (reutilizando la estructura simbólica de la matriz) | Presupuestos cumplidos |
+
+### F5.3 · Los elementos (con su símbolo, sus patas y su stamp)
+
+Cada uno: símbolo IEEE 315 (§1.3, el mismo que en el Traductor y el
+Simulador), patas con nombre, unidades y prefijos, stamp MNA citado, prueba.
+
+| Elemento | Estado | Parámetros |
 | --- | --- | --- |
-| Las cuatro islas de `js/digital/` (713 líneas) | Versión anterior del entorno digital; ninguna página las carga | D-9 → borrar |
-| `js/digital/arduino/upload.js` (50) | No puede flashear sin compilador nativo | D-10 → fuera del paquete |
-| `js/pcb/board.js` (138) | Base de R5, que no se recomienda hacer aún | Se queda en el repo; fuera del paquete con 3.2 |
-| Los informes fechados de `docs/` | Fotos de un día que se leían como si fueran el estado | Movidos a `docs/historia/` el 29 oct |
-| El registro largo de `ESTADO.md` y el diario de `COORDINACION.md` | Ochenta y tantos KB de historia mezclados con la referencia | Movidos a `docs/historia/` el 29 oct |
+| Resistencia | hay | R (Ω) |
+| Bobina | hay | L (H); opcional resistencia serie |
+| Condensador | hay | C (F) |
+| Impedancia | hay | Z como `a+bj` o `m∠θ` |
+| **Admitancia** | nueva | Y (S) |
+| Fuente de tensión CC / CA | hay | V, (CA: magnitud, fase, f; eficaz/pico) |
+| Fuente de corriente CC / CA | hay | I, (CA: igual) |
+| **Fuentes dependientes** VCVS, VCCS, CCVS, CCCS | nuevas | ganancia (μ, g, r, β); la variable que las controla se elige pulsando la pieza o el par de nodos |
+| **Bobinas acopladas** | nueva | L1, L2, M (o k), puntos |
+| **Transformador ideal** | nuevo | n = N1/N2, puntos |
+| **Operacional ideal** | nuevo | cortocircuito virtual (V+ = V−, corriente de entrada 0) |
+| Interruptor | hay | abierto/cerrado |
+| Tierra | hay | — |
+| **Voltímetro, amperímetro y vatímetro ideales** | nuevos | se colocan en el circuito y leen (el vatímetro: P media) |
+| **Fuente trifásica** | nueva | V de fase o de línea, secuencia, Y o Δ, f |
+| **Carga trifásica** | nueva | Z por fase, Y o Δ |
 
-## Mejoras que no son tarea todavía
+### F5.4 · Que sea **muy fácil** (interfaz)
 
-Ideas medidas que no tienen fase; entran en una cuando haya hueco.
+| # | Qué | Hecho cuando |
+| --- | --- | --- |
+| **F5.4a** | **Valores como se escriben en clase**: `4k7`, `4.7k`, `10µ`, `10u`, `2m`, `1M` (mega) vs `1m` (mili) bien distinguidos, `2+3j`, `2+j3`, `10∠30`, `10<30`, `10@30°`, con la unidad opcional; el campo muestra lo entendido («4,7 kΩ») y rechaza lo ambiguo con un mensaje | Parser con 200 entradas de prueba |
+| **F5.4b** | **Circuitos grandes cómodos**: seleccionar varios (rectángulo), copiar/pegar, duplicar, girar, alinear, mover en grupo, zoom a la selección, buscar una pieza por nombre, nombres automáticos (R1, R2…), etiquetas de nodo editables, un nodo con nombre = todos los puntos con ese nombre unidos (para no tirar cables largos) | Sonda con un circuito de 60 piezas montado por script |
+| **F5.4c** | **Resultados donde se miran**: al pulsar una pieza, su V, I, Z, S (rectangular y polar, eficaz, con unidades y prefijos); al pulsar un nodo, su tensión y «Thévenin visto desde aquí»; tabla de todos los resultados exportable a CSV; diagrama fasorial de las tensiones y corrientes elegidas; Bode (magnitud en dB y fase) del cociente que se elija (tensión de un nodo / fuente) | Cada vista con su sonda |
+| **F5.4d** | **Que enseñe**: botón «Cómo se resuelve» que muestra el método paso a paso con **los números de este circuito**: impedancias de cada pieza a esta ω, las ecuaciones de nodos (o de mallas, a elegir) escritas, la matriz, la solución y la comprobación del balance de potencias. Es lo que convierte breadwire en una herramienta de clase | Para los 8 ejemplos, la explicación coincide con la resolución hecha a mano del libro citado |
+| **F5.4e** | **Calculadora compleja** (`calc.js`): operaciones con fasores, conversión rectangular ↔ polar, paralelo `∥`, historial; entiende lo mismo que F5.4a | Pruebas de la calculadora con 100 expresiones |
+| **F5.4f** | **Símbolos y rótulos de clase**: polaridad de cada fasor (`+`/`−` y flecha de corriente) dibujada en el esquema, sentido de referencia elegible | Revisión visual con `t-visual` |
 
-- **`home.html` pesa 111 KB** con los dibujos y el guion en línea: pasar el
-  guion a `js/` y las escenas a un SVG aparte.
-- **Cobertura**: 147 de 188 módulos de `js/` los toca alguna suite; los 41 que
-  quedan son casi todos DOM y los cubren las sondas (`tools/coverage-map.cjs`).
-- **Vectores de minipro** (`tests/fixtures/minipro-vectors.json`) no están
-  bajados y `datasheet.test.js` se salta el cotejo: bajarlos una vez
-  (`node tools/fetch-vectors.mjs`) y versionarlos si la licencia lo permite.
-- **`t-visual` en el CI**: hoy sólo corre aquí; con las referencias al día
-  (0.3) se podría correr en el CI con el mismo Chrome fijado.
+### F5.5 · El banco de problemas de los libros (la validación)
 
----
+Lo que demuestra que el entorno sigue «la lógica real»:
 
-## Guía de ejecución para WorkBuddy (paso a paso)
+1. WB elige **al menos 60 problemas resueltos** de los libros de §1.1 —20 de
+   CC (cat. 10–11), 25 de CA monofásica (cat. 11–12: Sadiku, Hayt, Boylestad,
+   Edminister Schaum, Rairán), 10 de trifásicos (Bachiller-Cano-Moreno) y 5 de
+   acoplamiento/transformador (Hayt, Spinadel)—, **variados** en tamaño (de 2 a
+   ≥ 15 elementos) y en lo que piden (tensiones, corrientes, potencias,
+   Thévenin, fp, resonancia).
+2. Por cada uno, en `tests/fixtures/circuitos/libro/<id>.json`: la **cita**
+   exacta, el circuito (piezas, valores, nodos) y **las respuestas del libro**
+   con las cifras que da el libro. **Nada del enunciado en texto.**
+3. `tests/circuitos-libro.test.js` monta cada circuito con el motor y compara
+   con la respuesta del libro con la tolerancia del redondeo del libro (si el
+   libro da 3 cifras significativas, ±0,5 en la última). Si breadwire y el
+   libro no coinciden: (a) revisar el montaje del fixture; (b) resolver a mano;
+   (c) si el error es del libro (las erratas existen), apuntarlo con la
+   corrección y la demostración en el fixture (`erratum`), nunca cambiar el
+   motor para «acertar» un número mal impreso.
+4. Los 8 ejemplos actuales entran en el banco con su cita.
 
-**Para WorkBuddy, escrita el 29 oct después de leer el código.** Las tablas de
-arriba dicen **qué** y **cuándo está hecho**; esta guía dice **cómo**: ficheros
-exactos, órdenes, comprobaciones y trampas conocidas. Si algo de aquí no cuadra
-con el código, **gana el código**: se corrige esta guía y se sigue.
+### F5.6 · El código y las pruebas
 
-Las tareas marcadas **CC** también puedes hacerlas tú **si el dueño te lo
-pide**; en ese caso, sigue esta guía igual y apúntate en `COORDINACION.md` §3
-antes de empezar.
+`js/circuitos/` reorganizado en `complex.js`, `parse.js` (F5.4a), `elements.js`
+(stamps), `mna.js`, `analysis.js` (resultados, potencias, Thévenin/Norton),
+`sweep.js` (Bode), `threephase.js`, `explain.js` (F5.4d), `app.js` (sólo la
+interfaz), `store.js`. Cada módulo puro con su suite. `circuitos.test.js` (15)
+se conserva y crece. Revisión F7.1.
 
-### G-0 · El ritual de cada tarea (siempre, sin saltarse pasos)
-
-1. **Antes de tocar nada**
-   - `cd D:\breadwire\breadwire` y **nunca** otra carpeta.
-   - `git status -sb` → qué hay sin commit. Si un fichero que necesitas está en
-     `COORDINACION.md` §3 a nombre de CC, **no lo toques**: salta a la siguiente
-     tarea y apúntalo en §6 (Avisos).
-   - `df -h` → con menos de 2 GB libres, para y avísalo: Chrome no arranca y las
-     sondas mienten.
-   - El servidor: `PORT=3000 node tools/serve.js` desde esta carpeta.
-     Compruébalo con `curl -s http://127.0.0.1:3000/no-existe` → tiene que
-     decir `D:\breadwire\breadwire`.
-2. **Apúntate** en `COORDINACION.md` §3 (fichero, WB, tarea, fecha).
-3. **Lee** la fila de la tarea en este plan y **los ficheros que nombra**,
-   enteros, antes de editar.
-4. **Copia** en `backup/<fecha>-<motivo>/` si el cambio es estructural (mueve
-   código entre ficheros, toca varias páginas o borra algo).
-5. **Implementa** el cambio mínimo que cumple la aceptación. Sin
-   reformatear lo que no tocas, sin dependencias nuevas, sin CDN.
-6. **Textos**: todo texto visible nuevo —también `aria-label`, `title` y
-   `placeholder`— con su clave en `DICT.en` (`js/i18n.js`) y en `JA`
-   (`js/i18n-ja.js`), en un bloque propio con comentario `/* --- PLAN x.y · … --- */`.
-7. **Prueba**:
-   - la suite de la tarea: `node tests/<suite>.test.js`;
-   - la sonda: `BW_URL=http://127.0.0.1:3000 node tools/t-<sonda>.cjs`;
-   - y siempre `node tools/test.js --fast` (hoy 104/104 · 1 972 ok). Si tocaste
-     una página, también `t-i18n-scan` y `t-a11y`.
-   - Una suite o sonda **nueva** se añade a `SUITES` de `tools/test.js` o a
-     `PROBES` de `tools/run-probes.cjs`; si no, `estado.test.js` falla (y con
-     razón: una prueba que no se ejecuta no protege nada).
-8. **Documenta, en este orden**:
-   - borra la fila de la tarea en `PLAN.md` (o márcala ✅ con fecha si otra la
-     cita);
-   - añade su fila en `ESTADO.md` §1 con dónde vive y su prueba (`x.test.js` N ·
-     `t-x` N);
-   - si cambió una cifra de `ESTADO.md` §0 o una fila de §4, actualízala;
-   - una línea en `CHANGELOG.md` y una en `ESTADO.md` §7.
-   - `node tests/estado.test.js` → 6 ok.
-9. **Commit** nombrando los ficheros: `git add <ficheros>` y
-   `git commit -m "PLAN x.y: <qué cambió, en castellano>"`. **Nunca**
-   `git add -A`, `git add .` ni `git commit -a`. **Sin push** salvo que el dueño
-   lo diga.
-10. **Desapúntate** de `COORDINACION.md` §3.
-
-**Cuándo parar y preguntar**: si la tarea espera una decisión (D-x), si una
-prueba que no es tuya se pone roja y no sabes por qué, si hay que cambiar
-`translator.js`, o si la aceptación no se puede cumplir sin cambiar lo que pide
-la tarea. Se apunta en `COORDINACION.md` §6 y se sigue con otra.
-
-### G-1 · Fase 0
-
-**0.2 · Push** (sólo con el «sí» del dueño escrito en el chat)
-1. `git status -sb` y `git log --oneline origin/master..HEAD | wc -l`.
-2. Comprueba que **ningún** fichero en vuelo de §3 va en esos commits
-   (`git log --stat origin/master..HEAD`).
-3. `node tools/test.js --fast` en verde.
-4. `git push origin master`.
-5. Espera el despliegue de Vercel y comprueba en
-   `https://breadwire-beta.vercel.app/index.html` que las URLs llevan `?v=bw-`
-   y que `digital.html` tiene `id="sensorSel"`. Si no, mira los registros del
-   build en Vercel (el `installCommand` de `esbuild` es lo nuevo).
-6. Apunta la fecha del push en `ESTADO.md` §0 y borra el «51 commits» de
-   `ESTADO.md` y de este plan.
-
-**0.3 · Referencias visuales de la portada** (después del commit de CC)
-1. Comprueba que `home.html` ya no está en `COORDINACION.md` §3.
-2. `BW_VISUAL_UPDATE=1 BW_VISUAL_ONLY=home,home-menu BW_URL=http://127.0.0.1:3000 node tools/t-visual.cjs`.
-3. Pásala otra vez **sin** `BW_VISUAL_UPDATE`: 16/16. Si una sale por encima de
-   0,00 %, la portada se mueve (la mascota y el recorrido están animados):
-   mira cómo congela `t-visual` las animaciones antes de subir tolerancias.
-4. Commit sólo de `tests/visual-baseline/home*.png`.
-
-**0.4 · La cuota por usuario en el servidor**
-1. Lee `api/bot.js` (el cambio sin commit: `userFromRequest(req)` y
-   `handleBot(payload, { ip, user: 'u:' + user })`), `api/_lib/jwt.js` y
-   `api/_lib/core.js` (línea `const who = hash((opts.user || opts.ip || 'anon') + '|' + day)`).
-2. Prueba nueva en `tests/bot-auth.test.js` (o `tests/bot-quota.test.js`,
-   registrada en `SUITES`): con `SUPABASE_JWT_SECRET` de prueba en
-   `process.env`, firma un HS256 con `sub` y `role: 'authenticated'`; dos
-   llamadas a `api/bot.js` con **la misma IP** y tokens de **dos usuarios
-   distintos** no comparten contador; sin token, cuentan por IP. Usa el
-   proveedor de mentira, nunca red.
-3. **Trampa**: no pongas ningún secreto real en el test ni en el repo; el
-   secreto de la prueba se genera dentro de la prueba.
-4. Commit: `api/bot.js` + la prueba.
-
-**0.5 · `@ts-check` de `js/circuitos/`**
-1. `git diff js/circuitos/`: son tres `// @ts-check` y un cambio en `app.js`
-   (el «0 dB» del Bode: `Math.abs(top) < 1e-3 ? 0 : top`).
-2. Si tienes `npx`: `npx -p typescript tsc -p jsconfig.json` y arregla lo que
-   salga **sólo con JSDoc**, sin cambiar conducta. Si no, déjalo así.
-3. `node tests/circuitos.test.js` (13) y `t-templates` (abre Análisis).
-4. Commit de los cuatro ficheros.
-
-### G-2 · Fase 1
-
-**1.1 · La × del globo de misiones** — `css/editor.css` (regla `.bw-mis-x`,
-línea ~386) y `js/missions.js` (línea ~80, el botón).
-- Agranda **el área**, no el dibujo: `position:relative` y un `::before` con
-  `inset:-9px` (22 + 18 = 40 px), o `min-width/min-height:40px` con márgenes
-  negativos para que el globo no crezca.
-- Comprueba: `t-mobile` 6/6, `t-misiones` 16, `t-visual` (la pantalla `index`
-  no debe moverse), `t-a11y`.
-
-**1.2 · Textos de N-08 sin traducir**
-1. `BW_URL=http://127.0.0.1:3000 node tools/t-i18n-scan.cjs` con la interfaz en
-   inglés: hoy sale `#sonarCm` («Distancia que mide el sensor, en
-   centímetros»).
-2. Repasa a mano en `digital.html` y en `js/digital/app.js`,
-   `js/digital/lab/engine.js`, `view2d.js` y `view3d.js` todos los textos que
-   entraron con N-08: `#sensorSel` y sus opciones (Servo, Sonar,
-   Potenciómetro, LDR, DHT11), `#btnAddSensor` («Añadir», su `title`), el
-   rótulo y el `aria-label` de cada deslizador («Distancia», «Posición», «Luz»,
-   temperatura y humedad del DHT11), y los avisos del motor (p. ej. «`print()`:
-   no hay ningún LCD en la dirección 0x27»).
-3. Una clave por frase entera (con su marcado dentro si lo tiene), en inglés y
-   en japonés natural, no palabra a palabra.
-4. Comprueba: `t-i18n-scan` 0 en `en` y en `ja`, `i18n.test.js`.
-
-**1.5 · Documentos** — repasa el cuerpo de `docs/PROYECTO.md` contra
-`ESTADO.md` §0 (suites, sondas, «cuatro entornos», piezas de Arduino, placas).
-Aceptación: el `grep` de la fila 1.5 no devuelve nada.
-
-**1.6 · Pruebas del Bode** — `tests/circuitos.test.js` ya importa
-`js/circuitos/analysis.js` (`AN`) y `examples.js` (`EX.EXAMPLES`).
-1. Busca en `EXAMPLES` el filtro RC y el RLC serie. Saca R, C y L de sus
-   componentes (no los copies a mano: si cambia el ejemplo, la prueba lo sigue).
-2. `const res = AN.sweep(circuito, {…})` (mira la firma en `analysis.js:328`) y
-   `AN.cutoffs(res)` (`:367`).
-3. RC: un corte, a < 0,1 % de `1/(2πRC)`. RLC: dos cortes y
-   `fc2 − fc1` a < 0,5 % de `R/(2πL)`.
-4. Si no se cumple, **no ajustes la tolerancia**: mira la resolución del
-   barrido (puntos por década) y apunta lo que salga.
-5. `circuitos.test.js` 15.
-
-**1.7 · Paquete de clase por id** — `js/classpack.js`: `buildClassPack`
-(línea 18) crea el paquete; los resultados se emparejan en la línea ~60 con
-`r.pack === pack.title`.
-1. Añade `id` al paquete (`crypto.randomUUID()` si existe; si no, un id de
-   tiempo + aleatorio) y `packId` al resultado.
-2. Empareja por `packId`; si un resultado viejo no lo trae, cae al título
-   (compatibilidad) y **dilo** en un campo `legacy: true`.
-3. En `tests/classpack.test.js`: la prueba que hoy **fija** la mezcla por
-   título pasa a probar que dos clases con el mismo título **no** se mezclan.
-4. `classpack.test.js` 12+.
-
-**1.8 · `t-lessons` intermitente** — corregido el diagnóstico: el filtro **ya
-existe** en `tools/probe-noise.cjs` (`RUIDO`, la `ViewTransition` abortada);
-lo que pasa es que `tools/t-lessons.cjs` (línea ~27) mete **todo**
-`pageerror` en `errs` sin pasarlo por ese filtro. Haz que lo use como las
-demás sondas. Aceptación: tres pasadas seguidas en verde.
-
-**1.10 · Duplicados** — `dup-report` lista 14 funciones repetidas entre
-`js/protoboard/` y el JS en línea de `protoboard3d.html`, **todas razonadas**
-(el módulo vive en `state`, el 3D en globales). No se arreglan sueltas: se van
-solas con la tarea **3.4**. Esta fila se cierra con 3.4.
-
-### G-3 · Fase 2
-
-**2.1 · WS2812** — el diseño está arriba (§2.1). Ficheros, por el mismo camino
-que el LCD (commit `984b0e2`, léelo entero con `git show 984b0e2`):
-`js/digital/arduino/compiler.js` (la clase `Adafruit_NeoPixel` y las
-constantes `NEO_*`), `runtime.js`, `attach.js`, `js/digital/lab/engine.js`
-(la pieza `kind: 'strip'`), `view2d.js`, `view3d.js`, `app.js` (añadirla a
-`#sensorSel`) y `css/digital.css`. Pruebas: `tests/ws2812.test.js` y
-`tools/t-ws2812.cjs`, registradas. **Trampa del 3D**: no compares píxeles de
-la captura; comprueba con `stats()` (añade `strips`) que la escena tiene la
-tira.
-
-**2.2 · Pantallas del paquete de clase** (CC salvo que el dueño te la dé)
-- Primero 1.7. Una página nueva `aula.html` **no**: el modo aula se borró por
-  decisión del dueño. Va como pestaña o diálogo dentro del selector de
-  plantillas y retos (el que abre «Retos» en la portada), con tres modos:
-  «Crear paquete» (elegir retos de `ejemplos/retos/index.json` + notas →
-  descarga `.breadwire-class.json`), «Abrir paquete» (alumno) y «Corregir»
-  (arrastrar N `.breadwire.json` → tabla + CSV con `classResultsCsv` o lo que
-  exporte `classpack.js`).
-- Sonda `t-classpack`: crear, abrir, y corregir 30 ficheros generados en la
-  propia sonda.
-
-**2.3 · ERC con corrientes**
-1. `js/sim/limits.js` ya da `id → 'warn' | 'error'` a partir del resultado del
-   solver; `js/design/erc.js` trabaja sin solver.
-2. Añade a `erc.js` una entrada opcional `checkAnalog(netlist, { measured })`
-   donde `measured` es ese mapa más los valores (I, P). Sin `measured`, el ERC
-   hace exactamente lo de hoy (las 16 reglas no cambian).
-3. Dos reglas nuevas con su código: `I_OVER` (corriente por encima del máximo
-   de la ficha) y `P_OVER` (potencia), con un caso positivo y uno negativo
-   cada una en `design.test.js`.
-4. En el Simulador, el panel de Revisión pasa `measured` cuando hay resultado.
-   Sonda: `t-ficha` o una nueva.
-
-**2.4 · B-11 en producción** — tras 0.2, 0.4 y D-2: dos cuentas de prueba en
-dos navegadores detrás de la misma red, el mismo número de preguntas; la cuota
-de una no baja la de la otra. Apunta fecha y resultado en `ESTADO.md` §1.
-
-**2.7 · Insertar** (tras D-12) — en `vercel.json`, dos bloques nuevos para
-`/simulador.html` y `/circuitos.html` **antes** del general, con
-`frame-ancestors *` y **sin** `X-Frame-Options`; el resto de páginas sigue
-igual. Amplía `t-csp` (hoy 67) con: esas dos se dejan enmarcar y `index.html`
-no. **El resto de la CSP no se toca.**
-
-### G-4 · Fase 3 (rendimiento)
-
-**3.1 · Diccionarios por idioma** — hoy `js/i18n.js` hace
-`import { JA } from './i18n-ja.js'` (línea 45) y `DICT` (línea 56) lleva el
-inglés dentro: los dos viajan siempre.
-1. Copia de seguridad: `backup/<fecha>-pre-i18n-por-idioma/` con los dos
-   ficheros y las 12 páginas.
-2. Saca el inglés a `js/i18n-en.js` (`export const EN = {…}`), igual que `JA`.
-3. En `js/i18n.js`: `async function loadDict(lang)` con `import()` del fichero
-   del idioma; el español no carga nada. `setLang()` espera al diccionario
-   antes de traducir el DOM.
-4. **Trampa 1**: hoy `t()` es síncrona y se llama en todas partes al arrancar.
-   Hasta que llegue el diccionario devuelve el español; al llegar, se repinta
-   con el mismo mecanismo que usa hoy el cambio de idioma. Comprueba que
-   ninguna página escribe un texto **una sola vez** al cargar sin escuchar el
-   cambio de idioma (búscalas con `t-i18n-scan` en `en` y `ja`).
-5. **Trampa 2**: el guion del `<head>` de cada página fija `lang` antes de
-   pintar; que siga funcionando sin el diccionario.
-6. **Trampa 3**: el `sw.js` precachea ficheros: añade `js/i18n-en.js`.
-7. Comprueba: `i18n.test.js` (adáptalo a los tres ficheros), `t-i18n-scan` en
-   `en` y en `ja`, `t-visual` 16/16, `t-pwa`, `t-dist-pages` 24 y, en el
-   paquete, que en español no se pide ningún diccionario
-   (`read_network_requests` o `performance.getEntries()` en una sonda).
-8. `ESTADO.md` §0: el peso de `index.html` antes y después.
-
-**3.2 · Fuera del paquete** — en `tools/build-deploy.js`, una lista
-`NO_PUBLICAR` con `js/digital/arduino/upload.js`, `js/pcb/board.js` y, si D-9
-dice borrar, nada más (se borran del repo). `audit-dist` y `t-dist-pages`.
-
-**3.3 · SDK de Supabase bajo demanda** (CC por defecto: `js/auth/`). El diseño
-y la trampa están en la fila. Para probarlo hace falta la nube de verdad: no
-se publica sin probar el login con Google contra producción, de ida y vuelta.
-
-**3.4 · `protoboard3d.html`** (CC por defecto). Al sacar su JS a módulos, cada
-función de las 14 repetidas de `dup-report` se cambia por la de
-`js/protoboard/` **sólo si** la conducta es la misma; si no, se queda con un
-nombre distinto y su motivo.
-
-### G-5 · Fases 4 a 7
-
-- **4.1 y 4.2** empiezan **sólo** cuando el dueño confirme D-1 (aplicado
-  `0002`). Antes, comprueba tú que `GET …/rest/v1/classes?limit=1` con la clave
-  anónima ya no da 404 `PGRST205`. Las RLS se prueban con **dos usuarios de
-  verdad**, no con la nube simulada.
-- **6.1** necesita las claves de D-3 en el entorno de la herramienta (nunca en
-  el repo): `node tools/bot-eval.mjs --provider gemini` y `--provider groq`.
-  Apunta el porcentaje de cada uno en `ESTADO.md` §1.3.
-- **6.2** va después de 2.1: los sensores ya existen y el asistente tiene que
-  generar sketches que **compilen** con `compiler.js`.
-- **7.1 (partir el traductor)**: sólo con el dueño delante. Antes y después de
-  cada paso, `node tools/test.js golden` y `translator.test.js` 36.
-
-### G-6 · Lo que no hay que hacer
-
-- No crear ficheros de plan nuevos (`06-…`, `REPORTE-…`, `RESUMEN-…`): todo va
-  aquí o en `ESTADO.md`.
-- No marcar ✅ sin la prueba en verde y su cifra apuntada.
-- No tocar los ficheros en vuelo del otro, ni `translator.js` sin los *golden*.
-- No subir claves, no hacer `push` sin permiso y no regenerar `dist/` para
-  commitearlo (está en `.gitignore`).
-- No empezar R5, N-02, N-14 ni N-16 aunque haya tiempo: primero la fase 8
-  (cinco usuarios reales).
+**Puerta de la fase 5**: §0.4 + `circuitos-libro.test.js` 60/60 + presupuestos
+de F5.2d + F5.4 con sus sondas. Publica.
 
 ---
 
+<a id="fase-6"></a>
+## Fase 6 · Plantillas, retos y lecciones
+
+Hoy: **22 plantillas** (4 digitales en `ejemplos/index.json`; 2 del
+Traductor, 8 del Simulador y 8 de Análisis en `ejemplos/entornos.json`),
+**10 retos** (todos digitales, `ejemplos/retos/index.json`) y **1 lección**
+(ley de Ohm, `ejemplos/lecciones/index.json`). Les falta trabajo.
+
+### F6.1 · Cada plantilla, comprobada
+
+Una plantilla está terminada cuando: abre sin error en su entorno; el ERC da 0
+errores; simula; **sus valores coinciden con la regla citada** (p. ej. «Divisor
+de tensión: Vout = Vin·R2/(R1+R2) = 4,5 V», Boylestad cap. 5); tiene nivel,
+tiempo estimado, objetivo de aprendizaje en una frase, miniatura actualizada y
+sus textos en `en` y `ja`. `tests/templates-all.test.js` (nueva) abre y comprueba
+**todas** con su valor esperado; `t-templates` las recorre en la interfaz.
+
+### F6.2 · Las que faltan (con lo que ya hay en cada entorno)
+
+| Entorno | Nuevas | Qué demuestra cada una (valor esperado con su regla) |
+| --- | --- | --- |
+| **Traductor** (+8) | LED con pulsador · potenciómetro como divisor · transistor NPN como interruptor de un LED · regulador 7805 con sus condensadores · puente rectificador con condensador de filtro · zener como regulador · LM358 amplificador no inversor (G = 1 + Rf/Ri) · LM311 comparador con LDR (luz nocturna) · Arduino Uno con LED en D13 y su resistencia · termistor en divisor | Que el montaje respeta la hoja (patillaje, polaridad, condensadores del 7805, pulsador cruzando el canal) y la corriente del LED ≤ la de su hoja |
+| **Simulador** (+6, y las de F4.6 al añadir piezas) | 555 astable con LED · 555 monoestable · RL transitorio · RLC subamortiguado (con el osciloscopio) · puente de Wheatstone equilibrado · fuente de corriente con resistencia | f y ciclo del 555; τ = L/R; ωd y sobreoscilación del RLC; puente equilibrado: 0 V |
+| **Análisis** (+10) | Superposición · Norton · máxima transferencia de potencia · resonancia serie · resonancia paralelo · trifásico equilibrado Y–Y · trifásico desequilibrado con neutro · transformador ideal y reflexión de impedancias · fuente dependiente · dos frecuencias (F5.2b) | Cada uno con el problema resuelto del libro que lo respalda (F5.5) |
+| **Digital** (+8) | Contador 74161 con display de 7 segmentos · decodificador 74138 · sumador de 4 bits 7483 · comparador 7485 · multiplexor 74151 · divisor de frecuencia con biestables JK · semáforo con Arduino · servo con potenciómetro y Arduino | Tabla de funciones de la hoja (F3.1) y comportamiento del Arduino (F3.7–F3.8) |
+
+### F6.3 · Retos en los cuatro entornos
+
+Hoy sólo el digital corrige (`js/challenge.js`). Hay que hacer un corrector por
+entorno, con el mismo formato de reto (`ejemplos/retos/index.json`, campo
+`env`):
+
+- **Traductor**: «monta un LED que no se queme con una pila de 9 V» → se
+  corrige con el ERC **y** la corriente simulada (≤ If de la hoja).
+- **Simulador**: «consigue 3,3 V a partir de 5 V con dos resistencias de la
+  serie E12» → se mide el nodo.
+- **Análisis**: «halla el equivalente de Thévenin entre A y B» → el alumno
+  escribe Vth y Zth y se compara con el motor (tolerancia 1 %).
+- **Digital**: los 10 actuales, revisados, más 6 (decodificador 3 a 8, contador
+  módulo 6, detector de secuencia, comparador de 2 bits, sumador completo, mux
+  4 a 1).
+
+Al menos **5 retos por entorno**, cada uno con su solución de referencia
+comprobada por la prueba y su pista.
+
+### F6.4 · Lecciones
+
+De 1 a **12 lecciones**, cada una en los entornos que toque, con 3–5 pasos y
+una pregunta de comprobación por paso: ley de Ohm (existe) · leyes de Kirchhoff ·
+divisor de tensión y de corriente · serie y paralelo · el condensador (RC) ·
+el diodo y el LED · el transistor como interruptor · lógica booleana y puertas ·
+mapas de Karnaugh · biestables y contadores · fasores e impedancia · potencia en
+alterna y factor de potencia. Cada pregunta con su respuesta comprobada por
+prueba y su cita.
+
+**Puerta de la fase 6**: §0.4 + `templates-all.test.js` + los correctores de
+retos con sus soluciones. Publica.
+
+---
+
+<a id="fase-7"></a>
+## Fase 7 · El código entero, línea a línea
+
+### F7.1 · La revisión (todos los ficheros de `js/`, `api/`, `translator.js`, `sw.js`, `tools/`)
+
+`docs/verificacion/revision-codigo.md`: una fila por fichero (fichero, líneas,
+fecha, hallazgos, commit del arreglo). Se lee **cada línea** buscando:
+
+1. **Lógica**: ramas inalcanzables, condiciones invertidas, `==` donde va
+   `===`, comparaciones con `NaN`, división por cero, `parseInt` sin base,
+   coma flotante comparada con `===`, bucles que pueden no terminar,
+   recursión sin tope, `Array.sort` sin comparador sobre números, mutación de
+   argumentos o de constantes compartidas, estados imposibles que no se
+   rechazan, `try/catch` que se tragan un error sin decirlo.
+2. **Fugas**: `addEventListener` sin quitar, `setInterval`/`setTimeout` sin
+   parar (la trampa de `AGENTS.md`), `requestAnimationFrame` que sigue con la
+   pestaña oculta, `MutationObserver`/`IntersectionObserver` sin desconectar,
+   geometrías y texturas de three.js sin `dispose()`, cachés que crecen sin
+   tope, `URL.createObjectURL` sin `revokeObjectURL`.
+3. **Seguridad**: `innerHTML` con datos del usuario sin escapar (nombres de
+   proyecto, de piezas, de subcircuitos, texto del asistente, contenido de un
+   `.breadwire.json` o de una URL compartida); `eval`/`new Function` (el
+   compilador de Arduino genera JS: comprobar que el código del alumno no
+   puede salir de su caja); validación de todo lo que entra por archivo o URL
+   (`schema-lite`); `api/bot.js` (tamaño de entrada, cuota, cabeceras);
+   políticas RLS de `supabase/`; CSP de `vercel.json` (`t-csp`).
+4. **Muerto y repetido**: los 35 *exports* sin uso de `audit-integrity` (usar o
+   quitar), duplicados de `tools/dup-report.cjs` (PLAN viejo 1.10:
+   `updateZoomLabel` y las 14 funciones de `protoboard3d.html`).
+5. **Legibilidad**: nombres que digan lo que hacen, funciones de una sola
+   cosa, comentarios que expliquen el porqué (el estilo de la casa), sin código
+   comentado, sin `console.log` olvidados.
+
+Cada hallazgo: prueba que lo demuestra → arreglo → commit (§0.3).
+
+### F7.2 · Tipos
+
+`@ts-check` en todos los módulos puros (motores: `translator.js` vía JSDoc,
+`js/sim/solver.js`, `transient.js`, `js/circuitos/*`, `js/digital/qm.js`,
+`lab/engine.js`, `arduino/compiler.js`, `js/design/erc.js`…) y
+`npx -p typescript tsc -p jsconfig.json --noEmit` limpio (D-14), también en el
+CI (`.github/workflows/test.yml`, paso nuevo).
+
+### F7.3 · Limpieza
+
+Borrar las cuatro islas de `js/digital/` y sus suites (D-9) tras confirmar con
+`audit-integrity` que nada vivo las importa; `upload.js` fuera del paquete
+(D-10); `classpack.js`, `pcb/board.js` y `auth/community.js` se quedan (tienen
+prueba y plan), pero fuera del paquete publicado mientras ninguna página los
+cargue; `ESTADO.md` §2 al día.
+
+### F7.4 · Rendimiento (lo que dejó F1.11 y el plan viejo)
+
+1. **Diccionarios por idioma** (PLAN viejo 3.1): `js/i18n.js` y `js/i18n-ja.js`
+   (≈ 450 KB juntos) viajan en todas las páginas. Cargar sólo el del idioma
+   activo; `DICT.es` sigue siendo la identidad. Ojo: 2 575 claves × 2 ficheros;
+   un fallo deja claves duplicadas y gana la última en silencio — prueba que
+   compare el conjunto de claves antes y después.
+2. **Supabase sólo cuando hace falta** (3.3): `hasStoredSession()` sin crear el
+   cliente; el SDK (218 KB) se carga al abrir la cuenta o al haber sesión.
+3. **`protoboard3d.html`** (3.4): su JS en línea a `js/protoboard3d/*.js` y
+   three.js pedido después del primer pintado.
+4. Lo que F1.11 haya dejado fuera de presupuesto.
+
+Cada uno con cifras antes/después en `ESTADO.md`.
+
+### F7.5 · Cobertura
+
+`tools/coverage-map.cjs`: toda función exportada tiene al menos una prueba que
+la ejecuta; las que no, se prueban o se quitan.
+
+**Puerta de la fase 7**: §0.4 + `tsc` limpio + revisión de **todos** los
+ficheros registrada. Publica.
+
+---
+
+<a id="fase-8"></a>
+## Fase 8 · Cierre: la 1.0.0
+
+| # | Qué | Hecho cuando |
+| --- | --- | --- |
+| **F8.1** | **Documentación al día**: `README.md`, `AGENTS.md` (cifras, trampas nuevas aprendidas en este plan), `docs/PROYECTO.md`, `DISENO.md`, `REGLAS-ELECTRONICA.md`, `FUENTES.md`, `ARDUINO-COMPAT.md`, `BIBLIOTECA-DIGITAL.md`, `ESTADO.md` (medido), `CHANGELOG.md` | Ningún número sin medir |
+| **F8.2** | **Versión 1.0.0** en `js/digital/app.js`, la portada (y sus claves `en`/`ja`), `docs/PROYECTO.md`, `ESTADO.md`; la etiqueta «beta» de la portada se quita **sólo** si todas las puertas de las fases 1–7 están en verde | La versión dice lo que es |
+| **F8.3** | **La puerta final**: §0.4 entera, **dos veces seguidas** sin un rojo (para descartar sondas inestables); publicar; comprobar el sitio con todas las sondas `--dist` contra la URL publicada | Dos pasadas limpias y el sitio comprobado |
+| **F8.4** | **Informe final** en `docs/verificacion/INFORME-1.0.0.md`: qué se verificó, contra qué fuente, con qué prueba, qué quedó bloqueado (§0.5) y por qué, y la lista de §0.8 | Existe y está enlazado desde `README.md` |
+
+---
+
+<a id="anexos"></a>
+## Anexos
+
+### Anexo A · Inventario de piezas
+
+**A.1 · Traductor (34, `js/editor/components.js`)** — y la pieza real de
+referencia **propuesta** (F2.1 la confirma con la hoja o la cambia):
+
+| Tipo | Pieza de referencia propuesta | Hoja de |
+| --- | --- | --- |
+| `battery` | pila de 9 V (6LR61) con broche | fabricante de la pila (Energizer/Duracell) |
+| `vsource`, `isource`, `vsource_ac`, `isource_ac` | fuentes ideales | — (símbolo IEEE 315) |
+| `gnd` | tierra | — |
+| `resistor` | película de carbón ¼ W axial | Yageo CFR-25 / Vishay |
+| `potentiometer` | 10 kΩ, patas 1-W-3 | Bourns (PTV09 o 3386) |
+| `pushbutton` | táctil 6 × 6 mm, 4 patas | Omron B3F |
+| `switch` | deslizante SPDT o SPST (decidir y dibujar) | C&K OS102011MS2Q |
+| `diode` | 1N4148 / 1N4007 | Vishay / onsemi |
+| `led` | 5 mm por color | Kingbright L-53 |
+| `zener` | 1N4733A (5,1 V) | Vishay / onsemi |
+| `photodiode` | BPW34 | Vishay |
+| `npn`, `transistor` | 2N2222A o BC547 (decidir; TO-92) | onsemi |
+| `pnp` | 2N2907A o BC557 | onsemi |
+| `capacitor` | cerámico | Vishay / Murata |
+| `capacitor_el` | electrolítico radial | Nichicon / Panasonic |
+| `inductor` | bobina axial | Bourns |
+| `fuse` | fusible de vidrio 5 × 20 mm | Littelfuse |
+| `thermistor` | NTC 10 kΩ (B = 3977) | Vishay NTCLE100E3 |
+| `ldr` | GL5528 | fabricante de la LDR (si no hay hoja del fabricante: «sin verificar») |
+| `buzzer` | zumbador activo/pasivo (decidir; polaridad) | TDK / CUI |
+| `motor` | motor CC pequeño | fabricante |
+| `regulator` | L7805 (TO-220: IN, GND, OUT) | STMicroelectronics |
+| `lm311` | LM311 (DIP-8) | Texas Instruments |
+| `lm358` | LM358 (DIP-8) | Texas Instruments |
+| `opamp` | operacional genérico (símbolo) y uA741 si se coloca en placa | Texas Instruments |
+| `acs712` | ACS712 (SOIC-8 o módulo: decidir qué se dibuja) | Allegro MicroSystems |
+| `transformer` | transformador con toma de primario y secundario, puntos | fabricante |
+| `bridge` | puente DB107 o W04G | Vishay / Diodes |
+| `mcu` | Arduino Uno R3 (A000066) | docs.arduino.cc |
+| `display` | LCD 16×2 HD44780, 16 patas | Hitachi (vía distribuidor oficial) |
+
+**A.2 · Simulador (12, `js/sim/store.js` `TIPOS`)**: `vsource`, `isource`,
+`resistor`, `diode`, `led`, `switch`, `ground`, `capacitor`, `inductor`,
+`fgen`, `meter`, `ne555` (+ los de F4.6).
+
+**A.3 · Análisis (10 hoy)**: `resistor`, `capacitor`, `inductor`, `impedance`,
+`vsource`, `isource`, `vac`, `iac`, `switch`, `ground` (+ los de F5.3).
+
+**A.4 · Digital**: 119 integrados (`js/digital/lab/catalog*.js`), la biblioteca
+del esquemático (`js/digital/lib.js`), las 3 placas (`boards.js`) y las 7 piezas
+de Arduino.
+
+### Anexo B · Ficha de verificación de una pieza
+
+```markdown
+### <tipo> — <pieza de referencia>
+- Hoja: <fabricante>, <referencia>, rev. <x>, <URL>, consultada <fecha>, págs. <n>
+- Símbolo IEEE 315 correcto (forma, polaridad, rótulos): sí/no — <nota>
+- Patas = hoja (nombres y numeración): sí/no
+- Encapsulado y patillaje físico = hoja (2D y 3D): sí/no
+- Huella: paso de 2,54 mm y separación real: sí/no
+- Polaridad visible en 2D y 3D: sí/no
+- Valores por defecto y máximos de la hoja en ERC y ficha: sí/no
+- Exportación SPICE / KiCad / Wokwi coherente: sí/no
+- Fixture `tests/fixtures/hojas/<pieza>.json`: sí/no
+- Prueba: <suite o sonda> en verde: sí/no
+```
+
+### Anexo C · Órdenes
+
+```bash
+TEMP=D:\tmp TMP=D:\tmp node tools/test.js [--fast]
+node tools/audit-integrity.cjs ; node tools/audit-catalog.cjs ; node tools/audit-pages.cjs
+NODE_PATH=D:/tmp/bwbuild/node_modules node tools/build-deploy.js --keep
+NODE_PATH=D:/tmp/bwbuild/node_modules node tools/audit-dist.cjs
+TEMP=D:\tmp TMP=D:\tmp node tools/run-probes.cjs [filtro…] [--dist dist]
+node tools/serve.js 3110 --root=dist          # el paquete, con la nube
+BW_URL=https://breadwire-beta.vercel.app node tools/t-dist-pages.cjs
+node tools/shots-temas.cjs [tema…]            # capturas de la portada por tema
+```
+
+### Anexo D · Las trampas que ya han pasado
+
+Están en `AGENTS.md` §7: léelas antes de la fase 1. Las del 30 oct: el icono de
+«Tu cuenta» sin clase (sólo se ve con la nube: probar contra `dist/`), los
+`import` en línea sin `?v=` (`tests/asset-version.test.js`), la versión que no
+cambiaba al cambiar el versionado (`deriveVersion` con `salt`), el foco del
+ratón que nadie movía, Chrome 156 que dejó de abrir páginas.
+
+### Anexo E · Las sondas que ya hay, por entorno
+
+- **Global**: `t-home`, `t-gate`, `t-gear`, `t-a11y`, `t-mobile`,
+  `t-i18n-scan`, `t-visual`, `t-csp`, `t-pwa`, `t-cache`, `t-fonts`, `t-head`,
+  `t-account`, `t-projects`, `t-share`, `t-versions`, `t-lessons`,
+  `t-misiones`, `t-ask`, `t-audit-features`, `t-empty`, `t-note`, `t-atajos`,
+  `t-barra`, `t-splitter`, `t-catalog-ui`, `t-dist-*`.
+- **Traductor**: `t-mount-2d`, `t-mount-3d`, `t-3d`, `t-3d-parity`,
+  `t-3d-edit`, `t-easiest`, `t-translator-v10`, `t-edit2d`, `t-sch-edit`,
+  `t-wire-via`, `t-rotate`, `t-guide`, `t-guia-pdf`, `t-captura`, `t-netview`,
+  `t-flow3d`, `t-file`, `t-shopping`, `t-wokwi`, `t-rails-freeze`,
+  `t-both-ways`, `t-sync`, `t-board-views`, `t-buttons`.
+- **Digital**: `t-buttons-digital`, `t-buttons-digital2`, `t-menu`,
+  `t-menu-all`, `t-menu-parity`, `t-chips`, `t-all-chips`, `t-ttl`,
+  `t-digital-symbols`, `t-digital-rows`, `t-digital-bands`, `t-lab-drives`,
+  `t-lab-save`, `t-lib-wiring`, `t-pla`, `t-bus`, `t-clock`, `t-display`,
+  `t-display3d`, `t-display3d-zoom`, `t-models-all`, `t-mute-parts`,
+  `t-zorder`, `t-arduino`, `t-blocks`, `t-debug`, `t-placa`,
+  `t-placa-dibujo`, `t-servo`, `t-sonar`, `t-analog`, `t-dht`, `t-lcd`,
+  `t-ws2812`, `t-challenge`, `t-migrate`, `t-puerta-rota`.
+- **Simulador**: `t-sim-buttons`, `t-sim-store`, `t-scope`, `t-gizmo`,
+  `t-555`, `t-ficha`, `t-brillo`.
+- **Análisis**: `t-templates` (parte). **Le faltan sondas propias**: F5.4.
+
+### Anexo F · Formato de las filas del registro
+
+`- **AAAA-MM-DD** · F<n>.<m> ✅ · <commit> · <qué, en una frase> · <cifra antes → después>`
+
+---
+
+<a id="registro"></a>
 ## Registro de cambios
 
-- **2026-10-29 (noche)**: **publicada la `1.0.0-beta.5`**. Cerradas 0.2 y 0.3. Verificado antes de subir: batería completa 108/108 · 2 012 ok, 93/93 sondas · 1 189 ok, las cuatro auditorías en verde y `dist/` minificado como en Vercel (4/4 sondas). Repositorio ordenado: `README.md` nuevo, capturas viejas de `docs/` y tres sondas sueltas fuera.
-
-- **2026-10-29 (tarde)**: añadida la **guía de ejecución para WorkBuddy** (G-0 a G-6): el ritual de cada tarea y, tarea por tarea, ficheros, órdenes, pruebas y trampas. Corregidas al leer el código: 1.8 (el filtro ya existía; la sonda no lo usaba), 1.10 (los duplicados se van con 3.4) y D-15 (los secretos exactos del keepalive).
-
-- **2026-10-29**: plan único. Se fundieron los planes 03, 04, 06, 07 y 09 y los
-  informes del 26, 27 y 28 después de medir todo en `D:` (104/104 suites
-  rápidas, 1 972 ok; sondas de la portada, cuenta, puerta, Arduino, 555, CSP y
-  accesibilidad en verde; `t-visual` 12/16, `t-mobile` 5/6, `t-i18n-scan` 1) y
-  contrastar cada afirmación con el código. Nuevo: la fase 0 (dos copias del
-  proyecto, 51 commits sin subir, la portada sin commit) y las tareas 1.1–1.10
-  de lo roto.
+- **2026-10-30**: plan definitivo escrito por CC para que WB lo ejecute solo.
+  Sustituye al del 29 oct (`docs/historia/PLAN-hasta-2026-10-30.md`): sus
+  pendientes están en F1.5 (1.9), F1.9 (1.3), F2.9 (2.5), F2.10 (2.3 y 2.6),
+  F4.8 (2.7), F7.1 (1.10), F7.3 (D-9, D-10), F7.4 (3.1, 3.3, 3.4); lo que
+  necesita cuentas externas o es demasiado grande para esta versión, en §0.8.
+  Antes de entregarlo, CC dejó hecho lo que cortaba el trabajo autónomo: los 9
+  `confirm()`/`prompt()` del navegador pasan a `js/ask.js` (sonda `t-ask` 18),
+  `libros/` (11 GB) fuera de git, y `AGENTS.md`, `COORDINACION.md` y
+  `knowledge.md` sin pasos de «pedir permiso».

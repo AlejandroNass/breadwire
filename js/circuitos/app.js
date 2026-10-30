@@ -15,6 +15,7 @@
    ============================================================ */
 
 import { newCircuit, addComp, removeComp, DEVICES } from '../sim/model.js';
+import { askConfirm } from '../ask.js';
 import { createSchematic, netColor } from '../sim/schematic.js';
 import { symbolMarkup } from '../sim/symbols.js';
 import { analyze, thevenin, theveninAcross, powerFactor, impedanceOf, sweep, cutoffs, ERRORS } from './analysis.js';
@@ -824,10 +825,12 @@ function boot() {
   const pedido = new URLSearchParams(location.search).get('ejemplo');
   if (pedido && EXAMPLES.some(e => e.id === pedido)) {
     history.replaceState(null, '', location.pathname);
-    if (!SAVED || window.confirm(t('Se reemplazará el proyecto que tienes abierto. ¿Continuar?'))) {
-      loadExample(pedido);
-      sel.value = pedido;
-    }
+    (async () => {
+      if (!SAVED || await askConfirm(t('Se reemplazará el proyecto que tienes abierto. ¿Continuar?'))) {
+        loadExample(pedido);
+        sel.value = pedido;
+      }
+    })();
   }
 
   document.addEventListener('keydown', e => {

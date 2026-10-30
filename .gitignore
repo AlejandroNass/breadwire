@@ -42,3 +42,7 @@ desktop.ini
 
 # Vectores de chips reales: se bajan aparte con tools/fetch-vectors.mjs
 tests/fixtures/minipro-vectors.json
+
+# Biblioteca de consulta del dueño (11 GB, libros con derechos de autor):
+# se lee en local, nunca se versiona ni se publica.
+libros/

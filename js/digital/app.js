@@ -33,6 +33,7 @@
    ============================================================ */
 
 import { t } from '../i18n.js';
+import { askText } from '../ask.js';
 import {
   makeCells, rowBits, expressionOf, summaryOf, fillFromExpression,
   VAR_NAMES, OUT_NAMES, MAX_VARS, MAX_OUTS
@@ -3894,7 +3895,7 @@ function readSubs() {
   } catch (_) { return {}; }
 }
 
-function saveAsSub() {
+async function saveAsSub() {
   const c = S.circuit;
   const ins = c.comps.filter(x => x.kind === 'in');
   const outs = c.comps.filter(x => x.kind === 'out');
@@ -3904,7 +3905,7 @@ function saveAsSub() {
   }
   const suggested = `SUB${Object.keys(S.subs).length + 1}`;
   let name = '';
-  try { name = String(window.prompt(t('Nombre del subcircuito'), suggested) || '').trim(); } catch (_) { name = ''; }
+  name = String((await askText(t('Nombre del subcircuito'), suggested)) || '').trim();
   if (!name) return;
   if (c.comps.some(x => x.lib === 'sub' && x.subName === name)) {
     setStatus(t('Esa hoja ya contiene una instancia de «{name}»: no puede contenerse a sí misma.', { name }), true);

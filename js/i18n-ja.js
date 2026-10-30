@@ -2553,6 +2553,8 @@ export const JA = {
   'Binario': 'バイナリ',
   'Ondas': '波',
   'Del tema': 'テーマ',
+  'Reemplazar': '置き換える',
+  'Sustituir': '置き換える',
   'Sirve para': 'できること',
   'Cómo se usa:': '使い方:',
   'Plantillas por entorno': '環境別のテンプレート',

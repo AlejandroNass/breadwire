@@ -8,6 +8,7 @@ import { initPanel } from './panel.js';
 import { initPersistence, load, save } from './persistence.js';
 import { initHelp } from '../help.js';
 import { initI18n, t } from '../i18n.js';
+import { askConfirm } from '../ask.js';
 import { loadDivider, loadExample } from './examples.js';
 import { state } from './state.js';
 import { startMissions } from '../missions.js';
@@ -44,18 +45,24 @@ syncHistoryUI();
    y, con `ir=3d` o `ir=2d`, se salta al montaje (lo usan la portada y
    la tarjeta de la protoboard vacía, IF-03). Si ya había un esquema, se
    pregunta antes de pisarlo. */
-const entrada = (() => {
+const pedido = (() => {
   const q = new URLSearchParams(location.search);
   const cargar = { led: loadExample, divisor: loadDivider }[q.get('ejemplo')];
   if (!cargar) return null;
   history.replaceState(null, '', location.pathname);
   if (state.locked) return null;
-  if (state.comps.length && !window.confirm(t('Se reemplazará el proyecto que tienes abierto. ¿Continuar?'))) return null;
-  cargar();
-  save();
-  return { '3d': 'protoboard3d.html', '2d': 'protoboard.html' }[q.get('ir')] || null;
+  return { cargar, ir: { '3d': 'protoboard3d.html', '2d': 'protoboard.html' }[q.get('ir')] || null };
 })();
-if (entrada) location.replace(entrada);
+/* La pregunta es un diálogo de la página (js/ask.js), no `confirm()`: se
+   espera la respuesta y, si se va de camino al 2D o al 3D, no salen las
+   misiones. */
+if (pedido) (async () => {
+  if (state.comps.length && !(await askConfirm(t('Se reemplazará el proyecto que tienes abierto. ¿Continuar?')))) { startMissions(); return; }
+  pedido.cargar();
+  save();
+  if (pedido.ir) location.replace(pedido.ir);
+  else startMissions();
+})();
 
 /* Botones de la tarjeta del lienzo vacío (plan 09 · IF-03). */
 const vacia = document.getElementById('emptyStart');
@@ -82,7 +89,7 @@ if (vacia) {
    solas —pila, LED y unirlos—. Se va al montarlo y no vuelve. El tutorial
    entero sigue disponible en la tuerca, en «Cómo usar breadwire», para
    quien lo pida. Si se viene de camino al 3D, no se enseña. */
-if (!entrada) startMissions();
+if (!pedido) startMissions();
 
 /* Revisión del diseño, materiales y exportar (plan 03). Se carga aparte:
    si fallara, el editor sigue entero. */

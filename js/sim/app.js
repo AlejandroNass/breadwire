@@ -11,6 +11,7 @@
    ============================================================ */
 
 import { newCircuit, addComp, removeComp, DEVICES, LED_COLORS, WAVES, METER_MODES, ne555Params } from './model.js';
+import { askConfirm } from '../ask.js';
 import { save as saveCircuit, load as loadCircuit } from './store.js';
 import { simulate as solve, errorText } from './solver.js';
 import { createSchematic, netColor } from './schematic.js';
@@ -682,10 +683,12 @@ function boot() {
   const pedido = new URLSearchParams(location.search).get('ejemplo');
   if (pedido && EXAMPLES.some(e => e.id === pedido)) {
     history.replaceState(null, '', location.pathname);
-    if (!SAVED || window.confirm(t('Se reemplazará el proyecto que tienes abierto. ¿Continuar?'))) {
-      loadExample(pedido);
-      sel.value = pedido;
-    }
+    (async () => {
+      if (!SAVED || await askConfirm(t('Se reemplazará el proyecto que tienes abierto. ¿Continuar?'))) {
+        loadExample(pedido);
+        sel.value = pedido;
+      }
+    })();
   }
 
   document.addEventListener('keydown', e => {

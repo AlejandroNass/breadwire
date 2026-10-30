@@ -26,6 +26,12 @@ y se copió aquí a mano. No se vuelve a hacer.
 
 ## 2. Reparto
 
+> **Desde el 30 oct, con el plan definitivo (`planes/PLAN.md`), WorkBuddy
+> trabaja solo y puede tocar cualquier fichero —la interfaz incluida— que
+> pida una tarea del plan.** Las zonas de abajo ya no son permisos: sólo
+> dicen quién conoce mejor cada parte. Lo único que se respeta es lo que el
+> otro tenga **en vuelo** (§3), para no pisarse.
+
 **Por tarea, no por carpeta.** El `Quién` de cada fila de `PLAN.md` dice quién
 la hace, y esa tarea puede tocar los ficheros que necesite, **salvo los que el
 otro tenga en vuelo** (§3).

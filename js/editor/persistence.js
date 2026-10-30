@@ -1,4 +1,6 @@
 import { commit, disarm, guardLocked, redo, showToast, undo } from './actions.js';
+import { askConfirm } from '../ask.js';
+import { t } from '../i18n.js';
 import { DEFS } from './components.js';
 import { COLS, LS, LS_NET, ROWS } from './config.js';
 import { buildNetlist } from './netlist.js';
@@ -99,7 +101,7 @@ export function computeMaxUid(listComps, listWires) {
 export function importSchematic(file) {
   if (guardLocked()) return;
   const reader = new FileReader();
-  reader.onload = evt => {
+  reader.onload = async evt => {
     let data;
     try { data = JSON.parse(evt.target.result); }
     catch (err) { showToast('El archivo no es JSON válido.', true); return; }
@@ -161,7 +163,8 @@ export function importSchematic(file) {
       showToast('El archivo no contiene componentes válidos.', true); return;
     }
     if ((state.comps.length > 0 || state.wires.length > 0)) {
-      if (!confirm(`Se reemplazará el esquema actual (${state.comps.length} componentes, ${state.wires.length} cables) por el importado (${cleanComps.length} componentes, ${cleanWires.length} cables). ¿Continuar?`)) return;
+      if (!(await askConfirm(t('Se reemplazará el esquema actual ({comp} componentes, {cables} cables) por el importado ({ncomp} componentes, {ncables} cables). ¿Continuar?',
+        { comp: state.comps.length, cables: state.wires.length, ncomp: cleanComps.length, ncables: cleanWires.length })))) return;
     }
     state.comps = cleanComps;
     state.wires = cleanWires;

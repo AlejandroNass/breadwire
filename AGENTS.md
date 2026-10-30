@@ -53,7 +53,10 @@ además incluye un simulador analógico y un entorno de electrónica digital.
 6. **Antes de tocar nada estructural, haz copia** en `backup/<fecha>-<motivo>/`
    (ver §6).
 7. **No borres `.workbuddy-ai/`**: guarda la memoria de trabajo del proyecto.
-8. **Aquí pueden trabajar dos manos a la vez.** El reparto está en
+8. **Aquí pueden trabajar dos manos a la vez.** **Desde el 30 oct, con el plan
+   definitivo (`planes/PLAN.md`), WorkBuddy trabaja solo y puede tocar
+   cualquier zona —interfaz incluida— cuando lo pida una tarea del plan;
+   lo de abajo queda como mapa de quién conoce cada parte.** El reparto está en
    `planes/COORDINACION.md` §2 (por tarea, según el `Quién` de `planes/PLAN.md`; antes era por carpetas): la **interfaz** —páginas, `css/`, `vendor/`,
    `translator.js`, `js/i18n*.js` y **todo `js/` que una página cargue**, que
    incluye `js/auth/`, `js/bot/`, `js/design/` y `js/parts/`— la lleva Claude

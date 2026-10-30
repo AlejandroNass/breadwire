@@ -9,5 +9,8 @@ este orden:
 3. `planes/ESTADO.md`: lo que hay hoy, medido, con su prueba.
 4. `AGENTS.md`: reglas de la casa, cómo se arranca y cómo se prueba.
 
-No se hace `git push` sin que el dueño lo pida, y cada uno commitea sólo sus
-ficheros, nombrándolos.
+**Desde el 30 oct manda el plan definitivo (`planes/PLAN.md`) y se trabaja
+solo**: no se pide permiso a nadie. Cada tarea se commitea al cerrarla, con
+sus ficheros nombrados; al cerrar en verde la puerta de cada fase se hace
+`git push` (Vercel publica) y se comprueba el sitio publicado (PLAN §0.4).
+Lo que el plan no prevé se decide con sus reglas (§0.6) y se apunta.

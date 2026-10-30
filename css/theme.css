@@ -1829,3 +1829,29 @@ html .dd-item.on{
   background:linear-gradient(180deg,rgba(var(--accent-rgb),.22),rgba(var(--accent-rgb),.08));
   border-color:var(--accent-ink);color:var(--text);
 }
+
+/* ---------- Preguntas dentro de la página (js/ask.js) ----------
+   Sustituyen a `confirm()` y `prompt()`: un <dialog> modal con los
+   colores del tema, Esc para cancelar y botones de 40 px. */
+.bw-ask{
+  width:min(420px,calc(100vw - 32px));box-sizing:border-box;margin:auto;padding:20px 20px 16px;
+  border:1px solid var(--border);border-radius:14px;background:var(--surface);color:var(--text);
+  box-shadow:0 18px 50px rgba(0,0,0,.35);font:400 14.5px/1.5 var(--sans);
+}
+.bw-ask::backdrop{background:rgba(0,0,0,.45)}
+.bw-ask p{margin:0 0 16px}
+.bw-ask label{display:block;margin:0 0 6px;font-weight:600}
+.bw-ask input{
+  display:block;width:100%;box-sizing:border-box;margin:0 0 16px;padding:9px 11px;
+  border:1px solid var(--border);border-radius:9px;background:var(--bg);color:var(--text);font:inherit;
+}
+.bw-ask input:focus{outline:2px solid var(--accent-ink);outline-offset:1px}
+.bw-ask-acts{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:8px}
+.bw-ask button{
+  min-height:40px;padding:0 16px;border-radius:9px;border:1px solid var(--border);
+  background:transparent;color:var(--text);font:600 14px var(--sans);cursor:pointer;
+}
+.bw-ask button:hover{border-color:var(--border-hi,var(--border))}
+.bw-ask button.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent,#111)}
+.bw-ask button.danger{background:var(--err);border-color:var(--err);color:#fff}
+.bw-ask button:focus-visible{outline:2px solid var(--accent-ink);outline-offset:2px}
