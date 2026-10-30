@@ -23,7 +23,7 @@ import { initAutosave } from './autosave.js';
 import { maybeImportLocal } from './import-local.js';
 import { createPrefsSync, initAccountData } from './account-data.js';
 
-const PERSON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" ' +
+const PERSON = '<svg class="dd-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" ' +
   'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
   '<circle cx="12" cy="8.4" r="3.6"/><path d="M4.8 20c0-3.6 3.2-5.6 7.2-5.6s7.2 2 7.2 5.6"/></svg>';
 

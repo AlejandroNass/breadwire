@@ -5,6 +5,17 @@ detallado —qué hace cada entorno, qué está probado, qué falta y qué está
 roto— está en **`planes/ESTADO.md`**; cómo funciona por dentro, en
 `docs/PROYECTO.md`; las reglas para tocar el código, en `AGENTS.md`.
 
+## 30 de octubre de 2026 (mediodía) · el icono de la cuenta, a su tamaño
+
+En el sitio publicado, al abrir la tuerca, el icono de «Tu cuenta» salía
+gigante y tapaba el panel, en todos los temas. Lo crea `js/auth/account-menu.js`
+sin la clase `dd-ico` que da 14 px a los iconos de las demás secciones, y en
+local no se veía porque la sección de cuenta sólo aparece con la nube
+configurada. Ahora lleva la clase, y una regla de `css/theme.css` impide que
+ningún icono de esas cabeceras crezca. Comprobado en los 13 temas y en 9
+páginas contra el paquete con la nube (sin el arreglo, 194 × 194 px; con él,
+14 px).
+
 ## 30 de octubre de 2026 (tarde) · la fuente a tierra, la luz del ratón y más instrumentos
 
 - **La fuente de la barriga, más pequeña y a la izquierda**, con tres pistas:
