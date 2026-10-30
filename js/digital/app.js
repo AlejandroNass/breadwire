@@ -112,7 +112,7 @@ import { initAudio, updateBuzzers, updateBuzzersLab, soundEnabled, toggleSound }
 /* Versión de la aplicación. Ésta es la única copia que hay en el código: la
    enseña «Acerca de» y, al subirla, se cambian también `docs/PROYECTO.md`
    (línea de versión y §9) y la primera sección de `CHANGELOG.md`. */
-const APP_VERSION = '1.0.0-beta.4';
+const APP_VERSION = '1.0.0-beta.5';
 
 /* ---------- ejemplos ---------- */
 function cellsFrom(minterms, nVars, nOuts = 1) {

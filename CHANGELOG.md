@@ -5,6 +5,24 @@ detallado —qué hace cada entorno, qué está probado, qué falta y qué está
 roto— está en **`planes/ESTADO.md`**; cómo funciona por dentro, en
 `docs/PROYECTO.md`; las reglas para tocar el código, en `AGENTS.md`.
 
+## 1.0.0-beta.5 — 29 de octubre de 2026 · la beta publicada
+
+La versión que se publica en <https://breadwire-beta.vercel.app>. Recoge todo lo
+del 28 y el 29 de octubre que estaba en este equipo sin subir (las entradas de
+abajo) y deja el repositorio ordenado para quien llegue después.
+
+- **La portada y la puerta nuevas**: escena animada, fondo elegible desde la
+  tuerca (sólido o interactivo) y la puerta con el mismo diseño.
+- **Un solo plan**: `planes/PLAN.md` sustituye a los planes, resúmenes y
+  reportes sueltos; lo fechado pasa a `docs/historia/`.
+- **`README.md`**, que no existía: qué es, los cuatro entornos, cómo se
+  arranca, cómo se prueba, cómo se publica y dónde está cada documento.
+- **Fuera lo que sobraba**: las capturas de `docs/` (eran de la interfaz
+  anterior y nada las enlazaba), un PDF de muestra suelto y tres sondas de un
+  día que ya no podían pasar la puerta.
+- **Verificada antes de subir**: la batería completa, las cuatro auditorías y
+  las sondas de navegador; las cifras están en `planes/ESTADO.md` §0.
+
 ## 29 de octubre de 2026 · el manifest ya no promete el sitio entero sin conexión (PLAN 1.4)
 
 La descripción que se ve al instalar la aplicación decía «Funciona sin conexión»,

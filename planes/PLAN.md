@@ -1,6 +1,6 @@
 # Plan único de breadwire
 
-Fecha: **29 de octubre de 2026** · versión **1.0.0-beta.4** · copia de trabajo
+Fecha: **29 de octubre de 2026** · versión **1.0.0-beta.5** · copia de trabajo
 **`D:\breadwire\breadwire`**
 
 **Este es el único plan.** Sustituye a `00-LEEME.md`, a los planes 03
@@ -59,8 +59,8 @@ sitio tenga lo que dicen los documentos.
 | # | Tarea | Quién | Aceptación |
 | --- | --- | --- | --- |
 | **0.1** | **Una sola copia.** Desde el 29 se trabaja **sólo en `D:\breadwire\breadwire`**. La copia de `C:\Users\Alejandro\Documents\Algoritmos\WireBoard\breadwire\breadwire\breadwire` está en `2fe6369` (51 commits atrás) y su disco tiene **211 MB libres**: Chrome ya no arranca con 20 MB y las sondas fallan raro. Se cierra todo lo que la use, y el dueño decide si se borra (recomendado, después de 0.2) | Dueño | Ningún agente ni servidor usa `C:`; `C:` con > 5 GB libres |
-| **0.2** | **Subir los commits.** `master` va **51 por delante** de `origin/master`: el sitio publicado y la única copia fuera de este disco son del 28. Es la tarea U-02 por la vía rápida | Dueño (da el visto bueno) · WB | `git status -sb` sin «ahead»; en el sitio, las URLs de `css/` y `js/` llevan `?v=bw-…` y `digital.html` tiene el desplegable de sensores |
-| **0.3** | **Commitear la portada y la puerta nuevas** (`home.html`, `login.html`, `css/home.css`, `css/login.css`, `css/theme.css`, `js/home-hero.js`, `js/home-bg.js`, `js/theme.js`, `js/templates.js`, `img/home/digital-3d.jpg` y sus claves en `js/i18n*.js`) y **regenerar sus referencias visuales**: `BW_VISUAL_UPDATE=1 BW_VISUAL_ONLY=home,home-menu node tools/t-visual.cjs` | CC (commit, con permiso del dueño) · WB (referencias) | `t-visual` 16/16 · `t-home` 23 · `t-a11y` 14 |
+| **0.2** | ✅ **29 oct** · publicado como `1.0.0-beta.5`, con el visto bueno del dueño · **Subir los commits.** `master` va **51 por delante** de `origin/master`: el sitio publicado y la única copia fuera de este disco son del 28. Es la tarea U-02 por la vía rápida | Dueño (da el visto bueno) · WB | `git status -sb` sin «ahead»; en el sitio, las URLs de `css/` y `js/` llevan `?v=bw-…` y `digital.html` tiene el desplegable de sensores |
+| **0.3** | ✅ **29 oct** · `966d9ef`, referencias de `t-visual` regeneradas (16/16) · **Commitear la portada y la puerta nuevas** (`home.html`, `login.html`, `css/home.css`, `css/login.css`, `css/theme.css`, `js/home-hero.js`, `js/home-bg.js`, `js/theme.js`, `js/templates.js`, `img/home/digital-3d.jpg` y sus claves en `js/i18n*.js`) y **regenerar sus referencias visuales**: `BW_VISUAL_UPDATE=1 BW_VISUAL_ONLY=home,home-menu node tools/t-visual.cjs` | CC (commit, con permiso del dueño) · WB (referencias) | `t-visual` 16/16 · `t-home` 23 · `t-a11y` 14 |
 | **0.4** | ✅ **29 oct** · **La cuota por usuario del servidor** (B-11): `api/bot.js` lee el token con `userFromRequest()` y cuenta por `u:<id>`. Siete casos nuevos en `bot-auth.test.js` con un token firmado dentro de la prueba: dos usuarios con la misma IP no comparten contador; firma mala, caducado, `role: anon` y sin secreto caen a la IP | WB | `bot-auth.test.js` **15** · `jwt.test.js` 12 |
 | **0.5** | ✅ **29 oct** · **Los `@ts-check` de `js/circuitos/`** (E-07): commiteados tal cual —los tres módulos puros y el «0 dB» del Bode, que sin el arreglo se leía «-0,0000 dB»—. **No se comprobó con `tsc`**: no está instalado y `C:` tiene 65 MB libres, así que bajarlo por `npx` era el camino a que Chrome dejara de arrancar (eso es D-14, en el CI) | WB | `git status` limpio en `js/circuitos/` · `circuitos.test.js` 15 · `t-templates` 18 · el panel del Bode enseña «0 dB» |
 
@@ -550,6 +550,8 @@ nombre distinto y su motivo.
 ---
 
 ## Registro de cambios
+
+- **2026-10-29 (noche)**: **publicada la `1.0.0-beta.5`**. Cerradas 0.2 y 0.3. Verificado antes de subir: batería completa 108/108 · 2 012 ok, 93/93 sondas · 1 189 ok, las cuatro auditorías en verde y `dist/` minificado como en Vercel (4/4 sondas). Repositorio ordenado: `README.md` nuevo, capturas viejas de `docs/` y tres sondas sueltas fuera.
 
 - **2026-10-29 (tarde)**: añadida la **guía de ejecución para WorkBuddy** (G-0 a G-6): el ritual de cada tarea y, tarea por tarea, ficheros, órdenes, pruebas y trampas. Corregidas al leer el código: 1.8 (el filtro ya existía; la sonda no lo usaba), 1.10 (los duplicados se van con 3.4) y D-15 (los secretos exactos del keepalive).
 

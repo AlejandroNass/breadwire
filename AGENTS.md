@@ -152,11 +152,15 @@ vendor/                three.js, blockly y el cliente de Supabase, servidos desd
 ejemplos/              plantillas (.breadwire.json) y retos (retos/index.json)
 formato/               JSON Schema del proyecto, publicado
 
-tests/                107 suites de node (sin dependencias); `modules` y `multiboard` son lentas de verdad (14 y 3 min)
-tools/                 serve.js, build-deploy.js (aborta si falta un módulo), render-multiboard.js,
-                       t-*.cjs (92 sondas), _pw.cjs, probe-noise.cjs, sw-version.cjs,
-                       shots-pasos.mjs, imports.cjs (el grafo de módulos)
-docs/                  DIAGRAMA-FLUJO.md (referencia), REVISION-PROYECTO-*.md, PROYECTO.md
+tests/                108 suites de node (sin dependencias); `modules` y `multiboard` son lentas de verdad (14 y 3 min)
+tools/                 serve.js, test.js, build-deploy.js (aborta si falta un módulo), render-multiboard.js,
+                       t-*.cjs (93 sondas en run-probes), _pw.cjs, probe-noise.cjs, sw-version.cjs,
+                       audit-*.cjs (las cuatro auditorías), imports.cjs (el grafo de módulos),
+                       make-icons.cjs (los PNG de la PWA), shots-home.cjs (las imágenes de img/home/),
+                       shots-*.cjs/.mjs (capturas para revisar a ojo; dejan sus PNG en shots/)
+docs/                  PROYECTO.md, DIAGRAMA-FLUJO.md, DISENO.md, FORMATO-PROYECTO.md, BIBLIOTECA-DIGITAL.md,
+                       ARDUINO-COMPAT.md, CUENTA-Y-NUBE.md; historia/ guarda revisiones y registros fechados
+planes/                ESTADO.md (lo que hay, medido), PLAN.md (el único plan), COORDINACION.md
 backup/                copias fechadas del árbol completo
 dist/                  paquete de publicación (generado; no editar a mano)
 ```
@@ -164,8 +168,8 @@ dist/                  paquete de publicación (generado; no editar a mano)
 ## 5. Pruebas
 
 ```bash
-node tools/test.js                    # todas; la última completa (29 oct): 101 · 1 908 ok · ~13 min
-node tools/test.js --fast             # 104 suites · 1 972 ok · ~72 s (29 oct)
+node tools/test.js                    # todas; la última completa (29 oct): 108 · 2 012 ok · 655 s
+node tools/test.js --fast             # 105 suites · 2 002 ok · ~70 s (29 oct)
 node tests/arduino.test.js                          # 27 ok (compilador, micro, laboratorio)
 node tests/logic-proof.test.js                      # 5 ok (QM y placa contra fuerza bruta)
 node tests/datasheet.test.js                        # 18 ok (pinouts; vectores reales sólo si hay fixture)
@@ -219,7 +223,7 @@ se le coló un `require('playwright')` a pelo en vez de `./_pw.cjs`.
 Para barrer todas de una vez:
 
 ```bash
-node tools/run-probes.cjs            # las 64, en serie, tabla ok/falla
+node tools/run-probes.cjs            # las 93, en serie, tabla ok/falla
 node tools/run-probes.cjs menu 3d    # sólo las que encajen con esos textos
 node tools/run-probes.cjs --list     # qué hay, y con qué URL
 node tools/run-probes.cjs --dist dist  # las del paquete publicado
@@ -260,15 +264,27 @@ blanco. Las cuatro salen con 1 si algo falla.
 
 ```bash
 node tools/audit-integrity.cjs   # imports/exports, HTML y rutas · 0 fallos
-node tools/audit-catalog.cjs     # 119 piezas colocadas y simuladas, 58 menús, 1870 claves
+node tools/audit-catalog.cjs     # 119 piezas colocadas y simuladas, 58 menús, 2575 claves
 node tools/audit-pages.cjs       # las 12 páginas: consola limpia y ningún 404
-node tools/audit-dist.cjs        # dist/ byte a byte contra el árbol
+node tools/audit-dist.cjs        # dist/ contra el árbol: páginas, ?v=, minificado, grafo
 ```
 
 `audit-pages.cjs` levanta su propio servidor en el **3210** y lo apaga al
 terminar; no hace falta tener nada corriendo. `audit-integrity.cjs` resuelve los
 especificadores desnudos contra el `importmap` de los HTML, así que no se queja
 de `three`.
+
+`audit-dist.cjs` quiere un `dist/` **minificado**, como el de Vercel (que
+instala `esbuild` en su `installCommand`). Sin `esbuild` en el equipo, el build
+publica sin minificar, los `?v=` alargan cada módulo y la auditoría da «js/ y
+css/ no crecen al minificar» en rojo, que es del equipo y no del paquete. Para
+reproducir el build de Vercel sin meter nada en el repositorio:
+
+```bash
+npm i --no-save --prefix D:/tmp/bwbuild esbuild
+NODE_PATH=D:/tmp/bwbuild/node_modules node tools/build-deploy.js --keep
+NODE_PATH=D:/tmp/bwbuild/node_modules node tools/audit-dist.cjs
+```
 
 Ejemplo completo y útil: `tools/shots-pasos.mjs` (capturas + comprobación de
 posiciones). Ojo: en bash, `/tmp` es `C:\Users\ALEJAN~1\AppData\Local\Temp`; si
@@ -341,7 +357,9 @@ enlaza `css/theme.css` y `css/shell.css`, añade `js/i18n-boot.js` y
   «de memoria» en `ESTADO.md` y las dos estaba mal.
 - **Cuando una sonda falla con errores de red raros** (`ERR_INSUFFICIENT_RESOURCES`),
   mira el **disco** antes que el código: con menos de ~300 MB libres, Chrome
-  empieza a fallar así.
+  empieza a fallar así. El perfil de Chrome de cada sonda va a `os.tmpdir()`,
+  que en Windows está en `C:` aunque el repositorio esté en `D:`: si `C:` va
+  justo, `TEMP=D:\tmp TMP=D:\tmp node tools/run-probes.cjs` lo saca de ahí.
 - **Un elemento que cambia entre pasos invalida la factorización del
   transitorio.** `transient.js` factoriza la matriz una vez porque R, C y L no
   cambian; si algo se abre y se cierra (la descarga del 555), hay que **volver a
@@ -412,7 +430,11 @@ enlaza `css/theme.css` y `css/shell.css`, añade `js/i18n-boot.js` y
   queda sin archivos a media faena). Usa `node tools/build-deploy.js --keep`:
   reescribe encima y quita sólo lo que ya no existe en el origen.
 
-## 8. Estado actual (26 oct 2026)
+## 8. Estado actual (29 oct 2026 · `1.0.0-beta.5`, publicada)
+
+Lo de abajo es lo que se fue sumando desde el 24 oct; **las cifras medidas y
+lo que falta están en `planes/ESTADO.md` y `planes/PLAN.md`**, que son los que
+se mantienen al día.
 
 - El esquemático del entorno digital tiene la biblioteca de componentes: buses
   de 1–32 bits, plexores, aritmética, memoria, biestables, contadores, RAM/ROM y
@@ -444,8 +466,8 @@ enlaza `css/theme.css` y `css/shell.css`, añade `js/i18n-boot.js` y
   bruta, cadena tabla → placa → patas y pinouts contra el datasheet).
 
 - 12 páginas sirviendo 200 por HTTP, **0 errores de consola** en Chrome real.
-- Las cifras al día están en `planes/ESTADO.md` §0 (29 oct: `--fast` 104 · 1 972 ok).
-- **92 sondas** de Chrome en la tabla (más 5 de `dist/`); el lanzador pone el servidor y la URL de cada una, y
+- Las cifras al día están en `planes/ESTADO.md` §0 (29 oct: completa 108 · 2 012 ok; `--fast` 105 · 2 002 ok).
+- **93 sondas** de Chrome en la tabla (más 4 de `dist/`); el lanzador pone el servidor y la URL de cada una, y
   la sonda que lo necesita pide su propio tope con `timeout` en la tabla (la
   auditoría de botones recarga la página por cada botón).
 - **Blockly** en el IDE del Arduino (`vendor/blockly/`, `js/digital/arduino/blocks.js`):

@@ -1,8 +1,8 @@
 # Estado de breadwire
 
-Fecha: **29 de octubre de 2026** · Versión **1.0.0-beta.4** · copia de trabajo:
-**`D:\breadwire\breadwire`** · último commit `4649121` · publicado en
-<https://breadwire-beta.vercel.app> (**con 51 commits de retraso**, §0)
+Fecha: **29 de octubre de 2026** · Versión **1.0.0-beta.5** · copia de trabajo:
+**`D:readwirereadwire`** · publicada en
+<https://breadwire-beta.vercel.app> (29 oct, con todo `master` subido a GitHub)
 
 **Qué es este documento**: lo que **hay** hoy, medido. Lo que **hay que hacer**
 está en un solo sitio, **`planes/PLAN.md`**, en orden. Los planes 00, 03, 04,
@@ -23,8 +23,8 @@ corrige el documento. `tests/estado.test.js` vigila que cada prueba citada en
 | Qué | Cuánto | Cómo se mide |
 | --- | --- | --- |
 | Páginas | **12** | `ls *.html` |
-| Suites | **108** en disco · `--fast` **105/105 · 2 002 ok · 0 fallos · 67 s** (última pasada: 29 oct, 14:37, con la lista corta cerrada) · la última batería **completa**: 107 · 1 982 ok · 1 026 s | `node tools/test.js [--fast]` |
-| Sondas de navegador | **93** en la tabla (+5 de `dist/`). Medidas hoy: `t-home` 23 · `t-csp` 67 · `t-a11y` 14 · `t-account` 35 · `t-gate` 17 · `t-arduino` 28 · `t-555` 29 · `t-mobile` **6/6** · `t-misiones` **17** · `t-servo` 10 · `t-sonar` 13 · `t-analog` 18 · `t-dht` 15 · `t-lcd` 13 · `t-ws2812` 13 en verde; **rojas**: `t-visual` 12/16 (las 4 de la portada nueva, que espera el commit de CC); `t-i18n-scan` **0** en inglés (en japonés queda 1, un `placeholder` de correo de la puerta que no es texto que traducir) | `node tools/run-probes.cjs` |
+| Suites | **108** · batería completa **108/108 · 2 012 ok · 0 fallos · 655 s** · `--fast` **105/105 · 2 002 ok · 66 s** (29 oct, antes de publicar la beta.5) | `node tools/test.js [--fast]` |
+| Sondas de navegador | **93/93 en verde · 1 189 comprobaciones · 2 711 s** (29 oct, antes de publicar), `t-visual` 16/16 con las referencias de la portada nueva y `t-i18n-scan` a 0. Contra `dist/` minificado como en Vercel: **4/4 · 47 ok** | `node tools/run-probes.cjs [--dist dist]` |
 | Integrados del entorno digital | **119** con símbolo propio | `LAB_CHIPS` |
 | Piezas de Arduino con modelo | **7 de 7**: servo SG90, HC-SR04, potenciómetro, LDR, DHT11, LCD 16×2 I²C y tira WS2812 | §1.1 |
 | Placas | **3** (Uno, ESP32, Pico), dibujadas como son | `boards.js`, `board.js` |
@@ -35,32 +35,26 @@ corrige el documento. `tests/estado.test.js` vigila que cada prueba citada en
 | Reglas del ERC | **18**: las 16 del netlist + `I_OVER` y `P_OVER` con lo que mide el solver | `js/design/erc.js` |
 | Claves de idioma | **2 575** en inglés y en japonés | `audit-catalog` |
 | Código que ninguna página carga | **1 070 líneas** en 8 módulos (§2) | `wc -l` |
-| Disco | `C:` con **36 MB libres** (lleno: no se baja `tsc` ahí, PLAN 0.5) · `D:` con 91 GB | `df -h` |
+| Disco | `C:` con **2,7 GB libres** · `D:` con 91 GB. Las sondas se pasan con `TEMP=D:	mp` para que el perfil de Chrome no vaya a `C:` (AGENTS §7) | `df -h` |
 
 ### Tres cosas que hay que saber antes de nada
 
-1. **La copia buena es `D:\breadwire\breadwire`.** La de
-   `C:\Users\Alejandro\Documents\Algoritmos\WireBoard\breadwire\breadwire\breadwire`
-   se quedó en `2fe6369` (51 commits atrás) y su disco está lleno. Nadie debe
-   trabajar ya en `C:` (PLAN 0.1).
-2. **Nada de lo de las últimas 24 horas está publicado ni en GitHub.**
-   `master` va **51 commits por delante de `origin/master`**: el sitio no tiene
-   la caché versionada (E-02), la minificación, las placas dibujadas (N-07) ni
-   las seis piezas de Arduino (N-08). Comprobado contra el sitio: sus URLs no
-   llevan `?v=bw-…` y `digital.html` no tiene el desplegable de sensores. Y
-   GitHub es la única copia fuera de este equipo (PLAN 0.2).
-3. **La portada y la puerta nuevas están sin commit** (`home.html`,
-   `login.html`, `css/home.css`, `css/login.css`, `js/home-hero.js`,
-   `js/home-bg.js`, `img/home/digital-3d.jpg` y sus claves de idioma): es lo
-   único que queda de la fase 0 (PLAN 0.3). `api/bot.js` (0.4) y los
-   `@ts-check` de `js/circuitos/` (0.5) ya están commiteados.
+1. **La copia buena es `D:readwirereadwire`.** La de
+   `C:UsersAlejandroDocumentsAlgoritmosWireBoardreadwire` se quedó
+   muy atrás y no tiene `.git`. Nadie debe trabajar ya en `C:`; si se borra
+   es decisión del dueño (PLAN 0.1).
+2. **Todo está publicado y en GitHub** desde el 29 oct (`1.0.0-beta.5`):
+   `master` = `origin/master` y Vercel despliega cada push.
+3. **El repositorio está ordenado**: `README.md` en la raíz, un solo plan
+   (`planes/PLAN.md`), lo fechado en `docs/historia/` y fuera las capturas
+   viejas y las sondas sueltas.
 
 ### Qué funciona hoy en producción
 
 Los cuatro entornos (Traductor, Digital, Simulador, Análisis de circuitos),
 las tres vistas de la protoboard (esquema, 2D, 3D), la cuenta con Google y «Mis
 proyectos» contra Supabase, el asistente de circuitos con proxy propio, los
-retos, las plantillas, la PWA y los tres idiomas, **en la versión del 28 oct**.
+retos, las plantillas, la PWA y los tres idiomas, **en la versión `1.0.0-beta.5` del 29 oct**.
 
 ---
 

@@ -3,8 +3,8 @@
 Documento de estado del producto: qué hace cada entorno, qué está terminado, qué
 es beta, cómo se comprueba y qué queda pendiente.
 
-- Fecha de esta revisión: **26 de octubre de 2026**
-- Versión: **1.0.0-beta.4** (beta funcional, verificada función por función) —
+- Fecha de esta revisión: **29 de octubre de 2026**
+- Versión: **1.0.0-beta.5** (beta publicada en <https://breadwire-beta.vercel.app>, verificada función por función) —
   cambios de cada versión en `CHANGELOG.md`; el informe de la verificación, en
   `docs/historia/VERIFICACION-2026-10-26.md`; lo que hay hoy, en `planes/ESTADO.md`, y lo que falta, en `planes/PLAN.md`
 - Para el flujo interno (módulo a módulo, con diagramas): `docs/DIAGRAMA-FLUJO.md`
@@ -528,12 +528,13 @@ programa.
 
 ## 9. Siguiente paso razonable
 
-**Esta es la beta funcional: `1.0.0-beta.4`.** Los cuatro entornos hacen lo que
+**Esta es la beta publicada: `1.0.0-beta.5`.** Los cuatro entornos hacen lo que
 dicen que hacen y está comprobado función por función
-(`planes/ESTADO.md` §0): **107 suites · 1 982 comprobaciones**, **92 sondas de
-Chrome** (+5 del paquete), **12 páginas sin un error de consola** y **`dist/`
+(`planes/ESTADO.md` §0): **108 suites · 2 012 comprobaciones**, **93 sondas de
+Chrome** (+4 del paquete), **12 páginas sin un error de consola** y **`dist/`
 regenerado por el build y vigilado por `audit-dist`**. El árbol se queda en
-**31 MB** con lo que la aplicación necesita y nada más.
+**14 MB** en git (medido el 29 oct con `git ls-files`) con lo que la aplicación
+necesita y nada más.
 
 > **El estado al día y la lista de lo que falta viven en
 > `planes/ESTADO.md`**, no aquí. Este documento cuenta **cómo funciona** el
