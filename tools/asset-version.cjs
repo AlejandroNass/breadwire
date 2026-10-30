@@ -84,7 +84,9 @@ function versionarHtml(texto, v, rel = 'index.html') {
 const FORMAS = [
   /(\bfrom\s*)(['"])([^'"]+)\2/g,
   /(\bimport\s*\(\s*)(['"])([^'"]+)\2/g,
-  /(\bimport\s+)(['"])([^'"]+)\2/g,
+  /* `\s*` y no `\s+`: esbuild deja `import"./x.js"` pegado, y con `\s+`
+     ese módulo se publicaba sin versión (pasó con home-bg.js). */
+  /(\bimport\s*)(['"])([^'"]+)\2/g,
   /(new\s+URL\(\s*)(['"])([^'"]+)\2/g
 ];
 
@@ -176,4 +178,4 @@ function checkAssets(distDir) {
   return { versionadas, rotas };
 }
 
-module.exports = { versionAssets, checkAssets, versionarHtml, VERSIONADOS };
+module.exports = { versionAssets, checkAssets, versionarHtml, versionarModulo, VERSIONADOS };

@@ -61,6 +61,14 @@ test('lo que no es js/ ni css/ y los scripts clásicos se quedan igual', () => {
   assert.equal(texto, html);
 });
 
+test('el import minificado y pegado (import"./x.js") también lleva la versión', () => {
+  const { versionarModulo } = require(path.join(ROOT, 'tools', 'asset-version.cjs'));
+  const { texto, n } = versionarModulo('import"./home-bg.js";import{t as a}from"./i18n.js";', 'js/home-hero.js', V);
+  assert.equal(n, 2);
+  assert.match(texto, /import"\.\/home-bg\.js\?v=bw-0123456789ab"/);
+  assert.match(texto, /from"\.\/i18n\.js\?v=bw-0123456789ab"/);
+});
+
 test('no se versiona dos veces', () => {
   const una = versionarHtml(`<script type="module">import './js/a.js';</script>`, V, 'home.html').texto;
   const dos = versionarHtml(una, V, 'home.html');
