@@ -598,6 +598,7 @@ body::before{
    ============================================================ */
 .lnd-mascot{
   --mc-line:#f39a2b; --mc-fill:#24170f; --mc-eye:#ffd43b; --mc-crumb:#f6c58a; --mc-led-on:#ffe066;
+  --mc-limb:#ffc83d;
   --ex:0px; --ey:0px;
   position:absolute;top:-6px;right:3%;z-index:2;
   width:150px;height:150px;padding:0;margin:0;border:0;cursor:pointer;
@@ -608,27 +609,33 @@ body::before{
 .lnd-mascot svg{display:block;width:100%;height:100%;overflow:visible}
 
 /* Colores por tema */
-html[data-theme="default"] .lnd-mascot{--mc-line:#ffc83d;--mc-fill:#10264d;--mc-eye:#ffe48a;--mc-crumb:#6ea8ff}
-html[data-theme="dark"] .lnd-mascot{--mc-line:#7dd3fc;--mc-fill:#0b1424;--mc-eye:#e0f4ff;--mc-crumb:#7dd3fc}
-html[data-theme="midnight"] .lnd-mascot{--mc-line:#a78bfa;--mc-fill:#120e1f;--mc-eye:#f0e9ff;--mc-crumb:#c4b5fd}
-html[data-theme="neon"] .lnd-mascot{--mc-line:#2ffcb4;--mc-fill:#06120e;--mc-eye:#eafff7;--mc-crumb:#ff3db4}
-html[data-theme="pcb"] .lnd-mascot{--mc-line:#e0b04a;--mc-fill:#0b3326;--mc-eye:#ffe9a8;--mc-crumb:#7ee0a1}
-html[data-theme="light"] .lnd-mascot{--mc-line:#e5484d;--mc-fill:#ffffff;--mc-eye:#b4232a;--mc-crumb:#e5484d;--mc-led-on:#e5484d}
-html[data-theme="sepia"] .lnd-mascot{--mc-line:#b87333;--mc-fill:#fbf3e3;--mc-eye:#7a4517;--mc-crumb:#c08a4e;--mc-led-on:#e0912f}
-html[data-theme="ivory"] .lnd-mascot{--mc-line:#d97757;--mc-fill:#fffaf2;--mc-eye:#a9502f;--mc-crumb:#d97757;--mc-led-on:#d97757}
-html[data-theme="workbuddy"] .lnd-mascot{--mc-line:#12c29b;--mc-fill:#ffffff;--mc-eye:#0a8569;--mc-crumb:#7ed56f;--mc-led-on:#12c29b}
-html[data-theme="deepseek"] .lnd-mascot{--mc-line:#4d6bfe;--mc-fill:#ffffff;--mc-eye:#2f4be0;--mc-crumb:#9fb0ff;--mc-led-on:#4d6bfe}
-html[data-theme="japan"] .lnd-mascot{--mc-line:#e8452c;--mc-fill:#1d1418;--mc-eye:#ffd7a8;--mc-crumb:#f4a7b9}
-:is(html[data-theme="custom"],html[data-theme="custom-light"]) .lnd-mascot{--mc-line:var(--accent-ink);--mc-fill:var(--surface);--mc-eye:var(--accent-ink);--mc-crumb:var(--accent-ink);--mc-led-on:var(--accent-ink)}
+html[data-theme="default"] .lnd-mascot{--mc-limb:#ffc83d;--mc-line:#ffc83d;--mc-fill:#10264d;--mc-eye:#ffe48a;--mc-crumb:#6ea8ff}
+html[data-theme="dark"] .lnd-mascot{--mc-limb:#7dd3fc;--mc-line:#7dd3fc;--mc-fill:#0b1424;--mc-eye:#e0f4ff;--mc-crumb:#7dd3fc}
+html[data-theme="midnight"] .lnd-mascot{--mc-limb:#a78bfa;--mc-line:#a78bfa;--mc-fill:#120e1f;--mc-eye:#f0e9ff;--mc-crumb:#c4b5fd}
+html[data-theme="neon"] .lnd-mascot{--mc-limb:#2ffcb4;--mc-line:#2ffcb4;--mc-fill:#06120e;--mc-eye:#eafff7;--mc-crumb:#ff3db4}
+html[data-theme="pcb"] .lnd-mascot{--mc-limb:#e0b04a;--mc-line:#e0b04a;--mc-fill:#0b3326;--mc-eye:#ffe9a8;--mc-crumb:#7ee0a1}
+html[data-theme="light"] .lnd-mascot{--mc-limb:#e5484d;--mc-line:#e5484d;--mc-fill:#ffffff;--mc-eye:#b4232a;--mc-crumb:#e5484d;--mc-led-on:#e5484d}
+html[data-theme="sepia"] .lnd-mascot{--mc-limb:#b87333;--mc-line:#b87333;--mc-fill:#fbf3e3;--mc-eye:#7a4517;--mc-crumb:#c08a4e;--mc-led-on:#e0912f}
+html[data-theme="ivory"] .lnd-mascot{--mc-limb:#d97757;--mc-line:#d97757;--mc-fill:#fffaf2;--mc-eye:#a9502f;--mc-crumb:#d97757;--mc-led-on:#d97757}
+html[data-theme="workbuddy"] .lnd-mascot{--mc-limb:#12c29b;--mc-line:#12c29b;--mc-fill:#ffffff;--mc-eye:#0a8569;--mc-crumb:#7ed56f;--mc-led-on:#12c29b}
+html[data-theme="deepseek"] .lnd-mascot{--mc-limb:#4d6bfe;--mc-line:#4d6bfe;--mc-fill:#ffffff;--mc-eye:#2f4be0;--mc-crumb:#9fb0ff;--mc-led-on:#4d6bfe}
+html[data-theme="japan"] .lnd-mascot{--mc-limb:#e8452c;--mc-line:#e8452c;--mc-fill:#1d1418;--mc-eye:#ffd7a8;--mc-crumb:#f4a7b9}
+:is(html[data-theme="custom"],html[data-theme="custom-light"]) .lnd-mascot{--mc-limb:var(--accent-ink);--mc-line:var(--accent-ink);--mc-fill:var(--surface);--mc-eye:var(--accent-ink);--mc-crumb:var(--accent-ink);--mc-led-on:var(--accent-ink)}
 
-.lnd-mascot :is(.mc-arm,.mc-leg,.mc-circuit) > :is(path,circle){stroke:var(--mc-line);stroke-linecap:round;stroke-linejoin:round}
+/* El contorno es el del pan del logo (--mc-line, fijo); los ojos, los
+   brazos, las piernas —la izquierda es el símbolo de tierra— y el
+   circuito de la barriga llevan el color del tema (--mc-limb). */
+.lnd-mascot :is(.mc-arm,.mc-leg,.mc-circuit) > :is(path,circle){stroke:var(--mc-limb);stroke-linecap:round;stroke-linejoin:round}
 .lnd-mascot .mc-shell{fill:var(--mc-fill);stroke:var(--mc-line);stroke-linejoin:round}
 .lnd-mascot .mc-leg-r path:last-child,.lnd-mascot .mc-arm > circle{fill:var(--mc-fill)}
 .lnd-mascot .mc-crumbs circle{fill:var(--mc-crumb);opacity:.5}
-.lnd-mascot .mc-eyes text{fill:var(--mc-eye);font:800 17px var(--mono);text-anchor:middle}
+.lnd-mascot .mc-eyes text{fill:var(--mc-limb);font:800 17px var(--mono);text-anchor:middle}
 .lnd-mascot .mc-eyes-b{opacity:0}
-.lnd-mascot .mc-circuit circle:first-child{fill:none}
-.lnd-mascot .mc-led{fill:var(--mc-fill);stroke:var(--mc-line);stroke-width:1.4;transition:fill .3s}
+.lnd-mascot .mc-src{fill:var(--mc-fill)}
+.lnd-mascot .mc-tr{opacity:.4}
+.lnd-mascot .mc-pulse{stroke:var(--mc-limb);stroke-width:2.2;stroke-dasharray:.24 1.2;stroke-dashoffset:.24;opacity:0}
+.lnd-mascot .mc-node{fill:var(--mc-fill);stroke-width:1.4}
+.lnd-mascot .mc-led{fill:var(--mc-fill);stroke:var(--mc-limb);stroke-width:1.4;transition:fill .3s}
 .lnd-mascot .mc-shadow{fill:rgba(0,0,0,.28);transform-box:fill-box;transform-origin:center}
 .lnd-mascot .mc-face{transform:translate(var(--ex),var(--ey));transition:transform .25s ease-out}
 .lnd-mascot .mc-body{transform-box:fill-box;transform-origin:50% 100%;transition:transform .45s cubic-bezier(.34,1.56,.64,1)}
@@ -646,10 +653,25 @@ html[data-theme="ivory"] .lnd-mascot .mc-acc-claude,
 html[data-theme="japan"] .lnd-mascot .mc-acc-jp,
 html[data-theme="neon"] .lnd-mascot .mc-acc-neon,
 html[data-theme="pcb"] .lnd-mascot .mc-acc-pcb,
+html[data-theme="dark"] .lnd-mascot .mc-acc-lamp,
 html[data-theme="midnight"] .lnd-mascot .mc-acc-night,
 html[data-theme="light"] .lnd-mascot .mc-acc-paper,
 html[data-theme="sepia"] .lnd-mascot .mc-acc-sepia{display:inline}
 .lnd-mascot .mc-cap-b{fill:#10264d;font:800 9px var(--sans);text-anchor:middle}
+/* WorkBuddy: la máscara tapa los ojos binarios; los suyos miran al ratón.
+   Con el vestuario secreto o sin accesorio vuelve la cara de siempre. */
+html[data-theme="workbuddy"] .lnd-mascot .mc-face{display:none}
+html[data-theme="workbuddy"] .lnd-mascot:is(.gag,.bare) .mc-face{display:inline}
+.lnd-mascot .mc-wb-eyes{transform:translate(var(--ex),var(--ey));transition:transform .25s ease-out}
+/* La antena se cambia por lo que lleva en la cabeza: la chispa de
+   Claude, el integrado, la válvula y el LED de la gorra. */
+html:is([data-theme="ivory"],[data-theme="pcb"],[data-theme="sepia"],[data-theme="default"]) .lnd-mascot:not(.gag):not(.bare) .mc-antenna{display:none}
+.lnd-mascot .mc-jp-ai{fill:#fff;font:800 6.4px var(--sans);text-anchor:middle;letter-spacing:.02em}
+.lnd-mascot .mc-chip-txt{fill:#cfd3da;font:700 6.6px var(--mono);text-anchor:middle;letter-spacing:.06em}
+.lnd-mascot .mc-neon-leds .on{fill:#2ffcb4}
+.lnd-mascot .mc-neon-leds .off{fill:#0f3b2c}
+.lnd-mascot .mc-lamp-glow{opacity:.22}
+.lnd-mascot .mc-tube-glow{opacity:.55}
 /* Lo que sólo existe mientras se mueve: quieto, no se ve. */
 .lnd-mascot :is(.mc-ds-spout,.mc-jp-petal){opacity:0}
 .lnd-mascot .mc-claude-halo{opacity:.12}
@@ -700,11 +722,11 @@ html[data-theme="sepia"] .lnd-mascot .mc-acc-sepia{display:inline}
   /* Los temas secretos, cada uno con su tic (los dibujos están en home.html):
      el gato mueve la cola y las orejas, la ballena echa su chorro, la chispa
      de Claude respira y en Japón ondean las cintas y cae un pétalo. */
-  .lnd-mascot .mc-wb-tail{transform-box:fill-box;transform-origin:0 70%;animation:mcTail 2.4s ease-in-out infinite}
   .lnd-mascot .mc-wb-ear{transform-box:fill-box;transform-origin:50% 100%}
   .lnd-mascot .mc-wb-ear-l{animation:mcEarL 5.2s ease-in-out infinite}
   .lnd-mascot .mc-wb-ear-r{animation:mcEarR 7.4s 1.3s ease-in-out infinite}
-  .lnd-mascot .mc-wb-bell circle{transform-box:fill-box;transform-origin:50% 0;animation:mcBell 2.4s ease-in-out infinite}
+  .lnd-mascot .mc-wb-eyes path{transform-box:fill-box;transform-origin:center;animation:mcPill 4.8s 2s ease-in-out infinite}
+  .lnd-mascot .mc-ds-tail{transform-box:fill-box;transform-origin:0 100%;animation:mcFluke 3s ease-in-out infinite}
   .lnd-mascot .mc-ds-spout{transform-box:fill-box;transform-origin:50% 100%;animation:mcSpout 5.5s 1s ease-out infinite}
   .lnd-mascot .mc-claude-halo{transform-box:fill-box;transform-origin:center;animation:mcHalo 3.2s ease-in-out infinite}
   .lnd-mascot .mc-jp-tails{transform-box:fill-box;transform-origin:0 50%;animation:mcFlutter 1.3s ease-in-out infinite}
@@ -761,10 +783,14 @@ html[data-theme="sepia"] .lnd-mascot .mc-acc-sepia{display:inline}
 @keyframes mcWave{0%,100%{transform:rotate(-70deg)}50%{transform:rotate(-115deg)}}
 @keyframes mcSpark{0%{opacity:0;transform:scale(.2) rotate(0)}30%{opacity:1;transform:scale(1.1) rotate(45deg)}100%{opacity:0;transform:scale(.4) rotate(90deg)}}
 @keyframes mcSpin{to{transform:rotate(360deg)}}
-@keyframes mcTail{0%,100%{transform:rotate(0)}50%{transform:rotate(-14deg)}}
+/* Un pulso: sale de la fuente, recorre la pista y se apaga en el nodo;
+   el nodo se enciende justo cuando llega (30 % del ciclo). */
+@keyframes mcPulse{0%{stroke-dashoffset:.24;opacity:1}30%{stroke-dashoffset:-1;opacity:1}31%,100%{stroke-dashoffset:-1;opacity:0}}
+@keyframes mcNode{0%,24%{fill:var(--mc-fill)}30%{fill:var(--mc-limb)}55%,100%{fill:var(--mc-fill)}}
+@keyframes mcPill{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.15)}}
+@keyframes mcFluke{0%,100%{transform:rotate(0)}50%{transform:rotate(-9deg)}}
 @keyframes mcEarL{0%,86%,100%{transform:rotate(0)}89%{transform:rotate(-16deg)}92%{transform:rotate(4deg)}95%{transform:rotate(-8deg)}}
 @keyframes mcEarR{0%,88%,100%{transform:rotate(0)}91%{transform:rotate(16deg)}95%{transform:rotate(-4deg)}}
-@keyframes mcBell{0%,100%{transform:rotate(-12deg)}50%{transform:rotate(12deg)}}
 @keyframes mcSpout{0%,62%{opacity:0;transform:scale(.6,.1)}68%{opacity:1;transform:scale(1,1.08)}80%{opacity:1;transform:scale(1.05,1)}100%{opacity:0;transform:scale(1.2,.9) translateY(-6px)}}
 @keyframes mcHalo{0%,100%{opacity:.08;transform:scale(.8)}50%{opacity:.22;transform:scale(1.15)}}
 @keyframes mcFlutter{0%,100%{transform:rotate(0) skewY(0)}50%{transform:rotate(7deg) skewY(-6deg)}}
@@ -816,15 +842,32 @@ html[data-theme="sepia"] .lnd-mascot .mc-acc-sepia{display:inline}
    Más vida para la mascota (26 oct)
    ------------------------------------------------------------
    · .walk   camina por la placa y vuelve.
-   · .jet    jetpack: despega, vuela y se estrella contra la pantalla
+   · .jet    jetpack: vuela hasta el circuito y se pone a soldar
+             (.jet-fix); el circuito hace un corto, le da la descarga, el
+             jetpack falla (.jet-fail) y se estrella contra la pantalla
              (js/home-hero.js pinta la grieta en el cristal).
-   · .dive   gafas y tubo: bucea en un mar de ceros y unos.
+   · .dive   una ola de ceros y unos sube por debajo, se lleva el pan
+             hacia la izquierda y rompe (.mc-wave01, dentro del dibujo).
    · .dance  baila cuando el circuito funciona (notas y LED de colores).
    · .nap    se duerme si nadie toca nada un rato.
    Todo es transform/opacity; el mar sólo se anima mientras se bucea.
    ============================================================ */
-.lnd-mascot :is(.mc-jet,.mc-dive,.mc-zzz,.mc-notes){display:none}
-.lnd-mascot.jet .mc-jet,.lnd-mascot.dive .mc-dive,.lnd-mascot.nap .mc-zzz,.lnd-mascot.dance .mc-notes{display:inline}
+.lnd-mascot :is(.mc-jet,.mc-dive,.mc-zzz,.mc-notes,.mc-wave01){display:none}
+.lnd-mascot.jet .mc-jet,.lnd-mascot.dive :is(.mc-dive,.mc-wave01),.lnd-mascot.nap .mc-zzz,.lnd-mascot.dance .mc-notes{display:inline}
+/* La ola: el color del tema, translúcida, con las filas de cifras dentro
+   y la espuma de cifras en la cresta. */
+.lnd-mascot .mc-wave-body{fill:var(--mc-limb);fill-opacity:.2;stroke:var(--mc-limb);stroke-opacity:.55;stroke-width:1.4}
+.lnd-mascot .mc-wrow{fill:var(--mc-limb);fill-opacity:.55;font:700 10px var(--mono);letter-spacing:.12em}
+.lnd-mascot .mc-wave-foam{fill:var(--mc-limb);font:800 8px var(--mono)}
+.lnd-mascot .mc-wave01{transform-box:fill-box;transform-origin:50% 100%}
+/* El jetpack arreglando el circuito: soldador en la mano y chispas; al
+   fallar, descarga, «× ×», humo y llamas que petardean. */
+.lnd-mascot.jet-fix .mc-iron{display:inline}
+.lnd-stage-wrap .lnd-mascot.jet-fix .mc-arm-r{transform:rotate(38deg)}
+.lnd-mascot.jet-fix .mc-csparks{opacity:1}
+.lnd-mascot.jet-fail :is(.mc-bolts,.mc-smoke,.mc-eyes-x){opacity:1}
+.lnd-mascot.jet-fail .mc-smoke{fill:#2b2b2e}
+.lnd-stage-wrap .lnd-mascot.jet-fail :is(.mc-eyes-a,.mc-eyes-b){opacity:0;animation:none}
 .lnd-mascot .mc-zzz text{fill:var(--mc-eye);font:800 13px var(--mono)}
 .lnd-mascot .mc-notes text{fill:var(--mc-line);font:700 18px var(--sans)}
 .lnd-mascot.nap :is(.mc-eyes-a,.mc-eyes-b){opacity:0;animation:none}
@@ -840,11 +883,24 @@ html[data-theme="sepia"] .lnd-mascot .mc-acc-sepia{display:inline}
   .lnd-mascot.walk .mc-leg-l{animation:mcStep .34s ease-in-out infinite alternate}
   .lnd-mascot.walk .mc-leg-r{animation:mcStep .34s ease-in-out infinite alternate-reverse}
   /* Jetpack */
-  .lnd-mascot.jet{animation:mcJet 4.2s cubic-bezier(.45,.05,.55,.95) both;z-index:40}
+  .lnd-mascot.jet{animation:mcJet 6s cubic-bezier(.45,.05,.55,.95) both;z-index:40}
   .lnd-mascot.jet .mc-flame{animation:mcFlame .09s ease-in-out infinite alternate}
   .lnd-mascot.jet .mc-arm-l{animation:mcFlap .25s ease-in-out infinite alternate}
-  /* Buceo */
+  .lnd-mascot.jet-fix .mc-iron-hot{animation:mcHot .5s ease-in-out infinite alternate}
+  .lnd-mascot.jet-fix .mc-csparks path{animation:mcSpark .45s ease-out infinite}
+  .lnd-mascot.jet-fix .mc-csparks path:nth-child(2){animation-delay:.15s}
+  .lnd-mascot.jet-fix .mc-csparks path:nth-child(3){animation-delay:.3s}
+  .lnd-mascot.jet-fail .mc-flame{animation:mcSputter .16s steps(2) infinite}
+  .lnd-mascot.jet-fail .mc-bolts{animation:mcFlick .16s steps(2) infinite}
+  .lnd-mascot.jet-fail .mc-smoke{animation:mcSmoke 1s ease-out infinite}
+  .lnd-mascot.jet-fail .mc-smoke circle{transform-box:fill-box;transform-origin:center}
+  .lnd-stage-wrap.jet-short .lnd-stage{animation:lndShort .1s steps(2) 7}
+  /* La ola */
   .lnd-mascot.dive{animation:mcDive 6.2s ease-in-out both;z-index:3}
+  .lnd-mascot.dive .mc-wave01{animation:mcWaveRise 6.2s ease-in-out both}
+  .lnd-mascot.dive .mc-wrow{animation:mcWaveRow 1.1s linear infinite}
+  .lnd-mascot.dive .mc-wrow-1{animation-duration:.8s}
+  .lnd-mascot.dive .mc-wrow-2{animation-duration:1.4s}
   .lnd-mascot.dive .mc-arm-l{animation:mcSwim .6s ease-in-out infinite alternate}
   .lnd-mascot.dive .mc-arm-r{animation:mcSwim .6s .3s ease-in-out infinite alternate}
   /* Baile */
@@ -864,30 +920,47 @@ html[data-theme="sepia"] .lnd-mascot .mc-acc-sepia{display:inline}
 }
 @keyframes mcWalk{0%{transform:none}45%,55%{transform:translateX(-170px)}100%{transform:none}}
 @keyframes mcStep{from{transform:rotate(-14deg)}to{transform:rotate(14deg)}}
+/* --jx/--jy: del sitio de la mascota al esquema de la escena (los pone
+   js/home-hero.js al despegar). */
 @keyframes mcJet{
   0%{transform:none}
-  12%{transform:translate(0,-36px) rotate(-4deg)}
-  40%{transform:translate(-300px,-150px) rotate(-16deg)}
-  58%{transform:translate(-230px,-40px) scale(1.6) rotate(6deg)}
-  62%{transform:translate(-210px,20px) scale(2.8)}
-  66%{transform:translate(-210px,20px) scale(2.9,2.5)}
-  80%{transform:translate(-210px,120px) scale(2.7) rotate(12deg)}
-  90%{transform:translate(-210px,300px) scale(2.4) rotate(20deg);opacity:0}
+  8%{transform:translate(0,-30px) rotate(-4deg)}
+  22%{transform:translate(var(--jx,-240px),var(--jy,120px)) rotate(-8deg)}
+  30%{transform:translate(calc(var(--jx,-240px) - 4px),calc(var(--jy,120px) - 6px)) rotate(-6deg)}
+  38%{transform:translate(calc(var(--jx,-240px) + 2px),calc(var(--jy,120px) + 3px)) rotate(-9deg)}
+  46%{transform:translate(calc(var(--jx,-240px) - 2px),calc(var(--jy,120px) - 4px)) rotate(-7deg)}
+  50%{transform:translate(var(--jx,-240px),var(--jy,120px)) rotate(-8deg)}
+  53%{transform:translate(calc(var(--jx,-240px) + 4px),calc(var(--jy,120px) - 8px)) rotate(16deg)}
+  56%{transform:translate(calc(var(--jx,-240px) - 24px),calc(var(--jy,120px) - 70px)) rotate(-32deg)}
+  60%{transform:translate(calc(var(--jx,-240px) * .8),calc(var(--jy,120px) * .2)) scale(1.5) rotate(22deg)}
+  64%{transform:translate(calc(var(--jx,-240px) * .85),calc(var(--jy,120px) * .35)) scale(2.8)}
+  68%{transform:translate(calc(var(--jx,-240px) * .85),calc(var(--jy,120px) * .35)) scale(2.9,2.5)}
+  80%{transform:translate(calc(var(--jx,-240px) * .85),calc(var(--jy,120px) * .35 + 100px)) scale(2.7) rotate(12deg)}
+  90%{transform:translate(calc(var(--jx,-240px) * .85),calc(var(--jy,120px) * .35 + 280px)) scale(2.4) rotate(20deg);opacity:0}
   91%{transform:translate(0,-60px) scale(.6);opacity:0}
   100%{transform:none;opacity:1}
 }
+@keyframes mcSputter{0%{transform:scaleY(1.1);opacity:1}50%{transform:scaleY(.25);opacity:.2}}
+@keyframes lndShort{50%{opacity:.35}}
 @keyframes mcFlame{from{transform:scaleY(.7)}to{transform:scaleY(1.25)}}
 @keyframes mcFlap{from{transform:rotate(10deg)}to{transform:rotate(70deg)}}
+/* La ola: sube por debajo (0–12 %), se lleva el pan hacia la izquierda
+   meciéndolo (12–74 %), rompe y lo tira (74–85 %); vuelve a su sitio. */
 @keyframes mcDive{
-  0%{transform:none}
-  12%{transform:translate(-30px,-30px) rotate(-25deg)}
-  24%{transform:translate(-90px,140px) rotate(160deg)}
-  40%{transform:translate(-200px,175px) rotate(195deg)}
-  58%{transform:translate(-320px,150px) rotate(170deg)}
-  74%{transform:translate(-160px,185px) rotate(190deg)}
-  88%{transform:translate(-40px,30px) rotate(350deg)}
-  100%{transform:rotate(360deg)}
+  0%{transform:none;opacity:1}
+  10%{transform:translate(0,4px)}
+  18%{transform:translate(-14px,-14px) rotate(-4deg)}
+  30%{transform:translate(-110px,-6px) rotate(3deg)}
+  42%{transform:translate(-200px,-16px) rotate(-5deg)}
+  54%{transform:translate(-290px,-4px) rotate(4deg)}
+  66%{transform:translate(-360px,-14px) rotate(-6deg)}
+  76%{transform:translate(-400px,6px) rotate(-14deg);opacity:1}
+  84%{transform:translate(-430px,70px) rotate(-70deg);opacity:0}
+  86%{transform:translate(0,-30px);opacity:0}
+  100%{transform:none;opacity:1}
 }
+@keyframes mcWaveRise{0%{transform:scaleY(0);opacity:0}12%{transform:scaleY(1);opacity:1}74%{transform:scaleY(1);opacity:1}84%{transform:scaleY(.15);opacity:0}100%{transform:scaleY(0);opacity:0}}
+@keyframes mcWaveRow{from{transform:translateX(0)}to{transform:translateX(-26px)}}
 @keyframes mcSwim{from{transform:rotate(-20deg)}to{transform:rotate(60deg)}}
 @keyframes mcDance{0%{transform:translateY(0) rotate(-9deg)}100%{transform:translateY(-7px) rotate(9deg)}}
 @keyframes mcDisco{0%{fill:#ff4d6d}25%{fill:#ffe066}50%{fill:#4ade80}75%{fill:#5b8cff}}
@@ -907,27 +980,6 @@ html[data-theme="sepia"] .lnd-mascot .mc-acc-sepia{display:inline}
 @keyframes lndCrack{0%{opacity:0;transform:scale(.6)}8%{opacity:1;transform:scale(1)}70%{opacity:1}100%{opacity:0}}
 @keyframes lndShake{10%,90%{transform:translateX(-2px)}20%,80%{transform:translateX(4px)}30%,50%,70%{transform:translateX(-7px)}40%,60%{transform:translateX(7px)}}
 
-/* El mar de ceros y unos (lo crea home-hero.js dentro de la escena). */
-.lnd-sea{
-  position:absolute;left:-3%;right:-3%;top:96px;bottom:42px;z-index:1;overflow:hidden;
-  border-radius:16px;pointer-events:none;opacity:0;visibility:hidden;
-  background:linear-gradient(180deg,rgba(30,120,200,.55),rgba(6,30,70,.9));
-  transition:opacity .7s,visibility 0s .7s;
-}
-.diving .lnd-sea{opacity:1;visibility:visible;transition:opacity .7s}
-.lnd-sea-cols{position:absolute;inset:0;display:flex;justify-content:space-around}
-.lnd-sea-col{white-space:pre;font:600 13px/1.25 var(--mono);color:rgba(125,211,252,.55);text-align:center}
-.lnd-sea-wave{position:absolute;left:0;top:-6px;width:200%;height:22px}
-.lnd-sea-wave path{fill:rgba(125,211,252,.35)}
-.lnd-sea i{position:absolute;bottom:-12px;width:9px;height:9px;border-radius:50%;border:1.5px solid rgba(200,240,255,.7)}
-@media (prefers-reduced-motion:no-preference){
-  .diving .lnd-sea-col{animation:seaFlow var(--d,6s) linear infinite}
-  .diving .lnd-sea-wave{animation:seaWave 2.4s linear infinite}
-  .diving .lnd-sea i{animation:seaBubble var(--d,3s) ease-in var(--w,0s) infinite}
-}
-@keyframes seaFlow{from{transform:translateY(0)}to{transform:translateY(-50%)}}
-@keyframes seaWave{from{transform:translateX(0)}to{transform:translateX(-50%)}}
-@keyframes seaBubble{0%{transform:translateY(0);opacity:0}15%{opacity:1}100%{transform:translateY(-260px) translateX(12px);opacity:0}}
 
 
 /* ---------- Fondo sólido, cuenta, mascota tranquila, sentada, aparcada y vista previa ---------- */
@@ -1381,7 +1433,6 @@ a.lnd-secnav-brand{gap:8px;max-width:0;padding:0;margin:0 0 0 -12px;overflow:hid
   opacity:0;transition:opacity .4s ease;
 }
 .lnd-stage-wrap.is-real .lnd-shot-tag{opacity:1}
-.lnd-sea{inset:0;left:0;right:0;top:0;bottom:0;border-radius:0}
 
 /* Pasos de la escena, debajo: el actual se marca con el color del entorno. */
 .lnd-steps-bar{
@@ -1694,19 +1745,14 @@ a.lnd-secnav-brand{gap:8px;max-width:0;padding:0;margin:0 0 0 -12px;overflow:hid
 .lnd-mascot .mc-ant-ball{fill:#b197fc;stroke:var(--mc-line);stroke-width:1.2}
 .lnd-mascot .mc-ant-glow{fill:#b197fc;opacity:0}
 .lnd-mascot .mc-ant-glow,.lnd-mascot .mc-ant-ball{transform-box:fill-box;transform-origin:center}
-.lnd-mascot :is(.mc-screen,.mc-shades,.mc-scr-res,.mc-scr-sine,.mc-scr-txt){opacity:0;transition:opacity .25s ease}
-.lnd-mascot .mc-scr-txt{fill:#4ade80;font:700 10px var(--bw-mono,monospace);text-anchor:middle}
-.lnd-mascot .mc-scr-sine{stroke-dasharray:1 1;stroke-dashoffset:1}
+.lnd-mascot .mc-shades{opacity:0;transition:opacity .25s ease}
 .lnd-mascot .mc-circuit{transition:opacity .25s ease}
 .lnd-mascot .mc-confetti text{fill:var(--mc-eye);font:800 9px var(--bw-mono,monospace)}
 .lnd-mascot :is(.mc-sweat path,.mc-confetti > *,.mc-csparks path,.mc-jg){transform-box:fill-box;transform-origin:center}
 
-/* La pantalla del pecho se enciende al saludar, al celebrar y según la pestaña. */
-.lnd-mascot:is(.hello,.party,.ctx-traductor,.ctx-simulador) .mc-screen{opacity:1}
-.lnd-mascot:is(.hello,.party,.ctx-traductor,.ctx-simulador) .mc-circuit{opacity:0}
-.lnd-mascot:is(.hello,.party) .mc-scr-txt{opacity:1}
-.lnd-mascot.ctx-traductor:not(.hello):not(.party) .mc-scr-res{opacity:1}
-.lnd-mascot.ctx-simulador:not(.hello):not(.party) .mc-scr-sine{opacity:1}
+/* Al saludar, al celebrar y en el Traductor se encienden los nodos de
+   la barriga; en el Simulador la corriente corre el doble (abajo). */
+.lnd-mascot:is(.ctx-traductor,.hello,.party) :is(.mc-node,.mc-led){fill:var(--mc-limb)}
 .lnd-mascot.ctx-circuitos .mc-shades{opacity:1}
 .lnd-stage-wrap .lnd-mascot.ctx-digital .mc-eyes-a{opacity:1;animation:none}
 .lnd-stage-wrap .lnd-mascot.ctx-digital .mc-eyes-b{opacity:0}
@@ -1721,28 +1767,28 @@ a.lnd-secnav-brand{gap:8px;max-width:0;padding:0;margin:0 0 0 -12px;overflow:hid
 .lnd-stage-wrap .lnd-mascot.party .mc-arm-l{transform:rotate(80deg)}
 .lnd-stage-wrap .lnd-mascot.party .mc-arm-r{transform:rotate(-80deg)}
 /* La pantalla y las gafas no salen en la guía del menú ni aparcada. */
-.lnd-mascot.docked :is(.mc-screen,.mc-shades),.mc-guide :is(.mc-screen,.mc-shades,.mc-sweat,.mc-confetti,.mc-juggle,.mc-csparks){display:none}
+.lnd-mascot.docked .mc-shades,.mc-guide :is(.mc-shades,.mc-sweat,.mc-confetti,.mc-juggle,.mc-csparks){display:none}
 
 @media (prefers-reduced-motion:no-preference){
-  /* Reposo: flotar, latir, mecerse. */
-  .lnd-mascot svg{animation:mcFloat 3.6s ease-in-out infinite}
-  .lnd-mascot .mc-shadow{animation:mcFloatShadow 3.6s ease-in-out infinite}
-  .lnd-mascot:is(.sit,.docked) svg,
-  .lnd-mascot:is(.sit,.docked) .mc-shadow{animation:none}
-  .lnd-mascot .mc-ant-ball{animation:mcAntBall 2.4s ease-in-out infinite}
-  .lnd-mascot .mc-ant-glow{animation:mcAntGlow 2.4s ease-out infinite}
-  .lnd-mascot .mc-arm-l{animation:mcSwayL 4.2s ease-in-out infinite}
-  .lnd-mascot .mc-arm-r{animation:mcSwayR 4.2s ease-in-out infinite}
-  .lnd-mascot .mc-leg-l{animation:mcSwayLeg 4.6s ease-in-out infinite}
-  .lnd-mascot .mc-leg-r{animation:mcSwayLeg 4.6s 1.2s ease-in-out infinite reverse}
+  /* Reposo: el cuerpo está quieto. Lo único que se mueve solo es la
+     fuente de la barriga —pulsos que salen por las cuatro pistas y
+     encienden su nodo al llegar— y el gesto de su tema. */
+  .lnd-mascot .mc-pulse{animation:mcPulse 2.4s linear infinite}
+  .lnd-mascot .mc-p2{animation-delay:.6s}
+  .lnd-mascot .mc-p3{animation-delay:1.2s}
+  .lnd-mascot .mc-p4{animation-delay:1.8s}
+  .lnd-mascot .mc-n1{animation:mcNode 2.4s linear infinite}
+  .lnd-mascot .mc-circuit .mc-led{animation:mcNode 2.4s .6s linear infinite}
+  .lnd-mascot .mc-n3{animation:mcNode 2.4s 1.2s linear infinite}
+  .lnd-mascot .mc-n4{animation:mcNode 2.4s 1.8s linear infinite}
+  .lnd-mascot.ctx-simulador :is(.mc-pulse,.mc-node,.mc-circuit .mc-led){animation-duration:1.2s}
+  .lnd-mascot:is(.sit,.docked,.nap) :is(.mc-pulse,.mc-node,.mc-circuit .mc-led){animation-play-state:paused}
   /* Parpadeo CRT: los ojos se aplastan en una raya y vuelven. */
   .lnd-mascot.crt .mc-eyes{transform-box:fill-box;transform-origin:center;animation:mcCrt .28s ease-in-out}
   /* Saludo y chispas del clic, con una vibración corta. */
   .lnd-mascot.hello .mc-arm-r{animation:mcWave .42s ease-in-out 2}
   .lnd-mascot.clicky .mc-csparks path{animation:mcSpark .5s ease-out}
   .lnd-mascot.clicky .mc-shell{animation:mcBuzz .3s steps(3)}
-  /* Senoide del pecho. */
-  .lnd-mascot.ctx-simulador .mc-scr-sine{animation:mcTrace 1.2s linear infinite}
   /* Pánico: sudor que cae y temblor. */
   .lnd-mascot.panic svg{animation:mcZap .12s steps(2) infinite}
   .lnd-mascot.panic .mc-sweat path{animation:mcSweat .9s ease-in infinite}
@@ -1779,7 +1825,6 @@ a.lnd-secnav-brand{gap:8px;max-width:0;padding:0;margin:0 0 0 -12px;overflow:hid
 
 /* ---------- arreglos de la revisión (28 oct) ---------- */
 /* El mar binario del buceo, por encima de la captura real. */
-.lnd-win-body .lnd-sea{z-index:3}
 /* Aparcada, sigue parpadeando (el resto de animaciones sí se paran). */
 html.lnd-hero-off .lnd-mascot.docked .mc-eyes-a{animation-play-state:running}
 /* Sólo la captura del paso elegido existe para los lectores de pantalla. */

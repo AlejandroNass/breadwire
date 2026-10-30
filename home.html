@@ -119,6 +119,10 @@
           <defs>
             <linearGradient id="mcGold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff4b8"/><stop offset=".45" stop-color="#f5c542"/><stop offset="1" stop-color="#a87a0c"/></linearGradient>
             <linearGradient id="mcWb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0fc9b2"/><stop offset="1" stop-color="#7ed56f"/></linearGradient>
+            <path id="mcWaveCrest" d="M300 150 C250 140 190 120 140 114 C100 109 70 110 50 112 C28 114 10 104 0 86 C-8 70 -12 56 -22 48 C-34 40 -50 46 -54 60"/>
+            <linearGradient id="mcWaveGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#fff" stop-opacity=".85"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+            <mask id="mcWaveFade" maskUnits="userSpaceOnUse" x="-220" y="30" width="560" height="230"><rect x="-220" y="30" width="560" height="230" fill="url(#mcWaveGrad)"/></mask>
+            <clipPath id="mcWaveClip"><path d="M300 250 V150 C250 140 190 120 140 114 C100 109 70 110 50 112 C28 114 10 104 0 86 C-8 70 -12 56 -22 48 C-34 40 -50 46 -54 60 C-56 70 -50 76 -44 72 C-46 64 -40 58 -34 62 C-26 68 -26 92 -32 112 C-42 146 -80 180 -150 204 V250 Z"/></clipPath>
           </defs>
           <ellipse class="mc-shadow" cx="60" cy="134" rx="30" ry="4"/>
           <g class="mc-body">
@@ -158,9 +162,24 @@
             <!-- Siesta y baile. -->
             <g class="mc-zzz"><text x="92" y="22">z</text><text x="100" y="10">z</text><text x="109" y="-3">Z</text></g>
             <g class="mc-notes"><text x="2" y="34">♪</text><text x="104" y="24">♫</text><text x="54" y="0">♪</text></g>
-            <g class="mc-circuit"><circle cx="37" cy="90" r="7" stroke-width="2.4"/><path d="M34 88 h6 M37 85 v6 M34 94 h6" stroke-width="1.6"/><path d="M44 90 H58 V96 H72" stroke-width="2.6"/><circle class="mc-led" cx="75" cy="96" r="3.2"/></g>
+            <!-- La barriga: una fuente de tensión (círculo con + y −) de la que
+                 salen cuatro pistas hasta sus nodos; por ellas corren pulsos
+                 del color del tema. El nodo de arriba a la derecha es el LED. -->
+            <g class="mc-circuit">
+              <path class="mc-tr" d="M52 88 H40 V83.6 M68 88 H80 V84 M54 94 L50 98 H36 M66 94 L70 98 H84" stroke-width="1.8" fill="none"/>
+              <path class="mc-pulse mc-p1" pathLength="1" d="M52 88 H40 V83.6" fill="none"/>
+              <path class="mc-pulse mc-p2" pathLength="1" d="M68 88 H80 V84" fill="none"/>
+              <path class="mc-pulse mc-p3" pathLength="1" d="M54 94 L50 98 H36" fill="none"/>
+              <path class="mc-pulse mc-p4" pathLength="1" d="M66 94 L70 98 H84" fill="none"/>
+              <circle class="mc-src" cx="60" cy="88" r="8" stroke-width="2.4"/>
+              <path class="mc-src-sign" d="M57 84.6 H63 M60 81.6 V87.6 M57 92.2 H63" stroke-width="1.6"/>
+              <circle class="mc-node mc-n1" cx="40" cy="81.2" r="2.4"/>
+              <circle class="mc-led" cx="80" cy="80.8" r="3.2"/>
+              <circle class="mc-node mc-n3" cx="35" cy="98" r="2.4"/>
+              <circle class="mc-node mc-n4" cx="85" cy="98" r="2.4"/>
+            </g>
 
-            <!-- Lo que le pasa: descarga, humo, idea y corazones. -->
+            <!-- Lo que le pasa: descarga, humo e idea. -->
             <g class="mc-fx mc-bolts">
               <path d="M14 40 l9 -5 l-3.5 8 l8.5 -3.5 l-13 14 l4.5 -9.5 l-7.5 2.5 Z"/>
               <path d="M102 44 l8 -3 l-3 7 l8 -2.5 l-12 12 l4 -8.5 l-7 1.5 Z"/>
@@ -207,19 +226,6 @@
               <circle cx="88" cy="80" r="2.2" fill="#ffd43b"/><circle cx="64" cy="84" r="1.8" fill="#ffd43b"/><circle cx="92" cy="104" r="1.6" fill="#ffd43b"/>
             </g>
 
-            <!-- La pantalla del pecho: saluda, dice OK!, enseña el código de
-                 colores de una resistencia o una onda senoidal. -->
-            <g class="mc-screen">
-              <rect x="35" y="78" width="50" height="21" rx="4" fill="#071210" stroke="var(--mc-line)" stroke-width="1.8"/>
-              <text class="mc-scr-txt" x="60" y="92.5">:)</text>
-              <g class="mc-scr-res">
-                <path d="M39 88.5 H45 M75 88.5 H81" stroke="#b8bcc2" stroke-width="1.4"/>
-                <rect x="45" y="84.5" width="30" height="8" rx="4" fill="#d9b98c"/>
-                <rect x="50" y="84.5" width="3" height="8" fill="#7a4a1f"/><rect x="56" y="84.5" width="3" height="8" fill="#111"/>
-                <rect x="62" y="84.5" width="3" height="8" fill="#c0392b"/><rect x="69" y="84.5" width="2.4" height="8" fill="#c9a227"/>
-              </g>
-              <path class="mc-scr-sine" pathLength="1" d="M38 88.5 C41 81 44 81 47 88.5 S53 96 56 88.5 S62 81 65 88.5 S71 96 74 88.5 S80 81 82 86" stroke="#4ade80" stroke-width="1.8" fill="none" stroke-linecap="round"/>
-            </g>
             <g class="mc-shades">
               <path d="M34 56 H86" stroke="#0b0b0f" stroke-width="2.4"/>
               <rect x="36" y="55" width="21" height="13" rx="4" fill="#0b0b0f"/>
@@ -247,77 +253,112 @@
               <path d="M118 84 l1.4 3.4 l3.4 1.4 l-3.4 1.4 l-1.4 3.4 l-1.4 -3.4 l-3.4 -1.4 l3.4 -1.4 Z"/>
             </g>
 
-            <!-- Accesorios: uno por tema (css/home.css los enciende). -->
-            <!-- WorkBuddy: el pan se hace gato (orejas, bigotes, cola y
-                 cascabel) sin taparle la cara: los ojos binarios siguen. -->
+            <!-- Accesorios: uno por tema (css/home.css los enciende).
+                 Los de los temas normales son de electrónica; los de los
+                 secretos son el homenaje a las herramientas con las que se
+                 hizo breadwire —WorkBuddy, DeepSeek y Claude— y un guiño a
+                 Japón. Son interpretaciones, no los logotipos. -->
+            <!-- WorkBuddy: su máscara de gato y los auriculares con micro de
+                 su asistente. Los ojos de la máscara siguen al ratón. -->
             <g class="mc-acc mc-acc-wb">
-              <path class="mc-wb-tail" d="M93 96 C110 98 117 84 111 72 C107 64 112 56 118 59" stroke="url(#mcWb)" stroke-width="6" stroke-linecap="round" fill="none"/>
-              <g class="mc-wb-ear mc-wb-ear-l"><path d="M29 38 L31 10 L52 25 Z" fill="url(#mcWb)" stroke="#0a8f74" stroke-width="2" stroke-linejoin="round"/><path d="M33 31 L34.5 17 L45 25 Z" fill="#ffd1dc"/></g>
-              <g class="mc-wb-ear mc-wb-ear-r"><path d="M91 38 L89 10 L68 25 Z" fill="url(#mcWb)" stroke="#0a8f74" stroke-width="2" stroke-linejoin="round"/><path d="M87 31 L85.5 17 L75 25 Z" fill="#ffd1dc"/></g>
-              <path d="M57 74 l3 2.6 l3 -2.6" stroke="#0a8f74" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-              <g class="mc-wb-whisk" stroke="#0a8f74" stroke-width="1.6" stroke-linecap="round"><path d="M33 70 L14 66 M33 74 L13 75 M87 70 L106 66 M87 74 L107 75"/></g>
-              <g class="mc-wb-bell"><path d="M27 101 Q60 108 93 101" stroke="#12c29b" stroke-width="4" stroke-linecap="round" fill="none"/><circle cx="60" cy="108" r="5" fill="#f5c542" stroke="#a87a0c" stroke-width="1.3"/><path d="M57 109 H63" stroke="#a87a0c" stroke-width="1.2"/></g>
+              <path d="M26 55 C26 24 94 24 94 55" stroke="#3a4048" stroke-width="3.2" fill="none" stroke-linecap="round"/>
+              <g class="mc-wb-ear mc-wb-ear-l"><path d="M33 52 L37 31 L52 46 Z" fill="url(#mcWb)"/><path d="M37.5 45 L39 36 L45.5 42 Z" fill="#e9fff8" opacity=".7"/></g>
+              <g class="mc-wb-ear mc-wb-ear-r"><path d="M87 52 L83 31 L68 46 Z" fill="url(#mcWb)"/><path d="M82.5 45 L81 36 L74.5 42 Z" fill="#e9fff8" opacity=".7"/></g>
+              <rect x="29" y="45" width="62" height="32" rx="12" fill="url(#mcWb)"/>
+              <g class="mc-wb-eyes"><path d="M46 58 L51 68 M67 55 L72 65" stroke="#fff" stroke-width="5.4" stroke-linecap="round"/></g>
+              <rect x="18.5" y="53" width="10" height="18" rx="4.5" fill="#4a5059" stroke="#2b2f36" stroke-width="1.2"/>
+              <rect x="91.5" y="53" width="10" height="18" rx="4.5" fill="#4a5059" stroke="#2b2f36" stroke-width="1.2"/>
+              <path d="M97 71 C98 77 96 79 91 79.5" stroke="#2b2f36" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+              <rect x="85" y="77" width="7.5" height="5" rx="2.5" fill="#2b2f36"/>
             </g>
+            <!-- DeepSeek: la ballena de su logo como capucha, con el vientre
+                 blanco, el ojo en lágrima y la cola en alto; echa su chorro. -->
             <g class="mc-acc mc-acc-ds">
-              <path d="M53 25 C57 9 66 1 76 -2 C71 8 71 17 73 27 Z" fill="#3b56e6"/>
-              <path d="M25 51 V48 C25 32 36 22 48 22 C54 22 58 25 60 29 C62 25 66 22 72 22 C84 22 95 32 95 48 V51 Z" fill="#4d6bfe"/>
-              <path d="M26 50.5 l3.5 5 l3.5 -5 l3.5 5 l3.5 -5 l3.5 5 l3.5 -5 l3.5 5 l3.5 -5 l3.5 5 l3.5 -5 l3.5 5 l3.5 -5 l3.5 5 l3.5 -5 l3.5 5 l3.5 -5 l3.5 5 l3.5 -5 l3.5 5 l2.5 -3.5" fill="#fff" stroke="#fff" stroke-width=".8" stroke-linejoin="round"/>
-              <path d="M29 39 l5 1.6 M29 43 l5 1" stroke="#2a43c7" stroke-width="1.5" stroke-linecap="round"/>
-              <circle cx="40" cy="36" r="3.3" fill="#fff"/><circle cx="41" cy="36.5" r="1.7" fill="#0b1440"/>
-              <circle cx="80" cy="36" r="3.3" fill="#fff"/><circle cx="79" cy="36.5" r="1.7" fill="#0b1440"/>
+              <path class="mc-ds-tail" d="M77 27 C80 17 84 11 88 7 C88 1 92 -3 96 -2 C95 3 97 7 102 7 C107 7 110 3 114 4 C112 11 106 16 98 17 C92 18 89 23 87 30 Z" fill="#4d6bfe"/>
+              <path d="M25 52 V48 C25 32 36 22 48 22 C54 22 58 25 60 29 C62 25 66 22 72 22 C84 22 95 32 95 48 V52 Z" fill="#4d6bfe"/>
+              <path d="M26.5 52 C32 43 44 38.5 57 40.5 C46 43 38 47 33 52 Z" fill="#fff"/>
+              <path d="M69 34.5 C73 32 79.5 33.5 82 37.5 C83.4 40 81 42.6 77.6 41.8 C74 41 71 38.4 69 34.5 Z" fill="#fff"/>
+              <circle cx="74" cy="36.4" r="1.4" fill="#4d6bfe"/>
               <g class="mc-ds-spout" stroke="#7f9bff" stroke-width="2.4" stroke-linecap="round" fill="none">
                 <path d="M42 24 Q40 12 31 8 M42 24 V5 M42 24 Q44 12 53 8"/>
                 <circle cx="29" cy="7" r="2" fill="#bccaff" stroke="none"/><circle cx="42" cy="2" r="2.2" fill="#bccaff" stroke="none"/><circle cx="55" cy="7" r="2" fill="#bccaff" stroke="none"/>
               </g>
             </g>
+            <!-- Claude: su chispa de doce rayos en la punta de la antena, con
+                 un halo que respira mientras gira despacio. -->
             <g class="mc-acc mc-acc-claude">
-              <circle class="mc-claude-halo" cx="60" cy="5" r="15" fill="#d97757"/>
               <path d="M60 29 V12" stroke="#d97757" stroke-width="2.4" stroke-linecap="round"/>
-              <g class="mc-claude-spark" stroke="#d97757" stroke-width="3.2" stroke-linecap="round">
-                <path d="M60 -4 V14 M51 5 H69 M53.6 -1.4 L66.4 11.4 M66.4 -1.4 L53.6 11.4 M56.5 -3.2 L63.5 13.2 M63.5 -3.2 L56.5 13.2"/>
-              </g>
+              <circle class="mc-claude-halo" cx="60" cy="2" r="16" fill="#d97757"/>
+              <g transform="translate(60 2)"><g class="mc-claude-spark" fill="#d97757"><rect x="-1.7" y="-12.7" width="3.4" height="10.5" rx="1.7" transform="rotate(-3)"/><rect x="-1.7" y="-10.2" width="3.4" height="8" rx="1.7" transform="rotate(34)"/><rect x="-1.7" y="-13.2" width="3.4" height="11" rx="1.7" transform="rotate(57)"/><rect x="-1.7" y="-9.7" width="3.4" height="7.5" rx="1.7" transform="rotate(94)"/><rect x="-1.7" y="-12.2" width="3.4" height="10" rx="1.7" transform="rotate(117)"/><rect x="-1.7" y="-10.7" width="3.4" height="8.5" rx="1.7" transform="rotate(154)"/><rect x="-1.7" y="-13.7" width="3.4" height="11.5" rx="1.7" transform="rotate(177)"/><rect x="-1.7" y="-9.2" width="3.4" height="7" rx="1.7" transform="rotate(214)"/><rect x="-1.7" y="-11.7" width="3.4" height="9.5" rx="1.7" transform="rotate(237)"/><rect x="-1.7" y="-10.4" width="3.4" height="8.2" rx="1.7" transform="rotate(274)"/><rect x="-1.7" y="-13.0" width="3.4" height="10.8" rx="1.7" transform="rotate(297)"/><rect x="-1.7" y="-9.8" width="3.4" height="7.6" rx="1.7" transform="rotate(334)"/></g></g>
             </g>
+            <!-- Japón: hachimaki con «AI» en el sol rojo —la inteligencia
+                 artificial con la que se hizo todo esto—, las cintas al
+                 viento, una flor de sakura y un pétalo que cae. -->
             <g class="mc-acc mc-acc-jp">
               <path d="M24 42 C44 37 76 37 96 42 L96 50 C76 45 44 45 24 50 Z" fill="#fff" stroke="#e7dccf" stroke-width="1"/>
-              <circle cx="60" cy="44.5" r="4.4" fill="#e8452c"/>
+              <circle cx="60" cy="44.6" r="6.2" fill="#e8452c"/>
+              <text class="mc-jp-ai" x="60" y="46.9">AI</text>
               <g class="mc-jp-tails"><path d="M96 44 C104 41 110 47 116 42 M96 48 C104 51 106 58 113 61" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/></g>
-              <g class="mc-jp-sakura" transform="translate(32 40)">
+              <g class="mc-jp-sakura" transform="translate(33 40)">
                 <path d="M0 0 L-7 -9" stroke="#5b3a2e" stroke-width="1.6" stroke-linecap="round"/>
                 <g fill="#ffb7c5" stroke="#f08aa3" stroke-width=".6"><circle cx="0" cy="-4.2" r="3"/><circle cx="4" cy="-1.3" r="3"/><circle cx="2.5" cy="3.4" r="3"/><circle cx="-2.5" cy="3.4" r="3"/><circle cx="-4" cy="-1.3" r="3"/></g>
                 <circle r="1.6" fill="#e8452c"/>
               </g>
-              <path class="mc-jp-petal" d="M0 -4 Q3.6 -1.2 0 4 Q-3.6 -1.2 0 -4 Z" fill="#ffb7c5" transform="translate(30 44)"/>
+              <path class="mc-jp-petal" d="M0 -4 Q3.6 -1.2 0 4 Q-3.6 -1.2 0 -4 Z" fill="#ffb7c5" transform="translate(31 44)"/>
             </g>
+            <!-- Neón: una matriz de LED en la frente. -->
             <g class="mc-acc mc-acc-neon">
-              <rect x="32" y="53" width="56" height="19" rx="9.5" fill="rgba(47,252,180,.22)" stroke="#2ffcb4" stroke-width="2.4"/>
-              <path d="M38 58 H58" stroke="#eafff7" stroke-width="2" stroke-linecap="round" opacity=".8"/>
+              <rect x="31" y="31" width="58" height="16" rx="5" fill="#04110c" stroke="#2ffcb4" stroke-width="1.8"/>
+              <g class="mc-neon-leds"><circle cx="36.5" cy="36" r="1.6" class="on"/><circle cx="43.2" cy="36" r="1.6" class="off"/><circle cx="49.9" cy="36" r="1.6" class="on"/><circle cx="56.6" cy="36" r="1.6" class="on"/><circle cx="63.3" cy="36" r="1.6" class="off"/><circle cx="70.0" cy="36" r="1.6" class="on"/><circle cx="76.7" cy="36" r="1.6" class="on"/><circle cx="83.4" cy="36" r="1.6" class="off"/><circle cx="36.5" cy="41.6" r="1.6" class="off"/><circle cx="43.2" cy="41.6" r="1.6" class="on"/><circle cx="49.9" cy="41.6" r="1.6" class="on"/><circle cx="56.6" cy="41.6" r="1.6" class="off"/><circle cx="63.3" cy="41.6" r="1.6" class="on"/><circle cx="70.0" cy="41.6" r="1.6" class="on"/><circle cx="76.7" cy="41.6" r="1.6" class="off"/><circle cx="83.4" cy="41.6" r="1.6" class="on"/></g>
             </g>
+            <!-- PCB: un NE555 de sombrero, con sus patas y la muesca. -->
             <g class="mc-acc mc-acc-pcb">
-              <path d="M32 31 C32 7 88 7 88 31 Z" fill="#f2c14e" stroke="#c99a25" stroke-width="1.4"/>
-              <path d="M26 32 H94" stroke="#d9a72e" stroke-width="5" stroke-linecap="round"/>
-              <path d="M60 10 V31 M46 14 L49 31 M74 14 L71 31" stroke="#d9a72e" stroke-width="2"/>
+              <g fill="#c9ced6"><rect x="35.5" y="23" width="3.4" height="7" rx=".6"/><rect x="44.7" y="23" width="3.4" height="7" rx=".6"/><rect x="53.9" y="23" width="3.4" height="7" rx=".6"/><rect x="63.099999999999994" y="23" width="3.4" height="7" rx=".6"/><rect x="72.3" y="23" width="3.4" height="7" rx=".6"/><rect x="81.5" y="23" width="3.4" height="7" rx=".6"/></g>
+              <rect x="31" y="8" width="58" height="16" rx="2" fill="#1c1d21" stroke="#0b0c0e" stroke-width="1"/>
+              <path d="M31 13 A3.4 3.4 0 0 1 31 19.4" stroke="#3a3c42" stroke-width="1.4" fill="none"/>
+              <circle cx="37" cy="20" r="1.3" fill="#3a3c42"/>
+              <text class="mc-chip-txt" x="62" y="18.6">NE555</text>
             </g>
+            <!-- Noche azul: una linterna frontal de LED para trabajar de noche. -->
+            <g class="mc-acc mc-acc-lamp">
+              <circle class="mc-lamp-glow" cx="60" cy="37" r="11" fill="#7dd3fc"/>
+              <path d="M25 41 C40 35 80 35 95 41" stroke="#1d2a3d" stroke-width="4.2" fill="none" stroke-linecap="round"/>
+              <rect x="51" y="31" width="18" height="11" rx="3.2" fill="#2a3446" stroke="#0e1522" stroke-width="1"/>
+              <circle cx="60" cy="36.5" r="3.6" fill="#e9f8ff"/>
+            </g>
+            <!-- Medianoche: las lupas de banco subidas a la frente. -->
             <g class="mc-acc mc-acc-night">
-              <path d="M38 28 C44 6 74 -2 100 16 C90 15 82 19 80 27 Z" fill="#a78bfa"/>
-              <path d="M37 28 C52 22 68 22 81 28" stroke="#f1edff" stroke-width="4.4" stroke-linecap="round"/>
-              <circle cx="102" cy="17" r="5" fill="#f1edff"/>
-              <path d="M58 12 l1.4 3 l3 .4 l-2.2 2 l.6 3 l-2.8 -1.5 l-2.8 1.5 l.6 -3 l-2.2 -2 l3 -.4 Z" fill="#fde68a"/>
+              <path d="M25 43 C40 37 80 37 95 43" stroke="#2a2340" stroke-width="3.6" fill="none" stroke-linecap="round"/>
+              <rect x="33" y="27" width="23" height="15" rx="6" fill="rgba(167,139,250,.32)" stroke="#a78bfa" stroke-width="2.2"/>
+              <rect x="64" y="27" width="23" height="15" rx="6" fill="rgba(167,139,250,.32)" stroke="#a78bfa" stroke-width="2.2"/>
+              <path d="M56 34.5 H64" stroke="#a78bfa" stroke-width="2.2"/>
+              <path d="M37 31 l5 0 M68 31 l5 0" stroke="#f1edff" stroke-width="1.6" stroke-linecap="round" opacity=".8"/>
             </g>
+            <!-- Papel (claro): una resistencia detrás de la oreja, como un lápiz. -->
             <g class="mc-acc mc-acc-paper">
-              <g transform="translate(80 13) rotate(32)">
-                <rect x="0" y="0" width="26" height="6.4" rx="1" fill="#f5c542" stroke="#b8860b" stroke-width=".8"/>
-                <path d="M26 0 L33 3.2 L26 6.4 Z" fill="#f1d9b5"/><path d="M31 2.2 L33 3.2 L31 4.2 Z" fill="#333"/>
-                <rect x="-5" y="0" width="5" height="6.4" rx="1.2" fill="#ef8fa0"/>
+              <g transform="translate(80 15) rotate(32)">
+                <path d="M-9 0 H35" stroke="#9aa0a8" stroke-width="1.4"/>
+                <rect x="0" y="-4.2" width="26" height="8.4" rx="4.2" fill="#e6cfa3" stroke="#b89a64" stroke-width=".8"/>
+                <rect x="4.5" y="-4.2" width="2.4" height="8.4" fill="#7a4a1f"/><rect x="9.5" y="-4.2" width="2.4" height="8.4" fill="#111"/>
+                <rect x="14.5" y="-4.2" width="2.4" height="8.4" fill="#c0392b"/><rect x="20.5" y="-4.2" width="2" height="8.4" fill="#c9a227"/>
               </g>
             </g>
+            <!-- Sepia: una válvula de vacío, con el filamento encendido. -->
             <g class="mc-acc mc-acc-sepia">
-              <circle cx="72" cy="63" r="9.5" fill="rgba(255,255,255,.12)" stroke="#9a6224" stroke-width="2.4"/>
-              <path d="M81.5 65 C89 76 86 88 84 98" stroke="#9a6224" stroke-width="1.3"/>
+              <path d="M54 30 V35 M58 30 V35 M62 30 V35 M66 30 V35" stroke="#9aa0a8" stroke-width="1.2"/>
+              <rect x="50" y="20" width="20" height="9" rx="1.6" fill="#3b2a1a" stroke="#22170d" stroke-width=".8"/>
+              <circle class="mc-tube-glow" cx="60" cy="9" r="7" fill="#ff9a3c"/>
+              <path d="M52 20 V2 C52 -9 68 -9 68 2 V20 Z" fill="rgba(255,236,200,.28)" stroke="#9a6224" stroke-width="1.4"/>
+              <rect x="55.5" y="2" width="9" height="13" rx=".8" fill="#6b5a4a" opacity=".85"/>
+              <path d="M58 15 V6 L60 4 L62 6 V15" stroke="#ffb35c" stroke-width="1.1" fill="none"/>
             </g>
+            <!-- breadwire (el de serie): la gorra de la marca con un LED cian en
+                 lo alto, el mismo del logo. -->
             <g class="mc-acc mc-acc-default">
               <path d="M31 30 C33 12 87 12 89 30 Z" fill="#ffc83d"/>
               <path d="M30 30 H104" stroke="#e0a91f" stroke-width="4.4" stroke-linecap="round"/>
-              <circle cx="60" cy="14" r="3" fill="#e0a91f"/>
+              <circle cx="60" cy="13" r="5.6" fill="#00e0ff" opacity=".28"/>
+              <circle cx="60" cy="13" r="3.2" fill="#00e0ff"/><circle cx="60" cy="13" r="1.4" fill="#f2fbff"/>
               <text class="mc-cap-b" x="60" y="27">b</text>
             </g>
 
@@ -399,6 +440,13 @@
             <path d="M6 30 l2 5 l5 2 l-5 2 l-2 5 l-2 -5 l-5 -2 l5 -2 Z"/>
             <path d="M112 8 l1.6 4 l4 1.6 l-4 1.6 l-1.6 4 l-1.6 -4 l-4 -1.6 l4 -1.6 Z"/>
             <path d="M120 60 l1.2 3 l3 1.2 l-3 1.2 l-1.2 3 l-1.2 -3 l-3 -1.2 l3 -1.2 Z"/>
+          </g>
+        <!-- La ola de ceros y unos que se lleva el pan (aventura «dive»):
+               va dentro del dibujo, así ola y pan se mueven juntos. -->
+          <g class="mc-wave01" aria-hidden="true" mask="url(#mcWaveFade)">
+            <path class="mc-wave-body" d="M300 250 V150 C250 140 190 120 140 114 C100 109 70 110 50 112 C28 114 10 104 0 86 C-8 70 -12 56 -22 48 C-34 40 -50 46 -54 60 C-56 70 -50 76 -44 72 C-46 64 -40 58 -34 62 C-26 68 -26 92 -32 112 C-42 146 -80 180 -150 204 V250 Z"/>
+            <g clip-path="url(#mcWaveClip)"><text class="mc-wrow mc-wrow-0" x="-170" y="70">1000110100001000001010111111001101100110100111011111111000011101100110111010110111</text><text class="mc-wrow mc-wrow-1" x="-170" y="81">0101000001001011110101110101100000011001110010101111100100000000000001100101000000</text><text class="mc-wrow mc-wrow-2" x="-170" y="92">1010101001100001000001111110011110110011110010111111100100110111010111111100111101</text><text class="mc-wrow mc-wrow-0" x="-170" y="103">1010100111110010111101010111010000100111110100000011110010110111010110110100110111</text><text class="mc-wrow mc-wrow-1" x="-170" y="114">0111010010011100010001101001000110100111100000100000101000110101001111110111000001</text><text class="mc-wrow mc-wrow-2" x="-170" y="125">1110110100100100001001111110111111001101110110101100100011001011011010110110101001</text><text class="mc-wrow mc-wrow-0" x="-170" y="136">1101011001001101111001110010100110100111000101001000111110100101101001011010010000</text><text class="mc-wrow mc-wrow-1" x="-170" y="147">0111111011101110000000111011110011000111001011011010101001000101000110000001010000</text><text class="mc-wrow mc-wrow-2" x="-170" y="158">0111100100111000000101000100001100010011100001011100100110001010100101110011000110</text><text class="mc-wrow mc-wrow-0" x="-170" y="169">0001100100010000100011001010011101011011101101111100101011100000101011100101001010</text><text class="mc-wrow mc-wrow-1" x="-170" y="180">1011100000111001001001111101010110011011111100110001100000011101011111100100101000</text><text class="mc-wrow mc-wrow-2" x="-170" y="191">1000101010101101101001001000110111010001000101000000111000001001110100011110101111</text><text class="mc-wrow mc-wrow-0" x="-170" y="202">0101000011010100011110111010111100010011011011110000101100111101100101110000000101</text><text class="mc-wrow mc-wrow-1" x="-170" y="213">1010011100001000010111000111001001111101101001110111110000011010011110001010000000</text><text class="mc-wrow mc-wrow-2" x="-170" y="224">1000111000101111101111011100011010011010000010110001001110101101011000001000110000</text><text class="mc-wrow mc-wrow-0" x="-170" y="235">0110100110000110100001001110100100001000100110110010101110000111111011000111111010</text></g>
+            <text class="mc-wave-foam"><textPath href="#mcWaveCrest">0 0 0 1 1 0 0 0 0 1 1 1 0 1 0 1 0 1 0 0 0 1 0 0 0 0 1 1 1 1 0 0 0 1 1 0 1 0 1 1 0 0 0 0 0 1 1 0 0 1 1 0 1 1 0 1 1 0 0 0 0 0 1 0 0 0 0 1 1 0</textPath></text>
           </g>
         </svg>
         <span class="lnd-bubble" id="lndBubble" role="status" hidden></span>

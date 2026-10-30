@@ -118,7 +118,9 @@ function setEnv(next) {
   if (tryLink) tryLink.setAttribute('href', TRY[env]);
   mascotSay(null);
   /* A veces sale sin sombrero ni nada: sólo el pan. */
-  if (mascot) mascot.classList.toggle('bare', Math.random() < 0.3);
+  /* En los temas secretos el accesorio es el homenaje: nunca sale sin él. */
+  const secret = ['workbuddy', 'deepseek', 'ivory', 'japan'].includes(document.documentElement.getAttribute('data-theme'));
+  if (mascot) mascot.classList.toggle('bare', !secret && Math.random() < 0.3);
   mascotWave();
   ctxFx(env);
 }
@@ -288,7 +290,7 @@ if (mascot) {
    Una cosa a la vez, nunca con el vestuario secreto ni fuera de la
    escena. Duración en ms. */
 const FX = {
-  zap: 1300, burn: 2800, crazy: 1500, think: 2600, walk: 4400, jet: 4200, dive: 6200, dance: 3600,
+  zap: 1300, burn: 2800, crazy: 1500, think: 2600, walk: 4400, jet: 6000, dive: 6200, dance: 3600,
   count: 3300, charge: 3000, solder: 3600, scope: 3400, short: 1800, meter: 3400, phasor: 3400,
   panic: 2400, party: 2600, juggle: 3000
 };
@@ -302,7 +304,8 @@ const setEyes = (a, b) => { if (eyesA[0]) eyesA[0].textContent = a; if (eyesA[1]
 function endFx() {
   clearTimeout(fxTimer);
   clearInterval(fxSpin);
-  if (mascot && fxKind) mascot.classList.remove(fxKind);
+  if (mascot && fxKind) mascot.classList.remove(fxKind, 'jet-fix', 'jet-fail');
+  if (wrap) wrap.classList.remove('jet-short');
   setEyes('0', '1');
   fxBusy = false;
   fxKind = '';
@@ -316,13 +319,27 @@ function mascotFx(kind, force) {
   fxKind = kind;
   mascotSay(null);
   mascot.classList.add(kind);
-  /* El jetpack se estrella contra la pantalla al 62 % del vuelo. */
-  if (kind === 'jet') setTimeout(crash, FX.jet * 0.62);
-  /* El buceo abre el mar y lo cierra antes de salir. */
-  if (kind === 'dive' && wrap) {
-    seaBuild();
-    wrap.classList.add('diving');
-    setTimeout(() => wrap.classList.remove('diving'), FX.dive * 0.86);
+  /* El jetpack: vuela hasta el circuito y se pone a soldar (22 %); al
+     50 % el circuito hace un corto, le da la descarga, el jetpack falla y
+     sale disparado hasta estrellarse contra la pantalla (64 %). */
+  if (kind === 'jet') {
+    const sc = scenes[env];
+    if (sc) {
+      const r = sc.getBoundingClientRect(), m = mascot.getBoundingClientRect();
+      if (r.width && m.width) {
+        mascot.style.setProperty('--jx', Math.round(r.left + r.width * 0.3 - (m.left + m.width / 2)) + 'px');
+        mascot.style.setProperty('--jy', Math.round(r.top + r.height * 0.42 - (m.top + m.height / 2) - 20) + 'px');
+      }
+    }
+    setTimeout(() => { if (fxKind === 'jet') mascot.classList.add('jet-fix'); }, FX.jet * 0.22);
+    setTimeout(() => {
+      if (fxKind !== 'jet') return;
+      mascot.classList.remove('jet-fix');
+      mascot.classList.add('jet-fail');
+      setEyes('×', '×');
+      if (wrap) { wrap.classList.add('jet-short'); setTimeout(() => wrap.classList.remove('jet-short'), 700); }
+    }, FX.jet * 0.5);
+    setTimeout(() => { if (fxKind === 'jet') crash(); }, FX.jet * 0.64);
   }
   if (kind === 'crazy') {
     /* Los ojos binarios se vuelven locos: cifras y signos al azar. */
@@ -348,7 +365,6 @@ function mascotFx(kind, force) {
     const idea = mascot.querySelector('.mc-idea');
     if (idea) idea.textContent = pick(IDEAS);
   }
-  if (kind === 'party') screenText(pick(['OK!', '100%']));
   fxTimer = setTimeout(() => {
     endFx();
     /* Una descarga fuerte o un corto a veces lo dejan chamuscado. */
@@ -359,13 +375,10 @@ function mascotFx(kind, force) {
 }
 function pick(arr) { return arr[(Math.random() * arr.length) | 0]; }
 
-/* ---------- la pantalla del pecho, el contexto y el saludo ---------- */
-const scr = mascot ? mascot.querySelector('.mc-scr-txt') : null;
-function screenText(txt) { if (scr) scr.textContent = txt; }
-
-/* Al cambiar de pestaña, unos segundos con lo de ese entorno: el código de
-   colores de una resistencia, los ojos contando en binario, una senoide en
-   el pecho o las gafas oscuras para analizar. */
+/* ---------- el contexto y el saludo ---------- */
+/* Al cambiar de pestaña, unos segundos con lo de ese entorno: los nodos de
+   la barriga encendidos, los ojos contando en binario, la corriente al
+   doble o las gafas oscuras para analizar. */
 const CTX = ['ctx-traductor', 'ctx-digital', 'ctx-simulador', 'ctx-circuitos'];
 let ctxTimer = 0, ctxSpin = 0;
 function ctxFx(e) {
@@ -387,11 +400,10 @@ function ctxFx(e) {
 
 let helloTimer = 0, tipHover = 0, clickyTimer = 0;
 if (mascot && !still) {
-  /* Al pasar el ratón: «:)» o «¡Hola!» en el pecho y un saludo; si se
-     queda encima, un consejo rápido. */
+  /* Al pasar el ratón: saluda con la mano y se le encienden los nodos;
+     si se queda encima, un consejo rápido. */
   mascot.addEventListener('pointerenter', ev => {
     if (ev.pointerType === 'touch' || mode === 'sit' || fxBusy || mascot.classList.contains('gag')) return;
-    screenText(pick([':)', t('¡Hola!')]));
     helloTimer = replay('hello', 1700, helloTimer);
     clearTimeout(tipHover);
     tipHover = setTimeout(() => {
@@ -460,27 +472,6 @@ function crash() {
   }
 }
 
-/* El mar de ceros y unos: se crea la primera vez que hace falta. */
-let sea = null;
-function seaBuild() {
-  if (sea || !(body || wrap)) return;
-  sea = document.createElement('div');
-  sea.className = 'lnd-sea';
-  sea.setAttribute('aria-hidden', 'true');
-  let cols = '';
-  for (let c = 0; c < 16; c++) {
-    let txt = '';
-    for (let r = 0; r < 26; r++) txt += (Math.random() < 0.5 ? '0' : '1') + '\n';
-    cols += `<div class="lnd-sea-col" style="--d:${(4 + Math.random() * 5).toFixed(1)}s;opacity:${(0.35 + Math.random() * 0.6).toFixed(2)}">${txt}${txt}</div>`;
-  }
-  let bubbles = '';
-  for (let b = 0; b < 9; b++) {
-    bubbles += `<i style="left:${(5 + Math.random() * 90).toFixed(0)}%;--d:${(2.4 + Math.random() * 2).toFixed(1)}s;--w:${(Math.random() * 2).toFixed(1)}s;transform:scale(${(0.6 + Math.random()).toFixed(2)})"></i>`;
-  }
-  sea.innerHTML = `<div class="lnd-sea-cols">${cols}</div>
-    <svg class="lnd-sea-wave" viewBox="0 0 400 22" preserveAspectRatio="none"><path d="M0 10 Q25 0 50 10 T100 10 T150 10 T200 10 T250 10 T300 10 T350 10 T400 10 V22 H0 Z"/></svg>${bubbles}`;
-  (body || wrap).appendChild(sea);
-}
 
 /* De vez en cuando, sin motivo, hace algo. Sobre todo cosas de
    electrónica; las aventuras grandes (jetpack, buceo) son las menos

@@ -5,6 +5,36 @@ detallado —qué hace cada entorno, qué está probado, qué falta y qué está
 roto— está en **`planes/ESTADO.md`**; cómo funciona por dentro, en
 `docs/PROYECTO.md`; las reglas para tocar el código, en `AGENTS.md`.
 
+## 30 de octubre de 2026 · la mascota sale del logo, y cada tema tiene su pieza
+
+**La mascota es el pan del logo.** El contorno es siempre el marrón tostado del
+logo; los ojos, los brazos y las piernas (la izquierda es el símbolo de tierra)
+llevan el color del tema. La pantalla del pecho se va: en la barriga hay una
+**fuente de tensión** de la que salen cuatro pistas, y por ellas corren pulsos
+que encienden su nodo al llegar. En reposo es lo único que se mueve, junto con
+el gesto de su tema; siguen el parpadeo, la mirada al ratón, las aventuras, el
+fusil y los easter eggs.
+
+- **Los temas secretos son el homenaje a las herramientas con las que se hizo
+  breadwire**, con su tipografía y su esencia (interpretaciones, no los
+  logotipos): **WorkBuddy** vuelve a llevar su máscara de gato, ahora con los
+  auriculares y el micro de su asistente, y sus ojos siguen al ratón;
+  **DeepSeek** lleva la ballena de su logo como capucha, con la cola en alto y
+  su chorro, y titulares finos y geométricos; **Claude** lleva su chispa de doce
+  rayos en la antena, y los titulares pasan a serifa como en su web; **Japón**
+  es un guiño con IA: «AI» en el sol del hachimaki y la sakura cayendo sobre una
+  red neuronal.
+- **Cada tema normal tiene su pieza de electrónica**: la gorra de breadwire con
+  el LED cian del logo, una linterna frontal (Noche azul), las lupas de banco
+  (Medianoche), una matriz de LED (Neón), un NE555 de sombrero (PCB), una
+  resistencia detrás de la oreja (Papel) y una válvula de vacío (Sepia). Y su
+  fondo con «Del tema»: corriente, ondas, nodos, binario u osciloscopio.
+- **Las aventuras, rehechas**: el buceo es ahora una **ola de ceros y unos que
+  rompe y se lleva el pan**; el jetpack **vuela hasta el esquema a arreglarlo,
+  el circuito hace un corto, el jetpack falla y se estrella** contra la
+  pantalla. Fuera lo de amor (los corazones del fondo de WorkBuddy).
+- En los temas secretos la mascota sale siempre con su accesorio.
+
 ## 29 de octubre de 2026 · los temas secretos, con su idea
 
 Los cuatro temas secretos (WorkBuddy, DeepSeek, Claude y Japón) sólo

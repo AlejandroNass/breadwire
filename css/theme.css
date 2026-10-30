@@ -1801,7 +1801,13 @@ html[data-theme="japan"]{--display:'Palatino Linotype','Book Antiqua',Palatino,'
   font-family:var(--display);
 }
 html[data-theme="workbuddy"] :is(.lnd-name,.lnd-lead,.lnd-h2){font-weight:900;letter-spacing:-.01em}
-html[data-theme="deepseek"] :is(.lnd-name,.lnd-lead,.lnd-h2){font-weight:600;letter-spacing:-.005em}
+/* DeepSeek: titulares finos y abiertos, como su «Into the Unknown». */
+html[data-theme="deepseek"] .lnd-name{font-weight:600;letter-spacing:-.005em}
+html[data-theme="deepseek"] :is(.lnd-h1,.lnd-h2){font-weight:400;letter-spacing:.005em}
+/* Claude: el titular del héroe y los de sección también con serifa, en
+   caja normal y peso de libro, como en su web. */
+html[data-theme="ivory"]{--display:var(--serif)}
+html[data-theme="ivory"] :is(.lnd-h1,.lnd-h2,.lnd-guide-env h3){font-weight:400;letter-spacing:-.015em}
 html[data-theme="japan"] :is(.lnd-name,.lnd-lead,.lnd-h2){font-weight:600;letter-spacing:.02em}
 
 /* ---------- «Placa»: tamaño, nº de placas y rieles en un panel ----------

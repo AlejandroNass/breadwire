@@ -16,10 +16,13 @@
      nodos         una red de pads que se conectan entre sí y con el
                    ratón, con señales viajando por los enlaces.
      ondas         ondas de campo que salen de unas antenas y del ratón.
-     tema          el de la idea de cada tema secreto: pétalos de sakura
-                   (Japón), burbujas y la ballena (DeepSeek), chispas
-                   (Claude) y huellas de gato (WorkBuddy); en los demás
-                   temas, la corriente.
+     tema          el de cada tema: en los normales, uno de los cinco de
+                   arriba que va con su carácter (corriente en breadwire y
+                   PCB, ondas en Noche azul, nodos en Medianoche, binario en
+                   Neón, osciloscopio en Papel y Sepia); en los secretos, su
+                   homenaje: sakura sobre una red neuronal (Japón), burbujas y
+                   la ballena (DeepSeek), chispas (Claude) y huellas de gato
+                   (WorkBuddy).
 
    RENDIMIENTO
      · un solo lienzo a densidad 1, sin sombras ni filtros: sólo trazos
@@ -352,10 +355,63 @@ if (cv && cv.getContext && !still) {
      uno es la idea del tema, no el acento pintado encima de otro:
      ================================================================ */
 
-  /* ---------------- Japón: pétalos de sakura ----------------
-     Caen girando y meciéndose; el ratón es viento que los aparta y, de
-     vez en cuando, una ráfaga los lleva de lado a todos a la vez. */
+  /* ---------------- Japón: sakura sobre una red neuronal ----------------
+     Detrás, una red neuronal tenue (cinco capas) por la que pasan señales
+     de capa en capa, en bermellón: el guiño a Japón está hecho con IA.
+     Delante caen los pétalos, girando y meciéndose; el ratón es viento que
+     los aparta y, de vez en cuando, una ráfaga los lleva de lado. */
+  function Red() {
+    const LAYERS = [4, 6, 7, 6, 3];
+    let nodes = [], edges = [], sig = [], nextSig = 0;
+    function build() {
+      nodes = []; edges = [];
+      const cols = LAYERS.length;
+      LAYERS.forEach((n, c) => {
+        for (let k = 0; k < n; k++) nodes.push({ c, x: W * (0.08 + 0.84 * c / (cols - 1)), y: H * (0.16 + 0.68 * (k + 0.5) / n) + rand(-14, 14), glow: 0 });
+      });
+      for (const a of nodes) for (const b of nodes) if (b.c === a.c + 1 && Math.random() < 0.55) edges.push([a, b]);
+    }
+    build();
+    return {
+      resize: build,
+      frame(dt, ts) {
+        ctx.lineWidth = 1;
+        ctx.strokeStyle = col(0.05);
+        ctx.beginPath();
+        for (const [a, b] of edges) { ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); }
+        ctx.stroke();
+        if (ts > nextSig) {
+          /* Una señal nace en la primera capa y salta de capa en capa. */
+          const start = pick(nodes.filter(n => n.c === 0));
+          if (start) sig.push({ from: start, to: null, k: 1 });
+          nextSig = ts + rand(500, 1100);
+        }
+        for (let i = sig.length - 1; i >= 0; i--) {
+          const g = sig[i];
+          if (g.k >= 1) {
+            g.from.glow = 1;
+            const next = edges.filter(e => e[0] === g.from);
+            if (!next.length) { sig.splice(i, 1); continue; }
+            g.to = pick(next)[1]; g.k = 0;
+          }
+          g.k += dt * 1.4;
+          const x = g.from.x + (g.to.x - g.from.x) * g.k, y = g.from.y + (g.to.y - g.from.y) * g.k;
+          ctx.strokeStyle = col(0.3);
+          ctx.beginPath(); ctx.moveTo(g.from.x, g.from.y); ctx.lineTo(x, y); ctx.stroke();
+          ctx.fillStyle = col(0.7);
+          ctx.beginPath(); ctx.arc(x, y, 2.2, 0, 6.283); ctx.fill();
+          if (g.k >= 1) g.from = g.to;
+        }
+        for (const n of nodes) {
+          n.glow = Math.max(0, n.glow - dt * 1.2);
+          ctx.fillStyle = col(0.1 + n.glow * 0.45);
+          ctx.beginPath(); ctx.arc(n.x, n.y, 3 + n.glow * 2, 0, 6.283); ctx.fill();
+        }
+      }
+    };
+  }
   function Sakura() {
+    const net = Red();
     const PINK = ['255,183,197', '247,166,185', '255,214,224', '238,140,160'];
     let ps = [], gust = 0, gustAt = 0, gustStart = -1e9;
     const count = () => clamp(Math.round((W * H) / 38000), 16, 44);
@@ -382,7 +438,9 @@ if (cv && cv.getContext && !still) {
       ctx.restore();
     }
     return {
+      resize() { net.resize(); },
       frame(dt, ts) {
+        net.frame(dt, ts);
         while (ps.length < count()) ps.push(make(true));
         /* La ráfaga: cada 9–16 s, sube y baja en 2,5 s hacia un lado. */
         if (!gustAt) gustAt = ts + rand(4000, 8000);
@@ -547,9 +605,9 @@ if (cv && cv.getContext && !still) {
   /* ---------------- WorkBuddy: huellas de gato ----------------
      Dos o tres gatos invisibles pasean por la página dejando huellas
      que se borran solas; uno se acerca al ratón si está quieto, como
-     quien viene a ver qué haces. Un clic deja una huella y un corazón. */
+     quien viene a ver qué haces. Un clic deja una huella grande. */
   function Huellas() {
-    let walkers = [], prints = [], hearts = [];
+    let walkers = [], prints = [], rings = [];
     const STEP = 26, LIFE = 6;
     const mk = () => ({ x: rand(0, W), y: rand(0, H), a: rand(0, 6.28), turn: 0, acc: 0, side: 1 });
     function paw(x, y, ang, alpha, s) {
@@ -557,13 +615,6 @@ if (cv && cv.getContext && !still) {
       ctx.fillStyle = col(alpha);
       ctx.beginPath(); ctx.ellipse(0, 3, 5.2, 4.4, 0, 0, 6.283); ctx.fill();
       for (const [tx, ty] of [[-5.4, -3.4], [-1.9, -6.6], [1.9, -6.6], [5.4, -3.4]]) { ctx.beginPath(); ctx.ellipse(tx, ty, 1.9, 2.4, 0, 0, 6.283); ctx.fill(); }
-      ctx.restore();
-    }
-    function heart(x, y, s, a) {
-      ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
-      ctx.fillStyle = col(a);
-      ctx.beginPath(); ctx.moveTo(0, 4);
-      ctx.bezierCurveTo(-8, -2, -5, -9, 0, -4.5); ctx.bezierCurveTo(5, -9, 8, -2, 0, 4); ctx.fill();
       ctx.restore();
     }
     return {
@@ -598,17 +649,19 @@ if (cv && cv.getContext && !still) {
           const fade = p.t < 0.25 ? p.t / 0.25 : 1 - (p.t - 0.25) / (LIFE - 0.25);
           paw(p.x, p.y, p.a, 0.3 * fade, p.s);
         }
-        for (let i = hearts.length - 1; i >= 0; i--) {
-          const h = hearts[i];
-          h.t += dt; h.y -= 26 * dt;
-          if (h.t > 1.6) { hearts.splice(i, 1); continue; }
-          heart(h.x + Math.sin(h.t * 5) * 4, h.y, 1.2 + h.t * 0.5, 0.5 * (1 - h.t / 1.6));
+        ctx.lineWidth = 1.4;
+        for (let i = rings.length - 1; i >= 0; i--) {
+          const g = rings[i];
+          g.t += dt;
+          if (g.t > 1) { rings.splice(i, 1); continue; }
+          ctx.strokeStyle = col(0.35 * (1 - g.t));
+          ctx.beginPath(); ctx.arc(g.x, g.y, 10 + g.t * 46, 0, 6.283); ctx.stroke();
         }
         if (prints.length > 160) prints.splice(0, prints.length - 160);
       },
       click(x, y) {
         prints.push({ x, y, a: -Math.PI / 2, t: 0, s: 1.8 });
-        hearts.push({ x, y: y - 22, t: 0 });
+        rings.push({ x, y, t: 0 });
       }
     };
   }
@@ -617,9 +670,13 @@ if (cv && cv.getContext && !still) {
     corriente: Corriente, osciloscopio: Osciloscopio, binario: Binario, nodos: Nodos, ondas: Ondas,
     sakura: Sakura, abismo: Abismo, chispas: Chispas, huellas: Huellas
   };
-  /* «Del tema»: el fondo de su idea en los temas secretos; en los demás,
-     la corriente de siempre. */
-  const OF_THEME = { japan: 'sakura', deepseek: 'abismo', ivory: 'chispas', workbuddy: 'huellas' };
+  /* «Del tema»: cada tema trae el suyo. Los normales, uno de electrónica
+     que va con su carácter; los secretos, el de su homenaje. */
+  const OF_THEME = {
+    default: 'corriente', pcb: 'corriente', dark: 'ondas', midnight: 'nodos', neon: 'binario',
+    light: 'osciloscopio', sepia: 'osciloscopio',
+    japan: 'sakura', deepseek: 'abismo', ivory: 'chispas', workbuddy: 'huellas'
+  };
   const resolve = want => (want === 'tema' ? OF_THEME[root.getAttribute('data-theme')] || 'corriente' : want);
 
   function size() {
