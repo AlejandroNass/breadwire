@@ -166,7 +166,7 @@ body::before{
 .lnd-spot{
   position:fixed;left:-300px;top:-300px;width:600px;height:600px;z-index:0;pointer-events:none;
   border-radius:50%;
-  background:radial-gradient(circle,rgba(var(--accent-rgb),.10),transparent 62%);
+  background:radial-gradient(circle,rgba(var(--accent-rgb),.14),transparent 62%);
   transform:translate3d(70vw,35vh,0);will-change:transform;
 }
 
@@ -633,7 +633,7 @@ html[data-theme="japan"] .lnd-mascot{--mc-limb:#e8452c;--mc-line:#e8452c;--mc-fi
 .lnd-mascot .mc-eyes-b{opacity:0}
 .lnd-mascot .mc-src{fill:var(--mc-fill)}
 .lnd-mascot .mc-tr{opacity:.4}
-.lnd-mascot .mc-pulse{stroke:var(--mc-limb);stroke-width:2.2;stroke-dasharray:.24 1.2;stroke-dashoffset:.24;opacity:0}
+.lnd-mascot .mc-pulse{stroke:var(--mc-limb);stroke-width:2;stroke-dasharray:.24 1.2;stroke-dashoffset:.24;opacity:0}
 .lnd-mascot .mc-node{fill:var(--mc-fill);stroke-width:1.4}
 .lnd-mascot .mc-led{fill:var(--mc-fill);stroke:var(--mc-limb);stroke-width:1.4;transition:fill .3s}
 .lnd-mascot .mc-shadow{fill:rgba(0,0,0,.28);transform-box:fill-box;transform-origin:center}
@@ -1771,16 +1771,15 @@ a.lnd-secnav-brand{gap:8px;max-width:0;padding:0;margin:0 0 0 -12px;overflow:hid
 
 @media (prefers-reduced-motion:no-preference){
   /* Reposo: el cuerpo está quieto. Lo único que se mueve solo es la
-     fuente de la barriga —pulsos que salen por las cuatro pistas y
-     encienden su nodo al llegar— y el gesto de su tema. */
+     fuente de la barriga —pulsos que salen por sus tres pistas (arriba,
+     al LED y a tierra) y encienden su nodo al llegar— y el gesto de su
+     tema. */
   .lnd-mascot .mc-pulse{animation:mcPulse 2.4s linear infinite}
-  .lnd-mascot .mc-p2{animation-delay:.6s}
-  .lnd-mascot .mc-p3{animation-delay:1.2s}
-  .lnd-mascot .mc-p4{animation-delay:1.8s}
+  .lnd-mascot .mc-p2{animation-delay:.8s}
+  .lnd-mascot .mc-p3{animation-delay:1.6s}
   .lnd-mascot .mc-n1{animation:mcNode 2.4s linear infinite}
-  .lnd-mascot .mc-circuit .mc-led{animation:mcNode 2.4s .6s linear infinite}
-  .lnd-mascot .mc-n3{animation:mcNode 2.4s 1.2s linear infinite}
-  .lnd-mascot .mc-n4{animation:mcNode 2.4s 1.8s linear infinite}
+  .lnd-mascot .mc-circuit .mc-led{animation:mcNode 2.4s .8s linear infinite}
+  .lnd-mascot .mc-n3{animation:mcNode 2.4s 1.6s linear infinite}
   .lnd-mascot.ctx-simulador :is(.mc-pulse,.mc-node,.mc-circuit .mc-led){animation-duration:1.2s}
   .lnd-mascot:is(.sit,.docked,.nap) :is(.mc-pulse,.mc-node,.mc-circuit .mc-led){animation-play-state:paused}
   /* Parpadeo CRT: los ojos se aplastan en una raya y vuelven. */

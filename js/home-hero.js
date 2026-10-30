@@ -474,11 +474,13 @@ function crash() {
 
 
 /* De vez en cuando, sin motivo, hace algo. Sobre todo cosas de
-   electrónica; las aventuras grandes (jetpack, buceo) son las menos
-   frecuentes. Con el circuito funcionando (paso 5) a veces baila. */
+   electrónica —el polímetro, el osciloscopio, la batería, el soldador, los
+   malabares con una resistencia, un condensador y un integrado—, que son
+   casi tres de cada cuatro; las aventuras grandes (jetpack, ola) son las
+   menos frecuentes. Con el circuito funcionando (paso 5) a veces baila. */
 const IDLE = [
-  ['count', 14], ['charge', 12], ['solder', 12], ['scope', 12], ['meter', 12], ['phasor', 10], ['short', 8],
-  ['think', 10], ['crazy', 7], ['zap', 6], ['walk', 9], ['jet', 6], ['dive', 6], ['juggle', 10], ['panic', 5]
+  ['count', 14], ['charge', 14], ['solder', 14], ['scope', 16], ['meter', 16], ['phasor', 10], ['short', 8],
+  ['juggle', 14], ['think', 8], ['crazy', 4], ['zap', 4], ['walk', 6], ['jet', 6], ['dive', 6], ['panic', 3]
 ];
 let lastIdle = '';
 function pickIdle() {
@@ -566,7 +568,7 @@ if (mascot && !still) {
     setTimeout(() => {
       if (mode === 'stage' && visible && !document.hidden) mascotFx(pickIdle());
       idle();
-    }, 7000 + Math.random() * 9000);
+    }, 6000 + Math.random() * 7000);
   };
   idle();
   ['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach(ev => addEventListener(ev, activity, { passive: true }));
@@ -666,9 +668,12 @@ function openTemplates(envKey, mode = 'templates') {
   if (envKey) { const f = document.querySelector(`#tplEnv [data-env="${envKey}"]`); if (f) f.click(); }
 }
 
-/* ---------- 4 · los ojos y la onda del botón ----------
-   (Sin imán ni paralaje: la portada no se mueve sola detrás del ratón.) */
+/* ---------- 4 · los ojos, la luz del ratón y la onda del botón ----------
+   La mascota mira al ratón y un foco de luz del color del tema lo sigue por
+   la página (`.lnd-spot`, con transform: no repinta nada). Sin imán ni
+   paralaje: la portada no se mueve sola detrás del ratón. */
 const play = $('btnPlay');
+const spot = document.querySelector('.lnd-spot');
 if (!still) {
   let mx = 0, my = 0, queued = false;
   addEventListener('pointermove', e => {
@@ -678,6 +683,7 @@ if (!still) {
     queued = true;
     requestAnimationFrame(() => {
       queued = false;
+      if (spot) spot.style.transform = `translate3d(${mx}px, ${my}px, 0)`;
       if (mode !== 'sit') mascotLook(mx, my);
     });
   }, { passive: true });

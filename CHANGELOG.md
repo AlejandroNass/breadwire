@@ -5,6 +5,18 @@ detallado —qué hace cada entorno, qué está probado, qué falta y qué está
 roto— está en **`planes/ESTADO.md`**; cómo funciona por dentro, en
 `docs/PROYECTO.md`; las reglas para tocar el código, en `AGENTS.md`.
 
+## 30 de octubre de 2026 (tarde) · la fuente a tierra, la luz del ratón y más instrumentos
+
+- **La fuente de la barriga, más pequeña y a la izquierda**, con tres pistas:
+  arriba, a la derecha hasta el LED y abajo hasta la pata izquierda, que es el
+  símbolo de tierra. Los pulsos recorren las tres por turnos.
+- **Vuelve la luz que sigue al ratón**: el foco del color del tema que se mueve
+  por la página. Seguía en el HTML, pero desde la portada nueva nada lo movía.
+- **Más instrumentos**: el polímetro, el osciloscopio, la batería que se carga,
+  el soldador y los malabares con una resistencia, un condensador y un
+  integrado salen ahora casi tres de cada cuatro veces, y un poco más a menudo
+  (cada 6–13 s).
+
 ## 30 de octubre de 2026 · la mascota sale del logo, y cada tema tiene su pieza
 
 **La mascota es el pan del logo.** El contorno es siempre el marrón tostado del
