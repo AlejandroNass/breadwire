@@ -152,7 +152,7 @@ vendor/                three.js, blockly y el cliente de Supabase, servidos desd
 ejemplos/              plantillas (.breadwire.json) y retos (retos/index.json)
 formato/               JSON Schema del proyecto, publicado
 
-tests/                108 suites de node (sin dependencias); `modules` y `multiboard` son lentas de verdad (14 y 3 min)
+tests/                109 suites de node (sin dependencias); `modules` y `multiboard` son lentas de verdad (14 y 3 min)
 tools/                 serve.js, test.js, build-deploy.js (aborta si falta un módulo), render-multiboard.js,
                        t-*.cjs (93 sondas en run-probes), _pw.cjs, probe-noise.cjs, sw-version.cjs,
                        audit-*.cjs (las cuatro auditorías), imports.cjs (el grafo de módulos),
@@ -170,7 +170,7 @@ dist/                  paquete de publicación (generado; no editar a mano)
 
 ```bash
 node tools/test.js                    # todas; la última completa (29 oct): 108 · 2 012 ok · 655 s
-node tools/test.js --fast             # 105 suites · 2 002 ok · ~70 s (29 oct)
+node tools/test.js --fast             # 106 suites · 2 007 ok · ~55 s (30 oct)
 node tests/arduino.test.js                          # 27 ok (compilador, micro, laboratorio)
 node tests/logic-proof.test.js                      # 5 ok (QM y placa contra fuerza bruta)
 node tests/datasheet.test.js                        # 18 ok (pinouts; vectores reales sólo si hay fixture)

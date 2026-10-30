@@ -34,6 +34,12 @@ fusil y los easter eggs.
   el circuito hace un corto, el jetpack falla y se estrella** contra la
   pantalla. Fuera lo de amor (los corazones del fondo de WorkBuddy).
 - En los temas secretos la mascota sale siempre con su accesorio.
+- **Publicación: los módulos en línea de las páginas ya llevan versión.** El
+  build ponía `?v=` en los `src` y `href`, pero no en los `import` de los
+  `<script type="module">` en línea: `home.html` pedía `js/theme.js` y
+  `js/home-hero.js` sin versión, con caché inmutable de un año, así que quien
+  ya había entrado podía quedarse con el JavaScript de un despliegue viejo, y
+  el mismo módulo se cargaba dos veces. Lo vigila `tests/asset-version.test.js`.
 
 ## 29 de octubre de 2026 · los temas secretos, con su idea
 

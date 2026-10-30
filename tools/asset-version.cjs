@@ -15,7 +15,10 @@
    gana es que **nunca** quede nada descolgado.
 
    Qué se versiona: las referencias a `js/` y `css/` desde
-     · el HTML (`src=` y `href=`),
+     · el HTML (`src=` y `href=`, y los `import` de sus
+       `<script type="module">` en línea: sin ellos, `home.html` pedía
+       `js/theme.js` y `js/home-hero.js` sin versión, con caché inmutable de
+       un año, y el mismo módulo se cargaba dos veces —con y sin `?v=`—),
      · los módulos (`from './x.js'`, `import('./x.js')`, `new URL('./x.js',
        import.meta.url)` — que es como se piden el Worker y los catálogos),
      · la lista `CORE` del service worker, para que su precarga pida
@@ -57,15 +60,23 @@ function resolver(desdeRel, spec) {
   return bajoVersion(destino) ? destino : null;
 }
 
-/* --- HTML: src= y href= a js/ o css/ ------------------------------------ */
-function versionarHtml(texto, v) {
+/* --- HTML: src= y href= a js/ o css/, y los módulos en línea ------------ */
+function versionarHtml(texto, v, rel = 'index.html') {
   let n = 0;
-  const out = texto.replace(/(\s(?:src|href)=)(["'])((?:\.\/)?(?:js|css)\/[^"'?#]+)\2/g,
+  let out = texto.replace(/(\s(?:src|href)=)(["'])((?:\.\/)?(?:js|css)\/[^"'?#]+)\2/g,
     (m, pre, q, url) => {
       if (url.includes('?v=')) return m;
       n++;
       return pre + q + url + '?v=' + v + q;
     });
+  /* Los `import` de un <script type="module"> sin src son módulos como
+     cualquier otro: se resuelven desde la página. */
+  out = out.replace(/(<script\b[^>]*\btype=(["'])module\2[^>]*>)([\s\S]*?)(<\/script>)/gi, (m, open, q, body, close) => {
+    if (/\ssrc=/.test(open)) return m;
+    const r = versionarModulo(body, rel, v);
+    n += r.n;
+    return open + r.texto + close;
+  });
   return { texto: out, n };
 }
 
@@ -108,7 +119,7 @@ function versionAssets(distDir, v) {
   for (const rel of walk(distDir)) {
     if (rel.endsWith('.html')) {
       const abs = path.join(distDir, rel);
-      const { texto, n } = versionarHtml(fs.readFileSync(abs, 'utf8'), v);
+      const { texto, n } = versionarHtml(fs.readFileSync(abs, 'utf8'), v, rel);
       if (n) { fs.writeFileSync(abs, texto, 'utf8'); cuentas.html += n; cuentas.archivos++; }
       continue;
     }
@@ -165,4 +176,4 @@ function checkAssets(distDir) {
   return { versionadas, rotas };
 }
 
-module.exports = { versionAssets, checkAssets, VERSIONADOS };
+module.exports = { versionAssets, checkAssets, versionarHtml, VERSIONADOS };

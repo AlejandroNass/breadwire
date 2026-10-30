@@ -58,6 +58,7 @@ const SUITES = [
   { file: 'shopping.test.js' },
   { file: 'challenge.test.js' },
   { file: 'pwa.test.js' },
+  { file: 'asset-version.test.js' },
   { file: 'metrics.test.js' },
   { file: 'diagnose.test.js' },
   { file: 'blocks.test.js' },
