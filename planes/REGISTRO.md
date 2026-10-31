@@ -10,7 +10,7 @@ Generado el 2026-10-31.
 
 | Inventario | Unidades | Implementado por |
 | --- | --- | --- |
-| I-1 Ficheros | 770 | `cover-report` + `cover-files` |
+| I-1 Ficheros | 771 | `cover-report` + `cover-files` |
 | I-2 Controles | 314 | `cover-ui` (hoy: sólo HTML) |
 | I-3 Piezas | 129 | `cover-parts` |
 | I-4 Plantillas | 4 | `cover-report` |
@@ -628,6 +628,7 @@ Generado el 2026-10-31.
 | `tools/audit-focus.cjs` | código | pendiente |  |  |
 | `tools/audit-integrity.cjs` | código | pendiente |  |  |
 | `tools/audit-pages.cjs` | código | pendiente |  |  |
+| `tools/audit-states.cjs` | código | pendiente |  |  |
 | `tools/audit-style.cjs` | código | pendiente |  |  |
 | `tools/audit-symbols.mjs` | código | pendiente |  |  |
 | `tools/bot-catalog.mjs` | código | pendiente |  |  |
@@ -4261,6 +4262,7 @@ Cada fila es una cadena que se ve; las columnas dicen qué le falta.
 | projects.html | Ordenar por | sí | sí | sí | sí |
 | projects.html | Más recientes | sí | sí | sí | sí |
 | projects.html | Nombre | sí | sí | sí | sí |
+| projects.html | Cargando los proyectos… | sí | sí | sí | sí |
 | projects.html | Aún no hay proyectos en tu cuenta. | sí | sí | sí | sí |
 | projects.html | Crea uno nuevo o sube los circuitos que tengas guardados en este equipo. | sí | sí | sí | sí |
 | projects.html | Ver más | sí | sí | sí | sí |
