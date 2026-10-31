@@ -185,6 +185,12 @@ Fecha: **29 de octubre de 2026** · Versión **1.0.0-beta.5** · copia de trabaj
 > byte. La tercera ejecución va **después de traducir otro circuito en medio**, que es donde se ven las fugas de estado. Los esquemas salen de un
 > **generador con semilla**, así que un fallo se puede reproducir, y se comprueba que **los 100 montan algo**: comparar dos vacíos no prueba nada.
 >
+> **31 oct · V2.20 cerrada: los tres pasos, de ida y vuelta.** `tools/t-tres-pasos.cjs`: **20 esquemas** (generador con
+> semilla) recorren esquema → 2D → 3D → 2D → esquema, **100 cargas**, y lo guardado vuelve **byte a byte** igual a lo
+> sembrado; el 2D monta y el 3D dibuja en cada vuelta, y no hay un solo error de JavaScript. Un tropiezo por el camino:
+> sembrar con `addInitScript` borraba en cada navegación el netlist que el editor acababa de guardar y el 2D se quedaba
+> con el tablero vacío.
+>
 > **31 oct · V2.19 cerrada: guardar y abrir, sin perder nada.** `tests/project-format.test.js`, **6 comprobaciones**:
 > los cuatro `.breadwire.json` y un analógico de prueba pasan el esquema con `schema-lite`; la ida y vuelta devuelve el
 > proyecto **campo a campo** igual; un campo desconocido sobrevive; un volcado plano viejo migra conservando tablero y

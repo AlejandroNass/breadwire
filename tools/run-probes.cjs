@@ -86,6 +86,9 @@ const PROBES = [
   { file: 't-sch-edit.cjs' },
   /* V2.17: los controles del Traductor que sólo se ven tras una acción. */
   { file: 't-traductor-botones.cjs' },
+  /* V2.20: esquema → 2D → 3D → 2D → esquema, veinte veces, sin perder nada.
+     Tarda ~110 s: veinte esquemas por cinco cargas de página. */
+  { file: 't-tres-pasos.cjs', timeout: 300 },
   /* V2.15: el aviso de la revisión dice dónde y por qué, y lleva a la pieza. */
   { file: 't-erc-panel.cjs' },
   { file: 't-lib-wiring.cjs' },
