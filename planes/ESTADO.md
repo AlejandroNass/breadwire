@@ -138,13 +138,380 @@ Fecha: **29 de octubre de 2026** · Versión **1.0.0-beta.5** · copia de trabaj
 > aprobado. Los dos transistores tienen las mismas patas en otro orden —TO-92 E-B-C y C-B-E— y el potenciómetro
 > numera 1-2-3 en la hoja y A-W-B en la app; las dos cosas se dicen en vez de taparse con una comparación laxa.
 
-> **31 oct · V2.03 en curso, y lo que se midió.** El plan dice que la resistencia ya se dibuja «en zigzag» (IEEE 315).
-> **No**: se dibuja como **rectángulo**, que es IEC 60617. Y no hay una tabla de símbolos sino **dos** —
-> `js/editor/components.js` (34 tipos) y `js/sim/symbols.js` (14, con `box` repetido cuatro veces en el literal)—,
-> con sólo **8** nombres en común y los mismos símbolos llamados de otra forma (`vsource_ac`/`vac`, `gnd`/`ground`).
-> Falta el módulo único que importen los tres entornos y el zigzag. La prueba que lo mediría se escribió, se midió con
-> ella y **no se dejó en rojo**: su lector de la segunda tabla no era fiable y un rojo por eso no verifica nada.
+> **31 oct · V2.03 cerrada: un solo símbolo, y en zigzag.** `js/parts/symbols-ieee.js` con los **seis símbolos comunes**;
+> el editor los usa tal cual y el simulador los envuelve en `scale(0.75)` —una forma, dos escalas—. La **resistencia pasa
+> de rectángulo (IEC 60617) a zigzag (IEEE 315)**, que es lo que manda el plan y que el plan daba por hecho que ya se hacía.
+> Antes las dos tablas dibujaban distinto: la fuente con círculo y signos en el editor y sin ellos en el simulador, y el
+> inductor con tres arcos en uno y dos en el otro. **24 comprobaciones** en `symbology.test.js`. Queda dicho lo que falta:
+> el módulo tiene **6** símbolos y el editor **34**, así que 28 tipos siguen sólo en su tabla.
 
+**Qué es este documento**: lo que **hay** hoy, medido. Lo que **hay que hacer**
+está en un solo sitio, **`planes/PLAN.md`**, en orden. Los planes 00, 03, 04,
+06, 07 y 09, el resumen del 27, el reporte del 28 y la verificación del 26 se
+fundieron en `PLAN.md` el 29 oct y se borraron (copia en
+`backup/2026-10-29-pre-plan-unico/` y en git).
+
+Regla: **si algo de aquí no cuadra con el código, gana el código** y se
+corrige el documento. `tests/estado.test.js` vigila que cada prueba citada en
+§1–§2 exista y la lance un lanzador.
+
+---
+
+## 0. Resumen
+
+### Cifras medidas el 29 oct (en `D:`)
+
+| Qué | Cuánto | Cómo se mide |
+| --- | --- | --- |
+| Páginas | **12** | `ls *.html` |
+| Suites | **108** · batería completa **108/108 · 2 012 ok · 0 fallos · 655 s** · `--fast` **105/105 · 2 002 ok · 66 s** (29 oct, antes de publicar la beta.5) | `node tools/test.js [--fast]` |
+| Sondas de navegador | **93/93 en verde · 1 189 comprobaciones · 2 711 s** (29 oct, antes de publicar), `t-visual` 16/16 con las referencias de la portada nueva y `t-i18n-scan` a 0. Contra `dist/` minificado como en Vercel: **4/4 · 47 ok** | `node tools/run-probes.cjs [--dist dist]` |
+| Integrados del entorno digital | **119** con símbolo propio | `LAB_CHIPS` |
+| Piezas de Arduino con modelo | **7 de 7**: servo SG90, HC-SR04, potenciómetro, LDR, DHT11, LCD 16×2 I²C y tira WS2812 | §1.1 |
+| Placas | **3** (Uno, ESP32, Pico), dibujadas como son | `boards.js`, `board.js` |
+| Plantillas | **22**: 4 digitales + 2 del Traductor + 8 del Simulador + 8 de Análisis | `ejemplos/index.json`, `ejemplos/entornos.json` |
+| Retos con corrección | **10** | `ejemplos/retos/index.json` |
+| Lecciones | **1** (ley de Ohm, en tres entornos) | `ejemplos/lecciones/index.json` |
+| Piezas con ficha técnica | **16** | `js/parts/catalog.json` |
+| Reglas del ERC | **18**: las 16 del netlist + `I_OVER` y `P_OVER` con lo que mide el solver | `js/design/erc.js` |
+| Claves de idioma | **2 575** en inglés y en japonés | `audit-catalog` |
+| Código que ninguna página carga | **1 070 líneas** en 8 módulos (§2) | `wc -l` |
+| Disco | `C:` con **2,7 GB libres** · `D:` con 91 GB. Las sondas se pasan con `TEMP=D:	mp` para que el perfil de Chrome no vaya a `C:` (AGENTS §7) | `df -h` |
+
+### Tres cosas que hay que saber antes de nada
+
+1. **La copia buena es `D:readwirereadwire`.** La de
+   `C:UsersAlejandroDocumentsAlgoritmosWireBoardreadwire` se quedó
+   muy atrás y no tiene `.git`. Nadie debe trabajar ya en `C:`; si se borra
+   es decisión del dueño (PLAN 0.1).
+2. **Todo está publicado y en GitHub** desde el 29 oct (`1.0.0-beta.5`):
+   `master` = `origin/master` y Vercel despliega cada push.
+3. **El repositorio está ordenado**: `README.md` en la raíz, un solo plan
+   (`planes/PLAN.md`), lo fechado en `docs/historia/` y fuera las capturas
+   viejas y las sondas sueltas.
+
+### Qué funciona hoy en producción
+
+Los cuatro entornos (Traductor, Digital, Simulador, Análisis de circuitos),
+las tres vistas de la protoboard (esquema, 2D, 3D), la cuenta con Google y «Mis
+proyectos» contra Supabase, el asistente de circuitos con proxy propio, los
+retos, las plantillas, la PWA y los tres idiomas, **en la versión `1.0.0-beta.5` del 29 oct**.
+
+---
+
+## 1. Lo implementado, con su prueba
+
+Cada fila dice dónde vive y qué la comprueba. Si algo no tiene prueba al lado,
+no está en esta tabla.
+
+### 1.1 Motor y entornos
+
+| Qué | Dónde | Prueba |
+| --- | --- | --- |
+| Traductor v10: esquema → protoboard 2D/3D, con `verify()` físico (huecos repetidos, cortos, patas en dos placas), reparación y cableado por distancia real | `translator.js` (script clásico) | `translator.test.js` 36 · `t-mount-2d` 25 · `t-mount-3d` 29 · `t-3d-parity` |
+| Entorno digital: tabla de verdad → QM → esquema de compuertas → 119 integrados 74xx → Arduino | `js/digital/` | `digital` suites · `t-ttl` 31 · `t-menu-all` 45 · `t-chips` 16 |
+| Compilador de Arduino a JavaScript con biblioteca de funciones soportadas | `js/digital/arduino/compiler.js` | `arduino.test.js` 30 |
+| Blockly: bloques que generan el mismo C++ que compila el simulador | `js/digital/arduino/blocks.js` | `blocks.test.js` 15 · `t-blocks` 10 |
+| Trazador serie | `js/digital/arduino/plotter.js` | `plotter.test.js` 5 |
+| **Depurador del sketch**: pausa, paso a paso, puntos de ruptura (clic en la canaleta o Ctrl+B), línea actual y panel de variables globales | `js/digital/arduino/ide.js` + `runtime.js` + `$globals` del compilador | **`arduino-debug.test.js` 13 · `t-debug` 15** |
+| Simulador analógico: continua, transitorio, osciloscopio, polímetro, generador | `js/sim/` | `transient.test.js` 13 · `t-scope` 16 · `t-gizmo` 8 |
+| Análisis de circuitos (entorno 4): CC, CA con fasores, Thévenin, potencia compleja, barrido con **diagrama de Bode** | `circuitos.html`, `js/circuitos/` | **`circuitos.test.js` 15**: complejos, calculadora, impedancias, divisor, balance de potencias en los 8 ejemplos, el RC a su corte (1/√2 y −45°) y **el barrido**: el corte del RC a 0,0023 % de 1/(2πRC) y el ancho de banda del RLC a 0,0040 % de R/(2πL) |
+| Una sola representación analógica con puente entre modelos | `js/analog/convert.js` (`simToNetlist`, `netlistToSim`) | `analog-convert.test.js` 15: los 8 ejemplos van y vuelven midiendo igual |
+| Comprobador de diseño (ERC) con **18 códigos**: los 16 del netlist y **`I_OVER`/`P_OVER`** cuando se le pasa lo que ha medido el solver (`checkAnalog(netlist, { measured })`, con `measuredOf()` en `js/sim/limits.js`); sin medidas hace exactamente lo de antes | `js/design/erc.js`, `js/sim/limits.js` | **`design.test.js` 43 · `limits.test.js` 13** |
+| Lista de materiales con CSV y columnas de proveedor | `js/design/bom.js` | `design.test.js` |
+| **Exportar a Wokwi**: el netlist → `diagram.json` descargable desde «Exportar esquema» (la fuente de tensión no tiene equivalente allí y se avisa de lo que queda fuera) | `js/design/wokwi.js` + `js/editor/export-project.js` | **`wokwi.test.js` 8 · `t-wokwi` 6** |
+| **Ficha de la pieza**: nombre, límites de la hoja de datos y aviso (o error) cuando lo medido se pasa, en el panel del Simulador; y `V_SUPPLY` en el ERC (la fuente contra lo que aguanta la pieza) | `js/parts/catalog.js`, `js/sim/app.js`, `js/design/erc.js` | **`catalog.test.js` 17 · `t-ficha` 9** |
+| **Selector de placa** en el IDE: Uno / ESP32 / Pico, guardado en la pieza, con la RAM y las constantes de cada una y el corte de las patas que la pieza dibujada no saca | `js/digital/arduino/boards.js`, `ide.js`, `js/digital/board.js` | **`arduino-placa.test.js` 18 · `t-placa` 17** |
+| **Cada placa se dibuja como es** (29 oct, 06 · N-07): una pieza por placa en `board.js` —cotas, patas, piezas y serigrafía—, leída igual por el 2D y el 3D. El Uno sigue tumbado y sin tocar; el ESP32 y la Pico van de pie, con su módulo, su chip, sus botones y sus patas rotuladas por GPIO. El LED de la placa es el de `LED_BUILTIN` de su núcleo | `js/digital/board.js`, `view2d.js`, `view3d.js`, `css/digital.css` | **`mcu-placas.test.js` 12 · `t-placa-dibujo` 19** |
+| **Interrupciones por pata**: la tabla va por número de interrupción y cada placa dice a qué pata mira (0 → D2 y 1 → D3 en el Uno; cualquier GPIO en el ESP32 y la Pico, con `digitalPinToInterrupt` devolviendo la pata) | `js/digital/arduino/runtime.js` | **`arduino-placa.test.js` 18** |
+| **La librería `Servo`** (29 oct, 06 · N-08): `#include <Servo.h>` ya no falta; `Servo brazo;` pide un mando al motor y `attach`/`write`/`writeMicroseconds`/`read`/`detach` se compilan contra él, con los topes del SG90 (544 µs = 0°, 2400 µs = 180°) | `js/digital/arduino/compiler.js`, `runtime.js` | **`servo.test.js` 11** |
+| **El servo SG90 en la placa**: pieza de tres patas en su columna, con el cuerno que gira con el ángulo que manda el sketch —de dónde sale: del `Servo` atado a la pata donde va la señal—, dibujada en el 2D y en el 3D | `js/digital/lab/engine.js`, `view2d.js`, `view3d.js`, `app.js`, `digital.html`, `css/digital.css` | **`t-servo` 10** |
+| **El sensor HC-SR04**: `pulseIn()` devuelve `distancia · 58` µs porque el sensor **contesta** (`io.pulse`), no porque se simule el pulso; pieza de cuatro patas con su deslizador de 2–400 cm, en el 2D y en el 3D | `js/digital/arduino/runtime.js`, `attach.js`, `lab/engine.js`, `view2d.js`, `view3d.js`, `app.js`, `digital.html` | **`sonar.test.js` 6 · `t-sonar` 13** |
+| **El potenciómetro y la LDR** (29 oct, 06 · N-08): dos módulos de tres patas —VCC, AO, GND— con deslizador. **`analogRead()` deja de ser blanco o negro**: la pieza dice lo que leería el ADC, de 0 a 1, y el motor lo escala a la resolución de su placa (1023 en el Uno, 4095 en el ESP32). El potenciómetro enseña su cursor y la LDR su cara, más clara con más luz; el deslizador de la barra cambia de rótulo («Posición» / «Luz») | `js/digital/lab/engine.js` (`analogValue`), `arduino/attach.js` (`io.analog`), `runtime.js`, `view2d.js`, `view3d.js`, `app.js`, `digital.html` | **`analog-parts.test.js` 13 · `t-analog` 17** |
+| **El DHT11** (29 oct, 06 · N-08): `#include <DHT.h>` ya no falta. `DHT dht(2, DHT11)` guarda su pata y `begin`/`readTemperature`/`readHumidity` preguntan a la pieza qué mide; sin sensor cableado avisa y devuelve 0. Pieza de tres patas con su rejilla y **dos deslizadores** (0–50 °C y 20–90 %), en el 2D y en el 3D | `js/digital/arduino/compiler.js`, `runtime.js`, `attach.js`, `lab/engine.js`, `view2d.js`, `view3d.js`, `app.js` | **`dht.test.js` 11 · `t-dht` 15** |
+| **La tira WS2812** (29 oct, 06 · N-08, PLAN 2.1): `#include <Adafruit_NeoPixel.h>` y `Adafruit_NeoPixel tira(8, 6, NEO_GRB + NEO_KHZ800)` con `begin`, `setPixelColor(i, r, g, b)` / `setPixelColor(i, color)`, `Color`, `fill`, `clear`, `setBrightness`, `getBrightness` y `numPixels`. **`setPixelColor` y `fill` escriben en el búfer y `show()` lo vuelca en la pieza**: sin `show()` no se enciende nada. El brillo se aplica al enseñar y el color se guarda como `r, g, b` (las banderas `NEO_*` son opacas). Pieza de tres patas con sus píxeles en el 2D y cubos emisivos en el 3D | `js/digital/arduino/compiler.js`, `runtime.js`, `attach.js`, `lab/engine.js`, `view2d.js`, `view3d.js`, `app.js` | **`ws2812.test.js` 12 · `t-ws2812` 13** |
+| **El LCD 16×2 por I²C** (29 oct, 06 · N-08): `#include <LiquidCrystal_I2C.h>` y `LiquidCrystal_I2C lcd(0x27, 16, 2)` con `init`, `backlight`, `display`, `cursor`, `blink`, `clear`, `home`, `setCursor`, `print`, `println` y `write`. La memoria del HD44780 —**40 columnas por fila, 16 a la vista**— vive en la pieza, así que lo que se escribe fuera de la ventana no se ve, como en la placa. El I²C no se simula: basta con que el SDA llegue al micro | `js/digital/arduino/compiler.js`, `runtime.js`, `attach.js`, `lab/engine.js`, `view2d.js`, `view3d.js`, `app.js` | **`lcd.test.js` 15 · `t-lcd` 13** |
+| **Pieza que se pasa de su hoja de datos**: anillo rojo y humo si supera el máximo absoluto, ámbar si pasa de lo recomendado, igual en el esquemático y en el 2D | `js/sim/limits.js`, `js/sim/schematic.js`, `js/sim/view2d.js` | **`limits.test.js` 12 · `t-brillo` 12** |
+| **Barra de la protoboard corta y con atajos**: una frase de 6 palabras (el detalle al `title`) y G/C/F/L en 2D, G/F/L en 3D, con su tecla en el tooltip | `js/protoboard/highlighting.js`, `main.js`, `configuration.js` | **`status-text.test.js` 7 · `t-atajos` 15** |
+| **Barra de la protoboard agrupada**: «Placa» (tamaño, nº de placas y rieles dentro), «Montaje» y «Editar»; 6 controles visibles a 1366 px en el 2D y 5 en el 3D, sin jerga | `js/protoboard/module-picker.js`, `configuration.js`, `css/theme.css` | **`t-barra` 22** |
+| **Primeros pasos en el esquema**: globo con tres misiones (pila, LED, unirlos) que se marcan solas por hechos del modelo y se van al montarlo | `js/missions.js`, `js/editor/main.js` | **`t-misiones` 16** |
+| **Cuota del asistente por usuario** ◑: el panel manda `Authorization: Bearer` con la sesión (hecho); `api/bot.js` lo lee desde un cambio **sin commit** del 29 oct, y en producción no cuenta por usuario hasta que estén el commit, el push y `SUPABASE_JWT_SECRET` (PLAN 0.4 y D-2) | `js/auth/session.js` (`token()`), `js/bot/client.js`, `js/bot/panel.js` | **`jwt.test.js` 12 · `bot-auth.test.js` 8** |
+| **Corriente en el 3D**: cada cable corre a la velocidad de su corriente y en su sentido, con botón «Corriente» y atajo C; el reparto por puentes sale de la ley de nudos. El 2D **recuerda** su ajuste entre visitas, como el 3D | `js/protoboard/flow3d.js`, `protoboard3d.html`, `js/sim/app.js` | **`flow3d.test.js` 10 · `t-flow3d` 15 · `t-brillo` 14** |
+| **Guía en PDF con miniaturas**: una página por paso, con la captura del 3D de ese paso y la pieza nueva encendida | `protoboard3d.html` (`#guidePrint`), `js/editor/pdf.js` | **`t-guia-pdf` 10** |
+| **Capturar el 3D**: PNG de la escena, sin fondo ni barras, desde «Editar» | `protoboard3d.html` (`#shot3d`) | **`t-captura` 8** |
+| **El `.ino` que se lleva**: botón en el IDE del entorno digital que descarga el sketch en C++ de Arduino, con su cabecera (placa, chip y los tres pasos), para abrirlo en el IDE de Arduino y subirlo a una placa de verdad | `js/digital/arduino/ino.js` (nuevo, puro), `ide.js` | **`ino.test.js` 9 · `t-arduino` 28** |
+| **El 555**: pieza del Simulador que oscila de las dos maneras. **Cableado** —R1, R2 y C en el montaje, el condensador cargándose de verdad entre Vcc/3 y 2·Vcc/3— o en **modo comportamiento** —la onda sale de las fórmulas con las R y C del panel—. Cuál, lo decide el montaje: con TRIG, THRESH y DISCH puestas es el de verdad; sin ellas, la caja negra, y el panel lo dice | `js/sim/model.js`, `symbols.js`, `transient.js`, `ne555-model.js`, `solver.js`, `scope.js`, `app.js`, `store.js`, `layout.js`, `view2d.js`, `view3d.js`, `js/parts/ne555.js` | **`ne555` 10 · `ne555-model` 12 · `ne555-symbol` 10 · `ne555-behaviour` 18 · `t-555` 29 · `trace-555`** |
+| **El traductor congelado (red de seguridad de E-06)**: 60 casos reales con las opciones de la app, y la huella de lo que devolvió cada uno. Si el corte en módulos cambia una sola colocación, un solo puente o un solo metro de cable, la prueba lo dice con el caso y el delta | `tests/fixtures/translator-golden.json`, `tools/make-translator-golden.cjs`, `tools/_golden-cases.cjs` | **`translator-golden.test.js` 2 (61 s, `slow`)** |
+| Exportar a SPICE y a KiCad | `js/design/export.js` | `design.test.js` |
+| Proyecto guiado paso a paso | `js/design/guide.js` | `design.test.js` |
+| Diagnóstico «¿Por qué no funciona?» en cinco preguntas | `js/design/diagnose.js` | `t-shopping` |
+| Lista de la compra con precios, margen y enlaces; moneda y tienda configurables | pestaña Materiales | `shopping.test.js` 8 · `t-shopping` 8 |
+| Retos con corrección automática: la tabla se **recalcula** desde la definición | `js/challenge.js` + 10 retos | `challenge.test.js` 12 · `t-challenge` 10 |
+| Vista «Sólo conexiones»: una estrella por red sobre la placa | `js/protoboard/net-view.js` | `net-view.test.js` 7 · `t-netview` 12 |
+| Corriente animada por cable (esquemático y vista 2D del Simulador) | `js/sim/flow.js`, `view2d.js` | `sim-wires.test.js` 21 |
+| Compartir por enlace sin nube, comprimido y validado | `js/share-url.js` | `share-url.test.js` 11 · `t-share` 8 |
+| Insertar en otra web (`?embed=1` + botón «Insertar»), sin tocar el almacén del visitante | `js/embed.js` | comprobado en Chrome; ver §3.1 para el paso que falta |
+
+### 1.2 Cuenta y nube
+
+| Qué | Dónde | Prueba |
+| --- | --- | --- |
+| Login con Google y enlace mágico, con la nube **encendida en producción** | `js/auth/`, Supabase `rmiucqnqducjzfeooywg` | `t-account` 35 · en Chrome real contra el sitio: botones activos, 0 errores |
+| «Mis proyectos»: guardar, abrir, duplicar, borrar, buscar, miniaturas | `projects.html`, `js/auth/projects-page.js`, `thumb.js` | `t-projects` 81 |
+| Cola sin conexión, conflictos y reintentos | `js/auth/cloud.js`, `db-supabase.js` | `cloud.test.js` 21 |
+| Autoguardado con indicador y sin perder nada sin red | `js/auth/autosave.js`, `cloud-status.js` | `t-account` |
+| Exportar mis datos y borrar la cuenta | `js/auth/account-data.js` | `account-data.test.js` 17 |
+| Preferencias (tema e idioma) que viajan con la cuenta, con «lo local manda» | `js/auth/account-data.js` | `account-data.test.js` |
+| Importar lo que ya había en este equipo, preguntando una sola vez | `js/auth/import-local.js` | `import-local.test.js` 19 |
+| Esquema y políticas RLS aplicados | `supabase/migrations/0001_init.sql` | `profiles` y `projects` responden 200 con `[]` al rol anónimo |
+| Cabeceras de seguridad por página (CSP estricta en 11 de 12; `digital.html` con `'unsafe-eval'` por el micro) | `vercel.json` | `t-csp` 67 |
+| Publicación: `dist/` con `buildCommand`, nube inyectada en el build, sin filtrar `planes/` ni `docs/` | `vercel.json`, `tools/build-deploy.js` | 12/12 páginas 200 · `planes/`, `docs/`, `tests/`, `tools/` dan 404 |
+
+### 1.3 Asistente y datos
+
+| Qué | Dónde | Prueba |
+| --- | --- | --- |
+| Texto → circuito verificado, con proxy propio, caché, límite diario y bucle de corrección | `js/bot/`, `api/bot.js` | `bot.test.js` 76 · `bot-eval.test.js` 8 (60/60 con proveedor de mentira) |
+| **Cuota del asistente por usuario** cuando hay sesión: el token de Supabase se verifica (HS256, caducidad y `role`) y cuenta `u:<id>`; sin token, con uno malo o sin el secreto, cuenta por IP | `api/bot.js`, `api/_lib/jwt.js`, `js/bot/client.js` | **`bot-auth.test.js` 15 · `jwt.test.js` 12** |
+| Formato de proyecto documentado y publicado | `formato/proyecto.schema.json`, `docs/FORMATO-PROYECTO.md` | `bw-check.test.js` 10 |
+| `breadwire` como comprobador en CI: formato, ERC, montaje, simulación, tabla y sketches | `tools/bw-check.cjs` | `bw-check.test.js` 10 · paso en `.github/workflows/test.yml` |
+| Plantillas: 4 digitales con su tabla de verdad recalculada + 18 de los otros entornos | `ejemplos/` | `templates.test.js` · `t-templates` 18 |
+| PWA instalable, con la versión del worker sellada por el build | `manifest.webmanifest`, `sw.js` | `pwa.test.js` 8 · `t-pwa` 6 |
+| Tres idiomas con barrido automático, **sin textos sin clave**: también los `aria-label`, los `title`, los cinco títulos de página y la insignia «beta» | `js/i18n.js`, `js/i18n-ja.js` | `i18n.test.js` 9 · **`t-i18n-scan` 0** en inglés (en japonés, 1: un `placeholder` de correo) |
+
+### 1.4 Interfaz
+
+| Qué | Dónde | Prueba |
+| --- | --- | --- |
+| Portada rediseñada (28–29 oct, **sin commit**): cabecera con marca, héroe con recorrido por los cuatro entornos y capturas reales, tarjetas que hacen de guía, ficha técnica, lecciones, plantillas y retos, colegios; la mascota con todas sus animaciones; fondo animado opcional en la tuerca | `home.html`, `css/home.css`, `js/home-hero.js`, `js/home-bg.js` | `t-home` 23 · `t-templates` · `t-lessons` |
+| La puerta (rediseñada el 28 oct, **sin commit**): presentación, «Empezar sin cuenta», «Iniciar sesión» sólo si hay nube, captura real por entorno; una sola vez por navegador | `login.html`, `css/login.css` | `t-account` 35 · `t-buttons` · Chrome contra el sitio |
+| **La puerta como paso 1 de cada visita**: cualquier página abierta sin pasar por ella vuelve a `login.html` (antes sólo `/` estaba redirigido y `home.html` entraba directo) | `js/gate.js` (script clásico en el `<head>` de las 8 páginas de la app) | **`t-gate` 17** |
+| Nunca abrir vacío: tarjeta «Empieza por aquí» en esquema, 2D y 3D | `js/editor/rendering.js` | `t-empty` 12 |
+| **Área táctil de 40 px** en la × del globo de primeros pasos, sin mover el dibujo ni el globo (la caja del botón crece y se compensa con márgenes negativos) | `css/editor.css` (`.bw-mis-x`) | **`t-mobile` 6/6 · `t-misiones` 17** |
+| Siete temas, cuatro secretos y «Color propio», con contraste comprobado | `js/theme.js`, `css/theme.css` | `t-a11y` 14 |
+| **Versiones del proyecto**: guardar una foto, listar y volver a una (grupo del engranaje, sólo donde hay proyecto) | `js/versions.js`, `js/versions-ui.js` | **`versions.test.js` 9 · `t-versions` 9** |
+| **Lecciones guiadas**: tarjeta en la portada con el progreso y barra «paso 2 de 3» en los entornos | `js/lessons.js`, `js/lessons-ui.js`, `ejemplos/lecciones/` | **`lessons.test.js` 12 · `t-lessons` 14** (usa el filtro de ruido de navegación, y lo comprueba) |
+| Sistema de diseño escrito a partir de los tokens reales | `docs/DISENO.md` | — (documento) |
+| 12 páginas sin errores de consola ni 404 | — | `audit-pages` 12/12 · `t-a11y` |
+
+### 1.5 Herramientas y casa
+
+| Qué | Dónde |
+| --- | --- |
+| Servidor de desarrollo sin dependencias | `tools/serve.js` (`PORT=3000 node tools/serve.js`) |
+| Paquete de publicación con ofuscación opcional, **minificación** de `js/` y `css/` (3 364 → 1 933 KB), nube inyectada y **la versión del despliegue en las URLs** de `css/` y `js/` (`?v=bw-…`, lo que permite servirlas un año con `immutable`) | `tools/build-deploy.js`, `tools/asset-version.cjs` | **`t-cache` 7 · `t-dist-pages` 24** (sondas de `dist/`) |
+| **Este documento se comprueba solo**: cada `*.test.js` y cada sonda que cita §1–§2 existe **y lo lanza un lanzador**, y lo que apuntan las dos tablas existe. Es el guardián de los tres huérfanos que aparecieron en dos noches | `tests/estado.test.js` | **`estado.test.js` 6** |
+| **Mapa de lo que ninguna suite ejecuta**: corre la batería con la cobertura de V8 y lista los módulos de `js/` que no toca ninguna prueba. Con la batería completa, **147 de 188** medidos el 29 oct (con la suite de `circuitos` son algunos más); los que quedan son casi todos la capa de DOM, que se prueba con las 88 sondas y no con suites | `tools/coverage-map.cjs` | `--all` 147/188 · `--fast` 116/188 |
+| Lanzador de sondas que comprueba que el servidor del 3000 es de hoy | `tools/run-probes.cjs` |
+| Vigilancia de duplicados | `tools/dup-report.cjs --check` |
+| **Los documentos cuentan lo que hay**: cifras de suites y sondas, doce páginas, cuatro entornos, tres placas y seis piezas de Arduino; y ninguna referencia a planes que ya no existen | `docs/PROYECTO.md`, `AGENTS.md`, `llms.txt`, `ai-info.md`, `knowledge.md` | el `grep` de las frases viejas, sin restos en los documentos vivos |
+| **`@ts-check` en los tres módulos puros de `js/circuitos/`** (`complex`, `calc`, `analysis`) y el «0 dB» del Bode: sin el `Math.abs(top) < 1e-3 ? 0 : top`, el máximo se leía «-0,0000 dB» por ruido de coma flotante. **Sin comprobar con `tsc`**: no está instalado y `C:` no tiene espacio para bajarlo (D-14, que lo lleva al CI) | `js/circuitos/`, `jsconfig.json` | `circuitos.test.js` 15 · `t-templates` 18 · el panel del Bode enseña «0 dB» (medido en Chrome) |
+| **Ningún texto promete más de lo que hace el service worker**: el manifest decía «Funciona sin conexión» y ahora dice «lo que ya abriste»; `ai-info.md`, `llms.txt` y la portada ya lo decían así | `manifest.webmanifest` | `pwa.test.js` 8 · `t-pwa` 6 |
+| Reglas de la casa (cabecera = marca + tuerca, no decir de dónde salió el material, copia antes de algo estructural) | `AGENTS.md` |
+
+---
+
+## 2. Bases: código escrito que todavía no usa nadie
+
+**Esto es lo más importante que hay que saber antes de seguir.** Hay ocho
+módulos escritos que **ninguna página carga**. Siete de ellos sí los ejecuta una
+prueba —`js/digital/translate.js` en `analyze.test.js`, `js/digital/sim.js` en
+`digital.test.js`, `js/classpack.js` en `classpack.test.js` (28 oct),
+`js/pcb/board.js` en `pcb-board.test.js`, las islas `netlist` y `schematic` en
+`digital-netlist`/`digital-schematic.test.js` y `js/auth/community.js` en
+`community.test.js` (29 oct)—, así que al menos se sabe que no revientan. Al
+que queda —`js/digital/arduino/upload.js`— no lo toca nadie: pide un puerto
+serie de verdad y no se puede probar sin hardware. No están «medio hechos»: están escritos y sin conectar. La tentación
+es contarlos como avance; en realidad son deuda.
+
+Se comprobó con `grep` sobre `*.html`: cero referencias desde las páginas.
+
+| Módulo | Líneas | Qué dice hacer | Qué le falta |
+| --- | --- | --- | --- |
+| `js/classpack.js` | 94 | Paquete de clase (retos + instrucciones), resultado del alumno y hoja del profesor. **El paquete lleva `id`** y la hoja empareja por él; un resultado viejo cae al título y sale con `legacy: true` | Las tres pantallas (PLAN 2.2). **Ya tiene prueba**: `classpack.test.js` **15** |
+| `js/pcb/board.js` | 138 | Huellas THT, colocación en rejilla, ratsnest (árbol mínimo por red), cruces = puentes, vista SVG | Enrutador, reglas de diseño, Gerber/KiCad y pantalla. **Ya tiene prueba**: `pcb-board.test.js` 12 |
+| `js/auth/community.js` | 75 | Denuncias, clases, tareas y entregas contra Supabase | El SQL **no está aplicado** (§4) y no hay pantallas. **Ya tiene prueba**: `community.test.js` 8 |
+| `js/digital/arduino/upload.js` | 50 | Detección de Web Serial y apertura del puerto | **No se conecta a propósito**: para flashear hace falta un compilador nativo (`arduino-cli` o `avr-gcc` en WebAssembly) y el de breadwire produce JavaScript, no código máquina. Conectarlo hoy sería un botón que no puede hacer su trabajo. Mientras tanto, el `.ino` se descarga y lo sube cada uno (§1.1, 06 · N-09) |
+| `js/digital/netlist.js` | 232 | Modelo de netlist del entorno digital | Nada lo importa: isla. **Ya tiene prueba**: `digital-netlist.test.js` 12 (tablas de verdad) |
+| `js/digital/translate.js` | 148 | Traducción tabla/expresión del entorno digital | Nada lo importa: isla |
+| `js/digital/sim.js` | 73 | Simulación del entorno digital | Nada lo importa: isla |
+| `js/digital/schematic.js` | 260 | Dibujo del esquemático digital | Nada lo importa: isla. **Ya tiene prueba**: `digital-schematic.test.js` 7 |
+
+**1 034 líneas en total** (713 de las cuatro islas + 321 de las cuatro bases).
+`js/versions.js`, `js/design/wokwi.js`, `js/lessons.js`, `js/parts/catalog.js`,
+`js/parts/ne555.js` y —el 28 oct— **`js/sim/ne555-model.js`** ya no están aquí: se
+conectaron con su cara y su prueba (§1).
+
+Las cuatro islas de `js/digital/` son de una versión anterior del entorno
+digital: la que hoy se usa es `js/digital/app.js` con `lab/`. **Borrar las
+islas es decisión del dueño** (PLAN D-9): se lleva por delante las suites
+que las nombran (`analyze`, `digital-netlist`, `digital-schematic` y la parte
+de `digital` que usa `sim.js`). Mientras no se borren, están en el paquete publicado sin que nadie las
+use.
+
+Hay otra base que **sí está conectada** y no aparece arriba:
+`js/digital/arduino/boards.js` (registro de placas, lo usan el compilador y el
+micro; `arduino.test.js` 30). Y `js/embed.js` lo importan `js/sim/app.js` y
+`js/circuitos/app.js`, así que está vivo en el Simulador y en Análisis.
+
+---
+
+## 3. Lo que falta
+
+**Todo lo pendiente está en `planes/PLAN.md`, en el orden en que conviene
+hacerlo**: fase 0 (proteger lo hecho), fase 1 (lo roto), las decisiones del
+dueño, lo empezado, lo que necesita la nube, la interfaz grande, el asistente y
+el largo plazo. Este documento no repite la lista, para que no vuelvan a
+contradecirse.
+
+## 4. Roto o mal hoy (medido el 29 oct)
+
+Hechos, no tareas: la tarea que arregla cada uno está en `PLAN.md`.
+
+| Qué | Cómo se ve | PLAN |
+| --- | --- | --- |
+| **51 commits sin subir** | GitHub y el sitio publicado van por detrás; si este disco falla, se pierden | 0.2 |
+| **Dos copias del proyecto** | `C:` parada en `2fe6369` y llena; `D:` la viva | 0.1 |
+| **`t-visual` 12/16** | Rojas `home` y `home-menu` (×2 tamaños): la portada cambió de verdad y las referencias son de antes | 0.3 |
+| **La cuota por usuario del asistente no está probada en producción** | El código y su prueba están (0.4, `bot-auth.test.js` 15), pero falta el secreto en Vercel y comprobarlo con dos cuentas | D-2 · 2.4 |
+| **218 KB del SDK de Supabase en las doce páginas** | Se pide al arrancar también sin cuenta (`initAccountMenu()` → `session.ready()`) | 3.3 |
+| **La política de privacidad no nombra al proveedor de IA** | `privacidad.html` dice que sin cuenta «no recoge nada», pero el asistente envía la pregunta y el circuito a Gemini o Groq | 1.3 · D-6 |
+| **La interfaz sale en inglés por defecto** | `DEFAULT_LANG = 'en'`: un alumno con el navegador limpio ve «Welcome to breadwire» | D-11 |
+| **`0002` sin aplicar** | `classes`, `class_members` y `reports` dan 404 `PGRST205` | D-1 |
+| **`keepalive.yml` sin secretos** | El workflow diario existe pero no hace nada; el plan gratuito de Supabase se pausa | D-15 |
+| **1 070 líneas que nadie carga** (§2) | Viajan en el paquete publicado | D-9 · 3.2 |
+| **El reparto de ficheros no se cumplía** | `COORDINACION.md` daba `js/digital/` a la interfaz y la verificación commiteaba allí (N-07, N-08) | reescrito el 29 oct |
+
+---
+
+## 5. Planes cerrados y tareas retiradas
+
+Se eliminaron sus ficheros porque no les queda nada por hacer. Lo que había en
+ellos y lo que sigue abierto, aquí.
+
+**El 29 oct, los planes 03, 04, 06, 07 y 09 se fundieron en `PLAN.md`** con
+todo lo que les quedaba (y su diseño); sus ficheros, el `00-LEEME`, el resumen
+del 27, el reporte del 28 y la verificación del 26 se borraron.
+
+### Plan 08 · breadwire frente a la competencia — **cerrado el 27 oct**
+
+Diez tareas, todas hechas. Se borra el fichero porque no le queda nada.
+
+- **C-02** nunca abrir vacío · **C-03** «Para colegios y docentes» en la portada
+  · **C-04** formato publicado (`formato/proyecto.schema.json` + `schema-lite`)
+  · **C-05** `tools/bw-check.cjs` · **C-07** el compilador nombra la biblioteca
+  que falta (+ `docs/ARDUINO-COMPAT.md`) · **C-08** vista de redes
+  (`js/protoboard/net-view.js`) · **C-09** 22 plantillas (`t-templates` 18).
+- **C-06**, el depurador del sketch: pausa, paso a paso, puntos de ruptura y
+  panel de variables (`arduino-debug.test.js` 13 · `t-debug` 15).
+- **C-10**, la corriente en el 3D, cerrada la última: `js/protoboard/flow3d.js`
+  reparte la corriente de cada red entre sus puentes con la ley de nudos, y cada
+  cable corre a la velocidad de su corriente y en su sentido. Botón
+  **Corriente** y atajo **C** (`flow3d.test.js` 10 · `t-flow3d` 15).
+- **C-01** no era de este plan: es N-12 (plan 06) y T4 (plan 03). Se quedó
+  duplicada y desapareció con el fichero.
+
+### Plan 01 · Login con Google y proyectos en la nube — **cerrado el 27 oct**
+
+Código completo y funcionando en producción. Las 19 tareas (L-01…L-19) están
+hechas, incluidas las dos que eran del dueño: **L-01** (cliente OAuth de Google,
+comprobado: `GET /auth/v1/authorize?provider=google` responde 302 a
+`accounts.google.com` con Client ID real) y **L-02** (proyecto de Supabase
+`rmiucqnqducjzfeooywg`, `0001_init.sql` aplicado, claves en
+`supabase/cloud.json` e inyectadas en el build).
+
+Arquitectura, para quien la necesite después: el SDK de Supabase se pide con
+`import()` dinámico en `js/auth/client.js` (217 KB que la mayoría de visitas no
+usa); con `js/auth/config.js` vacío no se descarga nada y la app es local; el
+grupo de cuenta vive dentro del engranaje, no en la cabecera; la cola sin red
+está en `js/auth/cloud.js` y el habla con Supabase en `db-supabase.js`, para
+poder probar la cola sin red. El detalle por tarea está en `docs/PROYECTO.md`
+§4.34–4.36.
+
+**Lo que sigue abierto del plan 01** (y ya no es un plan, son tres líneas de
+§3.1): L-16 revisión legal, L-18 dominio y consentimiento —el dominio bonito
+está en un proyecto viejo de un amigo, que lo tiene que borrar él— y comprobar
+que la pantalla de consentimiento no esté en modo Prueba. **Ninguna de las tres
+es código**: `js/auth/` no tiene nada pendiente.
+
+### Plan 02 · Pendientes y prioridades — **cerrado el 27 oct**
+
+Era la lista de prioridades. P0 entero (repo, CI, migración, `dist/`
+publicable) y P1 entero están hechos; los tres rojos del traductor v10 que
+quedaban los cerró Claude Code el mismo día. De las quince ideas de P2, **nueve
+están hechas**: el login con la nube (P2-01, que pasó a ser el plan 01), el ERC,
+la BOM, los instrumentos, el trazador serie, Blockly, los proyectos guiados, la
+exportación a KiCad/SPICE y la PWA.
+
+**Lo que sigue abierto de este plan son siete cosas**, y ninguna vive ya aquí:
+
+| ID | Qué falta | Dónde está ahora |
+| --- | --- | --- |
+| **P1-01** | El **7477**: sin hoja de datos no hay patillaje que verificar | §3.1 |
+| **P2-07** | Galería pública: compartir ya funciona (`setPublic`), pero **no hay página de galería** ni botón «Denunciar» | plan 03 · T1 |
+| **P2-08** | Clases para profesores | plan 03 · T4 (necesita `0002`) |
+| **P2-10** | Asistente, fase 3: **B-10, B-11 y B-12** | plan 04 |
+| **P2-12** | Más microcontroladores: `boards.js` ya tiene ESP32 y Pico y el compilador los acepta, pero **la interfaz sólo ofrece el Uno** (el `<select>` del IDE elige qué Arduino hay en la placa, no el modelo) | plan 06 · N-07 |
+| **P2-14** | `?embed=1`: hecho en `simulador.html` y `circuitos.html`; falta **abrir `frame-ancestors`** para que otra web pueda insertarlos | plan 03 · T5 |
+| **P2-15** | Del protoboard a una PCB de una cara: sólo está la base (`js/pcb/board.js`) | plan 03 · R5 |
+
+Y dos datos de este plan que estaban mal: el `start_url` del manifest es
+`./home.html`, no `/start.html` (P2-13), y P2-14 figuraba como «no hay
+`?embed=1` en ninguna página» cuando ya está en dos.
+
+### Plan 05 · Urgentes — **cerrado el 27 oct**
+
+Las once tareas: U-01 (remoto y `push`) ✅, U-03 ✅, U-04 (publicado) ✅,
+U-05 (métricas) ✅, U-06 (`AGENTS.md`) ✅, U-07 (sondas visuales) ✅,
+U-08 (build sin este PC) ✅, U-09 (raíz limpia) ✅, U-10 (dos modelos
+analógicos: decidido, el netlist es la verdad y `convert.js` hace de puente) ✅,
+U-11 (material ajeno fuera del árbol) ✅.
+
+**Lo único que queda: U-02, la copia fuera del disco** (§3.1). Y una advertencia
+sobre U-07: la sonda visual está en rojo hoy por las referencias, no por el CSS
+(§4).
+
+### IF-07 · modo Aula (plan 09) — **retirado y borrado el 27 oct**
+
+No es un plan cerrado sino una tarea que el dueño mandó quitar: «no hace
+absolutamente nada productivo». Se **borró**, no se dejó apagado: `js/aula.js`,
+sus dos bloques de `css/shell.css`, las cuatro claves de idioma (`Modo aula`,
+`Encendido`, `Apagado` y el `title` del botón), la sonda `t-aula` y su entrada en
+`tools/run-probes.cjs`, y la sección 7 del plan 09 (que vuelve a tener seis
+propuestas, renumeradas 7/8/9).
+
+Lo que hacía, para que no se repita la idea sin saber qué costó: ponía
+`<html class="bw-aula">` y con esa clase subía `zoom: 1.12`, agrandaba los
+rótulos del lienzo (`.ref` 13→17 px, `.pinout` 10.5→15, `.lbl` 11→14,
+`.pin-lbl` 7→11, `.netview-lbl` 11→15), escondía el asistente y se recordaba en
+`wireboard.aula.v1`. Se encendía con un interruptor en el engranaje, con la tecla
+`F` y con `?aula=1`. Nunca llegó a tener contraste ni a ocultar el inspector.
+
+`grep` de `bw-aula`, `initAula`, `sp-aula` y `wireboard.aula` no devuelve nada:
+no queda código muerto. Y las sondas de las ocho páginas no eran suyas, así que
+no se pierde cobertura.
+
+---
+
+## 6. Orden
+
+Está en **`planes/PLAN.md`**. Ya no hay orden recomendado en dos sitios.
+
+---
+
+## 7. Registro de cambios
+
+El registro largo (del 26 al 29 oct, con cada cierre y sus trampas) se movió a
+`docs/historia/ESTADO-registro-hasta-2026-10-29.md`. Desde aquí, una línea por
+cambio; el detalle va en `CHANGELOG.md` y en el commit.
+
+- **2026-10-29**: **auditoría y plan único.** Se midió todo en `D:` y se
+  contrastó cada plan con el código. Se corrigió en este documento: el ERC
+  tiene 16 reglas (no 14); Análisis tiene `circuitos.test.js` 13, pero el Bode
+  no tiene prueba; la cuota por usuario está ◑ (el servidor sólo la lee en un
+  cambio sin commit); el rojo de `t-mobile` es del globo de misiones, no de la
+  portada; hay 51 commits sin subir; hay dos copias del proyecto. Los planes se
+  fundieron en `PLAN.md` y se borraron.
 **Qué es este documento**: lo que **hay** hoy, medido. Lo que **hay que hacer**
 está en un solo sitio, **`planes/PLAN.md`**, en orden. Los planes 00, 03, 04,
 06, 07 y 09, el resumen del 27, el reporte del 28 y la verificación del 26 se

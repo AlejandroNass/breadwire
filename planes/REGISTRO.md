@@ -10,7 +10,7 @@ Generado el 2026-10-31.
 
 | Inventario | Unidades | Implementado por |
 | --- | --- | --- |
-| I-1 Ficheros | 797 | `cover-report` + `cover-files` |
+| I-1 Ficheros | 798 | `cover-report` + `cover-files` |
 | I-2 Controles | 314 | `cover-ui` (hoy: sólo HTML) |
 | I-3 Piezas | 129 | `cover-parts` |
 | I-4 Plantillas | 4 | `cover-report` |
@@ -308,6 +308,7 @@ Generado el 2026-10-31.
 | `js/parts/catalog.js` | código | pendiente |  |  |
 | `js/parts/catalog.json` | dato | pendiente |  |  |
 | `js/parts/ne555.js` | código | pendiente |  |  |
+| `js/parts/symbols-ieee.js` | código | pendiente |  |  |
 | `js/pcb/board.js` | código | pendiente |  |  |
 | `js/project-events.js` | código | pendiente |  |  |
 | `js/project-model.js` | código | pendiente |  |  |
@@ -1087,18 +1088,18 @@ está verificada cuando las seis columnas están en «sí»; mientras tanto,
 | Pieza | Entorno | Hoja | Patillaje | Símbolo | 2D | 3D | Prueba |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | `battery` | traductor | **no** | **no** | **no** | **no** | **no** | sí |
-| `vsource` | traductor | **no** | **no** | **no** | **no** | **no** | sí |
-| `isource` | traductor | **no** | **no** | **no** | **no** | **no** | sí |
+| `vsource` | traductor | **no** | **no** | sí | **no** | **no** | sí |
+| `isource` | traductor | **no** | **no** | sí | **no** | **no** | sí |
 | `vsource_ac` | traductor | **no** | **no** | **no** | **no** | **no** | sí |
 | `isource_ac` | traductor | **no** | **no** | **no** | **no** | **no** | sí |
-| `resistor` | traductor | **no** | **no** | **no** | **no** | **no** | sí |
+| `resistor` | traductor | **no** | **no** | sí | **no** | **no** | sí |
 | `switch` | traductor | **no** | **no** | **no** | **no** | **no** | sí |
 | `led` | traductor | sí | **no** | **no** | **no** | **no** | sí |
-| `diode` | traductor | **no** | **no** | **no** | **no** | **no** | sí |
+| `diode` | traductor | **no** | **no** | sí | **no** | **no** | sí |
 | `potentiometer` | traductor | **no** | **no** | **no** | **no** | **no** | sí |
-| `capacitor` | traductor | **no** | **no** | **no** | **no** | **no** | sí |
+| `capacitor` | traductor | **no** | **no** | sí | **no** | **no** | sí |
 | `capacitor_el` | traductor | **no** | **no** | **no** | **no** | **no** | sí |
-| `inductor` | traductor | **no** | **no** | **no** | **no** | **no** | sí |
+| `inductor` | traductor | **no** | **no** | sí | **no** | **no** | sí |
 | `fuse` | traductor | **no** | **no** | **no** | **no** | **no** | sí |
 | `thermistor` | traductor | **no** | **no** | **no** | **no** | **no** | sí |
 | `photodiode` | traductor | **no** | **no** | **no** | **no** | **no** | sí |
@@ -1237,13 +1238,13 @@ está verificada cuando las seis columnas están en «sí»; mientras tanto,
 | `747266` | digital | **no** | **no** | **no** | **no** | **no** | sí |
 | `7483A` | digital | **no** | **no** | **no** | **no** | **no** | sí |
 | `7476A` | digital | **no** | **no** | **no** | **no** | **no** | sí |
-| `PLA` | digital | **no** | **no** | **no** | **no** | **no** | sí |
-| `resistor` | análisis | **no** | **no** | **no** | **no** | **no** | sí |
-| `inductor` | análisis | **no** | **no** | **no** | **no** | **no** | sí |
-| `capacitor` | análisis | **no** | **no** | **no** | **no** | **no** | sí |
+| `PLA` | digital | **no** | **no** | sí | **no** | **no** | sí |
+| `resistor` | análisis | **no** | **no** | sí | **no** | **no** | sí |
+| `inductor` | análisis | **no** | **no** | sí | **no** | **no** | sí |
+| `capacitor` | análisis | **no** | **no** | sí | **no** | **no** | sí |
 | `impedance` | análisis | **no** | **no** | **no** | **no** | **no** | sí |
-| `vsource` | análisis | **no** | **no** | **no** | **no** | **no** | sí |
-| `isource` | análisis | **no** | **no** | **no** | **no** | **no** | sí |
+| `vsource` | análisis | **no** | **no** | sí | **no** | **no** | sí |
+| `isource` | análisis | **no** | **no** | sí | **no** | **no** | sí |
 | `vac` | análisis | **no** | **no** | **no** | **no** | **no** | sí |
 | `iac` | análisis | **no** | **no** | **no** | **no** | **no** | **no** |
 | `switch` | análisis | **no** | **no** | **no** | **no** | **no** | sí |
@@ -1842,8 +1843,8 @@ no leyendo el HTML: la mitad los crea el JavaScript.
 | simulador.html | `id:btnScope` | Osciloscopio | sí | t-555 |
 | simulador.html | `id:exampleSel` | LED con resistenciaDivisor de tensiónDos | sí | t-sim-buttons |
 | simulador.html | `id:btnEmbed` | Insertar | sí | t-buttons |
-| simulador.html | `data:data-type=vsource` | Pila / fuenteTensión continua | sí | t-buttons |
-| simulador.html | `data:data-type=isource` | Fuente de corrienteCorriente fija | sí | t-buttons |
+| simulador.html | `data:data-type=vsource` | + − Pila / fuenteTensión continua | sí | t-buttons |
+| simulador.html | `data:data-type=isource` | + − Fuente de corrienteCorriente fija | sí | t-buttons |
 | simulador.html | `data:data-type=fgen` | Generador de funcionesSeno, cuadrada o t | sí | t-buttons |
 | simulador.html | `data:data-type=resistor` | ResistenciaLey de Ohm | sí | t-555 |
 | simulador.html | `data:data-type=capacitor` | CondensadorSe carga y se descarga | sí | t-buttons |
@@ -2109,8 +2110,8 @@ no leyendo el HTML: la mitad los crea el JavaScript.
 | circuitos.html | `id:btnEmbed` | Insertar | sí | t-ui-vivo |
 | circuitos.html | `data:data-type=vac` | Fuente de tensión CAFasor: magnitud y fa | sí | t-ui-vivo |
 | circuitos.html | `data:data-type=iac` | Fuente de corriente CAFasor de corriente | sí | t-ui-vivo |
-| circuitos.html | `data:data-type=vsource` | Fuente de tensión CCTensión fija | sí | t-ui-vivo |
-| circuitos.html | `data:data-type=isource` | Fuente de corriente CCCorriente fija | sí | t-ui-vivo |
+| circuitos.html | `data:data-type=vsource` | + − Fuente de tensión CCTensión fija | sí | t-ui-vivo |
+| circuitos.html | `data:data-type=isource` | + − Fuente de corriente CCCorriente fija | sí | t-ui-vivo |
 | circuitos.html | `data:data-type=resistor` | ResistenciaZ = R | sí | t-circuitos |
 | circuitos.html | `data:data-type=inductor` | BobinaZ = jωL | sí | t-ui-vivo |
 | circuitos.html | `data:data-type=capacitor` | CondensadorZ = 1 / jωC | sí | t-ui-vivo |

@@ -5,6 +5,19 @@ detallado —qué hace cada entorno, qué está probado, qué falta y qué está
 roto— está en **`planes/ESTADO.md`**; cómo funciona por dentro, en
 `docs/PROYECTO.md`; las reglas para tocar el código, en `AGENTS.md`.
 
+## 31 de octubre de 2026 · V2.03: un solo símbolo, y en zigzag
+
+Los seis símbolos comunes (fuente de tensión y de corriente, diodo,
+resistencia, condensador, bobina) viven en `js/parts/symbols-ieee.js`: el
+editor los usa tal cual y el simulador los envuelve en `scale(0.75)`. Una
+forma, dos escalas.
+
+La **resistencia pasa de rectángulo a zigzag**: el rectángulo es IEC 60617 y el
+plan manda IEEE 315 —y daba por hecho que ya era zigzag—. Antes, además, las
+dos tablas dibujaban distinto: la fuente con su círculo y sus signos en el
+editor y sin ellos en el simulador; el inductor con tres arcos en uno y dos en
+el otro.
+
 ## 31 de octubre de 2026 · V2.02: el patillaje, contra la hoja
 
 16 fichas en `tests/fixtures/hojas/` —patas, nombre y tipo de cada una— y una
