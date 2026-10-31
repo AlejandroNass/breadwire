@@ -10,12 +10,12 @@ Generado el 2026-10-31.
 
 | Inventario | Unidades | Implementado por |
 | --- | --- | --- |
-| I-1 Ficheros | 766 | `cover-report` + `cover-files` |
+| I-1 Ficheros | 767 | `cover-report` + `cover-files` |
 | I-2 Controles | 314 | `cover-ui` (hoy: sólo HTML) |
 | I-3 Piezas | 129 | `cover-parts` |
 | I-4 Plantillas | 4 | `cover-report` |
 | I-5 Suites | 110 | `cover-report` |
-| I-6 Sondas | 101 | `cover-report` |
+| I-6 Sondas | 102 | `cover-report` |
 | I-7 Cadenas | — | `cover-strings` (sin escribir) |
 
 ## I-1 · Ficheros
@@ -673,6 +673,7 @@ Generado el 2026-10-31.
 | `tools/t-account.cjs` | código | pendiente |  |  |
 | `tools/t-all-chips.cjs` | código | pendiente |  |  |
 | `tools/t-analog.cjs` | código | pendiente |  |  |
+| `tools/t-anchos.cjs` | código | pendiente |  |  |
 | `tools/t-arduino.cjs` | código | pendiente |  |  |
 | `tools/t-ask.cjs` | código | pendiente |  |  |
 | `tools/t-atajos.cjs` | código | pendiente |  |  |
@@ -916,6 +917,7 @@ Generado el 2026-10-31.
 | `tools/t-account.cjs` | pendiente |  |  |
 | `tools/t-all-chips.cjs` | pendiente |  |  |
 | `tools/t-analog.cjs` | pendiente |  |  |
+| `tools/t-anchos.cjs` | pendiente |  |  |
 | `tools/t-arduino.cjs` | pendiente |  |  |
 | `tools/t-ask.cjs` | pendiente |  |  |
 | `tools/t-atajos.cjs` | pendiente |  |  |
@@ -1024,7 +1026,7 @@ no declara un «esperado» (V6.03).
 | `mayoria-3.breadwire.json` | Detector de mayoría de 3 | tabla | 0 | 0 | abre |
 | `bcd-7seg.breadwire.json` | BCD a 7 segmentos | tabla | 0 | 0 | abre |
 | `index.html?ejemplo=led&ir=3d` | LED con resistencia | tabla | 1 | 0 | abre |
-| `index.html?ejemplo=divisor&ir=2d` | Divisor de tensión | tabla | 3 | 0 | abre |
+| `index.html?ejemplo=divisor&ir=2d` | Divisor de tensión | tabla | 3 | 1 | **falla**: Transition was aborted because of invalid state. ViewTransition opt-in disabled |
 | `simulador.html?ejemplo=led` | Corriente en un LED | tabla | 5 | 0 | abre |
 | `simulador.html?ejemplo=divider` | Divisor de tensión con el polímetro | tabla | 5 | 0 | abre |
 | `simulador.html?ejemplo=parallel` | Dos LED en paralelo | tabla | 6 | 0 | abre |
@@ -2311,7 +2313,7 @@ Cada fila es una cadena que se ve; las columnas dicen qué le falta.
 | home.html | Diseña, simula y monta circuitos en el navegador. | sí | sí | sí | sí |
 | home.html | Cuatro entornos en una sola web para el esquema, la lógica digital, la simulación y el análisis en alterna. | sí | sí | sí | sí |
 | home.html | Probar con un ejemplo | sí | sí | sí | sí |
-| home.html | f = 1/2πRC | **no** | **no** | — | sí |
+| home.html | V = I·R | **no** | **no** | — | sí |
 | home.html | AI | **no** | **no** | — | sí |
 | home.html | Traductor | sí | sí | sí | sí |
 | home.html | Digital | sí | sí | **no** | sí |
