@@ -69,6 +69,13 @@ export const THEME_ACCENT = {
   neon: '#2FFCB4', pcb: '#E0B04A', light: '#E5484D', sepia: '#B87333',
   ivory: CLAY, workbuddy: '#12C29B', deepseek: '#4D6BFE', japan: '#E8452C'
 };
+/* Cociente de contraste WCAG entre dos colores. */
+function contraste(a, b) {
+  const la = relativeLuminance(a.r, a.g, a.b);
+  const lb = relativeLuminance(b.r, b.g, b.b);
+  return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
+}
+
 export function isCustom(base) { return CUSTOM_THEMES.indexOf(base) >= 0; }
 
 const LABELS = {
@@ -227,7 +234,14 @@ function relativeLuminance(r, g, b) {
    pasa AA como texto; el acento puro se sigue usando en rellenos, bordes
    y halos. La constante sale de medir el peor caso del tema claro:
    vidrio alpha .62 sobre el extremo más oscuro del sustrato. */
-const INK_MAX_LUMINANCE = 0.16;
+/* Tope de luminancia de la tinta de acento en los temas claros. Estaba en
+   0,16 y dejaba pasar tintas a 0,144 que, sobre el fondo teñido de `sepia` o
+   `deepseek`, se quedaban en 3,8:1. El auditor de contraste mide el cociente
+   de verdad; 0,11 es el techo que lo cumple en los seis temas claros. */
+const INK_MAX_LUMINANCE = 0.11;
+/* Suelo de luminancia de la tinta en los temas oscuros: por debajo de esto el
+   acento no se lee sobre los paneles teñidos del propio tema. */
+const INK_MIN_LUMINANCE = 0.5;
 export function accentInk(theme = current) {
   const accent = effectiveAccent(theme);
   const { r, g, b } = hexToRgb(accent);
@@ -238,10 +252,23 @@ export function accentInk(theme = current) {
      muy claro sobre fondo claro). Los rellenos siguen con el elegido. */
   if (theme.base === 'custom') return lum < 0.12 ? '#FFFFFF' : accent;
   if (theme.base === 'custom-light') return lum > 0.27 ? '#111111' : accent;
-  if (!isLightBase(theme.base)) return accent;
+
+  /* La tinta se ajusta por luminancia, no contra el fondo de la página: el
+     fondo más claro es el más fácil de pasar y los paneles teñidos son los que
+     mandan. En los temas oscuros no se ajustaba **nada**, y el acento rojo de
+     `japón` se quedaba en 2,6:1 sobre sus propios paneles; ahora se aclara
+     hasta un suelo de luminancia. */
   let cr = r, cg = g, cb = b;
-  for (let i = 0; i < 32 && relativeLuminance(cr, cg, cb) > INK_MAX_LUMINANCE; i++) {
-    cr *= 0.9; cg *= 0.9; cb *= 0.9;
+  if (isLightBase(theme.base)) {
+    for (let i = 0; i < 32 && relativeLuminance(cr, cg, cb) > INK_MAX_LUMINANCE; i++) {
+      cr *= 0.9; cg *= 0.9; cb *= 0.9;
+    }
+  } else {
+    for (let i = 0; i < 32 && relativeLuminance(cr, cg, cb) < INK_MIN_LUMINANCE; i++) {
+      cr = cr + (255 - cr) * 0.12;
+      cg = cg + (255 - cg) * 0.12;
+      cb = cb + (255 - cb) * 0.12;
+    }
   }
   return rgbToHex(cr, cg, cb);
 }
@@ -272,9 +299,21 @@ export function applyThemeVars() {
      un color propio muy oscuro, el nombre ya no se pierde en el fondo. */
   setRootVar('--head-grad-b', ink);
   setRootVar('--accent-on-dark', relativeLuminance(r, g, b) < 0.12 ? '#FFFFFF' : accent);
-  /* Texto encima del acento (botones rellenos): oscuro sobre un acento
-     claro (el amarillo, el menta, el oro), blanco sobre uno oscuro. */
-  setRootVar('--on-accent', relativeLuminance(r, g, b) > 0.42 ? '#0b1a33' : '#ffffff');
+  /* Texto encima del acento (botones rellenos). Antes se decidía con un
+     umbral de luminancia (0,42) y eso dejaba blancos sobre acentos medios que
+     no llegan a AA: el menta de `workbuddy` daba 2,28:1 y el lila de
+     `midnight`, 2,72:1. Ahora se prueban los dos candidatos y gana el que más
+     contraste da, que es lo único que importa. */
+  /* Cuatro candidatos y gana el de más contraste: con dos, un acento medio
+     dejaba la tinta en 4,44 y no llegaba. El extremo siempre pasa. */
+  const cands = ['#ffffff', '#0b1a33', '#000000', '#101010'];
+  let mejor = cands[0], mejorC = 0;
+  for (const c of cands) {
+    const rgb2 = hexToRgb(c);
+    const cr = contraste({ r, g, b }, rgb2);
+    if (cr > mejorC) { mejorC = cr; mejor = c; }
+  }
+  setRootVar('--on-accent', mejor);
 }
 
 function notify() {

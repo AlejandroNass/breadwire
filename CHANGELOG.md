@@ -20,6 +20,13 @@ sonda** y anotado con la evidencia de ese clic. No es una lista de intenciones:
   (`.bw-mis`) estaba encima del widget de zoom: se veían y no respondían.
   Arreglado en `css/editor.css` (`bottom:92px`). A 375 px el caso sigue abierto:
   ahí la tarjeta tapa el widget entero y hay que decidir qué se pliega.
+- **Contraste AA en los catorce temas.** `tools/audit-contrast.cjs` mide todo
+  el texto que se pinta en los 14 `data-theme` × 11 páginas: de **281 fallos a
+  0**, con 84 cajas declaradas como hueco (texto recortado con degradado o
+  encima de una imagen). Cuatro causas de raíz: el texto sobre el acento elegía
+  blanco por un umbral de luminancia (2,28:1 en `workbuddy`); la tinta del
+  acento no se ajustaba en los temas oscuros; el techo de los claros era alto;
+  y cuatro tokens de estado se quedaban en 4,47.
 - **Siete anchos, cero desbordes.** `tools/t-anchos.cjs` barre 320, 375,
   768, 1024, 1440, 1920 y 640×400 (una ventana de 1280 con el zoom al 200 %)
   por las once páginas: **77 combinaciones, 0 desbordes**. Encontró que la

@@ -47,6 +47,13 @@ Fecha: **29 de octubre de 2026** · Versión **1.0.0-beta.5** · copia de trabaj
 > desbordes**. Encontró dos defectos reales: la cabecera de la portada se salía 19 px a 320 (343 de contenido
 > en 320 de ventana) y la tarjeta de primeros pasos tapaba entero el widget de zoom en el teléfono. El primero
 > se aprieta; el segundo se resuelve retirando el widget por debajo de 640, porque ahí el zoom es el pellizco.
+>
+> **31 oct · V1.08: AA en los catorce temas.** `tools/audit-contrast.cjs` mide todo el texto que se pinta en los
+> 14 `data-theme` × 11 páginas. Primera pasada: **281 fallos**. Hoy: **0**, con 84 cajas declaradas como hueco
+> (texto recortado con degradado o encima de una imagen). Lo que se arregló fueron cuatro causas de raíz, no
+> elementos: el `--on-accent` ahora elige entre cuatro tintas la que más contrasta; la tinta del acento se
+> aclara en los temas oscuros (antes no se tocaba y el rojo de `japón` daba 2,6:1); el techo de luminancia de
+> los claros baja de 0,16 a 0,11; y cuatro tokens de estado se oscurecen lo justo.
 
 **Qué es este documento**: lo que **hay** hoy, medido. Lo que **hay que hacer**
 está en un solo sitio, **`planes/PLAN.md`**, en orden. Los planes 00, 03, 04,

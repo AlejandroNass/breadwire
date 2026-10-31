@@ -48,7 +48,9 @@ const comprobaciones = [
   /* La escala de `docs/DISENO.md`, medida sobre lo que se pinta. */
   { id: 'estilo', nombre: 'Escala de estilo', script: 'audit-style.cjs', args: [] },
   /* V1.06: que las cajas compartan eje. */
-  { id: 'alineacion', nombre: 'Alineación', script: 'audit-align.cjs', args: [] }
+  { id: 'alineacion', nombre: 'Alineación', script: 'audit-align.cjs', args: [] },
+  /* V1.08: AA en los catorce temas. */
+  { id: 'contraste', nombre: 'Contraste', script: 'audit-contrast.cjs', args: [] }
 ];
 
 const resultados = comprobaciones.map(c => ({ ...c, ...corre(c.script, c.args) }));
