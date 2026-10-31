@@ -46,7 +46,9 @@ const comprobaciones = [
   { id: 'strings', nombre: 'I-7 Cadenas', script: 'cover-strings.cjs', args: [] },
   { id: 'templates', nombre: 'I-4 Plantillas', script: 'cover-templates.cjs', args: [] },
   /* La escala de `docs/DISENO.md`, medida sobre lo que se pinta. */
-  { id: 'estilo', nombre: 'Escala de estilo', script: 'audit-style.cjs', args: [] }
+  { id: 'estilo', nombre: 'Escala de estilo', script: 'audit-style.cjs', args: [] },
+  /* V1.06: que las cajas compartan eje. */
+  { id: 'alineacion', nombre: 'Alineación', script: 'audit-align.cjs', args: [] }
 ];
 
 const resultados = comprobaciones.map(c => ({ ...c, ...corre(c.script, c.args) }));

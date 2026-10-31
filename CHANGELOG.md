@@ -20,6 +20,11 @@ sonda** y anotado con la evidencia de ese clic. No es una lista de intenciones:
   (`.bw-mis`) estaba encima del widget de zoom: se veían y no respondían.
   Arreglado en `css/editor.css` (`bottom:92px`). A 375 px el caso sigue abierto:
   ahí la tarjeta tapa el widget entero y hay que decidir qué se pliega.
+- **La alineación también.** `tools/audit-align.cjs` mide lo «casi alineado»:
+  dos cajas apiladas cuyos bordes difieren entre 0,5 y 4 px, y las secciones de
+  primer nivel que no comparten canal. **0 parejas** en las 11 páginas a 1280 y
+  390. Entra en la puerta, y está probado al revés: un desajuste de 2 px a
+  propósito lo caza (14 parejas con `.lnd-sub`, 8 con el `header`).
 - **La escala de estilo se mide sola.** `tools/audit-style.cjs` abre las once
   páginas a 1280 y 390 y juzga el estilo calculado con Typed OM. Primera pasada:
   2 047 elementos fuera y 88 valores distintos. **283 valores impares

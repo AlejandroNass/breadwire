@@ -35,6 +35,12 @@ Fecha: **29 de octubre de 2026** · Versión **1.0.0-beta.5** · copia de trabaj
 > en 13 ficheros y hoy la puerta da **0 fuera de la rejilla**. Lo que la app usa de verdad es una rejilla de
 > 2 px, y eso es lo que quedó escrito en `DISENO.md` §3 — con la deuda contada: **1 175 elementos** en la
 > media escala (6/10/14/20/22) que aún no están en la escala de 4 del documento.
+>
+> **31 oct · V1.06: las cajas comparten eje, y se mide.** `tools/audit-align.cjs` busca lo «casi alineado»
+> —hermanos apilados cuyos bordes difieren entre 0,5 y 4 px, que es el defecto del «a ojo»— y las secciones
+> de primer nivel que no comparten canal. **0 parejas** en las 11 páginas a 1280 y 390. La primera versión
+> daba 482 y casi todas eran una tarjeta dentro de su sección: se afinó hasta que sólo midiera lo que debe.
+> Probado al revés: 2 px de margen en `.lnd-sub` → 14 parejas; 2 px en el `header` → 8.
 
 **Qué es este documento**: lo que **hay** hoy, medido. Lo que **hay que hacer**
 está en un solo sitio, **`planes/PLAN.md`**, en orden. Los planes 00, 03, 04,
