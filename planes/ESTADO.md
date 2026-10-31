@@ -109,6 +109,23 @@ Fecha: **29 de octubre de 2026** · Versión **1.0.0-beta.5** · copia de trabaj
 > capas fijas como si estuvieran en el flujo y tomaba la vuelta al principio por un salto. Corregido eso, **cero saltos**.
 > El auditor entra en `cover-all`: la puerta pasa a **12 comprobaciones**.
 
+> **31 oct · FASE V1 CERRADA.** Las quince tareas de verificación de la interfaz están hechas y la puerta de fase
+> pasó entera: **test completo 110/110 suites · 2 034 comprobaciones · 0 fallos (399 s)**; **100/100 sondas en verde**
+> (1 107 comprobaciones); **`cover-all --strict` con 12 comprobaciones y 7/7 inventarios**; **build** de 203 archivos
+> sin ninguno suelto; y **la URL real** — <https://breadwire-beta.vercel.app> — sirviendo el contenido nuevo
+> (`?v=bw-4b65c7ed696a`, con las claves de i18n de V1.13 dentro). Registro sin rojos, 779 ficheros.
+>
+> Lo que V1 encontró y arregló, por orden: **cuatro botones de zoom tapados** por la tarjeta de primeros pasos; **cinco
+> controles apagados que no decían por qué**; **283 valores de estilo fuera de rejilla** y la escala convertida en
+> comprobación; **la alineación medida** (0 casi-alineados); **77 combinaciones de ancho sin desbordes**; **contraste AA
+> en los 14 temas** (de 281 fallos a 0); **el foco que no se veía** en dos campos y el orden del teclado medido; **el
+> esqueleto de carga que no se anunciaba**; **93 atajos documentados y comprobados** (con `Ctrl+R` del IDE y la `R` del
+> digital arreglados); **las tres lenguas completas** (106 claves nuevas); **el texto que se cortaba en tres idiomas**
+> (22 cortes a 0); y **un solo juego de iconos** (16 trazos fuera de juego, corregidos).
+>
+> Queda **`home.html` sin verificar en foco e iconos** con motivo: la portada la está reescribiendo la otra mano. No se
+> cierra como verificado lo que no se ha podido mirar.
+
 **Qué es este documento**: lo que **hay** hoy, medido. Lo que **hay que hacer**
 está en un solo sitio, **`planes/PLAN.md`**, en orden. Los planes 00, 03, 04,
 06, 07 y 09, el resumen del 27, el reporte del 28 y la verificación del 26 se

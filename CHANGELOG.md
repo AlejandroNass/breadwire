@@ -5,6 +5,19 @@ detallado —qué hace cada entorno, qué está probado, qué falta y qué está
 roto— está en **`planes/ESTADO.md`**; cómo funciona por dentro, en
 `docs/PROYECTO.md`; las reglas para tocar el código, en `AGENTS.md`.
 
+## 31 de octubre de 2026 · fase V1 cerrada: la interfaz, medida
+
+La fase de verificación de la interfaz está terminada: **quince tareas** y la
+puerta entera en verde — 110 suites y 2 034 comprobaciones, **100 sondas**,
+`cover-all --strict` con 12 comprobaciones, build de 203 archivos y el sitio
+publicado sirviendo el contenido nuevo.
+
+Lo que salió de mirar, en orden: cuatro botones de zoom tapados por una tarjeta;
+cinco controles apagados que no decían por qué; 283 valores de estilo fuera de
+rejilla; 22 cortes de texto al traducir; 16 iconos con el trazo de otro juego;
+dos campos sin señal de foco; un esqueleto de carga que no se anunciaba; y 93
+atajos de teclado que existían sin estar escritos en ninguna parte.
+
 ## 31 de octubre de 2026 · los 1 036 controles tienen su prueba
 
 Cada botón, campo y selector de las once páginas está ahora **pulsado por una
