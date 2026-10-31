@@ -135,15 +135,22 @@ function vivo(url) {
           const porId = page.locator('#tabSch');
           if (await porId.count().catch(() => 0)) {
             await porId.click({ timeout: 3000 }).catch(() => {});
-            await page.waitForTimeout(800);
           } else {
             const pestana = page.locator('[data-view], .tab, nav button, .seg button')
               .filter({ hasText: /Schematic|Esquemático|Circuito/i }).first();
             if (await pestana.count().catch(() => 0)) {
               await pestana.click({ timeout: 3000 }).catch(() => {});
-              await page.waitForTimeout(800);
             }
           }
+          /* Se espera a que el esquema **esté dibujado**, no a que pasen
+             800 ms. Con la espera fija, en la puerta —con varias tandas de
+             Chrome detrás— una plantilla salía «sin dibujar» de vez en
+             cuando: 21 de 22. El fallo era de la espera, no de la plantilla. */
+          await page.waitForFunction(() => {
+            const svg = document.querySelector('#svgSch');
+            return !!svg && svg.querySelectorAll('path, rect, circle, line, polyline, text').length > 5;
+          }, null, { timeout: 6000 }).catch(() => {});
+          await page.waitForTimeout(150);
 
           /* 4 · lo que la página DIBUJA. Comparar la tabla guardada con la
              del fichero es comparar algo consigo mismo (applyProject copia
