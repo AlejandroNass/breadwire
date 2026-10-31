@@ -10,7 +10,7 @@ Generado el 2026-10-31.
 
 | Inventario | Unidades | Implementado por |
 | --- | --- | --- |
-| I-1 Ficheros | 769 | `cover-report` + `cover-files` |
+| I-1 Ficheros | 770 | `cover-report` + `cover-files` |
 | I-2 Controles | 314 | `cover-ui` (hoy: sólo HTML) |
 | I-3 Piezas | 129 | `cover-parts` |
 | I-4 Plantillas | 4 | `cover-report` |
@@ -625,6 +625,7 @@ Generado el 2026-10-31.
 | `tools/audit-catalog.cjs` | código | pendiente |  |  |
 | `tools/audit-contrast.cjs` | código | pendiente |  |  |
 | `tools/audit-dist.cjs` | código | pendiente |  |  |
+| `tools/audit-focus.cjs` | código | pendiente |  |  |
 | `tools/audit-integrity.cjs` | código | pendiente |  |  |
 | `tools/audit-pages.cjs` | código | pendiente |  |  |
 | `tools/audit-style.cjs` | código | pendiente |  |  |
@@ -1280,7 +1281,7 @@ no leyendo el HTML: la mitad los crea el JavaScript.
 | home.html | `id:lndSecGo` | Empezar | no | **pendiente** |
 | home.html | `id:btnPlay` | Empezar | sí | t-buttons |
 | home.html | `id:lndTry` | Probar con un ejemplo | sí | t-home |
-| home.html | `id:lndMascot` | 01 11 ×× −− ~~ !! zzZ ♪♫♪ τ = R·C 9.00 1 | sí | t-buttons |
+| home.html | `id:lndMascot` | 01 11 ×× −− ~~ !! zzZ ♪♫♪ V = I·R 9.00 1 | sí | t-buttons |
 | home.html | `id:lndTab-traductor` | Traductor | sí | t-buttons |
 | home.html | `id:lndTab-digital` | Digital | sí | t-buttons |
 | home.html | `id:lndTab-simulador` | Simulador | sí | t-buttons |
@@ -2315,7 +2316,7 @@ Cada fila es una cadena que se ve; las columnas dicen qué le falta.
 | home.html | Diseña, simula y monta circuitos en el navegador. | sí | sí | sí | sí |
 | home.html | Cuatro entornos en una sola web para el esquema, la lógica digital, la simulación y el análisis en alterna. | sí | sí | sí | sí |
 | home.html | Probar con un ejemplo | sí | sí | sí | sí |
-| home.html | f = 1/2πRC | **no** | **no** | — | sí |
+| home.html | V = I·R | **no** | **no** | — | sí |
 | home.html | AI | **no** | **no** | — | sí |
 | home.html | Traductor | sí | sí | sí | sí |
 | home.html | Digital | sí | sí | **no** | sí |
