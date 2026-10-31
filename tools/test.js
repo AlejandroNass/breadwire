@@ -37,6 +37,8 @@ const SUITES = [
   { file: 'design-erc.test.js' },
   /* V2.11: 100 esquemas × 2 ejecuciones, byte a byte. */
   { file: 'determinism.test.js' },
+  /* V2.12: el mando de densidad separa y el cable no empeora frente a v9. */
+  { file: 'density.test.js', slow: true },
   { file: 'catalog-chips.test.js' },
   { file: 'catalog-all.test.js', vm: true },
   { file: 'digital.test.js' },

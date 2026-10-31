@@ -1,0 +1,488 @@
+{
+ "version": "v9",
+ "ref": "3ea10b8",
+ "casos": 60,
+ "nota": "Cable y ancho de la versión anterior del traductor en los 60 casos de V2.12. Generado por tools/make-density-baseline.cjs; no se edita a mano.",
+ "salida": {
+  "led 1x1 0.1": {
+   "longitud": 9,
+   "ancho": 5,
+   "placas": 1,
+   "piezas": 3,
+   "puentes": 1,
+   "problemas": 0
+  },
+  "led 1x1 0.6": {
+   "longitud": 24,
+   "ancho": 20,
+   "placas": 1,
+   "piezas": 3,
+   "puentes": 2,
+   "problemas": 0
+  },
+  "led 1x1 0.95": {
+   "longitud": 33,
+   "ancho": 29,
+   "placas": 1,
+   "piezas": 3,
+   "puentes": 2,
+   "problemas": 0
+  },
+  "led 1x2 0.1": {
+   "longitud": 9,
+   "ancho": 5,
+   "placas": 1,
+   "piezas": 3,
+   "puentes": 1,
+   "problemas": 0
+  },
+  "led 1x2 0.6": {
+   "longitud": 24,
+   "ancho": 20,
+   "placas": 1,
+   "piezas": 3,
+   "puentes": 2,
+   "problemas": 0
+  },
+  "led 1x2 0.95": {
+   "longitud": 33,
+   "ancho": 29,
+   "placas": 1,
+   "piezas": 3,
+   "puentes": 2,
+   "problemas": 0
+  },
+  "led 2x1 0.1": {
+   "longitud": 9,
+   "ancho": 5,
+   "placas": 1,
+   "piezas": 3,
+   "puentes": 1,
+   "problemas": 0
+  },
+  "led 2x1 0.6": {
+   "longitud": 24,
+   "ancho": 20,
+   "placas": 1,
+   "piezas": 3,
+   "puentes": 2,
+   "problemas": 0
+  },
+  "led 2x1 0.95": {
+   "longitud": 33,
+   "ancho": 29,
+   "placas": 1,
+   "piezas": 3,
+   "puentes": 2,
+   "problemas": 0
+  },
+  "led 2x2 0.1": {
+   "longitud": 9,
+   "ancho": 5,
+   "placas": 1,
+   "piezas": 3,
+   "puentes": 1,
+   "problemas": 0
+  },
+  "led 2x2 0.6": {
+   "longitud": 24,
+   "ancho": 20,
+   "placas": 1,
+   "piezas": 3,
+   "puentes": 2,
+   "problemas": 0
+  },
+  "led 2x2 0.95": {
+   "longitud": 33,
+   "ancho": 29,
+   "placas": 1,
+   "piezas": 3,
+   "puentes": 2,
+   "problemas": 0
+  },
+  "led 3x3 0.1": {
+   "longitud": 9,
+   "ancho": 5,
+   "placas": 1,
+   "piezas": 3,
+   "puentes": 1,
+   "problemas": 0
+  },
+  "led 3x3 0.6": {
+   "longitud": 24,
+   "ancho": 20,
+   "placas": 1,
+   "piezas": 3,
+   "puentes": 2,
+   "problemas": 0
+  },
+  "led 3x3 0.95": {
+   "longitud": 33,
+   "ancho": 29,
+   "placas": 1,
+   "piezas": 3,
+   "puentes": 2,
+   "problemas": 0
+  },
+  "divider 1x1 0.1": {
+   "longitud": 43,
+   "ancho": 5,
+   "placas": 1,
+   "piezas": 3,
+   "puentes": 3,
+   "problemas": 0
+  },
+  "divider 1x1 0.6": {
+   "longitud": 34,
+   "ancho": 20,
+   "placas": 1,
+   "piezas": 3,
+   "puentes": 3,
+   "problemas": 0
+  },
+  "divider 1x1 0.95": {
+   "longitud": 46,
+   "ancho": 30,
+   "placas": 1,
+   "piezas": 3,
+   "puentes": 3,
+   "problemas": 0
+  },
+  "divider 1x2 0.1": {
+   "longitud": 43,
+   "ancho": 5,
+   "placas": 1,
+   "piezas": 3,
+   "puentes": 3,
+   "problemas": 0
+  },
+  "divider 1x2 0.6": {
+   "longitud": 34,
+   "ancho": 20,
+   "placas": 1,
+   "piezas": 3,
+   "puentes": 3,
+   "problemas": 0
+  },
+  "divider 1x2 0.95": {
+   "longitud": 44,
+   "ancho": 30,
+   "placas": 1,
+   "piezas": 3,
+   "puentes": 3,
+   "problemas": 0
+  },
+  "divider 2x1 0.1": {
+   "longitud": 43,
+   "ancho": 5,
+   "placas": 1,
+   "piezas": 3,
+   "puentes": 3,
+   "problemas": 0
+  },
+  "divider 2x1 0.6": {
+   "longitud": 34,
+   "ancho": 20,
+   "placas": 1,
+   "piezas": 3,
+   "puentes": 3,
+   "problemas": 0
+  },
+  "divider 2x1 0.95": {
+   "longitud": 46,
+   "ancho": 30,
+   "placas": 1,
+   "piezas": 3,
+   "puentes": 3,
+   "problemas": 0
+  },
+  "divider 2x2 0.1": {
+   "longitud": 43,
+   "ancho": 5,
+   "placas": 1,
+   "piezas": 3,
+   "puentes": 3,
+   "problemas": 0
+  },
+  "divider 2x2 0.6": {
+   "longitud": 34,
+   "ancho": 20,
+   "placas": 1,
+   "piezas": 3,
+   "puentes": 3,
+   "problemas": 0
+  },
+  "divider 2x2 0.95": {
+   "longitud": 44,
+   "ancho": 30,
+   "placas": 1,
+   "piezas": 3,
+   "puentes": 3,
+   "problemas": 0
+  },
+  "divider 3x3 0.1": {
+   "longitud": 43,
+   "ancho": 5,
+   "placas": 1,
+   "piezas": 3,
+   "puentes": 3,
+   "problemas": 0
+  },
+  "divider 3x3 0.6": {
+   "longitud": 34,
+   "ancho": 20,
+   "placas": 1,
+   "piezas": 3,
+   "puentes": 3,
+   "problemas": 0
+  },
+  "divider 3x3 0.95": {
+   "longitud": 44,
+   "ancho": 30,
+   "placas": 1,
+   "piezas": 3,
+   "puentes": 3,
+   "problemas": 0
+  },
+  "esquema1 1x1 0.1": {
+   "longitud": 57,
+   "ancho": 7,
+   "placas": 1,
+   "piezas": 12,
+   "puentes": 11,
+   "problemas": 0
+  },
+  "esquema1 1x1 0.6": {
+   "longitud": 53,
+   "ancho": 21,
+   "placas": 1,
+   "piezas": 12,
+   "puentes": 12,
+   "problemas": 0
+  },
+  "esquema1 1x1 0.95": {
+   "longitud": 46,
+   "ancho": 30,
+   "placas": 1,
+   "piezas": 12,
+   "puentes": 10,
+   "problemas": 0
+  },
+  "esquema1 1x2 0.1": {
+   "longitud": 57,
+   "ancho": 7,
+   "placas": 1,
+   "piezas": 12,
+   "puentes": 11,
+   "problemas": 0
+  },
+  "esquema1 1x2 0.6": {
+   "longitud": 53,
+   "ancho": 21,
+   "placas": 1,
+   "piezas": 12,
+   "puentes": 12,
+   "problemas": 0
+  },
+  "esquema1 1x2 0.95": {
+   "longitud": 50,
+   "ancho": 30,
+   "placas": 1,
+   "piezas": 12,
+   "puentes": 10,
+   "problemas": 0
+  },
+  "esquema1 2x1 0.1": {
+   "longitud": 57,
+   "ancho": 7,
+   "placas": 1,
+   "piezas": 12,
+   "puentes": 11,
+   "problemas": 0
+  },
+  "esquema1 2x1 0.6": {
+   "longitud": 53,
+   "ancho": 21,
+   "placas": 1,
+   "piezas": 12,
+   "puentes": 12,
+   "problemas": 0
+  },
+  "esquema1 2x1 0.95": {
+   "longitud": 49,
+   "ancho": 30,
+   "placas": 1,
+   "piezas": 12,
+   "puentes": 12,
+   "problemas": 0
+  },
+  "esquema1 2x2 0.1": {
+   "longitud": 57,
+   "ancho": 7,
+   "placas": 1,
+   "piezas": 12,
+   "puentes": 11,
+   "problemas": 0
+  },
+  "esquema1 2x2 0.6": {
+   "longitud": 53,
+   "ancho": 21,
+   "placas": 1,
+   "piezas": 12,
+   "puentes": 12,
+   "problemas": 0
+  },
+  "esquema1 2x2 0.95": {
+   "longitud": 50,
+   "ancho": 30,
+   "placas": 1,
+   "piezas": 12,
+   "puentes": 10,
+   "problemas": 0
+  },
+  "esquema1 3x3 0.1": {
+   "longitud": 57,
+   "ancho": 7,
+   "placas": 1,
+   "piezas": 12,
+   "puentes": 11,
+   "problemas": 0
+  },
+  "esquema1 3x3 0.6": {
+   "longitud": 53,
+   "ancho": 21,
+   "placas": 1,
+   "piezas": 12,
+   "puentes": 12,
+   "problemas": 0
+  },
+  "esquema1 3x3 0.95": {
+   "longitud": 50,
+   "ancho": 30,
+   "placas": 1,
+   "piezas": 12,
+   "puentes": 10,
+   "problemas": 0
+  },
+  "phaseMeter 1x2 0.1": {
+   "longitud": 637,
+   "ancho": 30,
+   "placas": 2,
+   "piezas": 42,
+   "puentes": 54,
+   "problemas": 0
+  },
+  "phaseMeter 1x2 0.4": {
+   "longitud": 695,
+   "ancho": 30,
+   "placas": 2,
+   "piezas": 42,
+   "puentes": 54,
+   "problemas": 0
+  },
+  "phaseMeter 1x2 0.6": {
+   "longitud": 713,
+   "ancho": 30,
+   "placas": 2,
+   "piezas": 42,
+   "puentes": 54,
+   "problemas": 0
+  },
+  "phaseMeter 1x2 0.8": {
+   "longitud": 744,
+   "ancho": 30,
+   "placas": 2,
+   "piezas": 42,
+   "puentes": 54,
+   "problemas": 0
+  },
+  "phaseMeter 1x2 0.95": {
+   "longitud": 683,
+   "ancho": 30,
+   "placas": 2,
+   "piezas": 42,
+   "puentes": 54,
+   "problemas": 0
+  },
+  "phaseMeter 2x1 0.1": {
+   "longitud": 589,
+   "ancho": 30,
+   "placas": 2,
+   "piezas": 42,
+   "puentes": 54,
+   "problemas": 0
+  },
+  "phaseMeter 2x1 0.4": {
+   "longitud": 589,
+   "ancho": 30,
+   "placas": 2,
+   "piezas": 42,
+   "puentes": 54,
+   "problemas": 0
+  },
+  "phaseMeter 2x1 0.6": {
+   "longitud": 589,
+   "ancho": 30,
+   "placas": 2,
+   "piezas": 42,
+   "puentes": 54,
+   "problemas": 0
+  },
+  "phaseMeter 2x1 0.8": {
+   "longitud": 589,
+   "ancho": 30,
+   "placas": 2,
+   "piezas": 42,
+   "puentes": 54,
+   "problemas": 0
+  },
+  "phaseMeter 2x1 0.95": {
+   "longitud": 589,
+   "ancho": 30,
+   "placas": 2,
+   "piezas": 42,
+   "puentes": 54,
+   "problemas": 0
+  },
+  "phaseMeter 2x2 0.1": {
+   "longitud": 659,
+   "ancho": 30,
+   "placas": 3,
+   "piezas": 42,
+   "puentes": 54,
+   "problemas": 0
+  },
+  "phaseMeter 2x2 0.4": {
+   "longitud": 638,
+   "ancho": 30,
+   "placas": 3,
+   "piezas": 42,
+   "puentes": 55,
+   "problemas": 0
+  },
+  "phaseMeter 2x2 0.6": {
+   "longitud": 692,
+   "ancho": 30,
+   "placas": 3,
+   "piezas": 42,
+   "puentes": 55,
+   "problemas": 0
+  },
+  "phaseMeter 2x2 0.8": {
+   "longitud": 611,
+   "ancho": 30,
+   "placas": 3,
+   "piezas": 42,
+   "puentes": 54,
+   "problemas": 0
+  },
+  "phaseMeter 2x2 0.95": {
+   "longitud": 615,
+   "ancho": 30,
+   "placas": 3,
+   "piezas": 42,
+   "puentes": 54,
+   "problemas": 0
+  }
+ }
+}

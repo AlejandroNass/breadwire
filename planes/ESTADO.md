@@ -184,6 +184,16 @@ Fecha: **29 de octubre de 2026** · Versión **1.0.0-beta.5** · copia de trabaj
 > **31 oct · V2.11 cerrada: el traductor es determinista, y se prueba.** 100 esquemas × 2 ejecuciones, **201 comprobaciones**, byte a
 > byte. La tercera ejecución va **después de traducir otro circuito en medio**, que es donde se ven las fugas de estado. Los esquemas salen de un
 > **generador con semilla**, así que un fallo se puede reproducir, y se comprueba que **los 100 montan algo**: comparar dos vacíos no prueba nada.
+>
+> **31 oct · V2.12 cerrada: el mando separa y el cable no empeora.** `tests/density.test.js` mide los 60 casos contra v9.
+> **17 de los 18 grupos** (circuito × disposición) abren de 5–7 a 29–30 columnas al subir el mando; el que no —el
+> medidor de desfase en 2 × 1— está **ya lleno al 10 %** (30 + 30 columnas de 30), y eso se comprueba contra
+> `balance.targets`, no se apunta a mano. Medir «cuánto ocupa el montaje» con la **suma** de las placas y no con el
+> máximo fue lo que sacó a la luz que el medidor en 1 × 2 **sí** separa (13 → 30) aunque su primera placa esté llena y
+> tapara a la segunda. Cable: **11 366 → 11 318 (−0,42 %)**; 9 casos mejoran, 46 igual y **5 empeoran 11 unidades
+> (1,9 %)** —el medidor en 2 × 1, donde el optimizador cambió cable por 6 solapes menos—: están declarados con su tope
+> y la prueba se pone roja si aparece uno nuevo o si el declarado crece. La versión anterior se congela con
+> `tools/make-density-baseline.cjs`, que saca `translator.js` de `3ea10b8` y lo ejecuta igual.
 
 **Qué es este documento**: lo que **hay** hoy, medido. Lo que **hay que hacer**
 está en un solo sitio, **`planes/PLAN.md`**, en orden. Los planes 00, 03, 04,
