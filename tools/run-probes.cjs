@@ -157,6 +157,8 @@ const PROBES = [
   /* Pulsa uno a uno los controles que ninguna otra sonda toca: es lenta a
      propósito (cada clic se hace sobre una página limpia). */
   { file: 't-ui-vivo.cjs', timeout: 900 },
+  /* V1.07: siete anchos (320…1920 y zoom 200 %) por las once páginas. */
+  { file: 't-anchos.cjs', timeout: 900 },
   { file: 't-555.cjs' },
 
   /* `t-all-chips.cjs` **no** está en la tabla a propósito: no comprueba nada

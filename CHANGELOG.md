@@ -20,6 +20,12 @@ sonda** y anotado con la evidencia de ese clic. No es una lista de intenciones:
   (`.bw-mis`) estaba encima del widget de zoom: se veían y no respondían.
   Arreglado en `css/editor.css` (`bottom:92px`). A 375 px el caso sigue abierto:
   ahí la tarjeta tapa el widget entero y hay que decidir qué se pliega.
+- **Siete anchos, cero desbordes.** `tools/t-anchos.cjs` barre 320, 375,
+  768, 1024, 1440, 1920 y 640×400 (una ventana de 1280 con el zoom al 200 %)
+  por las once páginas: **77 combinaciones, 0 desbordes**. Encontró que la
+  cabecera de la portada se salía 19 px a 320 —ahora se aprieta el canal por
+  debajo de 360— y que la tarjeta de primeros pasos tapaba el widget de zoom en
+  el teléfono: ahí se retira el widget y queda el pellizco.
 - **La alineación también.** `tools/audit-align.cjs` mide lo «casi alineado»:
   dos cajas apiladas cuyos bordes difieren entre 0,5 y 4 px, y las secciones de
   primer nivel que no comparten canal. **0 parejas** en las 11 páginas a 1280 y

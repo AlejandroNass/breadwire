@@ -41,6 +41,12 @@ Fecha: **29 de octubre de 2026** · Versión **1.0.0-beta.5** · copia de trabaj
 > de primer nivel que no comparten canal. **0 parejas** en las 11 páginas a 1280 y 390. La primera versión
 > daba 482 y casi todas eran una tarjeta dentro de su sección: se afinó hasta que sólo midiera lo que debe.
 > Probado al revés: 2 px de margen en `.lnd-sub` → 14 parejas; 2 px en el `header` → 8.
+>
+> **31 oct · V1.07: siete anchos, cero desbordes.** `tools/t-anchos.cjs` barre 320, 375, 768, 1024, 1440,
+> 1920 y 640×400 —una ventana de 1280 con el zoom al 200 %— por las once páginas: **77 combinaciones, 0
+> desbordes**. Encontró dos defectos reales: la cabecera de la portada se salía 19 px a 320 (343 de contenido
+> en 320 de ventana) y la tarjeta de primeros pasos tapaba entero el widget de zoom en el teléfono. El primero
+> se aprieta; el segundo se resuelve retirando el widget por debajo de 640, porque ahí el zoom es el pellizco.
 
 **Qué es este documento**: lo que **hay** hoy, medido. Lo que **hay que hacer**
 está en un solo sitio, **`planes/PLAN.md`**, en orden. Los planes 00, 03, 04,

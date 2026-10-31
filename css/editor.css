@@ -427,5 +427,12 @@ html .vbadge.bad{animation:bwBadgePulse 1.8s ease-in-out infinite}
 }
 .bw-mis-go:hover{filter:brightness(1.08)}
 @media (max-width:640px){
-  .bw-mis{left:10px;right:10px;bottom:10px;width:auto}
+  .bw-mis{left:10px;right:10px;bottom:10px;width:auto;max-height:46vh;overflow:auto}
+
+  /* En el teléfono, la tarjeta va a ancho completo abajo y el widget de zoom
+     vive justo ahí: lo tapaba **entero** (cuatro botones y el nivel). Un
+     control tapado por otro control es peor que no tenerlo, y en una pantalla
+     táctil el zoom se hace con dos dedos —`t-mobile` lo comprueba con eventos
+     de toque de verdad—. Se retira el widget y se queda el gesto. */
+  html #zoomWidget{display:none}
 }

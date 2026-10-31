@@ -1853,3 +1853,13 @@ html.lnd-hero-off .lnd-mascot.docked .mc-eyes-a{animation-play-state:running}
 /* En el móvil, la mascota aparcada es más pequeña y deja ver el texto. */
 @media (max-width:620px){.lnd-stage-wrap .lnd-mascot.docked{width:46px;height:46px;opacity:.85}}
 .lnd-tile-data{text-wrap:balance}
+
+/* A 320 px la cabecera no cabe: marca (127) + tres iconos (128) + tuerca (40),
+   más dos huecos de 12 y 24 de canal, son 343 en una ventana de 320, así que la
+   tuerca se salía 19 px y la página entera ganaba scroll horizontal. Se aprieta
+   el canal, el hueco y el nombre; los iconos se quedan en 38 px, que es el
+   mínimo para el dedo. */
+@media (max-width:360px){
+  .lnd-head{padding:10px 8px;gap:6px}
+  html[data-theme] .lnd-head .lnd-name{font-size:16px}
+}
