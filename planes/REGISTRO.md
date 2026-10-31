@@ -10,12 +10,12 @@ Generado el 2026-10-31.
 
 | Inventario | Unidades | Implementado por |
 | --- | --- | --- |
-| I-1 Ficheros | 776 | `cover-report` + `cover-files` |
+| I-1 Ficheros | 777 | `cover-report` + `cover-files` |
 | I-2 Controles | 314 | `cover-ui` (hoy: sólo HTML) |
 | I-3 Piezas | 129 | `cover-parts` |
 | I-4 Plantillas | 4 | `cover-report` |
 | I-5 Suites | 110 | `cover-report` |
-| I-6 Sondas | 103 | `cover-report` |
+| I-6 Sondas | 104 | `cover-report` |
 | I-7 Cadenas | — | `cover-strings` (sin escribir) |
 
 ## I-1 · Ficheros
@@ -730,6 +730,7 @@ Generado el 2026-10-31.
 | `tools/t-head.cjs` | código | pendiente |  |  |
 | `tools/t-home.cjs` | código | pendiente |  |  |
 | `tools/t-i18n-scan.cjs` | código | pendiente |  |  |
+| `tools/t-i18n.cjs` | código | pendiente |  |  |
 | `tools/t-keys.cjs` | código | pendiente |  |  |
 | `tools/t-lab-drives.cjs` | código | pendiente |  |  |
 | `tools/t-lab-save.cjs` | código | pendiente |  |  |
@@ -975,6 +976,7 @@ Generado el 2026-10-31.
 | `tools/t-head.cjs` | pendiente |  |  |
 | `tools/t-home.cjs` | pendiente |  |  |
 | `tools/t-i18n-scan.cjs` | pendiente |  |  |
+| `tools/t-i18n.cjs` | pendiente |  |  |
 | `tools/t-keys.cjs` | pendiente |  |  |
 | `tools/t-lab-drives.cjs` | pendiente |  |  |
 | `tools/t-lab-save.cjs` | pendiente |  |  |
@@ -3428,35 +3430,35 @@ Cada fila es una cadena que se ve; las columnas dicen qué le falta.
 | simulador.html | Tensión continua | sí | sí | sí | sí |
 | simulador.html | Fuente de corriente | sí | sí | sí | sí |
 | simulador.html | Corriente fija | sí | sí | sí | sí |
-| simulador.html | Generador de funciones | sí | sí | sí | **no** |
-| simulador.html | Seno, cuadrada o triangular | sí | sí | sí | **no** |
+| simulador.html | Generador de funciones | sí | sí | sí | sí |
+| simulador.html | Seno, cuadrada o triangular | sí | sí | sí | sí |
 | simulador.html | Pasivos | sí | sí | sí | sí |
 | simulador.html | Resistencia | sí | sí | sí | sí |
 | simulador.html | Ley de Ohm | sí | sí | sí | sí |
 | simulador.html | Condensador | sí | sí | sí | sí |
 | simulador.html | Se carga y se descarga | sí | sí | sí | sí |
 | simulador.html | Bobina | sí | sí | sí | sí |
-| simulador.html | Se opone a los cambios de corriente | sí | sí | sí | **no** |
+| simulador.html | Se opone a los cambios de corriente | sí | sí | sí | sí |
 | simulador.html | Semiconductores | sí | sí | sí | sí |
 | simulador.html | Diodo | sí | sí | sí | sí |
 | simulador.html | 0,7 V en directa | sí | sí | sí | sí |
 | simulador.html | LED | sí | sí | **no** | sí |
-| simulador.html | Se enciende con la corriente | sí | sí | sí | **no** |
+| simulador.html | Se enciende con la corriente | sí | sí | sí | sí |
 | simulador.html | Integrados | sí | sí | sí | sí |
 | simulador.html | Temporizador 555 | sí | sí | sí | sí |
-| simulador.html | Onda cuadrada con R1, R2 y C | sí | sí | sí | **no** |
+| simulador.html | Onda cuadrada con R1, R2 y C | sí | sí | sí | sí |
 | simulador.html | Conexión | sí | sí | sí | sí |
 | simulador.html | Interruptor | sí | sí | sí | sí |
-| simulador.html | Doble clic para abrir/cerrar | sí | sí | sí | **no** |
+| simulador.html | Doble clic para abrir/cerrar | sí | sí | sí | sí |
 | simulador.html | Tierra | sí | sí | sí | sí |
 | simulador.html | Nodo de referencia (0 V) | sí | sí | sí | sí |
 | simulador.html | Instrumentos | sí | sí | sí | sí |
 | simulador.html | Polímetro | sí | sí | sí | sí |
-| simulador.html | Mide tensión, corriente o resistencia | sí | sí | sí | **no** |
-| simulador.html | GND | sí | sí | **no** | **no** |
-| simulador.html | -7.41 mA | **no** | **no** | — | **no** |
-| simulador.html | 7.41 V · 7.41 mA | **no** | **no** | — | **no** |
-| simulador.html | 1.59 V · 7.41 mA | **no** | **no** | — | **no** |
+| simulador.html | Mide tensión, corriente o resistencia | sí | sí | sí | sí |
+| simulador.html | GND | sí | sí | **no** | sí |
+| simulador.html | -7.41 mA | **no** | **no** | — | sí |
+| simulador.html | 7.41 V · 7.41 mA | **no** | **no** | — | sí |
+| simulador.html | 1.59 V · 7.41 mA | **no** | **no** | — | sí |
 | simulador.html | Componente | sí | sí | sí | sí |
 | simulador.html | Selecciona un componente para ver y cambiar sus valores. | sí | sí | sí | sí |
 | simulador.html | Resuelto en 6 iteraciones · 3 nodos | sí | sí | sí | sí |
@@ -4072,12 +4074,12 @@ Cada fila es una cadena que se ve; las columnas dicen qué le falta.
 | circuitos.html | Fuentes de alterna | sí | sí | sí | sí |
 | circuitos.html | Fuente de tensión CA | sí | sí | sí | sí |
 | circuitos.html | Fasor: magnitud y fase | sí | sí | sí | sí |
-| circuitos.html | Fuente de corriente CA | sí | sí | sí | **no** |
+| circuitos.html | Fuente de corriente CA | sí | sí | sí | sí |
 | circuitos.html | Fasor de corriente | sí | sí | sí | sí |
 | circuitos.html | Fuentes de continua | sí | sí | sí | sí |
 | circuitos.html | Fuente de tensión CC | sí | sí | sí | sí |
 | circuitos.html | Tensión fija | sí | sí | sí | sí |
-| circuitos.html | Fuente de corriente CC | sí | sí | sí | **no** |
+| circuitos.html | Fuente de corriente CC | sí | sí | sí | sí |
 | circuitos.html | Corriente fija | sí | sí | sí | sí |
 | circuitos.html | Elementos | sí | sí | sí | sí |
 | circuitos.html | Resistencia | sí | sí | sí | sí |
@@ -4090,15 +4092,15 @@ Cada fila es una cadena que se ve; las columnas dicen qué le falta.
 | circuitos.html | Z = R + jX | sí | sí | **no** | sí |
 | circuitos.html | Conexión | sí | sí | sí | sí |
 | circuitos.html | Interruptor | sí | sí | sí | sí |
-| circuitos.html | Doble clic para abrir/cerrar | sí | sí | sí | **no** |
+| circuitos.html | Doble clic para abrir/cerrar | sí | sí | sí | sí |
 | circuitos.html | Tierra | sí | sí | sí | sí |
 | circuitos.html | Nodo de referencia (0 V) | sí | sí | sí | sí |
-| circuitos.html | 120 V ∠ 0° | **no** | **no** | — | **no** |
-| circuitos.html | 10.5 A ∠ −29.2° | **no** | **no** | — | **no** |
-| circuitos.html | 105 V ∠ −29.2° | **no** | **no** | — | **no** |
-| circuitos.html | 197 V ∠ 60.8° | **no** | **no** | — | **no** |
-| circuitos.html | 139 V ∠ −119° | **no** | **no** | — | **no** |
-| circuitos.html | GND | sí | sí | **no** | **no** |
+| circuitos.html | 120 V ∠ 0° | **no** | **no** | — | sí |
+| circuitos.html | 10.5 A ∠ −29.2° | **no** | **no** | — | sí |
+| circuitos.html | 105 V ∠ −29.2° | **no** | **no** | — | sí |
+| circuitos.html | 197 V ∠ 60.8° | **no** | **no** | — | sí |
+| circuitos.html | 139 V ∠ −119° | **no** | **no** | — | sí |
+| circuitos.html | GND | sí | sí | **no** | sí |
 | circuitos.html | Tensiones | sí | sí | sí | sí |
 | circuitos.html | Corrientes | sí | sí | sí | sí |
 | circuitos.html | Cada flecha es un fasor: su largo es la magnitud y su giro, la fase. Pulsa una pieza en el esquemático para ver sus ondas. | sí | sí | sí | sí |
@@ -4144,7 +4146,7 @@ Cada fila es una cadena que se ve; las columnas dicen qué le falta.
 | circuitos.html | \|S\| | **no** | **no** | — | sí |
 | circuitos.html | 1.257 kVA | **no** | **no** | — | sí |
 | circuitos.html | fp total | sí | sí | sí | sí |
-| circuitos.html | 0.873 en atraso (inductivo) | **no** | **no** | — | **no** |
+| circuitos.html | 0.873 en atraso (inductivo) | **no** | **no** | — | sí |
 | circuitos.html | ✓ Se cumple el balance: lo que entregan las fuentes es lo que absorben los demás. | sí | sí | sí | sí |
 | circuitos.html | pulsa uno: Thévenin | sí | sí | sí | sí |
 | circuitos.html | 58.53 V ∠ 60.81° | **no** | **no** | — | sí |
