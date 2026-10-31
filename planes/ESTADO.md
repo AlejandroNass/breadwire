@@ -163,6 +163,12 @@ Fecha: **29 de octubre de 2026** · Versión **1.0.0-beta.5** · copia de trabaj
 > resistencia de 4 a 3, el golden se pone en rojo y dice cuál y qué se movió —«phaseMeter 2x2 0.95 — puentes 54 → 57 · longitud
 > 615 → 765»—. Un golden que no se prueba nunca no se sabe si vigila.
 
+> **31 oct · V2.09 no empezada, y por qué.** No pide comprobar lo que hay: pide **construir un segundo traductor** (fuerza bruta) para
+> contrastar el real contra él en 500 esquemas. Son varios cientos de líneas nuevas —colocador exhaustivo, ruteo por red, formato de puente
+> que `verify()` acepte— más un generador de netlists. Empezarla y dejarla a medias sería peor: un diferencial que no monta nada no
+> contrasta nada. Lo que cubre hoy ese riesgo es parcial: `invariants.test.js` mira el resultado por su cuenta y el golden congela 60
+> montajes, pero **ninguno es un oráculo independiente**, que es justo lo que falta.
+
 **Qué es este documento**: lo que **hay** hoy, medido. Lo que **hay que hacer**
 está en un solo sitio, **`planes/PLAN.md`**, en orden. Los planes 00, 03, 04,
 06, 07 y 09, el resumen del 27, el reporte del 28 y la verificación del 26 se
