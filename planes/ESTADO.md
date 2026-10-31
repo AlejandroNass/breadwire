@@ -138,6 +138,13 @@ Fecha: **29 de octubre de 2026** · Versión **1.0.0-beta.5** · copia de trabaj
 > aprobado. Los dos transistores tienen las mismas patas en otro orden —TO-92 E-B-C y C-B-E— y el potenciómetro
 > numera 1-2-3 en la hoja y A-W-B en la app; las dos cosas se dicen en vez de taparse con una comparación laxa.
 
+> **31 oct · V2.03 en curso, y lo que se midió.** El plan dice que la resistencia ya se dibuja «en zigzag» (IEEE 315).
+> **No**: se dibuja como **rectángulo**, que es IEC 60617. Y no hay una tabla de símbolos sino **dos** —
+> `js/editor/components.js` (34 tipos) y `js/sim/symbols.js` (14, con `box` repetido cuatro veces en el literal)—,
+> con sólo **8** nombres en común y los mismos símbolos llamados de otra forma (`vsource_ac`/`vac`, `gnd`/`ground`).
+> Falta el módulo único que importen los tres entornos y el zigzag. La prueba que lo mediría se escribió, se midió con
+> ella y **no se dejó en rojo**: su lector de la segunda tabla no era fiable y un rojo por eso no verifica nada.
+
 **Qué es este documento**: lo que **hay** hoy, medido. Lo que **hay que hacer**
 está en un solo sitio, **`planes/PLAN.md`**, en orden. Los planes 00, 03, 04,
 06, 07 y 09, el resumen del 27, el reporte del 28 y la verificación del 26 se
