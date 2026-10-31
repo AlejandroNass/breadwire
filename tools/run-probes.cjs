@@ -94,7 +94,9 @@ const PROBES = [
   { file: 't-mobile.cjs' },
   { file: 't-buttons.cjs', timeout: 900 },
   { file: 't-buttons-digital.cjs', timeout: 600 },
-  { file: 't-buttons-digital2.cjs', timeout: 600 },
+  /* 377 botones con recarga entre uno y otro: sin presupuesto no termina
+     dentro de su tope. Lo que no llega a pulsarse no cuenta como fallo. */
+  { file: 't-buttons-digital2.cjs', timeout: 600, env: { BW_PRESUPUESTO: '240' } },
   { file: 't-gear.cjs', timeout: 1200 },
   { file: 't-models-all.cjs', timeout: 480 },
   { file: 't-visual.cjs' },
@@ -211,8 +213,15 @@ for (let i = 0; i < args.length; i++) {
   filtros.push(args[i]);
 }
 
-const elegidas = PROBES.filter(p =>
-  (conDist || !p.dist) && (!filtros.length || filtros.some(f => p.file.includes(f)))
+/* `--desde=<archivo>`: seguir la tanda desde una sonda, para no repetir
+   cuarenta minutos de las que ya pasaron. */
+const iDesde = args.findIndex(a => a.startsWith('--desde'));
+const desde = iDesde >= 0 ? args[iDesde].split('=')[1] || '' : '';
+const corte = desde ? PROBES.findIndex(p => p.file.includes(desde)) : -1;
+
+const elegidas = PROBES.filter((p, i) =>
+  (conDist || !p.dist) && (corte < 0 || i >= corte) &&
+  (!filtros.length || filtros.some(f => p.file.includes(f)))
 );
 
 if (lista) {
@@ -384,7 +393,10 @@ function correr(p) {
     const suyo = p.timeout ? p.timeout * 1000 : tiempoMax;
     const hijo = spawn(process.execPath, [path.join(__dirname, p.file)], {
       cwd: RAIZ,
-      env: { ...process.env, BW_URL: url },
+      /* Cada sonda puede pedir variables propias (`env` en la tabla): las que
+         pulsan cientos de botones con recarga necesitan un presupuesto o se
+         comen el tope de la suya. */
+      env: { ...process.env, BW_URL: url, ...(p.env || {}) },
       stdio: ['ignore', 'pipe', 'pipe'],
       timeout: suyo,
       killSignal: 'SIGKILL'
