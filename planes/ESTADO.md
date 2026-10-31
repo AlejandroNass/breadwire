@@ -126,6 +126,12 @@ Fecha: **29 de octubre de 2026** · Versión **1.0.0-beta.5** · copia de trabaj
 > Queda **`home.html` sin verificar en foco e iconos** con motivo: la portada la está reescribiendo la otra mano. No se
 > cierra como verificado lo que no se ha podido mirar.
 
+> **31 oct · V2.01: cada pieza dice de qué hoja sale.** `docs/FUENTES.md` con las **16 piezas** del catálogo y
+> `tools/t-fuentes.cjs` comparando lista y catálogo (en la puerta: 13 comprobaciones). **12 con hoja del
+> fabricante** y **4 declaradas sin hoja** con su motivo —la resistencia genérica, y SG90, HC-SR04 y DHT11, que no
+> tienen PDF del fabricante—. Con `--red`: 10 de 12 URLs responden 200 y 2 dan 403 al robot (onsemi). La
+> **revisión** queda `sin leer` a propósito: no hay extractor de PDF en el equipo y no se inventa.
+
 **Qué es este documento**: lo que **hay** hoy, medido. Lo que **hay que hacer**
 está en un solo sitio, **`planes/PLAN.md`**, en orden. Los planes 00, 03, 04,
 06, 07 y 09, el resumen del 27, el reporte del 28 y la verificación del 26 se

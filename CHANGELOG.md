@@ -5,6 +5,14 @@ detallado —qué hace cada entorno, qué está probado, qué falta y qué está
 roto— está en **`planes/ESTADO.md`**; cómo funciona por dentro, en
 `docs/PROYECTO.md`; las reglas para tocar el código, en `AGENTS.md`.
 
+## 31 de octubre de 2026 · V2.01: cada pieza dice de qué hoja sale
+
+`docs/FUENTES.md` con las 16 piezas del catálogo: fabricante, documento,
+fecha de comprobación y URL. **12 tienen hoja del fabricante**; **4 la declaran
+sin hoja con su motivo** (la resistencia genérica, y SG90, HC-SR04 y DHT11, que
+no publican PDF). `tools/t-fuentes.cjs` compara la lista con el catálogo y entra
+en la puerta; con `--red` pide cada URL: 10 responden 200 y 2 dan 403 al robot.
+
 ## 31 de octubre de 2026 · fase V1 cerrada: la interfaz, medida
 
 La fase de verificación de la interfaz está terminada: **quince tareas** y la

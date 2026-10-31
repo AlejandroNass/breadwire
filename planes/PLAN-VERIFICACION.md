@@ -725,7 +725,7 @@ Para **cada** pieza, seis comprobaciones. Ninguna se salta:
 
 | # | Qué se comprueba | Cómo | Hecho cuando |
 | --- | --- | --- | --- |
-| V2.01 | **La hoja existe y es del fabricante** | Fila en `docs/FUENTES.md` con URL, revisión y fecha | La URL abre y es del fabricante |
+| V2.01 | ~~La hoja existe y es del fabricante~~ | **Hecho el 31 oct**: `docs/FUENTES.md` con las **16 piezas** del catálogo (el plan decía 33; manda la realidad) y `tools/t-fuentes.cjs` comparando lista y catálogo. **12 con hoja del fabricante** —Kingbright, Vishay, onsemi, TI, Bourns, Arduino, Espressif, Raspberry Pi— y **4 sin hoja declaradas con su motivo**: la resistencia genérica no tiene fabricante único, y SG90, HC-SR04 y DHT11 no tienen PDF del fabricante. Con `--red` se piden las 12 URLs: **10 responden 200** y 2 dan **403 al robot** (onsemi), que abren en un navegador y así se anota. La **revisión** de cada documento queda `sin leer`: en este equipo no hay extractor de PDF y no se rellena a ojo | La URL abre y es del fabricante | `t-fuentes` |
 | V2.02 | **El patillaje es el de la hoja** | `tests/fixtures/hojas/<pieza>.json` con pines, nombres y tipo | `datasheet.test.js` compara pieza a pieza |
 | V2.03 | **El símbolo es IEEE 315** | `js/parts/symbols-ieee.js`, el mismo en los tres entornos | `symbology.test.js` |
 | V2.04 | **El 2D es el de la hoja** | Silueta, patas, separación, marca de orientación, medidas en mm | `model-2d.test.js` contra el fixture |

@@ -15,7 +15,7 @@ Generado el 2026-10-31.
 | I-3 Piezas | 129 | `cover-parts` |
 | I-4 Plantillas | 4 | `cover-report` |
 | I-5 Suites | 110 | `cover-report` |
-| I-6 Sondas | 105 | `cover-report` |
+| I-6 Sondas | 106 | `cover-report` |
 | I-7 Cadenas | — | `cover-strings` (sin escribir) |
 
 ## I-1 · Ficheros
@@ -970,6 +970,7 @@ Generado el 2026-10-31.
 | `tools/t-file.cjs` | pendiente |  |  |
 | `tools/t-flow3d.cjs` | pendiente |  |  |
 | `tools/t-fonts.cjs` | pendiente |  |  |
+| `tools/t-fuentes.cjs` | pendiente |  |  |
 | `tools/t-gate.cjs` | pendiente |  |  |
 | `tools/t-gear.cjs` | pendiente |  |  |
 | `tools/t-gizmo.cjs` | pendiente |  |  |
@@ -1041,7 +1042,7 @@ no declara un «esperado» (V6.03).
 | `mayoria-3.breadwire.json` | Detector de mayoría de 3 | tabla | 0 | 0 | abre |
 | `bcd-7seg.breadwire.json` | BCD a 7 segmentos | tabla | 0 | 0 | abre |
 | `index.html?ejemplo=led&ir=3d` | LED con resistencia | tabla | 1 | 0 | abre |
-| `index.html?ejemplo=divisor&ir=2d` | Divisor de tensión | tabla | 3 | 0 | abre |
+| `index.html?ejemplo=divisor&ir=2d` | Divisor de tensión | tabla | 3 | 1 | **falla**: Transition was aborted because of invalid state. ViewTransition opt-in disabled |
 | `simulador.html?ejemplo=led` | Corriente en un LED | tabla | 5 | 0 | abre |
 | `simulador.html?ejemplo=divider` | Divisor de tensión con el polímetro | tabla | 5 | 0 | abre |
 | `simulador.html?ejemplo=parallel` | Dos LED en paralelo | tabla | 6 | 0 | abre |
@@ -1074,7 +1075,7 @@ está verificada cuando las seis columnas están en «sí»; mientras tanto,
 | `isource_ac` | traductor | **no** | **no** | **no** | **no** | **no** | sí |
 | `resistor` | traductor | **no** | **no** | **no** | **no** | **no** | sí |
 | `switch` | traductor | **no** | **no** | **no** | **no** | **no** | sí |
-| `led` | traductor | **no** | **no** | **no** | **no** | **no** | sí |
+| `led` | traductor | sí | **no** | **no** | **no** | **no** | sí |
 | `diode` | traductor | **no** | **no** | **no** | **no** | **no** | sí |
 | `potentiometer` | traductor | **no** | **no** | **no** | **no** | **no** | sí |
 | `capacitor` | traductor | **no** | **no** | **no** | **no** | **no** | sí |

@@ -54,7 +54,9 @@ const comprobaciones = [
   /* V1.10: vacío, cargando, nube y sus mensajes. */
   { id: 'estados', nombre: 'Estados', script: 'audit-states.cjs', args: [] },
   /* V1.09: recorrido con Tab, alcance, trampas, orden y señal de foco. */
-  { id: 'foco', nombre: 'Foco y tabulación', script: 'audit-focus.cjs', args: [] }
+  { id: 'foco', nombre: 'Foco y tabulación', script: 'audit-focus.cjs', args: [] },
+  /* V2.01: cada pieza con su hoja, y la hoja del fabricante. */
+  { id: 'fuentes', nombre: 'Fuentes de las piezas', script: 't-fuentes.cjs', args: [] }
 ];
 
 const resultados = comprobaciones.map(c => ({ ...c, ...corre(c.script, c.args) }));
