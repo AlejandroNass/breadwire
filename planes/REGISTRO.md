@@ -10,12 +10,12 @@ Generado el 2026-10-31.
 
 | Inventario | Unidades | Implementado por |
 | --- | --- | --- |
-| I-1 Ficheros | 809 | `cover-report` + `cover-files` |
+| I-1 Ficheros | 812 | `cover-report` + `cover-files` |
 | I-2 Controles | 314 | `cover-ui` (hoy: sólo HTML) |
 | I-3 Piezas | 129 | `cover-parts` |
 | I-4 Plantillas | 4 | `cover-report` |
-| I-5 Suites | 117 | `cover-report` |
-| I-6 Sondas | 108 | `cover-report` |
+| I-5 Suites | 119 | `cover-report` |
+| I-6 Sondas | 109 | `cover-report` |
 | I-7 Cadenas | — | `cover-strings` (sin escribir) |
 
 ## I-1 · Ficheros
@@ -540,6 +540,7 @@ Generado el 2026-10-31.
 | `tests/digital-schematic.test.js` | código | pendiente |  |  |
 | `tests/digital.test.js` | código | pendiente |  |  |
 | `tests/edge.test.js` | código | pendiente |  |  |
+| `tests/editor-history.test.js` | código | pendiente |  |  |
 | `tests/erc-golden.test.js` | código | pendiente |  |  |
 | `tests/eeprom.test.js` | código | pendiente |  |  |
 | `tests/estado.test.js` | código | pendiente |  |  |
@@ -595,6 +596,7 @@ Generado el 2026-10-31.
 | `tests/parity-attrs.test.js` | código | pendiente |  |  |
 | `tests/parity.test.js` | código | pendiente |  |  |
 | `tests/perf.test.js` | código | pendiente |  |  |
+| `tests/project-format.test.js` | código | pendiente |  |  |
 | `tests/pcb-board.test.js` | código | pendiente |  |  |
 | `tests/plotter.test.js` | código | pendiente |  |  |
 | `tests/project-model.test.js` | código | pendiente |  |  |
@@ -747,6 +749,7 @@ Generado el 2026-10-31.
 | `tools/t-edit2d.cjs` | código | pendiente |  |  |
 | `tools/t-erc-panel.cjs` | código | pendiente |  |  |
 | `tools/t-traductor-botones.cjs` | código | pendiente |  |  |
+| `tools/t-tres-pasos.cjs` | código | pendiente |  |  |
 | `tools/t-empty.cjs` | código | pendiente |  |  |
 | `tools/t-ficha.cjs` | código | pendiente |  |  |
 | `tools/t-file.cjs` | código | pendiente |  |  |
@@ -883,6 +886,7 @@ Generado el 2026-10-31.
 | `tests/digital-schematic.test.js` | pendiente |  |  |
 | `tests/digital.test.js` | pendiente |  |  |
 | `tests/edge.test.js` | pendiente |  |  |
+| `tests/editor-history.test.js` | pendiente |  |  |
 | `tests/erc-golden.test.js` | pendiente |  |  |
 | `tests/eeprom.test.js` | pendiente |  |  |
 | `tests/estado.test.js` | pendiente |  |  |
@@ -917,6 +921,7 @@ Generado el 2026-10-31.
 | `tests/parity-attrs.test.js` | pendiente |  |  |
 | `tests/parity.test.js` | pendiente |  |  |
 | `tests/perf.test.js` | pendiente |  |  |
+| `tests/project-format.test.js` | pendiente |  |  |
 | `tests/pcb-board.test.js` | pendiente |  |  |
 | `tests/plotter.test.js` | pendiente |  |  |
 | `tests/project-model.test.js` | pendiente |  |  |
@@ -1004,6 +1009,7 @@ Generado el 2026-10-31.
 | `tools/t-edit2d.cjs` | pendiente |  |  |
 | `tools/t-erc-panel.cjs` | pendiente |  |  |
 | `tools/t-traductor-botones.cjs` | pendiente |  |  |
+| `tools/t-tres-pasos.cjs` | pendiente |  |  |
 | `tools/t-empty.cjs` | pendiente |  |  |
 | `tools/t-ficha.cjs` | pendiente |  |  |
 | `tools/t-file.cjs` | pendiente |  |  |
