@@ -10,12 +10,12 @@ Generado el 2026-10-31.
 
 | Inventario | Unidades | Implementado por |
 | --- | --- | --- |
-| I-1 Ficheros | 777 | `cover-report` + `cover-files` |
+| I-1 Ficheros | 779 | `cover-report` + `cover-files` |
 | I-2 Controles | 314 | `cover-ui` (hoy: sólo HTML) |
 | I-3 Piezas | 129 | `cover-parts` |
 | I-4 Plantillas | 4 | `cover-report` |
 | I-5 Suites | 110 | `cover-report` |
-| I-6 Sondas | 104 | `cover-report` |
+| I-6 Sondas | 105 | `cover-report` |
 | I-7 Cadenas | — | `cover-strings` (sin escribir) |
 
 ## I-1 · Ficheros
@@ -431,6 +431,7 @@ Generado el 2026-10-31.
 | `planes/cobertura/t-head.json` | dato | pendiente |  |  |
 | `planes/cobertura/t-home.json` | dato | pendiente |  |  |
 | `planes/cobertura/t-i18n-scan.json` | dato | pendiente |  |  |
+| `planes/cobertura/t-icons.json` | dato | pendiente |  |  |
 | `planes/cobertura/t-keys.json` | dato | pendiente |  |  |
 | `planes/cobertura/t-lab-drives.json` | dato | pendiente |  |  |
 | `planes/cobertura/t-lab-save.json` | dato | pendiente |  |  |
@@ -731,6 +732,7 @@ Generado el 2026-10-31.
 | `tools/t-home.cjs` | código | pendiente |  |  |
 | `tools/t-i18n-scan.cjs` | código | pendiente |  |  |
 | `tools/t-i18n.cjs` | código | pendiente |  |  |
+| `tools/t-icons.cjs` | código | pendiente |  |  |
 | `tools/t-keys.cjs` | código | pendiente |  |  |
 | `tools/t-lab-drives.cjs` | código | pendiente |  |  |
 | `tools/t-lab-save.cjs` | código | pendiente |  |  |
@@ -977,6 +979,7 @@ Generado el 2026-10-31.
 | `tools/t-home.cjs` | pendiente |  |  |
 | `tools/t-i18n-scan.cjs` | pendiente |  |  |
 | `tools/t-i18n.cjs` | pendiente |  |  |
+| `tools/t-icons.cjs` | pendiente |  |  |
 | `tools/t-keys.cjs` | pendiente |  |  |
 | `tools/t-lab-drives.cjs` | pendiente |  |  |
 | `tools/t-lab-save.cjs` | pendiente |  |  |
@@ -1290,7 +1293,7 @@ no leyendo el HTML: la mitad los crea el JavaScript.
 | home.html | `id:lndSecGo` | Empezar | no | **pendiente** |
 | home.html | `id:btnPlay` | Empezar | sí | t-buttons |
 | home.html | `id:lndTry` | Probar con un ejemplo | sí | t-home |
-| home.html | `id:lndMascot` | 01 11 ×× −− ~~ !! zzZ ♪♫♪ V = I·R 9.00 1 | sí | t-buttons |
+| home.html | `id:lndMascot` | 01 11 ×× −− ~~ !! zzZ ♪♫♪ Z = R + jX 9.0 | sí | t-buttons |
 | home.html | `id:lndTab-traductor` | Traductor | sí | t-buttons |
 | home.html | `id:lndTab-digital` | Digital | sí | t-buttons |
 | home.html | `id:lndTab-simulador` | Simulador | sí | t-buttons |
