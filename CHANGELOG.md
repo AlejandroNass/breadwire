@@ -5,6 +5,76 @@ detallado —qué hace cada entorno, qué está probado, qué falta y qué está
 roto— está en **`planes/ESTADO.md`**; cómo funciona por dentro, en
 `docs/PROYECTO.md`; las reglas para tocar el código, en `AGENTS.md`.
 
+## 31 de octubre de 2026 · V2.20: los tres pasos, de ida y vuelta
+
+Veinte esquemas recorren **esquema → 2D → 3D → 2D → esquema** y lo guardado vuelve
+**byte a byte** igual a lo sembrado —piezas, cables y `uid`: un id que cambia o un
+cable que pierde un punto también es pérdida—. El 2D monta y el 3D dibuja en cada
+vuelta, y no hay un solo error de JavaScript en las 100 cargas. Los esquemas salen de
+un generador con semilla.
+
+## 31 de octubre de 2026 · V2.19: guardar y abrir, sin perder nada
+
+El esquema del proyecto manda: los cuatro `.breadwire.json` del árbol y un analógico
+de prueba pasan `formato/proyecto.schema.json`. La ida y vuelta devuelve el proyecto
+**campo a campo** igual, un campo desconocido sobrevive, un volcado plano viejo migra
+conservando tablero y netlist, y el PDF sale con su `xref` y su `startxref` en su
+sitio. **Defecto encontrado**: `migrateProject` ponía `savedAt: null` y el esquema
+pide una cadena — un archivo viejo migrado no pasaba la validación.
+
+## 31 de octubre de 2026 · V2.18: deshacer y rehacer, con número
+
+50 acciones de las cinco clases que ocurren —colocar, mover, girar, cablear, cambiar
+bandas—, **50 deshacer** y el estado idéntico al inicial, comparado como JSON
+completo; 50 rehacer devuelven el final. Y los dos bordes: deshacer de más devuelve
+`false` sin tocar el esquema, y una acción que no cambia nada no se apila.
+
+## 31 de octubre de 2026 · V2.17: los botones del Traductor, también los que no se ven
+
+`cover-ui --strict`: **0 controles visibles sin sonda** y 0 deshabilitados sin motivo
+en las tres páginas (133 + 93 + 94). Los que sólo salen tras una acción se prueban
+con una sonda nueva: el menú Archivo, Deshacer y Rehacer, el valor de la resistencia,
+el color del LED, el tamaño a mano, la rejilla de placas y los cinco botones de la
+guía con sus estados apagados. El manifiesto sube de 309 a 350 filas con evidencia.
+
+## 31 de octubre de 2026 · V2.16: la revisión no inventa problemas
+
+Los 60 circuitos del golden son correctos, así que cualquier aviso sobre ellos es un
+falso positivo. Salen **0** errores y **0** avisos, no «pocos»: un aviso que se
+ignora enseña a ignorar también el que importa. Cada aviso tiene que apuntar a piezas
+que existen, y las notas sólo pueden ser la conocida.
+
+## 31 de octubre de 2026 · V2.15: el aviso dice dónde, por qué, y lleva a la pieza
+
+El aviso nombra la pieza y el motivo, y al pulsar su referencia —o con doble clic
+sobre el aviso— el editor la selecciona. **Defecto encontrado a 375**: la pastilla
+«Diseño» quedaba detrás de la paleta y el panel, `fixed` dentro de un lienzo con
+`transform`, también; no se podía abrir la revisión en el móvil. Ahora la pastilla
+sube al borde superior y el panel se abre como hoja sobre la ventana.
+
+## 31 de octubre de 2026 · V2.14: las siete reglas de la ficha, y cuatro más
+
+`design-erc.test.js` pasa de 11 a 19 comprobaciones sobre once reglas. Las tres que
+faltaban —salida contra salida, entrada flotante, salida a un riel— no son analógicas:
+las decide el motor del laboratorio, así que se montan con `createLab` y se prueban
+contra el mismo `checkDigital` que usa el panel. Y se corrige la cabecera de `erc.js`,
+que prometía prueba para cada regla desde hacía meses.
+
+## 31 de octubre de 2026 · V2.13: el traductor entra en su presupuesto
+
+100 piezas tardaban **4 209 ms**. El 80 % era la colocación, que recalculaba la caja
+de cada pieza ya puesta por cada candidato y buscaba cada hueco con una cadena. Ahora
+son **1 552 ms** (20 piezas, 207 ms; 80, 1 091 ms) y **el golden de 60 casos sigue bit
+a bit igual**: 2,7 veces más rápido sin cambiar un solo montaje.
+
+## 31 de octubre de 2026 · V2.12: el mando de densidad separa y el cable no empeora
+
+17 de los 18 grupos (circuito × disposición) abren de 5–7 a 29–30 columnas al subir el
+mando; el que no, está ya lleno al 10 % y se comprueba contra `balance.targets`. El
+cable total baja un 0,42 % frente a la versión anterior, y los cinco casos que
+empeoran 11 unidades están declarados con su tope y su motivo: el optimizador cambió
+cable por 6 solapes menos.
+
 ## 31 de octubre de 2026 · V2.11: el traductor es determinista
 
 100 esquemas × 2 ejecuciones, 201 comprobaciones, byte a byte. La tercera

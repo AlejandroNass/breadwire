@@ -1,0 +1,23 @@
+{
+ "sonda": "t-traductor-botones",
+ "fecha": "2026-10-31",
+ "claves": [
+  "index.html|id:btnFile",
+  "index.html|id:btnRedo",
+  "index.html|id:btnUndo",
+  "index.html|id:ledColor",
+  "index.html|id:miExample",
+  "index.html|id:resInput",
+  "protoboard.html|data:data-size=custom",
+  "protoboard.html|data:data-sizeMinus=",
+  "protoboard.html|data:data-sizePlus=",
+  "protoboard.html|data:data-vr=2,data-vc=2",
+  "protoboard.html|id:btnGuide",
+  "protoboard.html|id:guideExit",
+  "protoboard.html|id:guideFirst",
+  "protoboard.html|id:guideLast",
+  "protoboard.html|id:guideNext",
+  "protoboard.html|id:guidePrev",
+  "protoboard.html|id:sizeBtn"
+ ]
+}
