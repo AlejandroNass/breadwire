@@ -5,6 +5,14 @@ detallado —qué hace cada entorno, qué está probado, qué falta y qué está
 roto— está en **`planes/ESTADO.md`**; cómo funciona por dentro, en
 `docs/PROYECTO.md`; las reglas para tocar el código, en `AGENTS.md`.
 
+## 31 de octubre de 2026 · V2.06: la revisión eléctrica, con caso bueno y malo
+
+`js/design/erc.js` sabía diecisiete reglas, pero su cabecera prometía «prueba
+positiva y negativa en `tests/design-erc.test.js`» y **ese archivo no existía**.
+Ahora está: once comprobaciones sobre siete reglas —sin fuente, corto, LED sin
+resistencia, LED al revés, pata suelta, integrado sin alimentación, regulador
+sin condensadores—, cada una con el circuito que la dispara y el que no.
+
 ## 31 de octubre de 2026 · V2.10: los siete bordes del traductor
 
 `tests/edge.test.js`: 0 piezas, 1 pieza, 100 piezas, sólo cables, sin

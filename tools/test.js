@@ -33,6 +33,8 @@ const SUITES = [
   { file: 'invariants.test.js' },
   /* V2.10: los siete bordes del traductor. */
   { file: 'edge.test.js' },
+  /* V2.06 y V2.14: cada regla del ERC, con su caso bueno y su caso malo. */
+  { file: 'design-erc.test.js' },
   { file: 'catalog-chips.test.js' },
   { file: 'catalog-all.test.js', vm: true },
   { file: 'digital.test.js' },

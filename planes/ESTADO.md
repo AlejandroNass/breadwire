@@ -175,6 +175,12 @@ Fecha: **29 de octubre de 2026** · Versión **1.0.0-beta.5** · copia de trabaj
 > que montar». Y deja escrito lo que el formato no tiene: **no se puede pedir la orientación** de una pieza (la elige el traductor, con tres
 > valores), así que ese caso comprueba que la elige y que usa más de una.
 
+> **31 oct · V2.06 cerrada y V2.05 sin verificar.** La revisión eléctrica **ya sabía** las reglas —17 códigos en
+> `js/design/erc.js`— pero su cabecera decía «cada regla con prueba positiva y negativa en `tests/design-erc.test.js`» y
+> **ese archivo no existía**. Ahora sí: **11 comprobaciones** sobre **siete reglas**, cada una con el caso que la dispara y
+> el que no. Quedan diez reglas sin probar, listadas en la salida.
+> **V2.05 (3D contra la hoja) va sin verificar**: pide milímetros ±0,2 del plano mecánico del PDF, el mismo muro que V2.04.
+
 **Qué es este documento**: lo que **hay** hoy, medido. Lo que **hay que hacer**
 está en un solo sitio, **`planes/PLAN.md`**, en orden. Los planes 00, 03, 04,
 06, 07 y 09, el resumen del 27, el reporte del 28 y la verificación del 26 se
