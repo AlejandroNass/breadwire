@@ -185,6 +185,12 @@ Fecha: **29 de octubre de 2026** · Versión **1.0.0-beta.5** · copia de trabaj
 > byte. La tercera ejecución va **después de traducir otro circuito en medio**, que es donde se ven las fugas de estado. Los esquemas salen de un
 > **generador con semilla**, así que un fallo se puede reproducir, y se comprueba que **los 100 montan algo**: comparar dos vacíos no prueba nada.
 >
+> **31 oct · V2.18 cerrada: deshacer y rehacer, con número.** `tests/editor-history.test.js`: **50 acciones** de las
+> cinco clases que ocurren (colocar, mover, girar, cablear, cambiar bandas), **50 deshacer** y el estado **idéntico al
+> inicial** comparado como JSON completo; **50 rehacer** devuelven el final. Y los dos bordes: deshacer de más devuelve
+> `false` sin tocar el esquema, y una acción que no cambia nada no se apila. El cableado con la interfaz lo prueba la
+> sonda del Traductor, que pulsa Deshacer y Rehacer de verdad.
+>
 > **31 oct · V2.17 cerrada: los botones del Traductor, también los que no se ven.** `cover-ui --strict`: **0 controles
 > visibles sin sonda** y **0 deshabilitados sin motivo** en las tres páginas (133 + 93 + 94 = **320**). Los que sólo
 > aparecen tras una acción se prueban con `tools/t-traductor-botones.cjs`, **25 comprobaciones**: el menú Archivo, Deshacer

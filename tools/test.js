@@ -37,6 +37,8 @@ const SUITES = [
   { file: 'design-erc.test.js' },
   /* V2.16: la revisión no inventa problemas en los 60 circuitos correctos. */
   { file: 'erc-golden.test.js' },
+  /* V2.18: 50 acciones, 50 deshacer, estado idéntico. */
+  { file: 'editor-history.test.js' },
   /* V2.11: 100 esquemas × 2 ejecuciones, byte a byte. */
   { file: 'determinism.test.js' },
   /* V2.12: el mando de densidad separa y el cable no empeora frente a v9. */
