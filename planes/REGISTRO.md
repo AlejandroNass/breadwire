@@ -10,11 +10,11 @@ Generado el 2026-10-31.
 
 | Inventario | Unidades | Implementado por |
 | --- | --- | --- |
-| I-1 Ficheros | 805 | `cover-report` + `cover-files` |
+| I-1 Ficheros | 806 | `cover-report` + `cover-files` |
 | I-2 Controles | 314 | `cover-ui` (hoy: sólo HTML) |
 | I-3 Piezas | 129 | `cover-parts` |
 | I-4 Plantillas | 4 | `cover-report` |
-| I-5 Suites | 115 | `cover-report` |
+| I-5 Suites | 116 | `cover-report` |
 | I-6 Sondas | 106 | `cover-report` |
 | I-7 Cadenas | — | `cover-strings` (sin escribir) |
 
@@ -593,6 +593,7 @@ Generado el 2026-10-31.
 | `tests/net-view.test.js` | código | pendiente |  |  |
 | `tests/parity-attrs.test.js` | código | pendiente |  |  |
 | `tests/parity.test.js` | código | pendiente |  |  |
+| `tests/perf.test.js` | código | pendiente |  |  |
 | `tests/pcb-board.test.js` | código | pendiente |  |  |
 | `tests/plotter.test.js` | código | pendiente |  |  |
 | `tests/project-model.test.js` | código | pendiente |  |  |
@@ -911,6 +912,7 @@ Generado el 2026-10-31.
 | `tests/net-view.test.js` | pendiente |  |  |
 | `tests/parity-attrs.test.js` | pendiente |  |  |
 | `tests/parity.test.js` | pendiente |  |  |
+| `tests/perf.test.js` | pendiente |  |  |
 | `tests/pcb-board.test.js` | pendiente |  |  |
 | `tests/plotter.test.js` | pendiente |  |  |
 | `tests/project-model.test.js` | pendiente |  |  |
