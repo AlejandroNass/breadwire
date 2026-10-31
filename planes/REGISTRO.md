@@ -10,7 +10,7 @@ Generado el 2026-10-31.
 
 | Inventario | Unidades | Implementado por |
 | --- | --- | --- |
-| I-1 Ficheros | 781 | `cover-report` + `cover-files` |
+| I-1 Ficheros | 797 | `cover-report` + `cover-files` |
 | I-2 Controles | 314 | `cover-ui` (hoy: sólo HTML) |
 | I-3 Piezas | 129 | `cover-parts` |
 | I-4 Plantillas | 4 | `cover-report` |
@@ -538,6 +538,22 @@ Generado el 2026-10-31.
 | `tests/eeprom.test.js` | código | pendiente |  |  |
 | `tests/estado.test.js` | código | pendiente |  |  |
 | `tests/export.test.js` | código | pendiente |  |  |
+| `tests/fixtures/hojas/1n4007.json` | dato | pendiente |  |  |
+| `tests/fixtures/hojas/1n4148.json` | dato | pendiente |  |  |
+| `tests/fixtures/hojas/2n2222.json` | dato | pendiente |  |  |
+| `tests/fixtures/hojas/74hc08.json` | dato | pendiente |  |  |
+| `tests/fixtures/hojas/arduino-uno.json` | dato | pendiente |  |  |
+| `tests/fixtures/hojas/bc547.json` | dato | pendiente |  |  |
+| `tests/fixtures/hojas/dht11.json` | dato | pendiente |  |  |
+| `tests/fixtures/hojas/esp32-devkit.json` | dato | pendiente |  |  |
+| `tests/fixtures/hojas/hc-sr04.json` | dato | pendiente |  |  |
+| `tests/fixtures/hojas/led-5mm-red.json` | dato | pendiente |  |  |
+| `tests/fixtures/hojas/lm7805.json` | dato | pendiente |  |  |
+| `tests/fixtures/hojas/ne555.json` | dato | pendiente |  |  |
+| `tests/fixtures/hojas/pot-10k.json` | dato | pendiente |  |  |
+| `tests/fixtures/hojas/res-1-4w.json` | dato | pendiente |  |  |
+| `tests/fixtures/hojas/rpi-pico.json` | dato | pendiente |  |  |
+| `tests/fixtures/hojas/sg90.json` | dato | pendiente |  |  |
 | `tests/fixtures/translator-circuits.json` | dato | pendiente |  |  |
 | `tests/fixtures/translator-golden.json` | dato | pendiente |  |  |
 | `tests/flow3d.test.js` | código | pendiente |  |  |
@@ -1296,7 +1312,7 @@ no leyendo el HTML: la mitad los crea el JavaScript.
 | home.html | `id:lndSecGo` | Empezar | no | **pendiente** |
 | home.html | `id:btnPlay` | Empezar | sí | t-buttons |
 | home.html | `id:lndTry` | Probar con un ejemplo | sí | t-home |
-| home.html | `id:lndMascot` | 01 11 ×× −− ~~ !! zzZ ♪♫♪ f = 1/2πRC 9.0 | sí | t-buttons |
+| home.html | `id:lndMascot` | 01 11 ×× −− ~~ !! zzZ ♪♫♪ V = I·R 9.00 1 | sí | t-buttons |
 | home.html | `id:lndTab-traductor` | Traductor | sí | t-buttons |
 | home.html | `id:lndTab-digital` | Digital | sí | t-buttons |
 | home.html | `id:lndTab-simulador` | Simulador | sí | t-buttons |
