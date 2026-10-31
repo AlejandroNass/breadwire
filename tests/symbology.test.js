@@ -14,6 +14,7 @@
 //   · el número de pata que pinta el 2D es el de esa pata (chipPinout).
 
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 
@@ -108,6 +109,63 @@ async function run() {
       assert.deepEqual([g.col, g.row], [B.pinHole(chip, gnd).col, B.pinHole(chip, gnd).row], id + ' GND');
     }
   });
+
+  /* ---------- los símbolos analógicos: uno solo, y de la norma (V2.03) ----------
+     `planes/PLAN.md` §1.4 fija **IEEE Std 315-1975 / ANSI Y32.2** y pide **el
+     mismo símbolo en los tres entornos**. Desde V2.03 los seis símbolos
+     comunes viven en `js/parts/symbols-ieee.js`: el editor los usa tal cual y
+     el simulador los envuelve en `scale(0.75)` (dibuja de −30 a 30 y el
+     editor de −40 a 40). Una forma, dos escalas.
+
+     Antes había dos tablas que dibujaban distinto: el editor ponía el círculo
+     y los signos + y − en la fuente, y el simulador no; el inductor tenía tres
+     arcos en uno y dos en el otro. */
+  {
+    const modulo = await at('js/parts/symbols-ieee.js');
+    const SIMBOLOS = modulo.SIMBOLOS || {};
+
+    const srcEditor = fs.readFileSync(path.join(ROOT, 'js', 'editor', 'components.js'), 'utf8');
+    const srcSim = fs.readFileSync(path.join(ROOT, 'js', 'sim', 'symbols.js'), 'utf8');
+
+    const comunes = Object.keys(SIMBOLOS);
+    test('el módulo de símbolos trae los seis comunes', () => {
+      assert.deepEqual(comunes.sort(),
+        ['capacitor', 'diode', 'inductor', 'isource', 'resistor', 'vsource']);
+    });
+
+    /* Los dos entornos tienen que **apuntar al módulo**, no a su propia copia. */
+    for (const tipo of comunes) {
+      test(tipo + ': el editor toma el símbolo del módulo', () => {
+        assert.ok(new RegExp('svg: SIMBOLOS\\.' + tipo + '\\b').test(srcEditor),
+          'el editor no usa SIMBOLOS.' + tipo);
+      });
+      test(tipo + ': el simulador toma el símbolo del módulo', () => {
+        assert.ok(new RegExp('\\$\\{SIMBOLOS\\.' + tipo + '\\}').test(srcSim),
+          'el simulador no usa SIMBOLOS.' + tipo);
+      });
+    }
+
+    /* Y cada uno tiene que dibujar lo que lo identifica en la norma. */
+    const RASGOS = {
+      resistor: { que: 'zigzag (IEEE 315; el rectángulo sería IEC 60617)', re: /L-?[\d.]+ -?[\d.]+L/ },
+      capacitor: { que: 'dos placas', re: /V-?[\d.]+[\s\S]*V-?[\d.]+/ },
+      diode: { que: 'triángulo y barra', re: /L[^"]*Z/ },
+      inductor: { que: 'arcos', re: /A[\d. ]/ },
+      vsource: { que: 'círculo y los signos + y −', re: /<circle[\s\S]*\+[\s\S]*−/ },
+      isource: { que: 'círculo y la flecha de la corriente', re: /<circle[\s\S]*polygon/ }
+    };
+    for (const [tipo, regla] of Object.entries(RASGOS)) {
+      test(tipo + ': dibuja ' + regla.que, () => {
+        assert.ok(regla.re.test(SIMBOLOS[tipo]), 'el símbolo del módulo no trae el rasgo de la norma');
+      });
+    }
+
+    /* Lo que sigue en dos tablas se cuenta: es la deuda de F2.1. */
+    const enEditor = [...srcEditor.slice(srcEditor.indexOf('export const DEFS = {'))
+      .matchAll(/^ {2}([a-z_0-9]+): \{/gm)].map(m => m[1]).length;
+    console.log('        módulo: ' + comunes.length + ' símbolos · tipos en el editor: ' + enEditor +
+      ' · los demás siguen sólo en su tabla');
+  }
 
   console.log(`\nResultado: ${passed} ok, ${failed} fallidos`);
   process.exit(failed ? 1 : 0);

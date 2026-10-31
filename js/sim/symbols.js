@@ -15,23 +15,22 @@ import { LED_COLORS } from './model.js';
 /* Radio de enganche de un pin, en unidades del dibujo. */
 export const PIN_R = 7;
 
+/* Los símbolos que comparte con el editor viven en un solo módulo
+   (plan V2.03). Aquí se envuelven en `scale(0.75)`: el editor dibuja de −40 a
+   40 y esta vista de −30 a 30, así que hay una forma y dos escalas. */
+import { SIMBOLOS } from '../parts/symbols-ieee.js';
+
 export const SYM = {
   resistor: {
     pins: [[-30, 0], [30, 0]],
     box: { x: -22, y: -12, w: 44, h: 24 },
-    body: () => `
-      <path class="lead" d="M-30 0h10M20 0h10"/>
-      <rect class="body" x="-20" y="-9" width="40" height="18" rx="2.5"/>`
+    body: () => `<g transform="scale(0.75)">${SIMBOLOS.resistor}</g>`
   },
 
   vsource: {
     pins: [[-30, 0], [30, 0]],
     box: { x: -24, y: -14, w: 48, h: 28 },
-    body: () => `
-      <path class="lead" d="M-30 0h24M6 0h24"/>
-      <path class="body-line" d="M-6-13v26"/>
-      <path class="body-line thin" d="M6-6.5v13"/>
-      <path class="sym-mark" d="M-14-13h6M-11-16v6"/>`
+    body: () => `<g transform="scale(0.75)">${SIMBOLOS.vsource}</g>`
   },
 
   /* La flecha apunta a la pata 0: es por donde la fuente echa la
@@ -39,19 +38,13 @@ export const SYM = {
   isource: {
     pins: [[-30, 0], [30, 0]],
     box: { x: -22, y: -18, w: 44, h: 36 },
-    body: () => `
-      <path class="lead" d="M-30 0h15M15 0h15"/>
-      <circle class="body" cx="0" cy="0" r="15"/>
-      <path class="sym-mark" d="M6 0h-12M-3-3.5-6.5 0-3 3.5"/>`
+    body: () => `<g transform="scale(0.75)">${SIMBOLOS.isource}</g>`
   },
 
   diode: {
     pins: [[-30, 0], [30, 0]],
     box: { x: -18, y: -13, w: 36, h: 26 },
-    body: () => `
-      <path class="lead" d="M-30 0h22M10 0h20"/>
-      <path class="body-fill" d="M-8-11 10 0-8 11z"/>
-      <path class="body-line" d="M10-11v22"/>`
+    body: () => `<g transform="scale(0.75)">${SIMBOLOS.diode}</g>`
   },
 
   led: {
@@ -94,18 +87,13 @@ export const SYM = {
   capacitor: {
     pins: [[-30, 0], [30, 0]],
     box: { x: -18, y: -15, w: 36, h: 30 },
-    body: () => `
-      <path class="lead" d="M-30 0h25M5 0h25"/>
-      <path class="body-line" d="M-5-13v26"/>
-      <path class="body-line" d="M5-13v26"/>`
+    body: () => `<g transform="scale(0.75)">${SIMBOLOS.capacitor}</g>`
   },
 
   inductor: {
     pins: [[-30, 0], [30, 0]],
     box: { x: -24, y: -12, w: 48, h: 20 },
-    body: () => `
-      <path class="lead" d="M-30 0h8M22 0h8"/>
-      <path class="body-line thin" d="M-22 0a5.5 5.5 0 0 1 11 0a5.5 5.5 0 0 1 11 0a5.5 5.5 0 0 1 11 0a5.5 5.5 0 0 1 11 0"/>`
+    body: () => `<g transform="scale(0.75)">${SIMBOLOS.inductor}</g>`
   },
 
   /* Generador: círculo con su forma de onda dentro; la pata 0 es el +. */

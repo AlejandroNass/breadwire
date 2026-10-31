@@ -79,6 +79,10 @@ function lightArrow(x1, y1, x2, y2, size = 6.6, half = 3.2) {
   return shaft + head;
 }
 
+/* Los seis símbolos que comparte con el simulador viven en un solo
+   módulo (plan V2.03): una forma, dos escalas. */
+import { SIMBOLOS } from '../parts/symbols-ieee.js';
+
 export const DEFS = {
   battery: {
     name: 'Batería', prefix: 'BT',
@@ -93,25 +97,12 @@ export const DEFS = {
   vsource: {
     name: 'Fuente V', prefix: 'V',
     pins: [{ n: '+', x: 0, y: -2 }, { n: '-', x: 0, y: 2 }],
-    svg: `<path class="body" d="M0 -40V-15M0 15V40"/>
-          <circle class="body" cx="0" cy="0" r="15"/>
-          <path class="body" d="M-8 0H8"/>
-          <text x="-9" y="-22" text-anchor="middle" fill="#e6edf3" stroke="none"
-                font-family="JetBrains Mono, monospace" font-weight="700" font-size="13">+</text>
-          <text x="-9" y="30" text-anchor="middle" fill="#e6edf3" stroke="none"
-                font-family="JetBrains Mono, monospace" font-weight="700" font-size="13">−</text>`
+    svg: SIMBOLOS.vsource
   },
   isource: {
     name: 'Fuente A', prefix: 'I',
     pins: [{ n: '+', x: 0, y: -2 }, { n: '-', x: 0, y: 2 }],
-    svg: `<path class="body" d="M0 -40V-15M0 15V40"/>
-          <circle class="body" cx="0" cy="0" r="15"/>
-          <path class="body" d="M0 9.2V5.8"/>
-          <polygon points="0,1.4 -2.4,5.9 2.4,5.9" fill="#e6edf3"/>
-          <text x="-9" y="-22" text-anchor="middle" fill="#e6edf3" stroke="none"
-                font-family="JetBrains Mono, monospace" font-weight="700" font-size="13">+</text>
-          <text x="-9" y="30" text-anchor="middle" fill="#e6edf3" stroke="none"
-                font-family="JetBrains Mono, monospace" font-weight="700" font-size="13">−</text>`
+    svg: SIMBOLOS.isource
   },
   /* Fuente de voltaje senoidal (CA): círculo con la onda seno en
      el centro, signo + en el polo superior y − en el polo inferior.
@@ -166,9 +157,7 @@ export const DEFS = {
   diode: {
     name: 'Diodo', prefix: 'DD',
     pins: [{ n: 'A', x: -2, y: 0 }, { n: 'K', x: 2, y: 0 }],
-    svg: `<path class="body" d="M-40 0H-10M10 0H40"/>
-          <path class="body" d="M-10 -10L-10 10L10 0Z" fill="#e6edf3"/>
-          <path class="body thick" d="M10 -10V10"/>`
+    svg: SIMBOLOS.diode
   },
   led: {
     name: 'LED', prefix: 'D',
@@ -182,8 +171,7 @@ export const DEFS = {
   resistor: {
     name: 'Resistencia', prefix: 'R',
     pins: [{ n: '1', x: -2, y: 0 }, { n: '2', x: 2, y: 0 }],
-    svg: `<path class="body" d="M-40 0H-24M24 0H40"/>
-          <rect class="body" x="-24" y="-9" width="48" height="18"/>`
+    svg: SIMBOLOS.resistor
   },
   potentiometer: {
     name: 'Potenciómetro', prefix: 'P',
@@ -277,9 +265,7 @@ export const DEFS = {
   capacitor: {
     name: 'Capacitor', prefix: 'C',
     pins: [{ n: '1', x: -2, y: 0 }, { n: '2', x: 2, y: 0 }],
-    svg: `<path class="body" d="M-40 0H-8M8 0H40"/>
-          <path class="body thick" d="M-8 -12V12"/>
-          <path class="body thick" d="M8 -12V12"/>`
+    svg: SIMBOLOS.capacitor
   },
   /* Capacitor electrolítico: placa recta (+), placa curva (−) */
   capacitor_el: {
@@ -295,9 +281,7 @@ export const DEFS = {
   inductor: {
     name: 'Inductor', prefix: 'L',
     pins: [{ n: '1', x: -2, y: 0 }, { n: '2', x: 2, y: 0 }],
-    svg: `<path class="body" d="M-40 0H-14"/>
-          <path class="body" d="M-14 0A6 6 0 0 1 -2 0A6 6 0 0 1 10 0A6 6 0 0 1 22 0"/>
-          <path class="body" d="M22 0H40"/>`
+    svg: SIMBOLOS.inductor
   },
   /* Fusible: cápsula de vidrio con hilo conductor */
   fuse: {
