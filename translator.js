@@ -496,6 +496,15 @@ const stripCount = {};
 const stripNet = {};
 const netToStrips = new Map();
 const halfOfRow = row => (ROWS_AE.includes(row) ? 'ae' : 'fj');
+/* Caché numérica de huecos y de nodos por (columna, fila). `findHole` y
+   `nodeId` se llaman una vez por pata y candidato —millones de veces al
+   colocar cien piezas— y construir la cadena `${col}${row}` y buscarla en
+   un mapa era buena parte del coste. La placa no cambia en toda la
+   traducción, así que el índice vale de principio a fin; vive dentro de
+   `translateCircuit`, así que no se hereda de una llamada a otra. */
+const HOLE_STRIDE = 16;
+const holeCache = [];
+const nodeCache = [];
 function findHole(col, row) {
 if (isRailRow(row)) {
 const node = board.nodes.get(row);
@@ -503,11 +512,17 @@ if (!node) return null;
 return node.holes.find(h => h.x === col) || null;
 }
 if (col < 1 || col > board.cols) return null;
-return board.holeById(`${col}${row}`);
+const k = col * HOLE_STRIDE + ROW_IX.get(row);
+let h = holeCache[k];
+if (h === undefined) { h = board.holeById(`${col}${row}`) || null; holeCache[k] = h; }
+return h;
 }
 function nodeId(col, row) {
 if (isRailRow(row)) return row;
-return `col${col}-${halfOfRow(row)}`;
+const k = col * HOLE_STRIDE + ROW_IX.get(row);
+let id = nodeCache[k];
+if (id === undefined) { id = `col${col}-${halfOfRow(row)}`; nodeCache[k] = id; }
+return id;
 }
 function parseNodeCol(id) {
 if (isRailRow(id)) return -1;
@@ -614,6 +629,36 @@ const eb = getBodyFromObj(pl);
 if (bodiesCollide(newBody, eb)) return true;
 }
 return false;
+}
+/* ---------- Contexto de una pasada de colocación (v10.1, rendimiento) ----------
+   `tryPlaceComponent` prueba cada pieza en todas las columnas de la placa y
+   con todas sus orientaciones. Dentro de esa pasada las piezas ya colocadas
+   NO se mueven, así que sus cajas y el índice de redes se pueden calcular
+   **una vez** y reutilizar en todos los candidatos. Antes se recalculaba la
+   caja de cada pieza colocada —recorriendo sus patas con `for…in`— por cada
+   candidato: con 100 piezas en 3 × 3 eran millones de recorridos y 9,3 s.
+   El contexto se tira al terminar la pasada: no hay caché que invalidar. */
+function placementContext() {
+const bodies = [];
+const byNet = new Map();
+placements.forEach((pl, idx) => {
+if (!pl.external && !isSourceType(pl.type)) {
+const b = getBodyFromObj(pl);
+if (b) bodies.push(b);
+}
+/* El índice lleva TODAS las piezas, también las fuentes: `proximityPenalty`
+   las cuenta. Una pieza con dos patas en la misma red entra una sola vez. */
+const pins = pl.pins;
+if (!pins) return;
+for (const pn in pins) {
+const q = pins[pn];
+if (!q || q.net == null) continue;
+let list = byNet.get(q.net);
+if (!list) byNet.set(q.net, list = []);
+if (list[list.length - 1] !== idx) list.push(idx);
+}
+});
+return { bodies, byNet };
 }
 function hasAnyBodyCollision() {
 const bodies = [];
@@ -747,20 +792,45 @@ if (spec.special === 'pushbutton') {
  }
  return out;
 }
-function configFits(config) {
+function configFits(config, ctx) {
 for (const p of config.pins) if (!canPlacePin(p.col, p.row, p.net)) return false;
 if (!pinsShareModule(board, config.pins)) return false;
 const newBody = getBodyFromObj(config);
-if (collidesWithPlacements(newBody)) return false;
+const bodies = ctx ? ctx.bodies : null;
+if (bodies) {
+for (const b of bodies) if (bodiesCollide(newBody, b)) return false;
+} else if (collidesWithPlacements(newBody)) return false;
 return true;
 }
-function proximityPenalty(config) {
+function proximityPenalty(config, ctx) {
 if (placements.length === 0) return 0;
 /* Sin arrays intermedios: la versión anterior hacía tres arrays por
    llamada (`myNets`, `cols` y el `plNets` de cada pieza) y buscaba con
    `indexOf`, y esto se ejecuta una vez por pieza colocada y candidato. */
 let minC = Infinity, maxC = -Infinity;
 for (const p of config.pins) { if (p.col < minC) minC = p.col; if (p.col > maxC) maxC = p.col; }
+/* Con el contexto, se pregunta por las redes del candidato en vez de
+   recorrer todas las piezas: el resultado es el mismo —se suma en el orden
+   de `placements`— y el coste pasa de «piezas × patas» a «patas del
+   candidato + piezas que comparten red». */
+if (ctx) {
+const hit = new Set();
+for (const p of config.pins) {
+const list = ctx.byNet.get(p.net);
+if (list) for (const i of list) hit.add(i);
+}
+if (hit.size === 0) return 0;
+const idxs = [...hit].sort((a, b) => a - b);
+let penalty = 0;
+for (const i of idxs) {
+const pl = placements[i];
+const dMid = multiBoard
+? (colDist(minC, pl._minCol) + colDist(maxC, pl._maxCol)) / 2
+: Math.abs((pl._minCol + pl._maxCol) / 2 - (minC + maxC) / 2);
+penalty += Math.min(dMid, W.proximityCap);
+}
+return penalty * W.proximity;
+}
 let penalty = 0;
 for (const pl of placements) {
 let shares = false;
@@ -823,12 +893,12 @@ if (railHasHoleAt(rn, p.col)) { bonus += W.railAlign; break; }
 }
 return bonus;
 }
-function configScore(config) {
+function configScore(config, ctx) {
 const oriBonus = (config.orientation === 'vertical' && config.pins.length === 2) ? W.vertLed : 0;
 return jumperCostScore(config)
 + railAlignmentScore(config)
 + oriBonus
-+ proximityPenalty(config);
++ proximityPenalty(config, ctx);
 }
 function stripFreedom(config) {
 let cap = 0;
@@ -881,11 +951,14 @@ placements.push(placement);
 }
 function tryPlaceComponent(comp) {
 let best = null, bestScore = Infinity, bestFreedom = -Infinity;
+/* Las piezas ya colocadas no se mueven en esta pasada: sus cajas y el
+   índice de redes se calculan una vez y sirven para todos los candidatos. */
+const ctx = placementContext();
 for (let col = 1; col <= board.cols; col++) {
 const configs = candidatePositions(comp, col);
 for (const cfg of configs) {
-if (!configFits(cfg)) continue;
-const sc = configScore(cfg);
+if (!configFits(cfg, ctx)) continue;
+const sc = configScore(cfg, ctx);
 const freedom = stripFreedom(cfg);
 if (sc < bestScore || (sc === bestScore && freedom > bestFreedom)) {
 bestScore = sc;
@@ -1602,7 +1675,7 @@ const GW = proj ? proj.W : (geom.phys ? geom.modules.length * geom.cpm : board.c
 const GH = proj ? proj.H : (geom.phys ? geom.GR * geom.rpm : board.layout.height);
 const walk = proj ? proj.walkable : null;
 const BODY_STEP = 8;
-physKeyOf = h => { const p = geom.physOf(h); return p.x + '|' + p.y; };
+physKeyOf = h => { const p = geom.physOf(h); return cellKey(p.x, p.y); };
 const fieldCache = new Map();
 field = nid => {
 if (fieldCache.has(nid)) return fieldCache.get(nid);
@@ -1611,19 +1684,19 @@ const dist = new Map();
 const heap = geoHeap();
 if (node) node.holes.forEach(h => {
 if (occupancy.has(h.id)) return;
-const p = geom.physOf(h), k = p.x + '|' + p.y;
+const p = geom.physOf(h), k = cellKey(p.x, p.y);
 if (dist.has(k)) return;
 dist.set(k, 0); heap.push({ x: p.x, y: p.y, g: 0, f: 0 });
 });
 let budget = 60000;
 while (heap.size() && budget-- > 0) {
 const c = heap.pop();
-const ck = c.x + '|' + c.y;
+const ck = cellKey(c.x, c.y);
 if (c.g > dist.get(ck)) continue;
 for (const [dx, dy] of SIDES) {
 const nx = c.x + dx, ny = c.y + dy;
 if (nx < 1 || nx > GW || ny < 0 || ny > GH - 1) continue;
-const nk = nx + '|' + ny;
+const nk = cellKey(nx, ny);
 if (walk && !walk.has(nk)) continue;
 if (obst.blocked.has(nk)) continue;
 const g = c.g + 1 + (obst.body.has(nk) ? BODY_STEP : 0);
@@ -1729,7 +1802,7 @@ return node.holes
 const p = geom.physOf(h);
 let d = Infinity;
 for (const o of other.holes) { const q = geom.physOf(o); const dd = Math.abs(p.x - q.x) + Math.abs(p.y - q.y); if (dd < d) d = dd; }
-if (fo) { const r = fo.get(p.x + '|' + p.y); d = Math.max(d, r === undefined ? d + 1000 : r); }
+if (fo) { const r = fo.get(cellKey(p.x, p.y)); d = Math.max(d, r === undefined ? d + 1000 : r); }
 return { h, d };
 })
 .sort((a, b) => a.d - b.d)
@@ -1971,6 +2044,14 @@ return top;
    Hacerlo infranqueable del todo se probó y sale peor: rodea más, el cable
    se alarga un 25 % y las celdas compartidas pasan de 54 a 96, que es más
    altura apilada —justo lo que se quería evitar—. */
+/* Clave de una celda de la rejilla física: un entero, no `x|y`. El ruteo
+   consulta estas claves cientos de miles de veces con cien cables, y una
+   cadena cuesta el doble que un entero: es la diferencia entre 2,1 s y
+   1,5 s en el caso de 100 piezas. Todo el subsistema de ruteo usa la
+   misma clave —obstáculos, celdas pisadas, aristas y el campo exacto—,
+   así que no hay dos formatos que se puedan desincronizar. */
+const GEO_W = 1024;
+const cellKey = (x, y) => x * GEO_W + y;
 function geoObstacles(board, placements, proj) {
 const blocked = new Set();
 const body = new Set();
@@ -1980,7 +2061,7 @@ let minC = Infinity, maxC = -Infinity, minR = Infinity, maxR = -Infinity, any = 
 Object.values(pl.pins).forEach(h => {
 if (!h || h.x == null || h.y == null) return;
 const p = proj ? proj.toPhys(h.x, h.y) : { x: h.x, y: h.y };
-if (p) blocked.add(p.x + '|' + p.y);
+if (p) blocked.add(cellKey(p.x, p.y));
 if (h.rail) return;
 if (!any && proj && h.lx != null) band = h.x - h.lx + 1;
 any = true;
@@ -1995,17 +2076,22 @@ if (proj && cols > 0) { x1 = Math.max(x1, band); x2 = Math.min(x2, band + cols -
 const y1 = Math.floor(minR), y2 = Math.ceil(maxR);
 for (let x = x1; x <= x2; x++) for (let y = y1; y <= y2; y++) {
 const p = proj ? proj.toPhys(x, y) : { x, y };
-if (p) body.add(p.x + '|' + p.y);
+if (p) body.add(cellKey(p.x, p.y));
 }
 }
 return { blocked, body };
 }
-/* Clave de la arista (paso unitario) que va de una celda a la vecina:
-   'V' para pasos horizontales (cruzarían un cable vertical) y 'H' para
-   los verticales. Así saber si un paso cruza otro cable es una consulta
-   a un mapa, en vez de recorrer todos los cables ya ruteados. */
+/* Clave de la arista (paso unitario) que va de una celda a la vecina: un
+   paso horizontal y uno vertical que comparten celda dan claves
+   distintas (par e impar), así que saber si un paso cruza otro cable es
+   una consulta a un mapa, en vez de recorrer todos los cables ya
+   ruteados. */
 function geoEdgeKey(ax, ay, bx, by) {
-return (ay === by) ? 'V' + Math.min(ax, bx) + '|' + ay : 'H' + ax + '|' + Math.min(ay, by);
+/* La misma arista se recorre en los dos sentidos: la clave tiene que ser
+   la misma. Horizontal (misma fila) → par, con la columna menor;
+   vertical (misma columna) → impar, con la fila menor. */
+const a = cellKey(Math.min(ax, bx), Math.min(ay, by));
+return (ay === by) ? a * 2 : a * 2 + 1;
 }
 /* ------------------------------------------------------------
    Rejilla de ruteo: el espacio FÍSICO
@@ -2088,7 +2174,7 @@ const sep = k.indexOf(':');
 const gc = +k.slice(0, sep), gr = +k.slice(sep + 1);
 const y0 = (gridRows - 1 - gr) * rowsPerModule;
 for (let x = gc * colsPerModule + 1; x <= gc * colsPerModule + colsPerModule; x++) {
-for (let y = y0; y < y0 + rowsPerModule; y++) walkable.add(x + '|' + y);
+for (let y = y0; y < y0 + rowsPerModule; y++) walkable.add(cellKey(x, y));
 }
 });
 return { W, H, colsPerModule, gridRows, gridCols, toPhys, toLogical, boardAt, walkable };
@@ -2105,6 +2191,12 @@ return { W, H, colsPerModule, gridRows, gridCols, toPhys, toLogical, boardAt, wa
 function geoRoute(board, start, goal, opts) {
 if (!start || !goal) return null;
 const blocked = (opts && opts.blocked) || new Set();
+/* `hardBlock`: celdas donde termina otro cable, infranqueables salvo en
+   los extremos de éste. Antes `routeOne` copiaba el conjunto entero de
+   `blocked` en uno nuevo por cada cable; con 100 cables eran decenas de
+   miles de inserciones para nada: el resultado es el mismo consultando
+   los dos conjuntos. */
+const hardBlock = (opts && opts.hardBlock) || null;
 const used = (opts && opts.cellUse) || null;
 const edges = (opts && opts.edgeUse) || null;
 const avoid = (opts && opts.avoid) || null;
@@ -2121,7 +2213,7 @@ if (start.x === goal.x && start.y === goal.y) return [{ x: start.x, y: start.y }
 /* Dimensiones de la rejilla de ruteo. Con varias placas apiladas es
    la física (ver geoProjection), no la lógica. */
 const W = (opts && opts.W) || board.cols, H = (opts && opts.H) || board.layout.height;
-const startKey = start.x + '|' + start.y, goalKey = goal.x + '|' + goal.y;
+const startKey = cellKey(start.x, start.y), goalKey = cellKey(goal.x, goal.y);
 const DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1]];
 const hh = (x, y) => Math.abs(x - goal.x) + Math.abs(y - goal.y);
 /* Pasos fuera del rectángulo que forman los dos huecos: 0 = camino
@@ -2143,13 +2235,21 @@ return (along > GEO_DETOUR_SLACK ? (along - GEO_DETOUR_SLACK) * GEO_DETOUR_PENAL
 const heap = geoHeap();
 const dist = new Map();
 const prev = new Map();
-const key = (x, y, d) => x + '|' + y + '|' + d;
+/* Claves numéricas para `dist` y `prev`: el A* toca estos dos mapas cuatro
+   veces por celda expandida y con 100 cables son cientos de miles de
+   búsquedas. `x|y|d` construía dos cadenas y las picaba cada vez; con un
+   entero la búsqueda es la misma y cuesta la mitad. `blocked`, `walk`,
+   `used` y `avoid` siguen con su clave de texto porque los construyen
+   otras funciones. */
+const KEY_W = 1024;
+const key = (x, y, d) => (x * KEY_W + y) * 8 + d;
 /* Relaja una arista: `cur` → (nx,ny) entrando en la dirección `di`. */
 const relaxFrom = (cur, nx, ny, di) => {
 if (nx < 1 || nx > W || ny < 0 || ny > H - 1) return;
-const nk2 = nx + '|' + ny;
+const nk2 = cellKey(nx, ny);
 const isEnd = (nk2 === startKey || nk2 === goalKey);
 if (!isEnd && blocked.has(nk2)) return;
+if (!isEnd && hardBlock && hardBlock.has(nk2)) return;
 /* Fuera de la caja de ningún módulo no hay placa: no se puede pasar. */
 if (walk && !isEnd && !walk.has(nk2)) return;
 let cost = 1;
@@ -2264,7 +2364,7 @@ const proj = geoProjection(board);
 const routeW = proj ? proj.W : board.cols;
 const routeH = proj ? proj.H : board.layout.height;
 const at = (x, y) => (proj ? proj.toPhys(x, y) : { x, y });
-const keyOf = p => p.x + '|' + p.y;
+const keyOf = p => cellKey(p.x, p.y);
 const boardOf = proj ? proj.boardAt : null;
 const obstacles = geoObstacles(board, result.placements, proj);
 const blocked = obstacles.blocked, body = obstacles.body;
@@ -2286,7 +2386,7 @@ const segsOf = new Array(jumpers.length).fill(null);
 const bump = (map, k, delta) => { const v = (map.get(k) || 0) + delta; if (v <= 0) map.delete(k); else map.set(k, v); };
 function markUsed(path, delta) {
 if (!path) return;
-path.forEach(p => bump(used, p.x + '|' + p.y, delta));
+path.forEach(p => bump(used, cellKey(p.x, p.y), delta));
 }
 /* Marca las aristas que cruza un recorrido, para que los siguientes
    cables sepan por dónde no conviene pasar. */
@@ -2300,19 +2400,16 @@ const j = jumpers[i];
 if (!j || !j.a || !j.b || !j.a.hole || !j.b.hole) return null;
 const s = at(j.a.hole.x, j.a.hole.y), g = at(j.b.hole.x, j.b.hole.y);
 if (!s || !g) return null;
-/* Huecos terminales ajenos: infranqueables para este cable. */
-const ownA = keyOf(s), ownB = keyOf(g);
-let blockers = blocked;
-if (terminalCells.size) {
-blockers = new Set(blocked);
-terminalCells.forEach(k => { if (k !== ownA && k !== ownB) blockers.add(k); });
-}
+/* Huecos terminales ajenos: infranqueables para este cable. Se pasan como
+   conjunto aparte en vez de copiar `blocked` entero por cable. */
+const blockers = blocked;
+const hardBlock = terminalCells.size ? terminalCells : null;
 /* 1) sin compartir ni un tramo con otro cable y rodeando los
    componentes; 2) si no hay ruta, permitiendo pisar tramos ajenos
    (un empalme feo es mejor que dejar la red sin cable). Los cuerpos de
    los componentes se respetan en las dos: no hay una pasada que los
    ignore. */
-let p = geoRoute(board, s, g, { blocked: blockers, cellUse: used, edgeUse: edges, hardEdges: true, avoid: body, avoidCost: GEO_BODY_PENALTY, walkable, boardOf, W: routeW, H: routeH });
+let p = geoRoute(board, s, g, { blocked: blockers, hardBlock, cellUse: used, edgeUse: edges, hardEdges: true, avoid: body, avoidCost: GEO_BODY_PENALTY, walkable, boardOf, W: routeW, H: routeH });
 if (p) return p;
 if (strictOnly) return null;
 /* 2) si no hay ruta, se relajan los extremos de otros cables (rozar uno
@@ -2325,7 +2422,7 @@ if (p) return p;
    diagonal). Se elige la esquina que menos estorbos pise: pasar por una
    pata o por el extremo de otro cable se penaliza muchísimo. */
 const cellCost = (x, y) => {
-const k = x + '|' + y;
+const k = cellKey(x, y);
 let sc = 0;
 if (blocked.has(k)) sc += 1000;
 if (body && body.has(k)) sc += GEO_BODY_PENALTY;
@@ -2379,7 +2476,7 @@ const owners = new Map();
 routes.forEach((p, i) => {
 if (!p) return;
 p.forEach(q => {
-const k = q.x + '|' + q.y;
+const k = cellKey(q.x, q.y);
 let s = owners.get(k);
 if (!s) owners.set(k, s = new Set());
 s.add(i);

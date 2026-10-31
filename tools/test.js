@@ -39,6 +39,8 @@ const SUITES = [
   { file: 'determinism.test.js' },
   /* V2.12: el mando de densidad separa y el cable no empeora frente a v9. */
   { file: 'density.test.js', slow: true },
+  /* V2.13: 20 piezas < 300 ms, 80 y 100 < 2 s, con las opciones de la app. */
+  { file: 'perf.test.js', slow: true },
   { file: 'catalog-chips.test.js' },
   { file: 'catalog-all.test.js', vm: true },
   { file: 'digital.test.js' },

@@ -185,6 +185,15 @@ Fecha: **29 de octubre de 2026** · Versión **1.0.0-beta.5** · copia de trabaj
 > byte. La tercera ejecución va **después de traducir otro circuito en medio**, que es donde se ven las fugas de estado. Los esquemas salen de un
 > **generador con semilla**, así que un fallo se puede reproducir, y se comprueba que **los 100 montan algo**: comparar dos vacíos no prueba nada.
 >
+> **31 oct · V2.13 cerrada: el traductor entra en su presupuesto.** `tests/perf.test.js` mide con las opciones de la app,
+> calentamiento aparte y mediana de tres: **20 piezas 207 ms** (tope 300), **80 piezas 1 091 ms** y **100 piezas 1 552 ms**
+> (tope 2 000). Antes, 100 piezas tardaban **4 209 ms**: el 80 % era la colocación, que recalculaba la caja de cada pieza ya
+> puesta —recorriendo sus patas— por cada candidato y buscaba cada hueco con la cadena `${col}${row}`. Ahora las cajas y el
+> índice de redes se calculan una vez por pieza, los huecos y nodos van en caché numérica, y el ruteo usa claves enteras en
+> vez de `x|y` (celdas, aristas y el campo exacto). **El golden de 60 casos sigue bit a bit igual**: 2,7 veces más rápido sin
+> cambiar un montaje. La prueba mira además que el montaje esté hecho —todas las piezas, sin problemas, verificando— para que
+> un traductor que se rinde rápido no bata ningún récord.
+>
 > **31 oct · V2.12 cerrada: el mando separa y el cable no empeora.** `tests/density.test.js` mide los 60 casos contra v9.
 > **17 de los 18 grupos** (circuito × disposición) abren de 5–7 a 29–30 columnas al subir el mando; el que no —el
 > medidor de desfase en 2 × 1— está **ya lleno al 10 %** (30 + 30 columnas de 30), y eso se comprueba contra
