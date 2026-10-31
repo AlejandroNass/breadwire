@@ -20,6 +20,13 @@ sonda** y anotado con la evidencia de ese clic. No es una lista de intenciones:
   (`.bw-mis`) estaba encima del widget de zoom: se veían y no respondían.
   Arreglado en `css/editor.css` (`bottom:92px`). A 375 px el caso sigue abierto:
   ahí la tarjeta tapa el widget entero y hay que decidir qué se pliega.
+- **El texto cabe en los tres idiomas.** `tools/t-i18n.cjs` abre 66
+  combinaciones (11 páginas × 2 anchos × 3 idiomas) y busca lo que no cabe en su
+  caja: **22 cortes** en la primera pasada —11 en español, 7 en inglés, 4 en
+  japonés—, todos en la paleta del simulador y en las filas del análisis, que
+  llevaban `nowrap` y puntos suspensivos sobre una columna de 117 px. Ahora la
+  fila crece: **0 cortes**. Y comprueba que el idioma cambia el texto, para no
+  medir tres veces la misma página.
 - **Las tres lenguas, completas.** `cover-strings --strict` en verde: **0 cadenas
   sin clave, 0 sin japonés, 0 que no traducen**. De las 690 «sin clave» que
   salían, 440 no eran cadenas —medidas, fórmulas, referencias de pieza, códigos

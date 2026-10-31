@@ -226,8 +226,13 @@ body{
 }
 .pal-ico svg{width:40px;height:30px;display:block}
 .pal-txt{display:flex;flex-direction:column;gap:2px;min-width:0}
-.pal-txt b{font:600 12.5px var(--sans);color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pal-txt i{font:400 11px var(--sans);font-style:normal;color:var(--text-mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* La paleta tenía los nombres y las descripciones en una línea con puntos
+   suspensivos: «Se opone a los cambios de corrien…». En español se cortaban
+   siete, en inglés siete y en japonés cuatro —el mismo texto mide distinto
+   en cada idioma—. Ahora la fila crece y el texto se lee entero; la paleta
+   es una lista con desplazamiento, así que una fila más alta no rompe nada. */
+.pal-txt b{font:600 12.5px var(--sans);color:var(--text);overflow-wrap:anywhere}
+.pal-txt i{font:400 11px var(--sans);font-style:normal;color:var(--text-mute);overflow-wrap:anywhere}
 .pal-item.on .pal-txt b{color:var(--accent-ink)}
 
 /* ---------- Lienzo ---------- */
@@ -350,7 +355,9 @@ body{
   border:1px solid var(--border);
 }
 .rd span{font:600 9.5px var(--mono);letter-spacing:.1em;color:var(--text-mute)}
-.rd b{font:600 12.5px var(--mono);color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* Igual en el renglón de lectura: «0.873 en atraso (inductivo)» no cabía
+   en 181 px y se quedaba en «0.873 en atraso (indu…». */
+.rd b{font:600 12.5px var(--mono);color:var(--text);overflow-wrap:anywhere}
 
 /* Lista de nodos con su tensión. */
 #panelNodes{

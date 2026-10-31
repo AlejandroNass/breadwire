@@ -163,6 +163,8 @@ const PROBES = [
      Es lenta a propósito: recarga la página antes de cada tecla para juzgarla
      en el estado en que se usa. */
   { file: 't-keys.cjs', timeout: 1500 },
+  /* V1.14: el mismo texto en es/en/ja, sin cortarse en su caja. */
+  { file: 't-i18n.cjs', timeout: 900 },
   { file: 't-555.cjs' },
 
   /* `t-all-chips.cjs` **no** está en la tabla a propósito: no comprueba nada

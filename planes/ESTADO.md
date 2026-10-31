@@ -89,6 +89,12 @@ Fecha: **29 de octubre de 2026** · Versión **1.0.0-beta.5** · copia de trabaj
 > recibieron **106 claves nuevas en inglés y japonés**. El inventario tenía dos defectos propios: truncaba a 160
 > caracteres (una clave truncada no casa nunca) y daba por malo que «Color» o «Zoom» se tradujeran a sí mismos.
 > Quedan **21 cadenas que se cortan en su caja**, que son de V1.14.
+>
+> **31 oct · V1.14: el texto cabe en los tres idiomas.** `tools/t-i18n.cjs` abre **66 combinaciones** (11 páginas ×
+> 2 anchos × 3 idiomas) y busca lo que no cabe en su caja: **22 cortes** en la primera pasada —11 en español, 7 en
+> inglés, 4 en japonés—, todos en la paleta del simulador y en las filas del análisis, con `nowrap` + puntos
+> suspensivos sobre una columna de 117 px. Ahora la fila crece y el texto se lee entero: **0 cortes**. El auditor
+> comprueba además que el idioma cambia el texto, para no medir tres veces la misma página.
 
 **Qué es este documento**: lo que **hay** hoy, medido. Lo que **hay que hacer**
 está en un solo sitio, **`planes/PLAN.md`**, en orden. Los planes 00, 03, 04,

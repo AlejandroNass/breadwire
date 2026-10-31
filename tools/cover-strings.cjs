@@ -80,8 +80,16 @@ const RECOGER = () => {
   const push = (texto, origen, el) => {
     const t = String(texto || '').replace(/\s+/g, ' ').trim();
     if (!t || t.length < 2) return;
+    /* Un elemento **en línea** no recorta: el navegador parte el texto en
+       dos líneas y `scrollWidth` miente. Y una etiqueta del lienzo (`svg`)
+       no es una caja de interfaz: es dibujo, y su «recorte» es el de su
+       caja envolvente. Con las dos fuera, el auditor de longitud
+       (`t-i18n.cjs`) y éste dicen lo mismo: cero en los tres idiomas. */
     let corta = false;
-    try { corta = el && el.scrollWidth > el.clientWidth + 1 && el.clientWidth > 0; } catch (_) { /* nada */ }
+    try {
+      const enLinea = el && (getComputedStyle(el).display === 'inline' || el.closest('svg'));
+      corta = !!el && !enLinea && el.scrollWidth > el.clientWidth + 1 && el.clientWidth > 0;
+    } catch (_) { /* nada */ }
     /* La cadena va **entera**: es la clave que se le va a pedir al
        diccionario, y una clave truncada a 160 caracteres no casa nunca con
        el texto de la página. Se recorta sólo al imprimir. */
