@@ -134,7 +134,14 @@ async function ask(p, text) {
     const expr = (await p.textContent('.bot-expr') || '').replace(/\s/g, '');
     check('expresión mínima de la mayoría', expr === 'Y=B·C+A·C+A·B', expr);
     check('tabla de 8 filas', (await p.locator('.bot-tt tr').count()) === 9);
-    await Promise.all([p.waitForNavigation({ url: /digital\.html/ }), p.click('.bot-btn.primary')]);
+    /* Sustituir el circuito del entorno digital **pide confirmación** en un
+       diálogo de la página (antes no la pedía, y la sonda esperaba la
+       navegación directamente: se quedaba 30 s mirando un diálogo abierto). */
+    await p.click('.bot-btn.primary');
+    await p.waitForTimeout(400);
+    const sigue = await p.$('dialog.bw-ask[open] [value="ok"]');
+    if (sigue) await sigue.click();
+    await p.waitForNavigation({ url: /digital\.html/, timeout: 20000 }).catch(() => {});
     await p.waitForTimeout(1200);
     const circ = await p.evaluate(() => JSON.parse(localStorage.getItem('wireboard.digital.circuit.v1')));
     check('el entorno digital abre con el circuito de puertas', circ && circ.comps.filter(c => c.kind === 'in').length === 3);

@@ -245,6 +245,16 @@ async function pulsar(page, item) {
   await page.waitForTimeout(200);
   await page.click('#btnSubSave');
   await page.waitForTimeout(200);
+  /* Guardar una hoja como subcircuito **pide el nombre** en un diálogo de la
+     página (antes era un `prompt()` del navegador, que una sonda no puede
+     contestar). Sin responderlo no se guarda nada y el diálogo se queda
+     abierto tapando los clics siguientes. */
+  const pideNombre = await page.$('dialog.bw-ask[open] input');
+  if (pideNombre) {
+    await pideNombre.fill('SUM1');
+    await page.click('dialog.bw-ask [value="ok"]');
+    await page.waitForTimeout(400);
+  }
   const enPaleta = await page.evaluate(() => !!document.querySelector('#palette [data-sub="SUM1"]'));
   check('la hoja se guarda como subcircuito y sale en la paleta', enPaleta);
 

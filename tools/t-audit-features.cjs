@@ -22,7 +22,12 @@
 */
 const { chromium } = require('./_pw.cjs');
 
-const URL = process.env.BW_URL || 'http://localhost:3410/digital.html';
+/* El lanzador pasa la **base** (`http://localhost:3000`), no la página. Antes
+   esta sonda exigía la URL completa y, con la base, abría la portada y se
+   quedaba esperando `#tab3d` —que en la portada no existe— treinta segundos.
+   Vale cualquiera de las dos formas. */
+const BASE = (process.env.BW_URL || 'http://localhost:3410').replace(/\/+$/, '');
+const URL = /\.html$/.test(BASE) ? BASE : BASE + '/digital.html';
 
 let ok = 0;
 let ko = 0;
@@ -268,6 +273,16 @@ function check(cond, name, extra) {
   await page.waitForTimeout(400);
   await page.click('#btnSubSave');
   await page.waitForTimeout(800);
+  /* Guardar una hoja como subcircuito **pide el nombre** en un diálogo de la
+     página (antes era un `prompt()` del navegador, que una sonda no puede
+     contestar). Sin responderlo no se guarda nada y el diálogo se queda
+     abierto tapando los clics siguientes. */
+  const pideNombre = await page.$('dialog.bw-ask[open] input');
+  if (pideNombre) {
+    await pideNombre.fill('SUM1');
+    await page.click('dialog.bw-ask [value="ok"]');
+    await page.waitForTimeout(400);
+  }
   const subsDespues = await n('.pal-item[data-sub]');
   check(subsDespues > subsAntes, 'guardar la hoja como subcircuito la añade a la paleta', { subsAntes, subsDespues });
 
