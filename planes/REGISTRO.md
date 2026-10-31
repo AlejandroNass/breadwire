@@ -10,12 +10,12 @@ Generado el 2026-10-31.
 
 | Inventario | Unidades | Implementado por |
 | --- | --- | --- |
-| I-1 Ficheros | 807 | `cover-report` + `cover-files` |
+| I-1 Ficheros | 808 | `cover-report` + `cover-files` |
 | I-2 Controles | 314 | `cover-ui` (hoy: sólo HTML) |
 | I-3 Piezas | 129 | `cover-parts` |
 | I-4 Plantillas | 4 | `cover-report` |
 | I-5 Suites | 116 | `cover-report` |
-| I-6 Sondas | 107 | `cover-report` |
+| I-6 Sondas | 108 | `cover-report` |
 | I-7 Cadenas | — | `cover-strings` (sin escribir) |
 
 ## I-1 · Ficheros
@@ -745,6 +745,7 @@ Generado el 2026-10-31.
 | `tools/t-easiest.cjs` | código | pendiente |  |  |
 | `tools/t-edit2d.cjs` | código | pendiente |  |  |
 | `tools/t-erc-panel.cjs` | código | pendiente |  |  |
+| `tools/t-traductor-botones.cjs` | código | pendiente |  |  |
 | `tools/t-empty.cjs` | código | pendiente |  |  |
 | `tools/t-ficha.cjs` | código | pendiente |  |  |
 | `tools/t-file.cjs` | código | pendiente |  |  |
@@ -1000,6 +1001,7 @@ Generado el 2026-10-31.
 | `tools/t-easiest.cjs` | pendiente |  |  |
 | `tools/t-edit2d.cjs` | pendiente |  |  |
 | `tools/t-erc-panel.cjs` | pendiente |  |  |
+| `tools/t-traductor-botones.cjs` | pendiente |  |  |
 | `tools/t-empty.cjs` | pendiente |  |  |
 | `tools/t-ficha.cjs` | pendiente |  |  |
 | `tools/t-file.cjs` | pendiente |  |  |
@@ -1277,7 +1279,7 @@ no leyendo el HTML: la mitad los crea el JavaScript.
 | home.html | `id:lndEnter` | Entrar | sí | **pendiente** |
 | home.html | `id:btnAbout` | Qué es | sí | t-buttons |
 | home.html | `id:btnInfo` | Contacto | sí | t-buttons |
-| home.html | `id:themeGear` | Configuración | sí | t-account |
+| home.html | `id:themeGear` | Configuración | sí | cover-strings |
 | home.html | `txt:button:✕` | ✕ | no | **pendiente** |
 | home.html | `txt:button:Tema▾` | Tema▾ | no | **pendiente** |
 | home.html | `data:data-mode=theme` | Temas | no | **pendiente** |
@@ -1334,7 +1336,7 @@ no leyendo el HTML: la mitad los crea el JavaScript.
 | home.html | `id:lndTab-digital` | Digital | sí | t-buttons |
 | home.html | `id:lndTab-simulador` | Simulador | sí | t-buttons |
 | home.html | `id:lndTab-circuitos` | Análisis | sí | t-buttons |
-| home.html | `id:lndPause` |  | sí | t-buttons |
+| home.html | `id:lndPause` |  | sí | audit-focus |
 | home.html | `data:data-env=traductor,data-metric=guia_vista,data-entorno=traductor` | 01 Traductor de esquemático Del esquema  | sí | **pendiente** |
 | home.html | `data:data-env=digital,data-metric=guia_vista,data-entorno=digital` | 02 Electrónica digital De la tabla de ve | sí | **pendiente** |
 | home.html | `data:data-env=simulador,data-metric=guia_vista,data-entorno=simulador` | 03 Simulador de circuitos Tensión y corr | sí | **pendiente** |
@@ -1423,7 +1425,7 @@ no leyendo el HTML: la mitad los crea el JavaScript.
 | home.html | `txt:a:juan.vargas43@uptc.edu.co` | juan.vargas43@uptc.edu.co | no | **pendiente** |
 | home.html | `txt:a:nestor.menjuren@uptc.edu.co` | nestor.menjuren@uptc.edu.co | no | **pendiente** |
 | login.html | `txt:a:breadwire beta` | breadwire beta | sí | **pendiente** |
-| login.html | `id:themeGear` | Configuración | sí | t-buttons |
+| login.html | `id:themeGear` | Configuración | sí | cover-strings |
 | login.html | `txt:button:✕` | ✕ | no | **pendiente** |
 | login.html | `txt:button:Tema▾` | Tema▾ | no | **pendiente** |
 | login.html | `data:data-mode=theme` | Temas | no | **pendiente** |
@@ -1479,7 +1481,7 @@ no leyendo el HTML: la mitad los crea el JavaScript.
 | login.html | `data:data-env=simulador,data-gatePass=` | Simulador de circuitosTensión y corrient | sí | **pendiente** |
 | login.html | `data:data-env=circuitos,data-gatePass=` | Análisis de circuitosCC y CA con fasores | sí | **pendiente** |
 | index.html | `txt:a:breadwire` | breadwire | sí | **pendiente** |
-| index.html | `id:themeGear` | Configuración | sí | t-buttons |
+| index.html | `id:themeGear` | Configuración | sí | audit-focus |
 | index.html | `txt:button:✕` | ✕ | no | t-gear |
 | index.html | `txt:button:Tema▾` | Tema▾ | no | t-gear |
 | index.html | `data:data-mode=theme` | Temas | no | t-gear |
@@ -1528,39 +1530,39 @@ no leyendo el HTML: la mitad los crea el JavaScript.
 | index.html | `txt:button:Versiones▾` | Versiones▾ | no | t-gear |
 | index.html | `txt:button:Guardar versión` | Guardar versión | no | t-gear |
 | index.html | `txt:button:AsistenteCtrl K` | AsistenteCtrl K | no | t-gear |
-| index.html | `id:btnUndo` | Deshacer | sí | **pendiente** |
-| index.html | `id:btnRedo` | Rehacer | sí | **pendiente** |
+| index.html | `id:btnUndo` | Deshacer | sí | t-traductor-botones |
+| index.html | `id:btnRedo` | Rehacer | sí | t-traductor-botones |
 | index.html | `data:data-tool=select` | Seleccionar V | sí | t-buttons |
 | index.html | `data:data-tool=wire` | Cable W | sí | t-buttons |
 | index.html | `id:btnRotate` | Rotar R | sí | t-buttons |
 | index.html | `id:btnDelete` | Borrar Supr | sí | t-buttons |
 | index.html | `id:btnLock` | Fijar | sí | t-buttons |
 | index.html | `id:btnFile` | Archivo ▾ | sí | t-buttons |
-| index.html | `id:miExample` | Circuito básico con LED | no | **pendiente** |
+| index.html | `id:miExample` | Circuito básico con LED | no | t-traductor-botones |
 | index.html | `id:miPhaseMeter` | Medidor de desfase | no | t-easiest |
 | index.html | `id:miDivider` | Divisor de tensión | no | t-wokwi |
-| index.html | `id:miExport` | Exportar esquema | no | t-wokwi |
+| index.html | `id:miExport` | Exportar esquema | no | t-keys |
 | index.html | `id:miImport` | Importar esquema | no | **pendiente** |
 | index.html | `id:btnClear` | Limpiar todo | sí | t-buttons |
-| index.html | `id:fileInput` |  | no | **pendiente** |
+| index.html | `id:fileInput` |  | no | t-keys |
 | index.html | `data:data-empty=led` | Abrir el ejemplo del LED | sí | t-buttons |
 | index.html | `data:data-empty=divisor` | Divisor de tensión | sí | t-empty |
 | index.html | `data:data-empty=bot` | Pedírselo al asistente | sí | t-empty |
 | index.html | `data:data-empty=draw` | Empezar a dibujar | sí | t-empty |
-| index.html | `id:zoomIn` |  | sí | t-ui-vivo |
-| index.html | `id:zoomOut` |  | sí | t-ui-vivo |
-| index.html | `id:zoomFit` |  | sí | t-ui-vivo |
-| index.html | `id:zoomArea` |  | sí | t-ui-vivo |
+| index.html | `id:zoomIn` |  | sí | t-buttons |
+| index.html | `id:zoomOut` |  | sí | t-buttons |
+| index.html | `id:zoomFit` |  | sí | t-buttons |
+| index.html | `id:zoomArea` |  | sí | t-buttons |
 | index.html | `id:tpSubtype` | NPN PNP | no | **pendiente** |
 | index.html | `id:tpPackage` | TO-92 TO-220 | no | **pendiente** |
 | index.html | `id:tpPinout` | E-B-CB-C-EE-C-BC-B-EB-E-CC-E-B | no | **pendiente** |
-| index.html | `id:resInput` | Valor de la resistencia | no | **pendiente** |
+| index.html | `id:resInput` | Valor de la resistencia | no | t-traductor-botones |
 | index.html | `id:rb1` | 0 · Negro1 · Marrón2 · Rojo3 · Naranja4  | no | **pendiente** |
 | index.html | `id:rb2` | 0 · Negro1 · Marrón2 · Rojo3 · Naranja4  | no | **pendiente** |
 | index.html | `id:rb3` | Negro (×1)Marrón (×10)Rojo (×100)Naranja | no | **pendiente** |
 | index.html | `id:rb4` | Dorado ±5%Plateado ±10%Sin banda ±20% | no | **pendiente** |
-| index.html | `id:ledColor` | RojoVerdeAmarilloNaranjaAzulBlanco | no | **pendiente** |
-| index.html | `id:bwDesignChip` | Revisión | sí | t-buttons |
+| index.html | `id:ledColor` | RojoVerdeAmarilloNaranjaAzulBlanco | no | t-traductor-botones |
+| index.html | `id:bwDesignChip` | Revisión | sí | dbg2.js |
 | index.html | `id:statusbarClose` | × | sí | t-buttons |
 | index.html | `txt:a:Esquema` | Esquema | sí | **pendiente** |
 | index.html | `txt:a:2D` | 2D | sí | **pendiente** |
@@ -1609,10 +1611,10 @@ no leyendo el HTML: la mitad los crea el JavaScript.
 | index.html | `txt:button:M Actuadores ▾` | M Actuadores ▾ | sí | t-buttons |
 | index.html | `data:data-tool=motor` | M Motor DC M | sí | t-buttons |
 | index.html | `data:data-tool=buzzer` | Buzzer U | sí | t-buttons |
-| index.html | `txt:button:×` | × | sí | t-misiones |
+| index.html | `txt:button:×` | × | sí | t-buttons |
 | index.html | `txt:a:Ver el montaje en 2D →` | Ver el montaje en 2D → | sí | **pendiente** |
 | protoboard.html | `txt:a:breadwire` | breadwire | sí | **pendiente** |
-| protoboard.html | `id:themeGear` | Configuración | sí | t-buttons |
+| protoboard.html | `id:themeGear` | Configuración | sí | cover-strings |
 | protoboard.html | `txt:button:✕` | ✕ | no | t-gear |
 | protoboard.html | `txt:button:Tema▾` | Tema▾ | no | t-gear |
 | protoboard.html | `data:data-mode=theme` | Temas | no | t-gear |
@@ -1667,9 +1669,9 @@ no leyendo el HTML: la mitad los crea el JavaScript.
 | protoboard.html | `data:data-size=large` | Grande1660+ pts✓Dos placas de 830 unidas | no | t-gear |
 | protoboard.html | `data:data-size=custom` | Personalizada…✓Abre el submenú para escr | no | t-gear |
 | protoboard.html | `data:data-sizeBack=` | ‹Tamaño | no | **pendiente** |
-| protoboard.html | `data:data-sizeMinus=` | − | no | **pendiente** |
+| protoboard.html | `data:data-sizeMinus=` | − | no | t-traductor-botones |
 | protoboard.html | `data:data-sizeCols=` | 63 | no | **pendiente** |
-| protoboard.html | `data:data-sizePlus=` | + | no | **pendiente** |
+| protoboard.html | `data:data-sizePlus=` | + | no | t-traductor-botones |
 | protoboard.html | `data:data-vr=0,data-vc=0` | 1 × 3 protoboards | no | **pendiente** |
 | protoboard.html | `data:data-vr=0,data-vc=1` | 2 × 3 protoboards | no | **pendiente** |
 | protoboard.html | `data:data-vr=0,data-vc=2` | 3 × 3 protoboards | no | **pendiente** |
@@ -1678,14 +1680,14 @@ no leyendo el HTML: la mitad los crea el JavaScript.
 | protoboard.html | `data:data-vr=1,data-vc=2` | 3 × 2 protoboards | no | **pendiente** |
 | protoboard.html | `data:data-vr=2,data-vc=0` | 1 × 1 protoboards | no | **pendiente** |
 | protoboard.html | `data:data-vr=2,data-vc=1` | 2 × 1 protoboards | no | **pendiente** |
-| protoboard.html | `data:data-vr=2,data-vc=2` | 3 × 1 protoboards | no | **pendiente** |
+| protoboard.html | `data:data-vr=2,data-vc=2` | 3 × 1 protoboards | no | t-traductor-botones |
 | protoboard.html | `id:rails` | on | no | t-rails-freeze |
 | protoboard.html | `id:balance` | 10 | sí | t-easiest |
 | protoboard.html | `id:easiest` | on | sí | t-ui-vivo |
 | protoboard.html | `id:btnGuide` | Guía de montaje | sí | t-atajos |
 | protoboard.html | `id:btnNetView` | Sólo conexiones | sí | t-atajos |
 | protoboard.html | `id:editBtn` | Editar ▾ | sí | t-barra |
-| protoboard.html | `id:resetBats` | Recolocar fuentes | no | **pendiente** |
+| protoboard.html | `id:resetBats` | Recolocar fuentes | no | t-keys |
 | protoboard.html | `id:btnLockBoard` | Fijar | no | t-atajos |
 | protoboard.html | `txt:a:Esquema` | Esquema | sí | **pendiente** |
 | protoboard.html | `txt:a:2D` | 2D | sí | **pendiente** |
@@ -1698,14 +1700,14 @@ no leyendo el HTML: la mitad los crea el JavaScript.
 | protoboard.html | `id:zoomOut` |  | sí | t-buttons |
 | protoboard.html | `id:zoomFit` |  | sí | t-buttons |
 | protoboard.html | `id:zoomArea` |  | sí | t-buttons |
-| protoboard.html | `id:guideFirst` | ⏮ | no | **pendiente** |
-| protoboard.html | `id:guidePrev` | ◀ | no | **pendiente** |
-| protoboard.html | `id:guideNext` | ▶ | no | **pendiente** |
-| protoboard.html | `id:guideLast` | ⏭ | no | **pendiente** |
-| protoboard.html | `id:guideExit` | ✕ | no | **pendiente** |
+| protoboard.html | `id:guideFirst` | ⏮ | no | t-traductor-botones |
+| protoboard.html | `id:guidePrev` | ◀ | no | t-traductor-botones |
+| protoboard.html | `id:guideNext` | ▶ | no | t-traductor-botones |
+| protoboard.html | `id:guideLast` | ⏭ | no | t-traductor-botones |
+| protoboard.html | `id:guideExit` | ✕ | no | t-traductor-botones |
 | protoboard.html | `id:statusbarClose` | × | sí | t-buttons |
 | protoboard3d.html | `txt:a:breadwire` | breadwire | sí | **pendiente** |
-| protoboard3d.html | `id:themeGear` | Configuración | sí | t-buttons |
+| protoboard3d.html | `id:themeGear` | Configuración | sí | cover-strings |
 | protoboard3d.html | `txt:button:✕` | ✕ | no | **pendiente** |
 | protoboard3d.html | `txt:button:Tema▾` | Tema▾ | no | **pendiente** |
 | protoboard3d.html | `data:data-mode=theme` | Temas | no | **pendiente** |
@@ -1779,7 +1781,7 @@ no leyendo el HTML: la mitad los crea el JavaScript.
 | protoboard3d.html | `id:btnGuide` | Guía de montaje | sí | t-buttons |
 | protoboard3d.html | `id:btnFlow3d` | Corriente | sí | t-buttons |
 | protoboard3d.html | `id:editBtn` | Editar ▾ | sí | t-barra |
-| protoboard3d.html | `id:resetBats` | Recolocar fuentes | no | **pendiente** |
+| protoboard3d.html | `id:resetBats` | Recolocar fuentes | no | t-keys |
 | protoboard3d.html | `id:shot3d` | Capturar imagen | no | t-captura |
 | protoboard3d.html | `id:btnLock3d` | Fijar | no | t-atajos |
 | protoboard3d.html | `txt:a:Esquema` | Esquema | sí | **pendiente** |
@@ -1799,7 +1801,7 @@ no leyendo el HTML: la mitad los crea el JavaScript.
 | protoboard3d.html | `id:guidePrint` | PDF | no | t-guia-pdf |
 | protoboard3d.html | `id:guideExit` | ✕ | no | **pendiente** |
 | simulador.html | `txt:a:breadwire` | breadwire | sí | **pendiente** |
-| simulador.html | `id:themeGear` | Configuración | sí | t-buttons |
+| simulador.html | `id:themeGear` | Configuración | sí | cover-strings |
 | simulador.html | `txt:button:✕` | ✕ | no | **pendiente** |
 | simulador.html | `txt:button:Tema▾` | Tema▾ | no | **pendiente** |
 | simulador.html | `data:data-mode=theme` | Temas | no | **pendiente** |
@@ -1875,7 +1877,7 @@ no leyendo el HTML: la mitad los crea el JavaScript.
 | simulador.html | `txt:button:Copiar` | Copiar | no | **pendiente** |
 | simulador.html | `txt:button:Cerrar` | Cerrar | no | **pendiente** |
 | digital.html | `txt:a:breadwire` | breadwire | sí | **pendiente** |
-| digital.html | `id:themeGear` | Configuración | sí | t-buttons-digital |
+| digital.html | `id:themeGear` | Configuración | sí | cover-strings |
 | digital.html | `txt:button:✕` | ✕ | no | **pendiente** |
 | digital.html | `txt:button:Tema▾` | Tema▾ | no | **pendiente** |
 | digital.html | `data:data-mode=theme` | Temas | no | **pendiente** |
@@ -1930,10 +1932,10 @@ no leyendo el HTML: la mitad los crea el JavaScript.
 | digital.html | `txt:button:Simular` | Simular | sí | t-buttons-digital |
 | digital.html | `txt:button:Ayuda` | Ayuda | sí | t-buttons-digital |
 | digital.html | `id:tabTable` | Tabla de verdad | sí | t-audit-features |
-| digital.html | `id:tabSch` | Esquemático | sí | t-ask |
+| digital.html | `id:tabSch` | Esquemático | sí | cover-templates |
 | digital.html | `id:tab2d` | 2D | sí | t-3d |
 | digital.html | `id:tab3d` | 3D | sí | t-3d |
-| digital.html | `id:tabIde` | Arduino | sí | t-analog |
+| digital.html | `id:tabIde` | Arduino | sí | audit-states |
 | digital.html | `id:btnSaveFile` | Guardar | sí | t-arduino |
 | digital.html | `id:btnOpenFile` | Abrir | sí | t-buttons-digital |
 | digital.html | `id:fileOpen` |  | no | t-buttons-digital |
@@ -1984,8 +1986,8 @@ no leyendo el HTML: la mitad los crea el JavaScript.
 | digital.html | `id:dhtT` | 24 | no | **pendiente** |
 | digital.html | `id:dhtH` | 50 | no | **pendiente** |
 | digital.html | `id:btnAddLedBank` | ×8 | no | t-audit-features |
-| digital.html | `id:btnAddUno` | Arduino | no | t-analog |
-| digital.html | `id:btnZoom2d` | Zoom | no | t-buttons-digital2 |
+| digital.html | `id:btnAddUno` | Arduino | no | t-a11y |
+| digital.html | `id:btnZoom2d` | Zoom | no | t-audit-features |
 | digital.html | `id:btnLabDrives` | La placa manda | no | t-buttons-digital2 |
 | digital.html | `id:btnStep` | Paso | no | t-audit-features |
 | digital.html | `id:btnRun` | Simular | no | t-buttons-digital2 |
@@ -2022,8 +2024,8 @@ no leyendo el HTML: la mitad los crea el JavaScript.
 | digital.html | `id:view3Sel` | Diagonal Arriba Frente Lado | no | t-mount-2d |
 | digital.html | `id:viewMode3Sel` | Normal Voltaje Corriente | no | t-mount-3d |
 | digital.html | `id:cable3Sel` | Arco Grapa | no | t-arduino |
-| digital.html | `id:btnProj3` | Ortogonal | no | t-buttons-digital2 |
-| digital.html | `id:btnGrid3` | Rejilla | no | t-buttons-digital2 |
+| digital.html | `id:btnProj3` | Ortogonal | no | t-mount-3d |
+| digital.html | `id:btnGrid3` | Rejilla | no | t-mount-3d |
 | digital.html | `data:data-ide=verify` |  | no | t-arduino |
 | digital.html | `data:data-ide=upload` |  | no | t-analog |
 | digital.html | `data:data-ide=stop` |  | no | **pendiente** |
@@ -2065,7 +2067,7 @@ no leyendo el HTML: la mitad los crea el JavaScript.
 | digital.html | `id:btnSound` |  | sí | t-buttons-digital |
 | digital.html | `txt:button:×` | × | no | **pendiente** |
 | circuitos.html | `txt:a:breadwire` | breadwire | sí | **pendiente** |
-| circuitos.html | `id:themeGear` | Configuración | sí | t-ui-vivo |
+| circuitos.html | `id:themeGear` | Configuración | sí | cover-strings |
 | circuitos.html | `txt:button:✕` | ✕ | no | **pendiente** |
 | circuitos.html | `txt:button:Tema▾` | Tema▾ | no | **pendiente** |
 | circuitos.html | `data:data-mode=theme` | Temas | no | **pendiente** |
@@ -2165,7 +2167,7 @@ no leyendo el HTML: la mitad los crea el JavaScript.
 | circuitos.html | `txt:button:Copiar` | Copiar | no | **pendiente** |
 | circuitos.html | `txt:button:Cerrar` | Cerrar | no | **pendiente** |
 | projects.html | `txt:a:breadwire` | breadwire | sí | **pendiente** |
-| projects.html | `id:themeGear` | Configuración | sí | t-buttons |
+| projects.html | `id:themeGear` | Configuración | sí | cover-strings |
 | projects.html | `txt:button:✕` | ✕ | no | **pendiente** |
 | projects.html | `txt:button:Tema▾` | Tema▾ | no | **pendiente** |
 | projects.html | `data:data-mode=theme` | Temas | no | **pendiente** |
@@ -2217,7 +2219,7 @@ no leyendo el HTML: la mitad los crea el JavaScript.
 | projects.html | `id:pjMore` | Ver más | no | **pendiente** |
 | privacidad.html | `txt:a:breadwire` | breadwire | sí | **pendiente** |
 | privacidad.html | `id:lglClose` |  | sí | **pendiente** |
-| privacidad.html | `id:themeGear` | Configuración | sí | t-ui-vivo |
+| privacidad.html | `id:themeGear` | Configuración | sí | cover-strings |
 | privacidad.html | `txt:button:✕` | ✕ | no | **pendiente** |
 | privacidad.html | `txt:button:Tema▾` | Tema▾ | no | **pendiente** |
 | privacidad.html | `data:data-mode=theme` | Temas | no | **pendiente** |
@@ -2264,7 +2266,7 @@ no leyendo el HTML: la mitad los crea el JavaScript.
 | privacidad.html | `txt:a:Volver a breadwire` | Volver a breadwire | sí | **pendiente** |
 | condiciones.html | `txt:a:breadwire` | breadwire | sí | **pendiente** |
 | condiciones.html | `id:lglClose` |  | sí | **pendiente** |
-| condiciones.html | `id:themeGear` | Configuración | sí | t-ui-vivo |
+| condiciones.html | `id:themeGear` | Configuración | sí | cover-strings |
 | condiciones.html | `txt:button:✕` | ✕ | no | **pendiente** |
 | condiciones.html | `txt:button:Tema▾` | Tema▾ | no | **pendiente** |
 | condiciones.html | `data:data-mode=theme` | Temas | no | **pendiente** |
