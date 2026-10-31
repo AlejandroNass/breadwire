@@ -20,6 +20,13 @@ sonda** y anotado con la evidencia de ese clic. No es una lista de intenciones:
   (`.bw-mis`) estaba encima del widget de zoom: se veían y no respondían.
   Arreglado en `css/editor.css` (`bottom:92px`). A 375 px el caso sigue abierto:
   ahí la tarjeta tapa el widget entero y hay que decidir qué se pliega.
+- **El teclado llega a todo y se ve dónde está.** `audit-focus` recorre las once
+  páginas con Tab de verdad: **0 problemas · 2 notas** (las de `home.html`, en
+  obras). Quedaban dos campos sin señal de foco —`#paletteSearch` y `#caFreq`—;
+  ahora llevan `:focus-visible` de 2 px. Y seis de los ocho saltos de orden eran
+  de la prueba: medía posiciones durante el recorrido, contaba capas fijas como
+  si estuvieran en el flujo y tomaba la vuelta al principio por un salto. El
+  auditor entra en `cover-all`: la puerta pasa a 12 comprobaciones.
 - **Un solo juego de iconos.** `tools/t-icons.cjs` mira los 113 iconos de las
   once páginas contra `docs/DISENO.md` §5: **cero sin nombre** (el criterio) y
   **16 trazos fuera de juego**, todos corregidos —la tuerca y las flechas del

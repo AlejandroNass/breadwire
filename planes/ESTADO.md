@@ -101,6 +101,13 @@ Fecha: **29 de octubre de 2026** · Versión **1.0.0-beta.5** · copia de trabaj
 > juego**, todos corregidos: la tuerca y las flechas del login a 2, las fichas de entorno a 1,75, el panel de
 > diseño a 2,1 y la onda del zumbador a 1,6. Quedan **24 notas declaradas** (iconos rellenos y dibujos pequeños de
 > la paleta, que no son del juego). `home.html` va **sin verificar**: la portada está en obras.
+>
+> **31 oct · V1.09 cerrada: el teclado llega a todo y se ve dónde está.** `audit-focus` recorre las once páginas con Tab de
+> verdad: **0 problemas · 2 notas** (las dos de `home.html`, en obras). Quedaban **dos campos sin señal de foco**
+> —`#paletteSearch` y `#caFreq`—; ahora llevan `:focus-visible` con 2 px de acento. Y **seis de los ocho saltos de orden
+> eran de la prueba**: medía posiciones durante el recorrido (al tabular se desplaza la página y el panel), contaba
+> capas fijas como si estuvieran en el flujo y tomaba la vuelta al principio por un salto. Corregido eso, **cero saltos**.
+> El auditor entra en `cover-all`: la puerta pasa a **12 comprobaciones**.
 
 **Qué es este documento**: lo que **hay** hoy, medido. Lo que **hay que hacer**
 está en un solo sitio, **`planes/PLAN.md`**, en orden. Los planes 00, 03, 04,

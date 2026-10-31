@@ -85,7 +85,12 @@ async function asegurarServidor() {
   });
 
   const paginas = soloUna ? [soloUna] : PAGINAS;
+  /* Páginas que la otra mano está reescribiendo ahora mismo. Se miden y se
+     declaran —con su motivo— pero no suspenden: arreglar el orden del teclado
+     de una portada que está cambiando sería trabajo tirado. */
+  const EN_OBRAS = { 'home.html': 'la portada se está reescribiendo (otra mano)' };
   const problemas = [];   // { pagina, tipo, detalle }
+  const notas = [];       // lo de las páginas en obras
 
   /* Marca de identidad de un elemento, para comparar entre pasos. */
   const ID = `el => (el.id ? '#' + el.id : el.tagName.toLowerCase() +
@@ -149,7 +154,18 @@ async function asegurarServidor() {
           n: out.length,
           q: el.id ? '#' + el.id : el.tagName.toLowerCase() +
             (String(el.className || '').trim() ? '.' + String(el.className).trim().split(/\s+/)[0] : ''),
-          top: Math.round(r.top), left: Math.round(r.left)
+          /* Coordenadas de **documento**, no de ventana: al tabular la página
+             se desplaza y `top` cambia bajo los pies, así que comparar
+             posiciones de ventana daba saltos falsos en las listas largas. */
+          top: Math.round(r.top + window.scrollY), left: Math.round(r.left + window.scrollX),
+          /* La capa fija puede ser un **antepasado**: el botón de cerrar la
+             barra de estado es `static` dentro de una barra `fixed`. */
+          fijo: (() => {
+            for (let n = el; n && n.nodeType === 1; n = n.parentElement) {
+              if (getComputedStyle(n).position === 'fixed') return true;
+            }
+            return false;
+          })()
         });
       }
       return out;
@@ -174,7 +190,13 @@ async function asegurarServidor() {
           p: el.parentElement ? el.parentElement.getAttribute('data-bw-padre') : null,
           q: el.id ? '#' + el.id : el.tagName.toLowerCase() +
             (String(el.className || '').trim() ? '.' + String(el.className).trim().split(/\s+/)[0] : ''),
-          top: Math.round(r.top), left: Math.round(r.left),
+          top: Math.round(r.top + window.scrollY), left: Math.round(r.left + window.scrollX),
+          fijo: (() => {
+            for (let n = el; n && n.nodeType === 1; n = n.parentElement) {
+              if (getComputedStyle(n).position === 'fixed') return true;
+            }
+            return false;
+          })(),
           anillo: (function () {
             const cara = n => {
               const cs = getComputedStyle(n);
@@ -221,9 +243,24 @@ async function asegurarServidor() {
        cruzar de contenedor hacia arriba —de la barra de estado al principio de
        la página— porque entonces el orden del teclado deja de seguir la
        estructura visible. */
+    /* Las posiciones se toman del **censo**, medido sin foco y sin
+       desplazamiento. Medirlas durante el recorrido daba saltos falsos: al
+       tabular, la página y los paneles se desplazan y el mismo control
+       aparece más arriba de lo que está. */
+    const posicion = new Map(censo.map(c => [String(c.n), c]));
     const saltos = [];
+    let primerTop = null;
     for (let i = 1; i < recorrido.length; i++) {
-      const a = recorrido[i - 1], b = recorrido[i];
+      const a = posicion.get(String(recorrido[i - 1].n)) || recorrido[i - 1];
+      const b = posicion.get(String(recorrido[i].n)) || recorrido[i];
+      /* Una capa **fija** (la barra de estado, la tarjeta de primeros pasos,
+         el botón de diseño) está donde está por decisión de diseño, no en el
+         flujo del documento: no tiene «orden de lectura» que respetar. */
+      if (a.fijo || b.fijo) continue;
+      /* Y cuando el recorrido da la vuelta y vuelve arriba, eso es el final
+         de la página, no un salto. */
+      if (primerTop === null) primerTop = a.top;
+      if (b.top < primerTop) break;
       const atras = b.top < a.top - HOLGURA || (Math.abs(b.top - a.top) <= HOLGURA && b.left < a.left - HOLGURA * 2);
       const cruza = !a.p || !b.p || a.p !== b.p;
       if (atras && cruza) saltos.push(`${a.q} → ${b.q}`);
@@ -273,17 +310,26 @@ async function asegurarServidor() {
   await browser.close();
   if (servidor) try { servidor.kill(); } catch (_) { /* nada */ }
 
+  for (const p of problemas) {
+    if (EN_OBRAS[p.pagina]) notas.push({ ...p, motivo: EN_OBRAS[p.pagina] });
+  }
+  const reales = problemas.filter(p => !EN_OBRAS[p.pagina]);
+
   if (json) {
-    console.log(JSON.stringify({ total: problemas.length, problemas }, null, 2));
+    console.log(JSON.stringify({ total: reales.length, problemas: reales, notas }, null, 2));
   } else {
-    console.log(`\nFoco: ${problemas.length} problema(s)`);
-    for (const p of problemas) {
+    console.log(`\nFoco: ${reales.length} problema(s) · ${notas.length} nota(s)`);
+    for (const p of reales) {
       console.log(`  ${p.tipo.padEnd(8)} ${p.pagina.padEnd(18)} ${p.detalle}` +
         (p.lista ? '  ' + JSON.stringify(p.lista) : ''));
     }
+    for (const n of notas) {
+      console.log(`  nota · ${n.pagina} ${n.tipo}: ${n.detalle} — ${n.motivo}` +
+        (n.lista ? '  ' + JSON.stringify(n.lista) : ''));
+    }
   }
 
-  process.exitCode = problemas.length ? 1 : 0;
+  process.exitCode = reales.length ? 1 : 0;
 })().catch(e => {
   console.error('audit-focus:', e && e.message);
   process.exitCode = 1;

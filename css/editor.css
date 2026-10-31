@@ -188,6 +188,9 @@ pre::selection{background:rgba(var(--accent-rgb),.3);color:#fff}
   border-color:rgba(var(--accent-rgb),.55);
   box-shadow:0 0 0 3px rgba(var(--accent-rgb),calc(.14 * var(--glow,1))), var(--glass-specular);
 }
+/* Y el anillo en el propio campo, además del de la caja: quien tabula mira
+   dónde está el cursor, no el borde de dos centímetros más allá. */
+html .psearch input[type=search]:focus-visible{outline:2px solid var(--accent);outline-offset:-1px}
 .psearch-ic{width:15px;height:15px;flex:none;color:var(--text-mute);display:inline-flex}
 .psearch-ic svg{width:15px;height:15px;display:block}
 .psearch input[type=search]{

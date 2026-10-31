@@ -52,7 +52,9 @@ const comprobaciones = [
   /* V1.08: AA en los catorce temas. */
   { id: 'contraste', nombre: 'Contraste', script: 'audit-contrast.cjs', args: [] },
   /* V1.10: vacío, cargando, nube y sus mensajes. */
-  { id: 'estados', nombre: 'Estados', script: 'audit-states.cjs', args: [] }
+  { id: 'estados', nombre: 'Estados', script: 'audit-states.cjs', args: [] },
+  /* V1.09: recorrido con Tab, alcance, trampas, orden y señal de foco. */
+  { id: 'foco', nombre: 'Foco y tabulación', script: 'audit-focus.cjs', args: [] }
 ];
 
 const resultados = comprobaciones.map(c => ({ ...c, ...corre(c.script, c.args) }));

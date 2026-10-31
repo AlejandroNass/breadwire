@@ -32,6 +32,11 @@
   background:var(--canvas-paper);border:1px solid var(--border);outline:none;
 }
 .ca-freq input:focus{border-color:rgba(var(--accent-rgb),.55)}
+/* El anillo tiene que verse en el propio campo: la regla general de
+   `theme.css` para `input[type=text]:focus` no llega aquí —hay otra que fija
+   el borde con más peso— y el campo se quedaba sin ninguna señal al tabular.
+   `:focus-visible` es lo que distingue teclado de ratón. */
+html .ca-freq input:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 .ca-freq input.bad{border-color:var(--err)}
 .ca-freq em{font-style:normal;font-weight:500;color:var(--text-mute);white-space:nowrap}
 .ca-freq.off{opacity:.45}
