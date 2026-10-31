@@ -35,6 +35,8 @@ const SUITES = [
   { file: 'edge.test.js' },
   /* V2.06 y V2.14: cada regla del ERC, con su caso bueno y su caso malo. */
   { file: 'design-erc.test.js' },
+  /* V2.16: la revisión no inventa problemas en los 60 circuitos correctos. */
+  { file: 'erc-golden.test.js' },
   /* V2.11: 100 esquemas × 2 ejecuciones, byte a byte. */
   { file: 'determinism.test.js' },
   /* V2.12: el mando de densidad separa y el cable no empeora frente a v9. */

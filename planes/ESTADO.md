@@ -185,6 +185,11 @@ Fecha: **29 de octubre de 2026** · Versión **1.0.0-beta.5** · copia de trabaj
 > byte. La tercera ejecución va **después de traducir otro circuito en medio**, que es donde se ven las fugas de estado. Los esquemas salen de un
 > **generador con semilla**, así que un fallo se puede reproducir, y se comprueba que **los 100 montan algo**: comparar dos vacíos no prueba nada.
 >
+> **31 oct · V2.16 cerrada: la revisión no inventa problemas.** `tests/erc-golden.test.js` pasa la revisión por los **60
+> circuitos del golden**, que son correctos: **0 errores y 0 avisos** —no «pocos»—, porque un aviso que se ignora enseña a
+> ignorar también el que importa. Además, cada aviso tiene que apuntar a piezas que existen en su netlist, y las notas
+> (`info`, que no acusan) sólo pueden ser la conocida: el 7805 del medidor sin condensadores.
+>
 > **31 oct · V2.15 cerrada: el aviso dice dónde, por qué y lleva a la pieza.** `tools/t-erc-panel.cjs`, **12
 > comprobaciones** a 1280 y 375: el aviso nombra **D1**, explica el motivo, es un error y no una nota, y pulsar su
 > referencia —o doble clic sobre el aviso entero— **selecciona la pieza en el dibujo**. **Encontró un defecto real a 375**:
