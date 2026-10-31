@@ -130,6 +130,10 @@ const PREVIEW = {
    animado pinta la portada). Con movimiento reducido el fondo animado
    no se mueve, se elija lo que se elija. */
 export const BG_KEY = 'wireboard.bg.v1';
+
+/* Qué secciones de la tuerca dejó abiertas el usuario. El panel se abre en
+   cada visita: volver a desplegar lo mismo no es recordar, es olvidar. */
+export const GEAR_KEY = 'wireboard.gear.v1';
 /* «tema» es el de la idea de cada tema secreto (sakura, la ballena, las
    chispas, las huellas; js/home-bg.js) y, en los demás, la corriente. */
 export const BG_STYLES = ['tema', 'corriente', 'osciloscopio', 'binario', 'nodos', 'ondas'];
@@ -523,14 +527,44 @@ function buildUI(opts) {
      llegar al `window` o el propio panel se cerraría al plegar. */
   const heads = typeof pop.querySelectorAll === 'function'
     ? Array.prototype.slice.call(pop.querySelectorAll('.sp-group-head')) : [];
-  heads.forEach(head => head.addEventListener('click', e => {
-    if (e && e.stopPropagation) e.stopPropagation();
+
+  /* Qué secciones quedaron abiertas la última vez. Sólo cuentan las que se
+     despliegan de verdad —las que tienen cuerpo—: el grupo del asistente es
+     un botón que abre otra cosa y no se pliega. */
+  const abiertasAntes = (() => {
+    try {
+      const v = JSON.parse(localStorage.getItem(GEAR_KEY) || '[]');
+      return Array.isArray(v) ? v : [];
+    } catch (_) { return []; }
+  })();
+  const guardarAbiertas = () => {
+    try {
+      const lista = heads
+        .filter(h => h.parentNode && h.parentNode.classList &&
+          h.parentNode.classList.contains('open') &&
+          h.parentNode.querySelector('.sp-group-body'))
+        .map(h => h.parentNode.getAttribute('data-group'))
+        .filter(Boolean);
+      localStorage.setItem(GEAR_KEY, JSON.stringify(lista));
+    } catch (_) { /* sin almacén, el panel funciona igual */ }
+  };
+
+  heads.forEach(head => {
     const group = head.parentNode;
-    if (!group || !group.classList) return;
-    const open = !group.classList.contains('open');
-    group.classList.toggle('open', open);
-    head.setAttribute('aria-expanded', String(open));
-  }));
+    if (group && group.getAttribute &&
+        abiertasAntes.indexOf(group.getAttribute('data-group')) >= 0) {
+      group.classList.add('open');
+      head.setAttribute('aria-expanded', 'true');
+    }
+    head.addEventListener('click', e => {
+      if (e && e.stopPropagation) e.stopPropagation();
+      if (!group || !group.classList) return;
+      const open = !group.classList.contains('open');
+      group.classList.toggle('open', open);
+      head.setAttribute('aria-expanded', String(open));
+      guardarAbiertas();
+    });
+  });
 
   const all = sel => (typeof pop.querySelectorAll === 'function'
     ? Array.prototype.slice.call(pop.querySelectorAll(sel)) : []);
@@ -649,7 +683,7 @@ function buildUI(opts) {
   fromAccent();
 
   const closeBtn = typeof pop.querySelector === 'function' ? pop.querySelector('.sp-close') : null;
-  if (closeBtn) closeBtn.addEventListener('click', () => togglePop(false));
+  if (closeBtn) closeBtn.addEventListener('click', () => togglePop(false, true));
   pop.addEventListener('click', e => { if (e && e.stopPropagation) e.stopPropagation(); });
 
   gear.addEventListener('click', e => {
@@ -658,7 +692,11 @@ function buildUI(opts) {
   });
 
   window.addEventListener('click', () => togglePop(false));
-  window.addEventListener('keydown', e => { if (e && e.key === 'Escape') togglePop(false); });
+  window.addEventListener('keydown', e => {
+    if (!e || e.key !== 'Escape') return;
+    if (!ui || !ui.pop || ui.pop.hidden) return;   // ya estaba cerrado: no se toca el foco
+    togglePop(false, true);
+  });
 
   return { gear, pop, segBtns, appBtns, swBtns, modeBtns, bgModeBtns, bgStyleBtns, panes: all('.sp-pane'), fromAccent };
 }
@@ -689,10 +727,36 @@ export function registerSettingsSection(build) {
   if (!attachSection(build)) pendingSections.push(build);
 }
 
-function togglePop(open) {
+/* El panel se cuelga de la tuerca y se abre hacia su izquierda. En una
+   cabecera donde la tuerca no está pegada al borde derecho —la de «Mis
+   proyectos»— eso lo dejaba **163 px fuera de la pantalla**, y a 375 px se
+   salía por la derecha. Se mide al abrirlo y se mete dentro. */
+function meterEnPantalla(pop) {
+  if (!pop || typeof pop.getBoundingClientRect !== 'function') return;
+  pop.style.left = '';
+  pop.style.right = '';
+  const r = pop.getBoundingClientRect();
+  const vw = window.innerWidth || (document.documentElement && document.documentElement.clientWidth) || 0;
+  if (!vw) return;
+  const margen = 8;
+  let dx = 0;
+  if (r.left < margen) dx = margen - r.left;
+  else if (r.right > vw - margen) dx = (vw - margen) - r.right;
+  if (!dx) return;
+  const padre = pop.offsetParent || pop.parentElement;
+  const base = padre && padre.getBoundingClientRect ? padre.getBoundingClientRect().left : 0;
+  pop.style.right = 'auto';
+  pop.style.left = Math.round(r.left + dx - base) + 'px';
+}
+
+/* `foco` sólo se pide cuando el cierre viene del teclado o del ✕: ahí el
+   foco se quedaría en el vacío y quien navega con Tab no sabría dónde está.
+   Al cerrar pulsando fuera, en cambio, el foco es de lo que se ha pulsado. */
+function togglePop(open, foco) {
   if (!ui || !ui.pop) return;
   ui.pop.hidden = !open;
   if (!open) hideSecret(ui.pop);
+  if (open) meterEnPantalla(ui.pop);
   /* Animación de aparición: se reaplica la clase (quitándola primero)
      para que el navegador reinicie la animación en cada apertura. */
   if (open && ui.pop.classList) {
@@ -701,6 +765,7 @@ function togglePop(open) {
     ui.pop.classList.add('bw-pop-in');
   }
   if (ui.gear && typeof ui.gear.setAttribute === 'function') ui.gear.setAttribute('aria-expanded', String(!!open));
+  if (!open && foco && ui.gear && typeof ui.gear.focus === 'function') ui.gear.focus();
 }
 
 function syncUI() {

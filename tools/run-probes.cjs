@@ -95,7 +95,7 @@ const PROBES = [
   { file: 't-buttons.cjs', timeout: 900 },
   { file: 't-buttons-digital.cjs', timeout: 600 },
   { file: 't-buttons-digital2.cjs', timeout: 600 },
-  { file: 't-gear.cjs', timeout: 600 },
+  { file: 't-gear.cjs', timeout: 1200 },
   { file: 't-models-all.cjs', timeout: 480 },
   { file: 't-visual.cjs' },
   { file: 't-bot.cjs' },

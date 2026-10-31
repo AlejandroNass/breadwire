@@ -20,6 +20,12 @@ sonda** y anotado con la evidencia de ese clic. No es una lista de intenciones:
   (`.bw-mis`) estaba encima del widget de zoom: se veían y no respondían.
   Arreglado en `css/editor.css` (`bottom:92px`). A 375 px el caso sigue abierto:
   ahí la tarjeta tapa el widget entero y hay que decidir qué se pliega.
+- **La tuerca se abre, se cierra, recuerda y cabe.** `t-gear` recorre las 11
+  páginas a 1280 y 375 y comprueba las cuatro cosas en cada sección: **322 en
+  verde, 0 fallos**. Tres defectos arreglados: el panel se abría **163 px fuera
+  de la pantalla** en «Mis proyectos»; **no recordaba** qué sección dejabas
+  abierta (ahora en `wireboard.gear.v1`); y `Escape` cerraba **sin devolver el
+  foco** a la tuerca.
 - **Los atajos tienen lista** (`docs/ATAJOS.md`, 93 filas) y
   `tools/t-keys.cjs` la comprueba en los dos sentidos: cada tecla de la lista se
   pulsa y tiene que ser reclamada por la app; y el alfabeto entero más

@@ -75,6 +75,13 @@ Fecha: **29 de octubre de 2026** · Versión **1.0.0-beta.5** · copia de trabaj
 > cursor dentro del sketch; la `R` del digital armaba una NOR **y** giraba la pieza; y las **22 letras de
 > componente** del traductor, las **13** del digital, `Ctrl+S/O/K` y los saltos de pestaña `1`-`4` no estaban
 > escritos en ninguna parte.
+>
+> **31 oct · V1.12: la tuerca se abre, se cierra, recuerda y cabe.** `t-gear` recorre las **11 páginas a 1280 y
+> 375** y comprueba las cuatro cosas en cada sección: **322 en verde, 0 fallos**. Tres defectos reales:
+> **el panel se abría 163 px fuera de la pantalla** en «Mis proyectos» (esa cabecera no tiene la tuerca pegada al
+> borde derecho, y el panel se ancla a su derecha); **no recordaba** qué sección dejabas abierta —ahora
+> `wireboard.gear.v1`—; y `Escape` cerraba **sin devolver el foco**, así que quien navega con Tab se quedaba en
+> el vacío. La realidad manda sobre el plan: son **hasta 4 secciones plegables** por página, no 9.
 
 **Qué es este documento**: lo que **hay** hoy, medido. Lo que **hay que hacer**
 está en un solo sitio, **`planes/PLAN.md`**, en orden. Los planes 00, 03, 04,

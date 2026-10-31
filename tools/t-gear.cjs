@@ -104,6 +104,72 @@ const retrato = () => {
   ].join('|');
 };
 
+/* ============================================================
+   V1.12 · la tuerca por dentro: abre, cierra, recuerda y no se sale
+   ------------------------------------------------------------
+   Lo de arriba prueba que cada botón del panel hace algo. Esto prueba el
+   panel como mueble: que cada sección se despliegue y se pliegue, que la
+   que dejas abierta siga abierta al recargar, y que con todo desplegado
+   quepa en la ventana. Todo corre dentro de la página.
+   ============================================================ */
+const GEAR_ABRIR = () => {
+  const g = document.getElementById('themeGear');
+  if (!g) return false;
+  g.click();
+  const pop = document.getElementById('settingsPop');
+  return !!(pop && !pop.hidden);
+};
+
+/* Sólo son secciones las que **se despliegan**: las que tienen cuerpo. El
+   grupo del asistente es un `.sp-group` con cabecera pero sin cuerpo —
+   pulsarlo cierra el panel y abre el asistente—, y juzgarlo como acordeón
+   daba tres fallos por página que no eran defectos. Se cuenta aparte. */
+const GEAR_CENSO = () => {
+  const pop = document.getElementById('settingsPop');
+  if (!pop) return { secciones: [], acciones: [] };
+  const secciones = [];
+  const acciones = [];
+  [...pop.querySelectorAll('.sp-group')].forEach((g, i) => {
+    const head = g.querySelector('.sp-group-head');
+    const nombre = g.getAttribute('data-group') || (head ? (head.textContent || '').trim().slice(0, 16) : '?');
+    if (g.querySelector('.sp-group-body')) {
+      g.setAttribute('data-bw-sec', String(i));
+      secciones.push({ i, nombre });
+    } else if (head) {
+      acciones.push(nombre);
+    }
+  });
+  return { secciones, acciones };
+};
+
+const GEAR_ESTADO = i => {
+  const g = document.querySelector('[data-bw-sec="' + i + '"]');
+  if (!g) return null;
+  const head = g.querySelector('.sp-group-head');
+  const body = g.querySelector('.sp-group-body');
+  const r = body ? body.getBoundingClientRect() : null;
+  return {
+    abierta: g.classList.contains('open'),
+    expandida: head ? head.getAttribute('aria-expanded') : null,
+    alto: r ? Math.round(r.height) : 0
+  };
+};
+
+const GEAR_MEDIR = () => {
+  const pop = document.getElementById('settingsPop');
+  if (!pop) return null;
+  const r = pop.getBoundingClientRect();
+  return {
+    top: Math.round(r.top), bottom: Math.round(r.bottom),
+    izq: Math.round(r.left), der: Math.round(r.right),
+    alto: Math.round(r.height),
+    scrollH: pop.scrollHeight, visibleH: pop.clientHeight,
+    desbordaX: pop.scrollWidth > pop.clientWidth + 1,
+    vw: window.innerWidth, vh: window.innerHeight,
+    paginaDesborda: document.documentElement.scrollWidth > window.innerWidth + 1
+  };
+};
+
 /* Abre la tuerca, se pone en la pestaña que se pida y despliega todos sus
    grupos, que es lo que hace quien busca el tema o el idioma. Devuelve los
    botones que se ven, con su índice dentro de todos los del panel.
@@ -329,6 +395,137 @@ async function pulsarEnPanel(page, i) {
 
     check(`${pagina}: sin errores de consola`, errs.length === 0, errs.slice(0, 3).join(' | '));
     await ctx.close();
+  }
+
+  /* ============ V1.12 · la tuerca: abre, cierra, recuerda y no se sale ============ */
+  /* El panel es el único camino al tema, al idioma, a la ayuda, a la cuenta y
+     a las versiones: si una sección no abre, todo eso queda detrás de una
+     puerta que no se abre. Se mira en las once páginas y a dos anchos. */
+  const TODAS = ['home.html', 'login.html', 'index.html', 'protoboard.html', 'protoboard3d.html',
+    'simulador.html', 'digital.html', 'circuitos.html', 'projects.html',
+    'privacidad.html', 'condiciones.html'];
+  const ANCHOS = [{ n: '1280', w: 1280, h: 800 }, { n: '375', w: 375, h: 812 }];
+
+  for (const pag of TODAS) {
+    for (const vp of ANCHOS) {
+      const ctx2 = await browser.newContext({ viewport: { width: vp.w, height: vp.h } });
+      const p2 = await ctx2.newPage();
+      const errs2 = [];
+      p2.on('pageerror', e => errs2.push(String(e.message).slice(0, 70)));
+
+      const ir2 = async () => {
+        await p2.goto(BASE + '/' + pag, { waitUntil: 'domcontentloaded', timeout: 30000 }).catch(() => {});
+        await p2.evaluate(() => { try { localStorage.clear(); } catch (_) { /* nada */ } }).catch(() => {});
+        await p2.goto(BASE + '/' + pag, { waitUntil: 'networkidle', timeout: 30000 }).catch(() => {});
+        await p2.waitForTimeout(pag === 'digital.html' ? 1100 : 800);
+      };
+
+      await ir2();
+      const hayTuerca = await p2.evaluate(() => !!document.getElementById('themeGear'));
+      if (!hayTuerca) {
+        await ctx2.close();
+        continue;
+      }
+
+      await p2.evaluate(GEAR_ABRIR);
+      await p2.waitForTimeout(220);
+      const abierto = await p2.evaluate(GEAR_MEDIR);
+      check(`${pag} @${vp.n}: la tuerca abre el panel`, !!abierto);
+      if (!abierto) { await ctx2.close(); continue; }
+
+      const censo = await p2.evaluate(GEAR_CENSO);
+      const secciones = censo.secciones || [];
+      check(`${pag} @${vp.n}: el panel tiene secciones`, secciones.length > 0, `hay ${secciones.length}`);
+      if (censo.acciones && censo.acciones.length) {
+        console.log(`  (${censo.acciones.length} grupo(s) que no se despliegan: ${censo.acciones.join(', ')})`);
+      }
+
+      for (const sec of secciones) {
+        const clic = async () => {
+          await p2.evaluate(i => {
+            const g = document.querySelector('[data-bw-sec="' + i + '"]');
+            const head = g && g.querySelector('.sp-group-head');
+            if (head) head.click();
+          }, sec.i);
+          await p2.waitForTimeout(170);
+          return p2.evaluate(GEAR_ESTADO, sec.i);
+        };
+        const est = await p2.evaluate(GEAR_ESTADO, sec.i);
+        if (est && est.abierta) await clic();
+
+        const a1 = await clic();
+        check(`${pag} @${vp.n}: «${sec.nombre}» abre`,
+          !!a1 && a1.abierta && a1.expandida === 'true' && a1.alto > 0,
+          a1 ? `abierta=${a1.abierta} aria=${a1.expandida} alto=${a1.alto}` : 'sin sección');
+
+        const a2 = await clic();
+        check(`${pag} @${vp.n}: «${sec.nombre}» cierra`,
+          !!a2 && !a2.abierta && a2.expandida === 'false',
+          a2 ? `abierta=${a2.abierta} aria=${a2.expandida}` : 'sin sección');
+
+        const a3 = await clic();
+        check(`${pag} @${vp.n}: «${sec.nombre}» vuelve a abrir`,
+          !!a3 && a3.abierta && a3.alto > 0, a3 ? `abierta=${a3.abierta}` : 'sin sección');
+      }
+
+      /* Con todo desplegado, ¿cabe? */
+      await p2.evaluate(() => {
+        for (const g of document.querySelectorAll('.sp-group')) {
+          if (!g.classList.contains('open')) {
+            const head = g.querySelector('.sp-group-head');
+            if (head) head.click();
+          }
+        }
+      });
+      await p2.waitForTimeout(280);
+      const lleno = await p2.evaluate(GEAR_MEDIR);
+      const cabe = !!lleno && lleno.top >= -1 && lleno.izq >= -1 &&
+        lleno.der <= lleno.vw + 1 && !lleno.desbordaX && !lleno.paginaDesborda &&
+        (lleno.bottom <= lleno.vh + 1 || lleno.scrollH > lleno.visibleH);
+      check(`${pag} @${vp.n}: con todo abierto cabe en la pantalla`, cabe,
+        lleno ? `der=${lleno.der}/${lleno.vw} abajo=${lleno.bottom}/${lleno.vh} alto=${lleno.alto} scroll=${lleno.scrollH}/${lleno.visibleH}` : 'sin panel');
+
+      /* ¿Recuerda lo abierto? Se deja una sección sola y se recarga. */
+      const cual = secciones[secciones.length - 1];
+      await p2.evaluate(i => {
+        for (const g of document.querySelectorAll('.sp-group')) {
+          const suyo = g.getAttribute('data-bw-sec') === String(i);
+          if (g.classList.contains('open') !== suyo) {
+            const head = g.querySelector('.sp-group-head');
+            if (head) head.click();
+          }
+        }
+      }, cual.i);
+      await p2.waitForTimeout(220);
+      await p2.reload({ waitUntil: 'networkidle', timeout: 30000 }).catch(() => {});
+      await p2.waitForTimeout(pag === 'digital.html' ? 1100 : 800);
+      await p2.evaluate(GEAR_ABRIR);
+      await p2.waitForTimeout(220);
+      /* El DOM es nuevo: las marcas de la primera pasada ya no están. Se
+         vuelve a censar y se busca la sección por su nombre. */
+      const censo2 = await p2.evaluate(GEAR_CENSO);
+      const igual = (censo2.secciones || []).find(x => x.nombre === cual.nombre);
+      const recuerda = igual ? await p2.evaluate(GEAR_ESTADO, igual.i) : null;
+      check(`${pag} @${vp.n}: recuerda que «${cual.nombre}» estaba abierta`,
+        !!recuerda && recuerda.abierta === true,
+        `tras recargar: abierta=${recuerda && recuerda.abierta}`);
+
+      /* Escape cierra y devuelve el foco. */
+      await p2.keyboard.press('Escape');
+      await p2.waitForTimeout(240);
+      const esc = await p2.evaluate(() => {
+        const pop = document.getElementById('settingsPop');
+        return {
+          cerrado: !pop || pop.hidden,
+          foco: document.activeElement ? document.activeElement.id : ''
+        };
+      });
+      check(`${pag} @${vp.n}: Escape cierra y devuelve el foco a la tuerca`,
+        esc.cerrado && esc.foco === 'themeGear', `cerrado=${esc.cerrado} foco=${esc.foco || 'ninguno'}`);
+
+      check(`${pag} @${vp.n}: la tuerca no deja errores de consola`, errs2.length === 0, errs2.slice(0, 2).join(' | '));
+      await ctx2.close();
+    }
   }
 
   await browser.close();
