@@ -132,6 +132,12 @@ Fecha: **29 de octubre de 2026** · Versión **1.0.0-beta.5** · copia de trabaj
 > tienen PDF del fabricante—. Con `--red`: 10 de 12 URLs responden 200 y 2 dan 403 al robot (onsemi). La
 > **revisión** queda `sin leer` a propósito: no hay extractor de PDF en el equipo y no se inventa.
 
+> **31 oct · V2.02: el patillaje, contra la hoja.** **16 fichas** en `tests/fixtures/hojas/` y una sección nueva en
+> `datasheet.test.js` que compara cada una con la tabla `COMPONENT_SPECS` de `translator.js`. **8 piezas comparadas**
+> y **8 sin modelo pata a pata** (NE555, 74HC08, tres placas y tres módulos): eso queda como deuda contada, no como
+> aprobado. Los dos transistores tienen las mismas patas en otro orden —TO-92 E-B-C y C-B-E— y el potenciómetro
+> numera 1-2-3 en la hoja y A-W-B en la app; las dos cosas se dicen en vez de taparse con una comparación laxa.
+
 **Qué es este documento**: lo que **hay** hoy, medido. Lo que **hay que hacer**
 está en un solo sitio, **`planes/PLAN.md`**, en orden. Los planes 00, 03, 04,
 06, 07 y 09, el resumen del 27, el reporte del 28 y la verificación del 26 se

@@ -5,6 +5,16 @@ detallado —qué hace cada entorno, qué está probado, qué falta y qué está
 roto— está en **`planes/ESTADO.md`**; cómo funciona por dentro, en
 `docs/PROYECTO.md`; las reglas para tocar el código, en `AGENTS.md`.
 
+## 31 de octubre de 2026 · V2.02: el patillaje, contra la hoja
+
+16 fichas en `tests/fixtures/hojas/` —patas, nombre y tipo de cada una— y una
+sección nueva en `datasheet.test.js` que las compara con la tabla
+`COMPONENT_SPECS` de `translator.js`, la que usan el editor y el montaje.
+**8 piezas comparadas**; **8 sin modelo pata a pata** (NE555, 74HC08, tres
+placas y tres módulos), contadas como deuda. Los transistores coinciden en
+patas y no en orden (TO-92 E-B-C y C-B-E) y el potenciómetro numera 1-2-3 en la
+hoja y A-W-B en la app: las dos cosas se anotan.
+
 ## 31 de octubre de 2026 · V2.01: cada pieza dice de qué hoja sale
 
 `docs/FUENTES.md` con las 16 piezas del catálogo: fabricante, documento,

@@ -1,0 +1,26 @@
+{
+  "pieza": "pot-10k",
+  "tipo": "potentiometer",
+  "fuente": "https://www.bourns.com/docs/Product-Datasheets/3296.pdf",
+  "sinHoja": null,
+  "pines": [
+    {
+      "nombre": "1",
+      "tipo": "pasiva"
+    },
+    {
+      "nombre": "2",
+      "tipo": "pasiva"
+    },
+    {
+      "nombre": "3",
+      "tipo": "pasiva"
+    }
+  ],
+  "nota": "La hoja numera las patas 1-2-3 y el cursor es la 2; la app las llama A, W y B (W de wiper).",
+  "nombresEnLaApp": {
+    "1": "A",
+    "2": "W",
+    "3": "B"
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "pieza": "bc547",
+  "tipo": "npn",
+  "fuente": "https://www.onsemi.com/pdf/datasheet/bc550-d.pdf",
+  "sinHoja": null,
+  "pines": [
+    {
+      "nombre": "C",
+      "tipo": "pasiva"
+    },
+    {
+      "nombre": "B",
+      "tipo": "pasiva"
+    },
+    {
+      "nombre": "E",
+      "tipo": "pasiva"
+    }
+  ],
+  "nota": "TO-92: C-B-E vistos por la cara plana. Ojo: al revés que el 2N2222."
+}

@@ -1,0 +1,21 @@
+{
+  "pieza": "lm7805",
+  "tipo": "regulator",
+  "fuente": "https://www.ti.com/lit/ds/symlink/lm7800.pdf",
+  "sinHoja": null,
+  "pines": [
+    {
+      "nombre": "IN",
+      "tipo": "alimentacion"
+    },
+    {
+      "nombre": "GND",
+      "tipo": "alimentacion"
+    },
+    {
+      "nombre": "OUT",
+      "tipo": "alimentacion"
+    }
+  ],
+  "nota": "TO-220: IN, GND, OUT con el disipador detrás."
+}

@@ -1,0 +1,17 @@
+{
+  "pieza": "res-1-4w",
+  "tipo": "resistor",
+  "fuente": null,
+  "sinHoja": "Pieza genérica: no hay un fabricante único. La hoja de referencia es la de la serie del fabricante que se monte (p. ej. Vishay CFR-25).",
+  "pines": [
+    {
+      "nombre": "1",
+      "tipo": "pasiva"
+    },
+    {
+      "nombre": "2",
+      "tipo": "pasiva"
+    }
+  ],
+  "nota": "Sin polaridad: da igual cómo se monte."
+}

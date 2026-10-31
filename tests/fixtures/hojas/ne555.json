@@ -1,0 +1,41 @@
+{
+  "pieza": "ne555",
+  "tipo": "timer",
+  "fuente": "https://www.ti.com/lit/ds/symlink/ne555.pdf",
+  "sinHoja": null,
+  "pines": [
+    {
+      "nombre": "GND",
+      "tipo": "alimentacion"
+    },
+    {
+      "nombre": "TRIG",
+      "tipo": "entrada"
+    },
+    {
+      "nombre": "OUT",
+      "tipo": "salida"
+    },
+    {
+      "nombre": "RESET",
+      "tipo": "entrada"
+    },
+    {
+      "nombre": "CTRL",
+      "tipo": "entrada"
+    },
+    {
+      "nombre": "THR",
+      "tipo": "entrada"
+    },
+    {
+      "nombre": "DIS",
+      "tipo": "salida"
+    },
+    {
+      "nombre": "VCC",
+      "tipo": "alimentacion"
+    }
+  ],
+  "nota": "DIP-8, numeradas de 1 a 8 en sentido antihorario desde la muesca."
+}

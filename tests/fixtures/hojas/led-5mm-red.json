@@ -1,0 +1,17 @@
+{
+  "pieza": "led-5mm-red",
+  "tipo": "led",
+  "fuente": "https://www.kingbrightusa.com/images/catalog/SPEC/WP7113ID.pdf",
+  "sinHoja": null,
+  "pines": [
+    {
+      "nombre": "A",
+      "tipo": "pasiva"
+    },
+    {
+      "nombre": "K",
+      "tipo": "pasiva"
+    }
+  ],
+  "nota": "Dos patas: ánodo y cátodo. La pata larga es el ánodo."
+}

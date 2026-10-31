@@ -1,0 +1,25 @@
+{
+  "pieza": "dht11",
+  "tipo": "sensor",
+  "fuente": null,
+  "sinHoja": "Aosong no mantiene un PDF estable en su web; lo que circula son copias de distribuidores.",
+  "pines": [
+    {
+      "nombre": "VCC",
+      "tipo": "alimentacion"
+    },
+    {
+      "nombre": "DATA",
+      "tipo": "bidireccional"
+    },
+    {
+      "nombre": "NC",
+      "tipo": "pasiva"
+    },
+    {
+      "nombre": "GND",
+      "tipo": "alimentacion"
+    }
+  ],
+  "nota": "Cuatro patas; la tercera no se conecta."
+}

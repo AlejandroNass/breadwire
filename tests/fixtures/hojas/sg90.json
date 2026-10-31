@@ -1,0 +1,21 @@
+{
+  "pieza": "sg90",
+  "tipo": "servo",
+  "fuente": null,
+  "sinHoja": "El fabricante (Tower Pro) no publica hoja: sólo hay fichas de tienda, que no sirven como fuente.",
+  "pines": [
+    {
+      "nombre": "GND",
+      "tipo": "alimentacion"
+    },
+    {
+      "nombre": "VCC",
+      "tipo": "alimentacion"
+    },
+    {
+      "nombre": "PWM",
+      "tipo": "entrada"
+    }
+  ],
+  "nota": "Tres hilos: masa, alimentación y señal."
+}

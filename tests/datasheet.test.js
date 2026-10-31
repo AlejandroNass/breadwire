@@ -310,6 +310,90 @@ async function run() {
     });
   }
 
+  /* ---------- 3 · el patillaje de las piezas del catálogo (V2.02) ----------
+     `tests/fixtures/hojas/<pieza>.json` es la ficha escrita a partir de la
+     hoja que cita `docs/FUENTES.md`. Aquí se compara con lo que la app cree
+     que es la pieza: la tabla `COMPONENT_SPECS` de `translator.js`, que es la
+     que usan el editor y el montaje 2D y 3D.
+
+     Se compara por **juego de nombres**: el orden de la tabla es el del
+     dibujo y el de la hoja es el del encapsulado; cuando no coinciden se
+     dice, pero no se suspende, porque no es un defecto. */
+  {
+    const catalogo = JSON.parse(fs.readFileSync(path.join(ROOT, 'js', 'parts', 'catalog.json'), 'utf8'));
+    const dirHojas = path.join(ROOT, 'tests', 'fixtures', 'hojas');
+
+    /* La tabla de la app se extrae del fuente: `translator.js` es un script
+       clásico que necesita un navegador y no se puede importar. */
+    const src = fs.readFileSync(path.join(ROOT, 'translator.js'), 'utf8');
+    const marca = 'const COMPONENT_SPECS = ';
+    const i = src.indexOf(marca);
+    assert.ok(i > 0, 'no se encuentra `const COMPONENT_SPECS` en translator.js');
+    let nivel = 0, j = src.indexOf('{', i);
+    for (let k = j; k < src.length; k++) {
+      if (src[k] === '{') nivel++;
+      else if (src[k] === '}') { nivel--; if (!nivel) { j = k; break; } }
+    }
+    const specs = new Function('LED_RAIL_SPAN', 'return ' + src.slice(src.indexOf('{', i), j + 1))(8);
+
+    const TIPO_EN_LA_APP = {
+      'led-5mm-red': 'led', 'res-1-4w': 'resistor', '1n4148': 'diode', '1n4007': 'diode',
+      '2n2222': 'npn', 'bc547': 'npn', 'lm7805': 'regulator', 'pot-10k': 'potentiometer'
+      /* Las placas (Arduino, ESP32, Pico) no se comparan pieza a pieza: la app
+         las modela como `mcu`, con las dos tiras de cabecera juntas y sus
+         propios nombres. Compararlo con la hoja sería comparar dos formas de
+         nombrar lo mismo; su prueba es la del modelo de la placa. */
+    };
+    const sinModelo = [];
+    const desorden = [];
+    let comparadas = 0;
+
+    for (const pieza of catalogo.items) {
+      const ruta = path.join(dirHojas, pieza.id + '.json');
+      test(pieza.id + ': tiene ficha de su hoja', () => {
+        assert.ok(fs.existsSync(ruta), 'falta tests/fixtures/hojas/' + pieza.id + '.json');
+        const hoja = JSON.parse(fs.readFileSync(ruta, 'utf8'));
+        assert.equal(hoja.pieza, pieza.id, 'la ficha dice de qué pieza es');
+        if (pieza.datasheet) {
+          assert.equal(hoja.fuente, pieza.datasheet, 'la ficha cita la misma hoja que el catálogo');
+        } else {
+          assert.ok(hoja.sinHoja, 'la pieza no tiene hoja y la ficha tiene que decirlo');
+        }
+      });
+
+      const tipo = TIPO_EN_LA_APP[pieza.id];
+      if (!tipo || !specs[tipo]) { sinModelo.push(pieza.id); continue; }
+      comparadas++;
+
+      test(pieza.id + ': las patas son las de la hoja', () => {
+        const hoja = JSON.parse(fs.readFileSync(ruta, 'utf8'));
+        const deLaApp = specs[tipo].pinNames || [];
+        /* Si la hoja numera y la app nombra, la ficha trae la equivalencia. */
+        const equiv = hoja.nombresEnLaApp || {};
+        const deLaHoja = (hoja.pines || []).map(p => equiv[p.nombre] || p.nombre);
+        const setApp = new Set(deLaApp);
+        const setHoja = new Set(deLaHoja);
+        const soloApp = deLaApp.filter(n => !setHoja.has(n));
+        const soloHoja = deLaHoja.filter(n => !setApp.has(n));
+        assert.deepEqual(soloApp, [], 'patas que la app tiene y la hoja no');
+        assert.deepEqual(soloHoja, [], 'patas que la hoja tiene y la app no');
+        if (deLaApp.join(',') !== deLaHoja.join(',')) {
+          desorden.push(pieza.id + ' (app: ' + deLaApp.join(',') + ' · hoja: ' + deLaHoja.join(',') + ')');
+        }
+      });
+    }
+
+    test('no hay fichas de piezas que ya no están en el catálogo', () => {
+      const enDisco = fs.readdirSync(dirHojas).filter(f => f.endsWith('.json')).map(f => f.replace(/\.json$/, ''));
+      const huerfanas = enDisco.filter(id => !catalogo.items.some(p => p.id === id));
+      assert.deepEqual(huerfanas, []);
+    });
+
+    console.log('        ' + comparadas + ' pieza(s) comparadas contra su hoja · ' +
+      sinModelo.length + ' sin modelo pata a pata: ' + (sinModelo.join(', ') || 'ninguna'));
+    for (const d of desorden) console.log('        nota · mismo juego de patas, otro orden: ' + d);
+  }
+
   console.log(`\nResultado: ${passed} ok, ${failed} fallidos${skipped ? `, ${skipped} saltada(s)` : ''}`);
   process.exit(failed ? 1 : 0);
 }

@@ -1,0 +1,17 @@
+{
+  "pieza": "1n4148",
+  "tipo": "diode",
+  "fuente": "https://www.vishay.com/docs/81857/1n4148.pdf",
+  "sinHoja": null,
+  "pines": [
+    {
+      "nombre": "A",
+      "tipo": "pasiva"
+    },
+    {
+      "nombre": "K",
+      "tipo": "pasiva"
+    }
+  ],
+  "nota": "Diodo de señal; la banda del cuerpo marca el cátodo."
+}

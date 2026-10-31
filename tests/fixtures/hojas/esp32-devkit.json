@@ -1,0 +1,8 @@
+{
+  "pieza": "esp32-devkit",
+  "tipo": "board",
+  "fuente": "https://www.espressif.com/sites/default/files/documentation/esp32-wroom-32_datasheet_en.pdf",
+  "sinHoja": null,
+  "pines": [],
+  "nota": "Dos tiras de 19; la app no lo modela pata a pata."
+}

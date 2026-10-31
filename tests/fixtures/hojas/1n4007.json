@@ -1,0 +1,17 @@
+{
+  "pieza": "1n4007",
+  "tipo": "diode",
+  "fuente": "https://www.vishay.com/docs/88503/1n4001.pdf",
+  "sinHoja": null,
+  "pines": [
+    {
+      "nombre": "A",
+      "tipo": "pasiva"
+    },
+    {
+      "nombre": "K",
+      "tipo": "pasiva"
+    }
+  ],
+  "nota": "Rectificador; la banda marca el cátodo."
+}

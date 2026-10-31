@@ -1,0 +1,25 @@
+{
+  "pieza": "hc-sr04",
+  "tipo": "sensor",
+  "fuente": null,
+  "sinHoja": "No hay hoja del fabricante; el módulo se vende sin documentación oficial.",
+  "pines": [
+    {
+      "nombre": "VCC",
+      "tipo": "alimentacion"
+    },
+    {
+      "nombre": "TRIG",
+      "tipo": "entrada"
+    },
+    {
+      "nombre": "ECHO",
+      "tipo": "salida"
+    },
+    {
+      "nombre": "GND",
+      "tipo": "alimentacion"
+    }
+  ],
+  "nota": "Cuatro patas: alimentación, disparo, eco y masa."
+}

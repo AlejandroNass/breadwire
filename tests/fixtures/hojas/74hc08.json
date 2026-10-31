@@ -1,0 +1,65 @@
+{
+  "pieza": "74hc08",
+  "tipo": "ic",
+  "fuente": "https://www.ti.com/lit/ds/symlink/sn74hc08.pdf",
+  "sinHoja": null,
+  "pines": [
+    {
+      "nombre": "1A",
+      "tipo": "entrada"
+    },
+    {
+      "nombre": "1B",
+      "tipo": "entrada"
+    },
+    {
+      "nombre": "1Y",
+      "tipo": "salida"
+    },
+    {
+      "nombre": "GND",
+      "tipo": "alimentacion"
+    },
+    {
+      "nombre": "2A",
+      "tipo": "entrada"
+    },
+    {
+      "nombre": "2B",
+      "tipo": "entrada"
+    },
+    {
+      "nombre": "2Y",
+      "tipo": "salida"
+    },
+    {
+      "nombre": "3Y",
+      "tipo": "salida"
+    },
+    {
+      "nombre": "3A",
+      "tipo": "entrada"
+    },
+    {
+      "nombre": "3B",
+      "tipo": "entrada"
+    },
+    {
+      "nombre": "4Y",
+      "tipo": "salida"
+    },
+    {
+      "nombre": "4A",
+      "tipo": "entrada"
+    },
+    {
+      "nombre": "4B",
+      "tipo": "entrada"
+    },
+    {
+      "nombre": "VCC",
+      "tipo": "alimentacion"
+    }
+  ],
+  "nota": "DIP-14: cuatro AND de dos entradas; 7 es GND y 14 VCC."
+}

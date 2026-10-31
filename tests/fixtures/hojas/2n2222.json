@@ -1,0 +1,21 @@
+{
+  "pieza": "2n2222",
+  "tipo": "npn",
+  "fuente": "https://www.onsemi.com/pdf/datasheet/p2n2222a-d.pdf",
+  "sinHoja": null,
+  "pines": [
+    {
+      "nombre": "E",
+      "tipo": "pasiva"
+    },
+    {
+      "nombre": "B",
+      "tipo": "pasiva"
+    },
+    {
+      "nombre": "C",
+      "tipo": "pasiva"
+    }
+  ],
+  "nota": "TO-92: en el encapsulado, E-B-C vistos por la cara plana."
+}

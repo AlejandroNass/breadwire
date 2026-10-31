@@ -1,0 +1,8 @@
+{
+  "pieza": "rpi-pico",
+  "tipo": "board",
+  "fuente": "https://datasheets.raspberrypi.com/pico/pico-datasheet.pdf",
+  "sinHoja": null,
+  "pines": [],
+  "nota": "Dos tiras de 20; la app no lo modela pata a pata."
+}

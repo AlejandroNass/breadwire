@@ -1,0 +1,8 @@
+{
+  "pieza": "arduino-uno",
+  "tipo": "board",
+  "fuente": "https://docs.arduino.cc/resources/datasheets/A000066-datasheet.pdf",
+  "sinHoja": null,
+  "pines": [],
+  "nota": "Las dos tiras de cabecera; el patillaje lo lleva la app en el tipo mcu."
+}
