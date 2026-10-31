@@ -31,6 +31,10 @@ Transparencias: `rgba(var(--accent-rgb),.14)` para fondos de botón de acento,
 **Contraste**: texto ≥ 4,5:1 e iconos ≥ 3:1 en `light`, `ivory` y `sepia`
 (lo mide `tools/t-a11y.cjs`). Si un texto nuevo sale en un tema claro, pásala.
 
+**La escala se comprueba sola**: `node tools/audit-style.cjs` abre las once
+páginas a 1280 y 390 y mira el estilo calculado de todo lo que se pinta. Está en
+la puerta (`cover-all`), así que un valor impar nuevo la pone en rojo.
+
 ## 2. Tipografía
 
 | Token | Para |
@@ -45,10 +49,24 @@ portada. Pesos: 400, 500, 600. Nada de 700+ salvo cifras grandes.
 
 ## 3. Espaciado y radios
 
-- Escala: **4 · 8 · 12 · 16 · 24 · 32** px. Un número fuera de la escala
+- Escala ideal: **4 · 8 · 12 · 16 · 24 · 32** px. Un número fuera de la escala
   necesita una razón (y normalmente es un 14 que debería ser 12 o 16).
+- **Lo que se exige es la rejilla de 2 px** (valores pares). No es una rebaja: es
+  lo que la app usa de verdad y lo que `tools/audit-style.cjs` mide sobre las
+  once páginas. Medido el 31 de octubre: con la escala ideal salían **2 047
+  elementos «fuera»**, y casi todos eran pares coherentes (6, 10, 14, 20, 22)
+  que llevan ahí desde el principio; lo que no se sostenía eran los impares —
+  un 5 al lado de un 6— y ésos sí se arreglaron (283 valores en 13 ficheros).
+  Los **1 175 elementos** que quedan en la media escala son deuda medida, no un
+  aprobado: migrarlos al 4 es trabajo pendiente, y el auditor los cuenta cada
+  vez para que la distancia no se olvide.
 - Radios: 8 px controles pequeños, 12 px botones de cabecera y tarjetas de
-  menú, 14–16 px tarjetas grandes y diálogos, `999px` pastillas.
+  menú, 14–16 px tarjetas grandes y diálogos, `999px` pastillas. En la rejilla,
+  cualquier par de 2 a 20.
+- **Tamaños de letra**: entre 11 y 16 px, o 18 o más para títulos. Un 17 no es
+  ni una cosa ni la otra y el auditor lo rechaza.
+- **Pesos**: 400, 500 y 600. `b` y `strong` se fijan a 600 en `theme.css`
+  porque el navegador los pone en 700 por su cuenta.
 
 ## 4. Botones
 

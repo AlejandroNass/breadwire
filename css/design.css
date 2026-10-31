@@ -9,8 +9,8 @@
 
 .dz-chip{
   position:absolute;right:14px;bottom:14px;z-index:30;
-  display:inline-flex;align-items:center;gap:7px;
-  height:34px;padding:0 13px 0 10px;
+  display:inline-flex;align-items:center;gap:8px;
+  height:34px;padding:0 14px 0 10px;
   background:var(--glass-3);color:var(--text-dim);
   border:1px solid var(--glass-border-hi);border-radius:999px;
   box-shadow:var(--glass-shadow),var(--glass-specular);
@@ -64,7 +64,7 @@ html[data-theme="ivory"] .dz-head h2{font:500 17px var(--serif)}
 .dz-tab.on{color:var(--text)}
 .dz-tab.on::after{content:'';position:absolute;left:10px;right:10px;bottom:-1px;height:2px;border-radius:2px;background:var(--accent)}
 .dz-tab:focus-visible{outline:2px solid var(--accent-ink);outline-offset:-2px}
-.dz-badge{min-width:17px;height:17px;padding:0 5px;border-radius:999px;font:700 10.5px/17px var(--mono);text-align:center;color:#fff}
+.dz-badge{min-width:17px;height:17px;padding:0 6px;border-radius:999px;font:700 10.5px/17px var(--mono);text-align:center;color:#fff}
 .dz-badge.err{background:var(--err)}
 .dz-badge.warn{background:var(--warn);color:#1f1e1d}
 
@@ -80,19 +80,19 @@ html[data-theme="ivory"] .dz-head h2{font:500 17px var(--serif)}
 .dz-panel .dz-h span{font-family:var(--mono);letter-spacing:0}
 .dz-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
 .dz-issue{
-  display:flex;gap:10px;padding:10px 11px;border-radius:10px;
+  display:flex;gap:10px;padding:10px 12px;border-radius:10px;
   background:var(--glass-control);border:1px solid var(--glass-border);
   animation:dz-item var(--dur-2,.2s) var(--ease-out,ease) both;
 }
 .dz-issue:nth-child(2){animation-delay:30ms}.dz-issue:nth-child(3){animation-delay:60ms}.dz-issue:nth-child(n+4){animation-delay:90ms}
 @keyframes dz-item{from{opacity:0;transform:translateY(4px)}}
-.dz-issue > svg{width:17px;height:17px;flex:none;margin-top:1px}
+.dz-issue > svg{width:17px;height:17px;flex:none;margin-top:2px}
 .dz-issue.error > svg{color:var(--err)}
 .dz-issue.warning > svg{color:var(--warn)}
 .dz-issue.info > svg{color:var(--info)}
 .dz-issue.error{border-color:rgba(var(--err-rgb),.32)}
 .dz-issue p{margin:0}
-.dz-refs{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}
+.dz-refs{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .dz-ref{
   padding:2px 8px;border-radius:6px;border:1px solid var(--glass-border-hi);
   background:transparent;color:var(--text-dim);font:600 11.5px var(--mono);cursor:pointer;
@@ -112,7 +112,7 @@ html[data-theme="ivory"] .dz-head h2{font:500 17px var(--serif)}
 
 /* ---------- proyecto ---------- */
 .dz-tags{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 12px}
-.dz-tag{padding:3px 10px;border-radius:999px;border:1px solid var(--glass-border-hi);font-size:12px;color:var(--text-dim)}
+.dz-tag{padding:4px 10px;border-radius:999px;border:1px solid var(--glass-border-hi);font-size:12px;color:var(--text-dim)}
 .dz-tag.lvl-beginner{color:var(--ok);border-color:rgba(var(--ok-rgb),.4)}
 .dz-tag.lvl-intermediate{color:var(--warn);border-color:rgba(var(--warn-rgb),.45)}
 .dz-tag.lvl-advanced{color:var(--err);border-color:rgba(var(--err-rgb),.45)}
@@ -131,13 +131,13 @@ html[data-theme="ivory"] .dz-head h2{font:500 17px var(--serif)}
 /* Lista de la compra (plan 06 · N-05): margen y precio orientativo. */
 .dz-shop{margin-top:16px;border-top:1px solid var(--glass-border);padding-top:10px}
 .dz-shop summary{cursor:pointer;font-weight:600;font-size:12.5px;color:var(--text-dim)}
-.dz-shop ul{list-style:none;margin:9px 0 0;padding:0;display:flex;flex-direction:column;gap:7px}
+.dz-shop ul{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}
 .dz-shop li{display:flex;gap:12px;align-items:baseline;justify-content:space-between;font-size:12.5px}
 .dz-shop-price{white-space:nowrap;color:var(--text-dim)}
 .dz-shop a{color:var(--accent-ink);text-decoration:none}
 .dz-shop a:hover{text-decoration:underline}
 .dz-btn{
-  display:inline-flex;align-items:center;gap:7px;height:32px;padding:0 12px;
+  display:inline-flex;align-items:center;gap:8px;height:32px;padding:0 12px;
   border-radius:8px;border:1px solid var(--glass-border-hi);background:var(--glass-control);
   color:var(--text);font:600 12.5px var(--sans);cursor:pointer;
   transition:background var(--dur-1,.12s) ease,border-color var(--dur-1,.12s) ease,transform var(--dur-1,.12s) var(--ease-out,ease);
@@ -167,13 +167,13 @@ html[data-theme="ivory"] .dz-head h2{font:500 17px var(--serif)}
 /* ============================================================
    Trazador serie del IDE (plan 03 §T3) · js/digital/arduino/plotter.js
    ============================================================ */
-.ide-seg{display:inline-flex;gap:2px;padding:2px;border-radius:9px;background:var(--glass-control);margin-left:auto}
-.ide-seg .sim-tool{height:24px;padding:0 9px;font-size:11.5px}
+.ide-seg{display:inline-flex;gap:2px;padding:2px;border-radius:10px;background:var(--glass-control);margin-left:auto}
+.ide-seg .sim-tool{height:24px;padding:0 10px;font-size:11.5px}
 .ide-out[hidden],.ide-plot[hidden]{display:none}
 .ide-plot{flex:1;min-height:0;display:flex;flex-direction:column;padding:6px 10px 8px}
 .plt-bar{display:flex;align-items:center;gap:8px;margin-bottom:4px}
 .plt-legend{flex:1;display:flex;flex-wrap:wrap;gap:10px;font:500 11.5px var(--mono);color:var(--text-dim)}
-.plt-key{display:inline-flex;align-items:center;gap:5px}
+.plt-key{display:inline-flex;align-items:center;gap:6px}
 .plt-key i{width:10px;height:3px;border-radius:2px;display:inline-block}
 .plt-canvas{flex:1;min-height:0;width:100%;display:block}
 .plt-canvas[hidden]{display:none}

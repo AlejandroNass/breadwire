@@ -24,7 +24,7 @@ body{
   padding:12px 18px;flex:none;
 }
 .pj-brand{
-  display:flex;align-items:center;gap:9px;
+  display:flex;align-items:center;gap:10px;
   color:inherit;text-decoration:none;border-radius:10px;
 }
 .pj-brand:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
@@ -52,7 +52,7 @@ body{
   display:inline-flex;align-items:center;justify-content:center;
   min-width:180px;height:40px;padding:0 18px;
   background:rgba(var(--accent-rgb),.14);
-  border:1px solid rgba(var(--accent-rgb),.5);border-radius:9px;
+  border:1px solid rgba(var(--accent-rgb),.5);border-radius:10px;
   color:var(--accent-ink);text-decoration:none;
   font:600 13px var(--sans);
   transition:background .15s ease,border-color .15s ease;
@@ -73,8 +73,8 @@ body{
 .pj-new{display:flex;gap:8px;flex:none}
 .pj-new-btn{
   display:inline-flex;align-items:center;gap:6px;
-  height:36px;padding:0 13px;
-  background:var(--glass-control);border:1px solid var(--glass-border);border-radius:9px;
+  height:36px;padding:0 14px;
+  background:var(--glass-control);border:1px solid var(--glass-border);border-radius:10px;
   color:var(--text-dim);cursor:pointer;
   font:500 12.5px var(--sans);white-space:nowrap;
   transition:all .15s ease;
@@ -99,7 +99,7 @@ body{
 }
 .pj-find input{
   width:100%;height:36px;padding:0 12px 0 32px;box-sizing:border-box;
-  background:var(--glass-control);border:1px solid var(--glass-border);border-radius:9px;
+  background:var(--glass-control);border:1px solid var(--glass-border);border-radius:10px;
   color:var(--text);font:400 12.5px var(--sans);
 }
 .pj-find input::placeholder{color:var(--text-mute)}
@@ -110,7 +110,7 @@ body{
 .pj-find input::-webkit-search-cancel-button{cursor:pointer}
 .pj-sel{
   height:36px;padding:0 26px 0 10px;flex:none;
-  background:var(--glass-control);border:1px solid var(--glass-border);border-radius:9px;
+  background:var(--glass-control);border:1px solid var(--glass-border);border-radius:10px;
   color:var(--text-dim);cursor:pointer;
   font:400 12.5px var(--sans);
   appearance:none;-webkit-appearance:none;
@@ -126,8 +126,8 @@ body{
 .pj-folders{display:flex;gap:6px;flex-wrap:wrap}
 .pj-folders[hidden]{display:none}
 .pj-folders button{
-  height:27px;padding:0 11px;
-  background:transparent;border:1px solid var(--glass-border);border-radius:99px;
+  height:27px;padding:0 12px;
+  background:transparent;border:1px solid var(--glass-border);border-radius:100px;
   color:var(--text-mute);cursor:pointer;
   font:400 11.5px var(--sans);
   max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
@@ -141,7 +141,7 @@ body{
 
 /* ---------- avisos ---------- */
 .pj-banner{
-  margin:0;padding:9px 12px;border-radius:9px;
+  margin:0;padding:10px 12px;border-radius:10px;
   font-size:12.5px;line-height:1.45;
   color:var(--err);background:rgba(var(--err-rgb),.1);
   border:1px solid rgba(var(--err-rgb),.35);
@@ -156,7 +156,7 @@ body{
 .pj-skel{display:grid;grid-template-columns:repeat(auto-fill,minmax(196px,1fr));gap:12px}
 .pj-skel[hidden]{display:none}
 .pj-sk{
-  height:186px;border-radius:13px;
+  height:186px;border-radius:14px;
   background:linear-gradient(100deg,var(--glass-control) 30%,var(--glass-control-hi) 50%,var(--glass-control) 70%);
   background-size:220% 100%;
   animation:pj-shimmer 1.2s linear infinite;
@@ -172,7 +172,7 @@ body{
 
 .pj-card{
   position:relative;display:flex;flex-direction:column;
-  background:var(--glass);border:1px solid var(--glass-border);border-radius:13px;
+  background:var(--glass);border:1px solid var(--glass-border);border-radius:14px;
   box-shadow:var(--glass-specular);
   cursor:pointer;overflow:visible;
   transition:border-color .15s ease,transform .15s ease,box-shadow .15s ease;
@@ -195,9 +195,9 @@ body{
 .pj-ph{display:grid;place-items:center;width:100%;height:100%;color:var(--text-mute);opacity:.5}
 .pj-ph svg{width:34px;height:34px}
 
-.pj-body{padding:9px 11px 11px;min-width:0}
+.pj-body{padding:10px 12px 12px;min-width:0}
 .pj-title{
-  margin:0 0 5px;font:600 12.5px var(--sans);line-height:1.35;
+  margin:0 0 6px;font:600 12.5px var(--sans);line-height:1.35;
   color:var(--text);
   overflow:hidden;text-overflow:ellipsis;
   display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;
@@ -207,13 +207,13 @@ body{
 .pj-meta{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0}
 .pj-kind{
   font:600 9.5px var(--sans);letter-spacing:.04em;text-transform:uppercase;
-  padding:2px 6px;border-radius:5px;white-space:nowrap;
+  padding:2px 6px;border-radius:6px;white-space:nowrap;
 }
 .pj-kind.analog{color:var(--accent-ink);background:rgba(var(--accent-rgb),.12)}
 .pj-kind.digital{color:var(--info);background:rgba(127,156,245,.14)}
 .pj-pub{
   font:600 9.5px var(--sans);letter-spacing:.04em;text-transform:uppercase;
-  padding:2px 6px;border-radius:5px;white-space:nowrap;
+  padding:2px 6px;border-radius:6px;white-space:nowrap;
   color:var(--ok);background:rgba(var(--ok-rgb),.12);
 }
 .pj-when{font-size:10.5px;color:var(--text-mute);white-space:nowrap}
@@ -222,7 +222,7 @@ body{
 .pj-more{
   position:absolute;top:6px;right:6px;
   width:26px;height:26px;display:grid;place-items:center;
-  background:rgba(var(--panel-rgb),.72);border:1px solid transparent;border-radius:7px;
+  background:rgba(var(--panel-rgb),.72);border:1px solid transparent;border-radius:8px;
   color:var(--text-dim);cursor:pointer;
   font:600 14px/1 var(--sans);padding:0;
   opacity:0;transition:opacity .12s ease,background .12s ease;
@@ -242,12 +242,12 @@ body{
   min-width:172px;padding:4px;
   background:var(--glass-solid);border:1px solid var(--glass-border-hi);border-radius:10px;
   box-shadow:0 14px 34px rgba(0,0,0,.45);
-  display:flex;flex-direction:column;gap:1px;
+  display:flex;flex-direction:column;gap:2px;
 }
 .pj-pop[hidden]{display:none}
 .pj-pop button{
   display:block;width:100%;text-align:left;
-  padding:7px 10px;background:transparent;border:0;border-radius:7px;
+  padding:8px 10px;background:transparent;border:0;border-radius:8px;
   color:var(--text-dim);cursor:pointer;
   font:400 12px var(--sans);
 }
@@ -265,7 +265,7 @@ body{
 .pj-more-wrap{display:flex;justify-content:center;padding:6px 0 0}
 .pj-more-btn{
   height:34px;padding:0 20px;
-  background:var(--glass-control);border:1px solid var(--glass-border);border-radius:9px;
+  background:var(--glass-control);border:1px solid var(--glass-border);border-radius:10px;
   color:var(--text-dim);cursor:pointer;font:500 12.5px var(--sans);
   transition:all .15s ease;
 }
@@ -278,7 +278,7 @@ body{
   display:flex;align-items:center;gap:12px;
   max-width:calc(100vw - 32px);box-sizing:border-box;
   padding:10px 14px;
-  background:var(--glass-solid);border:1px solid var(--glass-border-hi);border-radius:11px;
+  background:var(--glass-solid);border:1px solid var(--glass-border-hi);border-radius:12px;
   box-shadow:0 14px 34px rgba(0,0,0,.45);
   font-size:12.5px;color:var(--text);
   animation:pj-toast-in .18s ease;
@@ -286,8 +286,8 @@ body{
 .pj-toast[hidden]{display:none}
 .pj-toast span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pj-toast button{
-  flex:none;padding:3px 9px;
-  background:rgba(var(--accent-rgb),.14);border:1px solid rgba(var(--accent-rgb),.45);border-radius:7px;
+  flex:none;padding:4px 10px;
+  background:rgba(var(--accent-rgb),.14);border:1px solid rgba(var(--accent-rgb),.45);border-radius:8px;
   color:var(--accent-ink);cursor:pointer;font:600 12px var(--sans);
 }
 .pj-toast button:hover{background:rgba(var(--accent-rgb),.24)}
@@ -303,8 +303,8 @@ body{
 .pj-public h2{margin:0 0 8px;font:600 19px var(--sans);letter-spacing:-.01em;overflow-wrap:anywhere}
 .pj-public-acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
 .pj-public-acts button{
-  height:36px;padding:0 15px;
-  background:var(--glass-control);border:1px solid var(--glass-border);border-radius:9px;
+  height:36px;padding:0 16px;
+  background:var(--glass-control);border:1px solid var(--glass-border);border-radius:10px;
   color:var(--text-dim);cursor:pointer;font:500 12.5px var(--sans);
 }
 .pj-public-acts button:hover{color:var(--text);border-color:var(--glass-border-hi);background:var(--glass-control-hi)}
@@ -324,7 +324,7 @@ body{
 
 /* texto sólo para lectores de pantalla */
 .pj-sr{
-  position:absolute;width:1px;height:1px;padding:0;margin:-1px;
+  position:absolute;width:1px;height:1px;padding:0;margin:2px;
   overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;
 }
 

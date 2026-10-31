@@ -44,7 +44,9 @@ const comprobaciones = [
   { id: 'ui', nombre: 'I-2 Controles', script: 'cover-ui.cjs', args: [] },
   { id: 'parts', nombre: 'I-3 Piezas', script: 'cover-parts.cjs', args: [] },
   { id: 'strings', nombre: 'I-7 Cadenas', script: 'cover-strings.cjs', args: [] },
-  { id: 'templates', nombre: 'I-4 Plantillas', script: 'cover-templates.cjs', args: [] }
+  { id: 'templates', nombre: 'I-4 Plantillas', script: 'cover-templates.cjs', args: [] },
+  /* La escala de `docs/DISENO.md`, medida sobre lo que se pinta. */
+  { id: 'estilo', nombre: 'Escala de estilo', script: 'audit-style.cjs', args: [] }
 ];
 
 const resultados = comprobaciones.map(c => ({ ...c, ...corre(c.script, c.args) }));

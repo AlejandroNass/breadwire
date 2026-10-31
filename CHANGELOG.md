@@ -20,6 +20,14 @@ sonda** y anotado con la evidencia de ese clic. No es una lista de intenciones:
   (`.bw-mis`) estaba encima del widget de zoom: se veían y no respondían.
   Arreglado en `css/editor.css` (`bottom:92px`). A 375 px el caso sigue abierto:
   ahí la tarjeta tapa el widget entero y hay que decidir qué se pliega.
+- **La escala de estilo se mide sola.** `tools/audit-style.cjs` abre las once
+  páginas a 1280 y 390 y juzga el estilo calculado con Typed OM. Primera pasada:
+  2 047 elementos fuera y 88 valores distintos. **283 valores impares
+  corregidos** en 13 ficheros (5→6, 7→8, 9→10, 13→14) y **0 fuera de la
+  rejilla** hoy. Entra en la puerta: un impar nuevo la pone en rojo.
+- **Cinco textos por debajo de 11 px y cuatro pesos de 700** llevados a la banda
+  del documento (11–16 px; 400/500/600). Y `b`/`strong` fijados a 600: el
+  navegador los pone en 700 por su cuenta.
 - **Los cinco controles apagados ya dicen por qué.** No era un fallo de estilo:
   `login.html` se apaga porque no hay nube configurada y el IDE porque no hay
   ningún Arduino en la placa. Cada uno lleva `title` y `aria-describedby` al

@@ -28,6 +28,13 @@ Fecha: **29 de octubre de 2026** · Versión **1.0.0-beta.5** · copia de trabaj
 > **Y un hallazgo de paso**: la clase `accent` de `.sim-tool` no tenía regla en el CSS, así que cuatro
 > acciones principales —«Generar circuito», «Generar desde la tabla», «Añadir un Arduino Uno», «Guardar»—
 > se veían como texto suelto. Añadida; `t-visual` 16/16.
+>
+> **31 oct · V1.05: la escala de estilo se mide sola.** `tools/audit-style.cjs` abre las once páginas a
+> 1280 y 390 y juzga el estilo **calculado** de todo lo que se pinta. La primera pasada encontró 2 047
+> elementos fuera de la escala del documento y 88 valores distintos; se corrigieron **283 valores impares**
+> en 13 ficheros y hoy la puerta da **0 fuera de la rejilla**. Lo que la app usa de verdad es una rejilla de
+> 2 px, y eso es lo que quedó escrito en `DISENO.md` §3 — con la deuda contada: **1 175 elementos** en la
+> media escala (6/10/14/20/22) que aún no están en la escala de 4 del documento.
 
 **Qué es este documento**: lo que **hay** hoy, medido. Lo que **hay que hacer**
 está en un solo sitio, **`planes/PLAN.md`**, en orden. Los planes 00, 03, 04,

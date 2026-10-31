@@ -39,7 +39,7 @@ html header .sim-brand + .dig-beta ~ .hdr-settings{margin-left:auto}
   display:inline-flex;
   padding:2px;
   gap:2px;
-  border-radius:9px;
+  border-radius:10px;
   background:var(--glass-control);
   border:1px solid var(--glass-border);
   flex:none;
@@ -47,9 +47,9 @@ html header .sim-brand + .dig-beta ~ .hdr-settings{margin-left:auto}
 .step-tabs .step-tab{
   display:inline-flex;
   align-items:center;
-  gap:7px;
-  padding:5px 13px;
-  border-radius:7px;
+  gap:8px;
+  padding:6px 14px;
+  border-radius:8px;
   color:var(--text-dim);
   text-decoration:none;
   font:500 13px var(--sans);
@@ -69,7 +69,7 @@ html header .sim-brand + .dig-beta ~ .hdr-settings{margin-left:auto}
 /* Las inactivas, sólo el icono (el nombre va en el tooltip): la activa
    dice dónde estás y el grupo ocupa la mitad, así cabe sin empujar las
    herramientas a una segunda fila. */
-.step-tabs .step-tab:not([aria-current="page"]){padding:5px 10px}
+.step-tabs .step-tab:not([aria-current="page"]){padding:6px 10px}
 .step-tabs .step-tab:not([aria-current="page"]) .sb-t{display:none}
 
 /* 2D y 3D: fijas en el extremo derecho de la barra de herramientas,
@@ -107,7 +107,7 @@ html.bw-embed .sim-body{grid-template-columns:minmax(0,1fr) 270px !important}
 @media (max-width:860px){html.bw-embed .sim-body{grid-template-columns:1fr !important}}
 .bw-embed-open{
   position:fixed;right:12px;bottom:40px;z-index:70;
-  padding:7px 12px;border-radius:999px;text-decoration:none;
+  padding:8px 12px;border-radius:999px;text-decoration:none;
   font:600 12.5px var(--sans);color:var(--on-accent,#fff);background:var(--accent);
   box-shadow:0 6px 18px rgba(0,0,0,.3);
 }
@@ -121,13 +121,13 @@ html.bw-embed .sim-body{grid-template-columns:minmax(0,1fr) 270px !important}
 .bw-embed-dlg h2{margin:0 0 6px;font:600 17px var(--sans)}
 .bw-embed-dlg p{margin:0 0 10px;font-size:13px;line-height:1.5;color:var(--text-dim)}
 .bw-embed-dlg textarea{
-  width:100%;box-sizing:border-box;padding:10px;border-radius:9px;resize:vertical;
+  width:100%;box-sizing:border-box;padding:10px;border-radius:10px;resize:vertical;
   font:500 12px var(--mono);color:var(--text);background:var(--canvas-paper);border:1px solid var(--border);
 }
 .bw-embed-note:empty{display:none}
 .bw-embed-acts{display:flex;gap:8px;justify-content:flex-end;margin-top:6px}
 .bw-embed-acts button{
-  min-height:36px;padding:0 14px;border-radius:9px;cursor:pointer;font:600 13px var(--sans);
+  min-height:36px;padding:0 14px;border-radius:10px;cursor:pointer;font:600 13px var(--sans);
   color:var(--text);background:var(--glass-control);border:1px solid var(--glass-border);
 }
 .bw-embed-acts .bw-embed-copy{color:var(--on-accent,#fff);background:var(--accent);border-color:transparent}
@@ -147,8 +147,8 @@ html.bw-embed .sim-body{grid-template-columns:minmax(0,1fr) 270px !important}
   flex:1 1 auto;min-width:0;font:500 11.5px var(--mono);color:var(--text-dim);
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
 }
-.bw-ver-back{flex:none;padding:3px 8px;font-size:11px}
-.bw-ver-del{flex:none;padding:3px 7px;font-size:12px;line-height:1;color:var(--text-mute)}
+.bw-ver-back{flex:none;padding:4px 8px;font-size:11px}
+.bw-ver-del{flex:none;padding:4px 8px;font-size:12px;line-height:1;color:var(--text-mute)}
 .bw-ver-del:hover{color:var(--err);border-color:rgba(var(--err-rgb),.45)}
 .bw-ver-empty{font-size:11.5px;color:var(--text-mute);padding:2px 0}
 

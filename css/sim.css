@@ -36,7 +36,7 @@ body{
   display:flex;
   align-items:center;
   gap:14px;
-  padding:9px 16px;
+  padding:10px 16px;
   background:var(--glass-2);
   backdrop-filter:blur(var(--blur-2));
   -webkit-backdrop-filter:blur(var(--blur-2));
@@ -53,7 +53,7 @@ body{
   background:linear-gradient(90deg,transparent,rgba(var(--accent-rgb),.5),transparent);
 }
 .sim-brand{
-  display:flex;align-items:center;gap:9px;
+  display:flex;align-items:center;gap:10px;
   color:inherit;text-decoration:none;
 }
 .sim-brand .mark{
@@ -61,17 +61,17 @@ body{
   filter:drop-shadow(0 0 8px rgba(var(--accent-rgb),calc(.6 * var(--glow,1))));
 }
 .sim-brand h1{
-  font-size:17px;font-weight:600;margin:0;letter-spacing:.02em;
+  font-size:18px;font-weight:600;margin:0;letter-spacing:.02em;
   background:linear-gradient(90deg,var(--head-grad-a),var(--head-grad-b));
   -webkit-background-clip:text;background-clip:text;color:transparent;
 }
 
 /* Etiqueta BETA: deja claro de qué se está probando. */
 .sim-beta{
-  font:600 9.5px var(--mono);
+  font:600 11px var(--mono);
   letter-spacing:.14em;
-  padding:3px 7px 2px;
-  border-radius:5px;
+  padding:4px 8px 2px;
+  border-radius:6px;
   color:var(--warn);
   border:1px solid rgba(var(--warn-rgb),.45);
   background:rgba(var(--warn-rgb),.12);
@@ -80,7 +80,7 @@ body{
 
 .sim-head nav{margin-left:auto;display:flex;gap:4px}
 .sim-head nav a{
-  color:var(--text-dim);text-decoration:none;padding:6px 13px;border-radius:8px;
+  color:var(--text-dim);text-decoration:none;padding:6px 14px;border-radius:8px;
   font-size:13px;font-weight:500;transition:all .2s;
 }
 .sim-head nav a:hover{color:var(--accent-ink);background:rgba(var(--accent-rgb),.06)}
@@ -93,7 +93,7 @@ body{
 /* ---------- Barra de herramientas ---------- */
 .sim-tools{
   display:flex;flex-wrap:wrap;align-items:center;gap:6px;
-  padding:7px 12px;
+  padding:8px 12px;
   background:var(--glass-1);
   backdrop-filter:blur(var(--blur-1));
   -webkit-backdrop-filter:blur(var(--blur-1));
@@ -106,7 +106,7 @@ body{
 .sim-sep{width:1px;height:22px;background:var(--border);margin:0 6px}
 
 .sim-tool{
-  display:inline-flex;align-items:center;gap:7px;
+  display:inline-flex;align-items:center;gap:8px;
   padding:6px 12px;background:transparent;border:1px solid transparent;
   border-radius:8px;cursor:pointer;color:var(--text-dim);
   font:500 13px var(--sans);transition:all .18s ease;
@@ -130,7 +130,7 @@ body{
   box-shadow:0 0 16px rgba(var(--accent-rgb),calc(.2 * var(--glow,1))), inset 0 1px 0 rgba(var(--hair-rgb),.08);
 }
 .sim-tool kbd{
-  font:500 10.5px var(--mono);padding:0 4px;border:1px solid currentColor;
+  font:500 11px var(--mono);padding:0 4px;border:1px solid currentColor;
   border-radius:4px;opacity:.5;
 }
 /* Deshacer y Rehacer se apagan cuando la pila está vacía: un botón que
@@ -139,7 +139,7 @@ body{
 .sim-tool .ico{width:15px;height:15px;flex:none}
 
 /* Pestañas de vista: esquemático / 2D / 3D. */
-.sim-tabs{display:inline-flex;padding:2px;gap:2px;border-radius:9px;background:var(--glass-control);border:1px solid var(--glass-border)}
+.sim-tabs{display:inline-flex;padding:2px;gap:2px;border-radius:10px;background:var(--glass-control);border:1px solid var(--glass-border)}
 /* Estrecho: las pestañas de vista (Esquema · Tabla · Ecuación · Arduino…)
    suman más que el ancho de un móvil. Se dejan envolver en vez de empujar
    la barra entera: sin esto el grupo medía 430 px en una pantalla de 390 y
@@ -148,8 +148,8 @@ body{
   .sim-tabs{flex-wrap:wrap;max-width:100%}
 }
 .sim-tab{
-  display:inline-flex;align-items:center;gap:7px;
-  padding:5px 14px;border:0;border-radius:7px;background:transparent;
+  display:inline-flex;align-items:center;gap:8px;
+  padding:6px 14px;border:0;border-radius:8px;background:transparent;
   color:var(--text-dim);cursor:pointer;font:500 13px var(--sans);transition:all .18s ease;
 }
 .sim-tab:hover{color:var(--text)}
@@ -162,7 +162,7 @@ body{
 
 /* Selector de ejemplos: se va al extremo derecho de la barra. */
 .sim-pick{
-  display:inline-flex;align-items:center;gap:7px;
+  display:inline-flex;align-items:center;gap:8px;
   margin-left:auto;
   color:var(--text-mute);font-size:12.5px;
 }
@@ -171,7 +171,7 @@ body{
   color:var(--text);
   background:var(--glass-control);
   border:1px solid var(--glass-border);
-  border-radius:7px;padding:5px 9px;cursor:pointer;outline:none;
+  border-radius:8px;padding:6px 10px;cursor:pointer;outline:none;
   max-width:230px;
 }
 .sim-pick select:hover{border-color:var(--glass-border-hi)}
@@ -194,17 +194,17 @@ body{
   border-right:1px solid var(--glass-border);
 }
 .pal-h{
-  font:600 10.5px var(--mono);
+  font:600 11px var(--mono);
   letter-spacing:.13em;text-transform:uppercase;
   color:var(--text-mute);
-  margin:14px 4px 7px;
+  margin:14px 4px 8px;
 }
 .pal-h:first-child{margin-top:2px}
 
 .pal-item{
-  display:flex;align-items:center;gap:9px;
-  width:100%;padding:7px 8px;margin-bottom:5px;
-  background:transparent;border:1px solid transparent;border-radius:9px;
+  display:flex;align-items:center;gap:10px;
+  width:100%;padding:8px 8px;margin-bottom:6px;
+  background:transparent;border:1px solid transparent;border-radius:10px;
   cursor:pointer;text-align:left;color:var(--text-dim);
   transition:all .16s ease;
 }
@@ -220,12 +220,12 @@ body{
 .pal-ico{
   width:46px;height:34px;flex:none;
   display:grid;place-items:center;
-  border-radius:7px;
+  border-radius:8px;
   background:var(--canvas-paper);
   border:1px solid var(--border);
 }
 .pal-ico svg{width:40px;height:30px;display:block}
-.pal-txt{display:flex;flex-direction:column;gap:1px;min-width:0}
+.pal-txt{display:flex;flex-direction:column;gap:2px;min-width:0}
 .pal-txt b{font:600 12.5px var(--sans);color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pal-txt i{font:400 11px var(--sans);font-style:normal;color:var(--text-mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pal-item.on .pal-txt b{color:var(--accent-ink)}
@@ -277,15 +277,15 @@ body{
 .sim-panel section.grow{flex:1}
 .sim-panel section+section{border-top:1px solid var(--glass-border)}
 .sim-panel .sec-h{
-  display:flex;align-items:center;gap:7px;
-  padding:9px 13px 7px;
-  font:600 10.5px var(--mono);
+  display:flex;align-items:center;gap:8px;
+  padding:10px 14px 8px;
+  font:600 11px var(--mono);
   letter-spacing:.13em;text-transform:uppercase;color:var(--text-mute);
   flex:none;
 }
 .sim-panel .sec-h b{margin-left:auto;font-weight:500;letter-spacing:0;text-transform:none;color:var(--text-dim)}
 
-#panelElem{padding:2px 13px 12px;flex:none}
+#panelElem{padding:2px 14px 12px;flex:none}
 
 .sim-hint{
   margin:6px 0;color:var(--text-mute);font-size:12.5px;line-height:1.5;
@@ -293,7 +293,7 @@ body{
 
 .elem-head{
   display:flex;align-items:baseline;gap:8px;
-  padding:3px 0 8px;
+  padding:4px 0 8px;
 }
 .elem-head b{
   font:600 15px var(--mono);color:var(--accent-ink);
@@ -301,16 +301,16 @@ body{
 }
 .elem-head span{font-size:12px;color:var(--text-dim)}
 
-.elem-fields{display:flex;flex-direction:column;gap:7px}
-.fld{display:flex;flex-direction:column;gap:3px}
+.elem-fields{display:flex;flex-direction:column;gap:8px}
+.fld{display:flex;flex-direction:column;gap:4px}
 .fld>span{font-size:11.5px;color:var(--text-mute)}
 .fld input[type="number"],
 .fld select{
-  width:100%;padding:6px 9px;
+  width:100%;padding:6px 10px;
   font:500 13px var(--mono);
   color:var(--text);
   background:var(--canvas-paper);
-  border:1px solid var(--border);border-radius:7px;outline:none;
+  border:1px solid var(--border);border-radius:8px;outline:none;
   transition:border-color .16s ease, box-shadow .16s ease;
 }
 .fld input[type="number"]:hover,.fld select:hover{border-color:var(--border-hi)}
@@ -321,7 +321,7 @@ body{
 .fld-row{flex-direction:row;align-items:center;justify-content:space-between;padding:2px 0}
 .fld-row input[type="checkbox"]{width:17px;height:17px;accent-color:var(--accent);cursor:pointer}
 
-.elem-read{display:flex;gap:6px;margin-top:9px}
+.elem-read{display:flex;gap:6px;margin-top:10px}
 .elem-read:empty{display:none}
 
 /* ---------- ficha de la pieza (plan 06 · N-08) ----------
@@ -329,22 +329,22 @@ body{
    lo medido se pasa de lo que la pieza aguanta. */
 .elem-sheet{
   margin-top:12px;padding-top:10px;border-top:1px solid var(--glass-border);
-  display:flex;flex-direction:column;gap:3px;
+  display:flex;flex-direction:column;gap:4px;
 }
 .elem-sheet b{font:600 12px var(--sans);color:var(--text)}
-.elem-sheet-lim{font:500 10.5px var(--mono);color:var(--text-mute)}
+.elem-sheet-lim{font:500 11px var(--mono);color:var(--text-mute)}
 .elem-sheet p{margin:2px 0 0;font:500 11.5px var(--sans);color:var(--text-dim);line-height:1.45}
 .elem-warn:empty{display:none}
 .elem-warn{margin-top:8px;display:flex;flex-direction:column;gap:4px}
 .elem-warn p{
-  margin:0;padding:5px 8px;border-radius:8px;
+  margin:0;padding:6px 8px;border-radius:8px;
   font:500 11.5px var(--sans);line-height:1.4;
 }
 .elem-warn-warn{color:var(--warn,#c98a00);background:rgba(201,138,0,.12);border:1px solid rgba(201,138,0,.35)}
 .elem-warn-error{color:var(--err);background:rgba(var(--err-rgb),.12);border:1px solid rgba(var(--err-rgb),.4)}
 .rd{
   flex:1;min-width:0;
-  display:flex;flex-direction:column;gap:1px;
+  display:flex;flex-direction:column;gap:2px;
   padding:6px 8px;border-radius:8px;
   background:var(--canvas-paper);
   border:1px solid var(--border);
@@ -354,17 +354,17 @@ body{
 
 /* Lista de nodos con su tensión. */
 #panelNodes{
-  list-style:none;margin:0;padding:0 13px 14px;
+  list-style:none;margin:0;padding:0 14px 14px;
   overflow-y:auto;min-height:0;flex:1;
 }
 #panelNodes li{
   display:flex;align-items:center;gap:8px;
-  padding:5px 7px;border-radius:7px;
+  padding:6px 8px;border-radius:8px;
   font-size:12.5px;
 }
 #panelNodes li:nth-child(odd){background:rgba(var(--hair-rgb),.03)}
 #panelNodes li.muted{color:var(--text-mute);font-size:12px;background:none;padding-left:0}
-#panelNodes .ndot{width:9px;height:9px;border-radius:3px;flex:none;box-shadow:0 0 7px currentColor}
+#panelNodes .ndot{width:9px;height:9px;border-radius:4px;flex:none;box-shadow:0 0 7px currentColor}
 #panelNodes .nname{font:500 12px var(--mono);color:var(--text-dim);min-width:34px}
 #panelNodes b{
   margin-left:auto;font:600 12.5px var(--mono);color:var(--text);
@@ -374,7 +374,7 @@ body{
 /* ---------- Barra de estado ---------- */
 .sim-status{
   display:flex;align-items:center;gap:14px;
-  padding:6px 13px;
+  padding:6px 14px;
   background:var(--glass-1);
   backdrop-filter:blur(var(--blur-1));
   -webkit-backdrop-filter:blur(var(--blur-1));
@@ -382,7 +382,7 @@ body{
   font-size:12.5px;color:var(--text-dim);
   flex:none;
 }
-#status{display:flex;align-items:center;gap:7px}
+#status{display:flex;align-items:center;gap:8px}
 #status:empty::before{content:'—';opacity:.4}
 #status.ok{color:var(--ok)}
 #status.warn{color:var(--warn)}
@@ -399,8 +399,8 @@ body{
   display:flex;gap:10px;flex-wrap:wrap;
 }
 .sim-status .keys kbd{
-  font:500 10.5px var(--mono);padding:0 4px;border:1px solid var(--border-hi);
-  border-radius:4px;color:var(--text-dim);margin-right:3px;
+  font:500 11px var(--mono);padding:0 4px;border:1px solid var(--border-hi);
+  border-radius:4px;color:var(--text-dim);margin-right:4px;
 }
 
 /* ============================================================
@@ -527,10 +527,10 @@ html[data-theme="sepia"] #svg2d,html[data-theme="ivory"] #svg2d,html[data-theme=
 .osc-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 10px 8px 14px;border-bottom:1px solid var(--glass-border)}
 .osc-head h2{margin:0 6px 0 0;font:600 13.5px var(--sans);text-transform:none;letter-spacing:0;color:var(--text)}
 html[data-theme="ivory"] .osc-head h2{font:500 15px var(--serif)}
-.osc-ch{display:inline-flex;align-items:center;gap:5px;font:600 11px var(--mono);color:var(--text-mute)}
+.osc-ch{display:inline-flex;align-items:center;gap:6px;font:600 11px var(--mono);color:var(--text-mute)}
 .osc-ch.ch1 span{color:#c99a06}
 .osc-ch.ch2 span{color:#0891b2}
-.osc-ch select{height:26px;border-radius:7px;border:1px solid var(--glass-border-hi);background:var(--glass-control);color:var(--text);font:500 11.5px var(--mono);padding:0 4px}
+.osc-ch select{height:26px;border-radius:8px;border:1px solid var(--glass-border-hi);background:var(--glass-control);color:var(--text);font:500 11.5px var(--mono);padding:0 4px}
 .osc-x{margin-left:auto;width:28px;height:28px;border:0;border-radius:8px;background:transparent;color:var(--text-mute);font-size:18px;cursor:pointer}
 .osc-x:hover{background:var(--glass-control-hi);color:var(--text)}
 .osc-body{flex:1;display:flex;min-height:0}

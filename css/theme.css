@@ -690,10 +690,10 @@ html[data-theme="japan"] body{
 .sp-mode button{flex:1;justify-content:center}
 /* Animación del fondo: sólido o interactivo, y cuál (js/theme.js). */
 .sp-bgsec{margin-top:14px;padding-top:12px;border-top:1px solid var(--glass-border)}
-.sp-bgstyles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-top:7px;transition:opacity .2s}
+.sp-bgstyles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:8px;transition:opacity .2s}
 .sp-bgstyles.off{opacity:.45}
 .sp-bgstyle{
-  display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0;padding:7px 2px 6px;
+  display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0;padding:8px 2px 6px;
   background:var(--glass-control);border:1px solid var(--glass-border);border-radius:8px;
   color:var(--text-dim);cursor:pointer;font:500 10.5px var(--sans);box-shadow:var(--glass-specular);
   transition:color .16s,border-color .16s,background .16s;
@@ -819,7 +819,7 @@ html[data-bg="solid"] body{background-image:none !important}
 html .tool{
   background:var(--glass-control);
   border:1px solid var(--glass-border);
-  border-radius:9px;
+  border-radius:10px;
   box-shadow:var(--glass-specular);
   color:var(--text-dim);
 }
@@ -849,20 +849,20 @@ html .tool.warn-armed{
    añade su cuadrícula (.modgrid/.modcell) dentro del mismo panel.
    El comportamiento de apertura vive en js/dropdown.js. */
 html .dd{position:relative;display:inline-flex}
-html .dd-btn{gap:7px}
+html .dd-btn{gap:8px}
 html .dd-ico{flex:none;width:15px;height:15px}
 html .dd-val{
   font:600 12.5px var(--mono);color:var(--accent-ink);
   min-width:40px;text-align:right;
 }
 html .dd-chev{
-  color:var(--text-dim);font-size:10px;line-height:1;
+  color:var(--text-dim);font-size:11px;line-height:1;
   transition:transform .28s cubic-bezier(.22,.61,.36,1), color .2s ease;
 }
 html .dd.open .dd-chev{transform:rotate(180deg);color:var(--accent-ink)}
 html .dd-pop{
   position:absolute;top:calc(100% + 7px);left:0;z-index:60;
-  min-width:186px;padding:11px 12px 10px;
+  min-width:186px;padding:12px 12px 10px;
   background:var(--glass-3);
   backdrop-filter:blur(var(--blur-3));
   -webkit-backdrop-filter:blur(var(--blur-3));
@@ -880,15 +880,15 @@ html .dd-pop.bw-pop-in,html .settings-pop.bw-pop-in{
   animation:bwPopIn .2s cubic-bezier(.22,.61,.36,1) both;
   transform-origin:top left;
 }
-html .dd-head{display:flex;align-items:baseline;gap:6px;margin-bottom:9px}
+html .dd-head{display:flex;align-items:baseline;gap:6px;margin-bottom:10px}
 html .dd-head-val{font:600 13px var(--mono);color:var(--accent-ink)}
 html .dd-head-unit{font-size:11px;color:var(--text-mute)}
 /* Lista (menú Archivo del esquema) */
 html .dd-pop-list{min-width:242px;padding:6px}
-html .dd-pop-list .dd-head{padding:5px 9px 9px;margin-bottom:4px;border-bottom:1px solid var(--glass-border)}
+html .dd-pop-list .dd-head{padding:6px 10px 10px;margin-bottom:4px;border-bottom:1px solid var(--glass-border)}
 html .dd-item{
   display:flex;align-items:center;gap:10px;width:100%;
-  padding:8px 9px;background:transparent;
+  padding:8px 10px;background:transparent;
   border:1px solid transparent;border-radius:8px;
   color:var(--text-dim);font:500 13px var(--sans);
   text-align:left;cursor:pointer;
@@ -900,7 +900,7 @@ html .dd-item:hover,html .dd-item:focus-visible{
   border-color:rgba(var(--accent-rgb),.22);
 }
 html .dd-item:hover .dd-ico,html .dd-item:focus-visible .dd-ico{color:var(--accent-ink)}
-html .dd-sep{height:1px;margin:5px 4px;background:var(--glass-border)}
+html .dd-sep{height:1px;margin:6px 4px;background:var(--glass-border)}
 /* El selector de idioma ya no cuelga de la cabecera: es un grupo dentro
    del panel de configuración (ver `.sp-group` más abajo). */
 /* Cuadrícula del selector de módulos */
@@ -911,7 +911,7 @@ html .modcell{
      claro), así que la casilla vacía se ve sobre el vidrio en los dos. */
   background:rgba(var(--hair-rgb),.05);
   border:1px solid rgba(var(--hair-rgb),.20);
-  border-radius:5px;cursor:pointer;
+  border-radius:6px;cursor:pointer;
   box-shadow:var(--glass-specular);
   transition:background .1s ease, border-color .1s ease, box-shadow .1s ease;
 }
@@ -934,7 +934,7 @@ html .modcell.live{
 html .dd-pop-size{min-width:300px}
 html .dd-item.sizeitem{
   display:grid;grid-template-columns:1fr auto auto;
-  align-items:center;gap:1px 8px;
+  align-items:center;gap:2px 8px;
 }
 html .sizeitem .sz-name{grid-area:1/1;font:500 13px var(--sans)}
 html .sizeitem .sz-pts{grid-area:1/2;font:600 11.5px var(--mono);color:var(--accent-ink);opacity:.85;white-space:nowrap}
@@ -966,11 +966,11 @@ html .sz-custom .sz-row{
 }
 html .sz-custom .sz-row .lab{margin-right:2px}
 html .sz-custom .sz-row input[type=number]{
-  width:74px;padding:5px 8px;text-align:center;
+  width:74px;padding:6px 8px;text-align:center;
   font:500 13px var(--mono);
 }
 html .sz-custom .sz-hint{
-  margin:9px 2px 2px;
+  margin:10px 2px 2px;
   font-size:11px;line-height:1.4;color:var(--text-mute);
 }
 
@@ -982,8 +982,8 @@ html #statusbar .sb-close{
   width:20px;height:20px;
   display:inline-flex;align-items:center;justify-content:center;
   padding:0;background:transparent;color:inherit;
-  border:1px solid transparent;border-radius:5px;cursor:pointer;
-  font:700 14px/1 var(--mono);opacity:.6;
+  border:1px solid transparent;border-radius:6px;cursor:pointer;
+  font:600 14px/1 var(--mono);opacity:.6;
   transition:opacity .15s ease, background .15s ease, border-color .15s ease, color .15s ease;
 }
 html #statusbar .sb-close:hover{opacity:1;background:rgba(var(--accent-rgb),.12);border-color:rgba(var(--accent-rgb),.35);color:var(--accent-ink)}
@@ -995,12 +995,12 @@ html #statusbar .sb-close:hover{opacity:1;background:rgba(var(--accent-rgb),.12)
    tres. */
 html #zoomWidget{
   position:absolute;bottom:14px;left:14px;
-  display:flex;align-items:center;gap:1px;
-  padding:3px;
+  display:flex;align-items:center;gap:2px;
+  padding:4px;
   background:var(--glass-3);
   backdrop-filter:blur(var(--blur-2));-webkit-backdrop-filter:blur(var(--blur-2));
   border:1px solid var(--glass-border-hi);
-  border-radius:9px;
+  border-radius:10px;
   box-shadow:var(--glass-shadow), var(--glass-specular), 0 0 14px rgba(var(--accent-rgb),calc(.05 * var(--glow,1)));
   z-index:10;user-select:none;
 }
@@ -1019,7 +1019,7 @@ html #zoomWidget button.on{
   color:var(--accent-ink);border-color:rgba(var(--accent-rgb),.45);
 }
 html #zoomWidget .zi{width:15px;height:15px;display:block;pointer-events:none}
-html #zoomWidget .zoom-level{display:inline-flex;align-items:center;justify-content:center;padding:0 6px;height:26px;min-width:40px;font:500 10.5px var(--mono);color:var(--accent-ink);text-shadow:0 0 5px rgba(var(--accent-rgb),calc(.5 * var(--glow,1)));letter-spacing:.02em}
+html #zoomWidget .zoom-level{display:inline-flex;align-items:center;justify-content:center;padding:0 6px;height:26px;min-width:40px;font:500 11px var(--mono);color:var(--accent-ink);text-shadow:0 0 5px rgba(var(--accent-rgb),calc(.5 * var(--glow,1)));letter-spacing:.02em}
 html #zoomWidget .divider{width:1px;height:16px;background:var(--border);margin:0 2px}
 /* Recuadro que se arrastra para el zoom por zona (protoboards: es un
    div sobre el lienzo; el esquema lo dibuja dentro del SVG). */
@@ -1034,7 +1034,7 @@ html .zoom-area.on{display:block}
 html.bw-zooming .canvas-zoom-target{cursor:crosshair}
 
 /* ---------- Navegación entre vistas ---------- */
-html header nav a{border:1px solid transparent;border-radius:9px}
+html header nav a{border:1px solid transparent;border-radius:10px}
 html header nav a:hover{
   background:var(--glass-control);
   border-color:var(--glass-border);
@@ -1063,7 +1063,7 @@ html header .brand:focus-visible{outline:2px solid var(--accent-ink);outline-off
 html kbd{
   background:var(--glass-control);
   border:1px solid var(--glass-border);
-  border-radius:5px;
+  border-radius:6px;
   color:var(--text-dim);
   opacity:.85;
   box-shadow:var(--glass-specular);
@@ -1099,8 +1099,17 @@ html select:focus,html input[type=text]:focus,html input[type=number]:focus,html
 /* La lista desplegable la pinta el sistema: necesita fondo opaco. */
 html select option{background:var(--surface);color:var(--text)}
 
+/* `<b>` y `<strong>` llegan en 700 por la hoja del navegador. El sistema de
+   diseño admite 400/500/600 (700 sólo en cifras grandes), así que se fijan
+   aquí: si no, el mismo texto pesa distinto según el motor. */
+b,strong{font-weight:600}
+
 html input[type=checkbox]{
   appearance:none;-webkit-appearance:none;
+  /* `padding:0` y `margin:0`: el navegador deja su propio `margin:3px 3px
+     3px 4px` en la casilla, así que el visto baila 3 px dentro de su caja y
+     el cuarto lado mide distinto. Nadie escribió esos valores. */
+  padding:0;margin:0;
   width:18px;height:18px;border-radius:6px;
   background:var(--glass-control);
   border:1px solid var(--glass-border-hi);
@@ -1141,11 +1150,11 @@ html input[type=range]::-moz-range-thumb{
 html .copy{
   background:var(--glass-control);
   border:1px solid var(--glass-border-hi);
-  border-radius:9px;
+  border-radius:10px;
   box-shadow:var(--glass-specular);
 }
 html .copy:hover{background:var(--glass-control-hi);border-color:var(--accent);color:var(--accent-ink)}
-html #guideBar button,html #zoomWidget button{border-radius:7px}
+html #guideBar button,html #zoomWidget button{border-radius:8px}
 html #guideBar button:hover:not(:disabled),html #zoomWidget button:hover{
   background:var(--glass-control-hi);
   box-shadow:var(--glass-specular), 0 0 10px rgba(var(--accent-rgb),calc(.15 * var(--glow,1)));
@@ -1280,7 +1289,7 @@ html #themeGear{
   display:inline-flex;align-items:center;justify-content:center;
   background:rgba(12,10,9,.84);
   border:1px solid rgba(255,255,255,.16);
-  border-radius:9px;
+  border-radius:10px;
   /* La pastilla del engranaje es oscura en todos los temas: el icono
      va en el acento, o en blanco si el acento es demasiado oscuro. */
   color:var(--accent-on-dark,var(--accent));
@@ -1306,7 +1315,7 @@ html #themeGear[aria-expanded="true"]{
   position:absolute;left:14px;bottom:52px;z-index:45;
   width:min(302px,calc(100% - 28px));
   max-height:min(72vh,560px);overflow-y:auto;
-  padding:12px 14px 13px;
+  padding:12px 14px 14px;
   background:var(--glass-3);
   backdrop-filter:blur(var(--blur-3));
   -webkit-backdrop-filter:blur(var(--blur-3));
@@ -1335,8 +1344,8 @@ html header .settings-pop{
 /* --- Submenús plegables (Tema, Idioma) --- */
 .sp-group{border-top:1px solid var(--glass-border)}
 .sp-group-head{
-  display:flex;align-items:center;gap:8px;width:100%;padding:9px 2px;
-  background:transparent;border:0;border-radius:7px;
+  display:flex;align-items:center;gap:8px;width:100%;padding:10px 2px;
+  background:transparent;border:0;border-radius:8px;
   color:var(--text);cursor:pointer;text-align:left;
   font:600 12.5px var(--sans);letter-spacing:.01em;
   transition:color .15s ease;
@@ -1349,15 +1358,15 @@ html header .settings-pop{
 .sp-group-head > svg{width:14px;height:14px;flex:none}
 .sp-group-head .sp-chev{margin-left:auto;color:var(--text-mute);transition:transform .18s ease}
 .sp-group.open .sp-group-head .sp-chev{transform:rotate(180deg)}
-.sp-group-body{display:none;padding:1px 2px 10px}
+.sp-group-body{display:none;padding:2px 2px 10px}
 .sp-group.open .sp-group-body{display:block}
 .sp-sec{margin-top:12px}
 .sp-sec:first-of-type{margin-top:0}
 .sp-sec>label{
-  display:block;margin-bottom:7px;
+  display:block;margin-bottom:8px;
   font-size:10px;text-transform:uppercase;letter-spacing:.07em;font-weight:600;color:var(--text-dim);
 }
-.sp-seg{display:flex;gap:5px}
+.sp-seg{display:flex;gap:6px}
 /* ---------- Interruptor de apariencia (Claro / Oscuro / Predeterminado) ----------
    La decisión gruesa va PRIMERO y con más peso visual que las seis
    tarjetas de abajo: icono + etiqueta, tres botones a lo ancho. Es el
@@ -1377,8 +1386,8 @@ html header .settings-pop{
    ve de un vistazo cómo es cada tema sin aplicarlo. */
 .sp-themes{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .sp-theme{
-  display:flex;align-items:center;gap:8px;padding:7px 9px;min-width:0;
-  background:var(--glass-control);border:1px solid var(--glass-border);border-radius:9px;
+  display:flex;align-items:center;gap:8px;padding:8px 10px;min-width:0;
+  background:var(--glass-control);border:1px solid var(--glass-border);border-radius:10px;
   color:var(--text-dim);cursor:pointer;font:500 12px var(--sans);text-align:left;
   box-shadow:var(--glass-specular);transition:all .16s ease;
 }
@@ -1393,7 +1402,7 @@ html header .settings-pop{
 .sp-theme-dots i:first-child{margin-left:0}
 .sp-theme-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sp-seg button{
-  flex:1 1 0;padding:7px 4px;
+  flex:1 1 0;padding:8px 4px;
   background:var(--glass-control);border:1px solid var(--glass-border);border-radius:8px;
   color:var(--text-dim);cursor:pointer;font:500 12px var(--sans);
   box-shadow:var(--glass-specular);
@@ -1414,14 +1423,14 @@ html header .settings-pop{
 .sp-swatch:hover{transform:scale(1.14);box-shadow:0 0 8px rgba(var(--accent-rgb),calc(.3 * var(--glow,1)))}
 .sp-swatch.on{outline:2px solid var(--text);outline-offset:2px}
 .sp-accents.off{opacity:.4;pointer-events:none}
-.sp-hint{margin:9px 0 0;font-size:11px;line-height:1.4;color:var(--text-mute)}
+.sp-hint{margin:10px 0 0;font-size:11px;line-height:1.4;color:var(--text-mute)}
 
 /* ---------- Cuenta (js/auth/account-menu.js) ----------
    Vive dentro del engranaje, no en la cabecera. Cuando hay sesión se
    enseña la identidad con la foto de Google (sin referrer, que esa URL
    es de googleusercontent) y dos acciones; sin sesión, una frase y el
    botón de entrar. */
-.sp-acc-id{display:flex;align-items:center;gap:9px;padding:2px 0 10px}
+.sp-acc-id{display:flex;align-items:center;gap:10px;padding:2px 0 10px}
 .sp-acc-av{
   width:34px;height:34px;flex:none;border-radius:50%;object-fit:cover;
   border:1px solid var(--glass-border-hi);background:var(--glass-control);
@@ -1436,7 +1445,7 @@ html header .settings-pop{
   font:400 11px var(--mono);font-style:normal;color:var(--text-mute);
   overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
 }
-.sp-acc-hint{margin:0 0 9px}
+.sp-acc-hint{margin:0 0 10px}
 /* Los botones del panel se usan en dos sitios: el bloque de la cuenta y
    el del proyecto. Las clases `sp-act`/`sp-note` son los nombres
    genéricos; los `sp-acc-*` se quedan porque ya están en el HTML que
@@ -1478,8 +1487,8 @@ html header .settings-pop{
    mismo; así hay un solo sitio donde mirar en las ocho. */
 .bw-cloud{
   position:fixed;right:14px;bottom:14px;z-index:130;
-  display:flex;align-items:center;gap:7px;max-width:min(340px,80vw);
-  padding:7px 12px;border-radius:999px;
+  display:flex;align-items:center;gap:8px;max-width:min(340px,80vw);
+  padding:8px 12px;border-radius:999px;
   background:var(--glass-3);border:1px solid var(--glass-border);
   color:var(--text-dim);font:500 11.5px var(--sans);
   box-shadow:0 6px 20px rgba(0,0,0,.28);
@@ -1507,10 +1516,10 @@ html header .settings-pop{
 }
 .bw-cloud-card h2{margin:0 0 8px;font:600 16px var(--sans)}
 .bw-cloud-card p{margin:0 0 16px;font-size:12.5px;line-height:1.5;color:var(--text-dim)}
-.bw-cloud-acts{display:flex;flex-direction:column;gap:7px}
+.bw-cloud-acts{display:flex;flex-direction:column;gap:8px}
 .bw-cloud-acts button{
-  padding:9px 12px;text-align:left;
-  background:var(--glass-control);border:1px solid var(--glass-border);border-radius:9px;
+  padding:10px 12px;text-align:left;
+  background:var(--glass-control);border:1px solid var(--glass-border);border-radius:10px;
   color:var(--text-dim);cursor:pointer;font:500 12.5px var(--sans);
   transition:all .15s ease;
 }
@@ -1528,7 +1537,7 @@ html header .settings-pop{
    apagan cuando el circuito está fijado. */
 html .vbadge{
   display:inline-flex;align-items:center;gap:6px;
-  padding:5px 10px;border-radius:8px;border:1px solid transparent;
+  padding:6px 10px;border-radius:8px;border:1px solid transparent;
   font:600 12px var(--mono);letter-spacing:.01em;white-space:nowrap;
   cursor:default;
 }
@@ -1571,7 +1580,7 @@ html[data-theme="ivory"] .lnd-play{
     linear-gradient(var(--accent),var(--accent)) border-box;
   color:var(--on-accent,#fff);border:2px solid transparent;
   box-shadow:0 1px 2px rgba(0,0,0,.18),0 6px 18px rgba(var(--accent-rgb),.22);
-  padding:13px 16px 13px 28px;
+  padding:14px 16px 14px 28px;
 }
 /* La flecha va detrás del texto («Empezar →») y se adelanta un poco
    al pasar por encima; la coletilla «Pulsa para empezar» repetía el
@@ -1752,7 +1761,7 @@ html .dd-pop.bw-pop-in,html .settings-pop.bw-pop-in{
 /* ---------- Selector de color de «Color propio» ----------
    Cuadro de saturación (horizontal) y brillo (vertical) sobre el tono
    de la barra; todo son degradados CSS, sin lienzo. */
-.sp-picker{display:flex;flex-direction:column;gap:9px}
+.sp-picker{display:flex;flex-direction:column;gap:10px}
 .sp-sv{
   --hue:190;
   position:relative;height:132px;border-radius:10px;cursor:crosshair;touch-action:none;
@@ -1776,9 +1785,9 @@ html .sp-picker input.sp-hue::-webkit-slider-thumb{-webkit-appearance:none;margi
 html .sp-picker input.sp-hue::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:#fff;border:0;box-shadow:0 0 0 1px rgba(0,0,0,.4)}
 .sp-hue:focus-visible{outline:2px solid var(--accent-ink);outline-offset:3px}
 .sp-pick-row{display:flex;align-items:center;gap:8px}
-.sp-pick-chip{width:34px;height:34px;border-radius:9px;flex:none;box-shadow:inset 0 0 0 1px rgba(var(--hair-rgb),.18)}
+.sp-pick-chip{width:34px;height:34px;border-radius:10px;flex:none;box-shadow:inset 0 0 0 1px rgba(var(--hair-rgb),.18)}
 .sp-hex{
-  flex:1;min-width:0;height:34px;padding:0 10px;border-radius:9px;box-sizing:border-box;
+  flex:1;min-width:0;height:34px;padding:0 10px;border-radius:10px;box-sizing:border-box;
   font:600 13px var(--mono);letter-spacing:.04em;text-transform:uppercase;color:var(--text);
   background:var(--glass-control);border:1px solid var(--glass-border);
 }
@@ -1817,13 +1826,13 @@ html[data-theme="japan"] :is(.lnd-name,.lnd-lead,.lnd-h2){font-weight:600;letter
 /* ---------- «Placa»: tamaño, nº de placas y rieles en un panel ----------
    Plan 09 · IF-04. Eran tres controles sueltos en la barra; ahora son un
    solo desplegable, y dentro cada cosa tiene su renglón con su nombre. */
-html .pp-sep{height:1px;margin:10px -12px 9px;background:var(--glass-border)}
+html .pp-sep{height:1px;margin:10px -12px 10px;background:var(--glass-border)}
 html .pp-title{
   display:flex;align-items:baseline;justify-content:space-between;gap:8px;
-  margin:0 0 7px;font:500 12px var(--sans);color:var(--text-mute);
+  margin:0 0 8px;font:500 12px var(--sans);color:var(--text-mute);
 }
 html .pp-val{font:600 12.5px var(--mono);color:var(--accent-ink)}
-html .pp-check{display:flex;align-items:center;gap:7px;margin-top:10px;font-size:12px;color:var(--text)}
+html .pp-check{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:12px;color:var(--text)}
 /* Un elemento del desplegable que puede quedar encendido (Fijar). */
 html .dd-item.on{
   background:linear-gradient(180deg,rgba(var(--accent-rgb),.22),rgba(var(--accent-rgb),.08));
@@ -1842,13 +1851,13 @@ html .dd-item.on{
 .bw-ask p{margin:0 0 16px}
 .bw-ask label{display:block;margin:0 0 6px;font-weight:600}
 .bw-ask input{
-  display:block;width:100%;box-sizing:border-box;margin:0 0 16px;padding:9px 11px;
-  border:1px solid var(--border);border-radius:9px;background:var(--bg);color:var(--text);font:inherit;
+  display:block;width:100%;box-sizing:border-box;margin:0 0 16px;padding:10px 12px;
+  border:1px solid var(--border);border-radius:10px;background:var(--bg);color:var(--text);font:inherit;
 }
 .bw-ask input:focus{outline:2px solid var(--accent-ink);outline-offset:1px}
 .bw-ask-acts{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:8px}
 .bw-ask button{
-  min-height:40px;padding:0 16px;border-radius:9px;border:1px solid var(--border);
+  min-height:40px;padding:0 16px;border-radius:10px;border:1px solid var(--border);
   background:transparent;color:var(--text);font:600 14px var(--sans);cursor:pointer;
 }
 .bw-ask button:hover{border-color:var(--border-hi,var(--border))}
