@@ -185,6 +185,14 @@ Fecha: **29 de octubre de 2026** · Versión **1.0.0-beta.5** · copia de trabaj
 > byte. La tercera ejecución va **después de traducir otro circuito en medio**, que es donde se ven las fugas de estado. Los esquemas salen de un
 > **generador con semilla**, así que un fallo se puede reproducir, y se comprueba que **los 100 montan algo**: comparar dos vacíos no prueba nada.
 >
+> **31 oct · V2.17 cerrada: los botones del Traductor, también los que no se ven.** `cover-ui --strict`: **0 controles
+> visibles sin sonda** y **0 deshabilitados sin motivo** en las tres páginas (133 + 93 + 94 = **320**). Los que sólo
+> aparecen tras una acción se prueban con `tools/t-traductor-botones.cjs`, **25 comprobaciones**: el menú Archivo, Deshacer
+> y Rehacer, el valor de la resistencia, el color del LED, el tamaño a mano («Personalizada» → −/+/columnas), la rejilla de
+> placas, el aviso que se cierra y los cinco botones de la guía con sus estados apagados. El manifiesto sube de **309 a
+> 350** filas con evidencia. Quedan **123 filas sin evidencia** en el Traductor, **75** de ellas el engranaje de temas, que
+> es compartido y pide su propia sonda: se dice, no se esconde.
+>
 > **31 oct · V2.16 cerrada: la revisión no inventa problemas.** `tests/erc-golden.test.js` pasa la revisión por los **60
 > circuitos del golden**, que son correctos: **0 errores y 0 avisos** —no «pocos»—, porque un aviso que se ignora enseña a
 > ignorar también el que importa. Además, cada aviso tiene que apuntar a piezas que existen en su netlist, y las notas

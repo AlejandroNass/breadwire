@@ -47,7 +47,7 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Configuración",
-      "sonda": "t-account",
+      "sonda": "cover-strings",
       "espera": "",
       "estado": "cubierto"
     },
@@ -617,7 +617,7 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "",
-      "sonda": "t-buttons",
+      "sonda": "audit-focus",
       "espera": "",
       "estado": "cubierto"
     },
@@ -1507,7 +1507,7 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Configuración",
-      "sonda": "t-buttons",
+      "sonda": "cover-strings",
       "espera": "",
       "estado": "cubierto"
     },
@@ -2067,7 +2067,7 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Configuración",
-      "sonda": "t-buttons",
+      "sonda": "audit-focus",
       "espera": "",
       "estado": "cubierto"
     },
@@ -2557,9 +2557,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Deshacer",
-      "sonda": "",
+      "sonda": "t-traductor-botones",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "index.html",
@@ -2567,9 +2567,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Rehacer",
-      "sonda": "",
+      "sonda": "t-traductor-botones",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "index.html",
@@ -2637,9 +2637,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Circuito básico con LED",
-      "sonda": "",
+      "sonda": "t-traductor-botones",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "index.html",
@@ -2667,7 +2667,7 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Exportar esquema",
-      "sonda": "t-wokwi",
+      "sonda": "t-keys",
       "espera": "",
       "estado": "cubierto"
     },
@@ -2697,9 +2697,9 @@
       "tipo": "control",
       "etiqueta": "input",
       "texto": "",
-      "sonda": "",
+      "sonda": "t-keys",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "index.html",
@@ -2747,7 +2747,7 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "",
-      "sonda": "t-ui-vivo",
+      "sonda": "t-buttons",
       "espera": "",
       "estado": "cubierto"
     },
@@ -2757,7 +2757,7 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "",
-      "sonda": "t-ui-vivo",
+      "sonda": "t-buttons",
       "espera": "",
       "estado": "cubierto"
     },
@@ -2767,7 +2767,7 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "",
-      "sonda": "t-ui-vivo",
+      "sonda": "t-buttons",
       "espera": "",
       "estado": "cubierto"
     },
@@ -2777,7 +2777,7 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "",
-      "sonda": "t-ui-vivo",
+      "sonda": "t-buttons",
       "espera": "",
       "estado": "cubierto"
     },
@@ -2817,9 +2817,9 @@
       "tipo": "control",
       "etiqueta": "input",
       "texto": "Valor de la resistencia",
-      "sonda": "",
+      "sonda": "t-traductor-botones",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "index.html",
@@ -2867,9 +2867,9 @@
       "tipo": "control",
       "etiqueta": "select",
       "texto": "RojoVerdeAmarilloNaranjaAzulBlanco",
-      "sonda": "",
+      "sonda": "t-traductor-botones",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "index.html",
@@ -2877,7 +2877,7 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Revisión",
-      "sonda": "t-buttons",
+      "sonda": "dbg2.js",
       "espera": "",
       "estado": "cubierto"
     },
@@ -3367,7 +3367,7 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "×",
-      "sonda": "t-misiones",
+      "sonda": "t-buttons",
       "espera": "",
       "estado": "cubierto"
     },
@@ -3397,7 +3397,7 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Configuración",
-      "sonda": "t-buttons",
+      "sonda": "cover-strings",
       "espera": "",
       "estado": "cubierto"
     },
@@ -3947,9 +3947,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "−",
-      "sonda": "",
+      "sonda": "t-traductor-botones",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "protoboard.html",
@@ -3967,9 +3967,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "+",
-      "sonda": "",
+      "sonda": "t-traductor-botones",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "protoboard.html",
@@ -4057,9 +4057,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "3 × 1 protoboards",
-      "sonda": "",
+      "sonda": "t-traductor-botones",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "protoboard.html",
@@ -4127,9 +4127,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Recolocar fuentes",
-      "sonda": "",
+      "sonda": "t-keys",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "protoboard.html",
@@ -4257,9 +4257,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "⏮",
-      "sonda": "",
+      "sonda": "t-traductor-botones",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "protoboard.html",
@@ -4267,9 +4267,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "◀",
-      "sonda": "",
+      "sonda": "t-traductor-botones",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "protoboard.html",
@@ -4277,9 +4277,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "▶",
-      "sonda": "",
+      "sonda": "t-traductor-botones",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "protoboard.html",
@@ -4287,9 +4287,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "⏭",
-      "sonda": "",
+      "sonda": "t-traductor-botones",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "protoboard.html",
@@ -4297,9 +4297,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "✕",
-      "sonda": "",
+      "sonda": "t-traductor-botones",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "protoboard.html",
@@ -4327,7 +4327,7 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Configuración",
-      "sonda": "t-buttons",
+      "sonda": "cover-strings",
       "espera": "",
       "estado": "cubierto"
     },
@@ -5067,9 +5067,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Recolocar fuentes",
-      "sonda": "",
+      "sonda": "t-keys",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "protoboard3d.html",
@@ -5267,7 +5267,7 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Configuración",
-      "sonda": "t-buttons",
+      "sonda": "cover-strings",
       "espera": "",
       "estado": "cubierto"
     },
@@ -6027,7 +6027,7 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Configuración",
-      "sonda": "t-buttons-digital",
+      "sonda": "cover-strings",
       "espera": "",
       "estado": "cubierto"
     },
@@ -6577,7 +6577,7 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Esquemático",
-      "sonda": "t-ask",
+      "sonda": "cover-templates",
       "espera": "",
       "estado": "cubierto"
     },
@@ -6607,7 +6607,7 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Arduino",
-      "sonda": "t-analog",
+      "sonda": "audit-states",
       "espera": "",
       "estado": "cubierto"
     },
@@ -7117,7 +7117,7 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Arduino",
-      "sonda": "t-analog",
+      "sonda": "t-a11y",
       "espera": "",
       "estado": "cubierto"
     },
@@ -7127,7 +7127,7 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Zoom",
-      "sonda": "t-buttons-digital2",
+      "sonda": "t-audit-features",
       "espera": "",
       "estado": "cubierto"
     },
@@ -7497,7 +7497,7 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Ortogonal",
-      "sonda": "t-buttons-digital2",
+      "sonda": "t-mount-3d",
       "espera": "",
       "estado": "cubierto"
     },
@@ -7507,7 +7507,7 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Rejilla",
-      "sonda": "t-buttons-digital2",
+      "sonda": "t-mount-3d",
       "espera": "",
       "estado": "cubierto"
     },
@@ -7927,7 +7927,7 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Configuración",
-      "sonda": "t-ui-vivo",
+      "sonda": "cover-strings",
       "espera": "",
       "estado": "cubierto"
     },
@@ -8927,7 +8927,7 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Configuración",
-      "sonda": "t-buttons",
+      "sonda": "cover-strings",
       "espera": "",
       "estado": "cubierto"
     },
@@ -9447,7 +9447,7 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Configuración",
-      "sonda": "t-ui-vivo",
+      "sonda": "cover-strings",
       "espera": "",
       "estado": "cubierto"
     },
@@ -9917,7 +9917,7 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Configuración",
-      "sonda": "t-ui-vivo",
+      "sonda": "cover-strings",
       "espera": "",
       "estado": "cubierto"
     },

@@ -756,7 +756,7 @@ Para **cada** pieza, seis comprobaciones. Ninguna se salta:
 
 | # | Tarea | Hecho cuando |
 | --- | --- | --- |
-| **V2.17** | Cada botón del Traductor (paso 1, 2 y 3) con su sonda | `cover-ui` |
+| **V2.17** | ~~Cada botón del Traductor con su sonda~~ | **Hecho el 31 oct**: `cover-ui --strict` da **0 controles visibles sin sonda** y **0 deshabilitados sin motivo** en las tres páginas —**index 133 · protoboard 93 · protoboard3d 94 = 320 controles**—. Pero «visible» dejaba fuera los que sólo salen tras una acción, que son justo los que nadie prueba: se añade `tools/t-traductor-botones.cjs` con **25 comprobaciones** sobre los del paso 1 y el paso 2. Paso 1: el menú Archivo carga el ejemplo (0 → 3 piezas), **Deshacer** y **Rehacer** con su botón, el panel de la resistencia (escribir `1k` cambia el valor leído) y el del LED (el color elegido se guarda en el esquema). Paso 2: el desplegable de tamaño por su camino real —«Personalizada» y luego **−/+/columnas**—, la rejilla de placas (2 × 2 cambia el tablero), el aviso que se cierra con su **×** y los **cinco botones de la guía**, incluidos sus estados apagados en el primer y el último paso. `cover-ui --declarar` sube el manifiesto de **309 a 350** filas con evidencia. **Queda dicho lo que falta**: 123 filas del Traductor siguen sin evidencia, y 75 de ellas son el **engranaje de temas**, que es compartido con las otras ocho páginas y pide su propia sonda | `cover-ui` |
 | **V2.18** | Deshacer y rehacer de verdad, con historial y sin perder el estado | 50 acciones, 50 deshacer, estado idéntico |
 | **V2.19** | Guardar, abrir, exportar PDF y JSON: ida y vuelta sin pérdida | `schema-lite` en verde |
 | **V2.20** | Los tres pasos se pueden recorrer hacia atrás sin romper nada | Ida y vuelta × 20 esquemas |

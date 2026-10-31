@@ -84,6 +84,8 @@ const PROBES = [
   { file: 't-both-ways.cjs' },
   { file: 't-edit2d.cjs' },
   { file: 't-sch-edit.cjs' },
+  /* V2.17: los controles del Traductor que sólo se ven tras una acción. */
+  { file: 't-traductor-botones.cjs' },
   /* V2.15: el aviso de la revisión dice dónde y por qué, y lleva a la pieza. */
   { file: 't-erc-panel.cjs' },
   { file: 't-lib-wiring.cjs' },
