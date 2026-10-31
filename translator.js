@@ -396,6 +396,12 @@ const problems = [];
 if (!netlist || !netlist.components || !netlist.nets) {
 return { placements, jumpers, problems: ['Netlist vacío o malformado.'] };
 }
+/* Un esquema **sin piezas** no es un montaje vacío: es que no hay nada que
+   montar, y hasta hoy se devolvía un resultado vacío sin decirlo. Quien lo
+   llamaba no podía distinguir «no había nada» de «algo falló». */
+if (!netlist.components.length) {
+return { placements, jumpers, problems: ['El esquema no tiene piezas: no hay nada que montar.'] };
+}
 const geom = boardGeom(board);
 const multiBoard = geom.modules.length > 1;
 const RAIL_SET = new Set(geom.rails.map(r => r.id));

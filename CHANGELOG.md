@@ -5,6 +5,15 @@ detallado —qué hace cada entorno, qué está probado, qué falta y qué está
 roto— está en **`planes/ESTADO.md`**; cómo funciona por dentro, en
 `docs/PROYECTO.md`; las reglas para tocar el código, en `AGENTS.md`.
 
+## 31 de octubre de 2026 · V2.10: los siete bordes del traductor
+
+`tests/edge.test.js`: 0 piezas, 1 pieza, 100 piezas, sólo cables, sin
+tierra, 2 placas y pieza girada, con 29 comprobaciones. De cada caso se exige
+que el traductor no se cuelgue, no lance y **diga algo** —un montaje válido o un
+error con texto—. Encontró un defecto: un esquema **sin piezas** devolvía vacío
+sin decirlo, y quien llamaba no podía distinguir «no había nada» de «algo
+falló».
+
 ## 31 de octubre de 2026 · V2.08: el golden vigila de verdad
 
 Los 60 casos congelados (cuatro circuitos × cinco disposiciones de placa × las

@@ -31,6 +31,8 @@ const SUITES = [
   { file: 'translator-golden.test.js', slow: true },
   /* V2.07: las invariantes del montaje, en cada traducción. */
   { file: 'invariants.test.js' },
+  /* V2.10: los siete bordes del traductor. */
+  { file: 'edge.test.js' },
   { file: 'catalog-chips.test.js' },
   { file: 'catalog-all.test.js', vm: true },
   { file: 'digital.test.js' },

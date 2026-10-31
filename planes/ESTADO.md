@@ -169,6 +169,12 @@ Fecha: **29 de octubre de 2026** · Versión **1.0.0-beta.5** · copia de trabaj
 > contrasta nada. Lo que cubre hoy ese riesgo es parcial: `invariants.test.js` mira el resultado por su cuenta y el golden congela 60
 > montajes, pero **ninguno es un oráculo independiente**, que es justo lo que falta.
 
+> **31 oct · V2.10 cerrada: los siete bordes del traductor.** `tests/edge.test.js` con **29 comprobaciones**: 0 piezas, 1 pieza,
+> 100 piezas, sólo cables, sin tierra, 2 placas y pieza girada. Cada caso exige que **no se cuelgue**, **no lance** y **diga algo** —montaje
+> válido o error con texto—. Encontró **un defecto real**: un esquema **sin piezas** devolvía vacío **sin decirlo**; ahora dice «no hay nada
+> que montar». Y deja escrito lo que el formato no tiene: **no se puede pedir la orientación** de una pieza (la elige el traductor, con tres
+> valores), así que ese caso comprueba que la elige y que usa más de una.
+
 **Qué es este documento**: lo que **hay** hoy, medido. Lo que **hay que hacer**
 está en un solo sitio, **`planes/PLAN.md`**, en orden. Los planes 00, 03, 04,
 06, 07 y 09, el resumen del 27, el reporte del 28 y la verificación del 26 se
