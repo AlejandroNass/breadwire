@@ -1,0 +1,14 @@
+{
+ "sonda": "t-file",
+ "fecha": "2026-10-31",
+ "claves": [
+  "digital.html|data:data-chip=PLA,data-dragKind=chip,data-dragId=PLA",
+  "digital.html|data:data-plaIn=0:0",
+  "digital.html|data:data-plaIn=0:1",
+  "digital.html|data:data-plaOut=0:0",
+  "digital.html|id:btnSaveFile",
+  "digital.html|id:fileOpen",
+  "digital.html|id:tab2d",
+  "digital.html|txt:a:"
+ ]
+}

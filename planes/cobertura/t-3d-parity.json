@@ -1,0 +1,14 @@
+{
+ "sonda": "t-3d-parity",
+ "fecha": "2026-10-31",
+ "claves": [
+  "digital.html|id:btnAddChip",
+  "digital.html|id:btnBoard3Png",
+  "digital.html|id:btnDup3",
+  "digital.html|id:btnRot3",
+  "digital.html|id:btnTidy3",
+  "digital.html|id:tab2d",
+  "digital.html|id:tab3d",
+  "digital.html|txt:a:"
+ ]
+}

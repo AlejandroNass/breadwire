@@ -1,0 +1,12 @@
+{
+ "sonda": "t-wokwi",
+ "fecha": "2026-10-31",
+ "claves": [
+  "index.html|data:data-kind=wokwi",
+  "index.html|data:data-mode=download",
+  "index.html|id:btnFile",
+  "index.html|id:miDivider",
+  "index.html|id:miExport",
+  "index.html|txt:a:"
+ ]
+}

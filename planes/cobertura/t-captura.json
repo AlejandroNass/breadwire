@@ -1,0 +1,9 @@
+{
+ "sonda": "t-captura",
+ "fecha": "2026-10-31",
+ "claves": [
+  "protoboard3d.html|id:editBtn",
+  "protoboard3d.html|id:shot3d",
+  "protoboard3d.html|txt:a:"
+ ]
+}

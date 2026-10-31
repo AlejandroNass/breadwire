@@ -1,0 +1,11 @@
+{
+ "sonda": "t-atajos",
+ "fecha": "2026-10-31",
+ "claves": [
+  "protoboard.html|id:btnGuide",
+  "protoboard.html|id:btnLockBoard",
+  "protoboard.html|id:btnNetView",
+  "protoboard.html|id:campoDePrueba",
+  "protoboard3d.html|id:btnLock3d"
+ ]
+}

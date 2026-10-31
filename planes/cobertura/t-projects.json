@@ -1,0 +1,20 @@
+{
+ "sonda": "t-projects",
+ "fecha": "2026-10-31",
+ "claves": [
+  "projects.html|data:data-acc=delete",
+  "projects.html|data:data-act=del",
+  "projects.html|data:data-act=rename",
+  "projects.html|data:data-folder=",
+  "projects.html|data:data-folder=Clase",
+  "projects.html|data:data-undo=",
+  "projects.html|id:bwDelMail",
+  "projects.html|id:pjAskInput",
+  "projects.html|id:pjFilter",
+  "projects.html|id:themeGear",
+  "projects.html|txt:button:Eliminar definitivamente",
+  "projects.html|txt:button:Guardar",
+  "projects.html|txt:button:Tu cuenta▾",
+  "projects.html|txt:button:⋯"
+ ]
+}

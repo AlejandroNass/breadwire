@@ -1,0 +1,13 @@
+{
+ "sonda": "t-catalog-ui",
+ "fecha": "2026-10-31",
+ "claves": [
+  "digital.html|data:data-chip=74181,data-dragKind=chip,data-dragId=74181",
+  "digital.html|data:data-chip=74190,data-dragKind=chip,data-dragId=74190",
+  "digital.html|data:data-chip=74377,data-dragKind=chip,data-dragId=74377",
+  "digital.html|data:data-chip=7490,data-dragKind=chip,data-dragId=7490",
+  "digital.html|id:exSel",
+  "digital.html|id:tab2d",
+  "digital.html|id:tab3d"
+ ]
+}

@@ -1,0 +1,14 @@
+{
+ "sonda": "t-challenge",
+ "fecha": "2026-10-31",
+ "claves": [
+  "digital.html|data:data-act=check",
+  "digital.html|data:data-act=close",
+  "digital.html|data:data-act=hint",
+  "home.html|data:data-mode=challenges",
+  "home.html|data:data-mode=templates",
+  "home.html|data:data-start=0",
+  "home.html|id:btnTemplates",
+  "home.html|id:btnTemplatesMain"
+ ]
+}

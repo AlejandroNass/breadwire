@@ -1,0 +1,19 @@
+{
+ "sonda": "t-menu",
+ "fecha": "2026-10-31",
+ "claves": [
+  "digital.html|data:data-chip=74123,data-dragKind=chip,data-dragId=74123",
+  "digital.html|data:data-chip=U3",
+  "digital.html|data:data-item=undo,data-act=undo",
+  "digital.html|data:data-rc=c1,data-rcChip=U3",
+  "digital.html|data:data-rc=r1,data-rcChip=U3",
+  "digital.html|id:mbSearchBox",
+  "digital.html|id:tab2d",
+  "digital.html|id:tabSch",
+  "digital.html|txt:button:Edit",
+  "digital.html|txt:button:File",
+  "digital.html|txt:button:Help",
+  "digital.html|txt:button:Project",
+  "digital.html|txt:button:Run"
+ ]
+}

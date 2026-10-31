@@ -1,0 +1,9 @@
+{
+ "sonda": "t-digital-symbols",
+ "fecha": "2026-10-31",
+ "claves": [
+  "digital.html|id:btnAddChipSch",
+  "digital.html|id:chipSelSch",
+  "digital.html|id:tabSch"
+ ]
+}

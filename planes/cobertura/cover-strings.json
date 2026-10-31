@@ -1,0 +1,17 @@
+{
+ "sonda": "cover-strings",
+ "fecha": "2026-10-31",
+ "claves": [
+  "circuitos.html|id:themeGear",
+  "condiciones.html|id:themeGear",
+  "digital.html|id:themeGear",
+  "home.html|id:themeGear",
+  "index.html|id:themeGear",
+  "login.html|id:themeGear",
+  "privacidad.html|id:themeGear",
+  "projects.html|id:themeGear",
+  "protoboard.html|id:themeGear",
+  "protoboard3d.html|id:themeGear",
+  "simulador.html|id:themeGear"
+ ]
+}

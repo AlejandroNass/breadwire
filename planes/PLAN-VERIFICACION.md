@@ -1,0 +1,1261 @@
+# Plan de verificación · breadwire 1.0
+
+**Qué es.** La capa que a `planes/PLAN.md` le faltaba: **cómo se demuestra** que
+cada cosa que ese plan manda construir está de verdad hecha, hasta la última
+línea, y **cuándo se puede decir «terminado»**. `PLAN.md` dice qué se construye y
+en qué orden; este documento dice cómo se prueba, qué se exige para cerrar y qué
+huecos concretos hay hoy —medidos, no supuestos—.
+
+**Quién manda:**
+
+| Si discrepan en… | Manda |
+| --- | --- |
+| Qué se hace o en qué orden | `planes/PLAN.md` |
+| Cómo se verifica o cuándo está terminado | **este documento** |
+| Un dato medido (cuántas plantillas hay, cuántos botones) | **la realidad**, y se corrige el que esté mal |
+
+**Los documentos y su papel:**
+
+| Documento | Qué es |
+| --- | --- |
+| `planes/PLAN.md` | El plan de construcción (fases F0–F9): qué hace cada entorno y cómo |
+| **`planes/PLAN-VERIFICACION.md`** (este) | La verificación, las puertas y la definición de terminado |
+| `planes/ANALISIS-TEMARIO.md` | Los 168 temas de Circuitos 1 y 2 que Análisis tiene que cubrir |
+| `planes/REGISTRO.md` | El libro mayor: una fila por unidad, con su estado |
+| `planes/ESTADO.md` | La foto del día |
+| `AGENTS.md` | Las reglas para tocar el código |
+
+---
+
+## §0 · Las reglas del juego
+
+### 0.1 · Autonomía total: las decisiones ya están tomadas
+
+WorkBuddy **no pide permiso**. Las decisiones que antes eran del dueño están
+tomadas aquí, con su recomendación. Si aparece una que no está en esta tabla, se
+aplica la regla de §0.6 y se sigue.
+
+| # | Decisión | Tomada | Por qué |
+| --- | --- | --- | --- |
+| D-01 | ¿Qué plan manda? | `PLAN.md` en el qué y el orden; este en la verificación y el cierre | Son dos capas, no dos planes |
+| D-02 | ¿Se puede tocar la interfaz? | Sí, toda | `COORDINACION.md` §2 desde el 30 oct |
+| D-03 | ¿Se puede borrar código huérfano? | Sí, con fila en el registro | Un módulo que ninguna página carga y que el plan no reclama es deuda, no reserva |
+| D-04 | ¿Se añaden dependencias? | **No** | Cero dependencias en ejecución es una promesa del producto |
+| D-05 | ¿Se puede reescribir un módulo? | Sólo con su suite en verde antes y después | Sin red, no |
+| D-06 | ¿Se borra una prueba que falla? | **Nunca** | Se arregla el código o se reescribe la prueba con motivo |
+| D-07 | ¿Se toca `vendor/`? | No | Es de terceros; se actualiza entero o no se toca |
+| D-08 | ¿Se toca `translator.js`? | Sí, con las 36 pruebas en verde antes y después | Es el producto principal |
+| D-09 | ¿Se publica en Vercel? | Sí, al cerrar cada fase con su puerta en verde | Publicar es la prueba final |
+| D-10 | ¿Se hacen commits? | Sí, uno por tarea, con el ID en el mensaje | Trazabilidad |
+| D-11 | ¿Se crean cuentas externas? | **No** | Requiere al dueño; se marca y se sigue |
+| D-12 | ¿Se gasta dinero? | **No** | Ni dominios, ni servicios, ni licencias |
+| D-13 | ¿Se cambia el diseño visual? | Sólo dentro de los tokens de `css/tokens.css` | Coherencia |
+| D-14 | ¿Se añaden idiomas? | No: es, en, ja | Cada idioma es una suite más |
+| D-15 | ¿Qué se hace si una prueba falla por código de la otra mano? | Se arregla, y se anota en el registro | Ya no hay dos manos con zonas cerradas |
+| D-16 | ¿Qué se hace con `libros/`? | Leer datos numéricos y citar; **nunca** copiar texto | Derechos de autor |
+| D-17 | ¿Y si no hay hoja de datos del fabricante? | La pieza se marca **«sin verificar»** en la interfaz y se sigue | Nunca fingir una fuente |
+| D-18 | ¿Y si breadwire y el libro no coinciden? | Se resuelve a mano; si el libro yerra, se apunta la errata en el fixture | El motor no se tuerce para acertar un número mal impreso |
+| D-19 | ¿Cuándo se para el trabajo? | Sólo por: cuenta externa, dinero, decisión legal o riesgo de perder datos | Todo lo demás se resuelve solo |
+| D-20 | ¿Qué se hace con un fallo que no se puede reproducir? | Se escribe la sonda que lo intenta; si no se reproduce en 3 intentos, se cierra con nota | No se persiguen fantasmas |
+
+### 0.2 · El ritual de una tarea (no se salta ni un paso)
+
+1. **Leer** la fila del registro y el código que se va a tocar. Entero.
+2. **Reproducir**: escribir la prueba o la sonda que **falla** hoy. Si no falla,
+   el fallo no existe y la tarea se cierra con nota.
+3. **Arreglar** lo mínimo que hace pasar la prueba. Nada de paso.
+4. **Verde**: la prueba nueva, su suite entera y las tres suites de humo
+   (`imports`, `i18n`, `bw-check`).
+5. **Mirar**: sonda de Chrome en la página tocada, a 1280 y a 375, con captura.
+6. **Registrar**: fila del registro con estado, fecha, prueba y captura.
+7. **Commit**: `V2.14 · pieza 1N4148 contra hoja` + qué y por qué en el cuerpo.
+8. **Siguiente**.
+
+Una tarea **no está hecha** si le falta cualquiera de los ocho. El registro lo
+dice: una fila sin prueba o sin captura está en rojo y bloquea la puerta.
+
+### 0.3 · Las puertas
+
+Una fase no se cierra hasta que **todo** esto está en verde, en ese orden:
+
+1. `node tools/test.js` — todas las suites, sin `--fast`.
+2. `node tools/run-probes.cjs` — todas las sondas.
+3. `node tools/cover-all.cjs` — los siete inventarios al 100 % (§2).
+4. `node tools/build-deploy.js` y la URL publicada abierta de verdad, no sólo
+   `localhost`.
+5. `planes/ESTADO.md` y `CHANGELOG.md` al día.
+6. El registro sin una sola fila en rojo de esa fase.
+
+Si algo falla, no se pasa a la fase siguiente: se arregla. **No hay fases a
+medias.**
+
+### 0.4 · Prohibiciones
+
+- Copiar texto de un libro. Se copian **datos y cifras**, con cita.
+- Inventar una hoja de datos, un pinout, una dimensión o una cita.
+- Silenciar un error con `catch {}` sin comentario y sin fila en el registro.
+- Subir `dist/` a mano: lo genera el build.
+- Tocar `backup/` o `shots/` a mano.
+- Dejar una prueba en `skip` sin fecha y motivo.
+- Commitear con el árbol sucio de otra tarea.
+
+### 0.5 · Cuando algo no se puede verificar
+
+Existe una tercera respuesta además de «bien» y «mal»: **«sin verificar»**. Se
+usa cuando falta la fuente (una hoja que no existe, un dato que el libro no da).
+Entonces:
+
+1. La pieza o la función se marca `sin verificar` en el registro **y en la
+   interfaz** (como hoy el 7477).
+2. Se escribe qué falta exactamente y qué haría falta para cerrarlo.
+3. Se sigue. Una fila «sin verificar» **no bloquea** la puerta; una fila vacía
+   sí.
+
+Lo que nunca se hace es escribir «verificado» sin la prueba que lo demuestra.
+
+### 0.6 · Reglas de decisión para lo que este plan no prevé
+
+En orden, se aplica la primera que decida:
+
+1. ¿Lo prohíbe `AGENTS.md`? Se hace lo que dice.
+2. ¿Lo resuelve una decisión de §0.1? Esa.
+3. ¿Rompe una promesa visible del producto? No se hace.
+4. ¿Se puede probar? Si no, no se hace todavía; se apunta.
+5. ¿Es reversible con un commit? Se hace y se prueba.
+6. Si no: se elige la opción **más conservadora** y se anota por qué.
+
+### 0.7 · El registro
+
+`planes/REGISTRO.md`, una fila por unidad de trabajo, generada por
+`tools/cover-report.cjs` y rellenada a mano sólo en estado y notas:
+
+```
+| id | unidad | tipo | estado | prueba | captura | fecha | nota |
+```
+
+Estados: `hecho` · `sin verificar` · `roto` · `pendiente`. Una fila `pendiente`
+de una fase cerrada es un fallo de la puerta.
+
+### 0.8 · Git
+
+- Una rama por fase: `fase-1-interfaz`.
+- Un commit por tarea, con el ID delante.
+- Antes de commitear: `git status` y `git diff --numstat`, siempre.
+- Nunca `--no-verify`, nunca `--force` sobre `master`.
+- `libros/` (11 GB), `dist/`, `backup/`, `shots/` y `.workbuddy-ai/` no entran
+  nunca (ya están en `.gitignore`; comprobado).
+
+### 0.9 · Triage: qué se arregla primero y qué no se toca
+
+Todo fallo que aparezca entra en el registro **con un ID** antes de arreglarse.
+Sin ID no existe, y lo que no existe se vuelve a encontrar dentro de un mes.
+
+| Gravedad | Qué es | Qué hace |
+| --- | --- | --- |
+| **B-1 · Bloqueante** | La página no carga, un botón principal no hace nada, se pierden datos, el resultado es falso | Se para todo y se arregla **antes** de seguir. Bloquea la puerta |
+| **B-2 · Grave** | Una función hace algo distinto de lo que promete, un mensaje engaña, un cálculo falla en un caso | Se arregla en la misma tarea; si no cabe, tarea propia en la misma fase |
+| **B-3 · Menor** | Desalineación, texto cortado, un `title` que falta, un icono de 15 px | Se arregla en el barrido de la fase 1 |
+| **B-4 · Cosmético** | Un matiz de color, un espacio de más | Se apunta y se arregla si sobra tiempo; **nunca** antes que un B-1 |
+| **B-5 · Idea** | «Estaría bien que…» | No se hace. Va a `planes/ESTADO.md` como propuesta, sin tocar código |
+
+**Regla de oro del triage**: un fallo encontrado se arregla **o** se registra.
+Lo que no se hace nunca es verlo y seguir como si nada.
+
+### 0.10 · El parte de fin de sesión
+
+Cada vez que se para (porque toca, no porque se acabe), se escriben **cinco
+líneas** en `planes/ESTADO.md` para que la sesión siguiente arranque sin
+adivinar:
+
+1. Qué tarea se estaba haciendo, por su ID.
+2. En qué estado quedó: `hecho` · `sin verificar` · `roto` · `pendiente`.
+3. Qué prueba o sonda lo demuestra (o qué falta para tenerla).
+4. Qué se aprendió que no estaba escrito (una trampa nueva → Anexo H).
+5. La siguiente tarea exacta, por su ID.
+
+Sin esas cinco líneas, la sesión siguiente empieza leyendo código para
+reconstruir el contexto: eso es el doble de lento y la mitad de fiable.
+
+---
+
+## §1 · La verdad: de dónde sale cada afirmación
+
+### 1.1 · Los libros (`libros/`, 11 GB, local, fuera de git)
+
+334 ficheros clasificados por el número del principio del nombre. **No se leen
+enteros**: se consulta lo que pida la tarea, y sólo se copian **cifras**.
+
+| Para | Categoría | Ficheros |
+| --- | --- | --- |
+| Leyes, nodos, mallas, teoremas, transitorios | 10, 11 | Sadiku, Hayt, Boylestad, Nilsson-Riedel, Dorf-Svoboda, Irwin, Edminister (Schaum), García-Moreno, Fraile Mora |
+| Alterna, trifásica, acoplamiento | 12, 13 | Kerchner-Corcoran, Rairán, Bachiller-Cano-Moreno, Spinadel, Sobrevilla, Silva Bijit |
+| Componentes, diodos, transistores | 1, 15, 20 | Componentes Básicos, Floyd, Boylestad-Nashelsky, Malvino-Bates |
+| Lógica, 74xx, VHDL | 30 | Floyd, Tocci, Wakerly, Mano, Brown-Vranesic |
+| Instrumentos | 50 | Cooper-Helfrick, Pallás Areny |
+| Simulación | 14 | Báez López (PSpice) |
+
+**Cita completa**: `Sadiku, Fundamentos de circuitos eléctricos, 5.ª ed., cap. 9,
+ej. 9.12, p. 380`. De un problema se copian los datos y la solución, nunca el
+enunciado.
+
+### 1.2 · Las hojas de datos: sólo del fabricante
+
+- **Vale**: PDF del fabricante (ti, onsemi, nexperia, st, vishay, microchip,
+  analog, allegro, diodes, kingbright, bourns, murata, nichicon, panasonic,
+  omron, ckswitches, littelfuse, yageo, tdk), la documentación oficial de las
+  placas (arduino.cc, espressif, raspberrypi) y, para piezas históricas o sin
+  fabricante único, la copia de un distribuidor oficial (Digi-Key, Mouser,
+  Farnell) **del fabricante**.
+- **No vale**: foros, blogs, Wikipedia, webs de «pinout», imágenes sueltas,
+  módulos sin hoja.
+- **Se apunta** en `docs/FUENTES.md`: pieza, fabricante, referencia exacta, URL,
+  revisión, fecha de consulta y páginas usadas (patillaje, máximos, curvas,
+  **dibujo mecánico**).
+- **Se fija** en `tests/fixtures/hojas/<pieza>.json`: los datos que comprueban
+  las pruebas, con la cita en el campo `fuente`.
+
+### 1.3 · Las normas
+
+| Qué | Norma |
+| --- | --- |
+| Símbolos de esquema | **IEEE 315-1975 / ANSI Y32.2** (resistencia en zigzag) |
+| Designadores | IEEE 315 §22 (`R`, `C`, `L`, `D`, `Q`, `U`, `J`, `SW`, `F`) |
+| Colores de resistencia | IEC 60062 |
+| Unidades y prefijos | SI (IEC 80000) |
+| Accesibilidad | WCAG 2.2 AA |
+| Colores de tema | contraste AA en los 13 temas |
+
+**Una sola norma en todo el proyecto**: Traductor, Simulador y Análisis dibujan
+el **mismo símbolo** para la misma pieza, desde `js/parts/symbols-ieee.js`.
+
+### 1.4 · La referencia de simulación
+
+`ngspice` es el árbitro cuando hay duda numérica: `.op`, `.dc`, `.ac`, `.tran`,
+`.step`. No entra en el producto; se usa para generar los valores esperados de
+los fixtures y se apunta la versión y el netlist.
+
+### 1.5 · La regla que lo gobierna todo
+
+> **Nada se afirma sin fuente. Lo que no tenga fuente se marca «sin verificar»
+> y se sigue.**
+
+Esta regla vale para una resistencia, para un pinout, para una fórmula y para
+una frase de la interfaz.
+
+---
+
+## §2 · El libro mayor de cobertura
+
+Es la pieza que hace verdadera la frase «ni una línea sin revisar». Sin esto, el
+plan es una intención; con esto, es una máquina que falla cuando algo se queda
+fuera.
+
+### 2.1 · Los siete inventarios
+
+`tools/cover-all.cjs` genera y comprueba **siete** inventarios. Cada uno es una
+lista cerrada: si aparece una unidad nueva que no está en la lista, **falla**.
+
+| # | Inventario | Unidades | De dónde sale | Falla si |
+| --- | --- | --- | --- | --- |
+| I-1 | **Ficheros** | Todo el árbol versionado | `git ls-files` | Un fichero no tiene fila en el registro |
+| I-2 | **Controles** | **1 036 medidos** (955 controles + 81 enlaces) | DOM real de las 12 páginas en Chrome | Un botón, campo o selector no tiene sonda que lo pulse |
+| I-3 | **Piezas** | 34 del Traductor · 119 integrados · 10 de Análisis | Los catálogos del código | Una pieza no tiene hoja, símbolo, 2D, 3D, ERC y prueba |
+| I-4 | **Plantillas** | 22 + los retos y lecciones | `ejemplos/index.json` | Una plantilla no abre, no simula o no traduce |
+| I-5 | **Suites** | 110 | `tests/` | Una suite no está en `tools/test.js` o no se ejecuta |
+| I-6 | **Sondas** | 99 | `tools/t-*.cjs` | Una página o una vista no tiene sonda |
+| I-7 | **Cadenas** | Todas las visibles | DOM de las 12 páginas | Una cadena no tiene clave en `DICT.en` y en `i18n-ja.js` |
+
+### 2.2 · La cobertura de líneas, sin dependencias
+
+Node trae cobertura V8 de serie. No hace falta instalar nada:
+
+```bash
+NODE_V8_COVERAGE=.cov node tools/test.js
+node tools/cover-lines.cjs          # lee .cov y escribe el mapa
+```
+
+`tools/cover-lines.cjs` produce, por cada uno de los 190 módulos:
+
+- líneas ejecutadas / totales;
+- **la lista de líneas que nunca se ejecutaron**, con su texto.
+
+Cada línea no ejecutada tiene que estar en una de estas tres categorías, y la
+tercera hay que justificarla en el registro:
+
+1. **Cubierta** por una prueba (lo normal).
+2. **Inalcanzable** demostrada (código muerto): se borra.
+3. **Defensiva** (`if (!algo) return`, guardas de plataforma): se justifica.
+
+La meta no es un porcentaje: es que **no quede ninguna línea sin explicar**. Un
+módulo al 88 % con las 12 líneas restantes justificadas está terminado; uno al
+99 % con una línea huérfana, no.
+
+### 2.3 · Las herramientas que hay que escribir
+
+| Herramienta | Qué hace | Falla cuando |
+| --- | --- | --- |
+| `tools/cover-all.cjs` | Corre los siete inventarios y resume | Cualquiera no está al 100 % |
+| `tools/cover-files.cjs` | Cruza `git ls-files` con el registro | Falta una fila o sobra |
+| `tools/cover-ui.cjs` | Abre las 12 páginas en Chrome y enumera controles | Un control no tiene sonda declarada |
+| `tools/cover-parts.cjs` | Cruza catálogos con `docs/FUENTES.md` y fixtures | Una pieza sin hoja, sin 3D o sin prueba |
+| `tools/cover-lines.cjs` | Lee `NODE_V8_COVERAGE` y lista líneas muertas | Una línea no está cubierta ni justificada |
+| `tools/cover-strings.cjs` | Saca el texto visible de las 12 páginas | Una cadena no está en los tres idiomas |
+| `tools/cover-report.cjs` | Regenera `planes/REGISTRO.md` | — |
+| `tools/lint-rules.cjs` | Prohíbe `confirm(`, `alert(`, `prompt(`, `catch {}` vacío, `console.log` de depuración, `TODO` sin fecha | Aparece uno |
+
+**Estado al 30 de octubre — lo que ya corre:** `lint-rules`, `cover-plan`,
+`cover-report`, `cover-files`, `cover-ui` y `cover-all`. La puerta lo dice sin
+adornos:
+
+```
+$ node tools/cover-all.cjs
+  ok     Reglas duras   0 hallazgo(s) · 0 bloqueantes · 30 justificadas
+  ok     Matriz F → V   106 tareas · 106 filas
+  ok     I-1 Ficheros   649 versionados · 649 en el registro
+  ok     I-2 Controles  1036 elementos · 0 controles visibles sin sonda
+  ok     I-3 Piezas     162 en los tres catálogos · 0 con las 6 filas
+  ok     I-7 Cadenas    2231 distintas · 690 sin clave en EN
+  ok     I-4 Plantillas 22 en los dos índices · 22 abren
+Inventarios: 7/7
+```
+
+**Los siete existen y corren.** Falta sólo `cover-lines` (la cobertura de líneas),
+que necesita una pasada con `NODE_V8_COVERAGE` y pertenece a V7. **Las cinco están especificadas en §2.7**: qué leen,
+cómo deciden, cuándo fallan y qué no hacen. Escribirlas es seguir la
+especificación, no inventarla.
+
+Lo que la primera pasada encontró, y ya está cerrado: **2 `alert()` en
+`home.html`** (líneas 1405 y 1411) que bloqueaban la pestaña —ahora `askAlert()`,
+con su diálogo de la página— y **41 `catch` vacíos**, de los que 30 quedaron
+justificados uno a uno en `tools/lint-allow.json` y el resto eran falsos
+positivos del propio linter (`.catch(function(){})` de una promesa no es un
+`try/catch`).
+
+### 2.4 · La regla del 100 %
+
+> **Ninguna unidad de los siete inventarios puede quedar sin estado. Ninguna
+> línea puede quedar sin cubrir o sin justificar. Ningún fichero puede quedar
+> sin su revisión del Anexo G.**
+
+Eso es lo que significa «verificado hasta el mínimo detalle». No es una promesa:
+es un comando que devuelve 1.
+
+### 2.5 · La matriz F → V: que no haya una tarea del plan sin verificación
+
+`planes/PLAN.md` tiene **106 tareas numeradas** (F0.01 … F9.9) en 10 fases. Este
+documento tiene **161** tareas de verificación (V0 … V9). Si una sola de las 106
+no tiene al menos una V que la compruebe, entonces «nada queda fuera del plan»
+es una frase, no un hecho.
+
+La matriz vive en `planes/MATRIZ-F-V.md` y tiene dos columnas obligatorias:
+
+```
+| F de PLAN.md | V que lo verifica | Cómo se demuestra |
+```
+
+**`tools/cover-plan.cjs` la comprueba en los dos sentidos:**
+
+| Comprueba | Falla si |
+| --- | --- |
+| Toda tarea F tiene su fila | Una F de `PLAN.md` no aparece en la matriz |
+| Toda V tiene su F | Una V no se apoya en ninguna tarea del plan (trabajo inventado) |
+| Las F citadas existen | La matriz nombra una F que ya no está en `PLAN.md` |
+| Ninguna F está «verificada» sin prueba | La fila no nombra la prueba o la sonda |
+
+**Cuando `PLAN.md` cambie** (una tarea nueva, una que se parte en dos), la matriz
+se actualiza en el mismo commit. `cover-plan` forma parte de la puerta de todas
+las fases: si la matriz está incompleta, **no hay fase cerrada**.
+
+Esto es lo que cierra el círculo: el plan dice qué se hace; la matriz demuestra
+que todo lo que dice el plan se comprueba; y los siete inventarios demuestran que
+lo que se comprueba existe de verdad.
+
+### 2.6 · La verificación no viaja al producto
+
+Regla, porque es la duda razonable: **ninguna herramienta de verificación entra
+en lo que se publica, ni se ejecuta en la página, ni puede hacerla más lenta.**
+
+Comprobado hoy, no supuesto:
+
+| Qué | Dónde vive | ¿Se publica? |
+| --- | --- | --- |
+| `tools/*.cjs` (25 ficheros) | raíz del repo | **No**: `dist/tools` no existe |
+| `tests/` (110 suites) | raíz del repo | **No**: `dist/tests` no existe |
+| `planes/`, `docs/` | raíz del repo | **No**: el build excluye `docs/` y `*.md` |
+| `.workbuddy-ai/` | raíz del repo | **No**: excluido en `.gitignore` y en el build |
+| Lo que sí viaja | `*.html`, `js/`, `css/`, `img/`, `ejemplos/`, `formato/`, `api/` | Sí, y nada más |
+
+El paquete se genera con `tools/build-deploy.js`, que copia una lista cerrada y
+**dice en su resumen lo que ha excluido**. La verificación vive fuera de esa
+lista por construcción, no por olvido.
+
+**Tarea que lo mantiene así** (V7.25): una comprobación en la puerta que abra
+`dist/` y falle si encuentra `tools/`, `tests/`, `planes/`, `docs/` o cualquier
+`.cjs`. Un `dist/` con herramientas dentro es un paquete que engorda sin dar nada
+al alumno.
+
+**Y la segunda mitad de la regla**: ninguna herramienta de verificación puede
+estar en el camino de arranque de una página. Si una sonda necesita un gancho en
+el producto (`window.__bwQuery`, `pw.raw`), ese gancho se justifica en el
+registro y se mide: no puede añadir una petición ni un milisegundo al arranque.
+
+---
+
+### 2.7 · Las cinco herramientas que faltan, especificadas
+
+Escritas aquí **antes** de escribirlas, para que quien las haga no improvise y
+para que se pueda discutir el criterio antes de tener el código. Las tres que ya
+corren (`lint-rules`, `cover-plan`, `cover-files`) siguen el mismo patrón: leer
+una fuente de verdad, comparar, fallar con la lista de diferencias.
+
+Ninguna de las cinco toca el producto: leen el árbol y abren el navegador.
+
+#### 2.7.1 · `cover-ui.cjs` — los controles (I-2)
+
+**Qué abre.** Las 12 páginas en Chrome real (Playwright del espacio de trabajo,
+`channel: 'chrome'`), con la puerta sembrada
+(`sessionStorage['breadwire.gate.v1'] = '1'`) y el idioma fijado, para que las
+12 se pinten siempre igual.
+
+**Qué enumera.** Cada elemento que se puede pulsar o escribir:
+`button, a[href], input, select, textarea, [role="button"], [role="tab"], [tabindex]:not([tabindex="-1"])`.
+De cada uno guarda: página, `id` si lo tiene, `data-*` estable, texto recortado a
+40 caracteres, si está visible (`offsetWidth > 0`), si está deshabilitado y si
+está dentro de un `<dialog>`.
+
+**Cómo decide.** El manifiesto `tools/ui-manifest.json` dice, por control, **qué
+sonda lo pulsa** y **qué se espera que pase**. Se cruza en los dos sentidos:
+
+| Comprobación | Falla cuando |
+| --- | --- |
+| Control en el DOM y no en el manifiesto | Aparece un botón nuevo sin sonda |
+| Control en el manifiesto y no en el DOM | Se borró un botón y el manifiesto miente |
+| Control visible sin sonda declarada | El caso normal del trabajo pendiente |
+| Control deshabilitado sin motivo escrito | Un botón muerto disfrazado |
+
+**Qué escribe.** `planes/REGISTRO.md` sección I-2 con las filas reales, y con
+`--init` crea el manifiesto vacío (todo `pendiente`) para empezar a rellenarlo.
+
+**Cuándo falla.** Dos clases, y no pesan lo mismo:
+
+| Clase | Qué es | ¿Bloquea? |
+| --- | --- | --- |
+| **Desfase** | El DOM y el manifiesto no cuentan lo mismo | **Siempre**: es un error del inventario; se arregla con `--init` |
+| **Pendiente** | Controles sin sonda o deshabilitados sin motivo | Sólo con `--strict`; es trabajo de V1.02 y V1.03 |
+
+Esa separación importa: si lo pendiente bloqueara siempre, la fase 0 no podría
+cerrarse nunca por trabajo que pertenece a la fase 1.
+
+**Coste.** ~20 s las 12 páginas (medido). Se puede limitar con `--page=digital.html`.
+
+**Qué NO hace.** No pulsa nada: pulsar es trabajo de las sondas. No juzga si el
+efecto es el correcto — sólo que exista una sonda declarada. Esa separación es
+deliberada: si `cover-ui` pulsara, sería una sonda más y tardaría minutos.
+
+**Cómo se rellenan los 216 sin inventar (V1.02, implementado el 30 oct).**
+Declarar a mano «este botón lo pulsa `t-projects`» es una opinión, y 216 opiniones
+no valen nada. Se hace con **evidencia**:
+
+1. `tools/_pw.cjs` lleva un **grabador** que todo contexto y toda pestaña
+   heredan: dos oyentes en captura (`click` y `change`) que suben al ancestro
+   que sea control de verdad —pulsar el `<span>` de dentro de un botón cuenta
+   como pulsar el botón— y calculan la clave **igual que este inventario**
+   (`id` > `data-*` > texto).
+2. Al salir, cada sonda escribe `planes/cobertura/<sonda>.json` con lo pulsado.
+   Va en `planes/` y no en `shots/` porque **es la prueba** de lo que afirma el
+   manifiesto: si se pierde, el manifiesto pasa a afirmar cosas sin respaldo.
+3. `node tools/cover-ui.cjs --declarar` cruza esa evidencia con el manifiesto y
+   rellena `sonda` **sólo donde hubo un clic**. Lo que ningún clic toque se queda
+   en «pendiente»: ésos son los que hay que escribir a mano.
+
+No cuesta nada a la sonda (dos oyentes y una escritura al salir) y no la puede
+tumbar: todo va envuelto y se calla si falla. La alternativa —afirmar coberturas
+que nadie comprobó— es peor que no tenerlas, porque convierte el inventario en
+una mentira firmada.
+
+#### 2.7.2 · `cover-parts.cjs` — las piezas (I-3)
+
+**Qué lee.** Los tres catálogos: las **33** piezas del Traductor (medidas en
+`COMPONENT_SPECS`), los 119 integrados
+de `js/digital/lab/catalog*.js` (importando el módulo, para que el número no se
+pueda escribir a mano) y las 10 de Análisis. Y los dos papeles que las respaldan:
+`docs/FUENTES.md` y `tests/fixtures/hojas/<pieza>.json`.
+
+**Cómo decide.** La ficha de 6 filas del Anexo B, pieza a pieza:
+
+| Fila | Falla cuando |
+| --- | --- |
+| Hoja | No hay fila, o la URL no es de un fabricante o distribuidor de §1.2 |
+| Patillaje | El fixture no trae los pines, o trae menos de los que declara el símbolo |
+| Símbolo | La pieza no está en `js/parts/symbols-ieee.js` |
+| 2D | No hay modelo, o el fixture no trae `mecanica` |
+| 3D | Lo mismo |
+| Prueba | Ninguna suite monta la pieza |
+
+**Qué escribe.** Una tabla de **162** filas (33 + 119 + 10) con las seis columnas y su
+estado; y la lista de las que están **sin verificar** con el motivo.
+
+**Cuándo falla.** Salida 1 si alguna pieza no tiene las seis filas y tampoco
+consta como «sin verificar» con motivo.
+
+**Coste.** < 1 s. No abre el navegador: sólo lee ficheros.
+
+**Qué NO hace.** No descarga hojas de datos (eso es F0.4, a mano y con criterio) y
+no mide geometría (eso es `model-2d.test.js` y `model-3d.test.js`, contra el
+fixture).
+
+#### 2.7.3 · `cover-templates.cjs` — las plantillas (I-4)
+
+**Qué lee.** `ejemplos/index.json` y cada `.breadwire.json`.
+
+**Cómo decide.** Por cada plantilla, el mismo camino que hace el usuario: abrir la
+página de su entorno, aplicar el proyecto con `applyProject`, esperar a que
+termine, y comprobar tres cosas: **0 errores de consola**, el circuito tiene las
+piezas que dice el fichero, y el resultado del análisis es el esperado (el que el
+índice declare en `esperado`).
+
+**Qué escribe.** Una fila por plantilla con las tres comprobaciones y una captura
+por plantilla en `shots/`. **Las plantillas están en DOS índices**: `index.json`
+(4, por fichero) y `entornos.json` (18, por URL). Contar sólo el primero daba 4
+de 22 — pasó, y se corrigió.
+
+**Cuándo falla.** Salida 1 si una plantilla no abre, da error de consola o no da
+el resultado que promete. Hoy son **22**; con las 40 de V6.02, 40 filas.
+
+**Coste.** ~1 s por plantilla.
+
+**Qué NO hace.** No crea plantillas ni corrige el índice. Si una plantilla está
+mal, la arregla quien la escribió.
+
+#### 2.7.4 · `cover-strings.cjs` — las cadenas (I-7)
+
+**Qué abre.** Las 12 páginas y, además, **los estados que sólo aparecen tras una
+acción**: abrir la tuerca, seleccionar una pieza, provocar un error de análisis,
+abrir un diálogo. Un texto que sólo se ve al pulsar es el que más se olvida.
+
+**Qué recoge.** `textContent` de los nodos de texto, `placeholder`, `title`,
+`aria-label`, `alt` y el texto de los `<option>`.
+
+**Cómo decide.** Por cada cadena:
+
+| Comprobación | Falla cuando |
+| --- | --- |
+| Tiene clave | La cadena no está en `DICT.en` |
+| Tiene japonés | La clave no está en `js/i18n-ja.js` |
+| Traduce de verdad | El valor inglés es idéntico a la clave y no está en la lista de excepciones (siglas, unidades, nombres propios) |
+| No se corta | La cadena traducida no cabe en su caja (medido con `scrollWidth > clientWidth`) |
+
+**Qué escribe.** La lista de cadenas con las cuatro columnas y las que faltan,
+agrupadas por página.
+
+**Cuándo falla.** Misma regla que I-2 e I-3: lo que falta es trabajo de V1.13 y
+V9.07, no un error del inventario. Se cuenta siempre y **sólo bloquea con
+`--strict`**.
+
+**Coste.** ~45 s medidos (las 11 páginas y la tuerca).
+
+**Qué NO hace.** No traduce ni juzga la calidad del japonés. Detecta lo mecánico;
+lo demás es revisión humana (V9.07).
+
+#### 2.7.5 · `cover-lines.cjs` — las líneas (el «ni una sin revisar»)
+
+**Qué ejecuta.** `NODE_V8_COVERAGE=.cov node tools/test.js` una vez. Node trae la
+cobertura de serie: no hay que instalar nada, y eso es lo que permite exigirla.
+
+**Qué calcula.** Lee los JSON de `.cov`, agrega por fichero y saca los **rangos de
+bytes que nunca se ejecutaron**, traducidos a número de línea.
+
+**Cómo decide.** Cada línea no ejecutada tiene que estar en una de tres cestas:
+
+| Cesta | Qué es | Dónde consta |
+| --- | --- | --- |
+| Cubierta | La ejecutó una prueba | El propio informe |
+| Muerta | Inalcanzable de verdad | Se **borra** el código |
+| Defensiva | Guarda de plataforma que no se puede provocar en Node | `tools/lines-allow.json`, con motivo |
+
+**Qué escribe.** Por fichero: líneas ejecutadas, totales y la lista de las no
+ejecutadas con su texto, más un resumen por carpeta.
+
+**Cuándo falla.** Salida 1 si queda una línea que no está en ninguna de las tres
+cestas. **La meta no es un porcentaje**: es que no quede ninguna sin explicar.
+
+**Coste.** La suite rápida, ~45 s de pruebas + ~5 s de informe. La completa, una
+vez por fase.
+
+**Qué NO hace.** No mide ramas (V8 da rangos de bloque, no de condición). Para
+saber si una prueba **prueba** algo está V7.19, las mutaciones.
+
+**Estado al 30 de octubre — escrito y medido.** `node tools/cover-lines.cjs`
+corrió la suite rápida con `NODE_V8_COVERAGE` y dio el número que nadie quería
+ver:
+
+```
+Líneas: 19160/35333 ejecutadas (54.2 %) · 16173 sin explicar
+sin datos de cobertura: 68 fichero(s)
+```
+
+**La suite está en verde y cubre poco más de la mitad del código.** Los tres
+peores: `js/digital/arduino/compiler.js` (337/1698), `js/digital/lab/engine.js`
+(160/1372) y `js/digital/lib.js` (927/1981). Y **68 módulos no los ejecuta ni
+una prueba**: son los que ninguna página carga, más los que sólo se tocan desde
+el navegador.
+
+Ese 54 % no se arregla aquí: es el trabajo de V7.01, y ahora tiene número.
+
+---
+
+## §3 · Fase 0 · Saneamiento (antes de tocar nada)
+
+Las fases **V0–V9** se corresponden una a una con las **F0–F9** de `PLAN.md`: la
+V añade lo que hay que demostrar para cerrar la F. No hay fases nuevas ni
+renumeradas; hay una puerta detrás de cada una.
+
+Lo que hoy impide trabajar seguido. Se cierra en días, no en semanas.
+
+| # | Tarea | Cómo | Hecho cuando | Prueba |
+| --- | --- | --- | --- | --- |
+| **V0.01** | `libros/` fuera de git | Ya está en `.gitignore` | `git check-ignore libros` responde | `git check-ignore -v libros` |
+| **V0.02** | ~~Quitar los diálogos nativos~~ | **Hecho el 30 oct**: los dos `alert()` de `home.html` (enlace compartido) pasan a `askAlert()`, añadido a `js/ask.js` con un solo botón. Comprobado en Chrome: 1 diálogo de la página, 0 nativos, se cierra al pulsar | 0 diálogos nativos en todo el árbol | `lint-rules` + sonda |
+| **V0.03** | `js/ask.js` completo | `askConfirm`, `askText` y **`askAlert`**; `<dialog>`, Esc, foco, tema, i18n | Las 3 funciones con prueba y sonda | sonda `.bw-ask` |
+| **V0.04** | ~~Ningún `catch {}` mudo~~ | **Hecho el 30 oct**: `tools/lint-allow.cjs` deduce el motivo del `try` y `tools/lint-allow.json` guarda los 30 justificados uno a uno; la regla ya **bloquea** | 0 sin justificar | `lint-rules` |
+| **V0.05** | ~~Los módulos huérfanos~~ | **Medido el 30 oct**: 8 módulos que ninguna página pide (comprobado en Chrome, no por grep): `classpack`, `pcb/board`, `digital/netlist`, `digital/sim`, `digital/translate`, `digital/schematic`, `arduino/upload`, `auth/community`. **Los ocho están reclamados por `PLAN.md`** (de 1 a 40 menciones cada uno), así que por D-03 no son deuda y **no se borra ninguno**: cada uno queda con la tarea que lo conecta | Cada módulo con su tarea de conexión | Chrome + `PLAN.md` |
+| **V0.06** | Inventarios I-1…I-7 | Escribir las 8 herramientas de §2.3 | `cover-all --strict` en verde con los 7 | `cover-all` |
+| **V0.06b** | ~~Las herramientas de cobertura~~ | `lint-rules`, `cover-plan`, `cover-report`, `cover-files`, `cover-all`, `cover-ui`, `cover-parts`, `cover-strings` y `cover-templates`, escritas y corriendo | **Hecho el 30 oct**: 7/7 inventarios — 649 ficheros, 1 036 controles, 162 piezas, 2 231 cadenas, **22 plantillas** y 106 tareas en la matriz | `cover-all` |
+| **V0.06c** | ~~Las que faltan~~ | **Hecho el 30 oct**: `cover-ui`, `cover-parts`, `cover-strings` y `cover-templates`. Queda `cover-lines`, que es de V7 | 7/7 en la puerta | `cover-all --strict` |
+| **V0.07** | `planes/REGISTRO.md` | Generado, con todas las filas en `pendiente` | Existe y cuadra con I-1 | `cover-report` |
+| **V0.08** | ~~Línea base~~ | **La suite completa encontró lo que la rápida esconde**: `modules.test.js` llevaba rojo desde antes — el doble de DOM (`tests/helpers/browser-stub.js`) no tenía `append`, `focus` ni `select`, y `js/ask.js` los usa. Añadidos; la suite pasa (**110/110 · 2 034 ok · 453 s**). **95/95 sondas ejecutadas · 92 en verde · 3 rojas, las tres previas** (`t-bot`, `t-menu-all` y `t-audit-features`; las dos últimas son la misma función rota: guardar una hoja como subcircuito). Comprobado con el `js/ask.js` de HEAD: fallan igual, no son de esta sesión | Suite completa + las 95 sondas | `test.js` + `run-probes.cjs` |
+| **V0.09** | ~~El servidor~~ | **Hecho el 30 oct**: `GET /no-existe-jamas` → **404** (no hay comodín de otra raíz) y el `home.html` servido tiene la **misma huella** que el del disco (`171e9cc86d28`): es esta copia | Huella igual y 404 real | `curl` + `sha1sum` |
+| **V0.10** | ~~Sondas que faltan~~ | **Hecho el 30 oct**: `tools/t-circuitos.cjs`, la sonda que le faltaba a Análisis — **12 comprobaciones** en 12 s: abre, resuelve, las cuatro vistas pintan, la paleta coloca, el panel da V/I/Z/S de una pieza pasiva, cambiar la frecuencia cambia la lectura, Thévenin se calcula, a 375 px no hay scroll horizontal y la consola queda limpia | **95 sondas**, ninguna pantalla sin la suya | `run-probes t-circuitos` |
+
+**Las ocho islas, con su dueño** (V0.05, medido el 30 oct):
+
+| Módulo | Quién lo conecta |
+| --- | --- |
+| `js/classpack.js` | V6.11 · el paquete de clase |
+| `js/pcb/board.js` | Fase 9 · la placa de circuito impreso |
+| `js/digital/netlist.js` | V3.06 · esquemático → netlist |
+| `js/digital/sim.js` | V3 · simulación de compuertas |
+| `js/digital/translate.js` | V3 · traducción de la tabla |
+| `js/digital/schematic.js` | V3 · el editor dibuja con él |
+| `js/digital/arduino/upload.js` | V3.09 · **sin verificar**: necesita una placa de verdad |
+| `js/auth/community.js` | V7.15 · **sin verificar**: necesita la nube (cuenta externa) |
+
+**Lo que V1.02 encontró, y se arregló** (31 oct): el panel de primeros pasos
+(`.bw-mis`, `bottom:18px`, `z-index:70`) estaba **encima del widget de zoom**
+(`#zoomWidget`, `bottom:14px`, `left:14px`, 162×34). Cuatro botones tapados: se
+veían y no se podían pulsar. Corregido a `bottom:92px` en `css/editor.css`, con
+la referencia visual de `index` regenerada y `t-visual` en 16/16.
+
+**Lo que queda abierto del mismo hallazgo**: a 375 px la regla móvil
+(`.bw-mis{left:10px;right:10px;bottom:10px;width:auto}`) vuelve a tapar el widget
+**entero**. Ahí no vale subir la tarjeta —a 375 se comería el lienzo—: hay que
+decidir si en móvil el zoom se queda (y la tarjeta se hace más baja), se pliega,
+o desaparece porque se pellizca. Es una decisión de diseño y va a V1.05, no un
+`bottom` más.
+
+**Puerta de la fase 0**: los siete inventarios existen y corren; `lint-rules` en
+verde; la línea base escrita.
+
+**Qué significa `--strict` aquí, y qué no.** `cover-all --strict` exige que los
+siete inventarios **existan y cuadren**, no que el trabajo pendiente esté hecho:
+216 controles sin sonda o 690 cadenas sin clave son de V1, no de V0. Cada
+herramienta tiene su propio `--strict` para cuando llegue su fase.
+
+---
+
+## §4 · Fase 1 · La interfaz entera
+
+**El objetivo**: que las 12 páginas parezcan el mismo producto, que no haya un
+botón muerto, un texto cortado ni una cosa desalineada. Es lo primero porque es
+lo que ve todo el mundo y porque una interfaz incoherente esconde los fallos de
+abajo.
+
+**Medido hoy**: 12 páginas · 314 controles en HTML + 159 creados por JS · 13
+temas · 3 idiomas.
+
+| # | Tarea | Cómo | Hecho cuando | Prueba |
+| --- | --- | --- | --- | --- |
+| **V1.01** | Inventario de controles | `cover-ui` abre las 12 páginas y enumera cada botón, campo y selector con su `id`, su texto y su página | Lista cerrada de **1 036** | `cover-ui` |
+| **V1.02** | ~~Una sonda por control~~ | **Hecho el 31 oct**: grabador en `_pw.cjs` (automático, 95 sondas, 1 106 clics grabados) → `planes/cobertura/<sonda>.json` → `cover-ui --declarar`. Quedaban 216 sin sonda; los últimos 95 los pulsa `tools/t-ui-vivo.cjs` (uno a uno, página limpia, con efecto observable). **0 controles visibles sin sonda** | 0 sin sonda **demostrada** | `cover-ui` |
+| **V1.03** | Botón deshabilitado, con motivo | **Medido el 30 oct**: eran **5**, no 17 — los otros 12 ya llevaban `title` y mi `cover-ui` lo buscaba en el manifiesto en vez de en la página (corregido). Quedan sin motivo: `login.html` (`btnGoogle`, `lgnEmail`, que se apagan sin nube) y `digital.html` (`ideBoard`, `ideModel`, `ideExample`, que apaga `js/digital/menubar.js:136` con `aria-disabled` según el estado del menú). **No se tocaron el 30 oct**: el arreglo no es un `title` cosmético sino decidir si esos tres deben apagarse o explicarse, y eso pide su sonda | Cero `disabled` sin motivo | `cover-ui --strict` |
+| **V1.04** | ~~La cabecera~~ | **Hecho el 30 oct, en el DOM**: las 12 tienen 2 o 3 hijos directos y ninguno es navegación — marca + `div.hdr-settings`; además, la insignia `beta` en 5 (simulador, digital, circuitos…) y un enlace de cerrar en las 2 legales. El panel de la tuerca vive DENTRO del `header` (40 botones): por eso un chequeo que cuente botones del header entero da 40 y no es un fallo | 0 páginas con navegación en la cabecera | Chrome, hijos directos |
+| **V1.05** | Tokens de diseño | `css/tokens.css` con las escalas de `docs/DISENO.md`; `tools/audit-style.cjs` compara `getComputedStyle` por página | Cero valores fuera de escala | `audit-style` |
+| **V1.06** | Alineación | Rejilla de 4 px; nada colocado «a ojo»; las cajas comparten eje | Captura lado a lado de las 12 | `t-visual` |
+| **V1.07** | Desbordes | 320, 375, 768, 1024, 1440, 1920 y zoom 200 %: nada cortado, nada con scroll horizontal | 0 desbordes | `t-mobile` |
+| **V1.08** | Contraste | AA (4,5:1) en texto normal y 3:1 en grande, en los 13 temas | 0 fallos | `audit-contrast` |
+| **V1.09** | Foco y tabulación | Foco visible en todo, orden lógico, sin trampas, Esc cierra | Recorrido completo por teclado en las 12 | `t-a11y` |
+| **V1.10** | Estados | Vacío, cargando, error y sin conexión, en cada vista que pueda tenerlos | Cada vista con sus 4 | `t-visual` |
+| **V1.11** | Atajos | Los documentados existen; los que existen están documentados | Lista = realidad | `t-keys` |
+| **V1.12** | La tuerca | Cada sección abre, cierra, recuerda y no se sale de la pantalla | 9 secciones × 12 páginas | `t-gear` |
+| **V1.13** | Textos | Revisión de tono, typos y mayúsculas en es/en/ja; ninguna cadena sin clave | 0 cadenas fuera | `cover-strings` |
+| **V1.14** | Longitud | Ningún texto se corta al traducir (el japonés y el alemán son más largos o más cortos) | Captura por idioma | `t-i18n` |
+| **V1.15** | Iconos | Uno por acción, mismo tamaño, mismo trazo, con `aria-label` | Cero iconos sin nombre | `t-visual` |
+| **V1.16** | Doble clic y doble envío | Pulsar dos veces rápido no duplica nada ni rompe nada | 0 duplicados | `t-double` |
+| **V1.17** | Móvil de verdad | La app se usa con el pulgar: objetivos ≥ 44 px, nada al borde | Recorrido completo a 375 | `t-mobile` |
+| **V1.18** | La puerta y la portada | Cerrar lo que la otra mano dejó en obras: portada y puerta coherentes con el resto | `t-visual` en verde para `home` y `login` | `t-visual` |
+| **V1.19** | Páginas públicas | `privacidad.html` y `condiciones.html` sin errores y legibles | 0 errores | `t-public` |
+| **V1.20** | Rutas rotas | Ningún enlace interno a un fichero que no existe; 404 propio | 0 enlaces muertos | `links.test.js` |
+| **V1.21** | PWA | Instalar, abrir sin red, actualizar sin quedar en versión vieja | Las tres | `t-pwa` |
+| **V1.22** | Imprimir | Cada página imprime sin cabecera rota ni fondo negro | PDF de las 12 | `t-print` |
+| **V1.23** | Rendimiento de interfaz | Ninguna página tarda más de 1 s en ser usable en frío | Medido con `performance` | `t-perf` |
+| **V1.24** | Auditoría de la fase | Captura de las 12 páginas en 3 anchos y 2 temas, revisadas una a una | 24 capturas con su fila | manual + registro |
+
+**Puerta de la fase 1**: `cover-ui` al 100 %, `t-visual` verde en las 12,
+`audit-style` y `audit-contrast` en verde, 24 capturas revisadas.
+
+---
+
+## §5 · Fase 2 · El Traductor
+
+**El objetivo**: que cada una de las 33 piezas esté dibujada como dice su hoja,
+que el algoritmo no tenga un solo caso raro sin cubrir y que la revisión
+eléctrica sea la de un profesional.
+
+**Medido hoy**: `translator.js` 2 981 líneas, script clásico, 36 pruebas.
+
+### 5.1 · Las piezas, una a una (34 × 6 comprobaciones = 204 filas)
+
+Para **cada** pieza, seis comprobaciones. Ninguna se salta:
+
+| # | Qué se comprueba | Cómo | Hecho cuando |
+| --- | --- | --- | --- |
+| V2.01 | **La hoja existe y es del fabricante** | Fila en `docs/FUENTES.md` con URL, revisión y fecha | La URL abre y es del fabricante |
+| V2.02 | **El patillaje es el de la hoja** | `tests/fixtures/hojas/<pieza>.json` con pines, nombres y tipo | `datasheet.test.js` compara pieza a pieza |
+| V2.03 | **El símbolo es IEEE 315** | `js/parts/symbols-ieee.js`, el mismo en los tres entornos | `symbology.test.js` |
+| V2.04 | **El 2D es el de la hoja** | Silueta, patas, separación, marca de orientación, medidas en mm | `model-2d.test.js` contra el fixture |
+| V2.05 | **El 3D es el de la hoja** | Caja envolvente, altura, separación de patas, orientación | `model-3d.test.js` ±0,2 mm |
+| V2.06 | **La revisión eléctrica la conoce** | Reglas de ERC por tipo de pata (entrada, salida, alimentación, pasiva) | `erc.test.js` |
+
+### 5.2 · El algoritmo
+
+| # | Tarea | Cómo | Hecho cuando | Prueba |
+| --- | --- | --- | --- | --- |
+| **V2.07** | Invariantes | Ninguna pieza sin sitio, ningún hueco repetido, ningún corto, ningún cable que cruce una pieza | Se comprueban en **cada** traducción, no en algunas | `invariants.test.js` |
+| **V2.08** | Golden files | 60 esquemas con su montaje esperado, congelado | Cambiar el algoritmo cambia el golden y hay que aprobarlo | `golden.test.js` |
+| **V2.09** | Diferencial | Un traductor de referencia lento y tonto (fuerza bruta) contra el real en 500 esquemas | Mismo resultado o mejor | `differential.test.js` |
+| **V2.10** | Casos límite | 0 piezas, 1 pieza, 100 piezas, solo cables, sin tierra, 2 placas, pieza girada | Cada uno con su prueba | `edge.test.js` |
+| **V2.11** | Determinismo | Dos ejecuciones dan el mismo resultado, byte a byte | 100 esquemas × 2 | `determinism.test.js` |
+| **V2.12** | Densidad y cable | El mando de densidad separa de verdad; el cable total no empeora nunca frente a la versión anterior | 60 casos medidos | `density.test.js` |
+| **V2.13** | Rendimiento | 100 piezas < 2 s en un portátil normal | Medido | `perf` |
+
+### 5.3 · La revisión eléctrica (ERC)
+
+| # | Tarea | Hecho cuando |
+| --- | --- | --- |
+| **V2.14** | LED sin resistencia, pata suelta, polaridad invertida, integrado sin alimentación, salida contra salida, entrada flotante, corto a tierra | Cada regla con su caso bueno y su caso malo |
+| **V2.15** | Cada aviso dice **dónde** y **por qué**, y señala la pieza en el dibujo | Pulsar el aviso lleva a la pieza |
+| **V2.16** | Ningún falso positivo en los 60 golden | 0 falsos positivos |
+
+### 5.4 · Los botones y el flujo
+
+| # | Tarea | Hecho cuando |
+| --- | --- | --- |
+| **V2.17** | Cada botón del Traductor (paso 1, 2 y 3) con su sonda | `cover-ui` |
+| **V2.18** | Deshacer y rehacer de verdad, con historial y sin perder el estado | 50 acciones, 50 deshacer, estado idéntico |
+| **V2.19** | Guardar, abrir, exportar PDF y JSON: ida y vuelta sin pérdida | `schema-lite` en verde |
+| **V2.20** | Los tres pasos se pueden recorrer hacia atrás sin romper nada | Ida y vuelta × 20 esquemas |
+
+**Puerta de la fase 2**: 33 piezas × 6 = 198 filas hechas o «sin verificar» con
+motivo; invariantes en verde en las 60 golden; 0 falsos positivos de ERC; las 36
+pruebas del traductor más las nuevas.
+
+---
+
+## §6 · Fase 3 · Electrónica digital
+
+**Medido hoy**: 119 integrados, 33 118 líneas en `js/digital/`.
+
+| # | Tarea | Cómo | Hecho cuando | Prueba |
+| --- | --- | --- | --- | --- |
+| **V3.01** | **Los 119 integrados, uno a uno** | Hoja del fabricante, pinout, función, tabla de verdad, símbolo IEEE | 119 filas con las 5 comprobaciones | `datasheet.test.js` + `catalog.test.js` |
+| **V3.02** | Función lógica contra la tabla de verdad | Para cada chip, **todas** las combinaciones de entrada | 2^n casos por chip | `truth-table.test.js` |
+| **V3.03** | Secuenciales | Flanco, estado, reset, preset, reloj | Cada uno con su cronograma | `sequential.test.js` |
+| **V3.04** | El símbolo | Mismo módulo que los otros entornos; patas en su sitio | `symbology.test.js` |  |
+| **V3.05** | Tabla → esquemático | Quine-McCluskey en los casos difíciles; el circuito resultante **equivale** a la tabla | 200 tablas aleatorias | `qm.test.js` |
+| **V3.06** | Esquemático → 2D → 3D | El netlist que ve el laboratorio es el que se dibujó | Ida y vuelta | `digital-netlist.test.js` |
+| **V3.07** | Cableado pata a pata | Un cable une dos patas y nada más; union-find correcto | 100 circuitos | `lab-engine.test.js` |
+| **V3.08** | Arduino: compilador | Todo el subconjunto documentado en `docs/ARDUINO-COMPAT.md`, con un caso por construcción | 1 caso por construcción | `arduino.test.js` |
+| **V3.09** | Arduino: tiempo virtual | `delay`, `millis`, `micros`, interrupciones D2/D3, `while(1)` no congela | 20 sketches | `arduino-runtime.test.js` |
+| **V3.10** | Arduino: piezas con modelo | Servo, HC-SR04, potenciómetro, LDR, DHT11, LCD I²C y la tira WS2812 (la que falta) | 7 de 7 | `analog-parts.test.js` |
+| **V3.11** | Blockly → C++ | Los bloques generan el C++ que compila el compilador de verdad | 30 programas | `blocks.test.js` |
+| **V3.12** | Cronograma | Las ondas que se dibujan son las que calcula el motor | 10 casos | `timing.test.js` |
+| **V3.13** | Cada botón del entorno | Barra, menú, paleta, panel, laboratorio | `cover-ui` |  |
+| **V3.14** | Las 4 vistas | Tabla, esquemático, 2D, 3D: la misma verdad en las cuatro | 10 circuitos × 4 vistas | `t-digital` |
+| **V3.15** | Rendimiento | 119 integrados en la paleta sin que la página tarde | < 1 s | `perf` |
+| **V3.16** | Los 8 módulos que ninguna página carga | Conectar los que el plan reclama o borrarlos con fila | I-1 sin huérfanos | `cover-files` |
+
+**Puerta de la fase 3**: 119 × 5 filas; tablas de verdad completas; el
+compilador de Arduino con un caso por construcción; 0 chips «sin verificar» sin
+motivo.
+
+---
+
+## §7 · Fase 4 · Simulador analógico
+
+**El objetivo**: que los botones funcionen, que los números sean los de SPICE y
+que el código no haga trabajo de más.
+
+| # | Tarea | Cómo | Hecho cuando | Prueba |
+| --- | --- | --- | --- | --- |
+| **V4.01** | Cada botón y cada control | Sonda por control, como en la fase 1 | `cover-ui` |  |
+| **V4.02** | Exactitud CC | Punto de trabajo contra solución cerrada y contra ngspice `.op` | Error relativo ≤ 1e-9 | `solver.test.js` |
+| **V4.03** | Diodos y LED | Shockley + Newton con límite de paso; convergencia en 20 casos duros | 20/20 convergen | `solver.test.js` |
+| **V4.04** | Transitorio | Modelos compañeros; RC, RL, RLC en los tres amortiguamientos | Curva contra la analítica | `transient.test.js` |
+| **V4.05** | El 555 | Modo comportamiento: astable y monoastable contra la hoja | Frecuencia y ciclo | `ne555-behaviour.test.js` |
+| **V4.06** | **El condensador del 555** (N-19) | Cargarlo de verdad en el montaje; `tools/trace-555.cjs` para verlo | La traza muestra la carga | `trace-555` |
+| **V4.07** | Osciloscopio | Base de tiempo, disparo, cursores, dos canales | 10 medidas contra la analítica | `scope.test.js` |
+| **V4.08** | Optimización | La matriz se factoriza una vez si no cambia; nada de O(n²) en caliente | 200 nodos < 50 ms | `perf` |
+| **V4.09** | Memoria | Sin fugas: cada simulación libera lo suyo; 1 000 arranques sin crecer | Heap estable | `leak` |
+| **V4.10** | Estados imposibles | Sin tierra, nodo flotante, lazo de fuentes: mensaje claro y sin colgarse | 4 casos | `solver.test.js` |
+| **V4.11** | Guardar y abrir | Ida y vuelta sin pérdida, con migración de versiones viejas | `schema-lite` |  |
+| **V4.12** | Las 4 vistas | Esquemático, 2D, 3D y traza comparten el mismo estado | 10 circuitos | `t-sim` |
+
+**Puerta de la fase 4**: exactitud contra ngspice en los 30 casos del banco;
+presupuestos de rendimiento cumplidos; 0 botones sin sonda.
+
+---
+
+## §8 · Fase 5 · Análisis de circuitos
+
+**El objetivo**: un simulador de fasores e impedancias en el que sea **muy
+fácil** montar un circuito de cualquier tamaño con la lógica real de la teoría,
+que además **enseñe** cómo se resuelve, y que cubra los **168 temas** de
+`planes/ANALISIS-TEMARIO.md`.
+
+**Estado hoy (30 oct)**: 6 módulos, ~1 800 líneas; R, L, C, Z, V, I y tierra;
+CC, CA, Thévenin, potencia y Bode. Bobinas acopladas hechas (16 pruebas). Nada de
+trifásica ni de cuadripolos.
+
+| # | Tarea | Cómo | Hecho cuando | Prueba |
+| --- | --- | --- | --- | --- |
+| **V5.01** | **El motor MNA complejo** | Una incógnita por nodo y una por fuente de tensión; LU con pivoteo; residuo < 1e-10 | Cada ejemplo con su residuo | `mna.test.js` |
+| **V5.02** | Dispersa | CSR por encima de 40 incógnitas; reutilizar la factorización en los barridos | 200 nodos < 50 ms | `perf` |
+| **V5.03** | Circuitos imposibles | Nodo flotante, lazo de V, corte de I, matriz singular: mensaje y piezas señaladas | 4 casos | `mna.test.js` |
+| **V5.04** | **Los elementos que faltan** | Y, VCVS, VCCS, CCVS, CCCS, operacional ideal, interruptor, instrumentos, trifásica, cuadripolo | Cada uno con símbolo, patas, unidades, stamp y prueba | `elements.test.js` |
+| **V5.05** | **Bobinas acopladas: el resto** | Equivalente en T, energía, impedancia reflejada en el panel | A8.06, A8.09, A8.10 | `circuitos-acoplamiento.test.js` |
+| **V5.06** | **Transformador** | Ideal (`n`, puntos), real (`Lm`, pérdidas) y autotransformador | A8.11–A8.14 | `trafo.test.js` |
+| **V5.07** | **Trifásica** | Secuencias, Y/Δ, línea y fase, potencias, neutro con y sin impedancia, desplazamiento, dos vatímetros | A9.01–A9.14 | `trifasica.test.js` |
+| **V5.08** | **Cuadripolos** | Z, Y, h, ABCD, conversión, reciprocidad, interconexión, con carga | A10.01–A10.12 | `cuadripolos.test.js` |
+| **V5.09** | Superposición y varias ω | Una resolución por frecuencia y suma **en el tiempo** | El caso de dos frecuencias | `superposicion.test.js` |
+| **V5.10** | Teoremas menores | Millman, reciprocidad, sustitución, compensación, dualidad | 5 pruebas | `teoremas.test.js` |
+| **V5.11** | Corrección del factor de potencia | Operación que añade el condensador y compara antes/después | Caso del libro | `potencia.test.js` |
+| **V5.12** | Laplace, polos y ceros | Plano `s`, estabilidad, relación con el fasor | 3 casos | `bode.test.js` |
+| **V5.13** | Filtros | Plantillas de paso bajo, alto, banda y rechazo; −3 dB y ancho de banda | 8 plantillas | `bode.test.js` |
+| **V5.14** | **El banco de 60 problemas** | 20 CC, 25 CA, 10 trifásicos, 5 de acoplamiento; cada uno con cita, datos y respuesta del libro | 60/60 en verde | `circuitos-libro.test.js` |
+| **V5.15** | **«Cómo se resuelve»** | Los 5 pasos con los números del circuito: impedancias, ecuaciones, matriz, solución y balance | Coincide con el libro en los 60 | `explain.test.js` |
+| **V5.16** | Diagrama fasorial | Fasores de lo que se elija, con escala y ángulo | Sonda visual | `t-circuitos` |
+| **V5.17** | Bode completo | Magnitud en dB y **fase**, con cursores y −3 dB | Sonda visual | `t-circuitos` |
+| **V5.18** | Instrumentos | Voltímetro, amperímetro y vatímetro con su error por carga | 3 piezas | `instrumentos.test.js` |
+| **V5.19** | Unidades | `4k7`, `10µ`, `2+j3`, `10∠30`, `1M` vs `1m`, coma o punto | 300 entradas | `units.test.js` |
+| **V5.20** | Calculadora | Fasores, rectangular ↔ polar, paralelo, historial | 100 expresiones | `calc.test.js` |
+| **V5.21** | Exportar | PDF del esquema y del razonamiento, CSV de resultados, `.ac` para ngspice | 3 formatos | `export.test.js` |
+| **V5.22** | Validación contra ngspice | Los 60 problemas y 20 circuitos generados | Error ≤ 1e-9 | `spice-diff` |
+| **V5.23** | Cada botón | Sonda por control | `cover-ui` |  |
+| **V5.24** | Cobertura del temario | `temario-check` en verde, y cada tema con su prueba | 168/168 con estado | `temario-check` |
+
+**Puerta de la fase 5**: 60/60 del banco; 168 temas con estado; `temario-check`
+en verde; Bode con fase; trifásica y cuadripolos con sus suites.
+
+---
+
+## §9 · Fase 6 · Contenido: plantillas, retos y lecciones
+
+**Lo que hoy está flojo, medido**: la portada promete «22 plantillas y 10 retos»,
+y en `ejemplos/` hay **4 plantillas de verdad** (las cuatro digitales: AND de 2,
+semisumador, BCD a 7 segmentos y mayoría de 3). No hay ni una de Circuitos 1 ni
+de Circuitos 2. Esto no es sólo contenido que falta: es una **promesa falsa en la
+pantalla de entrada**, y se arregla en esta fase.
+
+| # | Tarea | Cómo | Hecho cuando |
+| --- | --- | --- | --- |
+| **V6.00** | **La portada dice la verdad** | O hay 22 plantillas de verdad, o el texto cambia. Se elige lo primero: el número se queda y se llena | El número de la portada = el de `ejemplos/index.json`, comprobado por una prueba |
+| **V6.01** | Auditar las 4 que hay | Cada una abre, simula, se traduce y tiene cita | 4/4 |
+| **V6.02** | **Subir a 40** | 8 de Circuitos 1, 6 de Circuitos 2 (con acoplamiento y trifásica), 12 de digital (4 hay), 4 de Arduino, 4 de Simulador, 2 de Análisis | 40 en `ejemplos/index.json` |
+| **V6.03** | Cada plantilla con ficha | Título, nivel, tiempo, qué se aprende, qué pieza es la clave | 40 fichas |
+| **V6.04** | Cada plantilla con su prueba | Se abre, se simula, da el resultado esperado | 40 pruebas |
+| **V6.05** | Dificultad ordenada | De más fácil a más difícil, sin saltos | Revisión |
+| **V6.06** | Ninguna plantilla rota | 0 con error de carga | `t-templates` |
+
+### 9.2 · Los retos y las lecciones
+
+| # | Tarea | Hecho cuando |
+| --- | --- | --- |
+| **V6.07** | 10 retos → 20, con corrección automática | 20/20 se corrigen solos |
+| **V6.08** | Cada reto tiene una solución que el motor acepta | 20/20 |
+| **V6.09** | Lecciones: de 1 a 5, con progreso guardado | 5/5 |
+| **V6.10** | Ninguna lección promete algo que la app no hace | Revisión |
+| **V6.11** | El paquete de clase exporta e importa | Ida y vuelta |
+
+**Puerta de la fase 6**: 40 plantillas, 20 retos y 5 lecciones, todas con prueba
+y todas abriendo desde la portada.
+
+---
+
+## §10 · Fase 7 · El código, línea a línea
+
+Aquí se cumple «ni una línea sin revisar». Son **190 módulos y 69 180 líneas**.
+
+### 10.1 · La revisión de cada fichero (Anexo G)
+
+Cada uno de los 190 ficheros pasa por la misma lista, y se firma en el registro:
+
+| # | Se comprueba | Falla si |
+| --- | --- | --- |
+| 1 | Cabecera: qué hace, qué NO hace, convenios | No la tiene |
+| 2 | Sin dependencias nuevas | Aparece un `import` externo |
+| 3 | Sin `console.log` de depuración | Queda uno |
+| 4 | Sin `catch {}` mudo | Hay uno sin comentario |
+| 5 | Sin `TODO` sin fecha y dueño | Hay uno |
+| 6 | Sin código muerto | `cover-lines` marca líneas inalcanzables |
+| 7 | Funciones ≤ 40 líneas o justificadas | Hay una monstruo sin motivo |
+| 8 | Nombres en el idioma del proyecto | Hay nombres crípticos |
+| 9 | Estado no global escondido | Hay variables de módulo mutables sin dueño |
+| 10 | Errores con mensaje para el usuario y clave i18n | Faltan |
+| 11 | Sin números mágicos: constantes con nombre | Hay uno |
+| 12 | Cada rama con su prueba | `cover-lines` marca una rama sin ejecutar |
+| 13 | Rendimiento: sin O(n²) en caliente | Hay uno |
+| 14 | Accesibilidad si toca DOM | Falta `aria` o foco |
+| 15 | Documentado en `docs/PROYECTO.md` si es un motor | No está |
+
+### 10.2 · Las tareas transversales
+
+| # | Tarea | Cómo | Hecho cuando |
+| --- | --- | --- | --- |
+| **V7.01** | `cover-lines` al 100 % explicado | V8 coverage sobre toda la suite | 0 líneas huérfanas |
+| **V7.02** | Sin código muerto | Lo que no se ejecuta y no es defensivo, se borra | 0 |
+| **V7.03** | Tipado | `// @ts-check` donde el módulo es puro; `jsconfig` sin errores | 0 errores |
+| **V7.04** | Reglas de lint propias | `lint-rules.cjs`: diálogos nativos, `catch` mudo, `TODO`, `console` | 0 |
+| **V7.05** | Duplicados | `dup-report.cjs --check` | 0 duplicados nuevos |
+| **V7.06** | Tamaño | Ningún módulo > 600 líneas sin partir | 0 |
+| **V7.07** | Arranque | Ninguna página carga un módulo que no usa | 0 |
+| **V7.08** | Seguridad | Sin `innerHTML` con datos del usuario sin escapar; sin `eval` | 0 |
+| **V7.09** | Datos del usuario | Nada personal en `localStorage` sin decir qué y para qué | Revisado |
+| **V7.10** | El paquete | `build-deploy` sin errores; `dist/` idéntico salvo ofuscación | `dist-diff` |
+| **V7.11** | Arranque en frío | 12 páginas < 1 s usables | `perf` |
+| **V7.12** | Memoria | 1 000 ciclos sin crecer | `leak` |
+| **V7.13** | **CSP de verdad** | Hoy la cabecera publicada permite `'unsafe-inline'` en `script-src`: quitarlo exige nonce o hash en los `<script type="module">` de las 12 páginas | `script-src` sin `'unsafe-inline'` y las 12 cargando | `csp.test.js` |
+| **V7.14** | **XSS en ficheros de proyecto** | Un `.breadwire.json` con `<img onerror>` en el nombre de una pieza no puede ejecutar nada: todo lo que entra por archivo se escapa | 20 ficheros maliciosos de prueba | `xss.test.js` |
+| **V7.15** | **Supabase y RLS** | Sin nube no hace una sola petición (ya se cumple); con nube, cada tabla con su política y ningún `select` abierto | Las 4 tablas con política y prueba de aislamiento | `rls.test.js` |
+| **V7.16** | **El proxy de IA** | La clave vive en el servidor; el cliente no la ve ni en el bundle ni en `dist/` | `grep` de la clave en `dist/` = 0 | `secrets.test.js` |
+| **V7.17** | **Enlaces para compartir** | Qué viaja en la URL: el circuito comprimido y nada más. Sin datos de la persona | Inspección de 20 enlaces | `share.test.js` |
+| **V7.18** | **Modo incrustado** | Un iframe ajeno no puede leer el almacén ni navegar fuera de su caja | 6 intentos | `embed.test.js` |
+| **V7.19** | **Las pruebas de las pruebas** | Mutaciones: se rompe el código a propósito (cambiar un `<` por `<=`, un `+` por `-`, borrar una línea) y la suite **tiene** que ponerse roja. Una prueba que no mata su mutación no prueba nada | 200 mutaciones, ≥ 95 % muertas | `mutation.cjs` |
+| **V7.20** | **Cuota y corrupción del almacén** | Llenar `localStorage`, guardar cuando está lleno, y abrir con el JSON a medias: nunca se pierde el trabajo anterior | 5 escenarios | `store-quota.test.js` |
+| **V7.21** | **Migraciones de formato** | Un proyecto de la v1 abre en la v3 sin pérdida, y uno del futuro se rechaza con mensaje | 3 versiones × ida y vuelta | `t-migrate` |
+| **V7.22** | **Privacidad: lo que dice = lo que hace** | `privacidad.html` dice «sin cookies». `js/metrics.js` no usa cookies, pero **sí** puede enviar eventos si hay endpoint. La página tiene que contar eso, con la lista exacta de lo que sale | Frase por frase contra el código | `privacy.test.js` |
+| **V7.23** | **Navegadores** | Chrome, Edge, Firefox y Safari actuales, y Safari de iOS. Los módulos ES y `?.` dejan fuera a los navegadores viejos: se dice cuáles | Matriz del Anexo L en verde | `t-browsers` |
+| **V7.24** | **Fugas en el editor** | El historial de deshacer no crece sin freno: 500 acciones y el estado sigue pesando lo mismo | Medido | `leak` |
+| **V7.25** | **`dist/` sin herramientas** | Abrir el paquete publicado y fallar si contiene `tools/`, `tests/`, `planes/`, `docs/` o cualquier `.cjs` | 0 ficheros de verificación en `dist/` | `cover-ship` |
+
+**Puerta de la fase 7**: los 190 ficheros firmados; `cover-lines` sin huérfanas;
+`lint-rules`, `dup-report`, `dist-diff` y `perf` en verde.
+
+---
+
+## §11 · Fase 8 · Los modelos 2D y 3D contra la hoja
+
+**La pregunta que responde esta fase**: ¿el dibujo que ve el alumno es el
+componente de verdad, o un parecido?
+
+### 11.1 · La regla de la verdad del modelo
+
+> **Un modelo no es válido por parecer bonito: es válido si sus medidas
+> coinciden con el dibujo mecánico de la hoja del fabricante, dentro de la
+> tolerancia, y si su orientación y sus marcas son las de la pieza real.**
+
+### 11.2 · Las tareas
+
+| # | Tarea | Cómo | Hecho cuando | Prueba |
+| --- | --- | --- | --- | --- |
+| **V8.01** | Fixture mecánico por pieza | `tests/fixtures/hojas/<pieza>.json` → bloque `mecanica`: largo, ancho, alto, diámetro de pata, separación (pitch), radio de esquina, marca de orientación, color | 34 + 119 filas | `datasheet.test.js` |
+| **V8.02** | El 2D contra el fixture | La silueta y las patas, medidas en mm, comparadas con el fixture | ±0,2 mm | `model-2d.test.js` |
+| **V8.03** | El 3D contra el fixture | Caja envolvente, patas en su sitio, altura, orientación | ±0,2 mm | `model-3d.test.js` |
+| **V8.04** | La protoboard | Paso de 2,54 mm, filas, canales, medidas reales | ±0,05 mm | `model-3d.test.js` |
+| **V8.05** | Orientación | El pin 1 donde dice la hoja, la muesca donde dice la hoja, el punto donde dice la hoja | Revisión pieza a pieza | `model-3d.test.js` |
+| **V8.06** | Colores | Los de la pieza real (cuerpo, banda, LED encendido/apagado) | Tabla por pieza | `t-visual` |
+| **V8.07** | Captura por pieza | Una imagen del 3D de cada pieza, revisada a ojo contra la foto de la hoja | **162** capturas | registro |
+| **V8.08** | Sin modelo inventado | Ninguna pieza con 3D que no tenga fila de hoja | 0 | `cover-parts` |
+| **V8.09** | Sin modelo prestado | Nada de `vendor/` ni de fuera del árbol en los modelos | 0 | `cover-parts` |
+| **V8.10** | Rendimiento 3D | 40 piezas a 60 fps en un portátil normal | Medido | `perf-3d` |
+| **V8.11** | El 2D del Traductor y el del Simulador son el mismo | Mismo módulo, mismo dibujo | `symbology.test.js` |  |
+| **V8.12** | La pieza girada | 180° en la placa, 90/180/270 en el plano, sin deformarse | 4 giros × 34 | `model-2d.test.js` |
+
+**Puerta de la fase 8**: 162 piezas con fixture mecánico; 0 desviaciones > 0,2
+mm; 162 capturas revisadas; 0 modelos sin fuente.
+
+---
+
+## §12 · Fase 9 · Documentación, idiomas y la 1.0
+
+| # | Tarea | Hecho cuando |
+| --- | --- | --- |
+| **V9.01** | `docs/PROYECTO.md` cuenta **cada** motor y cada decisión | Sin huecos |
+| **V9.02** | `docs/FUENTES.md` con una fila por pieza | 162 + placas |
+| **V9.03** | `docs/ARDUINO-COMPAT.md` con el subconjunto exacto | Coincide con el compilador |
+| **V9.04** | `docs/BIBLIOTECA-DIGITAL.md` con los 119 | 119 |
+| **V9.05** | `README.md` que explica qué es y cómo se arranca | Un desconocido lo consigue |
+| **V9.06** | `CHANGELOG.md` con todo lo de la 1.0 | Completo |
+| **V9.07** | Los 3 idiomas completos y revisados por un nativo | 0 cadenas fuera |
+| **V9.08** | Accesibilidad AA verificada en las 12 | 0 fallos |
+| **V9.09** | La 1.0 publicada y abierta de verdad | URL real, no `localhost` |
+| **V9.10** | El parte final: qué está verificado, qué «sin verificar» y por qué | Un documento, sin ambigüedad |
+
+**Puerta de la 1.0**: todas las anteriores en verde, el parte final escrito y la
+URL publicada comprobada desde fuera.
+
+---
+
+## §13 · El orden, y por qué
+
+1. **Fase 0** (saneamiento): sin inventarios no hay garantía; sin quitar los
+   diálogos nativos no hay sondas.
+2. **Fase 1** (interfaz): es lo que se ve; y una interfaz rota esconde lo demás.
+3. **Fase 2** (Traductor): es el producto principal y el más maduro: sirve de
+   patrón para las demás fases.
+4. **Fase 3** (Digital): el más grande; se hace con el patrón ya probado.
+5. **Fase 5** (Análisis): el que más tiene que crecer, y el que tiene temario
+   cerrado. Va antes que el Simulador porque su motor es más simple y ya está
+   probado.
+6. **Fase 4** (Simulador): botones y optimización; depende de que la interfaz
+   esté estable.
+7. **Fase 6** (Contenido): cuando los motores son fiables, el contenido se puede
+   probar solo.
+8. **Fase 8** (Modelos): en paralelo con 2, 3 y 5, porque cada pieza nueva pide
+   su modelo.
+9. **Fase 7** (Código): transversal; se cierra al final, cuando ya no se mueve
+   nada.
+10. **Fase 9** (Documentación y 1.0): al final, porque documenta lo que ya no
+    cambia.
+
+---
+
+## Anexo A · Inventario real medido hoy (30 oct 2026)
+
+| Cosa | Cuánto |
+| --- | --- |
+| Páginas | 12 (`start`, `home`, `login`, `index`, `protoboard`, `protoboard3d`, `simulador`, `digital`, `circuitos`, `projects`, `privacidad`, `condiciones`) |
+| Módulos JS | 190 · 69 180 líneas |
+| Suites | 110 |
+| Sondas | 99 |
+| Controles | **1 036** en el DOM (314 escritos en el HTML) |
+| Piezas del Traductor | **33** (medidas en `COMPONENT_SPECS`) |
+| Integrados digitales | 119 |
+| Piezas de Análisis | 10 |
+| **Total de piezas** | **162** · **0** con las seis filas |
+| Plantillas | **4** de verdad en `ejemplos/` (la portada promete 22) |
+| Retos | Los que haya: se cuentan en V6.00 y se igualan al texto |
+| Lecciones | 1 |
+| Temas del temario de Análisis | 168 |
+| Diálogos nativos que quedan | 4 |
+| `libros/` | 11 GB, ignorado en git |
+
+## Anexo B · Lo que se exige a cada pieza (la ficha de 6 filas)
+
+Toda pieza, en cualquier entorno, tiene **seis** filas y ninguna se salta:
+
+1. **Hoja**: fabricante, referencia, URL, revisión, fecha, páginas.
+2. **Patillaje**: número, nombre, tipo (entrada, salida, alimentación, pasiva).
+3. **Símbolo**: IEEE 315, en `js/parts/symbols-ieee.js`.
+4. **2D**: medidas contra el fixture mecánico.
+5. **3D**: medidas contra el fixture mecánico.
+6. **Prueba**: una suite que la monta, la simula y comprueba un resultado.
+
+Una pieza sin las seis está **sin verificar**, y así se dice en la interfaz.
+
+## Anexo C · Los 119 integrados
+
+Se recorren en orden numérico (7400 → 747266). Para cada uno: hoja del
+fabricante, patillaje, tabla de verdad **completa** (2^n casos), símbolo,
+comportamiento secuencial si lo tiene, y prueba. Los que no tengan hoja del
+fabricante se marcan «sin verificar» y se listan al final del parte.
+
+## Anexo D · Las plantillas: qué falta y cómo se añade
+
+| Bloque | Hoy | Meta | Qué se añade |
+| --- | --- | --- | --- |
+| Circuitos 1 (CC) | **0** | 8 | Divisor, mallas, Thévenin, Norton, máxima transferencia, superposición, RLC en CC, Y-Δ |
+| Circuitos 2 (CA) | **0** | 6 | Fasores, impedancia, resonancia, filtro RC, corrección de fp, acoplamiento y transformador, trifásica |
+| Digital | 4 | 12 | Sumador, comparador, registro, contador, multiplexor, decodificador, display, ALU |
+| Arduino | 0 | 4 | Parpadeo, lectura de potenciómetro, servo, LCD |
+| Simulador | 0 | 4 | RC, RL, RLC, rectificador |
+| Análisis | 0 | 6 | Thévenin, fasores, resonancia, trifásica, acoplamiento, cuadripolo |
+
+Cada plantilla nueva: ficha (título, nivel, tiempo, qué se aprende), `.breadwire.json`
+en `ejemplos/`, fila en `index.json`, prueba que la abre y comprueba el
+resultado, y su cita si sale de un libro.
+
+## Anexo E · Formato de los fixtures
+
+```json
+{
+  "id": "1N4148",
+  "fuente": "Vishay, 1N4148, rev. 1.0, p. 1 (dimensiones) y p. 2 (V-I)",
+  "consulta": "2026-10-30",
+  "mecanica": { "largo": 4.0, "ancho": 1.85, "alto": 1.85, "pitch": 2.54, "pata": 0.5 },
+  "pines": [{ "n": 1, "nombre": "A", "tipo": "pasiva" }],
+  "electrico": { "vf": 0.72, "if": 0.005 },
+  "erratum": null
+}
+```
+
+## Anexo F · Presupuestos
+
+| Qué | Tope |
+| --- | --- |
+| Página usable en frío | < 1 s |
+| Traducción de 100 piezas | < 2 s |
+| Análisis de 200 nodos | < 50 ms |
+| Barrido de 200 frecuencias, 50 nodos | < 1 s |
+| 3D con 40 piezas | 60 fps |
+| Suite completa | < 20 min |
+| Suite rápida | < 2 min |
+| Peso de la página de trabajo | < 1,5 MB |
+
+## Anexo G · La lista de revisión de un fichero
+
+Las 15 comprobaciones de §10.1, aplicadas a los 190. Se firma en el registro con
+fecha. Un fichero sin firma es una fila en rojo.
+
+## Anexo H · Trampas ya pagadas (no repetirlas)
+
+1. **Un `import` con 404 deja la página entera muerta.** El HTML llega, el
+   módulo no, y no hay un error visible. Lo vigila `imports.test.js`.
+2. **`pagehide` no es «terminado».** Parar temporizadores y cerrar son dos cosas.
+3. **`hidden` no basta si la clase trae `display`.** Hace falta
+   `[hidden]{display:none}` y mirar `offsetWidth`.
+4. **Un `catch` mudo es un fallo que se esconde.** Se prohíbe.
+5. **Los diálogos nativos bloquean las sondas.** Se prohíben.
+6. **`localStorage` se reescribe en cada render.** Sembrarlo mal hace creer que
+   no persiste.
+7. **Un `addInitScript` corre en cada navegación.** No es «una vez».
+8. **`libros/` son 11 GB.** Nunca a git.
+9. **El sitio publicado compila desde el repositorio.** Lo que no esté
+   versionado no existe en producción.
+10. **Una prueba que se borra para pasar deja el fallo vivo.** Se prohíbe.
+
+## Anexo I · Lo que NO se hace
+
+- Backend propio, base de datos obligatoria, cuenta obligatoria.
+- Dependencias en ejecución, `package.json` en el repo.
+- MNA no lineal genérico (transistores): eso es el Simulador y sólo con diodo/LED.
+- Emulación de AVR a nivel de instrucción.
+- Líneas de transmisión distribuidas, campos, máquinas eléctricas.
+- Idiomas nuevos.
+- Cuentas, dominios o servicios de pago.
+
+## Anexo J · Los controles, página a página (medido con `cover-ui`)
+
+Dos números, y el que manda es el segundo: lo que hay **escrito en el HTML** y lo
+que aparece **en el DOM de verdad** al abrir la página en Chrome. La diferencia es
+lo que crea el JavaScript, que es donde se esconden los botones muertos.
+
+| Página | En el HTML | En el DOM | Nota |
+| --- | --- | --- | --- |
+| `digital.html` | 109 | **190** | La más grande: barra, menú, paleta, laboratorio y panel |
+| `home.html` | 56 | **149** | Portada y sus tarjetas |
+| `index.html` | 35 | **133** | Traductor paso 1 |
+| `circuitos.html` | 39 | **100** | Análisis: paleta, panel, vistas y calculadora |
+| `protoboard3d.html` | 26 | **94** | Traductor paso 3 |
+| `protoboard.html` | 25 | **93** | Traductor paso 2 |
+| `simulador.html` | 13 | **76** | 5,8× lo que dice el HTML: casi todo lo crea el JS |
+| `login.html` | 5 | **56** | La puerta |
+| `projects.html` | 6 | **51** | Lista de proyectos |
+| `privacidad.html` | 0 | **47** | Pública, pero con la tuerca y sus secciones |
+| `condiciones.html` | 0 | **47** | Igual |
+| `start.html` | 0 | 0 | Sólo redirige: `cover-ui` lo anota y no cuenta |
+| **Total** | **314** | **1 036** | 955 controles + 81 enlaces |
+
+**Lo que este número cambia**: la estimación de ~473 se quedó corta por más del
+doble. El inventario real son **1 036 elementos**, de los que **216 controles
+visibles no tienen sonda** y **17 están deshabilitados sin motivo escrito**
+(Google sin configurar, deshacer sin historial). Eso es trabajo de V1.02 y V1.03,
+y ahora está contado, no supuesto.
+
+**La regla**: cada fila de `planes/REGISTRO.md` sección I-2 es un control con su
+sonda. Un control sin sonda es una fila en rojo.
+
+## Anexo K · La matriz F → V, fase a fase (medido hoy)
+
+Las **106** tareas únicas de `PLAN.md`, contadas en el fichero. La columna «V»
+dice qué fase de este documento las comprueba. `cover-plan` exige una fila por
+tarea, no una por fase: esta tabla es el resumen, no la matriz.
+
+| Fase de `PLAN.md` | Tareas F | La comprueba | Nota |
+| --- | --- | --- | --- |
+| F0 · Arranque | 10 | V0 | Inventarios, fuentes, reglamento |
+| F1 · Interfaz | 16 | V1 | Coherencia, botones, tokens |
+| F2 · Traductor | 15 | V2 + V8 | Algoritmo y modelos |
+| F3 · Digital | 15 | V3 + V8 | 119 integrados |
+| F4 · Simulador | 11 | V4 | Exactitud y rendimiento |
+| F5 · Análisis | 7 | V5 + V8 | 168 temas del temario |
+| F6 · Contenido | 7 | V6 | Plantillas, retos, lecciones |
+| F7 · Código | 9 | V7 | Línea a línea |
+| F8 · Documentación | 7 | V9 | `docs/`, idiomas |
+| F9 · Después de la 1.0 | 9 | — | **Fuera de la 1.0**: se verifica cuando se haga |
+| **Total** | **106** | | |
+
+**Lo que esta tabla ya está diciendo**: la fase 9 del plan (lo que viene después
+de la 1.0) **no se verifica en este plan**, y eso es correcto: no se puede
+verificar lo que no se ha construido. Se marca así, explícitamente, para que
+nadie crea que está cubierta.
+
+## Anexo L · Navegadores y dispositivos
+
+| Navegador | Versión mínima | Por qué esa |
+| --- | --- | --- |
+| Chrome / Edge | 111 | Módulos ES, `?.`, `??`, `structuredClone` |
+| Firefox | 111 | Lo mismo |
+| Safari (macOS) | 16.4 | Módulos ES y `structuredClone` |
+| Safari (iOS) | 16.4 | El más restrictivo en memoria y en `dialog` |
+| Chrome Android | 111 | El que usa el alumno en clase |
+
+**Fuera, y se dice en la portada**: Internet Explorer y cualquier navegador
+anterior a 2023. La app no los detecta ni los avisa: no arranca, y eso hay que
+decirlo en vez de dejar una pantalla en blanco.
+
+**Dispositivos de la matriz de pruebas**: 360×640 (móvil pequeño), 390×844
+(móvil actual), 768×1024 (tableta), 1280×800 (portátil), 1920×1080 (escritorio),
+y zoom al 200 % en el portátil.
+
+## Anexo M · Lo que hay hoy: suites y sondas
+
+Cuatro cifras contadas en el árbol, y una que es la que importa:
+
+| Lo que hay | Cuánto | Cómo se cuenta |
+| --- | --- | --- |
+| Suites de prueba | **110** | `ls tests/*.test.js` |
+| Sondas de navegador | **99** | `ls tools/t-*.cjs` |
+| Páginas | **12** | `ls *.html` |
+| Módulos | **190** | `find js -name '*.js'` |
+| **Sondas propias de Análisis** | **0** | no existe `t-circuitos.cjs` |
+
+La última fila es la que manda: **el entorno que más tiene que crecer es el
+único sin una sola prueba de navegador**. Tiene 3 suites puras
+(`circuitos`, `circuitos-acoplamiento`, `circuitos-store`) y ni una sonda que
+abra la página y pulse algo. Escribirlas es la primera tarea de su fase (V5.23),
+no la última.
+
+El reparto fino —qué suite y qué sonda cubre qué— no se escribe aquí a mano: lo
+genera `cover-report` en `planes/REGISTRO.md` a partir del árbol. Una tabla
+escrita a mano se queda vieja el día que alguien añade una suite; la generada,
+no.
+
+## Anexo N · La definición de terminado de la 1.0
+
+breadwire es 1.0 cuando, **a la vez**:
+
+1. Los siete inventarios están al 100 % y `cover-all` devuelve 0.
+2. No hay una línea sin cubrir o sin justificar en los 190 módulos.
+3. Los 190 ficheros tienen su firma del Anexo G.
+4. Las 12 páginas pasan `t-visual` en 3 anchos y 2 temas.
+5. Las 162 piezas tienen sus seis filas, o «sin verificar» con motivo escrito.
+6. Los 60 problemas del banco dan lo que dice el libro.
+7. Los 168 temas del temario tienen estado.
+8. Las 40 plantillas, 20 retos y 5 lecciones abren y funcionan.
+9. La URL publicada se abre desde fuera y hace lo que promete.
+10. El parte final dice, sin adornos, qué está verificado y qué no.
+
+---
+
+**Última regla**: si en algún momento este plan y la realidad no coinciden, gana
+la realidad. Se anota la diferencia, se actualiza el plan y se sigue.

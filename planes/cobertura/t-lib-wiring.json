@@ -1,0 +1,22 @@
+{
+ "sonda": "t-lib-wiring",
+ "fecha": "2026-10-31",
+ "claves": [
+  "digital.html|data:data-lib=clock,data-dragKind=lib,data-dragId=clock,data-search=clock reloj clock",
+  "digital.html|data:data-lib=const,data-dragKind=lib,data-dragId=const,data-search=constant constante const",
+  "digital.html|data:data-lib=donotconnect,data-dragKind=lib,data-dragId=donotconnect,data-search=do not connect no conectar donotconnect",
+  "digital.html|data:data-lib=extender,data-dragKind=lib,data-dragId=extender,data-search=bit extender extensor de bits extender",
+  "digital.html|data:data-lib=ground,data-dragKind=lib,data-dragId=ground,data-search=gnd gnd ground",
+  "digital.html|data:data-lib=por,data-dragKind=lib,data-dragId=por,data-search=por reset por reset por",
+  "digital.html|data:data-lib=power,data-dragKind=lib,data-dragId=power,data-search=vcc vcc power",
+  "digital.html|data:data-lib=probe,data-dragKind=lib,data-dragId=probe,data-search=probe sonda probe",
+  "digital.html|data:data-lib=pullresistor,data-dragKind=lib,data-dragId=pullresistor,data-search=pull resistor resistencia de pull pullresistor",
+  "digital.html|data:data-lib=splitter,data-dragKind=lib,data-dragId=splitter,data-search=bus splitter divisor de bus splitter",
+  "digital.html|data:data-lib=transistor,data-dragKind=lib,data-dragId=transistor,data-search=transistor transistor transistor",
+  "digital.html|data:data-lib=transmission,data-dragKind=lib,data-dragId=transmission,data-search=transmission gate puerta de transmisión transmission",
+  "digital.html|data:data-lib=tunnel,data-dragKind=lib,data-dragId=tunnel,data-search=tunnel túnel tunnel",
+  "digital.html|id:btnResetSch",
+  "digital.html|id:btnStepSch",
+  "digital.html|id:tabSch"
+ ]
+}

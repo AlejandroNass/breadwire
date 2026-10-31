@@ -1,0 +1,9 @@
+{
+ "sonda": "t-account",
+ "fecha": "2026-10-31",
+ "claves": [
+  "home.html|data:data-acc=signin",
+  "home.html|id:themeGear",
+  "home.html|txt:button:Tu cuenta▾"
+ ]
+}

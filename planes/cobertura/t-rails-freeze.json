@@ -1,0 +1,9 @@
+{
+ "sonda": "t-rails-freeze",
+ "fecha": "2026-10-31",
+ "claves": [
+  "index.html|id:btnFile",
+  "index.html|id:miPhaseMeter",
+  "protoboard.html|id:rails"
+ ]
+}

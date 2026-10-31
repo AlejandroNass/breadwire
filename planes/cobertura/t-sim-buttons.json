@@ -1,0 +1,24 @@
+{
+ "sonda": "t-sim-buttons",
+ "fecha": "2026-10-31",
+ "claves": [
+  "simulador.html|data:data-field=value",
+  "simulador.html|data:data-type=ground",
+  "simulador.html|data:data-type=resistor",
+  "simulador.html|id:btnClear",
+  "simulador.html|id:btnDelete",
+  "simulador.html|id:btnFlow",
+  "simulador.html|id:btnMeasures",
+  "simulador.html|id:btnRotate",
+  "simulador.html|id:btnScope",
+  "simulador.html|id:btnSelect",
+  "simulador.html|id:btnSim",
+  "simulador.html|id:btnWire",
+  "simulador.html|id:exampleSel",
+  "simulador.html|id:tab2d",
+  "simulador.html|id:tab3d",
+  "simulador.html|id:tabSch",
+  "simulador.html|txt:path:",
+  "simulador.html|txt:rect:"
+ ]
+}

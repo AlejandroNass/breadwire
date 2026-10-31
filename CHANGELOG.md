@@ -5,6 +5,52 @@ detallado —qué hace cada entorno, qué está probado, qué falta y qué está
 roto— está en **`planes/ESTADO.md`**; cómo funciona por dentro, en
 `docs/PROYECTO.md`; las reglas para tocar el código, en `AGENTS.md`.
 
+## 31 de octubre de 2026 · los 1 036 controles tienen su prueba
+
+Cada botón, campo y selector de las once páginas está ahora **pulsado por una
+sonda** y anotado con la evidencia de ese clic. No es una lista de intenciones:
+`tools/_pw.cjs` graba lo que pulsa cada sonda en `planes/cobertura/`, y
+`cover-ui --declarar` rellena el manifiesto sólo con lo que se pulsó de verdad.
+
+- **De 216 controles sin sonda a 0.** Los 95 que ninguna sonda tocaba los pulsa
+  `tools/t-ui-vivo.cjs`, uno a uno y sobre página limpia, exigiendo un efecto
+  observable y ningún error de consola. Lo que prueba es que el control
+  **responde**; que haga lo correcto es la prueba de cada entorno, en su fase.
+- **Cuatro botones de zoom que no se podían pulsar.** El panel de primeros pasos
+  (`.bw-mis`) estaba encima del widget de zoom: se veían y no respondían.
+  Arreglado en `css/editor.css` (`bottom:92px`). A 375 px el caso sigue abierto:
+  ahí la tarjeta tapa el widget entero y hay que decidir qué se pliega.
+- **`tools/cover-ui.cjs` aprende dos cosas**: `--declarar` (rellena con
+  evidencia) y `--listar` (la lista de trabajo, con nombre y apellidos). Y un
+  control deshabilitado deja de contar como «sin sonda»: no es que no se pulse,
+  es que no se puede.
+
+## 30 de octubre de 2026 (noche) · bobinas acopladas en Análisis
+
+El entorno de Análisis ya resuelve **acoplamiento magnético**, que es la puerta
+de Circuitos 2: sin bobinas acopladas no hay transformador, ni adaptación de
+impedancias, ni trifásica de verdad.
+
+- **No hay pieza nueva.** Son dos bobinas normales y, en el panel de una de
+  ellas, «Acoplada con» + el coeficiente `k` (de 0 a 1) + dónde está el punto.
+  El panel enseña la `M` que sale: `M = k·√(L1·L2)`.
+- **El motor deja de tratarlas como admitancias**: cada bobina acoplada tiene
+  su incógnita de corriente, porque su tensión depende de las dos corrientes
+  (`v1 = jωL1·i1 + jωM·i2`). En continua siguen siendo dos cortos.
+- **Convenio de puntos**: los dos en la misma pata suman; en patas distintas
+  restan. Un `k` mayor que 1 no existe: se limita al máximo físico y la barra
+  lo avisa.
+- **Se guarda**: el acoplamiento sobrevive a recargar, y si se borra una de las
+  dos bobinas la otra queda suelta en vez de romper el circuito.
+- Suite nueva `tests/circuitos-acoplamiento.test.js`, **16 comprobaciones**
+  contra números calculados a mano (serie aditiva y sustractiva, secundario
+  abierto, impedancia reflejada, continua, Thévenin desde una bobina acoplada,
+  potencia de Tellegen y guardado). El resto del entorno no cambia: 107/107
+  suites en verde.
+
+Queda del bloque 8: el transformador ideal, el real, el autotransformador y el
+equivalente en T (`planes/ANALISIS-TEMARIO.md`).
+
 ## 30 de octubre de 2026 (mediodía) · el icono de la cuenta, a su tamaño
 
 En el sitio publicado, al abrir la tuerca, el icono de «Tu cuenta» salía

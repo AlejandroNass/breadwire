@@ -1,0 +1,14 @@
+{
+ "sonda": "t-debug",
+ "fecha": "2026-10-31",
+ "claves": [
+  "digital.html|data:data-ide=cont",
+  "digital.html|data:data-ide=pause",
+  "digital.html|data:data-ide=step",
+  "digital.html|data:data-ide=upload",
+  "digital.html|id:btnAddUno",
+  "digital.html|id:tab2d",
+  "digital.html|id:tabIde",
+  "digital.html|txt:span:9"
+ ]
+}

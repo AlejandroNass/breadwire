@@ -1,0 +1,22 @@
+{
+ "sonda": "t-menu-parity",
+ "fecha": "2026-10-31",
+ "claves": [
+  "digital.html|data:data-lib=clock,data-dragKind=lib,data-dragId=clock,data-search=clock reloj clock",
+  "digital.html|data:data-lib=counter,data-dragKind=lib,data-dragId=counter,data-search=counter contador counter",
+  "digital.html|data:data-lib=splitter,data-dragKind=lib,data-dragId=splitter,data-search=bus splitter divisor de bus splitter",
+  "digital.html|data:data-split=lo,data-splitI=0",
+  "digital.html|data:data-split=lo,data-splitI=1",
+  "digital.html|data:data-split=w,data-splitI=0",
+  "digital.html|data:data-split=w,data-splitI=1",
+  "digital.html|data:data-splitDel=2",
+  "digital.html|data:data-splitDel=3",
+  "digital.html|data:data-vec=fromTable",
+  "digital.html|data:data-vec=run",
+  "digital.html|id:btnGen",
+  "digital.html|id:btnRunSch",
+  "digital.html|id:tabSch",
+  "digital.html|id:tabTable",
+  "digital.html|txt:rect:"
+ ]
+}

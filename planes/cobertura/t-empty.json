@@ -1,0 +1,12 @@
+{
+ "sonda": "t-empty",
+ "fecha": "2026-10-31",
+ "claves": [
+  "index.html|data:data-empty=bot",
+  "index.html|data:data-empty=divisor",
+  "index.html|data:data-empty=draw",
+  "index.html|data:data-empty=led",
+  "protoboard.html|txt:a:Ver un ejemplo montado",
+  "protoboard3d.html|txt:a:Ver un ejemplo montado"
+ ]
+}

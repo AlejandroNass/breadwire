@@ -1,0 +1,10 @@
+{
+ "sonda": "t-zorder",
+ "fecha": "2026-10-31",
+ "claves": [
+  "digital.html|id:btnBackSch",
+  "digital.html|id:btnFrontSch",
+  "digital.html|id:tabSch",
+  "digital.html|txt:path:"
+ ]
+}

@@ -1,0 +1,11 @@
+{
+ "sonda": "t-shopping",
+ "fecha": "2026-10-31",
+ "claves": [
+  "index.html|data:data-act=diagnose",
+  "index.html|data:data-act=shop-locale",
+  "index.html|id:bwDesignChip",
+  "index.html|id:dzTab-bom",
+  "index.html|txt:summary:Lista de la compra (con margen) · ≈ $ 22"
+ ]
+}

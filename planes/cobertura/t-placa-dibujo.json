@@ -1,0 +1,11 @@
+{
+ "sonda": "t-placa-dibujo",
+ "fecha": "2026-10-31",
+ "claves": [
+  "digital.html|id:btnAddUno",
+  "digital.html|id:ideModel",
+  "digital.html|id:tab2d",
+  "digital.html|id:tab3d",
+  "digital.html|id:tabIde"
+ ]
+}

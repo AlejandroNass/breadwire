@@ -1,0 +1,15 @@
+{
+ "sonda": "t-scope",
+ "fecha": "2026-10-31",
+ "claves": [
+  "digital.html|data:data-ctx=0",
+  "digital.html|data:data-sc=close",
+  "digital.html|data:data-sc=csv",
+  "digital.html|data:data-sc=fold",
+  "digital.html|id:btnStep",
+  "digital.html|id:tab2d",
+  "digital.html|txt:a:",
+  "digital.html|txt:header:Osciloscopio digital1 y 0 · sin tensione",
+  "digital.html|txt:span:"
+ ]
+}

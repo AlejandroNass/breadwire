@@ -1,0 +1,11 @@
+{
+ "sonda": "t-splitter",
+ "fecha": "2026-10-31",
+ "claves": [
+  "digital.html|data:data-lib=splitter,data-dragKind=lib,data-dragId=splitter,data-search=divisor de bus divisor de bus splitter",
+  "digital.html|data:data-split=w,data-splitI=0",
+  "digital.html|data:data-splitAdd=1",
+  "digital.html|data:data-splitDel=0",
+  "digital.html|id:tabSch"
+ ]
+}

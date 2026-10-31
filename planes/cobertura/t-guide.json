@@ -1,0 +1,14 @@
+{
+ "sonda": "t-guide",
+ "fecha": "2026-10-31",
+ "claves": [
+  "digital.html|data:data-guide=close",
+  "digital.html|data:data-guide=next",
+  "digital.html|data:data-guide=step:0",
+  "digital.html|data:data-guide=step:1",
+  "digital.html|data:data-guide=step:9",
+  "digital.html|id:btnGuide2d",
+  "digital.html|id:tab2d",
+  "digital.html|id:tab3d"
+ ]
+}

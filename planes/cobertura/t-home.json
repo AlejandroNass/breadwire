@@ -1,0 +1,11 @@
+{
+ "sonda": "t-home",
+ "fecha": "2026-10-31",
+ "claves": [
+  "home.html|data:data-mode=templates",
+  "home.html|id:btnPlay",
+  "home.html|id:btnTemplates",
+  "home.html|id:btnTemplatesMain",
+  "home.html|id:lndTry"
+ ]
+}

@@ -1,0 +1,14 @@
+{
+ "sonda": "t-mute-parts",
+ "fecha": "2026-10-31",
+ "claves": [
+  "digital.html|data:data-add=in,data-name=A",
+  "digital.html|data:data-lib=buzzer,data-dragKind=lib,data-dragId=buzzer,data-search=buzzer zumbador buzzer",
+  "digital.html|data:data-lib=matrix,data-dragKind=lib,data-dragId=matrix,data-search=dot matrix matriz de puntos matrix",
+  "digital.html|data:data-lib=twopinled,data-dragKind=lib,data-dragId=twopinled,data-search=two-pin led led de dos patas twopinled",
+  "digital.html|data:data-schInput=A,data-val=0",
+  "digital.html|data:data-schInput=A,data-val=1",
+  "digital.html|id:btnSound",
+  "digital.html|id:tabSch"
+ ]
+}

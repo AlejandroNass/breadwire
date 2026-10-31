@@ -1,0 +1,12 @@
+{
+ "sonda": "t-lcd",
+ "fecha": "2026-10-31",
+ "claves": [
+  "digital.html|data:data-add=lcd,data-dragKind=part,data-dragId=lcd",
+  "digital.html|data:data-ide=upload",
+  "digital.html|id:btnAddUno",
+  "digital.html|id:tab2d",
+  "digital.html|id:tab3d",
+  "digital.html|id:tabIde"
+ ]
+}

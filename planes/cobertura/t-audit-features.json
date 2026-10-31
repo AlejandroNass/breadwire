@@ -1,0 +1,28 @@
+{
+ "sonda": "t-audit-features",
+ "fecha": "2026-10-31",
+ "claves": [
+  "digital.html|data:data-lib=oscilloscope,data-dragKind=lib,data-dragId=oscilloscope,data-search=digital oscilloscope osciloscopio digital oscilloscope",
+  "digital.html|id:btnAddLedBank",
+  "digital.html|id:btnAddSw3",
+  "digital.html|id:btnAddSwBank",
+  "digital.html|id:btnCsv",
+  "digital.html|id:btnDup2d",
+  "digital.html|id:btnFit3",
+  "digital.html|id:btnRedo",
+  "digital.html|id:btnRot2d",
+  "digital.html|id:btnSchPdf",
+  "digital.html|id:btnSchPng",
+  "digital.html|id:btnSchSvg",
+  "digital.html|id:btnStep",
+  "digital.html|id:btnSubSave",
+  "digital.html|id:btnUndo",
+  "digital.html|id:btnZoom3d",
+  "digital.html|id:tab2d",
+  "digital.html|id:tab3d",
+  "digital.html|id:tabSch",
+  "digital.html|id:tabTable",
+  "digital.html|id:threeD",
+  "digital.html|txt:a:"
+ ]
+}

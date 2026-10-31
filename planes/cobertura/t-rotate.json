@@ -1,0 +1,11 @@
+{
+ "sonda": "t-rotate",
+ "fecha": "2026-10-31",
+ "claves": [
+  "digital.html|data:data-add=gate,data-type=and,data-search=and and",
+  "digital.html|id:btnFlipHSch",
+  "digital.html|id:btnRotSch",
+  "digital.html|id:tabSch",
+  "digital.html|txt:path:"
+ ]
+}

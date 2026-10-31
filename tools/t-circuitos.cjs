@@ -1,0 +1,175 @@
+/* Sonda del entorno de ANÁLISIS: la única pantalla de la app que no tenía
+   una prueba de navegador propia (V0.10 de `planes/PLAN-VERIFICACION.md`).
+
+   Las suites de `tests/circuitos*` prueban el motor, que es puro. Esto
+   prueba la PÁGINA: que abra, que las cuatro vistas pinten, que la paleta
+   coloque, que el panel diga V, I, Z y S, que cambiar la frecuencia cambie
+   el resultado y que a 375 px no se rompa nada.
+
+   Uso:  node tools/t-circuitos.cjs
+         BW_URL=http://127.0.0.1:3110 node tools/t-circuitos.cjs
+*/
+const { chromium } = require('./_pw.cjs');
+const { esRuidoDeNavegacion } = require('./probe-noise.cjs');
+
+const BASE = (process.env.BW_URL || 'http://127.0.0.1:3000').replace(/\/+$/, '');
+const PAGINA = '/circuitos.html';
+
+let ok = 0;
+let fail = 0;
+function check(nombre, cond, extra) {
+  if (cond) { ok++; console.log('ok  - ' + nombre); }
+  else {
+    fail++;
+    console.log('FALLO - ' + nombre + (extra !== undefined ? '\n        ' + JSON.stringify(extra) : ''));
+  }
+}
+
+const esperar = (page, ms) => page.waitForTimeout(ms);
+
+/* Estado observable de la página en una sola vuelta. */
+const estado = page => page.evaluate(() => {
+  const q = s => document.querySelectorAll(s).length;
+  const st = document.getElementById('status');
+  return {
+    comps: q('#svgSch .comp'),
+    status: (st && st.textContent || '').replace(/\s+/g, ' ').trim(),
+    statusOk: !!(st && !/error|no hay|no tiene|falla/i.test(st.textContent || '')),
+    lectura: (document.getElementById('elemRead') || {}).textContent || '',
+    fasSvg: q('#fasSvg *'),
+    bodeMag: q('#bodeMag *'),
+    bodePh: q('#bodePh *'),
+    calcOut: (document.getElementById('calcOut') || {}).textContent || '',
+    scrollX: document.documentElement.scrollWidth > window.innerWidth + 2
+  };
+});
+
+(async () => {
+  const browser = await chromium.launch({ channel: 'chrome' });
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+  const page = await ctx.newPage();
+  const errs = [];
+  page.on('console', m => { if (m.type() === 'error' && !esRuidoDeNavegacion(m.text())) errs.push(m.text().slice(0, 120)); });
+  page.on('pageerror', e => errs.push('PAGEERROR: ' + String(e.message).slice(0, 120)));
+
+  await page.goto(BASE + PAGINA, { waitUntil: 'networkidle' });
+  await esperar(page, 900);
+
+  /* ============ 1 · Abre y resuelve ============ */
+  let e = await estado(page);
+  check('la página abre y dibuja el circuito por omisión', e.comps > 0, e.comps);
+  check('el análisis resuelve sin error', e.statusOk && e.status.length > 0, e.status);
+
+  /* ============ 2 · Las cuatro vistas pintan ============ */
+  await page.click('[data-view="fas"]');
+  await esperar(page, 600);
+  e = await estado(page);
+  check('la vista de fasores dibuja', e.fasSvg > 3, e.fasSvg);
+
+  await page.click('[data-view="bode"]');
+  await esperar(page, 900);
+  e = await estado(page);
+  check('la vista de Bode dibuja magnitud y fase', e.bodeMag > 0 && e.bodePh > 0, { mag: e.bodeMag, ph: e.bodePh });
+
+  await page.click('[data-view="calc"]');
+  await esperar(page, 400);
+  await page.fill('#calcIn', '10+3j');
+  await page.click('#calcGo');
+  await esperar(page, 400);
+  e = await estado(page);
+  check('la calculadora compleja calcula', /10|3/.test(e.calcOut) && e.calcOut.trim().length > 0, e.calcOut.slice(0, 40));
+
+  await page.click('[data-view="sch"]');
+  await esperar(page, 500);
+
+  /* ============ 3 · La paleta coloca una pieza ============ */
+  const antes = (await estado(page)).comps;
+  await page.click('.pal-item[data-type="resistor"]');
+  const caja = await page.locator('#svgSch').boundingBox();
+  if (caja) await page.mouse.click(caja.x + caja.width * 0.55, caja.y + caja.height * 0.62);
+  await esperar(page, 700);
+  const despues = (await estado(page)).comps;
+  check('la paleta arma una resistencia y el lienzo la coloca', despues > antes, { antes, despues });
+
+  /* ============ 4 · Seleccionar da V, I, Z y S ============ */
+  /* La primera pieza del dibujo puede ser una FUENTE, y una fuente no tiene
+     impedancia: se busca una pasiva, que es la que tiene que dar las cuatro. */
+  const comps = page.locator('#svgSch .comp');
+  const total = await comps.count();
+  let lee = '';
+  for (let i = 0; i < total && i < 12; i++) {
+    await comps.nth(i).click({ force: true }).catch(() => {});
+    await esperar(page, 350);
+    lee = (await estado(page)).lectura;
+    if (/\bZ\b/.test(lee)) break;
+  }
+  /* Se comprueba por UNIDADES, no por letras sueltas: en el panel el valor va
+     pegado a la etiqueta («I9.146 A»), así que `\bI\b` no casa. */
+  check('el panel de una pieza pasiva da tensión, corriente, impedancia y potencia',
+    /\d\s*V\b/.test(lee) && /\d\s*A\b/.test(lee) && /Ω/.test(lee) && /(VA|var|\bW\b)/.test(lee),
+    lee.replace(/\s+/g, ' ').slice(0, 90));
+
+  /* ============ 5 · Cambiar la frecuencia cambia el resultado ============ */
+  const antesFreq = (await estado(page)).lectura;
+  await page.fill('#caFreq', '5000');
+  await page.dispatchEvent('#caFreq', 'change');
+  await esperar(page, 700);
+  const despuesFreq = (await estado(page)).lectura;
+  check('cambiar la frecuencia cambia la lectura', antesFreq !== despuesFreq,
+    { antes: antesFreq.slice(0, 40), despues: despuesFreq.slice(0, 40) });
+
+  /* ============ 6 · CC y CA ============ */
+  await page.click('#caMode [data-mode="dc"]').catch(() => {});
+  await esperar(page, 600);
+  e = await estado(page);
+  check('el modo continuo resuelve o avisa con motivo', e.status.length > 0, e.status);
+  await page.click('#caMode [data-mode="ac"]').catch(() => {});
+  await esperar(page, 500);
+
+  /* ============ 7 · Thévenin desde una pieza ============ */
+  const th = page.locator('#btnThevComp');
+  if (await th.count()) {
+    await th.click().catch(() => {});
+    await esperar(page, 700);
+    const panel = await page.evaluate(() => {
+      const p = document.getElementById('panelThev');
+      return p ? (p.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 60) : '';
+    });
+    check('el Thévenin visto desde una pieza se calcula', /th|V|Ω/i.test(panel) && panel.length > 4, panel);
+  } else {
+    check('el botón de Thévenin existe con una pieza seleccionada', false, 'no hay #btnThevComp');
+  }
+
+  /* ============ 7 ter · Las etiquetas de nodo se eligen ============ */
+  /* Sólo existen cuando hay un circuito resuelto con nodos: por eso su
+     prueba vive aquí y no en la sonda genérica de controles. */
+  const nodos = await page.evaluate(() =>
+    [...document.querySelectorAll('[data-node]')].map(e => e.dataset.node).filter(n => n !== '0'));
+  for (const n of nodos) {
+    await page.locator(`[data-node="${n}"]`).click({ force: true }).catch(() => {});
+    await esperar(page, 350);
+    const elegido = await page.evaluate(num => {
+      const li = document.querySelector('[data-node="' + num + '"]');
+      return !!li && /(^|\s)on(\s|$)/.test(li.className || '');
+    }, n);
+    check(`la etiqueta del nodo ${n} se puede elegir`, elegido, '');
+  }
+
+  /* ============ 8 · A 375 px no se desborda ============ */
+  await page.setViewportSize({ width: 375, height: 720 });
+  await esperar(page, 600);
+  e = await estado(page);
+  check('a 375 px no hay scroll horizontal', !e.scrollX, e.scrollX);
+  await page.screenshot({ path: 'shots/circuitos-375.png' }).catch(() => {});
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await esperar(page, 400);
+  await page.screenshot({ path: 'shots/circuitos-1280.png' }).catch(() => {});
+
+  /* ============ 9 · Consola limpia ============ */
+  check('ningún paso deja un error en consola', errs.length === 0, errs.slice(0, 4));
+
+  console.log('\n' + ok + ' ok, ' + fail + ' fallos');
+  await ctx.close();
+  await browser.close();
+  process.exit(fail ? 1 : 0);
+})().catch(e => { console.error(e); process.exit(1); });

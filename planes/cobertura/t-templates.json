@@ -1,0 +1,19 @@
+{
+ "sonda": "t-templates",
+ "fecha": "2026-10-31",
+ "claves": [
+  "home.html|data:data-env=all",
+  "home.html|data:data-env=circuitos",
+  "home.html|data:data-env=digital",
+  "home.html|data:data-env=simulador",
+  "home.html|data:data-env=traductor",
+  "home.html|data:data-level=advanced",
+  "home.html|data:data-level=all",
+  "home.html|data:data-mode=templates",
+  "home.html|data:data-open=18",
+  "home.html|data:data-open=3",
+  "home.html|id:btnPlay",
+  "home.html|id:btnTemplates",
+  "home.html|id:btnTemplatesMain"
+ ]
+}

@@ -1,0 +1,14 @@
+{
+ "sonda": "t-barra",
+ "fecha": "2026-10-31",
+ "claves": [
+  "protoboard.html|data:data-vr=1,data-vc=1",
+  "protoboard.html|id:btnLockBoard",
+  "protoboard.html|id:editBtn",
+  "protoboard.html|id:sizeBtn",
+  "protoboard3d.html|data:data-vr=1,data-vc=1",
+  "protoboard3d.html|id:btnLock3d",
+  "protoboard3d.html|id:editBtn",
+  "protoboard3d.html|id:sizeBtn"
+ ]
+}

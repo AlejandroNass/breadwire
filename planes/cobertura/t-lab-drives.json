@@ -1,0 +1,15 @@
+{
+ "sonda": "t-lab-drives",
+ "fecha": "2026-10-31",
+ "claves": [
+  "digital.html|id:btnAddChip",
+  "digital.html|id:btnAddLed",
+  "digital.html|id:btnAddSw",
+  "digital.html|id:btnLabDrives",
+  "digital.html|id:btnNewSheet",
+  "digital.html|id:chipSel",
+  "digital.html|id:tab2d",
+  "digital.html|id:tabSch",
+  "digital.html|id:tabTable"
+ ]
+}

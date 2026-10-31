@@ -6,6 +6,19 @@ Fecha: **29 de octubre de 2026** · Versión **1.0.0-beta.5** · copia de trabaj
 
 > **30 oct**: el plan es ahora el **plan definitivo de verificación** (`planes/PLAN.md`, fases F0–F9, que WorkBuddy ejecuta solo). Los números de tarea antiguos que cita este documento (`PLAN 0.1`, `2.3`, `D-9`…) son del plan archivado en `docs/historia/PLAN-hasta-2026-10-30.md`; su equivalencia está en el registro del plan nuevo.
 
+> **31 oct · la verificación deja de ser una lista y pasa a ser una prueba.**
+> Los **1 036 controles** de las 11 páginas tienen ya su sonda: **0 visibles sin
+> sonda**. No lo dice una opinión, lo dice un clic grabado — `tools/_pw.cjs`
+> anota lo que pulsa cada sonda en `planes/cobertura/`, y `cover-ui --declarar`
+> rellena el manifiesto con esa evidencia. Los 95 que ninguna sonda tocaba los
+> pulsa `tools/t-ui-vivo.cjs`, uno a uno, sobre página limpia.
+>
+> **Defecto encontrado y arreglado**: el panel de primeros pasos (`.bw-mis`)
+> estaba encima del widget de zoom; cuatro botones se veían y no se podían
+> pulsar. Ahora `bottom:92px` (`css/editor.css`) y `t-visual` en 16/16.
+> **Abierto**: a 375 px la regla móvil vuelve a tapar el widget entero; eso pide
+> decisión de diseño (V1.05), no otro `bottom`.
+
 **Qué es este documento**: lo que **hay** hoy, medido. Lo que **hay que hacer**
 está en un solo sitio, **`planes/PLAN.md`**, en orden. Los planes 00, 03, 04,
 06, 07 y 09, el resumen del 27, el reporte del 28 y la verificación del 26 se

@@ -1,0 +1,11 @@
+{
+ "sonda": "t-bus",
+ "fecha": "2026-10-31",
+ "claves": [
+  "digital.html|data:data-groupBus=1",
+  "digital.html|id:btnAddChip",
+  "digital.html|id:chipSel",
+  "digital.html|id:tab2d",
+  "digital.html|id:tab3d"
+ ]
+}

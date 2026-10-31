@@ -46,3 +46,6 @@ tests/fixtures/minipro-vectors.json
 # Biblioteca de consulta del dueño (11 GB, libros con derechos de autor):
 # se lee en local, nunca se versiona ni se publica.
 libros/
+
+# Cobertura de líneas: la genera tools/cover-lines.cjs y ocupa 30 MB.
+.cov/

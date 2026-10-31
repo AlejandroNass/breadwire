@@ -1,0 +1,11 @@
+{
+ "sonda": "t-brillo",
+ "fecha": "2026-10-31",
+ "claves": [
+  "simulador.html|data:data-field=value",
+  "simulador.html|data:data-id=c51b76uj",
+  "simulador.html|id:btnFlow",
+  "simulador.html|id:tab2d",
+  "simulador.html|id:tabSch"
+ ]
+}

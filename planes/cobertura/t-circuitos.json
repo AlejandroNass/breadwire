@@ -1,0 +1,22 @@
+{
+ "sonda": "t-circuitos",
+ "fecha": "2026-10-31",
+ "claves": [
+  "circuitos.html|data:data-mode=ac",
+  "circuitos.html|data:data-mode=dc",
+  "circuitos.html|data:data-node=1",
+  "circuitos.html|data:data-node=2",
+  "circuitos.html|data:data-node=3",
+  "circuitos.html|data:data-type=resistor",
+  "circuitos.html|data:data-view=bode",
+  "circuitos.html|data:data-view=calc",
+  "circuitos.html|data:data-view=fas",
+  "circuitos.html|data:data-view=sch",
+  "circuitos.html|id:btnThevComp",
+  "circuitos.html|id:caFreq",
+  "circuitos.html|id:calcGo",
+  "circuitos.html|id:calcIn",
+  "circuitos.html|txt:path:",
+  "circuitos.html|txt:rect:"
+ ]
+}

@@ -1,0 +1,20 @@
+{
+ "sonda": "t-555",
+ "fecha": "2026-10-31",
+ "claves": [
+  "simulador.html|data:data-field=r2,data-scale=1000",
+  "simulador.html|data:data-type=ground",
+  "simulador.html|data:data-type=ne555",
+  "simulador.html|data:data-type=resistor",
+  "simulador.html|id:btnClear",
+  "simulador.html|id:btnScope",
+  "simulador.html|id:btnSelect",
+  "simulador.html|id:btnSim",
+  "simulador.html|id:btnWire",
+  "simulador.html|id:tab2d",
+  "simulador.html|id:tab3d",
+  "simulador.html|txt:path:",
+  "simulador.html|txt:rect:",
+  "simulador.html|txt:text:555"
+ ]
+}

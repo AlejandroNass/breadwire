@@ -1,0 +1,9 @@
+{
+ "sonda": "t-bot",
+ "fecha": "2026-10-31",
+ "claves": [
+  "index.html|data:data-act=close",
+  "index.html|data:data-act=explain",
+  "index.html|txt:button:Aplicar al lienzo"
+ ]
+}

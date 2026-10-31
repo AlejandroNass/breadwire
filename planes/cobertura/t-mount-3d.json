@@ -1,0 +1,12 @@
+{
+ "sonda": "t-mount-3d",
+ "fecha": "2026-10-31",
+ "claves": [
+  "digital.html|id:btnGrid3",
+  "digital.html|id:btnProj3",
+  "digital.html|id:tab3d",
+  "digital.html|id:threeD",
+  "digital.html|id:view3Sel",
+  "digital.html|id:viewMode3Sel"
+ ]
+}

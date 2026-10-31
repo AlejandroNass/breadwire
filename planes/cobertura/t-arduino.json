@@ -1,0 +1,20 @@
+{
+ "sonda": "t-arduino",
+ "fecha": "2026-10-31",
+ "claves": [
+  "digital.html|data:data-ide=in",
+  "digital.html|data:data-ide=ino",
+  "digital.html|data:data-ide=upload",
+  "digital.html|data:data-ide=verify",
+  "digital.html|id:btnAddLed",
+  "digital.html|id:btnAddUno",
+  "digital.html|id:btnSaveFile",
+  "digital.html|id:cable3Sel",
+  "digital.html|id:ideExample",
+  "digital.html|id:tab2d",
+  "digital.html|id:tab3d",
+  "digital.html|id:tabIde",
+  "digital.html|txt:a:",
+  "digital.html|txt:button:Enviar"
+ ]
+}

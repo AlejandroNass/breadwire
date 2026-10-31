@@ -1,0 +1,9 @@
+{
+ "sonda": "t-clock",
+ "fecha": "2026-10-31",
+ "claves": [
+  "digital.html|id:btnAddSw",
+  "digital.html|id:tab2d",
+  "digital.html|txt:select:0,5 Hz 1 Hz 2 Hz 5 Hz 10 Hz"
+ ]
+}

@@ -1,0 +1,14 @@
+{
+ "sonda": "t-versions",
+ "fecha": "2026-10-31",
+ "claves": [
+  "digital.html|data:data-act=back",
+  "digital.html|data:data-act=del",
+  "digital.html|id:btnAddUno",
+  "digital.html|id:tab2d",
+  "digital.html|id:themeGear",
+  "digital.html|txt:button:Guardar versión",
+  "digital.html|txt:button:Versiones▾",
+  "home.html|id:themeGear"
+ ]
+}

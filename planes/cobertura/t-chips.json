@@ -1,0 +1,12 @@
+{
+ "sonda": "t-chips",
+ "fecha": "2026-10-31",
+ "claves": [
+  "digital.html|id:btnAddChip",
+  "digital.html|id:btnAddChipSch",
+  "digital.html|id:chipSel",
+  "digital.html|id:chipSelSch",
+  "digital.html|id:tab2d",
+  "digital.html|id:tabSch"
+ ]
+}

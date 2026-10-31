@@ -372,7 +372,11 @@ html .vbadge.bad{animation:bwBadgePulse 1.8s ease-in-out infinite}
    borde del que toca es el que lleva el acento.
    ============================================================ */
 .bw-mis{
-  position:fixed;left:18px;bottom:18px;z-index:70;width:268px;
+  /* `bottom:18px` lo ponía justo encima del widget de zoom, que vive en
+     `bottom:14px` y `left:14px` (css/theme.css): los cuatro botones de zoom
+     quedaban tapados y sin poder pulsarse mientras la tarjeta estaba abierta.
+     Se sube por encima del widget (32 px de alto + 14 de margen + aire). */
+  position:fixed;left:18px;bottom:92px;z-index:70;width:268px;
   padding:12px 14px 10px;border-radius:14px;
   background:var(--glass-3);backdrop-filter:blur(var(--blur-3));
   -webkit-backdrop-filter:blur(var(--blur-3));

@@ -1,0 +1,182 @@
+[
+  {
+    "fichero": "js/gate.js",
+    "regla": "catch-mudo",
+    "texto": "try { console.warn('[breadwire] la puerta no se marca: se deja pasar para no encerrar al visitante'); } catch (_) {}",
+    "motivo": "modo privado o cuota: el almacén del navegador puede lanzar y la app no debe romperse por eso"
+  },
+  {
+    "fichero": "js/help.js",
+    "regla": "catch-mudo",
+    "texto": "} catch (_) {}",
+    "motivo": "efecto sobre el DOM que no debe interrumpir el flujo que lo dispara"
+  },
+  {
+    "fichero": "js/help.js",
+    "regla": "catch-mudo",
+    "texto": "try { m.resetTutorial(); m.openTutorial(); } catch (_) {}",
+    "motivo": "efecto sobre el DOM que no debe interrumpir el flujo que lo dispara"
+  },
+  {
+    "fichero": "js/theme.js",
+    "regla": "catch-mudo",
+    "texto": "} catch (_) {}",
+    "motivo": "modo privado o cuota: el almacén del navegador puede lanzar y la app no debe romperse por eso"
+  },
+  {
+    "fichero": "js/theme.js",
+    "regla": "catch-mudo",
+    "texto": ".then(m => { try { m.initAccountMenu({ projectsPage: true }); } catch (_) {} })",
+    "motivo": "importación dinámica: si el módulo de la cuenta no carga, la portada sigue igual"
+  },
+  {
+    "fichero": "js/tutorial.js",
+    "regla": "catch-mudo",
+    "texto": "try { document.body.style.removeProperty('overflow'); } catch (_) {}",
+    "motivo": "efecto sobre el DOM que no debe interrumpir el flujo que lo dispara"
+  },
+  {
+    "fichero": "js/protoboard/configuration.js",
+    "regla": "catch-mudo",
+    "texto": "} catch (_) {}",
+    "motivo": "modo privado o cuota: el almacén del navegador puede lanzar y la app no debe romperse por eso"
+  },
+  {
+    "fichero": "js/protoboard/configuration.js",
+    "regla": "catch-mudo",
+    "texto": "} catch (_) {}",
+    "motivo": "efecto sobre el DOM que no debe interrumpir el flujo que lo dispara"
+  },
+  {
+    "fichero": "js/editor/persistence.js",
+    "regla": "catch-mudo",
+    "texto": "} catch (_) {}",
+    "motivo": "modo privado o cuota: el almacén del navegador puede lanzar y la app no debe romperse por eso"
+  },
+  {
+    "fichero": "js/editor/persistence.js",
+    "regla": "catch-mudo",
+    "texto": "} catch (_) {}",
+    "motivo": "modo privado o cuota: el almacén del navegador puede lanzar y la app no debe romperse por eso"
+  },
+  {
+    "fichero": "js/auth/account-data.js",
+    "regla": "catch-mudo",
+    "texto": "try { st.setItem(LANG_KEY, remote.lang); applied.push('lang'); } catch (_) {}",
+    "motivo": "modo privado o cuota: el almacén del navegador puede lanzar y la app no debe romperse por eso"
+  },
+  {
+    "fichero": "js/auth/account-data.js",
+    "regla": "catch-mudo",
+    "texto": "try { st.setItem(THEME_KEY, JSON.stringify(remote.theme)); applied.push('theme'); } catch (_) {}",
+    "motivo": "modo privado o cuota: el almacén del navegador puede lanzar y la app no debe romperse por eso"
+  },
+  {
+    "fichero": "js/auth/account-data.js",
+    "regla": "catch-mudo",
+    "texto": "setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 4000);",
+    "motivo": "API del navegador que lanza en algún caso (iframe, Safari, nodo sin medidas)"
+  },
+  {
+    "fichero": "js/auth/account-data.js",
+    "regla": "catch-mudo",
+    "texto": "} catch (_) {}",
+    "motivo": "modo privado o cuota: el almacén del navegador puede lanzar y la app no debe romperse por eso"
+  },
+  {
+    "fichero": "js/auth/account-menu.js",
+    "regla": "catch-mudo",
+    "texto": "onAdoptTheme: th => { try { setTheme(th); } catch (_) {} }",
+    "motivo": "callback de un suscriptor: un tema que no se puede aplicar no rompe el menú"
+  },
+  {
+    "fichero": "js/auth/autosave.js",
+    "regla": "catch-mudo",
+    "texto": "if (onState) { try { onState(state, text); } catch (_) {} }",
+    "motivo": "suscriptor o callback de terceros: si uno falla, los demás siguen"
+  },
+  {
+    "fichero": "js/auth/db-supabase.js",
+    "regla": "catch-mudo",
+    "texto": "} catch (_) {}",
+    "motivo": "sin sesión: se sigue y se responde 401, que es el error que espera el llamante"
+  },
+  {
+    "fichero": "js/auth/import-local.js",
+    "regla": "catch-mudo",
+    "texto": "} catch (_) {}",
+    "motivo": "efecto sobre el DOM que no debe interrumpir el flujo que lo dispara"
+  },
+  {
+    "fichero": "js/auth/session.js",
+    "regla": "catch-mudo",
+    "texto": "try { hist.replaceState(hist.state, '', clean); } catch (_) {}",
+    "motivo": "API del navegador que lanza en algún caso (iframe, Safari, nodo sin medidas)"
+  },
+  {
+    "fichero": "js/auth/session.js",
+    "regla": "catch-mudo",
+    "texto": "} catch (_) {}",
+    "motivo": "guardas del arranque de sesión: sin cliente, sin sesión o sin SDK la página abre igual"
+  },
+  {
+    "fichero": "js/auth/session.js",
+    "regla": "catch-mudo",
+    "texto": "try { cleanAuthUrl(); } catch (_) {}",
+    "motivo": "limpieza de la URL: si falla, el login ya está hecho y no se deshace por eso"
+  },
+  {
+    "fichero": "js/auth/session.js",
+    "regla": "catch-mudo",
+    "texto": "} catch (_) {}",
+    "motivo": "guardas del arranque de sesión: sin cliente, sin sesión o sin SDK la página abre igual"
+  },
+  {
+    "fichero": "condiciones.html",
+    "regla": "catch-mudo",
+    "texto": "try { mismo = !!document.referrer && new URL(document.referrer).origin === location.origin; } catch (_) {}",
+    "motivo": "URL construida con datos de fuera: puede no ser válida y no debe tumbar la página"
+  },
+  {
+    "fichero": "index.html",
+    "regla": "catch-mudo",
+    "texto": "} catch (_) {}",
+    "motivo": "redirección de arranque: si el navegador la bloquea, la página se queda donde está"
+  },
+  {
+    "fichero": "login.html",
+    "regla": "catch-mudo",
+    "texto": "} catch (_) {}",
+    "motivo": "modo privado o cuota: el almacén del navegador puede lanzar y la app no debe romperse por eso"
+  },
+  {
+    "fichero": "login.html",
+    "regla": "catch-mudo",
+    "texto": "try { raw = new URLSearchParams(location.search).get('next') || ''; } catch (_) {}",
+    "motivo": "URL construida con datos de fuera: puede no ser válida y no debe tumbar la página"
+  },
+  {
+    "fichero": "privacidad.html",
+    "regla": "catch-mudo",
+    "texto": "try { mismo = !!document.referrer && new URL(document.referrer).origin === location.origin; } catch (_) {}",
+    "motivo": "URL construida con datos de fuera: puede no ser válida y no debe tumbar la página"
+  },
+  {
+    "fichero": "protoboard3d.html",
+    "regla": "catch-mudo",
+    "texto": "try{ renderer.domElement.releasePointerCapture(e.pointerId); }catch(_){}",
+    "motivo": "API del DOM que lanza si el puntero no estaba capturado; soltarlo dos veces no es un fallo"
+  },
+  {
+    "fichero": "protoboard3d.html",
+    "regla": "catch-mudo",
+    "texto": "}));}catch(_){}",
+    "motivo": "modo privado o cuota: el almacén del navegador puede lanzar y la app no debe romperse por eso"
+  },
+  {
+    "fichero": "protoboard3d.html",
+    "regla": "catch-mudo",
+    "texto": "}catch(_){}",
+    "motivo": "restaurar las opciones guardadas de la vista 3D no debe romper el montaje si una falta"
+  }
+]
