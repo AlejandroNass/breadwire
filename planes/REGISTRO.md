@@ -10,12 +10,12 @@ Generado el 2026-10-31.
 
 | Inventario | Unidades | Implementado por |
 | --- | --- | --- |
-| I-1 Ficheros | 806 | `cover-report` + `cover-files` |
+| I-1 Ficheros | 807 | `cover-report` + `cover-files` |
 | I-2 Controles | 314 | `cover-ui` (hoy: sólo HTML) |
 | I-3 Piezas | 129 | `cover-parts` |
 | I-4 Plantillas | 4 | `cover-report` |
 | I-5 Suites | 116 | `cover-report` |
-| I-6 Sondas | 106 | `cover-report` |
+| I-6 Sondas | 107 | `cover-report` |
 | I-7 Cadenas | — | `cover-strings` (sin escribir) |
 
 ## I-1 · Ficheros
@@ -744,6 +744,7 @@ Generado el 2026-10-31.
 | `tools/t-dist-pages.cjs` | código | pendiente |  |  |
 | `tools/t-easiest.cjs` | código | pendiente |  |  |
 | `tools/t-edit2d.cjs` | código | pendiente |  |  |
+| `tools/t-erc-panel.cjs` | código | pendiente |  |  |
 | `tools/t-empty.cjs` | código | pendiente |  |  |
 | `tools/t-ficha.cjs` | código | pendiente |  |  |
 | `tools/t-file.cjs` | código | pendiente |  |  |
@@ -998,6 +999,7 @@ Generado el 2026-10-31.
 | `tools/t-dist-pages.cjs` | pendiente |  |  |
 | `tools/t-easiest.cjs` | pendiente |  |  |
 | `tools/t-edit2d.cjs` | pendiente |  |  |
+| `tools/t-erc-panel.cjs` | pendiente |  |  |
 | `tools/t-empty.cjs` | pendiente |  |  |
 | `tools/t-ficha.cjs` | pendiente |  |  |
 | `tools/t-file.cjs` | pendiente |  |  |
