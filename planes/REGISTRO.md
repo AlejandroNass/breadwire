@@ -10,11 +10,11 @@ Generado el 2026-10-31.
 
 | Inventario | Unidades | Implementado por |
 | --- | --- | --- |
-| I-1 Ficheros | 802 | `cover-report` + `cover-files` |
+| I-1 Ficheros | 805 | `cover-report` + `cover-files` |
 | I-2 Controles | 314 | `cover-ui` (hoy: sólo HTML) |
 | I-3 Piezas | 129 | `cover-parts` |
 | I-4 Plantillas | 4 | `cover-report` |
-| I-5 Suites | 114 | `cover-report` |
+| I-5 Suites | 115 | `cover-report` |
 | I-6 Sondas | 106 | `cover-report` |
 | I-7 Cadenas | — | `cover-strings` (sin escribir) |
 
@@ -528,6 +528,7 @@ Generado el 2026-10-31.
 | `tests/cloud.test.js` | código | pendiente |  |  |
 | `tests/community.test.js` | código | pendiente |  |  |
 | `tests/datasheet.test.js` | código | pendiente |  |  |
+| `tests/density.test.js` | código | pendiente |  |  |
 | `tests/design-erc.test.js` | código | pendiente |  |  |
 | `tests/design-i18n.test.js` | código | pendiente |  |  |
 | `tests/design.test.js` | código | pendiente |  |  |
@@ -542,6 +543,7 @@ Generado el 2026-10-31.
 | `tests/eeprom.test.js` | código | pendiente |  |  |
 | `tests/estado.test.js` | código | pendiente |  |  |
 | `tests/export.test.js` | código | pendiente |  |  |
+| `tests/fixtures/density-baseline-v9.json` | dato | pendiente |  |  |
 | `tests/fixtures/hojas/1n4007.json` | dato | pendiente |  |  |
 | `tests/fixtures/hojas/1n4148.json` | dato | pendiente |  |  |
 | `tests/fixtures/hojas/2n2222.json` | dato | pendiente |  |  |
@@ -680,6 +682,7 @@ Generado el 2026-10-31.
 | `tools/lint-allow.cjs` | código | pendiente |  |  |
 | `tools/lint-allow.json` | dato | pendiente |  |  |
 | `tools/lint-rules.cjs` | código | pendiente |  |  |
+| `tools/make-density-baseline.cjs` | código | pendiente |  |  |
 | `tools/make-icons.cjs` | código | pendiente |  |  |
 | `tools/make-translator-fixtures.cjs` | código | pendiente |  |  |
 | `tools/make-translator-golden.cjs` | código | pendiente |  |  |
@@ -864,6 +867,7 @@ Generado el 2026-10-31.
 | `tests/cloud.test.js` | pendiente |  |  |
 | `tests/community.test.js` | pendiente |  |  |
 | `tests/datasheet.test.js` | pendiente |  |  |
+| `tests/density.test.js` | pendiente |  |  |
 | `tests/design-erc.test.js` | pendiente |  |  |
 | `tests/design-i18n.test.js` | pendiente |  |  |
 | `tests/design.test.js` | pendiente |  |  |
