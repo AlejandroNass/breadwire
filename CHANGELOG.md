@@ -20,6 +20,12 @@ sonda** y anotado con la evidencia de ese clic. No es una lista de intenciones:
   (`.bw-mis`) estaba encima del widget de zoom: se veían y no respondían.
   Arreglado en `css/editor.css` (`bottom:92px`). A 375 px el caso sigue abierto:
   ahí la tarjeta tapa el widget entero y hay que decidir qué se pliega.
+- **Un solo juego de iconos.** `tools/t-icons.cjs` mira los 113 iconos de las
+  once páginas contra `docs/DISENO.md` §5: **cero sin nombre** (el criterio) y
+  **16 trazos fuera de juego**, todos corregidos —la tuerca y las flechas del
+  login a 2, las fichas de entorno a 1,75, el panel de diseño a 2,1, la onda del
+  zumbador a 1,6—. Quedan 24 notas declaradas: iconos rellenos y dibujos
+  pequeños de la paleta. `home.html` sin verificar: la portada está en obras.
 - **El texto cabe en los tres idiomas.** `tools/t-i18n.cjs` abre 66
   combinaciones (11 páginas × 2 anchos × 3 idiomas) y busca lo que no cabe en su
   caja: **22 cortes** en la primera pasada —11 en español, 7 en inglés, 4 en

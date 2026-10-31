@@ -681,7 +681,7 @@ html[lang="ja"] .pal-grid{grid-template-columns:minmax(0,1fr)}
 }
 .sim-status .snd svg{
   width:15px;height:15px;fill:none;stroke:currentColor;
-  stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;
+  stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;
 }
 .sim-status .snd .snd-box{fill:currentColor;stroke:none}
 .sim-status .snd .snd-cross{display:none}

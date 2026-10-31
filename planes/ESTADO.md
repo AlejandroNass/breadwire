@@ -95,6 +95,12 @@ Fecha: **29 de octubre de 2026** · Versión **1.0.0-beta.5** · copia de trabaj
 > inglés, 4 en japonés—, todos en la paleta del simulador y en las filas del análisis, con `nowrap` + puntos
 > suspensivos sobre una columna de 117 px. Ahora la fila crece y el texto se lee entero: **0 cortes**. El auditor
 > comprueba además que el idioma cambia el texto, para no medir tres veces la misma página.
+>
+> **31 oct · V1.15: un solo juego de iconos.** `tools/t-icons.cjs` mira los **113 iconos** de las once páginas contra
+> lo que pide `docs/DISENO.md` §5. **Cero sin nombre desde el principio** —el criterio— y **16 trazos fuera de
+> juego**, todos corregidos: la tuerca y las flechas del login a 2, las fichas de entorno a 1,75, el panel de
+> diseño a 2,1 y la onda del zumbador a 1,6. Quedan **24 notas declaradas** (iconos rellenos y dibujos pequeños de
+> la paleta, que no son del juego). `home.html` va **sin verificar**: la portada está en obras.
 
 **Qué es este documento**: lo que **hay** hoy, medido. Lo que **hay que hacer**
 está en un solo sitio, **`planes/PLAN.md`**, en orden. Los planes 00, 03, 04,
