@@ -10,11 +10,11 @@ Generado el 2026-10-31.
 
 | Inventario | Unidades | Implementado por |
 | --- | --- | --- |
-| I-1 Ficheros | 799 | `cover-report` + `cover-files` |
+| I-1 Ficheros | 800 | `cover-report` + `cover-files` |
 | I-2 Controles | 314 | `cover-ui` (hoy: sólo HTML) |
 | I-3 Piezas | 129 | `cover-parts` |
 | I-4 Plantillas | 4 | `cover-report` |
-| I-5 Suites | 111 | `cover-report` |
+| I-5 Suites | 112 | `cover-report` |
 | I-6 Sondas | 106 | `cover-report` |
 | I-7 Cadenas | — | `cover-strings` (sin escribir) |
 
@@ -536,6 +536,7 @@ Generado el 2026-10-31.
 | `tests/digital-netlist.test.js` | código | pendiente |  |  |
 | `tests/digital-schematic.test.js` | código | pendiente |  |  |
 | `tests/digital.test.js` | código | pendiente |  |  |
+| `tests/edge.test.js` | código | pendiente |  |  |
 | `tests/eeprom.test.js` | código | pendiente |  |  |
 | `tests/estado.test.js` | código | pendiente |  |  |
 | `tests/export.test.js` | código | pendiente |  |  |
@@ -869,6 +870,7 @@ Generado el 2026-10-31.
 | `tests/digital-netlist.test.js` | pendiente |  |  |
 | `tests/digital-schematic.test.js` | pendiente |  |  |
 | `tests/digital.test.js` | pendiente |  |  |
+| `tests/edge.test.js` | pendiente |  |  |
 | `tests/eeprom.test.js` | pendiente |  |  |
 | `tests/estado.test.js` | pendiente |  |  |
 | `tests/export.test.js` | pendiente |  |  |
@@ -1315,7 +1317,7 @@ no leyendo el HTML: la mitad los crea el JavaScript.
 | home.html | `id:lndSecGo` | Empezar | no | **pendiente** |
 | home.html | `id:btnPlay` | Empezar | sí | t-buttons |
 | home.html | `id:lndTry` | Probar con un ejemplo | sí | t-home |
-| home.html | `id:lndMascot` | 01 11 ×× −− ~~ !! zzZ ♪♫♪ f = 1/2πRC 9.0 | sí | t-buttons |
+| home.html | `id:lndMascot` | 01 11 ×× −− ~~ !! zzZ ♪♫♪ V = I·R 9.00 1 | sí | t-buttons |
 | home.html | `id:lndTab-traductor` | Traductor | sí | t-buttons |
 | home.html | `id:lndTab-digital` | Digital | sí | t-buttons |
 | home.html | `id:lndTab-simulador` | Simulador | sí | t-buttons |
