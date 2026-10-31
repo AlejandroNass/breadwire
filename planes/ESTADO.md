@@ -54,6 +54,12 @@ Fecha: **29 de octubre de 2026** · Versión **1.0.0-beta.5** · copia de trabaj
 > elementos: el `--on-accent` ahora elige entre cuatro tintas la que más contrasta; la tinta del acento se
 > aclara en los temas oscuros (antes no se tocaba y el rojo de `japón` daba 2,6:1); el techo de luminancia de
 > los claros baja de 0,16 a 0,11; y cuatro tokens de estado se oscurecen lo justo.
+>
+> **31 oct · V1.09 en parcial, y se dice.** `tools/audit-focus.cjs` recorre las once páginas con Tab de verdad y mide
+> alcance, trampas, orden y señal de foco. **No entra en la puerta porque está en rojo**: encontró 2 botones del tour
+> de la portada que no se alcanzan, 8 saltos de orden entre contenedores y `#caFreq` sin señal de foco propia. Lo que
+> sí quedó comprobado: **no hay trampas** (el recorrido siempre avanza) y **Escape cierra la tuerca** devolviendo el
+> foco. Arreglarlo pide mover marcado, y eso no se hace a la carrera.
 
 **Qué es este documento**: lo que **hay** hoy, medido. Lo que **hay que hacer**
 está en un solo sitio, **`planes/PLAN.md`**, en orden. Los planes 00, 03, 04,

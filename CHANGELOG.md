@@ -20,6 +20,11 @@ sonda** y anotado con la evidencia de ese clic. No es una lista de intenciones:
   (`.bw-mis`) estaba encima del widget de zoom: se veían y no respondían.
   Arreglado en `css/editor.css` (`bottom:92px`). A 375 px el caso sigue abierto:
   ahí la tarjeta tapa el widget entero y hay que decidir qué se pliega.
+- **Auditoría de foco** (`tools/audit-focus.cjs`): recorre las once páginas
+  con Tab de verdad y mide alcance, trampas, orden y señal de foco. Todavía
+  **no pasa**: 2 botones del tour de la portada que no se alcanzan, 8 saltos de
+  orden entre contenedores y `#caFreq` sin señal de foco. Sí comprobado: no hay
+  trampas y Escape cierra la tuerca devolviendo el foco.
 - **Contraste AA en los catorce temas.** `tools/audit-contrast.cjs` mide todo
   el texto que se pinta en los 14 `data-theme` × 11 páginas: de **281 fallos a
   0**, con 84 cajas declaradas como hueco (texto recortado con degradado o
