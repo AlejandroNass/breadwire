@@ -158,6 +158,11 @@ Fecha: **29 de octubre de 2026** · Versión **1.0.0-beta.5** · copia de trabaj
 > Queda **sin verificar** «ningún cable que cruce una pieza»: pide la geometría del cuerpo, que se calcula al dibujar y no
 > está en la traducción.
 
+> **31 oct · V2.08 verificada: el golden ya estaba, y funciona.** 60 casos congelados (4 circuitos × 5 placas × opciones) y la
+> comprobación de que están los 60 y salen **bit a bit** igual. Lo que faltaba era **probar la alarma**: cambiando `step` de la
+> resistencia de 4 a 3, el golden se pone en rojo y dice cuál y qué se movió —«phaseMeter 2x2 0.95 — puentes 54 → 57 · longitud
+> 615 → 765»—. Un golden que no se prueba nunca no se sabe si vigila.
+
 **Qué es este documento**: lo que **hay** hoy, medido. Lo que **hay que hacer**
 está en un solo sitio, **`planes/PLAN.md`**, en orden. Los planes 00, 03, 04,
 06, 07 y 09, el resumen del 27, el reporte del 28 y la verificación del 26 se

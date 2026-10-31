@@ -5,6 +5,15 @@ detallado —qué hace cada entorno, qué está probado, qué falta y qué está
 roto— está en **`planes/ESTADO.md`**; cómo funciona por dentro, en
 `docs/PROYECTO.md`; las reglas para tocar el código, en `AGENTS.md`.
 
+## 31 de octubre de 2026 · V2.08: el golden vigila de verdad
+
+Los 60 casos congelados (cuatro circuitos × cinco disposiciones de placa × las
+opciones de la app) ya estaban. Lo que faltaba era **probar la alarma**:
+cambiando `step` de la resistencia de 4 a 3, el golden se pone en rojo y el
+mensaje dice cuál y qué se movió —«phaseMeter 2x2 0.95 — puentes 54 → 57 ·
+longitud 615 → 765»—. Un golden que nunca se ha visto fallar no se sabe si
+vigila.
+
 ## 31 de octubre de 2026 · V2.07: las invariantes del montaje
 
 `tests/invariants.test.js` traduce cuatro circuitos de formas distintas y mira
