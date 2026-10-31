@@ -10,7 +10,7 @@ Generado el 2026-10-31.
 
 | Inventario | Unidades | Implementado por |
 | --- | --- | --- |
-| I-1 Ficheros | 764 | `cover-report` + `cover-files` |
+| I-1 Ficheros | 765 | `cover-report` + `cover-files` |
 | I-2 Controles | 314 | `cover-ui` (hoy: sólo HTML) |
 | I-3 Piezas | 129 | `cover-parts` |
 | I-4 Plantillas | 4 | `cover-report` |
@@ -624,6 +624,7 @@ Generado el 2026-10-31.
 | `tools/audit-dist.cjs` | código | pendiente |  |  |
 | `tools/audit-integrity.cjs` | código | pendiente |  |  |
 | `tools/audit-pages.cjs` | código | pendiente |  |  |
+| `tools/audit-style.cjs` | código | pendiente |  |  |
 | `tools/audit-symbols.mjs` | código | pendiente |  |  |
 | `tools/bot-catalog.mjs` | código | pendiente |  |  |
 | `tools/bot-eval.mjs` | código | pendiente |  |  |
@@ -2309,7 +2310,7 @@ Cada fila es una cadena que se ve; las columnas dicen qué le falta.
 | home.html | Diseña, simula y monta circuitos en el navegador. | sí | sí | sí | sí |
 | home.html | Cuatro entornos en una sola web para el esquema, la lógica digital, la simulación y el análisis en alterna. | sí | sí | sí | sí |
 | home.html | Probar con un ejemplo | sí | sí | sí | sí |
-| home.html | V = I·R | **no** | **no** | — | sí |
+| home.html | Z = R + jX | sí | sí | **no** | sí |
 | home.html | AI | **no** | **no** | — | sí |
 | home.html | Traductor | sí | sí | sí | sí |
 | home.html | Digital | sí | sí | **no** | sí |
