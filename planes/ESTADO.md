@@ -17,7 +17,7 @@ Fecha: **29 de octubre de 2026** · Versión **1.0.0-beta.5** · copia de trabaj
 > estaba encima del widget de zoom; cuatro botones se veían y no se podían
 > pulsar. Ahora `bottom:92px` (`css/editor.css`) y `t-visual` en 16/16.
 > **Abierto**: a 375 px la regla móvil vuelve a tapar el widget entero; eso pide
-> decisión de diseño (V1.05), no otro `bottom`.
+> decisión de diseño (V1.07, desbordes), no otro `bottom`.
 >
 > **31 oct · V1.03: los cinco botones apagados dicen por qué.** No eran un fallo de estilo: `login.html`
 > se apaga porque no hay nube configurada y el IDE porque no hay ningún Arduino en la placa. Ahora cada uno

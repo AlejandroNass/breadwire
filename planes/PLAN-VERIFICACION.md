@@ -656,7 +656,7 @@ referencia visual de `digital` regenerada y `t-visual` en 16/16.
 (`.bw-mis{left:10px;right:10px;bottom:10px;width:auto}`) vuelve a tapar el widget
 **entero**. Ahí no vale subir la tarjeta —a 375 se comería el lienzo—: hay que
 decidir si en móvil el zoom se queda (y la tarjeta se hace más baja), se pliega,
-o desaparece porque se pellizca. Es una decisión de diseño y va a V1.05, no un
+o desaparece porque se pellizca. Es una decisión de diseño y va a V1.07 (desbordes), no un
 `bottom` más.
 
 **Puerta de la fase 0**: los siete inventarios existen y corren; `lint-rules` en
