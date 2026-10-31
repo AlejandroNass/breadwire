@@ -181,6 +181,10 @@ Fecha: **29 de octubre de 2026** · Versión **1.0.0-beta.5** · copia de trabaj
 > el que no. Quedan diez reglas sin probar, listadas en la salida.
 > **V2.05 (3D contra la hoja) va sin verificar**: pide milímetros ±0,2 del plano mecánico del PDF, el mismo muro que V2.04.
 
+> **31 oct · V2.11 cerrada: el traductor es determinista, y se prueba.** 100 esquemas × 2 ejecuciones, **201 comprobaciones**, byte a
+> byte. La tercera ejecución va **después de traducir otro circuito en medio**, que es donde se ven las fugas de estado. Los esquemas salen de un
+> **generador con semilla**, así que un fallo se puede reproducir, y se comprueba que **los 100 montan algo**: comparar dos vacíos no prueba nada.
+
 **Qué es este documento**: lo que **hay** hoy, medido. Lo que **hay que hacer**
 está en un solo sitio, **`planes/PLAN.md`**, en orden. Los planes 00, 03, 04,
 06, 07 y 09, el resumen del 27, el reporte del 28 y la verificación del 26 se

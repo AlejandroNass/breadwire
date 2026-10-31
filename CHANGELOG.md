@@ -5,6 +5,14 @@ detallado —qué hace cada entorno, qué está probado, qué falta y qué está
 roto— está en **`planes/ESTADO.md`**; cómo funciona por dentro, en
 `docs/PROYECTO.md`; las reglas para tocar el código, en `AGENTS.md`.
 
+## 31 de octubre de 2026 · V2.11: el traductor es determinista
+
+100 esquemas × 2 ejecuciones, 201 comprobaciones, byte a byte. La tercera
+ejecución va **después de traducir otro circuito en medio**, que es donde se ven
+las fugas de estado entre llamadas. Los esquemas salen de un generador con
+semilla —un fallo se puede reproducir— y se comprueba que **los 100 montan
+algo**: comparar dos vacíos habría sido un aprobado que no prueba nada.
+
 ## 31 de octubre de 2026 · V2.06: la revisión eléctrica, con caso bueno y malo
 
 `js/design/erc.js` sabía diecisiete reglas, pero su cabecera prometía «prueba
