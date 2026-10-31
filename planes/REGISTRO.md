@@ -10,7 +10,7 @@ Generado el 2026-10-31.
 
 | Inventario | Unidades | Implementado por |
 | --- | --- | --- |
-| I-1 Ficheros | 767 | `cover-report` + `cover-files` |
+| I-1 Ficheros | 769 | `cover-report` + `cover-files` |
 | I-2 Controles | 314 | `cover-ui` (hoy: sólo HTML) |
 | I-3 Piezas | 129 | `cover-parts` |
 | I-4 Plantillas | 4 | `cover-report` |
@@ -617,11 +617,13 @@ Generado el 2026-10-31.
 | `tests/wire-via.test.js` | código | pendiente |  |  |
 | `tests/wokwi.test.js` | código | pendiente |  |  |
 | `tests/ws2812.test.js` | código | pendiente |  |  |
+| `tools/_a11y.cjs` | código | pendiente |  |  |
 | `tools/_golden-cases.cjs` | código | pendiente |  |  |
 | `tools/_pw.cjs` | código | pendiente |  |  |
 | `tools/asset-version.cjs` | código | pendiente |  |  |
 | `tools/audit-align.cjs` | código | pendiente |  |  |
 | `tools/audit-catalog.cjs` | código | pendiente |  |  |
+| `tools/audit-contrast.cjs` | código | pendiente |  |  |
 | `tools/audit-dist.cjs` | código | pendiente |  |  |
 | `tools/audit-integrity.cjs` | código | pendiente |  |  |
 | `tools/audit-pages.cjs` | código | pendiente |  |  |
@@ -1026,7 +1028,7 @@ no declara un «esperado» (V6.03).
 | `mayoria-3.breadwire.json` | Detector de mayoría de 3 | tabla | 0 | 0 | abre |
 | `bcd-7seg.breadwire.json` | BCD a 7 segmentos | tabla | 0 | 0 | abre |
 | `index.html?ejemplo=led&ir=3d` | LED con resistencia | tabla | 1 | 0 | abre |
-| `index.html?ejemplo=divisor&ir=2d` | Divisor de tensión | tabla | 3 | 1 | **falla**: Transition was aborted because of invalid state. ViewTransition opt-in disabled |
+| `index.html?ejemplo=divisor&ir=2d` | Divisor de tensión | tabla | 3 | 0 | abre |
 | `simulador.html?ejemplo=led` | Corriente en un LED | tabla | 5 | 0 | abre |
 | `simulador.html?ejemplo=divider` | Divisor de tensión con el polímetro | tabla | 5 | 0 | abre |
 | `simulador.html?ejemplo=parallel` | Dos LED en paralelo | tabla | 6 | 0 | abre |
@@ -1278,7 +1280,7 @@ no leyendo el HTML: la mitad los crea el JavaScript.
 | home.html | `id:lndSecGo` | Empezar | no | **pendiente** |
 | home.html | `id:btnPlay` | Empezar | sí | t-buttons |
 | home.html | `id:lndTry` | Probar con un ejemplo | sí | t-home |
-| home.html | `id:lndMascot` | 01 11 ×× −− ~~ !! zzZ ♪♫♪ V = I·R 9.00 1 | sí | t-buttons |
+| home.html | `id:lndMascot` | 01 11 ×× −− ~~ !! zzZ ♪♫♪ τ = R·C 9.00 1 | sí | t-buttons |
 | home.html | `id:lndTab-traductor` | Traductor | sí | t-buttons |
 | home.html | `id:lndTab-digital` | Digital | sí | t-buttons |
 | home.html | `id:lndTab-simulador` | Simulador | sí | t-buttons |
@@ -2313,7 +2315,7 @@ Cada fila es una cadena que se ve; las columnas dicen qué le falta.
 | home.html | Diseña, simula y monta circuitos en el navegador. | sí | sí | sí | sí |
 | home.html | Cuatro entornos en una sola web para el esquema, la lógica digital, la simulación y el análisis en alterna. | sí | sí | sí | sí |
 | home.html | Probar con un ejemplo | sí | sí | sí | sí |
-| home.html | V = I·R | **no** | **no** | — | sí |
+| home.html | f = 1/2πRC | **no** | **no** | — | sí |
 | home.html | AI | **no** | **no** | — | sí |
 | home.html | Traductor | sí | sí | sí | sí |
 | home.html | Digital | sí | sí | **no** | sí |
