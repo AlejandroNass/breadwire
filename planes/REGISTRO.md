@@ -10,7 +10,7 @@ Generado el 2026-10-31.
 
 | Inventario | Unidades | Implementado por |
 | --- | --- | --- |
-| I-1 Ficheros | 779 | `cover-report` + `cover-files` |
+| I-1 Ficheros | 781 | `cover-report` + `cover-files` |
 | I-2 Controles | 314 | `cover-ui` (hoy: sólo HTML) |
 | I-3 Piezas | 129 | `cover-parts` |
 | I-4 Plantillas | 4 | `cover-report` |
@@ -60,6 +60,7 @@ Generado el 2026-10-31.
 | `docs/DIAGRAMA-FLUJO.md` | documento | pendiente |  |  |
 | `docs/DISENO.md` | documento | pendiente |  |  |
 | `docs/FORMATO-PROYECTO.md` | documento | pendiente |  |  |
+| `docs/FUENTES.md` | documento | pendiente |  |  |
 | `docs/PROYECTO.md` | documento | pendiente |  |  |
 | `docs/VERIFICACION-2026-10-30.md` | documento | pendiente |  |  |
 | `docs/diagrama-flujo.html` | código | pendiente |  |  |
@@ -723,6 +724,7 @@ Generado el 2026-10-31.
 | `tools/t-file.cjs` | código | pendiente |  |  |
 | `tools/t-flow3d.cjs` | código | pendiente |  |  |
 | `tools/t-fonts.cjs` | código | pendiente |  |  |
+| `tools/t-fuentes.cjs` | código | pendiente |  |  |
 | `tools/t-gate.cjs` | código | pendiente |  |  |
 | `tools/t-gear.cjs` | código | pendiente |  |  |
 | `tools/t-gizmo.cjs` | código | pendiente |  |  |
@@ -1042,7 +1044,7 @@ no declara un «esperado» (V6.03).
 | `mayoria-3.breadwire.json` | Detector de mayoría de 3 | tabla | 0 | 0 | abre |
 | `bcd-7seg.breadwire.json` | BCD a 7 segmentos | tabla | 0 | 0 | abre |
 | `index.html?ejemplo=led&ir=3d` | LED con resistencia | tabla | 1 | 0 | abre |
-| `index.html?ejemplo=divisor&ir=2d` | Divisor de tensión | tabla | 3 | 1 | **falla**: Transition was aborted because of invalid state. ViewTransition opt-in disabled |
+| `index.html?ejemplo=divisor&ir=2d` | Divisor de tensión | tabla | 3 | 0 | abre |
 | `simulador.html?ejemplo=led` | Corriente en un LED | tabla | 5 | 0 | abre |
 | `simulador.html?ejemplo=divider` | Divisor de tensión con el polímetro | tabla | 5 | 0 | abre |
 | `simulador.html?ejemplo=parallel` | Dos LED en paralelo | tabla | 6 | 0 | abre |
@@ -1294,7 +1296,7 @@ no leyendo el HTML: la mitad los crea el JavaScript.
 | home.html | `id:lndSecGo` | Empezar | no | **pendiente** |
 | home.html | `id:btnPlay` | Empezar | sí | t-buttons |
 | home.html | `id:lndTry` | Probar con un ejemplo | sí | t-home |
-| home.html | `id:lndMascot` | 01 11 ×× −− ~~ !! zzZ ♪♫♪ V = I·R 9.00 1 | sí | t-buttons |
+| home.html | `id:lndMascot` | 01 11 ×× −− ~~ !! zzZ ♪♫♪ f = 1/2πRC 9.0 | sí | t-buttons |
 | home.html | `id:lndTab-traductor` | Traductor | sí | t-buttons |
 | home.html | `id:lndTab-digital` | Digital | sí | t-buttons |
 | home.html | `id:lndTab-simulador` | Simulador | sí | t-buttons |
