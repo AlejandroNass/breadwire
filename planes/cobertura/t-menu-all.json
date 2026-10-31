@@ -2,6 +2,8 @@
  "sonda": "t-menu-all",
  "fecha": "2026-10-31",
  "claves": [
+  "digital.html|data:data-artApply=s19",
+  "digital.html|data:data-artTab=lay",
   "digital.html|data:data-item=about,data-act=about",
   "digital.html|data:data-item=addCircuit,data-act=addSheet",
   "digital.html|data:data-item=addControl,data-act=addControl",
@@ -60,8 +62,12 @@
   "digital.html|data:data-item=undoHistory",
   "digital.html|data:data-item=unload,data-act=unloadLib",
   "digital.html|data:data-item=upState,data-act=stateUp",
+  "digital.html|data:data-lay=side,data-layI=0",
+  "digital.html|data:data-sub=SUM1",
+  "digital.html|id:artText",
   "digital.html|id:btnOpenFile",
   "digital.html|id:btnSubSave",
+  "digital.html|id:bwAskmvws2g6y",
   "digital.html|id:fileOpen",
   "digital.html|id:tabSch",
   "digital.html|id:themeGear",
@@ -70,6 +76,7 @@
   "digital.html|txt:button:File",
   "digital.html|txt:button:Help",
   "digital.html|txt:button:Project",
-  "digital.html|txt:button:Run"
+  "digital.html|txt:button:Run",
+  "digital.html|txt:button:Save"
  ]
 }

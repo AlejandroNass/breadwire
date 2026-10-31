@@ -17,12 +17,16 @@
   "digital.html|id:btnStep",
   "digital.html|id:btnSubSave",
   "digital.html|id:btnUndo",
+  "digital.html|id:btnZoom2d",
   "digital.html|id:btnZoom3d",
+  "digital.html|id:bwAskmvws2xei",
+  "digital.html|id:svgBoard2d",
   "digital.html|id:tab2d",
   "digital.html|id:tab3d",
   "digital.html|id:tabSch",
   "digital.html|id:tabTable",
   "digital.html|id:threeD",
-  "digital.html|txt:a:"
+  "digital.html|txt:a:",
+  "digital.html|txt:button:Save"
  ]
 }
