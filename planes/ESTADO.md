@@ -185,6 +185,14 @@ Fecha: **29 de octubre de 2026** · Versión **1.0.0-beta.5** · copia de trabaj
 > byte. La tercera ejecución va **después de traducir otro circuito en medio**, que es donde se ven las fugas de estado. Los esquemas salen de un
 > **generador con semilla**, así que un fallo se puede reproducir, y se comprueba que **los 100 montan algo**: comparar dos vacíos no prueba nada.
 >
+> **31 oct · V2.19 cerrada: guardar y abrir, sin perder nada.** `tests/project-format.test.js`, **6 comprobaciones**:
+> los cuatro `.breadwire.json` y un analógico de prueba pasan el esquema con `schema-lite`; la ida y vuelta devuelve el
+> proyecto **campo a campo** igual; un campo desconocido sobrevive; un volcado plano viejo migra conservando tablero y
+> netlist; y el PDF sale bien formado —cabecera, `xref` con una entrada por objeto y `startxref` que apunta a ella,
+> comprobado objeto por objeto—. **Defecto real encontrado**: `migrateProject` ponía `savedAt: null` y dejaba `sim:
+> undefined`, y el esquema pide cadena y objeto: un archivo viejo migrado **no pasaba la validación**. Ahora las claves
+> opcionales se omiten cuando no hay dato.
+>
 > **31 oct · V2.18 cerrada: deshacer y rehacer, con número.** `tests/editor-history.test.js`: **50 acciones** de las
 > cinco clases que ocurren (colocar, mover, girar, cablear, cambiar bandas), **50 deshacer** y el estado **idéntico al
 > inicial** comparado como JSON completo; **50 rehacer** devuelven el final. Y los dos bordes: deshacer de más devuelve

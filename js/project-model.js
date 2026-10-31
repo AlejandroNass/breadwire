@@ -318,6 +318,17 @@ function tablaParaLaClave(tabla) {
   return { ...tabla, v: 1 };
 }
 
+/* Un proyecto migrado no puede llevar `savedAt: null` ni un `sim`
+   `undefined`: el esquema pide una cadena y un objeto, y un validador
+   estricto —el nuestro, sin ir más lejos— rechaza el archivo. Un volcado
+   viejo no tiene fecha: se omite la clave, no se pone a null. */
+function conOpcionales(base, raw) {
+  const out = { ...base };
+  if (typeof raw.savedAt === 'string' && raw.savedAt) out.savedAt = raw.savedAt;
+  if (raw.sim && typeof raw.sim === 'object') out.sim = raw.sim;
+  return out;
+}
+
 export function migrateProject(raw) {
   if (!raw || typeof raw !== 'object') return raw;
   const p = raw;
@@ -326,16 +337,14 @@ export function migrateProject(raw) {
     if (p.circuit || p.lab || p.sheets || p.subs) {
       const pinmap = num(p.pinmap) || num(p.lab && p.lab.pinmap)
         || num(p.circuit && p.circuit.pinmap) || null;
-      return {
+      return conOpcionales({
         app: PROJECT_APP, format: PROJECT_FORMAT, kind: 'digital',
         title: typeof p.title === 'string' ? p.title : '',
-        savedAt: p.savedAt || null,
         digital: {
           circuit: p.circuit, lab: labParaLaClave(p.lab, pinmap),
           sheets: p.sheets, subs: p.subs, table: tablaParaLaClave(p.table), pinmap
-        },
-        sim: p.sim
-      };
+        }
+      }, p);
     }
     if (Array.isArray(p.comps) && Array.isArray(p.wires)) {
       /* El exportador analógico mete además la configuración de la
@@ -347,13 +356,11 @@ export function migrateProject(raw) {
       const analog = { editor: { comps: p.comps, wires: p.wires, uid: p.uid } };
       if (p.netlist && typeof p.netlist === 'object') analog.netlist = p.netlist;
       if (p.board && typeof p.board === 'object') analog.boardConfig = p.board;
-      return {
+      return conOpcionales({
         app: PROJECT_APP, format: PROJECT_FORMAT, kind: 'analog',
         title: typeof p.title === 'string' ? p.title : '',
-        savedAt: p.savedAt || null,
-        analog,
-        sim: p.sim
-      };
+        analog
+      }, p);
     }
   }
   return p;

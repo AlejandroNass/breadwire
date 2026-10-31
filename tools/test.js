@@ -39,6 +39,8 @@ const SUITES = [
   { file: 'erc-golden.test.js' },
   /* V2.18: 50 acciones, 50 deshacer, estado idéntico. */
   { file: 'editor-history.test.js' },
+  /* V2.19: esquema, ida y vuelta sin pérdida, migración y PDF. */
+  { file: 'project-format.test.js' },
   /* V2.11: 100 esquemas × 2 ejecuciones, byte a byte. */
   { file: 'determinism.test.js' },
   /* V2.12: el mando de densidad separa y el cable no empeora frente a v9. */
