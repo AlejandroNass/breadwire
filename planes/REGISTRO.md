@@ -10,12 +10,12 @@ Generado el 2026-10-31.
 
 | Inventario | Unidades | Implementado por |
 | --- | --- | --- |
-| I-1 Ficheros | 771 | `cover-report` + `cover-files` |
+| I-1 Ficheros | 776 | `cover-report` + `cover-files` |
 | I-2 Controles | 314 | `cover-ui` (hoy: sólo HTML) |
 | I-3 Piezas | 129 | `cover-parts` |
 | I-4 Plantillas | 4 | `cover-report` |
 | I-5 Suites | 110 | `cover-report` |
-| I-6 Sondas | 102 | `cover-report` |
+| I-6 Sondas | 103 | `cover-report` |
 | I-7 Cadenas | — | `cover-strings` (sin escribir) |
 
 ## I-1 · Ficheros
@@ -54,6 +54,7 @@ Generado el 2026-10-31.
 | `css/theme.css` | código | pendiente |  |  |
 | `digital.html` | código | pendiente |  |  |
 | `docs/ARDUINO-COMPAT.md` | documento | pendiente |  |  |
+| `docs/ATAJOS.md` | documento | pendiente |  |  |
 | `docs/BIBLIOTECA-DIGITAL.md` | documento | pendiente |  |  |
 | `docs/CUENTA-Y-NUBE.md` | documento | pendiente |  |  |
 | `docs/DIAGRAMA-FLUJO.md` | documento | pendiente |  |  |
@@ -376,6 +377,8 @@ Generado el 2026-10-31.
 | `planes/PLAN.md` | documento | pendiente |  |  |
 | `planes/PROMPT-AUTONOMO.md` | documento | pendiente |  |  |
 | `planes/REGISTRO.md` | documento | pendiente |  |  |
+| `planes/cobertura/audit-focus.json` | dato | pendiente |  |  |
+| `planes/cobertura/audit-states.json` | dato | pendiente |  |  |
 | `planes/cobertura/cover-strings.json` | dato | pendiente |  |  |
 | `planes/cobertura/cover-templates.json` | dato | pendiente |  |  |
 | `planes/cobertura/diag-nodo.json` | dato | pendiente |  |  |
@@ -428,6 +431,7 @@ Generado el 2026-10-31.
 | `planes/cobertura/t-head.json` | dato | pendiente |  |  |
 | `planes/cobertura/t-home.json` | dato | pendiente |  |  |
 | `planes/cobertura/t-i18n-scan.json` | dato | pendiente |  |  |
+| `planes/cobertura/t-keys.json` | dato | pendiente |  |  |
 | `planes/cobertura/t-lab-drives.json` | dato | pendiente |  |  |
 | `planes/cobertura/t-lab-save.json` | dato | pendiente |  |  |
 | `planes/cobertura/t-lcd.json` | dato | pendiente |  |  |
@@ -726,6 +730,7 @@ Generado el 2026-10-31.
 | `tools/t-head.cjs` | código | pendiente |  |  |
 | `tools/t-home.cjs` | código | pendiente |  |  |
 | `tools/t-i18n-scan.cjs` | código | pendiente |  |  |
+| `tools/t-keys.cjs` | código | pendiente |  |  |
 | `tools/t-lab-drives.cjs` | código | pendiente |  |  |
 | `tools/t-lab-save.cjs` | código | pendiente |  |  |
 | `tools/t-lcd.cjs` | código | pendiente |  |  |
@@ -970,6 +975,7 @@ Generado el 2026-10-31.
 | `tools/t-head.cjs` | pendiente |  |  |
 | `tools/t-home.cjs` | pendiente |  |  |
 | `tools/t-i18n-scan.cjs` | pendiente |  |  |
+| `tools/t-keys.cjs` | pendiente |  |  |
 | `tools/t-lab-drives.cjs` | pendiente |  |  |
 | `tools/t-lab-save.cjs` | pendiente |  |  |
 | `tools/t-lcd.cjs` | pendiente |  |  |
