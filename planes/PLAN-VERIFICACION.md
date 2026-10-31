@@ -748,7 +748,7 @@ Para **cada** pieza, seis comprobaciones. Ninguna se salta:
 
 | # | Tarea | Hecho cuando |
 | --- | --- | --- |
-| **V2.14** | LED sin resistencia, pata suelta, polaridad invertida, integrado sin alimentación, salida contra salida, entrada flotante, corto a tierra | Cada regla con su caso bueno y su caso malo |
+| **V2.14** | ~~Las siete reglas de la ficha~~ | **Hecho el 31 oct**: las **siete** con caso bueno y caso malo, y **cuatro más** que ya sabían hacerlo sin prueba. `design-erc.test.js` pasa de **11 a 19 comprobaciones** sobre **once reglas**. Las tres que faltaban de la ficha no eran analógicas: **salida contra salida** (`D_CONFLICT`), **entrada flotante** (`D_INPUT_FLOAT`) y **salida a un riel** (`D_OUTPUT_RAIL`) las decide el motor del laboratorio —quién es salida y quién entrada lo sabe él, no un netlist escrito a mano—, así que se montan con `createLab` y se comprueban contra el mismo `checkDigital` que usa el panel: un 7404 con sus dos salidas unidas, un 7400 con una entrada al aire y su puerta en uso, y una salida clavada a GND, cada uno con su pareja que no dispara. Se añade **polaridad del electrolítico** (`CAP_POLARITY`), que la ficha pedía bajo «polaridad invertida» y sólo estaba el LED. **La cabecera de `erc.js` se corrige**: decía que cada regla tenía prueba y no era verdad; ahora lista las once probadas y nombra las cuatro que faltan (`BJT_BASE_NO_R`, `OPAMP_HALF`, `D_FANOUT`, `D_SPARE_GATES`), que también salen en la salida de la prueba | Cada regla con su caso bueno y su caso malo |
 | **V2.15** | Cada aviso dice **dónde** y **por qué**, y señala la pieza en el dibujo | Pulsar el aviso lleva a la pieza |
 | **V2.16** | Ningún falso positivo en los 60 golden | 0 falsos positivos |
 

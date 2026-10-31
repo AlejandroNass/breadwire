@@ -118,11 +118,84 @@ const check = (nombre, cond, extra) => {
     check('regulador sin condensadores: lo dice', codigos(malo).includes('REG_NO_CAPS'), codigos(malo).join(','));
   }
 
+  /* ---------- 8 · polaridad de un electrolítico ---------- */
+  {
+    const malo = nl([
+      { ref: 'BT1', type: 'battery', pins: { '+': 'V', '-': 'G' } },
+      { ref: 'C1', type: 'capacitor_el', pins: { '+': 'G', '-': 'V' } }
+    ], { V: ['BT1.+', 'C1.-'], G: ['BT1.-', 'C1.+'] });
+    const bueno = nl([
+      { ref: 'BT1', type: 'battery', pins: { '+': 'V', '-': 'G' } },
+      { ref: 'C1', type: 'capacitor_el', pins: { '+': 'V', '-': 'G' } }
+    ], { V: ['BT1.+', 'C1.+'], G: ['BT1.-', 'C1.-'] });
+    check('electrolítico al revés: lo dice', codigos(malo).includes('CAP_POLARITY'), codigos(malo).join(','));
+    check('electrolítico bien puesto: no lo dice', !codigos(bueno).includes('CAP_POLARITY'), codigos(bueno).join(','));
+  }
+
+  /* ---------- 9, 10 y 11 · las reglas digitales, con el motor de verdad ----------
+     «Salida contra salida», «entrada flotante» y «salida a un riel» no se
+     pueden inventar con un netlist a mano: las decide el motor del
+     laboratorio, que es quien sabe qué pata es de salida y cuál de
+     entrada. Se montan con `createLab` y se comprueban contra el mismo
+     `checkDigital` que usa el panel. */
+  const eng = await at('js/digital/lab/engine.js');
+  const { chipMeta } = await at('js/digital/chip-symbols.js');
+  const { libPins } = await at('js/digital/lib.js');
+  const { netLoad } = await at('js/digital/lab/analysis.js');
+  const { checkDigital } = await at('js/design/erc.js');
+  const H = { buildNets: eng.buildNets, settle: eng.settle, chipMeta, chipDef: eng.chipDef, libPins, netLoad };
+  const cable = (lab, a, pa, b, pb) => lab.wires.push({ id: 'w' + lab.wires.length, a: { comp: a, pin: pa }, b: { comp: b, pin: pb } });
+  const dcodigos = lab => checkDigital(lab, H).map(i => i.code);
+
+  /* D_CONFLICT · dos salidas en la misma red */
+  {
+    const malo = eng.createLab();
+    const u = eng.addChip(malo, '7404');
+    cable(malo, u.id, 2, u.id, 4);          // las dos salidas del 7404, unidas
+    const bueno = eng.createLab();
+    const v = eng.addChip(bueno, '7404');
+    const led1 = eng.addLed(bueno, 'L1'), led2 = eng.addLed(bueno, 'L2');
+    cable(bueno, v.id, 2, led1.id, 1);      // cada salida, a lo suyo
+    cable(bueno, v.id, 4, led2.id, 1);
+    check('salida contra salida: lo dice', dcodigos(malo).includes('D_CONFLICT'), dcodigos(malo).join(','));
+    check('dos salidas separadas: no lo dice', !dcodigos(bueno).includes('D_CONFLICT'), dcodigos(bueno).join(','));
+  }
+
+  /* D_INPUT_FLOAT · una entrada al aire en una puerta que se usa */
+  {
+    const malo = eng.createLab();
+    const u = eng.addChip(malo, '7400');
+    const s1 = eng.addSwitch(malo, 'A'), led = eng.addLed(malo, 'L');
+    cable(malo, s1.id, 1, u.id, 1);         // una entrada cableada…
+    cable(malo, u.id, 3, led.id, 1);        // …y la puerta en uso
+    const bueno = eng.createLab();
+    const v = eng.addChip(bueno, '7400');
+    const a = eng.addSwitch(bueno, 'A'), b = eng.addSwitch(bueno, 'B'), l2 = eng.addLed(bueno, 'L');
+    cable(bueno, a.id, 1, v.id, 1); cable(bueno, b.id, 1, v.id, 2);
+    cable(bueno, v.id, 3, l2.id, 1);
+    check('entrada flotante: lo dice', dcodigos(malo).includes('D_INPUT_FLOAT'), dcodigos(malo).join(','));
+    check('las dos entradas cableadas: no lo dice', !dcodigos(bueno).includes('D_INPUT_FLOAT'), dcodigos(bueno).join(','));
+  }
+
+  /* D_OUTPUT_RAIL · una salida clavada a GND */
+  {
+    const malo = eng.createLab();
+    const u = eng.addChip(malo, '7404');
+    const g = eng.addGnd(malo);
+    cable(malo, u.id, 2, g.id, 1);
+    const bueno = eng.createLab();
+    const v = eng.addChip(bueno, '7404');
+    const led = eng.addLed(bueno, 'L');
+    cable(bueno, v.id, 2, led.id, 1);
+    check('salida a GND: lo dice', dcodigos(malo).includes('D_OUTPUT_RAIL'), dcodigos(malo).join(','));
+    check('salida a un LED: no lo dice', !dcodigos(bueno).includes('D_OUTPUT_RAIL'), dcodigos(bueno).join(','));
+  }
+
   /* ---------- y lo que no se ha probado, dicho ---------- */
-  const PROBADAS = ['NO_SOURCE', 'SHORT', 'LED_NO_R', 'LED_REVERSE', 'FLOATING_PIN', 'IC_NO_POWER', 'REG_NO_CAPS'];
+  const PROBADAS = ['NO_SOURCE', 'SHORT', 'LED_NO_R', 'LED_REVERSE', 'CAP_POLARITY', 'FLOATING_PIN',
+    'IC_NO_POWER', 'REG_NO_CAPS', 'D_CONFLICT', 'D_INPUT_FLOAT', 'D_OUTPUT_RAIL'];
   console.log('\n  reglas con caso bueno y malo: ' + PROBADAS.join(', '));
-  console.log('  sin probar todavía (de las 17): CAP_POLARITY, BJT_BASE_NO_R, OPAMP_HALF, V_SUPPLY, ' +
-    'D_CONFLICT, D_FANOUT, D_INPUT_FLOAT, D_OUTPUT_RAIL, D_SPARE_GATES');
+  console.log('  sin probar todavía: BJT_BASE_NO_R, OPAMP_HALF, D_FANOUT, D_SPARE_GATES');
 
   console.log(`\nERC: ${ok} ok, ${ko} fallos`);
   process.exit(ko ? 1 : 0);

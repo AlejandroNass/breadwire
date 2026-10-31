@@ -32,6 +32,18 @@
                     que ha MEDIDO el Simulador; sin medidas no
                     existe)
      P_OVER         disipa más de lo que aguanta (ídem)             error/aviso
+     D_CONFLICT     dos salidas sobre la misma red                  error
+     D_OUTPUT_RAIL  una salida clavada a VCC o a GND                error
+     D_INPUT_FLOAT  entrada al aire en una puerta que se usa        aviso
+     D_SPARE_GATES  puertas sin usar con las entradas al aire       info
+     D_FANOUT       una salida con más de 10 entradas               aviso
+
+   Hoy tienen caso bueno y caso malo **once**: NO_SOURCE, SHORT, LED_NO_R,
+   LED_REVERSE, CAP_POLARITY, FLOATING_PIN, IC_NO_POWER, REG_NO_CAPS,
+   D_CONFLICT, D_INPUT_FLOAT y D_OUTPUT_RAIL. Faltan cuatro —BJT_BASE_NO_R,
+   OPAMP_HALF, D_FANOUT y D_SPARE_GATES— y están nombradas en la salida de la
+   prueba, no escondidas. La frase «cada una con prueba» fue durante meses una
+   promesa sin archivo detrás; ahora dice lo que hay.
    ============================================================ */
 
 import { checkLimits } from '../parts/catalog.js';

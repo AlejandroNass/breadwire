@@ -185,6 +185,14 @@ Fecha: **29 de octubre de 2026** · Versión **1.0.0-beta.5** · copia de trabaj
 > byte. La tercera ejecución va **después de traducir otro circuito en medio**, que es donde se ven las fugas de estado. Los esquemas salen de un
 > **generador con semilla**, así que un fallo se puede reproducir, y se comprueba que **los 100 montan algo**: comparar dos vacíos no prueba nada.
 >
+> **31 oct · V2.14 cerrada: las siete reglas de la ficha, y cuatro más.** `design-erc.test.js` pasa de **11 a 19
+> comprobaciones** sobre **once reglas**, cada una con su caso que la dispara y su caso que no. Las tres que faltaban
+> —salida contra salida, entrada flotante, salida a un riel— **no eran analógicas**: las decide el motor del laboratorio,
+> que es quien sabe qué pata es de salida, así que se montan con `createLab` y se comprueban contra el mismo
+> `checkDigital` que usa el panel. Se añade la polaridad del electrolítico, que la ficha pedía bajo «polaridad
+> invertida». **La cabecera de `erc.js` se corrige**: prometía prueba para cada regla y no era verdad; ahora lista las
+> once probadas y nombra las cuatro que faltan, que también salen en la salida de la prueba.
+>
 > **31 oct · V2.13 cerrada: el traductor entra en su presupuesto.** `tests/perf.test.js` mide con las opciones de la app,
 > calentamiento aparte y mediana de tres: **20 piezas 207 ms** (tope 300), **80 piezas 1 091 ms** y **100 piezas 1 552 ms**
 > (tope 2 000). Antes, 100 piezas tardaban **4 209 ms**: el 80 % era la colocación, que recalculaba la caja de cada pieza ya
