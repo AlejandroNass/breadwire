@@ -736,7 +736,7 @@ Para **cada** pieza, seis comprobaciones. Ninguna se salta:
 
 | # | Tarea | Cómo | Hecho cuando | Prueba |
 | --- | --- | --- | --- | --- |
-| **V2.07** | Invariantes | Ninguna pieza sin sitio, ningún hueco repetido, ningún corto, ningún cable que cruce una pieza | Se comprueban en **cada** traducción, no en algunas | `invariants.test.js` |
+| **V2.07** | ~~Invariantes~~ | **Hecho el 31 oct**: `tests/invariants.test.js` con **cuatro circuitos** de formas distintas (dos, tres y cuatro patas) y **18 comprobaciones**. No se fía de `verify()`: mira el resultado **por su cuenta** —ninguna pieza sin sitio, ningún agujero con dos patas, ninguna tira con dos redes— y además exige que **la traducción traiga su propio `verify()` dentro** (`result.verify = verify(...)` en `translator.js`), que es lo que hace que se compruebe **en cada traducción y no en algunas**. Y se prueba **al revés**: moviendo una pata al agujero de otra, la prueba lo ve **y** `verify()` lo canta | Se comprueban en cada traducción | `invariants.test.js` |
 | **V2.08** | Golden files | 60 esquemas con su montaje esperado, congelado | Cambiar el algoritmo cambia el golden y hay que aprobarlo | `golden.test.js` |
 | **V2.09** | Diferencial | Un traductor de referencia lento y tonto (fuerza bruta) contra el real en 500 esquemas | Mismo resultado o mejor | `differential.test.js` |
 | **V2.10** | Casos límite | 0 piezas, 1 pieza, 100 piezas, solo cables, sin tierra, 2 placas, pieza girada | Cada uno con su prueba | `edge.test.js` |

@@ -151,6 +151,13 @@ Fecha: **29 de octubre de 2026** · Versión **1.0.0-beta.5** · copia de trabaj
 > así que la separación es múltiplo del paso **por construcción**; lo que no se puede afirmar es que ese múltiplo sea el de
 > la hoja. Se marca y se sigue: no se escribe «verificado» lo que no se ha leído.
 
+> **31 oct · V2.07 cerrada: las invariantes del montaje, probadas.** `tests/invariants.test.js` traduce **cuatro circuitos**
+> de formas distintas y mira el resultado **por su cuenta** —pieza sin sitio, dos patas en un agujero, tira con dos redes— sin
+> fiarse de `verify()`. Y exige que **cada traducción traiga su `verify()` dentro**, que es lo que garantiza que se comprueben
+> en todas y no en algunas. **18 comprobaciones**, incluida la de mover una pata al agujero de otra: lo ven las dos.
+> Queda **sin verificar** «ningún cable que cruce una pieza»: pide la geometría del cuerpo, que se calcula al dibujar y no
+> está en la traducción.
+
 **Qué es este documento**: lo que **hay** hoy, medido. Lo que **hay que hacer**
 está en un solo sitio, **`planes/PLAN.md`**, en orden. Los planes 00, 03, 04,
 06, 07 y 09, el resumen del 27, el reporte del 28 y la verificación del 26 se

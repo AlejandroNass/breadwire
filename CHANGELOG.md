@@ -5,6 +5,15 @@ detallado —qué hace cada entorno, qué está probado, qué falta y qué está
 roto— está en **`planes/ESTADO.md`**; cómo funciona por dentro, en
 `docs/PROYECTO.md`; las reglas para tocar el código, en `AGENTS.md`.
 
+## 31 de octubre de 2026 · V2.07: las invariantes del montaje
+
+`tests/invariants.test.js` traduce cuatro circuitos de formas distintas y mira
+el resultado por su cuenta: ninguna pieza sin sitio, ningún agujero con dos
+patas, ninguna tira con dos redes. No se fía de `verify()`; además exige que
+**cada traducción traiga el suyo dentro**, que es lo que hace que se comprueben
+en todas y no en algunas. Y se prueba al revés: moviendo una pata al agujero de
+otra, lo ven las dos.
+
 ## 31 de octubre de 2026 · V2.03: un solo símbolo, y en zigzag
 
 Los seis símbolos comunes (fuente de tensión y de corriente, diodo,

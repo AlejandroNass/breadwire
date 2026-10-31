@@ -29,6 +29,8 @@ const SUITES = [
   { file: 'translator-coverage.test.js' },
   { file: 'translator-quality.test.js' },
   { file: 'translator-golden.test.js', slow: true },
+  /* V2.07: las invariantes del montaje, en cada traducción. */
+  { file: 'invariants.test.js' },
   { file: 'catalog-chips.test.js' },
   { file: 'catalog-all.test.js', vm: true },
   { file: 'digital.test.js' },
@@ -97,6 +99,7 @@ const SUITES = [
   { file: 'digital-schematic.test.js' },
   { file: 'community.test.js' },
   { file: 'circuitos.test.js' },
+  { file: 'circuitos-acoplamiento.test.js' },
   { file: 'circuitos-store.test.js' },
   { file: 'digital-history.test.js' },
   { file: 'mcu-placas.test.js' },
