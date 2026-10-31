@@ -10,11 +10,11 @@ Generado el 2026-10-31.
 
 | Inventario | Unidades | Implementado por |
 | --- | --- | --- |
-| I-1 Ficheros | 798 | `cover-report` + `cover-files` |
+| I-1 Ficheros | 799 | `cover-report` + `cover-files` |
 | I-2 Controles | 314 | `cover-ui` (hoy: sólo HTML) |
 | I-3 Piezas | 129 | `cover-parts` |
 | I-4 Plantillas | 4 | `cover-report` |
-| I-5 Suites | 110 | `cover-report` |
+| I-5 Suites | 111 | `cover-report` |
 | I-6 Sondas | 106 | `cover-report` |
 | I-7 Cadenas | — | `cover-strings` (sin escribir) |
 
@@ -565,6 +565,7 @@ Generado el 2026-10-31.
 | `tests/import-local.test.js` | código | pendiente |  |  |
 | `tests/imports.test.js` | código | pendiente |  |  |
 | `tests/ino.test.js` | código | pendiente |  |  |
+| `tests/invariants.test.js` | código | pendiente |  |  |
 | `tests/jwt.test.js` | código | pendiente |  |  |
 | `tests/lab-to-circuit.test.js` | código | pendiente |  |  |
 | `tests/lab-to-table.test.js` | código | pendiente |  |  |
@@ -877,6 +878,7 @@ Generado el 2026-10-31.
 | `tests/import-local.test.js` | pendiente |  |  |
 | `tests/imports.test.js` | pendiente |  |  |
 | `tests/ino.test.js` | pendiente |  |  |
+| `tests/invariants.test.js` | pendiente |  |  |
 | `tests/jwt.test.js` | pendiente |  |  |
 | `tests/lab-to-circuit.test.js` | pendiente |  |  |
 | `tests/lab-to-table.test.js` | pendiente |  |  |
@@ -1313,7 +1315,7 @@ no leyendo el HTML: la mitad los crea el JavaScript.
 | home.html | `id:lndSecGo` | Empezar | no | **pendiente** |
 | home.html | `id:btnPlay` | Empezar | sí | t-buttons |
 | home.html | `id:lndTry` | Probar con un ejemplo | sí | t-home |
-| home.html | `id:lndMascot` | 01 11 ×× −− ~~ !! zzZ ♪♫♪ V = I·R 9.00 1 | sí | t-buttons |
+| home.html | `id:lndMascot` | 01 11 ×× −− ~~ !! zzZ ♪♫♪ f = 1/2πRC 9.0 | sí | t-buttons |
 | home.html | `id:lndTab-traductor` | Traductor | sí | t-buttons |
 | home.html | `id:lndTab-digital` | Digital | sí | t-buttons |
 | home.html | `id:lndTab-simulador` | Simulador | sí | t-buttons |
