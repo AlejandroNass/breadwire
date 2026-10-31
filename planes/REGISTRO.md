@@ -10,12 +10,12 @@ Generado el 2026-10-31.
 
 | Inventario | Unidades | Implementado por |
 | --- | --- | --- |
-| I-1 Ficheros | 649 | `cover-report` + `cover-files` |
+| I-1 Ficheros | 764 | `cover-report` + `cover-files` |
 | I-2 Controles | 314 | `cover-ui` (hoy: sólo HTML) |
 | I-3 Piezas | 129 | `cover-parts` |
 | I-4 Plantillas | 4 | `cover-report` |
 | I-5 Suites | 110 | `cover-report` |
-| I-6 Sondas | 99 | `cover-report` |
+| I-6 Sondas | 101 | `cover-report` |
 | I-7 Cadenas | — | `cover-strings` (sin escribir) |
 
 ## I-1 · Ficheros
@@ -60,6 +60,7 @@ Generado el 2026-10-31.
 | `docs/DISENO.md` | documento | pendiente |  |  |
 | `docs/FORMATO-PROYECTO.md` | documento | pendiente |  |  |
 | `docs/PROYECTO.md` | documento | pendiente |  |  |
+| `docs/VERIFICACION-2026-10-30.md` | documento | pendiente |  |  |
 | `docs/diagrama-flujo.html` | código | pendiente |  |  |
 | `docs/historia/2026-10-digital.md` | documento | pendiente |  |  |
 | `docs/historia/ANALISIS-2026-10-19.md` | documento | pendiente |  |  |
@@ -367,9 +368,106 @@ Generado el 2026-10-31.
 | `llms.txt` | otro | pendiente |  |  |
 | `login.html` | código | pendiente |  |  |
 | `manifest.webmanifest` | dato | pendiente |  |  |
+| `planes/ANALISIS-TEMARIO.md` | documento | pendiente |  |  |
 | `planes/COORDINACION.md` | documento | pendiente |  |  |
 | `planes/ESTADO.md` | documento | pendiente |  |  |
+| `planes/MATRIZ-F-V.md` | documento | pendiente |  |  |
+| `planes/PLAN-VERIFICACION.md` | documento | pendiente |  |  |
 | `planes/PLAN.md` | documento | pendiente |  |  |
+| `planes/PROMPT-AUTONOMO.md` | documento | pendiente |  |  |
+| `planes/REGISTRO.md` | documento | pendiente |  |  |
+| `planes/cobertura/cover-strings.json` | dato | pendiente |  |  |
+| `planes/cobertura/cover-templates.json` | dato | pendiente |  |  |
+| `planes/cobertura/diag-nodo.json` | dato | pendiente |  |  |
+| `planes/cobertura/diag-nodo2.json` | dato | pendiente |  |  |
+| `planes/cobertura/t-3d-edit.json` | dato | pendiente |  |  |
+| `planes/cobertura/t-3d-parity.json` | dato | pendiente |  |  |
+| `planes/cobertura/t-3d.json` | dato | pendiente |  |  |
+| `planes/cobertura/t-555.json` | dato | pendiente |  |  |
+| `planes/cobertura/t-a11y.json` | dato | pendiente |  |  |
+| `planes/cobertura/t-account.json` | dato | pendiente |  |  |
+| `planes/cobertura/t-analog.json` | dato | pendiente |  |  |
+| `planes/cobertura/t-arduino.json` | dato | pendiente |  |  |
+| `planes/cobertura/t-ask.json` | dato | pendiente |  |  |
+| `planes/cobertura/t-atajos.json` | dato | pendiente |  |  |
+| `planes/cobertura/t-audit-features.json` | dato | pendiente |  |  |
+| `planes/cobertura/t-barra.json` | dato | pendiente |  |  |
+| `planes/cobertura/t-blocks.json` | dato | pendiente |  |  |
+| `planes/cobertura/t-board-views.json` | dato | pendiente |  |  |
+| `planes/cobertura/t-bot.json` | dato | pendiente |  |  |
+| `planes/cobertura/t-both-ways.json` | dato | pendiente |  |  |
+| `planes/cobertura/t-brillo.json` | dato | pendiente |  |  |
+| `planes/cobertura/t-bus.json` | dato | pendiente |  |  |
+| `planes/cobertura/t-buttons-digital.json` | dato | pendiente |  |  |
+| `planes/cobertura/t-buttons-digital2.json` | dato | pendiente |  |  |
+| `planes/cobertura/t-buttons.json` | dato | pendiente |  |  |
+| `planes/cobertura/t-captura.json` | dato | pendiente |  |  |
+| `planes/cobertura/t-catalog-ui.json` | dato | pendiente |  |  |
+| `planes/cobertura/t-challenge.json` | dato | pendiente |  |  |
+| `planes/cobertura/t-chips.json` | dato | pendiente |  |  |
+| `planes/cobertura/t-circuitos.json` | dato | pendiente |  |  |
+| `planes/cobertura/t-clock.json` | dato | pendiente |  |  |
+| `planes/cobertura/t-debug.json` | dato | pendiente |  |  |
+| `planes/cobertura/t-dht.json` | dato | pendiente |  |  |
+| `planes/cobertura/t-digital-bands.json` | dato | pendiente |  |  |
+| `planes/cobertura/t-digital-rows.json` | dato | pendiente |  |  |
+| `planes/cobertura/t-digital-symbols.json` | dato | pendiente |  |  |
+| `planes/cobertura/t-display.json` | dato | pendiente |  |  |
+| `planes/cobertura/t-display3d-zoom.json` | dato | pendiente |  |  |
+| `planes/cobertura/t-display3d.json` | dato | pendiente |  |  |
+| `planes/cobertura/t-easiest.json` | dato | pendiente |  |  |
+| `planes/cobertura/t-edit2d.json` | dato | pendiente |  |  |
+| `planes/cobertura/t-empty.json` | dato | pendiente |  |  |
+| `planes/cobertura/t-ficha.json` | dato | pendiente |  |  |
+| `planes/cobertura/t-file.json` | dato | pendiente |  |  |
+| `planes/cobertura/t-flow3d.json` | dato | pendiente |  |  |
+| `planes/cobertura/t-gear.json` | dato | pendiente |  |  |
+| `planes/cobertura/t-gizmo.json` | dato | pendiente |  |  |
+| `planes/cobertura/t-guia-pdf.json` | dato | pendiente |  |  |
+| `planes/cobertura/t-guide.json` | dato | pendiente |  |  |
+| `planes/cobertura/t-head.json` | dato | pendiente |  |  |
+| `planes/cobertura/t-home.json` | dato | pendiente |  |  |
+| `planes/cobertura/t-i18n-scan.json` | dato | pendiente |  |  |
+| `planes/cobertura/t-lab-drives.json` | dato | pendiente |  |  |
+| `planes/cobertura/t-lab-save.json` | dato | pendiente |  |  |
+| `planes/cobertura/t-lcd.json` | dato | pendiente |  |  |
+| `planes/cobertura/t-lessons.json` | dato | pendiente |  |  |
+| `planes/cobertura/t-lib-wiring.json` | dato | pendiente |  |  |
+| `planes/cobertura/t-menu-all.json` | dato | pendiente |  |  |
+| `planes/cobertura/t-menu-parity.json` | dato | pendiente |  |  |
+| `planes/cobertura/t-menu.json` | dato | pendiente |  |  |
+| `planes/cobertura/t-misiones.json` | dato | pendiente |  |  |
+| `planes/cobertura/t-mount-2d.json` | dato | pendiente |  |  |
+| `planes/cobertura/t-mount-3d.json` | dato | pendiente |  |  |
+| `planes/cobertura/t-mute-parts.json` | dato | pendiente |  |  |
+| `planes/cobertura/t-netview.json` | dato | pendiente |  |  |
+| `planes/cobertura/t-note.json` | dato | pendiente |  |  |
+| `planes/cobertura/t-pla.json` | dato | pendiente |  |  |
+| `planes/cobertura/t-placa-dibujo.json` | dato | pendiente |  |  |
+| `planes/cobertura/t-placa.json` | dato | pendiente |  |  |
+| `planes/cobertura/t-projects.json` | dato | pendiente |  |  |
+| `planes/cobertura/t-rails-freeze.json` | dato | pendiente |  |  |
+| `planes/cobertura/t-rotate.json` | dato | pendiente |  |  |
+| `planes/cobertura/t-sch-edit.json` | dato | pendiente |  |  |
+| `planes/cobertura/t-scope.json` | dato | pendiente |  |  |
+| `planes/cobertura/t-servo.json` | dato | pendiente |  |  |
+| `planes/cobertura/t-share.json` | dato | pendiente |  |  |
+| `planes/cobertura/t-shopping.json` | dato | pendiente |  |  |
+| `planes/cobertura/t-sim-buttons.json` | dato | pendiente |  |  |
+| `planes/cobertura/t-sim-store.json` | dato | pendiente |  |  |
+| `planes/cobertura/t-sonar.json` | dato | pendiente |  |  |
+| `planes/cobertura/t-splitter.json` | dato | pendiente |  |  |
+| `planes/cobertura/t-sync.json` | dato | pendiente |  |  |
+| `planes/cobertura/t-templates.json` | dato | pendiente |  |  |
+| `planes/cobertura/t-translator-v10.json` | dato | pendiente |  |  |
+| `planes/cobertura/t-ttl.json` | dato | pendiente |  |  |
+| `planes/cobertura/t-ui-vivo.json` | dato | pendiente |  |  |
+| `planes/cobertura/t-versions.json` | dato | pendiente |  |  |
+| `planes/cobertura/t-visual.json` | dato | pendiente |  |  |
+| `planes/cobertura/t-wire-via.json` | dato | pendiente |  |  |
+| `planes/cobertura/t-wokwi.json` | dato | pendiente |  |  |
+| `planes/cobertura/t-ws2812.json` | dato | pendiente |  |  |
+| `planes/cobertura/t-zorder.json` | dato | pendiente |  |  |
 | `privacidad.html` | código | pendiente |  |  |
 | `projects.html` | código | pendiente |  |  |
 | `protoboard.html` | código | pendiente |  |  |
@@ -415,6 +513,7 @@ Generado el 2026-10-31.
 | `tests/challenge.test.js` | código | pendiente |  |  |
 | `tests/chip-595.test.js` | código | pendiente |  |  |
 | `tests/chip-symbols.test.js` | código | pendiente |  |  |
+| `tests/circuitos-acoplamiento.test.js` | código | pendiente |  |  |
 | `tests/circuitos-store.test.js` | código | pendiente |  |  |
 | `tests/circuitos.test.js` | código | pendiente |  |  |
 | `tests/classpack.test.js` | código | pendiente |  |  |
@@ -531,11 +630,23 @@ Generado el 2026-10-31.
 | `tools/build-deploy.js` | código | pendiente |  |  |
 | `tools/button-audit.cjs` | código | pendiente |  |  |
 | `tools/bw-check.cjs` | código | pendiente |  |  |
+| `tools/cover-all.cjs` | código | pendiente |  |  |
+| `tools/cover-files.cjs` | código | pendiente |  |  |
+| `tools/cover-lines.cjs` | código | pendiente |  |  |
+| `tools/cover-parts.cjs` | código | pendiente |  |  |
+| `tools/cover-plan.cjs` | código | pendiente |  |  |
+| `tools/cover-report.cjs` | código | pendiente |  |  |
+| `tools/cover-strings.cjs` | código | pendiente |  |  |
+| `tools/cover-templates.cjs` | código | pendiente |  |  |
+| `tools/cover-ui.cjs` | código | pendiente |  |  |
 | `tools/coverage-map.cjs` | código | pendiente |  |  |
 | `tools/dup-report.cjs` | código | pendiente |  |  |
 | `tools/fetch-fonts.mjs` | código | pendiente |  |  |
 | `tools/fetch-vectors.mjs` | código | pendiente |  |  |
 | `tools/imports.cjs` | código | pendiente |  |  |
+| `tools/lint-allow.cjs` | código | pendiente |  |  |
+| `tools/lint-allow.json` | dato | pendiente |  |  |
+| `tools/lint-rules.cjs` | código | pendiente |  |  |
 | `tools/make-icons.cjs` | código | pendiente |  |  |
 | `tools/make-translator-fixtures.cjs` | código | pendiente |  |  |
 | `tools/make-translator-golden.cjs` | código | pendiente |  |  |
@@ -579,6 +690,7 @@ Generado el 2026-10-31.
 | `tools/t-catalog-ui.cjs` | código | pendiente |  |  |
 | `tools/t-challenge.cjs` | código | pendiente |  |  |
 | `tools/t-chips.cjs` | código | pendiente |  |  |
+| `tools/t-circuitos.cjs` | código | pendiente |  |  |
 | `tools/t-clock.cjs` | código | pendiente |  |  |
 | `tools/t-csp.cjs` | código | pendiente |  |  |
 | `tools/t-debug.cjs` | código | pendiente |  |  |
@@ -645,14 +757,17 @@ Generado el 2026-10-31.
 | `tools/t-templates.cjs` | código | pendiente |  |  |
 | `tools/t-translator-v10.cjs` | código | pendiente |  |  |
 | `tools/t-ttl.cjs` | código | pendiente |  |  |
+| `tools/t-ui-vivo.cjs` | código | pendiente |  |  |
 | `tools/t-versions.cjs` | código | pendiente |  |  |
 | `tools/t-visual.cjs` | código | pendiente |  |  |
 | `tools/t-wire-via.cjs` | código | pendiente |  |  |
 | `tools/t-wokwi.cjs` | código | pendiente |  |  |
 | `tools/t-ws2812.cjs` | código | pendiente |  |  |
 | `tools/t-zorder.cjs` | código | pendiente |  |  |
+| `tools/temario-check.cjs` | código | pendiente |  |  |
 | `tools/test.js` | código | pendiente |  |  |
 | `tools/trace-555.cjs` | código | pendiente |  |  |
+| `tools/ui-manifest.json` | dato | pendiente |  |  |
 | `tools/visual-diff.cjs` | código | pendiente |  |  |
 | `translator.js` | código | pendiente |  |  |
 | `vendor/blockly/blockly.min.js` | código | pendiente |  |  |
@@ -818,6 +933,7 @@ Generado el 2026-10-31.
 | `tools/t-catalog-ui.cjs` | pendiente |  |  |
 | `tools/t-challenge.cjs` | pendiente |  |  |
 | `tools/t-chips.cjs` | pendiente |  |  |
+| `tools/t-circuitos.cjs` | pendiente |  |  |
 | `tools/t-clock.cjs` | pendiente |  |  |
 | `tools/t-csp.cjs` | pendiente |  |  |
 | `tools/t-debug.cjs` | pendiente |  |  |
@@ -884,6 +1000,7 @@ Generado el 2026-10-31.
 | `tools/t-templates.cjs` | pendiente |  |  |
 | `tools/t-translator-v10.cjs` | pendiente |  |  |
 | `tools/t-ttl.cjs` | pendiente |  |  |
+| `tools/t-ui-vivo.cjs` | pendiente |  |  |
 | `tools/t-versions.cjs` | pendiente |  |  |
 | `tools/t-visual.cjs` | pendiente |  |  |
 | `tools/t-wire-via.cjs` | pendiente |  |  |
