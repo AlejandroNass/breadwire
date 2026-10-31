@@ -20,6 +20,16 @@ sonda** y anotado con la evidencia de ese clic. No es una lista de intenciones:
   (`.bw-mis`) estaba encima del widget de zoom: se veían y no respondían.
   Arreglado en `css/editor.css` (`bottom:92px`). A 375 px el caso sigue abierto:
   ahí la tarjeta tapa el widget entero y hay que decidir qué se pliega.
+- **Los atajos tienen lista** (`docs/ATAJOS.md`, 93 filas) y
+  `tools/t-keys.cjs` la comprueba en los dos sentidos: cada tecla de la lista se
+  pulsa y tiene que ser reclamada por la app; y el alfabeto entero más
+  Ctrl/Mayús/Alt se pulsa por las once páginas para que ninguna tecla que la app
+  maneje quede sin documentar. **88 responden · 0 mienten · 0 secretos.**
+- **Tres defectos que salieron de ahí**: `Ctrl+R` y `Ctrl+U` del IDE sólo
+  funcionaban con el cursor dentro del sketch; la `R` del digital armaba una NOR
+  **y** giraba la pieza en la misma pulsación; y las 22 letras de componente del
+  traductor, las 13 del digital, `Ctrl+S/O/K` y los saltos de pestaña `1`-`4` no
+  estaban en ningún sitio.
 - **Los estados se comprueban** (`tools/audit-states.cjs`): 4 vacíos reales, los
   5 estados de la nube (guardando, guardado, sin conexión, error, conflicto) y el
   error de «Mis proyectos». **11 comprobaciones en verde**, y la tabla de qué

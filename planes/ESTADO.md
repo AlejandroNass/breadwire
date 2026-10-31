@@ -66,6 +66,15 @@ Fecha: **29 de octubre de 2026** · Versión **1.0.0-beta.5** · copia de trabaj
 > No todas las vistas pueden tener los cuatro —el traductor y el digital son locales— y el auditor imprime esa
 > tabla en vez de fingir cuatro por página. **Hueco encontrado y tapado**: el esqueleto de carga de «Mis
 > proyectos» era `aria-hidden` y no se anunciaba; ahora lo anuncia una línea `.sr-only` con `role="status"`.
+>
+> **31 oct · V1.11: los atajos tienen lista, y la lista se comprueba.** `docs/ATAJOS.md` son **93 filas** y
+> `tools/t-keys.cjs` las obliga a decir la verdad en los dos sentidos: cada tecla de la lista se pulsa en su
+> página y tiene que ser **reclamada** por la app; y el alfabeto entero más Ctrl/Mayús/Alt se pulsa por las once
+> páginas para que ninguna tecla que la app maneje se quede sin documentar. **88 responden · 0 mienten · 0
+> secretos · 12 sin verificar** con su motivo. Lo que encontró: `Ctrl+R`/`Ctrl+U` del IDE sólo valían con el
+> cursor dentro del sketch; la `R` del digital armaba una NOR **y** giraba la pieza; y las **22 letras de
+> componente** del traductor, las **13** del digital, `Ctrl+S/O/K` y los saltos de pestaña `1`-`4` no estaban
+> escritos en ninguna parte.
 
 **Qué es este documento**: lo que **hay** hoy, medido. Lo que **hay que hacer**
 está en un solo sitio, **`planes/PLAN.md`**, en orden. Los planes 00, 03, 04,

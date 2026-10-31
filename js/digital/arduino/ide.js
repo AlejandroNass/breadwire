@@ -744,6 +744,22 @@ export function createIde(env) {
     if ((ev.ctrlKey || ev.metaKey) && (ev.key === 'u' || ev.key === 'U')) { ev.preventDefault(); upload(); }
   });
 
+  /* Y valen desde toda la página, no sólo con el cursor dentro del sketch.
+     El `title` de los botones está en la barra del IDE, que se ve siempre, y
+     promete «(Ctrl+R)» sin decir «con el cursor en el código»: tal como
+     estaba, pulsarlo desde cualquier otro sitio no hacía nada. Se calla
+     cuando el IDE no está a la vista y cuando se escribe en un campo. */
+  document.addEventListener('keydown', ev => {
+    if (ev.target === ta) return;                    // ése ya lo lleva el de arriba
+    if (!(ev.ctrlKey || ev.metaKey) || ev.altKey) return;
+    if (!bar.offsetWidth) return;                    // el IDE no está en pantalla
+    const tag = (ev.target && ev.target.tagName) || '';
+    if (/^(INPUT|SELECT|TEXTAREA)$/.test(tag)) return;
+    const k = String(ev.key).toLowerCase();
+    if (k === 'r') { ev.preventDefault(); verify(); }
+    else if (k === 'u') { ev.preventDefault(); upload(); }
+  });
+
   bar.addEventListener('click', ev => {
     const b = ev.target.closest('[data-ide]');
     if (!b || b.disabled) return;

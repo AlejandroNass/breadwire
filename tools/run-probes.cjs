@@ -159,6 +159,10 @@ const PROBES = [
   { file: 't-ui-vivo.cjs', timeout: 900 },
   /* V1.07: siete anchos (320…1920 y zoom 200 %) por las once páginas. */
   { file: 't-anchos.cjs', timeout: 900 },
+  /* V1.11: la lista de atajos contra la realidad, en los dos sentidos.
+     Es lenta a propósito: recarga la página antes de cada tecla para juzgarla
+     en el estado en que se usa. */
+  { file: 't-keys.cjs', timeout: 1500 },
   { file: 't-555.cjs' },
 
   /* `t-all-chips.cjs` **no** está en la tabla a propósito: no comprueba nada

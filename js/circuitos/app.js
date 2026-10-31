@@ -836,6 +836,10 @@ function boot() {
   document.addEventListener('keydown', e => {
     const tag = (e.target && e.target.tagName) || '';
     if (/^(INPUT|SELECT|TEXTAREA)$/.test(tag) || S.view !== 'sch') return;
+    /* Con Ctrl, Alt o Meta no se toca nada: pulsar Ctrl+R con una pieza
+       marcada la giraba, porque `e.key` sigue siendo «r». Un atajo de una
+       letra no puede dispararse con un modificador puesto. */
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
     if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); deleteSel(); }
     else if (e.key === 'r' || e.key === 'R') { e.preventDefault(); rotateSel(); }
     else if (e.key === 'Escape') { S.wireFrom = null; S.armed = null; S.sel = null; render(); }

@@ -4511,7 +4511,10 @@ function bind() {
     o: { kind: 'gate', type: 'or' },
     n: { kind: 'gate', type: 'not' },
     q: { kind: 'gate', type: 'nand' },
-    r: { kind: 'gate', type: 'nor' },
+    /* La R no está aquí a propósito: es la de girar la pieza seleccionada, y
+       con las dos puestas se armaba una NOR **y** se giraba lo marcado en la
+       misma pulsación. Una tecla, una cosa. La NOR se coloca desde la
+       biblioteca. */
     x: { kind: 'gate', type: 'xor' },
     i: { kind: 'in' },
     u: { kind: 'out' },

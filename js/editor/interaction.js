@@ -177,11 +177,15 @@ export function initInteraction() {
     const k = e.key.toLowerCase();
     if (state.locked && ['r', 'delete', 'backspace', ' ', 'enter'].indexOf(k) >= 0) { e.preventDefault(); return; }
     if (k === 'escape') { if (state.zoomMode) { setZoomMode(false); state.zoomDrag = null; hideZoomRect(); renderCanvas(); } else if (state.sPanMode) setPanMode(false); else if (state.draft) { state.draft = null; refresh(); } else if (state.tool !== 'select') setTool('select'); else { state.sel = null; state.multiSel.clear(); state.marquee = null; refresh(); } }
-    else if (k === 'v') setTool('select');
-    else if (k === 'w') toggleTool('wire');
-    else if (k === 'h') setPanMode(!state.sPanMode);
-    else if (KEYS[k]) setTool(KEYS[k]);
-    else if (k === 'r') rotateSel();
+    /* Cada letra de herramienta reclama su tecla. No es un adorno: sin
+       `preventDefault`, la misma letra hace además lo que haga el navegador
+       —Retroceso navega atrás en un campo vacío, el espacio desplaza— y el
+       atajo deja de ser un atajo para volverse dos cosas a la vez. */
+    else if (k === 'v') { e.preventDefault(); setTool('select'); }
+    else if (k === 'w') { e.preventDefault(); toggleTool('wire'); }
+    else if (k === 'h') { e.preventDefault(); setPanMode(!state.sPanMode); }
+    else if (KEYS[k]) { e.preventDefault(); setTool(KEYS[k]); }
+    else if (k === 'r') { e.preventDefault(); rotateSel(); }
     else if (k === 'delete') deleteSel();
     else if (k === 'backspace') {
       e.preventDefault();
