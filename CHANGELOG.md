@@ -20,6 +20,14 @@ sonda** y anotado con la evidencia de ese clic. No es una lista de intenciones:
   (`.bw-mis`) estaba encima del widget de zoom: se veían y no respondían.
   Arreglado en `css/editor.css` (`bottom:92px`). A 375 px el caso sigue abierto:
   ahí la tarjeta tapa el widget entero y hay que decidir qué se pliega.
+- **Los estados se comprueban** (`tools/audit-states.cjs`): 4 vacíos reales, los
+  5 estados de la nube (guardando, guardado, sin conexión, error, conflicto) y el
+  error de «Mis proyectos». **11 comprobaciones en verde**, y la tabla de qué
+  estados puede tener cada vista impresa en la salida —no todas pueden los
+  cuatro, porque el traductor y el digital trabajan sin red—.
+- **El esqueleto de carga no se anunciaba.** Era `aria-hidden` a propósito, pero
+  no había nada en su lugar: quien no ve las tarjetas grises no sabía que estaba
+  cargando. Ahora lo anuncia una línea `.sr-only` con `role="status"`.
 - **Auditoría de foco** (`tools/audit-focus.cjs`): recorre las once páginas
   con Tab de verdad y mide alcance, trampas, orden y señal de foco. Todavía
   **no pasa**: 2 botones del tour de la portada que no se alcanzan, 8 saltos de

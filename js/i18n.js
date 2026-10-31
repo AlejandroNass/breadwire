@@ -3047,6 +3047,7 @@ export const DICT = {
     'los dos puntos en la misma pata suman; en patas distintas restan': 'both dots on the same pin add; on different pins they subtract',
     'el acoplamiento no puede pasar de k = 1: se ha limitado': 'coupling cannot exceed k = 1: it has been clamped',
     'Solo hay un Arduino en la placa: no hay nada que elegir': 'There is only one Arduino on the board: there is nothing to choose',
+    'Cargando los proyectos…': 'Loading your projects…',
     'Entendido': 'Got it'
   },
   es: {},

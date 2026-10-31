@@ -1097,6 +1097,13 @@ html select:focus,html input[type=text]:focus,html input[type=number]:focus,html
 /* La lista desplegable la pinta el sistema: necesita fondo opaco. */
 html select option{background:var(--surface);color:var(--text)}
 
+/* Texto que existe para el lector de pantalla y no se ve. Sirve para anunciar
+   estados que sólo tienen forma (el esqueleto de carga, por ejemplo). */
+.sr-only{
+  position:absolute;width:1px;height:1px;margin:0;padding:0;overflow:hidden;
+  clip:rect(0 0 0 0);white-space:nowrap;border:0;
+}
+
 /* `<b>` y `<strong>` llegan en 700 por la hoja del navegador. El sistema de
    diseño admite 400/500/600 (700 sólo en cifras grandes), así que se fijan
    aquí: si no, el mismo texto pesa distinto según el motor. */

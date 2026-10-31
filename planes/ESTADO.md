@@ -60,6 +60,12 @@ Fecha: **29 de octubre de 2026** · Versión **1.0.0-beta.5** · copia de trabaj
 > de la portada que no se alcanzan, 8 saltos de orden entre contenedores y `#caFreq` sin señal de foco propia. Lo que
 > sí quedó comprobado: **no hay trampas** (el recorrido siempre avanza) y **Escape cierra la tuerca** devolviendo el
 > foco. Arreglarlo pide mover marcado, y eso no se hace a la carrera.
+>
+> **31 oct · V1.10: los estados se comprueban, y se dice cuáles puede tener cada vista.** `tools/audit-states.cjs`
+> da **11 comprobaciones en verde**: los 4 vacíos reales, los 5 estados de la nube y el error de «Mis proyectos».
+> No todas las vistas pueden tener los cuatro —el traductor y el digital son locales— y el auditor imprime esa
+> tabla en vez de fingir cuatro por página. **Hueco encontrado y tapado**: el esqueleto de carga de «Mis
+> proyectos» era `aria-hidden` y no se anunciaba; ahora lo anuncia una línea `.sr-only` con `role="status"`.
 
 **Qué es este documento**: lo que **hay** hoy, medido. Lo que **hay que hacer**
 está en un solo sitio, **`planes/PLAN.md`**, en orden. Los planes 00, 03, 04,

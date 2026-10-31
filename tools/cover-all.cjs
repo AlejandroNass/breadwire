@@ -50,7 +50,9 @@ const comprobaciones = [
   /* V1.06: que las cajas compartan eje. */
   { id: 'alineacion', nombre: 'Alineación', script: 'audit-align.cjs', args: [] },
   /* V1.08: AA en los catorce temas. */
-  { id: 'contraste', nombre: 'Contraste', script: 'audit-contrast.cjs', args: [] }
+  { id: 'contraste', nombre: 'Contraste', script: 'audit-contrast.cjs', args: [] },
+  /* V1.10: vacío, cargando, nube y sus mensajes. */
+  { id: 'estados', nombre: 'Estados', script: 'audit-states.cjs', args: [] }
 ];
 
 const resultados = comprobaciones.map(c => ({ ...c, ...corre(c.script, c.args) }));

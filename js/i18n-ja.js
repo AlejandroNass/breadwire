@@ -2830,5 +2830,6 @@ export const JA = {
   'los dos puntos en la misma pata suman; en patas distintas restan': 'ドットが同じピンなら加算、違うピンなら減算',
   'el acoplamiento no puede pasar de k = 1: se ha limitado': '結合は k = 1 を超えられません：制限しました',
   'Solo hay un Arduino en la placa: no hay nada que elegir': 'ボード上の Arduino は 1 台だけです：選ぶものがありません',
+  'Cargando los proyectos…': 'プロジェクトを読み込んでいます…',
   'Entendido': '了解',
 };

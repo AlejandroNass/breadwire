@@ -181,6 +181,8 @@ async function load(reset = true) {
   if (reset) { state.offset = 0; state.rows = []; }
   $('pjEmpty').hidden = true;
   $('pjSkel').hidden = false;
+  const aviso = $('pjLoading');
+  if (aviso) aviso.hidden = false;
   const res = await cloud().listProjects({
     limit: state.limit,
     offset: state.offset,
@@ -188,6 +190,8 @@ async function load(reset = true) {
     search: state.search || null
   });
   $('pjSkel').hidden = true;
+  const avisoCarga = $('pjLoading');
+  if (avisoCarga) avisoCarga.hidden = true;
   state.loading = false;
   if (!res.ok) {
     banner(t(res.error), 'err');

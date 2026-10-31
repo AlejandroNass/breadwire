@@ -97,6 +97,11 @@
 
     <p class="pj-banner" id="pjBanner" role="alert" hidden></p>
 
+    <!-- El esqueleto es decorativo (`aria-hidden`): lo que se anuncia es
+         esta línea, que existe sólo para el lector de pantalla. Sin ella,
+         quien no ve las tarjetas grises no sabe que está cargando. -->
+    <p class="sr-only" id="pjLoading" role="status" hidden>Cargando los proyectos…</p>
+
     <!-- Esqueleto mientras llega el listado: seis tarjetas grises. -->
     <div class="pj-skel" id="pjSkel" hidden aria-hidden="true">
       <div class="pj-sk"></div><div class="pj-sk"></div><div class="pj-sk"></div>
