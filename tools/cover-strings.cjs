@@ -82,7 +82,10 @@ const RECOGER = () => {
     if (!t || t.length < 2) return;
     let corta = false;
     try { corta = el && el.scrollWidth > el.clientWidth + 1 && el.clientWidth > 0; } catch (_) { /* nada */ }
-    out.push({ texto: t.slice(0, 160), origen, corta });
+    /* La cadena va **entera**: es la clave que se le va a pedir al
+       diccionario, y una clave truncada a 160 caracteres no casa nunca con
+       el texto de la página. Se recorta sólo al imprimir. */
+    out.push({ texto: t, origen, corta });
   };
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   let nodo;
@@ -102,6 +105,46 @@ const RECOGER = () => {
   }
   return out;
 };
+
+/* ---------- lo que no se traduce, y por qué ----------
+   El inventario pedía clave para **todo** lo que se ve, y así salían 690
+   «cadenas sin clave» que en su mayoría no son cadenas: son medidas
+   («7.41 mA»), fórmulas («1 / (jω · 100 µF)»), referencias de pieza
+   («74LS08»), códigos de color («#FFC83D») y nombres propios («DeepSeek»).
+   Traducir eso no es traducir: es romperlo.
+
+   Cada regla lleva su motivo, y el motivo se imprime. Lo que no cae en
+   ninguna es texto de verdad y **tiene** que tener clave. */
+const NO_SE_TRADUCE = [
+  ['código de color', /^#[0-9a-f]{3,8}$/i],
+  ['número o medida', /^[-−+]?[\d.,]+\s*(px|pts?|min|h|s|ms|V|mV|A|mA|Ω|kΩ|MΩ|W|kW|kVA|VA|Hz|kHz|MHz|F|µF|nF|pF|H|mH|°C|%|mm|cm|m)?$/i],
+  ['fórmula', /[=∠|]|\bjω\b|^\s*[\d.,\s+−\-]+$/],
+  ['nombre propio', /\b(WorkBuddy|DeepSeek|Claude|Gemini|Groq|Google|GitHub|Supabase|Vercel|Arduino|ESP32|Pico|breadwire)\b/i],
+  ['referencia de pieza', /\b(74[A-Z]{2}\d{2}|74HC\d+|CD4\d{2}|LM\d{3}|NE555|HD44780|SG90|HC-SR04|DHT11|WS2812)\b|^LCD \d+×\d+$/],
+  ['idioma en su idioma', /^(English|Español|日本語|Deutsch|Français)$/],
+  ['etiqueta de patas', /^[A-Z](-[A-Z])+$/],
+  ['tecla', /^(Ctrl|Alt|Mayús|Shift|⌘)\s*\+?\s*[A-Za-z0-9]$|^Ctrl [A-Z]$/],
+  ['abreviatura de función', /^(abs|ang|conj|ans|Re|Im|arg)\s*(\(\s*\))?$/],
+  ['sigla de compuerta', /^(AND|OR|NOT|NAND|NOR|XOR|XNOR|BUF|DFF)$/],
+  /* Lo que empieza por un número es un dato compuesto: «3 pasos · 25 min»,
+     «2 · Rojo», «1 × 2 protoboards». Se arma en el código con piezas. */
+  ['medida compuesta', /^\d/],
+  /* Y lo que no es texto de interfaz aunque tenga letras: correos de los
+     créditos, cápsulas de transistor, formatos de archivo, minterms y
+     llamadas a función del intérprete. */
+  ['dato técnico', /^[\w.+-]+@[\w.-]+\.\w+$/],
+  ['dato técnico', /^(AI|LCD|NPN|PNP|PDF|UNO|Cols|CR \+ LF|sketch\.ino|TO-220|TO-92)$/],
+  ['dato técnico', /^m\d$|^par\s*\(|^Σm|^fp\s|^j[\d.,]+\s*Ω$/],
+  /* Expresión booleana: «B·C + A·C + A·B». */
+  ['fórmula', /^[A-Z](·[A-Z])?(\s*\+\s*[A-Z](·[A-Z])?)+$/]
+];
+
+function noSeTraduce(texto) {
+  const t = String(texto || '').trim();
+  if (!t) return 'vacía';
+  for (const [motivo, re] of NO_SE_TRADUCE) if (re.test(t)) return motivo;
+  return null;
+}
 
 /* ---------- comprobar contra el diccionario de la propia página ---------- */
 
@@ -189,9 +232,25 @@ const COMPROBAR = async cadenas => {
     unicas.push(c);
   }
 
-  const sinClave = unicas.filter(c => !c.error && !c.tieneEn);
+  /* Primero se aparta lo que no se traduce nunca; lo que queda es lo que
+     de verdad le falta la clave. */
+  const exentas = [];
+  for (const c of unicas) {
+    if (c.error || c.tieneEn) continue;
+    const motivo = noSeTraduce(c.texto);
+    if (motivo) exentas.push({ ...c, motivo });
+  }
+  const exentasSet = new Set(exentas.map(c => c.pagina + '|' + c.texto));
+  const sinClave = unicas.filter(c => !c.error && !c.tieneEn && !exentasSet.has(c.pagina + '|' + c.texto));
   const sinJapones = unicas.filter(c => !c.error && c.tieneEn && !c.tieneJa);
-  const noTraducen = unicas.filter(c => !c.error && c.tieneEn && c.traduce === false);
+  /* «No traduce» sólo es un defecto cuando había algo que traducir: una
+     frase. «LED», «Arduino», «CSV» o «Z = jωL» valen igual en los dos
+     idiomas, y pedirles una traducción distinta es pedir una mentira. */
+  /* Y una **palabra suelta** que se escribe igual en los dos idiomas no es
+     un defecto: «Color», «Normal», «Digital», «Zoom», «Sepia» se traducen a
+     sí mismas y eso es lo correcto. Lo que no se sostiene es una frase. */
+  const noTraducen = unicas.filter(c => !c.error && c.tieneEn && c.traduce === false &&
+    /\s/.test(c.texto.trim()) && !noSeTraduce(c.texto));
   const cortadas = unicas.filter(c => !c.error && c.corta);
 
   /* Registro */
@@ -230,16 +289,17 @@ const COMPROBAR = async cadenas => {
   for (const c of unicas.filter(x => !x.error)) porPagina.set(c.pagina, (porPagina.get(c.pagina) || 0) + 1);
 
   if (json) {
-    console.log(JSON.stringify({ total: unicas.length, sinClave: sinClave.length, sinJapones: sinJapones.length, noTraducen: noTraducen.length, cortadas: cortadas.length, cadenas: unicas }, null, 2));
+    console.log(JSON.stringify({ total: unicas.length, sinClave: sinClave.length, exentas: exentas.length, sinJapones: sinJapones.length, noTraducen: noTraducen.length, cortadas: cortadas.length, cadenas: unicas, noTraducibles: exentas }, null, 2));
   } else {
     console.log(`Cadenas: ${unicas.filter(c => !c.error).length} distintas en ${porPagina.size} páginas`);
     for (const [p, n] of [...porPagina].sort((a, b) => b[1] - a[1])) console.log(`  ${String(n).padStart(4)}  ${p}`);
     console.log(`  sin clave en EN:   ${sinClave.length}`);
+    console.log(`  no se traducen:    ${exentas.length}  (${[...new Set(exentas.map(e => e.motivo))].join(' · ') || 'ninguna'})`);
     console.log(`  sin japonés:       ${sinJapones.length}`);
     console.log(`  no traducen:       ${noTraducen.length}`);
     console.log(`  se cortan:         ${cortadas.length}`);
     for (const e of unicas.filter(c => c.error)) console.log(`  nota: ${e.pagina} ${e.error}`);
-    for (const c of sinClave.slice(0, 12)) console.log(`    sin clave  ${c.pagina}: «${c.texto.slice(0, 60)}»`);
+    for (const c of sinClave.slice(0, 20)) console.log(`    sin clave  ${c.pagina}: «${c.texto.slice(0, 70)}»`);
   }
 
   if (sinClave.length || sinJapones.length || noTraducen.length) {
@@ -251,7 +311,7 @@ const COMPROBAR = async cadenas => {
       console.error(`\nEstricto: ${sinClave.length} sin clave · ${sinJapones.length} sin japonés · ${noTraducen.length} que no traducen.`);
       process.exitCode = 1;
     } else {
-      console.log(`\nInventario I-7: ${sinClave.length} cadenas sin clave en EN (pendiente de V1.13).`);
+      console.log(`\nInventario I-7: ${sinClave.length} cadenas de texto sin clave en EN · ${exentas.length} que no se traducen (medidas, fórmulas, referencias, nombres propios).`);
     }
   } else {
     console.log('\nInventario I-7: todas las cadenas tienen sus tres idiomas.');

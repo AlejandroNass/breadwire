@@ -2371,7 +2371,7 @@ Cada fila es una cadena que se ve; las columnas dicen qué le falta.
 | home.html | Del circuito al resultado, en tres pasos. | sí | sí | sí | sí |
 | home.html | Capturas reales de cada entorno, en el orden en que se usa. | sí | sí | sí | sí |
 | home.html | Dibujas el esquema; breadwire lo monta en la protoboard. | sí | sí | sí | sí |
-| home.html | Dibujas el esquema como en un cuaderno y breadwire decide dónde va cada pieza en la protoboard, qué riel lleva cada red y por dónde corren los cables. Después t | **no** | **no** | — | sí |
+| home.html | Dibujas el esquema como en un cuaderno y breadwire decide dónde va cada pieza en la protoboard, qué riel lleva cada red y por dónde corren los cables. Después te guía para montarlo, paso a paso. | sí | sí | sí | sí |
 | home.html | Cómo se usa | sí | sí | sí | sí |
 | home.html | Dibuja el esquema | sí | sí | sí | sí |
 | home.html | Arrastra pila, resistencia y LED y únelos; la revisión avisa de lo que falta. | sí | sí | sí | sí |
@@ -2393,7 +2393,7 @@ Cada fila es una cadena que se ve; las columnas dicen qué le falta.
 | home.html | Gira la placa en 3D | sí | sí | sí | sí |
 | home.html | La polaridad, marcada | sí | sí | sí | sí |
 | home.html | De la tabla de verdad a integrados 74xx reales. | sí | sí | sí | sí |
-| home.html | Escribes una tabla de verdad o una expresión y breadwire saca la expresión mínima, dibuja el circuito de compuertas y lo monta con integrados 74xx reales en la  | **no** | **no** | — | sí |
+| home.html | Escribes una tabla de verdad o una expresión y breadwire saca la expresión mínima, dibuja el circuito de compuertas y lo monta con integrados 74xx reales en la protoboard. También puedes dibujar a mano, simular y programar un Arduino. | sí | sí | sí | sí |
 | home.html | Escribe la tabla | sí | sí | sí | sí |
 | home.html | Marca las salidas de cada fila o escribe la expresión; la mínima sale al momento. | sí | sí | sí | sí |
 | home.html | Mira las compuertas | sí | sí | sí | sí |
@@ -2407,7 +2407,7 @@ Cada fila es una cadena que se ve; las columnas dicen qué le falta.
 | home.html | Abrir el entorno Digital | sí | sí | sí | sí |
 | home.html | Ver las plantillas digitales | sí | sí | sí | sí |
 | home.html | Mide el circuito como en el laboratorio. | sí | sí | sí | sí |
-| home.html | Dibujas un circuito y breadwire calcula la tensión y la corriente de cada pieza. Puedes ver la corriente moviéndose por los cables, medir con el polímetro y seg | **no** | **no** | — | sí |
+| home.html | Dibujas un circuito y breadwire calcula la tensión y la corriente de cada pieza. Puedes ver la corriente moviéndose por los cables, medir con el polímetro y seguir las señales en el osciloscopio. | sí | sí | sí | sí |
 | home.html | Dibuja el circuito | sí | sí | sí | sí |
 | home.html | Piezas de la paleta o uno de los ejemplos; la corriente se ve moverse. | sí | sí | sí | sí |
 | home.html | Velo en la placa | sí | sí | sí | sí |
@@ -2421,7 +2421,7 @@ Cada fila es una cadena que se ve; las columnas dicen qué le falta.
 | home.html | Abrir el Simulador | sí | sí | sí | sí |
 | home.html | Ver la carga de un condensador | sí | sí | sí | sí |
 | home.html | Resuelve en continua y en alterna, con fasores. | sí | sí | sí | sí |
-| home.html | El entorno de Circuitos 1 y 2. Dibujas el circuito y breadwire lo resuelve en continua o en alterna con fasores: la tensión, la corriente, la impedancia y la po | **no** | **no** | — | sí |
+| home.html | El entorno de Circuitos 1 y 2. Dibujas el circuito y breadwire lo resuelve en continua o en alterna con fasores: la tensión, la corriente, la impedancia y la potencia de cada pieza, en forma rectangular y polar, con el diagrama fasorial y el equivalente de Thévenin. | sí | sí | sí | sí |
 | home.html | Dibuja y elige CC o CA | sí | sí | sí | sí |
 | home.html | Fuentes de alterna con su fasor, R, L, C o una impedancia Z = R + jX; la frecuencia, arriba. | sí | sí | sí | sí |
 | home.html | Mira los fasores | sí | sí | sí | sí |
@@ -2446,13 +2446,13 @@ Cada fila es una cadena que se ve; las columnas dicen qué le falta.
 | home.html | Cada montaje se comprueba red por red: cortos, huecos repetidos y patas repartidas entre dos placas. | sí | sí | sí | sí |
 | home.html | Árbol mínimo con distancias reales: en el medidor de desfase (2×2 placas) pasó de 64 a 56 cables. | sí | sí | sí | sí |
 | home.html | Lógica digital | sí | sí | sí | sí |
-| home.html | Minimización exacta (Quine–McCluskey y Petrick) hasta 9 variables y 7 salidas; por encima de 6 variables, si la función es densa, se marca como forma aproximada | **no** | **no** | — | sí |
+| home.html | Minimización exacta (Quine–McCluskey y Petrick) hasta 9 variables y 7 salidas; por encima de 6 variables, si la función es densa, se marca como forma aproximada. Cuatro implementaciones: suma de productos, producto de sumas, sólo 2 entradas y sólo NAND. | sí | sí | sí | sí |
 | home.html | 119 piezas: 118 integrados de la serie 74, del 7400 al 747266 (con el 74HC595), y una PLA. Patillaje y símbolo contrastados con la hoja de datos. | sí | sí | sí | sí |
 | home.html | Microcontrolador | sí | sí | sí | sí |
-| home.html | Arduino Uno (ATmega328P) en la placa: compilador propio de C++ con errores por línea, monitor serie, trazador, bloques (Blockly) y depurador con pausa, paso a p | **no** | **no** | — | sí |
+| home.html | Arduino Uno (ATmega328P) en la placa: compilador propio de C++ con errores por línea, monitor serie, trazador, bloques (Blockly) y depurador con pausa, paso a paso y puntos de ruptura. | sí | sí | sí | sí |
 | home.html | Simulación y análisis | sí | sí | sí | sí |
 | home.html | Simulación | sí | sí | sí | sí |
-| home.html | Punto de operación en continua y análisis transitorio. Fuentes de tensión y de corriente, generador de funciones, resistencia, condensador, bobina, diodo (model | **no** | **no** | — | sí |
+| home.html | Punto de operación en continua y análisis transitorio. Fuentes de tensión y de corriente, generador de funciones, resistencia, condensador, bobina, diodo (modelo de Shockley), LED e interruptor. | sí | sí | sí | sí |
 | home.html | Instrumentos | sí | sí | sí | sí |
 | home.html | Polímetro y osciloscopio de dos canales. La corriente se ve moverse por cada cable. | sí | sí | sí | sí |
 | home.html | Límites de la hoja de datos | sí | sí | sí | sí |
@@ -2479,7 +2479,7 @@ Cada fila es una cadena que se ve; las columnas dicen qué le falta.
 | home.html | Empieza aquí | sí | sí | sí | sí |
 | home.html | Lección guiada | sí | sí | sí | sí |
 | home.html | Un circuito, varios entornos y un paso a paso. Se guarda por dónde vas. | sí | sí | sí | sí |
-| home.html | La ley de Ohm, de la teoría a la placa | **no** | **no** | — | sí |
+| home.html | La ley de Ohm, de la teoría a la placa | sí | sí | sí | sí |
 | home.html | 3 pasos · 25 min | **no** | **no** | — | sí |
 | home.html | Sin empezar | sí | sí | sí | sí |
 | home.html | 01 · Calcula | sí | sí | sí | sí |
@@ -2502,7 +2502,7 @@ Cada fila es una cadena que se ve; las columnas dicen qué le falta.
 | home.html | Sin cuenta | sí | sí | sí | sí |
 | home.html | Se usa entero sin registrarse. La cuenta es opcional y sólo para guardar en la nube (a partir de 13 años). | sí | sí | sí | sí |
 | home.html | Sin datos personales | sí | sí | sí | sí |
-| home.html | Sin cuenta, los circuitos se guardan en el propio navegador. Si usas el asistente, tu pregunta y el circuito se envían a un proveedor de IA para responder. Sin  | **no** | **no** | — | sí |
+| home.html | Sin cuenta, los circuitos se guardan en el propio navegador. Si usas el asistente, tu pregunta y el circuito se envían a un proveedor de IA para responder. Sin anuncios. | sí | sí | sí | sí |
 | home.html | Sin conexión | sí | sí | sí | sí |
 | home.html | Los entornos que ya hayas abierto siguen funcionando sin internet, y se puede instalar como aplicación. | sí | sí | sí | sí |
 | home.html | Analítica sin cookies | sí | sí | sí | sí |
@@ -2540,57 +2540,57 @@ Cada fila es una cadena que se ve; las columnas dicen qué le falta.
 | home.html | Avanzado | sí | sí | sí | sí |
 | home.html | 5 min | **no** | **no** | — | sí |
 | home.html | LED con resistencia | sí | sí | sí | sí |
-| home.html | El primer circuito: pila, resistencia y LED, montado en la protoboard 3D con su guía. | **no** | **no** | — | sí |
+| home.html | El primer circuito: pila, resistencia y LED, montado en la protoboard 3D con su guía. | sí | sí | sí | sí |
 | home.html | 10 min | **no** | **no** | — | sí |
 | home.html | Divisor de tensión | sí | sí | sí | sí |
-| home.html | Dos resistencias en serie y la tensión del medio, cableadas en la protoboard 2D. | **no** | **no** | — | sí |
-| home.html | Puerta AND de 2 entradas | **no** | **no** | — | sí |
-| home.html | La más corta: una 7408, dos interruptores y un LED. | **no** | **no** | — | sí |
+| home.html | Dos resistencias en serie y la tensión del medio, cableadas en la protoboard 2D. | sí | sí | sí | sí |
+| home.html | Puerta AND de 2 entradas | sí | sí | sí | sí |
+| home.html | La más corta: una 7408, dos interruptores y un LED. | sí | sí | sí | sí |
 | home.html | 20 min | **no** | **no** | — | sí |
-| home.html | Semisumador de 2 bits | **no** | **no** | — | sí |
-| home.html | Suma y acarreo: media 7486 y media 7408 en el mismo integrado. | **no** | **no** | — | sí |
+| home.html | Semisumador de 2 bits | sí | sí | sí | sí |
+| home.html | Suma y acarreo: media 7486 y media 7408 en el mismo integrado. | sí | sí | sí | sí |
 | home.html | 30 min | **no** | **no** | — | sí |
-| home.html | Detector de mayoría de 3 | **no** | **no** | — | sí |
-| home.html | Vale 1 cuando al menos dos entradas están a 1. Un 7408 y un 7432. | **no** | **no** | — | sí |
+| home.html | Detector de mayoría de 3 | sí | sí | sí | sí |
+| home.html | Vale 1 cuando al menos dos entradas están a 1. Un 7408 y un 7432. | sí | sí | sí | sí |
 | home.html | 60 min | **no** | **no** | — | sí |
-| home.html | BCD a 7 segmentos | **no** | **no** | — | sí |
-| home.html | De 0 a 9 en siete salidas (a…g); de 10 a 15, apagado. | **no** | **no** | — | sí |
-| home.html | Corriente en un LED | **no** | **no** | — | sí |
-| home.html | Mide la corriente y la tensión del LED y mira cómo corre la corriente por los cables. | **no** | **no** | — | sí |
-| home.html | Divisor de tensión con el polímetro | **no** | **no** | — | sí |
-| home.html | Dos resistencias iguales y la mitad de la tensión en el punto medio. | **no** | **no** | — | sí |
+| home.html | BCD a 7 segmentos | sí | sí | sí | sí |
+| home.html | De 0 a 9 en siete salidas (a…g); de 10 a 15, apagado. | sí | sí | sí | sí |
+| home.html | Corriente en un LED | sí | sí | sí | sí |
+| home.html | Mide la corriente y la tensión del LED y mira cómo corre la corriente por los cables. | sí | sí | sí | sí |
+| home.html | Divisor de tensión con el polímetro | sí | sí | sí | sí |
+| home.html | Dos resistencias iguales y la mitad de la tensión en el punto medio. | sí | sí | sí | sí |
 | home.html | Dos LED en paralelo | sí | sí | sí | sí |
-| home.html | Cada LED con su resistencia: la corriente se reparte entre las dos ramas. | **no** | **no** | — | sí |
+| home.html | Cada LED con su resistencia: la corriente se reparte entre las dos ramas. | sí | sí | sí | sí |
 | home.html | Diodo en directa | sí | sí | sí | sí |
-| home.html | La caída de unos 0,7 V del diodo y la corriente que deja pasar. | **no** | **no** | — | sí |
+| home.html | La caída de unos 0,7 V del diodo y la corriente que deja pasar. | sí | sí | sí | sí |
 | home.html | 15 min | **no** | **no** | — | sí |
 | home.html | Serie y paralelo | sí | sí | sí | sí |
-| home.html | Cómo se reparten la tensión y la corriente; compruébalo con el polímetro. | **no** | **no** | — | sí |
-| home.html | Carga de un condensador | **no** | **no** | — | sí |
-| home.html | La curva de carga RC en el osciloscopio y la constante de tiempo. | **no** | **no** | — | sí |
-| home.html | Filtro RC paso bajo | **no** | **no** | — | sí |
-| home.html | La señal del generador antes y después del filtro, en los dos canales del osciloscopio. | **no** | **no** | — | sí |
-| home.html | Rectificador de media onda | **no** | **no** | — | sí |
-| home.html | Del generador de funciones a la señal rectificada, con los dos canales del osciloscopio. | **no** | **no** | — | sí |
+| home.html | Cómo se reparten la tensión y la corriente; compruébalo con el polímetro. | sí | sí | sí | sí |
+| home.html | Carga de un condensador | sí | sí | sí | sí |
+| home.html | La curva de carga RC en el osciloscopio y la constante de tiempo. | sí | sí | sí | sí |
+| home.html | Filtro RC paso bajo | sí | sí | sí | sí |
+| home.html | La señal del generador antes y después del filtro, en los dos canales del osciloscopio. | sí | sí | sí | sí |
+| home.html | Rectificador de media onda | sí | sí | sí | sí |
+| home.html | Del generador de funciones a la señal rectificada, con los dos canales del osciloscopio. | sí | sí | sí | sí |
 | home.html | Circuitos | sí | sí | sí | sí |
 | home.html | Dos mallas, dos fuentes | sí | sí | sí | sí |
-| home.html | Corrientes de malla y tensiones de nodo en continua, con el balance de potencias. | **no** | **no** | — | sí |
+| home.html | Corrientes de malla y tensiones de nodo en continua, con el balance de potencias. | sí | sí | sí | sí |
 | home.html | Equivalente de Thévenin | sí | sí | sí | sí |
-| home.html | Vth y Rth vistos desde la carga, y la resistencia de máxima potencia. | **no** | **no** | — | sí |
-| home.html | Divisor de tensión en CC | **no** | **no** | — | sí |
-| home.html | Tensiones de nodo, corrientes y potencias de cada pieza, con el balance. | **no** | **no** | — | sí |
+| home.html | Vth y Rth vistos desde la carga, y la resistencia de máxima potencia. | sí | sí | sí | sí |
+| home.html | Divisor de tensión en CC | sí | sí | sí | sí |
+| home.html | Tensiones de nodo, corrientes y potencias de cada pieza, con el balance. | sí | sí | sí | sí |
 | home.html | Divisor de corriente | sí | sí | sí | sí |
-| home.html | Una fuente de corriente y dos resistencias en paralelo: cómo se reparte. | **no** | **no** | — | sí |
-| home.html | RLC serie con fasores | **no** | **no** | — | sí |
-| home.html | Impedancia, desfase entre tensión y corriente y triángulo de potencias a 60 Hz. | **no** | **no** | — | sí |
-| home.html | Filtro RC en su frecuencia de corte | **no** | **no** | — | sí |
-| home.html | La salida vale 0,707 de la entrada y va 45° atrasada; con el diagrama de Bode. | **no** | **no** | — | sí |
+| home.html | Una fuente de corriente y dos resistencias en paralelo: cómo se reparte. | sí | sí | sí | sí |
+| home.html | RLC serie con fasores | sí | sí | sí | sí |
+| home.html | Impedancia, desfase entre tensión y corriente y triángulo de potencias a 60 Hz. | sí | sí | sí | sí |
+| home.html | Filtro RC en su frecuencia de corte | sí | sí | sí | sí |
+| home.html | La salida vale 0,707 de la entrada y va 45° atrasada; con el diagrama de Bode. | sí | sí | sí | sí |
 | home.html | Corrección del factor de potencia | sí | sí | sí | sí |
-| home.html | Un motor de fp 0,8 y el condensador que lo acerca a 1. | **no** | **no** | — | sí |
+| home.html | Un motor de fp 0,8 y el condensador que lo acerca a 1. | sí | sí | sí | sí |
 | home.html | Dos fuentes de alterna desfasadas | sí | sí | sí | sí |
-| home.html | Análisis nodal con fasores cuando las fuentes no están en fase. | **no** | **no** | — | sí |
+| home.html | Análisis nodal con fasores cuando las fuentes no están en fase. | sí | sí | sí | sí |
 | home.html | ¿Qué es breadwire? | sí | sí | sí | sí |
-| home.html | breadwire es un banco de trabajo de electrónica que funciona en el navegador. Reúne cuatro entornos: el Traductor de esquemático, Electrónica digital, el Simula | **no** | **no** | — | sí |
+| home.html | breadwire es un banco de trabajo de electrónica que funciona en el navegador. Reúne cuatro entornos: el Traductor de esquemático, Electrónica digital, el Simulador de circuitos y Análisis de circuitos. | sí | sí | sí | sí |
 | home.html | Es una versión beta, en desarrollo activo: puede tener errores. | sí | sí | sí | sí |
 | home.html | Dónde se guarda tu trabajo | sí | sí | sí | sí |
 | home.html | En este navegador. La cuenta en la nube es opcional. | sí | sí | sí | sí |
@@ -2619,25 +2619,25 @@ Cada fila es una cadena que se ve; las columnas dicen qué le falta.
 | home.html | Código de color | sí | sí | sí | sí |
 | home.html | Colores rápidos | sí | sí | sí | sí |
 | home.html | #FFC83D | **no** | **no** | — | sí |
-| home.html | Acento #FFC83D | **no** | **no** | — | sí |
+| home.html | Acento #FFC83D | sí | sí | sí | sí |
 | home.html | #FF6B35 | **no** | **no** | — | sí |
-| home.html | Acento #FF6B35 | **no** | **no** | — | sí |
+| home.html | Acento #FF6B35 | sí | sí | sí | sí |
 | home.html | #E63946 | **no** | **no** | — | sí |
-| home.html | Acento #E63946 | **no** | **no** | — | sí |
+| home.html | Acento #E63946 | sí | sí | sí | sí |
 | home.html | #F72585 | **no** | **no** | — | sí |
-| home.html | Acento #F72585 | **no** | **no** | — | sí |
+| home.html | Acento #F72585 | sí | sí | sí | sí |
 | home.html | #7209B7 | **no** | **no** | — | sí |
-| home.html | Acento #7209B7 | **no** | **no** | — | sí |
+| home.html | Acento #7209B7 | sí | sí | sí | sí |
 | home.html | #4361EE | **no** | **no** | — | sí |
-| home.html | Acento #4361EE | **no** | **no** | — | sí |
+| home.html | Acento #4361EE | sí | sí | sí | sí |
 | home.html | #4CC9F0 | **no** | **no** | — | sí |
-| home.html | Acento #4CC9F0 | **no** | **no** | — | sí |
+| home.html | Acento #4CC9F0 | sí | sí | sí | sí |
 | home.html | #2A9D8F | **no** | **no** | — | sí |
-| home.html | Acento #2A9D8F | **no** | **no** | — | sí |
+| home.html | Acento #2A9D8F | sí | sí | sí | sí |
 | home.html | #52B788 | **no** | **no** | — | sí |
-| home.html | Acento #52B788 | **no** | **no** | — | sí |
+| home.html | Acento #52B788 | sí | sí | sí | sí |
 | home.html | #94A3B8 | **no** | **no** | — | sí |
-| home.html | Acento #94A3B8 | **no** | **no** | — | sí |
+| home.html | Acento #94A3B8 | sí | sí | sí | sí |
 | home.html | Estilo del fondo | sí | sí | sí | sí |
 | home.html | Secciones de la portada | sí | sí | sí | sí |
 | home.html | breadwire, arriba | sí | sí | sí | sí |
@@ -2732,25 +2732,25 @@ Cada fila es una cadena que se ve; las columnas dicen qué le falta.
 | login.html | Código de color | sí | sí | sí | sí |
 | login.html | Colores rápidos | sí | sí | sí | sí |
 | login.html | #FFC83D | **no** | **no** | — | sí |
-| login.html | Acento #FFC83D | **no** | **no** | — | sí |
+| login.html | Acento #FFC83D | sí | sí | sí | sí |
 | login.html | #FF6B35 | **no** | **no** | — | sí |
-| login.html | Acento #FF6B35 | **no** | **no** | — | sí |
+| login.html | Acento #FF6B35 | sí | sí | sí | sí |
 | login.html | #E63946 | **no** | **no** | — | sí |
-| login.html | Acento #E63946 | **no** | **no** | — | sí |
+| login.html | Acento #E63946 | sí | sí | sí | sí |
 | login.html | #F72585 | **no** | **no** | — | sí |
-| login.html | Acento #F72585 | **no** | **no** | — | sí |
+| login.html | Acento #F72585 | sí | sí | sí | sí |
 | login.html | #7209B7 | **no** | **no** | — | sí |
-| login.html | Acento #7209B7 | **no** | **no** | — | sí |
+| login.html | Acento #7209B7 | sí | sí | sí | sí |
 | login.html | #4361EE | **no** | **no** | — | sí |
-| login.html | Acento #4361EE | **no** | **no** | — | sí |
+| login.html | Acento #4361EE | sí | sí | sí | sí |
 | login.html | #4CC9F0 | **no** | **no** | — | sí |
-| login.html | Acento #4CC9F0 | **no** | **no** | — | sí |
+| login.html | Acento #4CC9F0 | sí | sí | sí | sí |
 | login.html | #2A9D8F | **no** | **no** | — | sí |
-| login.html | Acento #2A9D8F | **no** | **no** | — | sí |
+| login.html | Acento #2A9D8F | sí | sí | sí | sí |
 | login.html | #52B788 | **no** | **no** | — | sí |
-| login.html | Acento #52B788 | **no** | **no** | — | sí |
+| login.html | Acento #52B788 | sí | sí | sí | sí |
 | login.html | #94A3B8 | **no** | **no** | — | sí |
-| login.html | Acento #94A3B8 | **no** | **no** | — | sí |
+| login.html | Acento #94A3B8 | sí | sí | sí | sí |
 | login.html | Estilo del fondo | sí | sí | sí | sí |
 | login.html | tu@correo.com | sí | sí | sí | sí |
 | login.html | Enviar enlace de acceso | sí | sí | sí | sí |
@@ -2794,11 +2794,11 @@ Cada fila es una cadena que se ve; las columnas dicen qué le falta.
 | index.html | Abre un ejemplo o dibuja el tuyo | sí | sí | sí | sí |
 | index.html | En el esquema, usa el menú Archivo para cargar un ejemplo (LED, medidor de desfase, divisor) o coloca componentes desde la paleta de la derecha. | sí | sí | sí | sí |
 | index.html | Dibuja las conexiones | sí | sí | sí | sí |
-| index.html | Pulsa «Cable» (o W) y haz clic en un pin y luego en otro para unirlos. «Seleccionar» (V) mueve y selecciona; arrastra en vacío para seleccionar en bloque y Supr | **no** | **no** | — | sí |
+| index.html | Pulsa «Cable» (o W) y haz clic en un pin y luego en otro para unirlos. «Seleccionar» (V) mueve y selecciona; arrastra en vacío para seleccionar en bloque y Supr para borrar. | sí | sí | sí | sí |
 | index.html | Busca cualquier componente | sí | sí | sí | sí |
 | index.html | El buscador de la paleta filtra por nombre: escribe «led», «resistor» o «arduino» y aparece al instante, con su categoría abierta. | sí | sí | sí | sí |
 | index.html | Mueve la vista sin perderte | sí | sí | sí | sí |
-| index.html | Botón central, botón derecho, la tecla H o doble clic en el fondo para desplazarte. Rueda del ratón o las lupas para el zoom, y el recuadro para acercarte a una | **no** | **no** | — | sí |
+| index.html | Botón central, botón derecho, la tecla H o doble clic en el fondo para desplazarte. Rueda del ratón o las lupas para el zoom, y el recuadro para acercarte a una zona. | sí | sí | sí | sí |
 | index.html | Guarda o comparte | sí | sí | sí | sí |
 | index.html | Exporta el esquema en JSON desde el menú Archivo e impórtalo en otro equipo. Todo se guarda en el navegador y las vistas 2D y 3D se sincronizan solas. | sí | sí | sí | sí |
 | index.html | Ver el tutorial | sí | sí | sí | sí |
@@ -2807,7 +2807,7 @@ Cada fila es una cadena que se ve; las columnas dicen qué le falta.
 | index.html | Guardar versión | sí | sí | sí | sí |
 | index.html | Una foto del proyecto, en este navegador. No necesita cuenta. | sí | sí | sí | sí |
 | index.html | Todavía no hay ninguna versión guardada. | sí | sí | sí | sí |
-| index.html | Asistente | **no** | **no** | — | sí |
+| index.html | Asistente | sí | sí | sí | sí |
 | index.html | Ctrl K | **no** | **no** | — | sí |
 | index.html | Deshacer | sí | sí | sí | sí |
 | index.html | Rehacer | sí | sí | sí | sí |
@@ -2860,18 +2860,18 @@ Cada fila es una cadena que se ve; las columnas dicen qué le falta.
 | index.html | 9 · Blanco | **no** | **no** | — | sí |
 | index.html | Banda 2 | sí | sí | sí | sí |
 | index.html | Multiplicador | sí | sí | sí | sí |
-| index.html | Negro (×1) | **no** | **no** | — | sí |
-| index.html | Marrón (×10) | **no** | **no** | — | sí |
-| index.html | Rojo (×100) | **no** | **no** | — | sí |
-| index.html | Naranja (×1k) | **no** | **no** | — | sí |
-| index.html | Amarillo (×10k) | **no** | **no** | — | sí |
-| index.html | Verde (×100k) | **no** | **no** | — | sí |
-| index.html | Azul (×1M) | **no** | **no** | — | sí |
-| index.html | Violeta (×10M) | **no** | **no** | — | sí |
-| index.html | Gris (×100M) | **no** | **no** | — | sí |
-| index.html | Blanco (×1G) | **no** | **no** | — | sí |
-| index.html | Dorado (×0.1) | **no** | **no** | — | sí |
-| index.html | Plateado (×0.01) | **no** | **no** | — | sí |
+| index.html | Negro (×1) | sí | sí | sí | sí |
+| index.html | Marrón (×10) | sí | sí | sí | sí |
+| index.html | Rojo (×100) | sí | sí | sí | sí |
+| index.html | Naranja (×1k) | sí | sí | sí | sí |
+| index.html | Amarillo (×10k) | sí | sí | sí | sí |
+| index.html | Verde (×100k) | sí | sí | sí | sí |
+| index.html | Azul (×1M) | sí | sí | sí | sí |
+| index.html | Violeta (×10M) | sí | sí | sí | sí |
+| index.html | Gris (×100M) | sí | sí | sí | sí |
+| index.html | Blanco (×1G) | sí | sí | sí | sí |
+| index.html | Dorado (×0.1) | sí | sí | sí | sí |
+| index.html | Plateado (×0.01) | sí | sí | sí | sí |
 | index.html | Tolerancia | sí | sí | sí | sí |
 | index.html | Dorado ±5% | sí | sí | sí | sí |
 | index.html | Plateado ±10% | sí | sí | sí | sí |
@@ -2883,7 +2883,7 @@ Cada fila es una cadena que se ve; las columnas dicen qué le falta.
 | index.html | Naranja | sí | sí | sí | sí |
 | index.html | Azul | sí | sí | sí | sí |
 | index.html | Blanco | sí | sí | sí | sí |
-| index.html | Revisión | **no** | **no** | — | sí |
+| index.html | Revisión | sí | sí | sí | sí |
 | index.html | Arrastra para mover · Supr borra | sí | sí | sí | sí |
 | index.html | 2D | sí | sí | **no** | sí |
 | index.html | 3D | sí | sí | **no** | sí |
@@ -2898,9 +2898,9 @@ Cada fila es una cadena que se ve; las columnas dicen qué le falta.
 | index.html | Referencia | sí | sí | sí | sí |
 | index.html | Tierra | sí | sí | sí | sí |
 | index.html | Básicos | sí | sí | sí | sí |
-| index.html | Capacitor | **no** | **no** | — | sí |
+| index.html | Capacitor | sí | sí | **no** | sí |
 | index.html | Cap. electrolítico | sí | sí | sí | sí |
-| index.html | Inductor | **no** | **no** | — | sí |
+| index.html | Inductor | sí | sí | **no** | sí |
 | index.html | Fusible | sí | sí | sí | sí |
 | index.html | Termistor | sí | sí | sí | sí |
 | index.html | Potenciómetro | sí | sí | sí | sí |
@@ -2930,13 +2930,13 @@ Cada fila es una cadena que se ve; las columnas dicen qué le falta.
 | index.html | Display LCD 16×2 | sí | sí | sí | sí |
 | index.html | Actuadores | sí | sí | sí | sí |
 | index.html | Motor DC | sí | sí | sí | sí |
-| index.html | Buzzer | **no** | **no** | — | sí |
+| index.html | Buzzer | sí | sí | **no** | sí |
 | index.html | Ningún componente coincide con la búsqueda. | sí | sí | sí | sí |
 | index.html | Primeros pasos | sí | sí | sí | sí |
 | index.html | Coloca una pila (tecla B) | sí | sí | sí | sí |
 | index.html | Coloca un LED (tecla L) | sí | sí | sí | sí |
 | index.html | Únelos con un cable (tecla W) | sí | sí | sí | sí |
-| index.html | Ver el montaje en 2D → | **no** | **no** | — | sí |
+| index.html | Ver el montaje en 2D → | sí | sí | sí | sí |
 | index.html | Ir a la pantalla de inicio | sí | sí | sí | sí |
 | index.html | Cerrar | sí | sí | sí | sí |
 | index.html | Cómo elegir | sí | sí | sí | sí |
@@ -2956,25 +2956,25 @@ Cada fila es una cadena que se ve; las columnas dicen qué le falta.
 | index.html | Código de color | sí | sí | sí | sí |
 | index.html | Colores rápidos | sí | sí | sí | sí |
 | index.html | #FFC83D | **no** | **no** | — | sí |
-| index.html | Acento #FFC83D | **no** | **no** | — | sí |
+| index.html | Acento #FFC83D | sí | sí | sí | sí |
 | index.html | #FF6B35 | **no** | **no** | — | sí |
-| index.html | Acento #FF6B35 | **no** | **no** | — | sí |
+| index.html | Acento #FF6B35 | sí | sí | sí | sí |
 | index.html | #E63946 | **no** | **no** | — | sí |
-| index.html | Acento #E63946 | **no** | **no** | — | sí |
+| index.html | Acento #E63946 | sí | sí | sí | sí |
 | index.html | #F72585 | **no** | **no** | — | sí |
-| index.html | Acento #F72585 | **no** | **no** | — | sí |
+| index.html | Acento #F72585 | sí | sí | sí | sí |
 | index.html | #7209B7 | **no** | **no** | — | sí |
-| index.html | Acento #7209B7 | **no** | **no** | — | sí |
+| index.html | Acento #7209B7 | sí | sí | sí | sí |
 | index.html | #4361EE | **no** | **no** | — | sí |
-| index.html | Acento #4361EE | **no** | **no** | — | sí |
+| index.html | Acento #4361EE | sí | sí | sí | sí |
 | index.html | #4CC9F0 | **no** | **no** | — | sí |
-| index.html | Acento #4CC9F0 | **no** | **no** | — | sí |
+| index.html | Acento #4CC9F0 | sí | sí | sí | sí |
 | index.html | #2A9D8F | **no** | **no** | — | sí |
-| index.html | Acento #2A9D8F | **no** | **no** | — | sí |
+| index.html | Acento #2A9D8F | sí | sí | sí | sí |
 | index.html | #52B788 | **no** | **no** | — | sí |
-| index.html | Acento #52B788 | **no** | **no** | — | sí |
+| index.html | Acento #52B788 | sí | sí | sí | sí |
 | index.html | #94A3B8 | **no** | **no** | — | sí |
-| index.html | Acento #94A3B8 | **no** | **no** | — | sí |
+| index.html | Acento #94A3B8 | sí | sí | sí | sí |
 | index.html | Estilo del fondo | sí | sí | sí | sí |
 | index.html | Describe un circuito y breadwire lo construye y lo comprueba | **no** | **no** | — | sí |
 | index.html | Editor de esquema | sí | sí | sí | sí |
@@ -2995,9 +2995,9 @@ Cada fila es una cadena que se ve; las columnas dicen qué le falta.
 | index.html | Zoom a una zona | sí | sí | sí | sí |
 | index.html | p. ej. 220, 4k7, 14k, 1M | sí | sí | sí | sí |
 | index.html | Valor de la resistencia | sí | sí | sí | sí |
-| index.html | Revisión del diseño, materiales y exportar | **no** | **no** | — | sí |
-| index.html | Diseño | **no** | **no** | — | sí |
-| index.html | Arrastra componentes o cables. Un cable con sus dos extremos sobre pines se estira; sin anclas se mueve entero. Arrastra en vacío para seleccionar en bloque (lo | **no** | **no** | — | sí |
+| index.html | Revisión del diseño, materiales y exportar | sí | sí | sí | sí |
+| index.html | Diseño | sí | sí | sí | sí |
+| index.html | Arrastra componentes o cables. Un cable con sus dos extremos sobre pines se estira; sin anclas se mueve entero. Arrastra en vacío para seleccionar en bloque (los cables también) y Supr para borrar. | sí | sí | sí | sí |
 | index.html | Ocultar esta ayuda | sí | sí | sí | sí |
 | index.html | Paleta de componentes | sí | sí | sí | sí |
 | index.html | Pasos | sí | sí | sí | sí |
@@ -3044,13 +3044,13 @@ Cada fila es una cadena que se ve; las columnas dicen qué le falta.
 | protoboard.html | Abre un ejemplo o dibuja el tuyo | sí | sí | sí | sí |
 | protoboard.html | En el esquema, usa el menú Archivo para cargar un ejemplo (LED, medidor de desfase, divisor) o coloca componentes desde la paleta de la derecha. | sí | sí | sí | sí |
 | protoboard.html | Lee el montaje | sí | sí | sí | sí |
-| protoboard.html | El traductor coloca y cablea solo: la placa muestra los componentes, los rieles y los cables. Arrastra las fuentes para reubicarlas y pulsa un cable o un compon | **no** | **no** | — | sí |
+| protoboard.html | El traductor coloca y cablea solo: la placa muestra los componentes, los rieles y los cables. Arrastra las fuentes para reubicarlas y pulsa un cable o un componente para aislar su red. | sí | sí | sí | sí |
 | protoboard.html | Sigue la guía de montaje | sí | sí | sí | sí |
 | protoboard.html | La barra inferior te lleva paso a paso, componente a componente y cable a cable, revelando solo lo que ya está montado. Usa ← y → para avanzar. | sí | sí | sí | sí |
 | protoboard.html | Ajusta el tablero | sí | sí | sí | sí |
-| protoboard.html | Elige cuántas placas y de qué tamaño con los menús de la barra, y regula la densidad y los rieles. «Fijar» congela el circuito para que no se toque por accident | **no** | **no** | — | sí |
+| protoboard.html | Elige cuántas placas y de qué tamaño con los menús de la barra, y regula la densidad y los rieles. «Fijar» congela el circuito para que no se toque por accidente. | sí | sí | sí | sí |
 | protoboard.html | Mueve la vista sin perderte | sí | sí | sí | sí |
-| protoboard.html | Botón central, botón derecho, la tecla H o doble clic en el fondo para desplazarte. Rueda del ratón o las lupas para el zoom, y el recuadro para acercarte a una | **no** | **no** | — | sí |
+| protoboard.html | Botón central, botón derecho, la tecla H o doble clic en el fondo para desplazarte. Rueda del ratón o las lupas para el zoom, y el recuadro para acercarte a una zona. | sí | sí | sí | sí |
 | protoboard.html | Guarda o comparte | sí | sí | sí | sí |
 | protoboard.html | Exporta el esquema en JSON desde el menú Archivo e impórtalo en otro equipo. Todo se guarda en el navegador y las vistas 2D y 3D se sincronizan solas. | sí | sí | sí | sí |
 | protoboard.html | Ver el tutorial | sí | sí | sí | sí |
@@ -3095,8 +3095,8 @@ Cada fila es una cadena que se ve; las columnas dicen qué le falta.
 | protoboard.html | para ver la traducción | sí | sí | sí | sí |
 | protoboard.html | Ver un ejemplo montado | sí | sí | sí | sí |
 | protoboard.html | Ir al esquema | sí | sí | sí | sí |
-| protoboard.html | Paso 0 de 0 | **no** | **no** | — | sí |
-| protoboard.html | columnas · tablero vacío. | **no** | **no** | — | sí |
+| protoboard.html | Paso 0 de 0 | sí | sí | sí | sí |
+| protoboard.html | columnas · tablero vacío. | sí | sí | sí | sí |
 | protoboard.html | Clic aísla · H mueve · Rueda acerca | sí | sí | sí | sí |
 | protoboard.html | Ir a la pantalla de inicio | sí | sí | sí | sí |
 | protoboard.html | Cerrar | sí | sí | sí | sí |
@@ -3117,25 +3117,25 @@ Cada fila es una cadena que se ve; las columnas dicen qué le falta.
 | protoboard.html | Código de color | sí | sí | sí | sí |
 | protoboard.html | Colores rápidos | sí | sí | sí | sí |
 | protoboard.html | #FFC83D | **no** | **no** | — | sí |
-| protoboard.html | Acento #FFC83D | **no** | **no** | — | sí |
+| protoboard.html | Acento #FFC83D | sí | sí | sí | sí |
 | protoboard.html | #FF6B35 | **no** | **no** | — | sí |
-| protoboard.html | Acento #FF6B35 | **no** | **no** | — | sí |
+| protoboard.html | Acento #FF6B35 | sí | sí | sí | sí |
 | protoboard.html | #E63946 | **no** | **no** | — | sí |
-| protoboard.html | Acento #E63946 | **no** | **no** | — | sí |
+| protoboard.html | Acento #E63946 | sí | sí | sí | sí |
 | protoboard.html | #F72585 | **no** | **no** | — | sí |
-| protoboard.html | Acento #F72585 | **no** | **no** | — | sí |
+| protoboard.html | Acento #F72585 | sí | sí | sí | sí |
 | protoboard.html | #7209B7 | **no** | **no** | — | sí |
-| protoboard.html | Acento #7209B7 | **no** | **no** | — | sí |
+| protoboard.html | Acento #7209B7 | sí | sí | sí | sí |
 | protoboard.html | #4361EE | **no** | **no** | — | sí |
-| protoboard.html | Acento #4361EE | **no** | **no** | — | sí |
+| protoboard.html | Acento #4361EE | sí | sí | sí | sí |
 | protoboard.html | #4CC9F0 | **no** | **no** | — | sí |
-| protoboard.html | Acento #4CC9F0 | **no** | **no** | — | sí |
+| protoboard.html | Acento #4CC9F0 | sí | sí | sí | sí |
 | protoboard.html | #2A9D8F | **no** | **no** | — | sí |
-| protoboard.html | Acento #2A9D8F | **no** | **no** | — | sí |
+| protoboard.html | Acento #2A9D8F | sí | sí | sí | sí |
 | protoboard.html | #52B788 | **no** | **no** | — | sí |
-| protoboard.html | Acento #52B788 | **no** | **no** | — | sí |
+| protoboard.html | Acento #52B788 | sí | sí | sí | sí |
 | protoboard.html | #94A3B8 | **no** | **no** | — | sí |
-| protoboard.html | Acento #94A3B8 | **no** | **no** | — | sí |
+| protoboard.html | Acento #94A3B8 | sí | sí | sí | sí |
 | protoboard.html | Estilo del fondo | sí | sí | sí | sí |
 | protoboard.html | Protoboard | sí | sí | sí | sí |
 | protoboard.html | Elegir el tamaño de la protoboard (puntos disponibles). «Personalizada» te deja escribir las columnas a mano. | sí | sí | sí | sí |
@@ -3182,7 +3182,7 @@ Cada fila es una cadena que se ve; las columnas dicen qué le falta.
 | protoboard.html | Paso siguiente | sí | sí | sí | sí |
 | protoboard.html | Último paso | sí | sí | sí | sí |
 | protoboard.html | Salir de la guía | sí | sí | sí | sí |
-| protoboard.html | Clic en un cable, una fuente o un componente para aislarlo · H, botón central o doble clic en el fondo para mover la vista · Rueda para zoom · Arrastra las fuen | **no** | **no** | — | sí |
+| protoboard.html | Clic en un cable, una fuente o un componente para aislarlo · H, botón central o doble clic en el fondo para mover la vista · Rueda para zoom · Arrastra las fuentes (sin límite) | sí | sí | sí | sí |
 | protoboard.html | Ocultar esta barra de información | sí | sí | sí | sí |
 | protoboard3d.html | Configuración | sí | sí | sí | sí |
 | protoboard3d.html | Tema | sí | sí | sí | sí |
@@ -3222,13 +3222,13 @@ Cada fila es una cadena que se ve; las columnas dicen qué le falta.
 | protoboard3d.html | Abre un ejemplo o dibuja el tuyo | sí | sí | sí | sí |
 | protoboard3d.html | En el esquema, usa el menú Archivo para cargar un ejemplo (LED, medidor de desfase, divisor) o coloca componentes desde la paleta de la derecha. | sí | sí | sí | sí |
 | protoboard3d.html | Lee el montaje | sí | sí | sí | sí |
-| protoboard3d.html | El traductor coloca y cablea solo: la placa muestra los componentes, los rieles y los cables. Arrastra las fuentes para reubicarlas y pulsa un cable o un compon | **no** | **no** | — | sí |
+| protoboard3d.html | El traductor coloca y cablea solo: la placa muestra los componentes, los rieles y los cables. Arrastra las fuentes para reubicarlas y pulsa un cable o un componente para aislar su red. | sí | sí | sí | sí |
 | protoboard3d.html | Sigue la guía de montaje | sí | sí | sí | sí |
 | protoboard3d.html | La barra inferior te lleva paso a paso, componente a componente y cable a cable, revelando solo lo que ya está montado. Usa ← y → para avanzar. | sí | sí | sí | sí |
 | protoboard3d.html | Ajusta el tablero | sí | sí | sí | sí |
-| protoboard3d.html | Elige cuántas placas y de qué tamaño con los menús de la barra, y regula la densidad y los rieles. «Fijar» congela el circuito para que no se toque por accident | **no** | **no** | — | sí |
+| protoboard3d.html | Elige cuántas placas y de qué tamaño con los menús de la barra, y regula la densidad y los rieles. «Fijar» congela el circuito para que no se toque por accidente. | sí | sí | sí | sí |
 | protoboard3d.html | Mueve la vista sin perderte | sí | sí | sí | sí |
-| protoboard3d.html | Botón central, botón derecho, la tecla H o doble clic en el fondo para desplazarte. Rueda del ratón o las lupas para el zoom, y el recuadro para acercarte a una | **no** | **no** | — | sí |
+| protoboard3d.html | Botón central, botón derecho, la tecla H o doble clic en el fondo para desplazarte. Rueda del ratón o las lupas para el zoom, y el recuadro para acercarte a una zona. | sí | sí | sí | sí |
 | protoboard3d.html | Guarda o comparte | sí | sí | sí | sí |
 | protoboard3d.html | Exporta el esquema en JSON desde el menú Archivo e impórtalo en otro equipo. Todo se guarda en el navegador y las vistas 2D y 3D se sincronizan solas. | sí | sí | sí | sí |
 | protoboard3d.html | Ver el tutorial | sí | sí | sí | sí |
@@ -3274,7 +3274,7 @@ Cada fila es una cadena que se ve; las columnas dicen qué le falta.
 | protoboard3d.html | para ver la traducción en 3D | sí | sí | sí | sí |
 | protoboard3d.html | Ver un ejemplo montado | sí | sí | sí | sí |
 | protoboard3d.html | Ir al esquema | sí | sí | sí | sí |
-| protoboard3d.html | Paso 0 de 0 | **no** | **no** | — | sí |
+| protoboard3d.html | Paso 0 de 0 | sí | sí | sí | sí |
 | protoboard3d.html | PDF | **no** | **no** | — | sí |
 | protoboard3d.html | Ir a la pantalla de inicio | sí | sí | sí | sí |
 | protoboard3d.html | Cerrar | sí | sí | sí | sí |
@@ -3295,25 +3295,25 @@ Cada fila es una cadena que se ve; las columnas dicen qué le falta.
 | protoboard3d.html | Código de color | sí | sí | sí | sí |
 | protoboard3d.html | Colores rápidos | sí | sí | sí | sí |
 | protoboard3d.html | #FFC83D | **no** | **no** | — | sí |
-| protoboard3d.html | Acento #FFC83D | **no** | **no** | — | sí |
+| protoboard3d.html | Acento #FFC83D | sí | sí | sí | sí |
 | protoboard3d.html | #FF6B35 | **no** | **no** | — | sí |
-| protoboard3d.html | Acento #FF6B35 | **no** | **no** | — | sí |
+| protoboard3d.html | Acento #FF6B35 | sí | sí | sí | sí |
 | protoboard3d.html | #E63946 | **no** | **no** | — | sí |
-| protoboard3d.html | Acento #E63946 | **no** | **no** | — | sí |
+| protoboard3d.html | Acento #E63946 | sí | sí | sí | sí |
 | protoboard3d.html | #F72585 | **no** | **no** | — | sí |
-| protoboard3d.html | Acento #F72585 | **no** | **no** | — | sí |
+| protoboard3d.html | Acento #F72585 | sí | sí | sí | sí |
 | protoboard3d.html | #7209B7 | **no** | **no** | — | sí |
-| protoboard3d.html | Acento #7209B7 | **no** | **no** | — | sí |
+| protoboard3d.html | Acento #7209B7 | sí | sí | sí | sí |
 | protoboard3d.html | #4361EE | **no** | **no** | — | sí |
-| protoboard3d.html | Acento #4361EE | **no** | **no** | — | sí |
+| protoboard3d.html | Acento #4361EE | sí | sí | sí | sí |
 | protoboard3d.html | #4CC9F0 | **no** | **no** | — | sí |
-| protoboard3d.html | Acento #4CC9F0 | **no** | **no** | — | sí |
+| protoboard3d.html | Acento #4CC9F0 | sí | sí | sí | sí |
 | protoboard3d.html | #2A9D8F | **no** | **no** | — | sí |
-| protoboard3d.html | Acento #2A9D8F | **no** | **no** | — | sí |
+| protoboard3d.html | Acento #2A9D8F | sí | sí | sí | sí |
 | protoboard3d.html | #52B788 | **no** | **no** | — | sí |
-| protoboard3d.html | Acento #52B788 | **no** | **no** | — | sí |
+| protoboard3d.html | Acento #52B788 | sí | sí | sí | sí |
 | protoboard3d.html | #94A3B8 | **no** | **no** | — | sí |
-| protoboard3d.html | Acento #94A3B8 | **no** | **no** | — | sí |
+| protoboard3d.html | Acento #94A3B8 | sí | sí | sí | sí |
 | protoboard3d.html | Estilo del fondo | sí | sí | sí | sí |
 | protoboard3d.html | Elegir el tamaño de la protoboard (puntos disponibles). «Personalizada» te deja escribir las columnas a mano. | sí | sí | sí | sí |
 | protoboard3d.html | Tamaño de la protoboard | sí | sí | sí | sí |
@@ -3331,7 +3331,7 @@ Cada fila es una cadena que se ve; las columnas dicen qué le falta.
 | protoboard3d.html | 2 × 1 protoboards | **no** | **no** | — | sí |
 | protoboard3d.html | 3 × 1 protoboards | **no** | **no** | — | sí |
 | protoboard3d.html | Mostrar las dos regletas de alimentación (＋ y −) arriba y abajo de cada placa | sí | sí | sí | sí |
-| protoboard3d.html | Dibujar los cables del montaje en 3D. Apagado se ven las piezas y la placa, sin cables | **no** | **no** | — | sí |
+| protoboard3d.html | Dibujar los cables del montaje en 3D. Apagado se ven las piezas y la placa, sin cables | sí | sí | sí | sí |
 | protoboard3d.html | Cuánto se separan las piezas en la placa | sí | sí | sí | sí |
 | protoboard3d.html | Compacto: menos placa · Espaciado: más aire entre piezas | sí | sí | sí | sí |
 | protoboard3d.html | Compacto o espaciado | sí | sí | sí | sí |
@@ -3395,7 +3395,7 @@ Cada fila es una cadena que se ve; las columnas dicen qué le falta.
 | simulador.html | English | **no** | **no** | — | sí |
 | simulador.html | Español | **no** | **no** | — | sí |
 | simulador.html | 日本語 | **no** | **no** | — | sí |
-| simulador.html | Asistente | **no** | **no** | — | sí |
+| simulador.html | Asistente | sí | sí | sí | sí |
 | simulador.html | Ctrl K | **no** | **no** | — | sí |
 | simulador.html | Versiones | sí | sí | sí | sí |
 | simulador.html | Guardar versión | sí | sí | sí | sí |
@@ -3419,24 +3419,24 @@ Cada fila es una cadena que se ve; las columnas dicen qué le falta.
 | simulador.html | Dos LED en paralelo | sí | sí | sí | sí |
 | simulador.html | Diodo en directa | sí | sí | sí | sí |
 | simulador.html | Serie y paralelo | sí | sí | sí | sí |
-| simulador.html | Carga de un condensador (RC) | **no** | **no** | — | sí |
-| simulador.html | Filtro RC paso bajo | **no** | **no** | — | sí |
-| simulador.html | Rectificador de media onda | **no** | **no** | — | sí |
+| simulador.html | Carga de un condensador (RC) | sí | sí | sí | sí |
+| simulador.html | Filtro RC paso bajo | sí | sí | sí | sí |
+| simulador.html | Rectificador de media onda | sí | sí | sí | sí |
 | simulador.html | Insertar | sí | sí | sí | sí |
 | simulador.html | Fuentes | sí | sí | sí | sí |
 | simulador.html | Pila / fuente | sí | sí | sí | sí |
 | simulador.html | Tensión continua | sí | sí | sí | sí |
 | simulador.html | Fuente de corriente | sí | sí | sí | sí |
 | simulador.html | Corriente fija | sí | sí | sí | sí |
-| simulador.html | Generador de funciones | **no** | **no** | — | **no** |
-| simulador.html | Seno, cuadrada o triangular | **no** | **no** | — | **no** |
+| simulador.html | Generador de funciones | sí | sí | sí | **no** |
+| simulador.html | Seno, cuadrada o triangular | sí | sí | sí | **no** |
 | simulador.html | Pasivos | sí | sí | sí | sí |
 | simulador.html | Resistencia | sí | sí | sí | sí |
 | simulador.html | Ley de Ohm | sí | sí | sí | sí |
 | simulador.html | Condensador | sí | sí | sí | sí |
-| simulador.html | Se carga y se descarga | **no** | **no** | — | sí |
+| simulador.html | Se carga y se descarga | sí | sí | sí | sí |
 | simulador.html | Bobina | sí | sí | sí | sí |
-| simulador.html | Se opone a los cambios de corriente | **no** | **no** | — | **no** |
+| simulador.html | Se opone a los cambios de corriente | sí | sí | sí | **no** |
 | simulador.html | Semiconductores | sí | sí | sí | sí |
 | simulador.html | Diodo | sí | sí | sí | sí |
 | simulador.html | 0,7 V en directa | sí | sí | sí | sí |
@@ -3444,22 +3444,22 @@ Cada fila es una cadena que se ve; las columnas dicen qué le falta.
 | simulador.html | Se enciende con la corriente | sí | sí | sí | **no** |
 | simulador.html | Integrados | sí | sí | sí | sí |
 | simulador.html | Temporizador 555 | sí | sí | sí | sí |
-| simulador.html | Onda cuadrada con R1, R2 y C | **no** | **no** | — | **no** |
+| simulador.html | Onda cuadrada con R1, R2 y C | sí | sí | sí | **no** |
 | simulador.html | Conexión | sí | sí | sí | sí |
 | simulador.html | Interruptor | sí | sí | sí | sí |
 | simulador.html | Doble clic para abrir/cerrar | sí | sí | sí | **no** |
 | simulador.html | Tierra | sí | sí | sí | sí |
 | simulador.html | Nodo de referencia (0 V) | sí | sí | sí | sí |
 | simulador.html | Instrumentos | sí | sí | sí | sí |
-| simulador.html | Polímetro | **no** | **no** | — | sí |
-| simulador.html | Mide tensión, corriente o resistencia | **no** | **no** | — | **no** |
+| simulador.html | Polímetro | sí | sí | sí | sí |
+| simulador.html | Mide tensión, corriente o resistencia | sí | sí | sí | **no** |
 | simulador.html | GND | sí | sí | **no** | **no** |
 | simulador.html | -7.41 mA | **no** | **no** | — | **no** |
 | simulador.html | 7.41 V · 7.41 mA | **no** | **no** | — | **no** |
 | simulador.html | 1.59 V · 7.41 mA | **no** | **no** | — | **no** |
 | simulador.html | Componente | sí | sí | sí | sí |
 | simulador.html | Selecciona un componente para ver y cambiar sus valores. | sí | sí | sí | sí |
-| simulador.html | Resuelto en 6 iteraciones · 3 nodos | **no** | **no** | — | sí |
+| simulador.html | Resuelto en 6 iteraciones · 3 nodos | sí | sí | sí | sí |
 | simulador.html | Insertar en otra web | sí | sí | sí | sí |
 | simulador.html | Pega este código en tu blog, aula virtual o presentación. Quien lo vea puede moverlo y medir, pero nada se guarda en su navegador. | sí | sí | sí | sí |
 | simulador.html | Copiar | sí | sí | sí | sí |
@@ -3482,25 +3482,25 @@ Cada fila es una cadena que se ve; las columnas dicen qué le falta.
 | simulador.html | Código de color | sí | sí | sí | sí |
 | simulador.html | Colores rápidos | sí | sí | sí | sí |
 | simulador.html | #FFC83D | **no** | **no** | — | sí |
-| simulador.html | Acento #FFC83D | **no** | **no** | — | sí |
+| simulador.html | Acento #FFC83D | sí | sí | sí | sí |
 | simulador.html | #FF6B35 | **no** | **no** | — | sí |
-| simulador.html | Acento #FF6B35 | **no** | **no** | — | sí |
+| simulador.html | Acento #FF6B35 | sí | sí | sí | sí |
 | simulador.html | #E63946 | **no** | **no** | — | sí |
-| simulador.html | Acento #E63946 | **no** | **no** | — | sí |
+| simulador.html | Acento #E63946 | sí | sí | sí | sí |
 | simulador.html | #F72585 | **no** | **no** | — | sí |
-| simulador.html | Acento #F72585 | **no** | **no** | — | sí |
+| simulador.html | Acento #F72585 | sí | sí | sí | sí |
 | simulador.html | #7209B7 | **no** | **no** | — | sí |
-| simulador.html | Acento #7209B7 | **no** | **no** | — | sí |
+| simulador.html | Acento #7209B7 | sí | sí | sí | sí |
 | simulador.html | #4361EE | **no** | **no** | — | sí |
-| simulador.html | Acento #4361EE | **no** | **no** | — | sí |
+| simulador.html | Acento #4361EE | sí | sí | sí | sí |
 | simulador.html | #4CC9F0 | **no** | **no** | — | sí |
-| simulador.html | Acento #4CC9F0 | **no** | **no** | — | sí |
+| simulador.html | Acento #4CC9F0 | sí | sí | sí | sí |
 | simulador.html | #2A9D8F | **no** | **no** | — | sí |
-| simulador.html | Acento #2A9D8F | **no** | **no** | — | sí |
+| simulador.html | Acento #2A9D8F | sí | sí | sí | sí |
 | simulador.html | #52B788 | **no** | **no** | — | sí |
-| simulador.html | Acento #52B788 | **no** | **no** | — | sí |
+| simulador.html | Acento #52B788 | sí | sí | sí | sí |
 | simulador.html | #94A3B8 | **no** | **no** | — | sí |
-| simulador.html | Acento #94A3B8 | **no** | **no** | — | sí |
+| simulador.html | Acento #94A3B8 | sí | sí | sí | sí |
 | simulador.html | Estilo del fondo | sí | sí | sí | sí |
 | simulador.html | Describe un circuito y breadwire lo construye y lo comprueba | **no** | **no** | — | sí |
 | simulador.html | Vista del circuito | sí | sí | sí | sí |
@@ -3512,7 +3512,7 @@ Cada fila es una cadena que se ve; las columnas dicen qué le falta.
 | simulador.html | Mostrar u ocultar las medidas sobre el dibujo | sí | sí | sí | sí |
 | simulador.html | Ver la corriente moviéndose por los cables | sí | sí | sí | sí |
 | simulador.html | Volver a resolver el circuito | sí | sí | sí | sí |
-| simulador.html | Ver las tensiones en el tiempo con dos canales | **no** | **no** | — | sí |
+| simulador.html | Ver las tensiones en el tiempo con dos canales | sí | sí | sí | sí |
 | simulador.html | Circuito de ejemplo | sí | sí | sí | sí |
 | simulador.html | Código para insertar este ejemplo en otra web | sí | sí | sí | sí |
 | simulador.html | Paleta de componentes | sí | sí | sí | sí |
@@ -3555,19 +3555,19 @@ Cada fila es una cadena que se ve; las columnas dicen qué le falta.
 | digital.html | 日本語 | **no** | **no** | — | sí |
 | digital.html | Cómo usar breadwire | sí | sí | sí | sí |
 | digital.html | Empieza por la tabla de verdad | sí | sí | sí | sí |
-| digital.html | Marca las salidas de cada fila y el circuito se genera solo. «Generar desde la tabla» lo rehace cuando cambies algo; el esquemático, el 2D y el 3D se actualizan | **no** | **no** | — | sí |
+| digital.html | Marca las salidas de cada fila y el circuito se genera solo. «Generar desde la tabla» lo rehace cuando cambies algo; el esquemático, el 2D y el 3D se actualizan a la vez. | sí | sí | sí | sí |
 | digital.html | Elige cómo se construye | sí | sí | sí | sí |
-| digital.html | «Implementación» rehace el esquemático de cuatro maneras: suma de productos, producto de sumas, sólo compuertas de dos entradas o sólo NAND. El panel de la dere | **no** | **no** | — | sí |
+| digital.html | «Implementación» rehace el esquemático de cuatro maneras: suma de productos, producto de sumas, sólo compuertas de dos entradas o sólo NAND. El panel de la derecha cuenta compuertas y cables, y la comprobación avisa si el circuito deja de coincidir con la tabla fila por fila. | sí | sí | sí | sí |
 | digital.html | Elige el integrado | sí | sí | sí | sí |
-| digital.html | La paleta agrupa los 88 integrados por familias, más los complementos (búferes, compuertas conmutadas y XNOR) y la PLA. Pulsa uno y se coloca en la placa; tambi | **no** | **no** | — | sí |
+| digital.html | La paleta agrupa los 88 integrados por familias, más los complementos (búferes, compuertas conmutadas y XNOR) y la PLA. Pulsa uno y se coloca en la placa; también puedes añadirlo desde el desplegable de la barra. | sí | sí | sí | sí |
 | digital.html | Cablea pata con pata | sí | sí | sí | sí |
-| digital.html | Pulsa una pata y luego otra para tender el cable. Pulsa un cable para seleccionarlo y Supr para quitarlo. Los cables se colorean por red, así que dos patas unid | **no** | **no** | — | sí |
+| digital.html | Pulsa una pata y luego otra para tender el cable. Pulsa un cable para seleccionarlo y Supr para quitarlo. Los cables se colorean por red, así que dos patas unidas comparten color. | sí | sí | sí | sí |
 | digital.html | Mueve y ordena | sí | sí | sí | sí |
 | digital.html | Arrastra un integrado para cambiarle la columna. «Ordenar» los reparte sin solaparse y, si no caben en una fila, la placa crece hacia abajo en matrices. | sí | sí | sí | sí |
 | digital.html | Programa la PLA | sí | sí | sí | sí |
-| digital.html | La PLA 4×8×4 se programa desde el panel: pulsa una celda de entrada para pasar de «no importa» a la letra y a la letra negada, y marca las salidas de cada térmi | **no** | **no** | — | sí |
+| digital.html | La PLA 4×8×4 se programa desde el panel: pulsa una celda de entrada para pasar de «no importa» a la letra y a la letra negada, y marca las salidas de cada término. Debajo verás la función que has escrito como suma de mintermos. | sí | sí | sí | sí |
 | digital.html | Hazlo correr | sí | sí | sí | sí |
-| digital.html | «Paso» conmuta los relojes una vez. «Simular» los hace correr y «Velocidad» marca el ritmo. Cada reloj tiene además su propia frecuencia en el panel, así que do | **no** | **no** | — | sí |
+| digital.html | «Paso» conmuta los relojes una vez. «Simular» los hace correr y «Velocidad» marca el ritmo. Cada reloj tiene además su propia frecuencia en el panel, así que dos pueden ir a distinta velocidad. | sí | sí | sí | sí |
 | digital.html | Guarda o comparte | sí | sí | sí | sí |
 | digital.html | «Guardar» baja el circuito y el montaje a un archivo, y «Abrir» lo devuelve. Además se guarda solo en el navegador: al recargar sigue donde lo dejaste. | sí | sí | sí | sí |
 | digital.html | Ver el tutorial | sí | sí | sí | sí |
@@ -3576,7 +3576,7 @@ Cada fila es una cadena que se ve; las columnas dicen qué le falta.
 | digital.html | Guardar versión | sí | sí | sí | sí |
 | digital.html | Una foto del proyecto, en este navegador. No necesita cuenta. | sí | sí | sí | sí |
 | digital.html | Todavía no hay ninguna versión guardada. | sí | sí | sí | sí |
-| digital.html | Asistente | **no** | **no** | — | sí |
+| digital.html | Asistente | sí | sí | sí | sí |
 | digital.html | Ctrl K | **no** | **no** | — | sí |
 | digital.html | Archivo | sí | sí | sí | sí |
 | digital.html | Edición | sí | sí | sí | sí |
@@ -3745,7 +3745,7 @@ Cada fila es una cadena que se ve; las columnas dicen qué le falta.
 | digital.html | 74LS4060 · Contador de rizado de 14 etapas | **no** | **no** | — | sí |
 | digital.html | 74LS670 · Fichero de registros de 4 × 4 | **no** | **no** | — | sí |
 | digital.html | 74LS123 · Monoestable doble redisparable (RC en ticks) | **no** | **no** | — | sí |
-| digital.html | PLA 4x8x4 · Matriz lógica programable de 4 entradas, 8 términos y 4 salidas | **no** | **no** | — | sí |
+| digital.html | PLA 4x8x4 · Matriz lógica programable de 4 entradas, 8 términos y 4 salidas | sí | sí | sí | sí |
 | digital.html | Añadir | sí | sí | sí | sí |
 | digital.html | Subcircuito | sí | sí | sí | sí |
 | digital.html | Hoja en blanco | sí | sí | sí | sí |
@@ -3836,19 +3836,19 @@ Cada fila es una cadena que se ve; las columnas dicen qué le falta.
 | digital.html | Sin cargar | sí | sí | sí | sí |
 | digital.html | Texto | sí | sí | sí | sí |
 | digital.html | Bloques | sí | sí | sí | sí |
-| digital.html | Descargar .ino | **no** | **no** | — | sí |
+| digital.html | Descargar .ino | sí | sí | sí | sí |
 | digital.html | Pausa | sí | sí | sí | sí |
 | digital.html | Continuar | sí | sí | sí | sí |
 | digital.html | Monitor serie | sí | sí | sí | sí |
-| digital.html | Gráfico | **no** | **no** | — | sí |
+| digital.html | Gráfico | sí | sí | sí | sí |
 | digital.html | Autodesplazar | sí | sí | sí | sí |
 | digital.html | Limpiar | sí | sí | sí | sí |
-| digital.html | Imprime números separados por comas (Serial.println(a + String(",") + b)) y aparecerán aquí como gráfica. | **no** | **no** | — | sí |
+| digital.html | Imprime números separados por comas (Serial.println(a + String(",") + b)) y aparecerán aquí como gráfica. | sí | sí | sí | sí |
 | digital.html | Sin fin de línea | sí | sí | sí | sí |
 | digital.html | Nueva línea | sí | sí | sí | sí |
 | digital.html | CR + LF | **no** | **no** | — | sí |
 | digital.html | Enviar | sí | sí | sí | sí |
-| digital.html | Sin errores | **no** | **no** | — | sí |
+| digital.html | Sin errores | sí | sí | sí | sí |
 | digital.html | A=0 B=0 C=0 → Y0=0 | **no** | **no** | — | sí |
 | digital.html | Esquema | sí | sí | sí | sí |
 | digital.html | Supr | sí | sí | sí | sí |
@@ -3871,25 +3871,25 @@ Cada fila es una cadena que se ve; las columnas dicen qué le falta.
 | digital.html | Código de color | sí | sí | sí | sí |
 | digital.html | Colores rápidos | sí | sí | sí | sí |
 | digital.html | #FFC83D | **no** | **no** | — | sí |
-| digital.html | Acento #FFC83D | **no** | **no** | — | sí |
+| digital.html | Acento #FFC83D | sí | sí | sí | sí |
 | digital.html | #FF6B35 | **no** | **no** | — | sí |
-| digital.html | Acento #FF6B35 | **no** | **no** | — | sí |
+| digital.html | Acento #FF6B35 | sí | sí | sí | sí |
 | digital.html | #E63946 | **no** | **no** | — | sí |
-| digital.html | Acento #E63946 | **no** | **no** | — | sí |
+| digital.html | Acento #E63946 | sí | sí | sí | sí |
 | digital.html | #F72585 | **no** | **no** | — | sí |
-| digital.html | Acento #F72585 | **no** | **no** | — | sí |
+| digital.html | Acento #F72585 | sí | sí | sí | sí |
 | digital.html | #7209B7 | **no** | **no** | — | sí |
-| digital.html | Acento #7209B7 | **no** | **no** | — | sí |
+| digital.html | Acento #7209B7 | sí | sí | sí | sí |
 | digital.html | #4361EE | **no** | **no** | — | sí |
-| digital.html | Acento #4361EE | **no** | **no** | — | sí |
+| digital.html | Acento #4361EE | sí | sí | sí | sí |
 | digital.html | #4CC9F0 | **no** | **no** | — | sí |
-| digital.html | Acento #4CC9F0 | **no** | **no** | — | sí |
+| digital.html | Acento #4CC9F0 | sí | sí | sí | sí |
 | digital.html | #2A9D8F | **no** | **no** | — | sí |
-| digital.html | Acento #2A9D8F | **no** | **no** | — | sí |
+| digital.html | Acento #2A9D8F | sí | sí | sí | sí |
 | digital.html | #52B788 | **no** | **no** | — | sí |
-| digital.html | Acento #52B788 | **no** | **no** | — | sí |
+| digital.html | Acento #52B788 | sí | sí | sí | sí |
 | digital.html | #94A3B8 | **no** | **no** | — | sí |
-| digital.html | Acento #94A3B8 | **no** | **no** | — | sí |
+| digital.html | Acento #94A3B8 | sí | sí | sí | sí |
 | digital.html | Estilo del fondo | sí | sí | sí | sí |
 | digital.html | Describe un circuito y breadwire lo construye y lo comprueba | **no** | **no** | — | sí |
 | digital.html | Menú | sí | sí | sí | sí |
@@ -3973,14 +3973,14 @@ Cada fila es una cadena que se ve; las columnas dicen qué le falta.
 | digital.html | Sketch de ejemplo | sí | sí | sí | sí |
 | digital.html | Velocidad del reloj del Arduino | sí | sí | sí | sí |
 | digital.html | Componentes | sí | sí | sí | sí |
-| digital.html | Salida de la fila 0 | **no** | **no** | — | sí |
-| digital.html | Salida de la fila 1 | **no** | **no** | — | sí |
-| digital.html | Salida de la fila 2 | **no** | **no** | — | sí |
-| digital.html | Salida de la fila 3 | **no** | **no** | — | sí |
-| digital.html | Salida de la fila 4 | **no** | **no** | — | sí |
-| digital.html | Salida de la fila 5 | **no** | **no** | — | sí |
-| digital.html | Salida de la fila 6 | **no** | **no** | — | sí |
-| digital.html | Salida de la fila 7 | **no** | **no** | — | sí |
+| digital.html | Salida de la fila 0 | sí | sí | sí | sí |
+| digital.html | Salida de la fila 1 | sí | sí | sí | sí |
+| digital.html | Salida de la fila 2 | sí | sí | sí | sí |
+| digital.html | Salida de la fila 3 | sí | sí | sí | sí |
+| digital.html | Salida de la fila 4 | sí | sí | sí | sí |
+| digital.html | Salida de la fila 5 | sí | sí | sí | sí |
+| digital.html | Salida de la fila 6 | sí | sí | sí | sí |
+| digital.html | Salida de la fila 7 | sí | sí | sí | sí |
 | digital.html | Editor de esquemático lógico | sí | sí | sí | sí |
 | digital.html | Acercar (rueda del ratón arriba) | sí | sí | sí | sí |
 | digital.html | Acercar | sí | sí | sí | sí |
@@ -3993,18 +3993,18 @@ Cada fila es una cadena que se ve; las columnas dicen qué le falta.
 | digital.html | Protoboard en 2D con los integrados | sí | sí | sí | sí |
 | digital.html | Esquemático del circuito, sincronizado | sí | sí | sí | sí |
 | digital.html | IDE de Arduino | sí | sí | sí | sí |
-| digital.html | Vista del sketch | **no** | **no** | — | sí |
+| digital.html | Vista del sketch | sí | sí | sí | sí |
 | digital.html | Descargar el sketch en .ino para abrirlo en el IDE de Arduino | **no** | **no** | — | sí |
 | digital.html | Parar el sketch en la sentencia que está ejecutando | sí | sí | sí | sí |
 | digital.html | Ejecutar una sola sentencia y volver a parar | sí | sí | sí | sí |
 | digital.html | Seguir ejecutando hasta el próximo punto de ruptura | sí | sí | sí | sí |
 | digital.html | Código del sketch | sí | sí | sí | sí |
-| digital.html | Vista del monitor | **no** | **no** | — | sí |
-| digital.html | Gráfica del monitor serie | **no** | **no** | — | sí |
+| digital.html | Vista del monitor | sí | sí | sí | sí |
+| digital.html | Gráfica del monitor serie | sí | sí | sí | sí |
 | digital.html | Mensaje para el Arduino | sí | sí | sí | sí |
 | digital.html | Fin de línea | sí | sí | sí | sí |
-| digital.html | Revisión del diseño, materiales y exportar | **no** | **no** | — | sí |
-| digital.html | Diseño | **no** | **no** | — | sí |
+| digital.html | Revisión del diseño, materiales y exportar | sí | sí | sí | sí |
+| digital.html | Diseño | sí | sí | sí | sí |
 | digital.html | Panel del circuito | sí | sí | sí | sí |
 | digital.html | Sonido del zumbador | sí | sí | sí | sí |
 | circuitos.html | Configuración | sí | sí | sí | sí |
@@ -4060,14 +4060,14 @@ Cada fila es una cadena que se ve; las columnas dicen qué le falta.
 | circuitos.html | Medidas | sí | sí | sí | sí |
 | circuitos.html | Ejemplo | sí | sí | sí | sí |
 | circuitos.html | Elige… | sí | sí | sí | sí |
-| circuitos.html | CC · Divisor de tensión | **no** | **no** | — | sí |
-| circuitos.html | CC · Dos mallas, dos fuentes | **no** | **no** | — | sí |
-| circuitos.html | CC · Equivalente de Thévenin | **no** | **no** | — | sí |
-| circuitos.html | CC · Divisor de corriente | **no** | **no** | — | sí |
-| circuitos.html | CA · RLC serie a 60 Hz | **no** | **no** | — | sí |
-| circuitos.html | CA · Filtro RC a su frecuencia de corte | **no** | **no** | — | sí |
-| circuitos.html | CA · Corrección del factor de potencia | **no** | **no** | — | sí |
-| circuitos.html | CA · Dos fuentes de alterna desfasadas | **no** | **no** | — | sí |
+| circuitos.html | CC · Divisor de tensión | sí | sí | sí | sí |
+| circuitos.html | CC · Dos mallas, dos fuentes | sí | sí | sí | sí |
+| circuitos.html | CC · Equivalente de Thévenin | sí | sí | sí | sí |
+| circuitos.html | CC · Divisor de corriente | sí | sí | sí | sí |
+| circuitos.html | CA · RLC serie a 60 Hz | sí | sí | sí | sí |
+| circuitos.html | CA · Filtro RC a su frecuencia de corte | sí | sí | sí | sí |
+| circuitos.html | CA · Corrección del factor de potencia | sí | sí | sí | sí |
+| circuitos.html | CA · Dos fuentes de alterna desfasadas | sí | sí | sí | sí |
 | circuitos.html | Insertar | sí | sí | sí | sí |
 | circuitos.html | Fuentes de alterna | sí | sí | sí | sí |
 | circuitos.html | Fuente de tensión CA | sí | sí | sí | sí |
@@ -4145,7 +4145,7 @@ Cada fila es una cadena que se ve; las columnas dicen qué le falta.
 | circuitos.html | 1.257 kVA | **no** | **no** | — | sí |
 | circuitos.html | fp total | sí | sí | sí | sí |
 | circuitos.html | 0.873 en atraso (inductivo) | **no** | **no** | — | **no** |
-| circuitos.html | ✓ Se cumple el balance: lo que entregan las fuentes es lo que absorben los demás. | **no** | **no** | — | sí |
+| circuitos.html | ✓ Se cumple el balance: lo que entregan las fuentes es lo que absorben los demás. | sí | sí | sí | sí |
 | circuitos.html | pulsa uno: Thévenin | sí | sí | sí | sí |
 | circuitos.html | 58.53 V ∠ 60.81° | **no** | **no** | — | sí |
 | circuitos.html | 138.9 V ∠ −119.2° | **no** | **no** | — | sí |
@@ -4172,25 +4172,25 @@ Cada fila es una cadena que se ve; las columnas dicen qué le falta.
 | circuitos.html | Código de color | sí | sí | sí | sí |
 | circuitos.html | Colores rápidos | sí | sí | sí | sí |
 | circuitos.html | #FFC83D | **no** | **no** | — | sí |
-| circuitos.html | Acento #FFC83D | **no** | **no** | — | sí |
+| circuitos.html | Acento #FFC83D | sí | sí | sí | sí |
 | circuitos.html | #FF6B35 | **no** | **no** | — | sí |
-| circuitos.html | Acento #FF6B35 | **no** | **no** | — | sí |
+| circuitos.html | Acento #FF6B35 | sí | sí | sí | sí |
 | circuitos.html | #E63946 | **no** | **no** | — | sí |
-| circuitos.html | Acento #E63946 | **no** | **no** | — | sí |
+| circuitos.html | Acento #E63946 | sí | sí | sí | sí |
 | circuitos.html | #F72585 | **no** | **no** | — | sí |
-| circuitos.html | Acento #F72585 | **no** | **no** | — | sí |
+| circuitos.html | Acento #F72585 | sí | sí | sí | sí |
 | circuitos.html | #7209B7 | **no** | **no** | — | sí |
-| circuitos.html | Acento #7209B7 | **no** | **no** | — | sí |
+| circuitos.html | Acento #7209B7 | sí | sí | sí | sí |
 | circuitos.html | #4361EE | **no** | **no** | — | sí |
-| circuitos.html | Acento #4361EE | **no** | **no** | — | sí |
+| circuitos.html | Acento #4361EE | sí | sí | sí | sí |
 | circuitos.html | #4CC9F0 | **no** | **no** | — | sí |
-| circuitos.html | Acento #4CC9F0 | **no** | **no** | — | sí |
+| circuitos.html | Acento #4CC9F0 | sí | sí | sí | sí |
 | circuitos.html | #2A9D8F | **no** | **no** | — | sí |
-| circuitos.html | Acento #2A9D8F | **no** | **no** | — | sí |
+| circuitos.html | Acento #2A9D8F | sí | sí | sí | sí |
 | circuitos.html | #52B788 | **no** | **no** | — | sí |
-| circuitos.html | Acento #52B788 | **no** | **no** | — | sí |
+| circuitos.html | Acento #52B788 | sí | sí | sí | sí |
 | circuitos.html | #94A3B8 | **no** | **no** | — | sí |
-| circuitos.html | Acento #94A3B8 | **no** | **no** | — | sí |
+| circuitos.html | Acento #94A3B8 | sí | sí | sí | sí |
 | circuitos.html | Estilo del fondo | sí | sí | sí | sí |
 | circuitos.html | Vista | sí | sí | sí | sí |
 | circuitos.html | Análisis | sí | sí | sí | sí |
@@ -4290,25 +4290,25 @@ Cada fila es una cadena que se ve; las columnas dicen qué le falta.
 | projects.html | Código de color | sí | sí | sí | sí |
 | projects.html | Colores rápidos | sí | sí | sí | sí |
 | projects.html | #FFC83D | **no** | **no** | — | sí |
-| projects.html | Acento #FFC83D | **no** | **no** | — | sí |
+| projects.html | Acento #FFC83D | sí | sí | sí | sí |
 | projects.html | #FF6B35 | **no** | **no** | — | sí |
-| projects.html | Acento #FF6B35 | **no** | **no** | — | sí |
+| projects.html | Acento #FF6B35 | sí | sí | sí | sí |
 | projects.html | #E63946 | **no** | **no** | — | sí |
-| projects.html | Acento #E63946 | **no** | **no** | — | sí |
+| projects.html | Acento #E63946 | sí | sí | sí | sí |
 | projects.html | #F72585 | **no** | **no** | — | sí |
-| projects.html | Acento #F72585 | **no** | **no** | — | sí |
+| projects.html | Acento #F72585 | sí | sí | sí | sí |
 | projects.html | #7209B7 | **no** | **no** | — | sí |
-| projects.html | Acento #7209B7 | **no** | **no** | — | sí |
+| projects.html | Acento #7209B7 | sí | sí | sí | sí |
 | projects.html | #4361EE | **no** | **no** | — | sí |
-| projects.html | Acento #4361EE | **no** | **no** | — | sí |
+| projects.html | Acento #4361EE | sí | sí | sí | sí |
 | projects.html | #4CC9F0 | **no** | **no** | — | sí |
-| projects.html | Acento #4CC9F0 | **no** | **no** | — | sí |
+| projects.html | Acento #4CC9F0 | sí | sí | sí | sí |
 | projects.html | #2A9D8F | **no** | **no** | — | sí |
-| projects.html | Acento #2A9D8F | **no** | **no** | — | sí |
+| projects.html | Acento #2A9D8F | sí | sí | sí | sí |
 | projects.html | #52B788 | **no** | **no** | — | sí |
-| projects.html | Acento #52B788 | **no** | **no** | — | sí |
+| projects.html | Acento #52B788 | sí | sí | sí | sí |
 | projects.html | #94A3B8 | **no** | **no** | — | sí |
-| projects.html | Acento #94A3B8 | **no** | **no** | — | sí |
+| projects.html | Acento #94A3B8 | sí | sí | sí | sí |
 | projects.html | Estilo del fondo | sí | sí | sí | sí |
 | projects.html | Buscar por nombre | sí | sí | sí | sí |
 | privacidad.html | Configuración | sí | sí | sí | sí |
@@ -4348,26 +4348,26 @@ Cada fila es una cadena que se ve; las columnas dicen qué le falta.
 | privacidad.html | Privacidad | sí | sí | sí | sí |
 | privacidad.html | Qué datos guarda breadwire, para qué y cómo puedes llevártelos o borrarlos. Última actualización: 26 de octubre de 2026. | sí | sí | sí | sí |
 | privacidad.html | Quién responde de tus datos | sí | sí | sí | sí |
-| privacidad.html | breadwire es un proyecto de la Universidad Pedagógica y Tecnológica de Colombia (UPTC). Puedes escribir a los desarrolladores en juan.vargas43@uptc.edu.co o en  | **no** | **no** | — | sí |
+| privacidad.html | breadwire es un proyecto de la Universidad Pedagógica y Tecnológica de Colombia (UPTC). Puedes escribir a los desarrolladores en juan.vargas43@uptc.edu.co o en nestor.menjuren@uptc.edu.co. | sí | sí | sí | sí |
 | privacidad.html | Qué datos se recogen | sí | sí | sí | sí |
-| privacidad.html | Al entrar con Google se guardan tu correo, tu nombre y tu foto de perfil, tal como los da Google. Se guardan también los circuitos que subas, tu idioma y tu tem | **no** | **no** | — | sí |
+| privacidad.html | Al entrar con Google se guardan tu correo, tu nombre y tu foto de perfil, tal como los da Google. Se guardan también los circuitos que subas, tu idioma y tu tema. El proveedor de alojamiento registra la dirección IP y la fecha de cada petición, como cualquier servidor web. | sí | sí | sí | sí |
 | privacidad.html | Para qué se usan | sí | sí | sí | sí |
-| privacidad.html | Solo para identificarte, guardar tus circuitos y abrirlos en otro equipo. Si marcas un proyecto como público, cualquiera con el enlace puede verlo. No se usan p | **no** | **no** | — | sí |
+| privacidad.html | Solo para identificarte, guardar tus circuitos y abrirlos en otro equipo. Si marcas un proyecto como público, cualquiera con el enlace puede verlo. No se usan para publicidad ni se perfilan. | sí | sí | sí | sí |
 | privacidad.html | Con qué base legal | sí | sí | sí | sí |
 | privacidad.html | Con tu consentimiento al entrar y con la necesidad de prestar el servicio que pides: guardar y sincronizar tus circuitos. | sí | sí | sí | sí |
 | privacidad.html | Dónde se guardan | sí | sí | sí | sí |
-| privacidad.html | En Supabase (base de datos y ficheros) y en Vercel (el sitio). Son los dos proveedores de alojamiento y no reciben tus datos para nada más. La base de datos y l | **no** | **no** | — | sí |
+| privacidad.html | En Supabase (base de datos y ficheros) y en Vercel (el sitio). Son los dos proveedores de alojamiento y no reciben tus datos para nada más. La base de datos y los ficheros están en la región que eligió el responsable del proyecto. | sí | sí | sí | sí |
 | privacidad.html | Cuánto tiempo | sí | sí | sí | sí |
 | privacidad.html | Mientras tu cuenta exista. Si la borras, se borran la cuenta, el perfil, todos tus proyectos y las miniaturas, sin copia posterior. | sí | sí | sí | sí |
 | privacidad.html | Con quién se comparte | sí | sí | sí | sí |
-| privacidad.html | Con nadie. No se venden ni se ceden datos. Los proyectos que marques como públicos los puede ver cualquier persona que tenga el enlace, y eso incluye su título  | **no** | **no** | — | sí |
+| privacidad.html | Con nadie. No se venden ni se ceden datos. Los proyectos que marques como públicos los puede ver cualquier persona que tenga el enlace, y eso incluye su título y su contenido. | sí | sí | sí | sí |
 | privacidad.html | Tus derechos | sí | sí | sí | sí |
-| privacidad.html | Puedes acceder a tus datos, corregirlos, llevártelos y borrarlos. Los dos últimos están en el engranaje, en «Tu cuenta»: «Exportar mis datos» descarga un archiv | **no** | **no** | — | sí |
+| privacidad.html | Puedes acceder a tus datos, corregirlos, llevártelos y borrarlos. Los dos últimos están en el engranaje, en «Tu cuenta»: «Exportar mis datos» descarga un archivo con todo y «Eliminar mi cuenta» lo borra. Para cualquier otra cosa, escribe a los correos de arriba. | sí | sí | sí | sí |
 | privacidad.html | Cookies y almacenamiento | sí | sí | sí | sí |
-| privacidad.html | No hay cookies de publicidad ni de analítica. El navegador guarda tu trabajo en el almacenamiento local y una entrada para mantener la sesión abierta; nada de e | **no** | **no** | — | sí |
-| privacidad.html | La medición de uso está | **no** | **no** | — | sí |
-| privacidad.html | apagada por defecto | **no** | **no** | — | sí |
-| privacidad.html | . Si el responsable del sitio la activa, se hace sin cookies y sin identificarte: sólo cuenta que se abrió un entorno, que se hizo una traducción, que se abrió  | **no** | **no** | — | sí |
+| privacidad.html | No hay cookies de publicidad ni de analítica. El navegador guarda tu trabajo en el almacenamiento local y una entrada para mantener la sesión abierta; nada de eso sale de tu equipo salvo los circuitos que decidas subir. | sí | sí | sí | sí |
+| privacidad.html | La medición de uso está | sí | sí | sí | sí |
+| privacidad.html | apagada por defecto | sí | sí | sí | sí |
+| privacidad.html | . Si el responsable del sitio la activa, se hace sin cookies y sin identificarte: sólo cuenta que se abrió un entorno, que se hizo una traducción, que se abrió una plantilla o un reto, que se usó el asistente y que se exportó un proyecto. No se envía el contenido de tus circuitos. | sí | sí | sí | sí |
 | privacidad.html | Menores | sí | sí | sí | sí |
 | privacidad.html | Para usar una cuenta hay que tener al menos 13 años, o la edad mínima que marque la ley de tu país. Sin cuenta, breadwire funciona igual y no recoge nada. | sí | sí | sí | sí |
 | privacidad.html | Cambios | sí | sí | sí | sí |
@@ -4392,25 +4392,25 @@ Cada fila es una cadena que se ve; las columnas dicen qué le falta.
 | privacidad.html | Código de color | sí | sí | sí | sí |
 | privacidad.html | Colores rápidos | sí | sí | sí | sí |
 | privacidad.html | #FFC83D | **no** | **no** | — | sí |
-| privacidad.html | Acento #FFC83D | **no** | **no** | — | sí |
+| privacidad.html | Acento #FFC83D | sí | sí | sí | sí |
 | privacidad.html | #FF6B35 | **no** | **no** | — | sí |
-| privacidad.html | Acento #FF6B35 | **no** | **no** | — | sí |
+| privacidad.html | Acento #FF6B35 | sí | sí | sí | sí |
 | privacidad.html | #E63946 | **no** | **no** | — | sí |
-| privacidad.html | Acento #E63946 | **no** | **no** | — | sí |
+| privacidad.html | Acento #E63946 | sí | sí | sí | sí |
 | privacidad.html | #F72585 | **no** | **no** | — | sí |
-| privacidad.html | Acento #F72585 | **no** | **no** | — | sí |
+| privacidad.html | Acento #F72585 | sí | sí | sí | sí |
 | privacidad.html | #7209B7 | **no** | **no** | — | sí |
-| privacidad.html | Acento #7209B7 | **no** | **no** | — | sí |
+| privacidad.html | Acento #7209B7 | sí | sí | sí | sí |
 | privacidad.html | #4361EE | **no** | **no** | — | sí |
-| privacidad.html | Acento #4361EE | **no** | **no** | — | sí |
+| privacidad.html | Acento #4361EE | sí | sí | sí | sí |
 | privacidad.html | #4CC9F0 | **no** | **no** | — | sí |
-| privacidad.html | Acento #4CC9F0 | **no** | **no** | — | sí |
+| privacidad.html | Acento #4CC9F0 | sí | sí | sí | sí |
 | privacidad.html | #2A9D8F | **no** | **no** | — | sí |
-| privacidad.html | Acento #2A9D8F | **no** | **no** | — | sí |
+| privacidad.html | Acento #2A9D8F | sí | sí | sí | sí |
 | privacidad.html | #52B788 | **no** | **no** | — | sí |
-| privacidad.html | Acento #52B788 | **no** | **no** | — | sí |
+| privacidad.html | Acento #52B788 | sí | sí | sí | sí |
 | privacidad.html | #94A3B8 | **no** | **no** | — | sí |
-| privacidad.html | Acento #94A3B8 | **no** | **no** | — | sí |
+| privacidad.html | Acento #94A3B8 | sí | sí | sí | sí |
 | privacidad.html | Estilo del fondo | sí | sí | sí | sí |
 | condiciones.html | Configuración | sí | sí | sí | sí |
 | condiciones.html | Tema | sí | sí | sí | sí |
@@ -4449,19 +4449,19 @@ Cada fila es una cadena que se ve; las columnas dicen qué le falta.
 | condiciones.html | Condiciones de uso | sí | sí | sí | sí |
 | condiciones.html | Las reglas del trato entre tú y breadwire, en corto. Última actualización: 25 de octubre de 2026. | sí | sí | sí | sí |
 | condiciones.html | Qué es breadwire | sí | sí | sí | sí |
-| condiciones.html | Una herramienta para dibujar un esquema eléctrico y obtener su montaje en protoboard, con vista 2D, vista 3D y guía de montaje. Es un proyecto educativo de la U | **no** | **no** | — | sí |
+| condiciones.html | Una herramienta para dibujar un esquema eléctrico y obtener su montaje en protoboard, con vista 2D, vista 3D y guía de montaje. Es un proyecto educativo de la Universidad Pedagógica y Tecnológica de Colombia (UPTC). | sí | sí | sí | sí |
 | condiciones.html | Tu cuenta | sí | sí | sí | sí |
-| condiciones.html | Puedes usar breadwire sin cuenta. Si entras, eres responsable de que lo que hagas con ella cumpla la ley y estas condiciones. La cuenta es personal: no la compa | **no** | **no** | — | sí |
+| condiciones.html | Puedes usar breadwire sin cuenta. Si entras, eres responsable de que lo que hagas con ella cumpla la ley y estas condiciones. La cuenta es personal: no la compartas. | sí | sí | sí | sí |
 | condiciones.html | Tus circuitos son tuyos | sí | sí | sí | sí |
 | condiciones.html | No reclamamos ningún derecho sobre lo que dibujas. Puedes exportarlo, llevártelo y borrarlo cuando quieras. | sí | sí | sí | sí |
 | condiciones.html | Lo que nos permites hacer con ellos | sí | sí | sí | sí |
-| condiciones.html | Solo alojarlos y hacer copias de seguridad para que no los pierdas. Si marcas un proyecto como público, nos permites además mostrarlo a quien tenga el enlace. E | **no** | **no** | — | sí |
+| condiciones.html | Solo alojarlos y hacer copias de seguridad para que no los pierdas. Si marcas un proyecto como público, nos permites además mostrarlo a quien tenga el enlace. Ese permiso termina cuando dejas de compartirlo o lo borras. | sí | sí | sí | sí |
 | condiciones.html | Uso aceptable | sí | sí | sí | sí |
 | condiciones.html | No uses breadwire para nada ilícito, para intentar tumbar el servicio ni para subir contenido que no sea tuyo o que vulnere derechos de otros. | sí | sí | sí | sí |
 | condiciones.html | Sin garantía | sí | sí | sí | sí |
-| condiciones.html | El montaje que propone breadwire es una ayuda para estudiar y montar, no una verificación eléctrica. Comprueba siempre el circuito antes de conectarlo a nada qu | **no** | **no** | — | sí |
+| condiciones.html | El montaje que propone breadwire es una ayuda para estudiar y montar, no una verificación eléctrica. Comprueba siempre el circuito antes de conectarlo a nada que pueda estropearse o hacer daño. El servicio se ofrece tal como está, sin garantía de disponibilidad ni de que esté libre de errores. | sí | sí | sí | sí |
 | condiciones.html | Límite de responsabilidad | sí | sí | sí | sí |
-| condiciones.html | En la medida en que la ley lo permita, no respondemos de daños indirectos ni de pérdidas de datos derivadas del uso de la herramienta. Lleva copia de lo que te  | **no** | **no** | — | sí |
+| condiciones.html | En la medida en que la ley lo permita, no respondemos de daños indirectos ni de pérdidas de datos derivadas del uso de la herramienta. Lleva copia de lo que te importe: «Exportar mis datos» está para eso. | sí | sí | sí | sí |
 | condiciones.html | Baja | sí | sí | sí | sí |
 | condiciones.html | Puedes borrar tu cuenta cuando quieras desde el engranaje, en «Tu cuenta». Se borra todo y no se puede deshacer. | sí | sí | sí | sí |
 | condiciones.html | Cambios | sí | sí | sí | sí |
@@ -4488,23 +4488,23 @@ Cada fila es una cadena que se ve; las columnas dicen qué le falta.
 | condiciones.html | Código de color | sí | sí | sí | sí |
 | condiciones.html | Colores rápidos | sí | sí | sí | sí |
 | condiciones.html | #FFC83D | **no** | **no** | — | sí |
-| condiciones.html | Acento #FFC83D | **no** | **no** | — | sí |
+| condiciones.html | Acento #FFC83D | sí | sí | sí | sí |
 | condiciones.html | #FF6B35 | **no** | **no** | — | sí |
-| condiciones.html | Acento #FF6B35 | **no** | **no** | — | sí |
+| condiciones.html | Acento #FF6B35 | sí | sí | sí | sí |
 | condiciones.html | #E63946 | **no** | **no** | — | sí |
-| condiciones.html | Acento #E63946 | **no** | **no** | — | sí |
+| condiciones.html | Acento #E63946 | sí | sí | sí | sí |
 | condiciones.html | #F72585 | **no** | **no** | — | sí |
-| condiciones.html | Acento #F72585 | **no** | **no** | — | sí |
+| condiciones.html | Acento #F72585 | sí | sí | sí | sí |
 | condiciones.html | #7209B7 | **no** | **no** | — | sí |
-| condiciones.html | Acento #7209B7 | **no** | **no** | — | sí |
+| condiciones.html | Acento #7209B7 | sí | sí | sí | sí |
 | condiciones.html | #4361EE | **no** | **no** | — | sí |
-| condiciones.html | Acento #4361EE | **no** | **no** | — | sí |
+| condiciones.html | Acento #4361EE | sí | sí | sí | sí |
 | condiciones.html | #4CC9F0 | **no** | **no** | — | sí |
-| condiciones.html | Acento #4CC9F0 | **no** | **no** | — | sí |
+| condiciones.html | Acento #4CC9F0 | sí | sí | sí | sí |
 | condiciones.html | #2A9D8F | **no** | **no** | — | sí |
-| condiciones.html | Acento #2A9D8F | **no** | **no** | — | sí |
+| condiciones.html | Acento #2A9D8F | sí | sí | sí | sí |
 | condiciones.html | #52B788 | **no** | **no** | — | sí |
-| condiciones.html | Acento #52B788 | **no** | **no** | — | sí |
+| condiciones.html | Acento #52B788 | sí | sí | sí | sí |
 | condiciones.html | #94A3B8 | **no** | **no** | — | sí |
-| condiciones.html | Acento #94A3B8 | **no** | **no** | — | sí |
+| condiciones.html | Acento #94A3B8 | sí | sí | sí | sí |
 | condiciones.html | Estilo del fondo | sí | sí | sí | sí |

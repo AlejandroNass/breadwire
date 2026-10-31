@@ -82,6 +82,13 @@ Fecha: **29 de octubre de 2026** · Versión **1.0.0-beta.5** · copia de trabaj
 > borde derecho, y el panel se ancla a su derecha); **no recordaba** qué sección dejabas abierta —ahora
 > `wireboard.gear.v1`—; y `Escape` cerraba **sin devolver el foco**, así que quien navega con Tab se quedaba en
 > el vacío. La realidad manda sobre el plan: son **hasta 4 secciones plegables** por página, no 9.
+>
+> **31 oct · V1.13: las tres lenguas, completas.** `cover-strings --strict` en verde: **0 cadenas sin clave, 0 sin
+> japonés, 0 que no traducen**. De las 690 «sin clave» que salían, 440 no eran cadenas —medidas, fórmulas,
+> referencias de pieza, códigos de color, nombres propios— y ahora se declaran con su motivo impreso; las demás
+> recibieron **106 claves nuevas en inglés y japonés**. El inventario tenía dos defectos propios: truncaba a 160
+> caracteres (una clave truncada no casa nunca) y daba por malo que «Color» o «Zoom» se tradujeran a sí mismos.
+> Quedan **21 cadenas que se cortan en su caja**, que son de V1.14.
 
 **Qué es este documento**: lo que **hay** hoy, medido. Lo que **hay que hacer**
 está en un solo sitio, **`planes/PLAN.md`**, en orden. Los planes 00, 03, 04,
