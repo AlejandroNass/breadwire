@@ -3037,7 +3037,17 @@ export const DICT = {
     'Proyectos hechos de los cuatro entornos. Abrir uno sustituye lo que tengas en ese entorno.': 'Ready-made projects from the four environments. Opening one replaces what you have in that environment.',
     '¿Sabías que puedes analizar circuitos de corriente alterna con fasores?': 'Did you know you can analyse AC circuits with phasors?',
     'Pulsa una tarjeta de abajo y te enseño cómo se usa.': 'Click a card below and I\'ll show you how it works.',
-    '¡Hola!': 'Hi!'
+    '¡Hola!': 'Hi!',
+    /* Análisis · bobinas acopladas (fase 5 · bloque 8 del temario) */
+    'Pon otra bobina en la hoja para poder acoplarlas.': 'Place another coil on the sheet to couple them.',
+    'Sin acoplar': 'Not coupled',
+    'Acoplada con': 'Coupled with',
+    'Acoplamiento k (0 a 1)': 'Coupling k (0 to 1)',
+    'Punto en la pata 1': 'Dot on pin 1',
+    'los dos puntos en la misma pata suman; en patas distintas restan': 'both dots on the same pin add; on different pins they subtract',
+    'el acoplamiento no puede pasar de k = 1: se ha limitado': 'coupling cannot exceed k = 1: it has been clamped',
+    'Solo hay un Arduino en la placa: no hay nada que elegir': 'There is only one Arduino on the board: there is nothing to choose',
+    'Entendido': 'Got it'
   },
   es: {},
   /* El japonés vive en su propio módulo: es el diccionario más largo y

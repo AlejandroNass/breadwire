@@ -646,6 +646,12 @@ Lo que hoy impide trabajar seguido. Se cierra en días, no en semanas.
 veían y no se podían pulsar. Corregido a `bottom:92px` en `css/editor.css`, con
 la referencia visual de `index` regenerada y `t-visual` en 16/16.
 
+**Lo que V1.03 encontró, y se arregló** (31 oct): la clase `accent` de `.sim-tool` **no tenía regla en
+el CSS**. La usaban cuatro acciones principales —«Generar circuito», «Generar desde la tabla», «Añadir un
+Arduino Uno a la placa» y el «Guardar» del diálogo de nombre— y las cuatro se veían como texto suelto, sin
+borde ni fondo: no parecían botones. Añadida en `css/sim.css` con el mismo patrón que `.sd-btn.accent`;
+referencia visual de `digital` regenerada y `t-visual` en 16/16.
+
 **Lo que queda abierto del mismo hallazgo**: a 375 px la regla móvil
 (`.bw-mis{left:10px;right:10px;bottom:10px;width:auto}`) vuelve a tapar el widget
 **entero**. Ahí no vale subir la tarjeta —a 375 se comería el lienzo—: hay que
@@ -677,7 +683,7 @@ temas · 3 idiomas.
 | --- | --- | --- | --- | --- |
 | **V1.01** | Inventario de controles | `cover-ui` abre las 12 páginas y enumera cada botón, campo y selector con su `id`, su texto y su página | Lista cerrada de **1 036** | `cover-ui` |
 | **V1.02** | ~~Una sonda por control~~ | **Hecho el 31 oct**: grabador en `_pw.cjs` (automático, 95 sondas, 1 106 clics grabados) → `planes/cobertura/<sonda>.json` → `cover-ui --declarar`. Quedaban 216 sin sonda; los últimos 95 los pulsa `tools/t-ui-vivo.cjs` (uno a uno, página limpia, con efecto observable). **0 controles visibles sin sonda** | 0 sin sonda **demostrada** | `cover-ui` |
-| **V1.03** | Botón deshabilitado, con motivo | **Medido el 30 oct**: eran **5**, no 17 — los otros 12 ya llevaban `title` y mi `cover-ui` lo buscaba en el manifiesto en vez de en la página (corregido). Quedan sin motivo: `login.html` (`btnGoogle`, `lgnEmail`, que se apagan sin nube) y `digital.html` (`ideBoard`, `ideModel`, `ideExample`, que apaga `js/digital/menubar.js:136` con `aria-disabled` según el estado del menú). **No se tocaron el 30 oct**: el arreglo no es un `title` cosmético sino decidir si esos tres deben apagarse o explicarse, y eso pide su sonda | Cero `disabled` sin motivo | `cover-ui --strict` |
+| **V1.03** | ~~Botón deshabilitado, con motivo~~ | **Hecho el 31 oct**: los 5 son legítimos —`login.html` (`btnGoogle`, `btnEmail`, `lgnEmail`) porque no hay nube configurada; `digital.html` (`ideBoard`, `ideModel`, `ideExample`) porque **no hay ningún Arduino en la placa** (`js/digital/arduino/ide.js:475`), no por el menú—. Cada uno lleva ahora `title` **y** `aria-describedby` al aviso que ya se ve. El motivo **se ajusta a la verdad**: con un Arduino puesto, los de modelo y ejemplos se encienden y el de placas pasa a «solo hay un Arduino» (sigue apagado, y debe) | Cero `disabled` sin motivo, y el motivo sigue a la verdad | `cover-ui --strict` + `t-a11y` |
 | **V1.04** | ~~La cabecera~~ | **Hecho el 30 oct, en el DOM**: las 12 tienen 2 o 3 hijos directos y ninguno es navegación — marca + `div.hdr-settings`; además, la insignia `beta` en 5 (simulador, digital, circuitos…) y un enlace de cerrar en las 2 legales. El panel de la tuerca vive DENTRO del `header` (40 botones): por eso un chequeo que cuente botones del header entero da 40 y no es un fallo | 0 páginas con navegación en la cabecera | Chrome, hijos directos |
 | **V1.05** | Tokens de diseño | `css/tokens.css` con las escalas de `docs/DISENO.md`; `tools/audit-style.cjs` compara `getComputedStyle` por página | Cero valores fuera de escala | `audit-style` |
 | **V1.06** | Alineación | Rejilla de 4 px; nada colocado «a ojo»; las cajas comparten eje | Captura lado a lado de las 12 | `t-visual` |

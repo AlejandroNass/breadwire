@@ -115,6 +115,15 @@ body{
   background:rgba(var(--accent-rgb),.06);color:var(--accent-ink);
   border-color:rgba(var(--accent-rgb),.2);
 }
+/* La acción principal de un estado vacío —el «Añadir un Arduino Uno» del
+   IDE—. El HTML le pone `accent` desde siempre y **la regla no existía**: se
+   veía como texto suelto, sin borde ni fondo, y no parecía un botón. Mismo
+   acento que `.sd-btn.accent`, que es el patrón de la casa. */
+.sim-tool.accent{
+  color:var(--accent-ink);border-color:rgba(var(--accent-rgb),.5);
+  background:rgba(var(--accent-rgb),.1);
+}
+.sim-tool.accent:hover{border-color:var(--accent);background:rgba(var(--accent-rgb),.18)}
 .sim-tool.on{
   background:linear-gradient(180deg,rgba(var(--accent-rgb),.18),rgba(var(--accent-rgb),.08));
   color:var(--accent-ink);border-color:rgba(var(--accent-rgb),.4);

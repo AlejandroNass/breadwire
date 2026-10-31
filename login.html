@@ -340,7 +340,15 @@
     btnGoogle.disabled = true;
     btnEmail.disabled = true;
     email.disabled = true;
-    show('err', t('La cuenta no está disponible en este equipo.'));
+    /* Y cada uno dice POR QUÉ, pegado al control: `title` para el ratón y
+       `aria-describedby` para el lector de pantalla, que apunta al mensaje
+       que ya se enseña. Un botón apagado sin motivo es un botón roto. */
+    const sinCuenta = t('La cuenta no está disponible en este equipo.');
+    for (const el of [btnGoogle, btnEmail, email]) {
+      el.title = sinCuenta;
+      el.setAttribute('aria-describedby', 'lgnMsg');
+    }
+    show('err', sinCuenta);
     /* Y no se ofrece «Iniciar sesión»: llevaría a un error. Empezar sin
        cuenta queda como el único camino, que es el de verdad. */
     btnEnter.hidden = true;

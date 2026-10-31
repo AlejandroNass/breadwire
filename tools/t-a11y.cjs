@@ -179,6 +179,72 @@ const AYUDAS = () => {
   check('todo control interactivo tiene nombre accesible', sinNombre.length === 0,
     sinNombre.map(([pg, l]) => [pg, l.slice(0, 4)]));
 
+  /* ---------- 1 bis · un control deshabilitado dice por qué ---------- */
+  /* Un botón apagado sin explicación es un botón roto a los ojos de quien lo
+     mira: no sabe si le falta algo, si es un error o si tiene que esperar. El
+     motivo vale como `title` (lo que se ve al pasar el ratón) o como
+     `aria-describedby` (lo que anuncia un lector de pantalla). */
+  const sinMotivo = [];
+  for (const pg of PAGINAS) {
+    await p.goto(BASE + '/' + pg, { waitUntil: 'load' });
+    await p.waitForTimeout(pg === 'digital.html' ? 900 : 350);
+    const r = await p.evaluate(() => {
+      const out = [];
+      for (const e of window.__a11y.interactivos()) {
+        const off = e.disabled === true || e.getAttribute('aria-disabled') === 'true';
+        if (!off) continue;
+        const title = (e.getAttribute('title') || '').trim();
+        const d = e.getAttribute('aria-describedby') || '';
+        const desc = d.split(/\s+/).filter(Boolean)
+          .map(id => { const n = document.getElementById(id); return n ? (n.textContent || '').trim() : ''; })
+          .join(' ').trim();
+        if (!title && !desc) {
+          out.push({ tag: e.tagName.toLowerCase(), id: e.id || null,
+            txt: (e.textContent || e.value || '').trim().slice(0, 24) });
+        }
+      }
+      return out;
+    });
+    if (r.length) {
+      sinMotivo.push([pg, r]);
+      console.log(pg + ': ' + r.length + ' deshabilitado(s) sin motivo');
+    }
+  }
+  check('todo control deshabilitado dice por qué', sinMotivo.length === 0,
+    sinMotivo.map(([pg, l]) => [pg, l.slice(0, 4)]));
+
+  /* ---------- 1 ter · el motivo se va cuando ya no es cierto ---------- */
+  /* Un `title` pegado para siempre sería una etiqueta que miente. Al añadir
+     un Arduino, los tres selects se encienden y dejan de explicarse. */
+  await p.goto(BASE + '/digital.html', { waitUntil: 'load' });
+  await p.waitForTimeout(900);
+  const antesMcu = await p.evaluate(() => ['ideBoard', 'ideModel', 'ideExample']
+    .map(id => { const e = document.getElementById(id); return e ? (e.disabled ? 'off' : 'on') : 'no'; }).join(','));
+  /* Se añade como lo hace una persona: pestaña 2D, «Añadir Arduino Uno»,
+     y la pestaña del IDE. */
+  await p.click('#tab2d').catch(() => {});
+  await p.waitForTimeout(400);
+  await p.click('#btnAddUno').catch(() => {});
+  await p.waitForTimeout(700);
+  await p.click('#tabIde').catch(() => {});
+  await p.waitForTimeout(700);
+  const trasMcu = await p.evaluate(() => {
+    const lee = id => {
+      const e = document.getElementById(id);
+      return e ? { apagado: e.disabled, motivo: e.title } : null;
+    };
+    return { board: lee('ideBoard'), model: lee('ideModel'), ex: lee('ideExample') };
+  });
+  console.log('sin Arduino: ' + antesMcu + ' · con uno: ' + JSON.stringify(trasMcu));
+  /* Con un solo Arduino, el de placas SIGUE apagado —no hay nada que elegir—
+     pero su motivo ya no es «no hay Arduino» sino «solo hay uno». El motivo
+     sigue a la verdad; no es una etiqueta pegada. */
+  const seEncienden = trasMcu.model && !trasMcu.model.apagado && !trasMcu.model.motivo &&
+    trasMcu.ex && !trasMcu.ex.apagado && !trasMcu.ex.motivo;
+  const boardCoherente = trasMcu.board && trasMcu.board.apagado && /solo hay un arduino/i.test(trasMcu.board.motivo || '');
+  check('al añadir un Arduino los selects se encienden y el motivo se ajusta',
+    !!(seEncienden && boardCoherente), trasMcu);
+
   /* ---------- 2 · la barra de estado se anuncia ---------- */
   const barras = [];
   for (const pg of ['protoboard.html', 'protoboard3d.html', 'digital.html', 'simulador.html']) {

@@ -20,6 +20,15 @@ sonda** y anotado con la evidencia de ese clic. No es una lista de intenciones:
   (`.bw-mis`) estaba encima del widget de zoom: se veían y no respondían.
   Arreglado en `css/editor.css` (`bottom:92px`). A 375 px el caso sigue abierto:
   ahí la tarjeta tapa el widget entero y hay que decidir qué se pliega.
+- **Los cinco controles apagados ya dicen por qué.** No era un fallo de estilo:
+  `login.html` se apaga porque no hay nube configurada y el IDE porque no hay
+  ningún Arduino en la placa. Cada uno lleva `title` y `aria-describedby` al
+  aviso que ya se veía, y el motivo sigue a la verdad: con un Arduino puesto, dos
+  se encienden y el de placas pasa a «solo hay un Arduino».
+- **Cuatro botones que no parecían botones.** La clase `accent` de `.sim-tool`
+  no tenía regla en el CSS: «Generar circuito», «Generar desde la tabla», «Añadir
+  un Arduino Uno» y el «Guardar» del diálogo se veían como texto suelto. Añadida
+  en `css/sim.css`.
 - **`tools/cover-ui.cjs` aprende dos cosas**: `--declarar` (rellena con
   evidencia) y `--listar` (la lista de trabajo, con nombre y apellidos). Y un
   control deshabilitado deja de contar como «sin sonda»: no es que no se pulse,

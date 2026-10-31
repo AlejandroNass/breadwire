@@ -114,7 +114,7 @@ export function createIde(env) {
   root.innerHTML = `
     <div class="ide">
       <div class="ide-empty" hidden>
-        <p>${t('No hay ningún Arduino en la placa.')}</p>
+        <p id="ideEmptyMsg">${t('No hay ningún Arduino en la placa.')}</p>
         <button class="sim-tool accent" type="button" data-ide="add">${t('Añadir un Arduino Uno a la placa')}</button>
         <p class="ide-hint">${t('Después, cablea sus patas en el 2D o en el 3D como las de cualquier integrado.')}</p>
       </div>
@@ -472,16 +472,29 @@ export function createIde(env) {
     if (sel && !list.some(c => c.id === sel)) sel = null;
     if (!sel && list.length) sel = list[0].id;
     boardSel.innerHTML = list.map(c => `<option value="${c.id}"${c.id === sel ? ' selected' : ''}>${esc(c.name || c.id)} · ${esc(getBoard(c.board).name)}</option>`).join('');
+    /* Cada select apagado dice por qué, pegado al control (`title` para el
+       ratón y `aria-describedby` al aviso que ya se ve). Sin eso, tres
+       selects grises que nadie sabe por qué lo están. */
+    const hay = list.length > 0;
+    const sinMcu = hay ? '' : t('No hay ningún Arduino en la placa.');
     boardSel.disabled = list.length < 2;
+    boardSel.title = list.length < 2
+      ? (hay ? t('Solo hay un Arduino en la placa: no hay nada que elegir') : sinMcu)
+      : '';
     modelSel.value = getBoard(comp() && comp().board).id;
-    modelSel.disabled = !list.length;
-    q('.ide-empty').hidden = !!list.length;
-    q('.ide-work').hidden = !list.length;
+    modelSel.disabled = !hay;
+    exSel.disabled = !hay;
+    for (const s of [modelSel, exSel]) {
+      s.title = sinMcu;
+      if (hay) s.removeAttribute('aria-describedby');
+      else s.setAttribute('aria-describedby', 'ideEmptyMsg');
+    }
+    q('.ide-empty').hidden = hay;
+    q('.ide-work').hidden = !hay;
     for (const name of ['verify', 'upload', 'stop', 'reset']) {
       const b = btn(name);
-      if (b) b.disabled = !list.length;
+      if (b) b.disabled = !hay;
     }
-    exSel.disabled = !list.length;
   }
 
   function loadCode() {

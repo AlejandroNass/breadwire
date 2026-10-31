@@ -18,6 +18,16 @@ Fecha: **29 de octubre de 2026** · Versión **1.0.0-beta.5** · copia de trabaj
 > pulsar. Ahora `bottom:92px` (`css/editor.css`) y `t-visual` en 16/16.
 > **Abierto**: a 375 px la regla móvil vuelve a tapar el widget entero; eso pide
 > decisión de diseño (V1.05), no otro `bottom`.
+>
+> **31 oct · V1.03: los cinco botones apagados dicen por qué.** No eran un fallo de estilo: `login.html`
+> se apaga porque no hay nube configurada y el IDE porque no hay ningún Arduino en la placa. Ahora cada uno
+> lleva `title` y `aria-describedby` al aviso que ya se veía, y el motivo **sigue a la verdad** (con un
+> Arduino puesto, dos se encienden y el de placas pasa a «solo hay un Arduino»). `cover-ui --strict` en
+> verde: 0 sin sonda y 0 deshabilitados sin motivo.
+>
+> **Y un hallazgo de paso**: la clase `accent` de `.sim-tool` no tenía regla en el CSS, así que cuatro
+> acciones principales —«Generar circuito», «Generar desde la tabla», «Añadir un Arduino Uno», «Guardar»—
+> se veían como texto suelto. Añadida; `t-visual` 16/16.
 
 **Qué es este documento**: lo que **hay** hoy, medido. Lo que **hay que hacer**
 está en un solo sitio, **`planes/PLAN.md`**, en orden. Los planes 00, 03, 04,

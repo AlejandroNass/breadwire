@@ -2822,4 +2822,13 @@ export const JA = {
   '¿Sabías que puedes analizar circuitos de corriente alterna con fasores?': '交流回路をフェーザで解析できるって知ってた？',
   'Pulsa una tarjeta de abajo y te enseño cómo se usa.': '下のカードを押すと使い方を見せるよ。',
   '¡Hola!': 'やあ！',
+  'Pon otra bobina en la hoja para poder acoplarlas.': '結合するには、もう一つコイルをシートに置いてください。',
+  'Sin acoplar': '結合なし',
+  'Acoplada con': '結合相手',
+  'Acoplamiento k (0 a 1)': '結合係数 k（0〜1）',
+  'Punto en la pata 1': 'ドットはピン 1',
+  'los dos puntos en la misma pata suman; en patas distintas restan': 'ドットが同じピンなら加算、違うピンなら減算',
+  'el acoplamiento no puede pasar de k = 1: se ha limitado': '結合は k = 1 を超えられません：制限しました',
+  'Solo hay un Arduino en la placa: no hay nada que elegir': 'ボード上の Arduino は 1 台だけです：選ぶものがありません',
+  'Entendido': '了解',
 };
