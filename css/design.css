@@ -157,8 +157,15 @@ html[data-theme="ivory"] .dz-head h2{font:500 17px var(--serif)}
 @keyframes dz-flash{50%{filter:drop-shadow(0 0 7px rgba(var(--accent-rgb),.95)) drop-shadow(0 0 2px rgba(var(--accent-rgb),1))}}
 
 @media (max-width:640px){
-  .dz-panel{left:10px;right:10px;width:auto;top:10px;bottom:56px}
-  .dz-chip{right:10px;bottom:10px}
+  /* A este ancho el lienzo comparte pantalla con la paleta, que va
+     después en el documento y tapa la esquina inferior del lienzo: la
+     pastilla quedaba detrás y no se podía pulsar (medido el 31 oct a
+     375: la pastilla en y=621, la paleta desde y=396). Se sube al borde
+     superior —donde el widget de zoom ya no está, porque por debajo de
+     640 el zoom es el pellizco— y el panel se abre como hoja sobre la
+     ventana entera, no dentro del lienzo. */
+  .dz-chip{right:10px;top:10px;bottom:auto}
+  .dz-panel{position:fixed;left:10px;right:10px;top:auto;bottom:10px;width:auto;max-height:78vh;z-index:60}
 }
 @media (prefers-reduced-motion:reduce){
   .dz-panel.dz-in,.dz-issue,.dz-chip.err svg{animation:none}

@@ -185,6 +185,13 @@ Fecha: **29 de octubre de 2026** · Versión **1.0.0-beta.5** · copia de trabaj
 > byte. La tercera ejecución va **después de traducir otro circuito en medio**, que es donde se ven las fugas de estado. Los esquemas salen de un
 > **generador con semilla**, así que un fallo se puede reproducir, y se comprueba que **los 100 montan algo**: comparar dos vacíos no prueba nada.
 >
+> **31 oct · V2.15 cerrada: el aviso dice dónde, por qué y lleva a la pieza.** `tools/t-erc-panel.cjs`, **12
+> comprobaciones** a 1280 y 375: el aviso nombra **D1**, explica el motivo, es un error y no una nota, y pulsar su
+> referencia —o doble clic sobre el aviso entero— **selecciona la pieza en el dibujo**. **Encontró un defecto real a 375**:
+> la pastilla «Diseño» quedaba **detrás de la paleta** (pastilla en y=621, paleta desde y=396) y el panel, `fixed` dentro
+> de un lienzo con `transform` y `overflow:hidden`, se resolvía contra el lienzo y también quedaba tapado. A ≤640 la
+> pastilla sube al borde superior y el panel se abre como hoja sobre la ventana.
+>
 > **31 oct · V2.14 cerrada: las siete reglas de la ficha, y cuatro más.** `design-erc.test.js` pasa de **11 a 19
 > comprobaciones** sobre **once reglas**, cada una con su caso que la dispara y su caso que no. Las tres que faltaban
 > —salida contra salida, entrada flotante, salida a un riel— **no eran analógicas**: las decide el motor del laboratorio,

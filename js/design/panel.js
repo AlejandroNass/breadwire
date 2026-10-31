@@ -332,6 +332,17 @@ export function initDesignPanel(opts) {
 
   /* ---------- abrir y cerrar ---------- */
   function setOpen(on) {
+    /* A ≤640 el panel se abre como hoja sobre la ventana entera. Dentro
+       del lienzo no puede: `#canvasWrap` tiene `transform` y
+       `overflow:hidden`, así que un `position:fixed` suyo se resuelve
+       contra el lienzo —no contra la ventana— y la paleta, que va
+       después en el documento, lo tapa. Medido el 31 oct a 375: el aviso
+       quedaba detrás y su botón no se podía pulsar. En pantalla ancha se
+       queda donde siempre, colgado del lienzo. */
+    const hoja = on && typeof window !== 'undefined' && window.matchMedia
+      && window.matchMedia('(max-width:640px)').matches;
+    if (hoja && panel.parentElement !== document.body) document.body.appendChild(panel);
+    else if (!hoja && panel.parentElement !== host) host.appendChild(panel);
     panel.hidden = !on;
     chip.setAttribute('aria-expanded', on ? 'true' : 'false');
     if (on) {
