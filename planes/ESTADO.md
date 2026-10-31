@@ -145,6 +145,12 @@ Fecha: **29 de octubre de 2026** · Versión **1.0.0-beta.5** · copia de trabaj
 > inductor con tres arcos en uno y dos en el otro. **24 comprobaciones** en `symbology.test.js`. Queda dicho lo que falta:
 > el módulo tiene **6** símbolos y el editor **34**, así que 28 tipos siguen sólo en su tabla.
 
+> **31 oct · V2.04 sin verificar, y por qué.** Pide las **medidas en mm** del 2D contra la hoja, y esas medidas están en el
+> plano mecánico del PDF: en este equipo no hay extractor (`pdftotext`, `pypdf`) y añadir uno sería una dependencia nueva.
+> Lo que sí quedó medido: la app trabaja en **agujeros** de 2,54 mm (`P = 26 px`) y `COMPONENT_SPECS` lleva `step` por tipo,
+> así que la separación es múltiplo del paso **por construcción**; lo que no se puede afirmar es que ese múltiplo sea el de
+> la hoja. Se marca y se sigue: no se escribe «verificado» lo que no se ha leído.
+
 **Qué es este documento**: lo que **hay** hoy, medido. Lo que **hay que hacer**
 está en un solo sitio, **`planes/PLAN.md`**, en orden. Los planes 00, 03, 04,
 06, 07 y 09, el resumen del 27, el reporte del 28 y la verificación del 26 se
