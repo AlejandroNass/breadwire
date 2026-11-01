@@ -125,6 +125,8 @@ const PROBES = [
   /* V1.22: las trece páginas en modo «print» —papel claro, tinta que se lee,
      sin capas fijas encima— y su PDF. */
   { file: 't-print.cjs' },
+  /* V1.24: las 24 capturas de la auditoría (12 páginas × 2 temas), con fila. */
+  { file: 't-auditoria.cjs', timeout: 300 },
   { file: 't-i18n-scan.cjs' },
 
   /* --- entorno digital --- */

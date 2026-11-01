@@ -298,6 +298,24 @@ Fecha: **29 de octubre de 2026** · Versión **1.0.0-beta.5** · copia de trabaj
 > desde Colombia pone el FCP en 800–1500 ms **antes** de que la página haga nada—. Lo que sí se verifica y se
 > exige es que la **página** no congele el hilo ni un segundo; `load` y FCP quedan apuntados, sin decidir.
 >
+> **31 oct · V1.24: las 24 capturas, con su fila.** `tools/t-auditoria.cjs` saca las **12 páginas × 2 temas**
+> (oscuro y papel) a 1280 px —**24 capturas**— y de cada una dice lo que puede decir sin ojos: que la página
+> tenía **texto y controles**, que el tema pedido **se aplicó** (`data-theme`) y que **no se sale a lo ancho**.
+> Además compara las dos capturas de cada página: los dos temas se distinguen en las doce (del 69,6 % de píxeles
+> de `protoboard` al 100 % de ocho de ellas), que es la prueba de que la captura del tema está midiendo el tema.
+> **3 ok, 0 fallos.** Los **tres anchos** que pide la ficha ya los cubren `t-anchos` (**7 anchos × 11 páginas**) y
+> `t-mobile` (**375**, con el pulgar), los dos en verde. Lo que **no** se puede afirmar desde aquí es si se ven
+> **bonitas**: eso lo mira una persona, y la revisión humana una a una queda **sin verificar, con ese motivo**,
+> apuntada en el registro (I-8) —no aprobada en silencio—.
+>
+> **31 oct · FASE 1 (V1) · estado de la puerta.** Las **24 tareas** V1.01–V1.24 están cerradas o dichas. Lo que
+> la puerta de la fase pide, medido hoy: `cover-ui` al **100 %** (0 controles visibles sin sonda, 0
+> deshabilitados sin motivo); `t-visual` **verde en las 12** (18 capturas × 2 pasadas); `audit-style` y
+> `audit-contrast` en **verde** (0 fuera de rejilla · 0 por debajo de AA en los 14 temas); **24 capturas** de la
+> auditoría sacadas y comprobadas. Queda **una cosa sin verificar** y se dice: la **revisión humana** de esas 24
+> capturas. El resto de la puerta —suite completa, sondas, `cover-all --strict`, build y **URL real**— se
+> comprueba en el cierre, y la URL real necesita que el dueño suba los commits pendientes.
+>
 > **31 oct · V1.09 cerrada: el teclado llega a todo y se ve dónde está.** `audit-focus` recorre las once páginas con Tab de
 > verdad: **0 problemas · 2 notas** (las dos de `home.html`, en obras). Quedaban **dos campos sin señal de foco**
 > —`#paletteSearch` y `#caFreq`—; ahora llevan `:focus-visible` con 2 px de acento. Y **seis de los ocho saltos de orden

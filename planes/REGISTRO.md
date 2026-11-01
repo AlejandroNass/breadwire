@@ -736,6 +736,7 @@ Generado el 2026-10-31.
 | `tools/t-ask.cjs` | código | pendiente |  |  |
 | `tools/t-atajos.cjs` | código | pendiente |  |  |
 | `tools/t-audit-features.cjs` | código | pendiente |  |  |
+| `tools/t-auditoria.cjs` | código | hecho | `t-auditoria` | V1.24 · las 24 capturas (12 páginas × 2 temas) con su fila: contenido, tema aplicado y 0 desbordes · 3 ok, 0 fallos |
 | `tools/t-barra.cjs` | código | pendiente |  |  |
 | `tools/t-blocks.cjs` | código | pendiente |  |  |
 | `tools/t-board-views.cjs` | código | pendiente |  |  |
@@ -1011,6 +1012,7 @@ Generado el 2026-10-31.
 | `tools/t-ask.cjs` | pendiente |  |  |
 | `tools/t-atajos.cjs` | pendiente |  |  |
 | `tools/t-audit-features.cjs` | pendiente |  |  |
+| `tools/t-auditoria.cjs` | hecho | 3 | V1.24 · 24 capturas (12 páginas × 2 temas): contenido, tema aplicado y 0 desbordes · la revisión humana queda sin verificar |
 | `tools/t-barra.cjs` | pendiente |  |  |
 | `tools/t-blocks.cjs` | pendiente |  |  |
 | `tools/t-board-views.cjs` | pendiente |  |  |
@@ -4600,3 +4602,44 @@ Cada fila es una cadena que se ve; las columnas dicen qué le falta.
 | condiciones.html | #94A3B8 | **no** | **no** | — | sí |
 | condiciones.html | Acento #94A3B8 | sí | sí | sí | sí |
 | condiciones.html | Estilo del fondo | sí | sí | sí | sí |
+
+## I-8 · Capturas de la auditoría (V1.24)
+
+Las **12 páginas × 2 temas** a 1280 px, sacadas y comprobadas una a una por
+`tools/t-auditoria.cjs`. Lo que la herramienta **sí** afirma de cada fila: que
+la página tenía texto y controles, que el tema pedido se aplicó (`data-theme`) y
+que no se sale a lo ancho. Lo que **no** afirma: que se vea bien — eso lo mira
+una persona, y **queda pendiente del dueño**: la revisión humana una a una está
+**sin verificar**, con ese motivo, no aprobada.
+
+| Captura | Página | Tema | Letras | Controles | data-theme |
+| --- | --- | --- | --- | --- | --- |
+| `auditoria/home-oscuro.png` | `home.html` | oscuro | 8807 | 167 | `default` |
+| `auditoria/home-papel.png` | `home.html` | papel | 8807 | 167 | `light` |
+| `auditoria/index-oscuro.png` | `index.html` | oscuro | 1241 | 130 | `default` |
+| `auditoria/index-papel.png` | `index.html` | papel | 1241 | 131 | `light` |
+| `auditoria/protoboard-oscuro.png` | `protoboard.html` | oscuro | 407 | 92 | `default` |
+| `auditoria/protoboard-papel.png` | `protoboard.html` | papel | 407 | 92 | `light` |
+| `auditoria/protoboard3d-oscuro.png` | `protoboard3d.html` | oscuro | 242 | 93 | `default` |
+| `auditoria/protoboard3d-papel.png` | `protoboard3d.html` | papel | 242 | 93 | `light` |
+| `auditoria/simulador-oscuro.png` | `simulador.html` | oscuro | 1074 | 75 | `default` |
+| `auditoria/simulador-papel.png` | `simulador.html` | papel | 1074 | 75 | `light` |
+| `auditoria/digital-oscuro.png` | `digital.html` | oscuro | 758 | 189 | `default` |
+| `auditoria/digital-papel.png` | `digital.html` | papel | 758 | 189 | `light` |
+| `auditoria/circuitos-oscuro.png` | `circuitos.html` | oscuro | 1443 | 99 | `default` |
+| `auditoria/circuitos-papel.png` | `circuitos.html` | papel | 1443 | 99 | `light` |
+| `auditoria/projects-oscuro.png` | `projects.html` | oscuro | 87 | 49 | `default` |
+| `auditoria/projects-papel.png` | `projects.html` | papel | 87 | 49 | `light` |
+| `auditoria/privacidad-oscuro.png` | `privacidad.html` | oscuro | 2780 | 46 | `default` |
+| `auditoria/privacidad-papel.png` | `privacidad.html` | papel | 2780 | 46 | `light` |
+| `auditoria/condiciones-oscuro.png` | `condiciones.html` | oscuro | 2058 | 46 | `default` |
+| `auditoria/condiciones-papel.png` | `condiciones.html` | papel | 2058 | 46 | `light` |
+| `auditoria/login-oscuro.png` | `login.html` | oscuro | 709 | 56 | `default` |
+| `auditoria/login-papel.png` | `login.html` | papel | 709 | 56 | `light` |
+| `auditoria/404-oscuro.png` | `404.html` | oscuro | 123 | 44 | `default` |
+| `auditoria/404-papel.png` | `404.html` | papel | 123 | 44 | `light` |
+
+Los **tres anchos** que pide la ficha no se sacan aquí: `t-anchos` barre **7
+anchos × 11 páginas** (320, 375, 768, 1024, 1440, 1920 y 640×400) y `t-mobile`
+recorre a **375** con el pulgar, los dos en verde. Aquí se miran los **dos
+temas**, que es lo que no miraba nadie.

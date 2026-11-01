@@ -5,6 +5,33 @@ detallado —qué hace cada entorno, qué está probado, qué falta y qué está
 roto— está en **`planes/ESTADO.md`**; cómo funciona por dentro, en
 `docs/PROYECTO.md`; las reglas para tocar el código, en `AGENTS.md`.
 
+## 31 de octubre de 2026 · V1.20–V1.24: cinco cosas que nadie miraba
+
+El cierre de la fase 1 dejó cinco huecos de verificación, y todos menos uno
+tenían algo dentro:
+
+- **V1.20 · rutas rotas.** `tests/links.test.js` recorre las **12 páginas** y sus
+  **222 enlaces internos**, y exige que cada destino exista en el disco **y** esté
+  en git: **0 muertos**. Y la que faltaba: **`404.html`**, con la marca y un camino
+  de vuelta, que viaja en el paquete.
+- **V1.21 · PWA.** Las tres cosas de la ficha, medidas: **instalar** (lo dice
+  Chrome: manifest sin errores, `getInstallabilityErrors` limpio), **abrir sin red**
+  (las **13 páginas**, cada una a sí misma) y **actualizar sin quedar en versión
+  vieja** (`updateViaCache: none`, `skipWaiting` + `claim`, cachés viejas fuera).
+  Ya cumplía: lo que faltaba era quien lo midiera.
+- **V1.22 · imprimir.** Impresa sin fondo, la app salía **blanca sobre blanco**:
+  contraste **1,11:1** en las trece y **3–5 capas fijas** encima del contenido. Un
+  solo bloque `@media print` en `css/theme.css` lo deja en **18,88:1**, sin capas
+  encima y con el PDF de cada página.
+- **V1.23 · rendimiento.** `protoboard3d` tardaba **3 495 ms** en ser usable, con
+  **una tarea de 1 447 ms**. El perfil dijo por qué: **~25 % del arranque eran
+  expresiones regulares** de i18n (todos los patrones contra cada texto). Un
+  pre-filtro por ancla antes de cada `exec` las baja al **1 %**, la tarea a **376 ms**
+  y la página a **1 231 ms**. Las trece: congelación máxima **376 ms**.
+- **V1.24 · auditoría.** **24 capturas** (12 páginas × 2 temas) con su fila en el
+  registro, comprobadas una a una en lo que se puede comprobar sin ojos. La
+  revisión **humana** queda **sin verificar**, con ese motivo.
+
 ## 31 de octubre de 2026 · V2.13 (segunda pasada): 100 piezas vuelven a caber en 2 s
 
 La puerta de la fase 2 encontró el caso de **100 piezas en 2 105–2 249 ms**,
