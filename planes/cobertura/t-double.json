@@ -1,0 +1,16 @@
+{
+ "sonda": "t-double",
+ "fecha": "2026-11-01",
+ "claves": [
+  "digital.html|id:btnAddLed",
+  "digital.html|id:btnAll1",
+  "digital.html|id:btnGen",
+  "digital.html|id:btnGen2",
+  "digital.html|id:tab2d",
+  "index.html|id:btnClear",
+  "index.html|id:btnFile",
+  "index.html|id:miExample",
+  "projects.html|id:pjNewAnalog",
+  "projects.html|txt:div:Proyecto nuevoNombreCrearAhora no"
+ ]
+}

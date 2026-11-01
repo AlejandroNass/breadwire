@@ -176,6 +176,8 @@ const PROBES = [
   { file: 't-i18n.cjs', timeout: 900 },
   /* V1.15: el juego de iconos, su trazo y su nombre. */
   { file: 't-icons.cjs', timeout: 600 },
+  /* V1.16: pulsar dos veces rápido no duplica ni se traga la acción. */
+  { file: 't-double.cjs', timeout: 600 },
   { file: 't-555.cjs' },
 
   /* `t-all-chips.cjs` **no** está en la tabla a propósito: no comprueba nada

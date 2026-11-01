@@ -10,7 +10,7 @@ Generado el 2026-10-31.
 
 | Inventario | Unidades | Implementado por |
 | --- | --- | --- |
-| I-1 Ficheros | 815 | `cover-report` + `cover-files` |
+| I-1 Ficheros | 817 | `cover-report` + `cover-files` |
 | I-2 Controles | 314 | `cover-ui` (hoy: sólo HTML) |
 | I-3 Piezas | 129 | `cover-parts` |
 | I-4 Plantillas | 4 | `cover-report` |
@@ -420,6 +420,7 @@ Generado el 2026-10-31.
 | `planes/cobertura/t-display.json` | dato | pendiente |  |  |
 | `planes/cobertura/t-display3d-zoom.json` | dato | pendiente |  |  |
 | `planes/cobertura/t-display3d.json` | dato | pendiente |  |  |
+| `planes/cobertura/t-double.json` | dato | pendiente |  |  |
 | `planes/cobertura/t-easiest.json` | dato | pendiente |  |  |
 | `planes/cobertura/t-edit2d.json` | dato | pendiente |  |  |
 | `planes/cobertura/t-empty.json` | dato | pendiente |  |  |
@@ -748,6 +749,7 @@ Generado el 2026-10-31.
 | `tools/t-dist-extra.cjs` | código | pendiente |  |  |
 | `tools/t-dist-lab.cjs` | código | pendiente |  |  |
 | `tools/t-dist-pages.cjs` | código | pendiente |  |  |
+| `tools/t-double.cjs` | código | pendiente |  |  |
 | `tools/t-easiest.cjs` | código | pendiente |  |  |
 | `tools/t-edit2d.cjs` | código | pendiente |  |  |
 | `tools/t-erc-panel.cjs` | código | pendiente |  |  |
@@ -1009,6 +1011,7 @@ Generado el 2026-10-31.
 | `tools/t-dist-extra.cjs` | pendiente |  |  |
 | `tools/t-dist-lab.cjs` | pendiente |  |  |
 | `tools/t-dist-pages.cjs` | pendiente |  |  |
+| `tools/t-double.cjs` | pendiente |  |  |
 | `tools/t-easiest.cjs` | pendiente |  |  |
 | `tools/t-edit2d.cjs` | pendiente |  |  |
 | `tools/t-erc-panel.cjs` | pendiente |  |  |

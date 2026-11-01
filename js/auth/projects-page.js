@@ -71,7 +71,11 @@ function askText({ title, label, value = '', ok = 'Guardar' }) {
       done(v || null);
     });
     back.addEventListener('click', e => {
-      if (e.target === back) done(null);
+      /* El velo cancela, pero no con el segundo clic de un doble clic: en
+         cuanto el cuadro se abre, el velo tapa el botón que lo abrió, así
+         que ese segundo clic (`detail` 2) cae aquí y cerraría en el acto lo
+         que se acaba de abrir. Un clic suelto fuera sigue cancelando. */
+      if (e.target === back) { if (e.detail <= 1) done(null); return; }
       const b = e.target.closest ? e.target.closest('[data-pick="cancel"]') : null;
       if (b) done(null);
     });
