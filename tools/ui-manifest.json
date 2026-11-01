@@ -67,9 +67,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Tema▾",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "home.html",
@@ -77,9 +77,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Temas",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "home.html",
@@ -87,9 +87,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Color propio",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "home.html",
@@ -97,9 +97,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "breadwire",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "home.html",
@@ -107,9 +107,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Noche azul",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "home.html",
@@ -117,9 +117,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Medianoche",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "home.html",
@@ -127,9 +127,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Neón",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "home.html",
@@ -137,9 +137,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Placa",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "home.html",
@@ -147,9 +147,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Papel",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "home.html",
@@ -157,9 +157,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Sepia",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "home.html",
@@ -207,9 +207,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Oscuro",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "home.html",
@@ -217,9 +217,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Claro",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "home.html",
@@ -257,9 +257,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Acento #FFC83D",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "home.html",
@@ -267,9 +267,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Acento #FF6B35",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "home.html",
@@ -277,9 +277,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Acento #E63946",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "home.html",
@@ -287,9 +287,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Acento #F72585",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "home.html",
@@ -297,9 +297,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Acento #7209B7",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "home.html",
@@ -307,9 +307,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Acento #4361EE",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "home.html",
@@ -317,9 +317,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Acento #4CC9F0",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "home.html",
@@ -327,9 +327,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Acento #2A9D8F",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "home.html",
@@ -337,9 +337,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Acento #52B788",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "home.html",
@@ -347,9 +347,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Acento #94A3B8",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "home.html",
@@ -357,9 +357,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Sólido",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "home.html",
@@ -367,9 +367,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Interactivo",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "home.html",
@@ -377,9 +377,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Del tema",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "home.html",
@@ -387,9 +387,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Corriente",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "home.html",
@@ -397,9 +397,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Señal",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "home.html",
@@ -407,9 +407,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Binario",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "home.html",
@@ -417,9 +417,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Nodos",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "home.html",
@@ -427,9 +427,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Ondas",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "home.html",
@@ -437,9 +437,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Idioma▾",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "home.html",
@@ -1527,9 +1527,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Tema▾",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "login.html",
@@ -1537,9 +1537,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Temas",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "login.html",
@@ -1547,9 +1547,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Color propio",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "login.html",
@@ -1557,9 +1557,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "breadwire",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "login.html",
@@ -1567,9 +1567,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Noche azul",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "login.html",
@@ -1577,9 +1577,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Medianoche",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "login.html",
@@ -1587,9 +1587,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Neón",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "login.html",
@@ -1597,9 +1597,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Placa",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "login.html",
@@ -1607,9 +1607,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Papel",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "login.html",
@@ -1617,9 +1617,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Sepia",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "login.html",
@@ -1667,9 +1667,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Oscuro",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "login.html",
@@ -1677,9 +1677,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Claro",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "login.html",
@@ -1717,9 +1717,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Acento #FFC83D",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "login.html",
@@ -1727,9 +1727,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Acento #FF6B35",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "login.html",
@@ -1737,9 +1737,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Acento #E63946",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "login.html",
@@ -1747,9 +1747,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Acento #F72585",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "login.html",
@@ -1757,9 +1757,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Acento #7209B7",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "login.html",
@@ -1767,9 +1767,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Acento #4361EE",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "login.html",
@@ -1777,9 +1777,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Acento #4CC9F0",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "login.html",
@@ -1787,9 +1787,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Acento #2A9D8F",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "login.html",
@@ -1797,9 +1797,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Acento #52B788",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "login.html",
@@ -1807,9 +1807,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Acento #94A3B8",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "login.html",
@@ -1817,9 +1817,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Sólido",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "login.html",
@@ -1827,9 +1827,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Interactivo",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "login.html",
@@ -1837,9 +1837,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Del tema",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "login.html",
@@ -1847,9 +1847,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Corriente",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "login.html",
@@ -1857,9 +1857,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Señal",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "login.html",
@@ -1867,9 +1867,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Binario",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "login.html",
@@ -1877,9 +1877,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Nodos",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "login.html",
@@ -1887,9 +1887,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Ondas",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "login.html",
@@ -1897,9 +1897,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Idioma▾",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "login.html",
@@ -2117,9 +2117,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "breadwire",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "index.html",
@@ -2227,9 +2227,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Oscuro",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "index.html",
@@ -2637,7 +2637,7 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Circuito básico con LED",
-      "sonda": "t-traductor-botones",
+      "sonda": "t-double",
       "espera": "",
       "estado": "cubierto"
     },
@@ -2877,7 +2877,7 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Revisión",
-      "sonda": "dbg2.js",
+      "sonda": "t-buttons",
       "espera": "",
       "estado": "cubierto"
     },
@@ -2907,9 +2907,9 @@
       "tipo": "enlace",
       "etiqueta": "a",
       "texto": "2D",
-      "sonda": "",
+      "sonda": "t-mobile",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "index.html",
@@ -2927,7 +2927,7 @@
       "tipo": "control",
       "etiqueta": "input",
       "texto": "Buscar componente",
-      "sonda": "t-ui-vivo",
+      "sonda": "t-mobile",
       "espera": "",
       "estado": "cubierto"
     },
@@ -3447,9 +3447,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "breadwire",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "protoboard.html",
@@ -3557,9 +3557,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Oscuro",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "protoboard.html",
@@ -4347,9 +4347,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Tema▾",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "protoboard3d.html",
@@ -4357,9 +4357,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Temas",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "protoboard3d.html",
@@ -4367,9 +4367,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Color propio",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "protoboard3d.html",
@@ -4377,9 +4377,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "breadwire",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "protoboard3d.html",
@@ -4387,9 +4387,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Noche azul",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "protoboard3d.html",
@@ -4397,9 +4397,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Medianoche",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "protoboard3d.html",
@@ -4407,9 +4407,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Neón",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "protoboard3d.html",
@@ -4417,9 +4417,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Placa",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "protoboard3d.html",
@@ -4427,9 +4427,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Papel",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "protoboard3d.html",
@@ -4437,9 +4437,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Sepia",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "protoboard3d.html",
@@ -4487,9 +4487,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Oscuro",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "protoboard3d.html",
@@ -4497,9 +4497,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Claro",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "protoboard3d.html",
@@ -4537,9 +4537,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Acento #FFC83D",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "protoboard3d.html",
@@ -4547,9 +4547,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Acento #FF6B35",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "protoboard3d.html",
@@ -4557,9 +4557,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Acento #E63946",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "protoboard3d.html",
@@ -4567,9 +4567,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Acento #F72585",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "protoboard3d.html",
@@ -4577,9 +4577,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Acento #7209B7",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "protoboard3d.html",
@@ -4587,9 +4587,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Acento #4361EE",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "protoboard3d.html",
@@ -4597,9 +4597,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Acento #4CC9F0",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "protoboard3d.html",
@@ -4607,9 +4607,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Acento #2A9D8F",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "protoboard3d.html",
@@ -4617,9 +4617,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Acento #52B788",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "protoboard3d.html",
@@ -4627,9 +4627,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Acento #94A3B8",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "protoboard3d.html",
@@ -4637,9 +4637,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Sólido",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "protoboard3d.html",
@@ -4647,9 +4647,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Interactivo",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "protoboard3d.html",
@@ -4657,9 +4657,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Del tema",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "protoboard3d.html",
@@ -4667,9 +4667,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Corriente",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "protoboard3d.html",
@@ -4677,9 +4677,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Señal",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "protoboard3d.html",
@@ -4687,9 +4687,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Binario",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "protoboard3d.html",
@@ -4697,9 +4697,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Nodos",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "protoboard3d.html",
@@ -4707,9 +4707,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Ondas",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "protoboard3d.html",
@@ -4717,9 +4717,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Idioma▾",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "protoboard3d.html",
@@ -4757,9 +4757,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Cómo usar breadwire▾",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "protoboard3d.html",
@@ -4787,9 +4787,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Versiones▾",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "protoboard3d.html",
@@ -5287,9 +5287,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Tema▾",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "simulador.html",
@@ -5297,9 +5297,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Temas",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "simulador.html",
@@ -5307,9 +5307,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Color propio",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "simulador.html",
@@ -5317,9 +5317,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "breadwire",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "simulador.html",
@@ -5327,9 +5327,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Noche azul",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "simulador.html",
@@ -5337,9 +5337,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Medianoche",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "simulador.html",
@@ -5347,9 +5347,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Neón",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "simulador.html",
@@ -5357,9 +5357,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Placa",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "simulador.html",
@@ -5367,9 +5367,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Papel",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "simulador.html",
@@ -5377,9 +5377,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Sepia",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "simulador.html",
@@ -5427,9 +5427,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Oscuro",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "simulador.html",
@@ -5437,9 +5437,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Claro",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "simulador.html",
@@ -5477,9 +5477,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Acento #FFC83D",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "simulador.html",
@@ -5487,9 +5487,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Acento #FF6B35",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "simulador.html",
@@ -5497,9 +5497,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Acento #E63946",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "simulador.html",
@@ -5507,9 +5507,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Acento #F72585",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "simulador.html",
@@ -5517,9 +5517,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Acento #7209B7",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "simulador.html",
@@ -5527,9 +5527,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Acento #4361EE",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "simulador.html",
@@ -5537,9 +5537,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Acento #4CC9F0",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "simulador.html",
@@ -5547,9 +5547,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Acento #2A9D8F",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "simulador.html",
@@ -5557,9 +5557,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Acento #52B788",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "simulador.html",
@@ -5567,9 +5567,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Acento #94A3B8",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "simulador.html",
@@ -5577,9 +5577,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Sólido",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "simulador.html",
@@ -5587,9 +5587,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Interactivo",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "simulador.html",
@@ -5597,9 +5597,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Del tema",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "simulador.html",
@@ -5607,9 +5607,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Corriente",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "simulador.html",
@@ -5617,9 +5617,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Señal",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "simulador.html",
@@ -5627,9 +5627,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Binario",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "simulador.html",
@@ -5637,9 +5637,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Nodos",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "simulador.html",
@@ -5647,9 +5647,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Ondas",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "simulador.html",
@@ -5657,9 +5657,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Idioma▾",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "simulador.html",
@@ -5707,9 +5707,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Versiones▾",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "simulador.html",
@@ -6047,9 +6047,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Tema▾",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "digital.html",
@@ -6057,9 +6057,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Temas",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "digital.html",
@@ -6067,9 +6067,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Color propio",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "digital.html",
@@ -6077,9 +6077,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "breadwire",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "digital.html",
@@ -6087,9 +6087,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Noche azul",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "digital.html",
@@ -6097,9 +6097,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Medianoche",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "digital.html",
@@ -6107,9 +6107,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Neón",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "digital.html",
@@ -6117,9 +6117,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Placa",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "digital.html",
@@ -6127,9 +6127,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Papel",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "digital.html",
@@ -6137,9 +6137,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Sepia",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "digital.html",
@@ -6187,9 +6187,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Oscuro",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "digital.html",
@@ -6197,9 +6197,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Claro",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "digital.html",
@@ -6237,9 +6237,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Acento #FFC83D",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "digital.html",
@@ -6247,9 +6247,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Acento #FF6B35",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "digital.html",
@@ -6257,9 +6257,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Acento #E63946",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "digital.html",
@@ -6267,9 +6267,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Acento #F72585",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "digital.html",
@@ -6277,9 +6277,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Acento #7209B7",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "digital.html",
@@ -6287,9 +6287,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Acento #4361EE",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "digital.html",
@@ -6297,9 +6297,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Acento #4CC9F0",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "digital.html",
@@ -6307,9 +6307,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Acento #2A9D8F",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "digital.html",
@@ -6317,9 +6317,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Acento #52B788",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "digital.html",
@@ -6327,9 +6327,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Acento #94A3B8",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "digital.html",
@@ -6337,9 +6337,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Sólido",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "digital.html",
@@ -6347,9 +6347,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Interactivo",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "digital.html",
@@ -6357,9 +6357,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Del tema",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "digital.html",
@@ -6367,9 +6367,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Corriente",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "digital.html",
@@ -6377,9 +6377,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Señal",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "digital.html",
@@ -6387,9 +6387,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Binario",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "digital.html",
@@ -6397,9 +6397,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Nodos",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "digital.html",
@@ -6407,9 +6407,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Ondas",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "digital.html",
@@ -6417,9 +6417,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Idioma▾",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "digital.html",
@@ -6457,9 +6457,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Cómo usar breadwire▾",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "digital.html",
@@ -6487,7 +6487,7 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Versiones▾",
-      "sonda": "t-versions",
+      "sonda": "t-temas",
       "espera": "",
       "estado": "cubierto"
     },
@@ -7947,9 +7947,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Tema▾",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "circuitos.html",
@@ -7957,9 +7957,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Temas",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "circuitos.html",
@@ -7967,9 +7967,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Color propio",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "circuitos.html",
@@ -7977,9 +7977,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "breadwire",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "circuitos.html",
@@ -7987,9 +7987,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Noche azul",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "circuitos.html",
@@ -7997,9 +7997,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Medianoche",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "circuitos.html",
@@ -8007,9 +8007,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Neón",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "circuitos.html",
@@ -8017,9 +8017,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Placa",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "circuitos.html",
@@ -8027,9 +8027,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Papel",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "circuitos.html",
@@ -8037,9 +8037,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Sepia",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "circuitos.html",
@@ -8087,9 +8087,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Oscuro",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "circuitos.html",
@@ -8097,9 +8097,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Claro",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "circuitos.html",
@@ -8137,9 +8137,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Acento #FFC83D",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "circuitos.html",
@@ -8147,9 +8147,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Acento #FF6B35",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "circuitos.html",
@@ -8157,9 +8157,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Acento #E63946",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "circuitos.html",
@@ -8167,9 +8167,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Acento #F72585",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "circuitos.html",
@@ -8177,9 +8177,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Acento #7209B7",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "circuitos.html",
@@ -8187,9 +8187,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Acento #4361EE",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "circuitos.html",
@@ -8197,9 +8197,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Acento #4CC9F0",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "circuitos.html",
@@ -8207,9 +8207,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Acento #2A9D8F",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "circuitos.html",
@@ -8217,9 +8217,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Acento #52B788",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "circuitos.html",
@@ -8227,9 +8227,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Acento #94A3B8",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "circuitos.html",
@@ -8237,9 +8237,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Sólido",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "circuitos.html",
@@ -8247,9 +8247,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Interactivo",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "circuitos.html",
@@ -8257,9 +8257,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Del tema",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "circuitos.html",
@@ -8267,9 +8267,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Corriente",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "circuitos.html",
@@ -8277,9 +8277,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Señal",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "circuitos.html",
@@ -8287,9 +8287,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Binario",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "circuitos.html",
@@ -8297,9 +8297,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Nodos",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "circuitos.html",
@@ -8307,9 +8307,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Ondas",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "circuitos.html",
@@ -8317,9 +8317,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Idioma▾",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "circuitos.html",
@@ -8947,9 +8947,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Tema▾",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "projects.html",
@@ -8957,9 +8957,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Temas",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "projects.html",
@@ -8967,9 +8967,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Color propio",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "projects.html",
@@ -8977,9 +8977,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "breadwire",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "projects.html",
@@ -8987,9 +8987,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Noche azul",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "projects.html",
@@ -8997,9 +8997,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Medianoche",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "projects.html",
@@ -9007,9 +9007,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Neón",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "projects.html",
@@ -9017,9 +9017,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Placa",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "projects.html",
@@ -9027,9 +9027,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Papel",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "projects.html",
@@ -9037,9 +9037,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Sepia",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "projects.html",
@@ -9087,9 +9087,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Oscuro",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "projects.html",
@@ -9097,9 +9097,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Claro",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "projects.html",
@@ -9137,9 +9137,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Acento #FFC83D",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "projects.html",
@@ -9147,9 +9147,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Acento #FF6B35",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "projects.html",
@@ -9157,9 +9157,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Acento #E63946",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "projects.html",
@@ -9167,9 +9167,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Acento #F72585",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "projects.html",
@@ -9177,9 +9177,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Acento #7209B7",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "projects.html",
@@ -9187,9 +9187,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Acento #4361EE",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "projects.html",
@@ -9197,9 +9197,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Acento #4CC9F0",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "projects.html",
@@ -9207,9 +9207,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Acento #2A9D8F",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "projects.html",
@@ -9217,9 +9217,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Acento #52B788",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "projects.html",
@@ -9227,9 +9227,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Acento #94A3B8",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "projects.html",
@@ -9237,9 +9237,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Sólido",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "projects.html",
@@ -9247,9 +9247,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Interactivo",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "projects.html",
@@ -9257,9 +9257,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Del tema",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "projects.html",
@@ -9267,9 +9267,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Corriente",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "projects.html",
@@ -9277,9 +9277,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Señal",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "projects.html",
@@ -9287,9 +9287,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Binario",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "projects.html",
@@ -9297,9 +9297,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Nodos",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "projects.html",
@@ -9307,9 +9307,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Ondas",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "projects.html",
@@ -9317,9 +9317,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Idioma▾",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "projects.html",
@@ -9367,9 +9367,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Circuito",
-      "sonda": "",
+      "sonda": "t-double",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "projects.html",
@@ -9467,9 +9467,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Tema▾",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "privacidad.html",
@@ -9477,9 +9477,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Temas",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "privacidad.html",
@@ -9487,9 +9487,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Color propio",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "privacidad.html",
@@ -9497,9 +9497,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "breadwire",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "privacidad.html",
@@ -9507,9 +9507,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Noche azul",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "privacidad.html",
@@ -9517,9 +9517,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Medianoche",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "privacidad.html",
@@ -9527,9 +9527,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Neón",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "privacidad.html",
@@ -9537,9 +9537,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Placa",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "privacidad.html",
@@ -9547,9 +9547,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Papel",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "privacidad.html",
@@ -9557,9 +9557,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Sepia",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "privacidad.html",
@@ -9607,9 +9607,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Oscuro",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "privacidad.html",
@@ -9617,9 +9617,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Claro",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "privacidad.html",
@@ -9657,9 +9657,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Acento #FFC83D",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "privacidad.html",
@@ -9667,9 +9667,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Acento #FF6B35",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "privacidad.html",
@@ -9677,9 +9677,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Acento #E63946",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "privacidad.html",
@@ -9687,9 +9687,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Acento #F72585",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "privacidad.html",
@@ -9697,9 +9697,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Acento #7209B7",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "privacidad.html",
@@ -9707,9 +9707,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Acento #4361EE",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "privacidad.html",
@@ -9717,9 +9717,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Acento #4CC9F0",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "privacidad.html",
@@ -9727,9 +9727,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Acento #2A9D8F",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "privacidad.html",
@@ -9737,9 +9737,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Acento #52B788",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "privacidad.html",
@@ -9747,9 +9747,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Acento #94A3B8",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "privacidad.html",
@@ -9757,9 +9757,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Sólido",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "privacidad.html",
@@ -9767,9 +9767,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Interactivo",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "privacidad.html",
@@ -9777,9 +9777,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Del tema",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "privacidad.html",
@@ -9787,9 +9787,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Corriente",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "privacidad.html",
@@ -9797,9 +9797,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Señal",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "privacidad.html",
@@ -9807,9 +9807,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Binario",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "privacidad.html",
@@ -9817,9 +9817,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Nodos",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "privacidad.html",
@@ -9827,9 +9827,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Ondas",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "privacidad.html",
@@ -9837,9 +9837,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Idioma▾",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "privacidad.html",
@@ -9937,9 +9937,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Tema▾",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "condiciones.html",
@@ -9947,9 +9947,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Temas",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "condiciones.html",
@@ -9957,9 +9957,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Color propio",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "condiciones.html",
@@ -9967,9 +9967,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "breadwire",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "condiciones.html",
@@ -9977,9 +9977,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Noche azul",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "condiciones.html",
@@ -9987,9 +9987,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Medianoche",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "condiciones.html",
@@ -9997,9 +9997,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Neón",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "condiciones.html",
@@ -10007,9 +10007,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Placa",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "condiciones.html",
@@ -10017,9 +10017,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Papel",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "condiciones.html",
@@ -10027,9 +10027,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Sepia",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "condiciones.html",
@@ -10077,9 +10077,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Oscuro",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "condiciones.html",
@@ -10087,9 +10087,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Claro",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "condiciones.html",
@@ -10127,9 +10127,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Acento #FFC83D",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "condiciones.html",
@@ -10137,9 +10137,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Acento #FF6B35",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "condiciones.html",
@@ -10147,9 +10147,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Acento #E63946",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "condiciones.html",
@@ -10157,9 +10157,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Acento #F72585",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "condiciones.html",
@@ -10167,9 +10167,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Acento #7209B7",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "condiciones.html",
@@ -10177,9 +10177,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Acento #4361EE",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "condiciones.html",
@@ -10187,9 +10187,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Acento #4CC9F0",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "condiciones.html",
@@ -10197,9 +10197,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Acento #2A9D8F",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "condiciones.html",
@@ -10207,9 +10207,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Acento #52B788",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "condiciones.html",
@@ -10217,9 +10217,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Acento #94A3B8",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "condiciones.html",
@@ -10227,9 +10227,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Sólido",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "condiciones.html",
@@ -10237,9 +10237,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Interactivo",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "condiciones.html",
@@ -10247,9 +10247,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Del tema",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "condiciones.html",
@@ -10257,9 +10257,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Corriente",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "condiciones.html",
@@ -10267,9 +10267,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Señal",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "condiciones.html",
@@ -10277,9 +10277,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Binario",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "condiciones.html",
@@ -10287,9 +10287,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Nodos",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "condiciones.html",
@@ -10297,9 +10297,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Ondas",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "condiciones.html",
@@ -10307,9 +10307,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Idioma▾",
-      "sonda": "",
+      "sonda": "t-temas",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "condiciones.html",

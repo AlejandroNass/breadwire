@@ -31,6 +31,14 @@ o si una deja de aparecer. Con rieles no se compara la facilidad —el real usa 
 como bus—, pero sí la validez y el número de cables. La alarma se prueba al revés:
 una pata movida y un cable quitado los ven **los dos** comprobadores.
 
+## 31 de octubre de 2026 · V3.13: el engranaje, pulsado en las once páginas
+
+Los siete temas a la vista se aplican (`data-theme`), las dos apariencias cambian
+`<html>`, los diez acentos, los seis fondos y los dos deslizadores responden, y la
+página vuelve al tema de siempre: **55 comprobaciones** en las once páginas. Los
+cuatro temas secretos (`workbuddy`, `deepseek`, `ivory`, `japan`) se declaran y no
+se pulsan. El manifiesto de controles pasa de **344 a 714** filas con evidencia.
+
 ## 31 de octubre de 2026 · V3.01 (función): nueve bloques contra su tabla
 
 Decodificadores, multiplexores, codificador de prioridad y aritmética, cada uno

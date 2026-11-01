@@ -6,6 +6,14 @@ Fecha: **29 de octubre de 2026** · Versión **1.0.0-beta.5** · copia de trabaj
 
 > **30 oct**: el plan es ahora el **plan definitivo de verificación** (`planes/PLAN.md`, fases F0–F9, que WorkBuddy ejecuta solo). Los números de tarea antiguos que cita este documento (`PLAN 0.1`, `2.3`, `D-9`…) son del plan archivado en `docs/historia/PLAN-hasta-2026-10-30.md`; su equivalencia está en el registro del plan nuevo.
 
+> **31 oct · V3.13: el engranaje de temas, pulsado en las once páginas.** `tools/t-temas.cjs`, **55 comprobaciones**:
+> los **7 temas a la vista** se aplican (`data-theme`), las **2 apariencias** cambian `<html>`, los **10 acentos**, los
+> **6 fondos** y los dos deslizadores responden, y la página vuelve al tema de siempre. Los **4 secretos** (`workbuddy`,
+> `deepseek`, `ivory`, `japan`) se declaran y no se pulsan. El manifiesto de controles pasa de **344 a 714** filas con
+> evidencia. Dos tropiezos que quedan escritos: pulsar un grupo del panel que ya estaba abierto lo **cierra** (daba «0 de
+> 11 temas»), y `setLang()` **recarga** la página, así que el idioma no se puede sondear en la misma vuelta sin quedarse
+> sin recursos.
+>
 > **31 oct · V3.01, la mitad que no pide el PDF: nueve bloques con su tabla.** `tests/truth-blocks.test.js`:
 > **74138** (una salida baja por dirección, ninguna con el enable apagado), **74139** (dos decodificadores
 > independientes), **7442** (0–9 una salida, 10–15 ninguna), **74151** (la entrada que dice la dirección y W su

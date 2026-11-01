@@ -88,6 +88,9 @@ const PROBES = [
   { file: 't-traductor-botones.cjs' },
   /* V3.15: los 119 integrados listos en menos de 1 s, y el buscador. */
   { file: 't-perf.cjs' },
+  /* V1.02 · V3.13: el engranaje de temas, abierto y pulsado en las once páginas.
+     Tarda ~2 min: once cargas y unos veinte clics por página. */
+  { file: 't-temas.cjs', timeout: 400 },
   /* V2.20: esquema → 2D → 3D → 2D → esquema, veinte veces, sin perder nada.
      Tarda ~110 s: veinte esquemas por cinco cargas de página. */
   { file: 't-tres-pasos.cjs', timeout: 300 },
