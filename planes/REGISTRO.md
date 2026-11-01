@@ -481,6 +481,7 @@ Generado el 2026-10-31.
 | `planes/cobertura/t-wokwi.json` | dato | pendiente |  |  |
 | `planes/cobertura/t-ws2812.json` | dato | pendiente |  |  |
 | `planes/cobertura/t-temas.json` | dato | hecho | `t-temas` | V3.13 · la evidencia de los clics del engranaje |
+| `planes/cobertura/t-perf.json` | dato | hecho | `t-perf` | V3.15 · la evidencia de los clics del buscador |
 | `planes/cobertura/t-zorder.json` | dato | pendiente |  |  |
 | `privacidad.html` | código | hecho | `t-public` | V1.19 · 0 errores en es/en/ja y legible a 1280 y 375 |
 | `projects.html` | código | pendiente |  |  |
