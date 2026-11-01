@@ -58,7 +58,9 @@ const comprobaciones = [
   /* V2.01: cada pieza con su hoja, y la hoja del fabricante. */
   { id: 'fuentes', nombre: 'Fuentes de las piezas', script: 't-fuentes.cjs', args: [] },
   /* V3.16: ningún módulo de `js/` sin dueño declarado. */
-  { id: 'huerfanos', nombre: 'Módulos huérfanos', script: 'cover-orphans.cjs', args: [] }
+  { id: 'huerfanos', nombre: 'Módulos huérfanos', script: 'cover-orphans.cjs', args: [] },
+  /* V3.01: la tabla de los 119 integrados con sus cinco comprobaciones. */
+  { id: 'chips', nombre: 'V3.01 Integrados', script: 'cover-chips.cjs', args: [] }
 ];
 
 const resultados = comprobaciones.map(c => ({ ...c, ...corre(c.script, c.args) }));

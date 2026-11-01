@@ -6,6 +6,13 @@ Fecha: **29 de octubre de 2026** · Versión **1.0.0-beta.5** · copia de trabaj
 
 > **30 oct**: el plan es ahora el **plan definitivo de verificación** (`planes/PLAN.md`, fases F0–F9, que WorkBuddy ejecuta solo). Los números de tarea antiguos que cita este documento (`PLAN 0.1`, `2.3`, `D-9`…) son del plan archivado en `docs/historia/PLAN-hasta-2026-10-30.md`; su equivalencia está en el registro del plan nuevo.
 
+> **1 nov · la tabla de los 119, y con ella V3.01 cerrada por la mitad que se puede cerrar.** `tools/cover-chips.cjs` genera
+> `planes/integrados.md` —**119 filas con las cinco comprobaciones**— sacando cada columna de donde está de verdad: la función,
+> de la prueba que nombra el chip en su código; el símbolo, de `chip-symbols.js`; el 2D y el 3D, de `symbology.test.js`; y el
+> patillaje, de `DATASHEET_PINS` o «sin verificar» con su motivo. Sale con 1 si un integrado se queda sin función probada y
+> **está en la puerta**. Resultado: función y símbolo **119 de 119**, y **90 con el patillaje sin verificar** porque en este
+> equipo no hay extractor de PDF. Lo que queda de V3.01 es sólo eso: la hoja del fabricante, que no se finge.
+>
 > **1 nov · los cinco últimos: 7495, 74137, 74195, 74196 y 74197. V3.01 queda en 119 de 119.** Ya no hay un solo integrado
 > del catálogo que no tenga una prueba de comportamiento. **7495** tiene dos relojes (uno para desplazar, otro para cargar) y
 > los elige MODE; **74195** tiene uno solo y su primera etapa es un **J-K̄**, con sus cuatro combinaciones; **74196/74197** son

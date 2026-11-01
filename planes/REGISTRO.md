@@ -376,6 +376,7 @@ Generado el 2026-10-31.
 | `planes/COORDINACION.md` | documento | pendiente |  |  |
 | `planes/ESTADO.md` | documento | pendiente |  |  |
 | `planes/huerfanos.json` | dato | hecho | `cover-orphans` | V3.16 · una fila por módulo huérfano con dueño y destino |
+| `planes/integrados.md` | dato | hecho | `cover-chips` | V3.01 · 119 integrados con sus 5 comprobaciones; 90 con el patillaje sin verificar y su motivo |
 | `planes/MATRIZ-F-V.md` | documento | pendiente |  |  |
 | `planes/PLAN-VERIFICACION.md` | documento | pendiente |  |  |
 | `planes/PLAN.md` | documento | pendiente |  |  |
@@ -691,6 +692,7 @@ Generado el 2026-10-31.
 | `tools/cover-all.cjs` | código | pendiente |  |  |
 | `tools/cover-files.cjs` | código | pendiente |  |  |
 | `tools/cover-lines.cjs` | código | pendiente |  |  |
+| `tools/cover-chips.cjs` | código | hecho | `cover-chips` | V3.01 · genera la tabla de los 119 y sale con 1 si alguno no tiene función probada |
 | `tools/cover-orphans.cjs` | código | hecho | `cover-orphans` | V3.16 · los 8 huérfanos, con dueño y destino; la puerta falla si aparece uno nuevo |
 | `tools/cover-parts.cjs` | código | pendiente |  |  |
 | `tools/cover-plan.cjs` | código | pendiente |  |  |
