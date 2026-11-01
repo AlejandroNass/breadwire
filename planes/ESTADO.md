@@ -195,6 +195,14 @@ Fecha: **29 de octubre de 2026** · Versión **1.0.0-beta.5** · copia de trabaj
 > dos páginas legales en **es/en/ja × 1280/375**: **0 errores de consola o de red, 0 cortes y 0 desbordes**. La tarjeta
 > de entrar de `login.html` queda **sin verificar** con motivo: sin nube `#btnEnter` sale `hidden`.
 >
+> **31 oct · V1.20: la 404 propia y ningún enlace muerto.** `tests/links.test.js` recorre las **12 páginas** de la raíz y
+> sus **222 enlaces internos**, y exige las dos cosas que ya valieron el 27 oct con los módulos: que el destino exista en
+> el disco **y** que esté en git, que es lo que se publica. **0 enlaces muertos, 0 destinos fuera de git.** Y la página
+> que faltaba: `404.html`, con la marca y un camino de vuelta, para quien se equivoque de dirección —viaja en el paquete
+> (`tools/build-deploy.js`)—. `t-public` pasa a **3 páginas** (privacidad, condiciones y 404) en es/en/ja × 1280/375:
+> **4 ok, 0 fallos**. Probado al revés: sin la 404, la prueba sale en rojo. `cover-all --strict` **7/7**, I-1 cuadrado
+> (**831 versionados · 831 en el registro**), y el build de **204 archivos** sin ninguno suelto.
+>
 > **31 oct · V1.09 cerrada: el teclado llega a todo y se ve dónde está.** `audit-focus` recorre las once páginas con Tab de
 > verdad: **0 problemas · 2 notas** (las dos de `home.html`, en obras). Quedaban **dos campos sin señal de foco**
 > —`#paletteSearch` y `#caFreq`—; ahora llevan `:focus-visible` con 2 px de acento. Y **seis de los ocho saltos de orden
