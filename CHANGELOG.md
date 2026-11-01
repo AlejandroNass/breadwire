@@ -5,6 +5,49 @@ detallado —qué hace cada entorno, qué está probado, qué falta y qué está
 roto— está en **`planes/ESTADO.md`**; cómo funciona por dentro, en
 `docs/PROYECTO.md`; las reglas para tocar el código, en `AGENTS.md`.
 
+## 1 de noviembre de 2026 · V4: el simulador, medido entero
+
+Doce tareas de verificación cerradas en un día, cada una con su prueba y su
+cifra. Lo que sigue no es «está probado»: es **cuánto** y **cómo se comprobó**.
+
+- **Exactitud en continua** (`solver.test.js`): siete circuitos contra su
+  solución cerrada —divisor, paralelo, superposición, fuente de corriente,
+  puente equilibrado, escalera y Thévenin con carga— con **error relativo
+  ≤ 1e-9**. Metiendo un 0,01 % de error en las resistencias, la prueba lo caza.
+  Contra ngspice `.op` queda **sin verificar con motivo**: no hay ngspice aquí.
+- **Diodos y LED** (`solver.test.js`): **22 casos duros**, todos convergen, con
+  lo físico exigido (0 < V_d < 1,2 V, LED entre 1,5 y 3,5 V, reversa bajo 1 µA).
+  Dos cosas medidas y dichas: quitar el límite de paso de Newton **no cambia
+  nada** en estos casos, y en los extremos manda el **1 Ω en serie** del diodo.
+- **Transitorio** (`transient.test.js`, 14): RC y RL ya estaban; se añadió el
+  **RLC en los tres amortiguamientos** contra su curva, con ζ = 0,1, 1 y 10.
+- **El 555** (`ne555-behaviour.test.js`, 19): el astable simulado de punta a
+  punta y el **monoastable contra su fórmula** (1,1·R·C). Lo que no está
+  simulado se dice: el pulso del monoastable.
+- **El condensador del 555** (N-19): **ya se cargaba**. `tools/trace-555.cjs`
+  lo enseña entre **2,997 y 6,004 V** con los umbrales en 3 y 6, y 13,82 Hz
+  frente a 13,87 de la fórmula.
+- **Osciloscopio** (`scope-sim.test.js`): **diez medidas** contra la cuenta, el
+  desfase de 90° entre dos canales y la base de tiempo en la escala 1-2-5.
+- **Optimización**: 200 nodos con 500 pasos en **92 ms** y con 2 000 en
+  **185 ms** —el coste por paso **baja a la mitad**, que es la firma de
+  factorizar una vez—.
+- **Memoria** (`leak.test.js`): 1 000 puntos seguidos **no crecen** (el heap
+  baja 0,9 MB) y 500 transitorios tampoco.
+- **Estados imposibles**: sin tierra (auto-conecta y **avisa**), vacío, lazo de
+  fuentes y matriz singular, cada uno con mensaje, con sus piezas señaladas y
+  **sin colgarse** (tope de 100 ms).
+- **Guardar y abrir**: **defecto arreglado** — `load()` tiraba en silencio los
+  guardados de versión vieja; un circuito anterior al campo `v` desaparecía al
+  recargar. Ahora se migra, y sólo se rechaza lo del futuro.
+- **Las cuatro vistas** (`tools/t-sim.cjs`): diez circuitos, el 2D dibuja **las
+  mismas** piezas que el esquemático, el 3D su lienzo, la traza su pantalla, a
+  1280 y a 375, con 0 errores de consola.
+- **Cada botón** (`cover-ui --strict`): **1 036 elementos**, 0 sin sonda y 0
+  deshabilitados sin motivo; del simulador, 76.
+
+La suite pasa de **122 a 125** y el registro de **841 a 846 ficheros**.
+
 ## 1 de noviembre de 2026 · V3.01: los 119 integrados, uno a uno
 
 La ficha pedía una tabla de **119 filas con cinco comprobaciones** por

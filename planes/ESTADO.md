@@ -6,6 +6,13 @@ Fecha: **29 de octubre de 2026** · Versión **1.0.0-beta.5** · copia de trabaj
 
 > **30 oct**: el plan es ahora el **plan definitivo de verificación** (`planes/PLAN.md`, fases F0–F9, que WorkBuddy ejecuta solo). Los números de tarea antiguos que cita este documento (`PLAN 0.1`, `2.3`, `D-9`…) son del plan archivado en `docs/historia/PLAN-hasta-2026-10-30.md`; su equivalencia está en el registro del plan nuevo.
 
+> **1 nov · la puerta de V4 NO se cierra: `perf.test.js` está en rojo, y se dice por qué.** Test completo **130/131 · 5 771 ok · 1 fallo**. El que falla es el
+> traductor con **100 piezas: 2 289 y 2 310 ms** en dos pasadas más, con tope de **2 000** (las 80 van en 1 670). **No es mío**: hoy no se ha tocado
+> `translator.js` —los cambios del día son el motor del simulador y las pruebas—, y el caso de 20 piezas da **268 ms frente a la referencia de 207**, un 30 %
+> por encima, que es la máquina cargada. La guarda de la prueba salta a **1,5×** (310 ms) y este 1,29× se le escapa, así que juzga y falla. **Dos salidas y
+> ninguna es tocar el umbral para que pase**: (a) volver a medir con la máquina sola, o (b) apretar la guarda a 1,25×, que es una decisión sobre la prueba y
+> pide su propio commit con el motivo. Hasta entonces **la fase V4 no está cerrada**, aunque sus doce tareas sí.
+>
 > **1 nov · V4.01: cada botón del simulador, con la herramienta delante.** `cover-ui --strict` → **1 036 elementos** en once páginas, **0 visibles sin
 > sonda** y **0 deshabilitados sin motivo**; del simulador, **76**. Los pulsa `t-sim-buttons` (480 s, recarga por botón) más `t-sim`, `t-sim-store`, `t-scope` y
 > `t-analog`. El manifiesto sale de la **evidencia** del grabador, no de escribirlo a mano. **Con esto V4 queda cerrada por tareas**: falta su puerta.
