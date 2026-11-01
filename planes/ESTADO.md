@@ -6,6 +6,11 @@ Fecha: **29 de octubre de 2026** · Versión **1.0.0-beta.5** · copia de trabaj
 
 > **30 oct**: el plan es ahora el **plan definitivo de verificación** (`planes/PLAN.md`, fases F0–F9, que WorkBuddy ejecuta solo). Los números de tarea antiguos que cita este documento (`PLAN 0.1`, `2.3`, `D-9`…) son del plan archivado en `docs/historia/PLAN-hasta-2026-10-30.md`; su equivalencia está en el registro del plan nuevo.
 
+> **1 nov · V4.10: los cuatro estados imposibles, con tope de tiempo.** `solver.test.js`. **Sin tierra** el motor **auto-conecta una y avisa** (`autoGround`) —
+> no falla ni se calla, y la fuente sigue dando sus 9 V entre sus dos nodos—; **vacío** da `empty` con mensaje; **lazo de fuentes** da `singular` y **señala las dos**;
+> y **matriz singular** da `singular` con su mensaje. Cada uno con **tope de 100 ms**: colgarse es la mitad de la ficha que no se ve en un mensaje. Además, los
+> cinco mensajes de error **no se repiten**: uno que diga lo mismo para todo no ayuda. El nodo flotante y los culpables ya estaban en `mna.test.js` (V5.03).
+>
 > **1 nov · V4.09: mil arranques sin crecer.** `tests/leak.test.js`, **3 comprobaciones**. **1 000 puntos de trabajo** seguidos: el heap **baja** 0,9 MB
 > (el recolector devuelve más de lo que se pide). **500 transitorios**: +0,4 MB con el recolector forzado. El margen es 8 MB —veinte veces lo medido—
 > porque el GC no es determinista y lo que se busca es una tendencia. Y la fuga que **no** se ve en el heap: que el motor acumule estado entre pasadas; se

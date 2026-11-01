@@ -327,6 +327,74 @@ async function test(name, fn) {
       `(${porPasoCorto.toFixed(3)} → ${porPasoLargo.toFixed(3)} ms/paso)`);
   });
 
+  /* ---------- V4.10 · estados imposibles ---------- */
+  await test('los cuatro estados imposibles: mensaje y sin colgarse', () => {
+    /* La ficha pide cuatro: sin tierra, nodo flotante, lazo de fuentes y
+       matriz singular. Los tres últimos se prueban en `mna.test.js`
+       (V5.03, con sus `culpables`); aquí se añaden los dos que faltaban
+       —sin tierra y vacío— y se comprueba que **ninguno se cuelga**, que
+       es la mitad de la ficha que no se ve en un mensaje. */
+    const fallos = [];
+    const conTope = (que, fn) => {
+      const t0 = performance.now();
+      const r = fn();
+      const ms = performance.now() - t0;
+      if (ms > 100) fallos.push(`${que}: tardó ${ms.toFixed(0)} ms, y no debe colgarse`);
+      return r;
+    };
+
+    /* 1 · sin pieza de tierra: el motor **auto-conecta** una y lo dice.
+       No es un fallo silencioso ni un cuelgue: avisa. */
+    {
+      const c = monta([['v', 'vsource', 9], ['r', 'resistor', 1000]]);
+      c.cable('v', 0, 'r', 0); c.cable('r', 1, 'v', 1);
+      const r = conTope('sin tierra', () => S.simulate(c.c));
+      if (!r.ok) fallos.push(`sin tierra: no resolvió (${r.error})`);
+      else {
+        if (!r.warnings.includes('autoGround')) fallos.push(`sin tierra: no avisó (${JSON.stringify(r.warnings)})`);
+        /* Y la tensión es coherente: la fuente vale 9 V entre sus dos
+           nodos, se ponga donde se ponga la tierra. */
+        const a = vDe(r, c, 'v', 0), b = vDe(r, c, 'v', 1);
+        if (Math.abs(Math.abs(a - b) - 9) > 1e-9) fallos.push(`sin tierra: la fuente da ${Math.abs(a - b)} V`);
+      }
+    }
+
+    /* 2 · circuito vacío: mensaje, no una traza en blanco. */
+    {
+      const c = M.newCircuit();
+      const r = conTope('vacío', () => S.simulate(c, {}));
+      if (r.ok) fallos.push('vacío: resolvió un circuito sin nada');
+      else if (r.error !== 'empty') fallos.push(`vacío: error «${r.error}» en vez de «empty»`);
+      if (!S.errorText('empty')) fallos.push('vacío: sin mensaje para el panel');
+    }
+
+    /* 3 y 4 · lazo de fuentes y matriz singular: fallan con mensaje, con
+       sus culpables y sin colgarse (el detalle está en `mna.test.js`). */
+    {
+      const c = monta([['g', 'ground'], ['v1', 'vsource', 9], ['v2', 'vsource', 5]]);
+      c.cable('v1', 0, 'v2', 0); c.cable('v1', 1, 'g', 0); c.cable('v2', 1, 'g', 0);
+      const r = conTope('lazo de fuentes', () => S.simulate(c.c));
+      if (r.ok) fallos.push('lazo de fuentes: resolvió dos fuentes peleadas');
+      else if (!r.culpables || r.culpables.length < 2) fallos.push('lazo de fuentes: no señaló las dos');
+      if (!S.errorText(r.error)) fallos.push('lazo de fuentes: sin mensaje');
+    }
+    {
+      const c = monta([['g', 'ground'], ['i', 'isource', 1e-3], ['r', 'resistor', 1000]]);
+      c.cable('i', 0, 'r', 0); c.cable('r', 1, 'g', 0);
+      const r = conTope('matriz singular', () => S.simulate(c.c));
+      if (r.ok) fallos.push('matriz singular: resolvió sin camino de vuelta');
+      if (!S.errorText(r.error)) fallos.push('matriz singular: sin mensaje');
+    }
+
+    /* Y los cinco mensajes existen y no se repiten: un panel que diga lo
+       mismo para todo no ayuda a nadie. */
+    const textos = ['empty', 'nothingToSolve', 'singular', 'sourceShort', 'noConverge'].map(k => S.errorText(k));
+    if (textos.some(t => !t)) fallos.push('falta el mensaje de algún error');
+    if (new Set(textos).size !== textos.length) fallos.push('dos errores comparten mensaje');
+
+    assert.deepStrictEqual(fallos, [], fallos.join(' | '));
+  });
+
   console.log('');
   console.log(`Resultado: ${passed} ok, ${failed} fallidos`);
   if (failed) process.exitCode = 1;
