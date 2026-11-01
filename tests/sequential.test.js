@@ -772,7 +772,11 @@ const CONTADORES = [
        está a 0**, que es lo que permite encadenarlos. */
     const casos = [
       { id: '74169', mod: 16 },
-      { id: '74669', mod: 16 }
+      { id: '74669', mod: 16 },
+      /* El 74168 es el de década: mismos 16 estados, pero sólo 0–9 son
+         BCD y fuera de ahí el chip real no salta a 0 (su tabla está en
+         `NEXT168_UP`/`NEXT168_DOWN`, leída de los vectores del probador). */
+      { id: '74168', mod: 10 }
     ];
     const fallos = [];
     for (const c of casos) {
@@ -839,6 +843,34 @@ const CONTADORES = [
         const vNoEnt = Object.assign({}, vTop); pon(def, vNoEnt, 'ENT', 1);
         def.update(vNoEnt, s, { tick: 99, prev: Object.assign({}, vTop) });
         if (bit(vNoEnt, 'RCO') !== 1) fallos.push(`${c.id}: RCŌ bajó con ENT̄=1 (no está condicionada)`);
+      }
+
+      /* Lo que sólo tiene el 74168: fuera de BCD no se salta a 0. La tabla
+         es la del chip real, así que se carga el valor con LOAD y se mira
+         el paso siguiente, que es donde se ve. */
+      if (c.id === '74168') {
+        const tras = (desde, arriba) => {
+          const v0 = Object.assign({}, base, { [clk]: 0 });
+          pon(def, v0, 'U/D', arriba ? 1 : 0);
+          pon(def, v0, 'LOAD', 0);
+          [['A', 0], ['B', 1], ['C', 2], ['D', 3]].forEach(([n, b]) => pon(def, v0, n, (desde >> b) & 1));
+          const v1 = Object.assign({}, v0, { [clk]: 1 });
+          def.update(v1, s, { tick: 1, prev: Object.assign({}, v0) });
+          const v2 = Object.assign({}, v1, { [clk]: 0 });
+          pon(def, v2, 'LOAD', 1);
+          def.update(v2, s, { tick: 2, prev: Object.assign({}, v1) });
+          const v3 = Object.assign({}, v2, { [clk]: 1 });
+          def.update(v3, s, { tick: 3, prev: Object.assign({}, v2) });
+          return valor(v3);
+        };
+        /* Fuera de BCD el chip hace lo que hace, y no es lo que uno
+           escribiría de memoria: 10→11 pero **11→4**, y 15 vuelve a 0;
+           bajando, 11→10 y 15→14. Los valores salen de los vectores del
+           probador, no de un libro, así que se copian tal cual. */
+        [[10, true, 11], [11, true, 4], [15, true, 0], [11, false, 10], [15, false, 14]].forEach(([d, up, esperado]) => {
+          const dio = tras(d, up);
+          if (dio !== esperado) fallos.push(`74168: desde ${d} ${up ? 'subiendo' : 'bajando'} dio ${dio}, tocaba ${esperado}`);
+        });
       }
     }
     assert.deepStrictEqual(fallos.slice(0, 6), [], fallos.slice(0, 6).join(' | '));

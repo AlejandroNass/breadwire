@@ -6,6 +6,12 @@ Fecha: **29 de octubre de 2026** · Versión **1.0.0-beta.5** · copia de trabaj
 
 > **30 oct**: el plan es ahora el **plan definitivo de verificación** (`planes/PLAN.md`, fases F0–F9, que WorkBuddy ejecuta solo). Los números de tarea antiguos que cita este documento (`PLAN 0.1`, `2.3`, `D-9`…) son del plan archivado en `docs/historia/PLAN-hasta-2026-10-30.md`; su equivalencia está en el registro del plan nuevo.
 
+> **1 nov · el 74168 y su tabla rara.** Es el de década de la familia del 74169 y comparte prueba con él (0–9 en los dos
+> sentidos, habilitaciones, carga síncrona y RCŌ). Lo que tiene de suyo es lo de **fuera de BCD**: el chip real no salta a 0
+> —10→11 pero **11→4**, y 15 vuelve a 0—, y eso sale de los vectores del probador, no de un libro. La prueba carga el valor
+> con LOAD y mira el paso siguiente; escrita primero con «11→12», que es lo que uno esperaría, y el árbol tenía razón.
+> **Quedan 8** integrados que sólo aparecen en la tabla de patas.
+>
 > **1 nov · los tres últimos integrados que no probaba nadie: 74155, 74170 y 74352.** Ya no queda ninguno del catálogo sin
 > nombrar en una prueba. **74352** es el 74153 con la salida **negada** (y apagado se va a 1, no a 0), así que se compara
 > patrón a patrón contra lo que hace el 74153; **74155** no es el 74139: cada mitad tiene dos habilitaciones y **no son
