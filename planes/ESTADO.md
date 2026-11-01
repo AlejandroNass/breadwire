@@ -6,6 +6,11 @@ Fecha: **29 de octubre de 2026** · Versión **1.0.0-beta.5** · copia de trabaj
 
 > **30 oct**: el plan es ahora el **plan definitivo de verificación** (`planes/PLAN.md`, fases F0–F9, que WorkBuddy ejecuta solo). Los números de tarea antiguos que cita este documento (`PLAN 0.1`, `2.3`, `D-9`…) son del plan archivado en `docs/historia/PLAN-hasta-2026-10-30.md`; su equivalencia está en el registro del plan nuevo.
 
+> **31 oct · V3.10 verificada: las siete piezas de Arduino, con modelo.** Servo (11), HC-SR04 (6), potenciómetro y LDR
+> (13), DHT11 (11), LCD I²C (15) y tira WS2812 (12): **68 comprobaciones** en seis suites. La tira, que era la que faltaba,
+> prueba lo que más se falla en la placa: **sin `show()` no se enciende nada**. No son hojas de datos —el patillaje contra el
+> PDF sigue «sin verificar»— sino que cada pieza contesta lo que promete en el compilador, el motor y el montaje.
+>
 > **31 oct · V3.09: el tiempo del micro, en veinte sketches.** Dieciséis por el puerto serie con el valor exacto (`delay(500)`
 > deja `millis` en 500, `micros()` de 4 en 4, diez `delay(10)` son 100, `millis()` no retrocede, `while(millis()<50)` sale a
 > los 50), un `while(1)` sin `delay` que **no congela** el fotograma, y **5 casos de interrupción** por el camino de verdad

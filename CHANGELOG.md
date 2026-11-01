@@ -31,6 +31,15 @@ o si una deja de aparecer. Con rieles no se compara la facilidad —el real usa 
 como bus—, pero sí la validez y el número de cables. La alarma se prueba al revés:
 una pata movida y un cable quitado los ven **los dos** comprobadores.
 
+## 31 de octubre de 2026 · V3.10 verificada: las siete piezas de Arduino, con modelo
+
+Servo (11), HC-SR04 (6), potenciómetro y LDR (13), DHT11 (11), LCD I²C (15) y
+tira WS2812 (12): **68 comprobaciones** en seis suites, todas en verde. La tira,
+que era la que faltaba, prueba lo que más se falla en la placa: `setPixelColor` y
+`fill` escriben en el búfer y **sin `show()` no se enciende nada**. No son hojas
+de datos —el patillaje contra el PDF sigue «sin verificar»— sino la prueba de que
+cada pieza contesta lo que promete en el compilador, el motor y el montaje.
+
 ## 31 de octubre de 2026 · V3.09: el tiempo del micro, en veinte sketches
 
 Dieciséis sketches por el puerto serie con el valor exacto —`delay(500)` deja
