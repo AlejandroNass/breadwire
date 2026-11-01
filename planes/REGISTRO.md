@@ -14,7 +14,7 @@ Generado el 2026-10-31.
 | I-2 Controles | 314 | `cover-ui` (hoy: sólo HTML) |
 | I-3 Piezas | 129 | `cover-parts` |
 | I-4 Plantillas | 4 | `cover-report` |
-| I-5 Suites | 126 | `cover-report` |
+| I-5 Suites | 127 | `cover-report` |
 | I-6 Sondas | 111 | `cover-report` |
 | I-7 Cadenas | — | `cover-strings` (sin escribir) |
 
@@ -508,6 +508,7 @@ Generado el 2026-10-31.
 | `tests/arduino-placa.test.js` | código | pendiente |  |  |
 | `tests/arduino.test.js` | código | pendiente |  |  |
 | `tests/arduino-compat.test.js` | código | hecho | `arduino-compat.test.js` | V3.08 · 88 construcciones de ARDUINO-COMPAT.md, compiladas |
+| `tests/arduino-runtime.test.js` | código | hecho | `arduino-runtime.test.js` | V3.09 · el tiempo del micro en 20 sketches y las interrupciones |
 | `tests/asset-version.test.js` | código | pendiente |  |  |
 | `tests/auth-session.test.js` | código | pendiente |  |  |
 | `tests/bench-phase-meter.js` | código | pendiente |  |  |
@@ -872,6 +873,7 @@ Generado el 2026-10-31.
 | `tests/arduino-placa.test.js` | pendiente |  |  |
 | `tests/arduino.test.js` | pendiente |  |  |
 | `tests/arduino-compat.test.js` | hecho | `arduino-compat.test.js` | V3.08 · 88 construcciones compiladas |
+| `tests/arduino-runtime.test.js` | hecho | `arduino-runtime.test.js` | V3.09 · el tiempo del micro |
 | `tests/asset-version.test.js` | pendiente |  |  |
 | `tests/auth-session.test.js` | pendiente |  |  |
 | `tests/blocks.test.js` | pendiente |  |  |
