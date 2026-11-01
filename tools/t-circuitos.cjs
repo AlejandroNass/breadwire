@@ -70,6 +70,20 @@ const estado = page => page.evaluate(() => {
   e = await estado(page);
   check('la vista de fasores dibuja', e.fasSvg > 3, e.fasSvg);
 
+  /* V5.16: cada fasor dice su ángulo y la escala es un número redondo. */
+  const fas = await page.evaluate(() => {
+    const svg = document.getElementById('fasSvg');
+    const textos = svg ? [...svg.querySelectorAll('text')].map(x => x.textContent || '') : [];
+    const esc = document.querySelector('#view-fas .ca-ax-s');
+    return { textos, escala: esc ? (esc.textContent || '') : '' };
+  });
+  check('cada fasor dice su ángulo', fas.textos.some(x => /∠/.test(x)), fas.textos.slice(0, 5));
+  const numEsc = Number((fas.escala.match(/[0-9.]+/) || [0])[0]);
+  const dec = Math.pow(10, Math.floor(Math.log10(numEsc || 1)));
+  const mant = numEsc / dec;
+  check('la escala del diagrama es 1, 2 o 5 por década',
+    [1, 2, 5].some(v => Math.abs(mant - v) < 1e-9), { escala: fas.escala, mant });
+
   await page.click('[data-view="bode"]');
   await esperar(page, 900);
   e = await estado(page);

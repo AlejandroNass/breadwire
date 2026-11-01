@@ -27,6 +27,7 @@ import { frecuencias, resolver, enElTiempo, fasorDe } from './superposicion.js';
 import { compensacion } from './teoremas.js';
 import { corregirFP } from './potencia.js';
 import { explicar } from './explain.js';
+import { escalaDe, proyectar, etiqueta, dibujable, arcoDeAngulo } from './fasores.js';
 import { polosYCeros, esEstable, margen, respuestaEnFrecuencia, amortiguamiento, PLANTILLAS, plantilla } from './laplace.js';
 import { EXAMPLES } from './examples.js';
 import { save as saveState, load as loadState } from './store.js';
@@ -570,28 +571,43 @@ function renderPhasors() {
       <input type="checkbox" data-id="${p.id}"${S.hidden.has(p.id) ? '' : ' checked'}>
       <i style="background:${p.color}"></i><b>${esc(p.ref)}</b><span>${fmtPolar(p.z, unit, 4)}</span></label>`).join('');
 
-  /* Diagrama: el más largo ocupa el 85 % del radio. */
+  /* Diagrama (V5.16): escala REDONDA —1, 2 o 5 por década—, el ángulo
+     escrito en cada fasor y el de la pieza elegida con su arco. La geometría
+     vive en `fasores.js`, que es lo que se puede probar con números. */
   const shown = list.filter(p => !S.hidden.has(p.id));
   const R = 170, cx = 200, cy = 200;
-  const max = Math.max(1e-30, ...shown.map(p => abs(p.z)));
-  const k = R * 0.85 / max;
+  const { k, tope } = escalaDe(shown.map(p => p.z), R * 0.85);
+  const selP = selComp();
   let g = '';
   for (let r = 1; r <= 4; r++) g += `<circle cx="${cx}" cy="${cy}" r="${R * r / 4}" class="ca-grid"/>`;
   g += `<path d="M${cx - R - 10} ${cy}H${cx + R + 10}M${cx} ${cy - R - 10}V${cy + R + 10}" class="ca-axis"/>`;
   g += `<text x="${cx + R + 6}" y="${cy - 6}" class="ca-ax-t">Re</text><text x="${cx + 6}" y="${cy - R - 2}" class="ca-ax-t">Im</text>`;
-  g += `<text x="${cx + R * 0.85 + 4}" y="${cy + 14}" class="ca-ax-s">${si(max, unit, 3)}</text>`;
+  g += `<text x="${cx + R * 0.85 + 4}" y="${cy + 14}" class="ca-ax-s">${si(tope, unit, 3)}</text>`;
+
+  /* El arco del ángulo de la pieza elegida, debajo de los vectores. */
+  const elegido = shown.find(p => selP && p.id === selP.id);
+  if (elegido && dibujable(elegido.z)) {
+    const a = arcoDeAngulo(elegido.z, k, cx, cy, 34);
+    if (a) {
+      g += `<path class="ca-arc" style="--c:${elegido.color}"
+        d="M${a.x1} ${a.y1}A34 34 0 ${a.grande} ${a.barrido} ${a.x2.toFixed(2)} ${a.y2.toFixed(2)}"/>`;
+    }
+  }
+
   for (const p of shown) {
-    const x = cx + p.z.re * k, y = cy - p.z.im * k;
+    if (!dibujable(p.z)) continue;
+    const { x, y } = proyectar(p.z, k, cx, cy);
     const len = Math.hypot(x - cx, y - cy);
     if (len < 1) continue;
     const ang = Math.atan2(y - cy, x - cx);
     const h = Math.min(12, len * 0.35);
     const hx1 = x - h * Math.cos(ang - 0.4), hy1 = y - h * Math.sin(ang - 0.4);
     const hx2 = x - h * Math.cos(ang + 0.4), hy2 = y - h * Math.sin(ang + 0.4);
-    g += `<g class="ca-vec${p.src ? ' src' : ''}" style="--c:${p.color}">
+    const esSel = selP && p.id === selP.id;
+    g += `<g class="ca-vec${p.src ? ' src' : ''}${esSel ? ' sel' : ''}" style="--c:${p.color}">
       <path d="M${cx} ${cy}L${x.toFixed(1)} ${y.toFixed(1)}"/>
       <path class="hd" d="M${x.toFixed(1)} ${y.toFixed(1)}L${hx1.toFixed(1)} ${hy1.toFixed(1)}L${hx2.toFixed(1)} ${hy2.toFixed(1)}Z"/>
-      <text x="${(x + 8 * Math.cos(ang)).toFixed(1)}" y="${(y + 8 * Math.sin(ang) + 4).toFixed(1)}">${esc(p.ref)}</text></g>`;
+      <text x="${(x + 8 * Math.cos(ang)).toFixed(1)}" y="${(y + 8 * Math.sin(ang) + 4).toFixed(1)}">${esc(p.ref)} ${esc(etiqueta(p.z, unit))}</text></g>`;
   }
   host.querySelector('#fasSvg').innerHTML = g;
 

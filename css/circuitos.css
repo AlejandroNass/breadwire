@@ -107,6 +107,10 @@ html .ca-freq input:focus-visible{outline:2px solid var(--accent);outline-offset
 .ca-vec.src path{stroke-width:3.4}
 .ca-vec .hd{fill:var(--c);stroke:none}
 .ca-vec text{fill:var(--c);font:700 12px var(--mono);text-anchor:middle}
+/* V5.16 · el fasor de la pieza elegida se destaca, y su ángulo lleva arco. */
+.ca-vec.sel path{stroke-width:4.2}
+.ca-vec.sel text{font-size:13px}
+.ca-arc{stroke:var(--c);stroke-width:1.6;fill:none;stroke-dasharray:3 3;opacity:.85}
 @media (prefers-reduced-motion:no-preference){
   .ca-vec{animation:caGrow .5s cubic-bezier(.22,.61,.36,1) both;transform-origin:200px 200px}
 }

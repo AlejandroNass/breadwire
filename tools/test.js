@@ -144,6 +144,7 @@ const SUITES = [
   { file: 'bode.test.js' },
   { file: 'circuitos-libro.test.js' },
   { file: 'explain.test.js' },
+  { file: 'fasores.test.js' },
   { file: 'circuitos-store.test.js' },
   { file: 'digital-history.test.js' },
   { file: 'mcu-placas.test.js' },

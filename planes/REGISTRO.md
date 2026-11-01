@@ -10,11 +10,11 @@ Generado el 2026-11-01.
 
 | Inventario | Unidades | Implementado por |
 | --- | --- | --- |
-| I-1 Ficheros | 874 | `cover-report` + `cover-files` |
+| I-1 Ficheros | 876 | `cover-report` + `cover-files` |
 | I-2 Controles | 325 | `cover-ui` (hoy: sólo HTML) |
 | I-3 Piezas | 129 | `cover-parts` |
 | I-4 Plantillas | 4 | `cover-report` |
-| I-5 Suites | 144 | `cover-report` |
+| I-5 Suites | 145 | `cover-report` |
 | I-6 Sondas | 117 | `cover-report` |
 | I-7 Cadenas | — | `cover-strings` (sin escribir) |
 
@@ -209,6 +209,7 @@ Generado el 2026-11-01.
 | `js/circuitos/cuadripolos.js` | código | pendiente |  |  |
 | `js/circuitos/examples.js` | código | pendiente |  |  |
 | `js/circuitos/explain.js` | código | pendiente |  |  |
+| `js/circuitos/fasores.js` | código | pendiente |  |  |
 | `js/circuitos/laplace.js` | código | pendiente |  |  |
 | `js/circuitos/potencia.js` | código | pendiente |  |  |
 | `js/circuitos/store.js` | código | pendiente |  |  |
@@ -578,6 +579,7 @@ Generado el 2026-11-01.
 | `tests/estado.test.js` | código | pendiente |  |  |
 | `tests/explain.test.js` | código | pendiente |  |  |
 | `tests/export.test.js` | código | pendiente |  |  |
+| `tests/fasores.test.js` | código | pendiente |  |  |
 | `tests/fixtures/banco-problemas.json` | dato | pendiente |  |  |
 | `tests/fixtures/density-baseline-v9.json` | dato | pendiente |  |  |
 | `tests/fixtures/hojas/1n4007.json` | dato | pendiente |  |  |
@@ -962,6 +964,7 @@ Generado el 2026-11-01.
 | `tests/estado.test.js` | pendiente |  |  |
 | `tests/explain.test.js` | pendiente |  |  |
 | `tests/export.test.js` | pendiente |  |  |
+| `tests/fasores.test.js` | pendiente |  |  |
 | `tests/flow3d.test.js` | pendiente |  |  |
 | `tests/guide.test.js` | pendiente |  |  |
 | `tests/i18n.test.js` | pendiente |  |  |
@@ -2488,7 +2491,7 @@ Cada fila es una cadena que se ve; las columnas dicen qué le falta.
 | home.html | Diseña, simula y monta circuitos en el navegador. | sí | sí | sí | sí |
 | home.html | Cuatro entornos en una sola web para el esquema, la lógica digital, la simulación y el análisis en alterna. | sí | sí | sí | sí |
 | home.html | Probar con un ejemplo | sí | sí | sí | sí |
-| home.html | V = I·R | **no** | **no** | — | sí |
+| home.html | Z = R + jX | sí | sí | **no** | sí |
 | home.html | AI | **no** | **no** | — | sí |
 | home.html | Traductor | sí | sí | sí | sí |
 | home.html | Digital | sí | sí | **no** | sí |
