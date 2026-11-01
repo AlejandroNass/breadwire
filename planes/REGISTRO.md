@@ -627,6 +627,7 @@ Generado el 2026-10-31.
 | `tests/mna.test.js` | código | hecho | `mna.test.js` | V5.01 · pivoteo y residuo por KCL en los 8 ejemplos (≤ 5,0e-12) |
 | `tests/solver.test.js` | código | hecho | `solver.test.js` | V4.02 · siete circuitos contra su solución cerrada, error ≤ 1e-9; ngspice sin verificar (no está instalado) |
 | `tests/scope-sim.test.js` | código | hecho | `scope-sim.test.js` | V4.07 · diez medidas, dos canales y base de tiempo del osciloscopio del simulador |
+| `tests/leak.test.js` | código | hecho | `leak.test.js` | V4.09 · 1 000 puntos y 500 transitorios sin crecer el heap (Δ ≤ 0,4 MB con GC) |
 | `tests/sim-wires.test.js` | código | pendiente |  |  |
 | `tests/sim.test.js` | código | pendiente |  |  |
 | `tests/sonar.test.js` | código | pendiente |  |  |

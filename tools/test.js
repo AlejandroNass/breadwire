@@ -166,6 +166,7 @@ const SUITES = [
   { file: 'mna.test.js' },
   { file: 'solver.test.js' },
   { file: 'scope-sim.test.js' },
+  { file: 'leak.test.js' },
   { file: 'sim-wires.test.js' },
   { file: 'net-view.test.js' },
   { file: 'bw-check.test.js' },
