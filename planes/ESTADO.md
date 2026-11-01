@@ -6,6 +6,14 @@ Fecha: **29 de octubre de 2026** · Versión **1.0.0-beta.5** · copia de trabaj
 
 > **30 oct**: el plan es ahora el **plan definitivo de verificación** (`planes/PLAN.md`, fases F0–F9, que WorkBuddy ejecuta solo). Los números de tarea antiguos que cita este documento (`PLAN 0.1`, `2.3`, `D-9`…) son del plan archivado en `docs/historia/PLAN-hasta-2026-10-30.md`; su equivalencia está en el registro del plan nuevo.
 
+> **1 nov · V4.02: la exactitud en continua, contra la cuenta hecha a mano.** `tests/solver.test.js`, **7 comprobaciones** con
+> su solución cerrada al lado: divisor, paralelo, superposición, fuente de corriente, puente equilibrado, escalera de tres tramos
+> y Thévenin con carga. Todas con **error relativo ≤ 1e-9**; metiendo un **0,01 %** de error en las resistencias, la prueba lo
+> caza. **Contra ngspice `.op` queda `sin verificar` con motivo**: no hay ngspice en este equipo. Se hizo porque **V5.04 sigue
+> bloqueada** por `js/circuitos/*` sin commitear, y V4 es la fase siguiente: mejor avanzar por ahí que quedarse parado. Trampa:
+> montar la escalera con `s3` directo a masa cortocircuita la derivación `p3` —el circuito resuelve, pero no es una escalera— y
+> la corriente no cuadraba.
+>
 > **1 nov · V5.02: el presupuesto de 200 nodos, cumplido, y el CSR que no hace falta.** La ficha pedía CSR por encima de 40
 > incógnitas y 200 nodos en menos de 50 ms. Medido primero: una **cadena de 200 resistencias** (201 incógnitas) se resuelve en
 > **1,5 ms** con el camino denso que ya había — **30 veces** por debajo del presupuesto. Así que la prueba fija el criterio y el

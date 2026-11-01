@@ -1,0 +1,161 @@
+'use strict';
+
+/* ============================================================
+   breadwire · V4.02: exactitud en continua
+   ------------------------------------------------------------
+   Uso:  node tests/solver.test.js
+
+   El motor se contrasta con **soluciones cerradas** que se escriben aquí
+   a mano (divisor, paralelo, superposición, puente, escalera, Thévenin
+   con carga): si el motor y la cuenta discrepan, uno de los dos miente y
+   hay que mirarlo. El criterio es **error relativo ≤ 1e-9**.
+
+   La otra mitad de la ficha —«contra ngspice `.op`»— queda **sin
+   verificar con motivo**: en este equipo no hay ngspice instalado
+   (`which ngspice` → nada el 1 nov), y no se inventa una comparación.
+   ============================================================ */
+
+const assert = require('node:assert');
+const path = require('node:path');
+const { pathToFileURL } = require('node:url');
+
+const RAIZ = path.resolve(__dirname, '..');
+const at = f => import(pathToFileURL(path.join(RAIZ, f)).href);
+
+let passed = 0, failed = 0;
+async function test(name, fn) {
+  try { await fn(); passed++; console.log('  ok  - ' + name); }
+  catch (e) { failed++; console.error('FAIL  - ' + name + '\n         ' + (e && e.message)); }
+}
+
+(async () => {
+  const S = await at('js/sim/solver.js');
+  const M = await at('js/sim/model.js');
+
+  console.log('Exactitud en continua contra la solución cerrada (V4.02)');
+
+  /* Montaje corto: piezas y cables, sin coordenadas que importen. */
+  const monta = piezas => {
+    const c = M.newCircuit();
+    const hechas = {};
+    for (const [id, tipo, valor] of piezas) {
+      hechas[id] = M.addComp(c, tipo, 10, 10, valor === undefined ? {} : { value: valor });
+    }
+    return { c, p: hechas, cable: (a, pa, b, pb) => M.addWire(c, { comp: hechas[a].id, pin: pa }, { comp: hechas[b].id, pin: pb }) };
+  };
+  const vDe = (r, c, id, pin = 0) => r.v[r.nets.compNodes.get(c.p[id].id)[pin]];
+  const iDe = (r, c, id) => r.el.get(c.p[id].id).i;
+  const cerca = (dio, toca, que) => {
+    const err = Math.abs(dio - toca) / Math.max(Math.abs(toca), 1e-12);
+    assert.ok(err <= 1e-9, `${que}: dio ${dio} y toca ${toca} (error ${err.toExponential(2)})`);
+  };
+
+  await test('divisor: 9 V con 1k y 2k deja 6 V en el punto medio', () => {
+    const c = monta([['g', 'ground'], ['v', 'vsource', 9], ['r1', 'resistor', 1000], ['r2', 'resistor', 2000]]);
+    c.cable('v', 1, 'g', 0); c.cable('v', 0, 'r1', 0);
+    c.cable('r1', 1, 'r2', 0); c.cable('r2', 1, 'g', 0);
+    const r = S.simulate(c.c);
+    assert.ok(r.ok, `no resolvió: ${r.error}`);
+    cerca(vDe(r, c, 'r2', 0), 6, 'el punto medio');
+    cerca(Math.abs(iDe(r, c, 'r1')), 3e-3, 'la corriente');
+  });
+
+  await test('paralelo: 9 V sobre 1k ∥ 2k son 13,5 mA', () => {
+    const c = monta([['g', 'ground'], ['v', 'vsource', 9], ['r1', 'resistor', 1000], ['r2', 'resistor', 2000]]);
+    c.cable('v', 1, 'g', 0); c.cable('v', 0, 'r1', 0); c.cable('v', 0, 'r2', 0);
+    c.cable('r1', 1, 'g', 0); c.cable('r2', 1, 'g', 0);
+    const r = S.simulate(c.c);
+    cerca(Math.abs(iDe(r, c, 'r1')), 9e-3, 'la rama de 1k');
+    cerca(Math.abs(iDe(r, c, 'r2')), 4.5e-3, 'la rama de 2k');
+    cerca(Math.abs(iDe(r, c, 'v')), 13.5e-3, 'la fuente');
+  });
+
+  await test('superposición: dos fuentes en serie que se oponen', () => {
+    /* 9 V y 3 V en serie, con el + de la segunda contra el + de la
+       primera: quedan 6 V sobre 2k → 3 mA. */
+    const c = monta([['g', 'ground'], ['v1', 'vsource', 9], ['v2', 'vsource', 3], ['r', 'resistor', 2000]]);
+    c.cable('v1', 1, 'g', 0); c.cable('v1', 0, 'v2', 0);
+    c.cable('v2', 1, 'r', 0); c.cable('r', 1, 'g', 0);
+    const r = S.simulate(c.c);
+    assert.ok(r.ok, `no resolvió: ${r.error}`);
+    cerca(Math.abs(iDe(r, c, 'r')), 3e-3, 'la corriente');
+    cerca(vDe(r, c, 'r', 0), 6, 'la tensión del nudo');
+  });
+
+  await test('fuente de corriente: 1 mA en 1k son 1 V', () => {
+    const c = monta([['g', 'ground'], ['i', 'isource', 1e-3], ['r', 'resistor', 1000]]);
+    c.cable('i', 1, 'g', 0); c.cable('i', 0, 'r', 0); c.cable('r', 1, 'g', 0);
+    const r = S.simulate(c.c);
+    assert.ok(r.ok, `no resolvió: ${r.error}`);
+    cerca(vDe(r, c, 'r', 0), 1, 'la tensión');
+  });
+
+  await test('puente equilibrado: cero voltios entre los puntos medios', () => {
+    /* 1k/2k a un lado y 2k/4k al otro: el puente está equilibrado y la
+       diferencia entre los puntos medios es 0 aunque haya tensión. */
+    const c = monta([
+      ['g', 'ground'], ['v', 'vsource', 12],
+      ['r1', 'resistor', 1000], ['r2', 'resistor', 2000],
+      ['r3', 'resistor', 2000], ['r4', 'resistor', 4000]
+    ]);
+    c.cable('v', 1, 'g', 0); c.cable('v', 0, 'r1', 0); c.cable('v', 0, 'r3', 0);
+    c.cable('r1', 1, 'r2', 0); c.cable('r2', 1, 'g', 0);
+    c.cable('r3', 1, 'r4', 0); c.cable('r4', 1, 'g', 0);
+    const r = S.simulate(c.c);
+    assert.ok(r.ok, `no resolvió: ${r.error}`);
+    cerca(vDe(r, c, 'r1', 1), 8, 'el primer punto medio');
+    cerca(vDe(r, c, 'r3', 1), 8, 'el segundo punto medio');
+  });
+
+  await test('escalera de tres tramos contra su cuenta', () => {
+    /* Tres resistencias de 1k en serie con derivaciones de 1k a masa:
+       la resistencia vista desde arriba sale de la recurrencia
+       R = 1k + (1k ∥ R_siguiente), y la tensión de cada nudo, de ahí. */
+    const c = monta([
+      ['g', 'ground'], ['v', 'vsource', 10],
+      ['s1', 'resistor', 1000], ['s2', 'resistor', 1000], ['s3', 'resistor', 1000],
+      ['p1', 'resistor', 1000], ['p2', 'resistor', 1000], ['p3', 'resistor', 1000]
+    ]);
+    c.cable('v', 1, 'g', 0); c.cable('v', 0, 's1', 0);
+    /* s3 acaba en el nudo C, y C baja a masa SÓLO por p3: si s3 fuera
+       directo a masa, p3 quedaría cortocircuitada y no sería una escalera
+       (costó un intento: la corriente no cuadraba). */
+    c.cable('s1', 1, 's2', 0); c.cable('s2', 1, 's3', 0);
+    c.cable('s1', 1, 'p1', 0); c.cable('p1', 1, 'g', 0);
+    c.cable('s2', 1, 'p2', 0); c.cable('p2', 1, 'g', 0);
+    c.cable('s3', 1, 'p3', 0); c.cable('p3', 1, 'g', 0);
+    const r = S.simulate(c.c);
+    assert.ok(r.ok, `no resolvió: ${r.error}`);
+    /* De abajo arriba: en el último nudo, 1k ∥ 1k = 500; encima 1k + 500
+       = 1500; en paralelo con 1k → 600; encima 1k + 600 = 1600; en
+       paralelo con 1k → 615,38; encima 1k → 1615,38 Ω en total. */
+    /* De abajo arriba: C baja por p3 (1k); en B, p2 ∥ (s3 + 1k) = 667;
+       en A, p1 ∥ (s2 + 667) = 625; y arriba, s1 + 625 = 1 625 Ω. */
+    const RC = 1000;
+    const RB = 1 / (1 / 1000 + 1 / (1000 + RC));
+    const RA = 1 / (1 / 1000 + 1 / (1000 + RB));
+    const total = 1000 + RA;
+    cerca(Math.abs(iDe(r, c, 'v')), 10 / total, 'la corriente total');
+    cerca(vDe(r, c, 's1', 1), 10 * RA / total, 'el primer nudo');
+  });
+
+  await test('Thévenin: el divisor cargado con 1k baja a 3,6 V', () => {
+    /* 6 V en vacío con Rth = 1k ∥ 2k = 666,67 Ω; con 1k de carga queda
+       6 · 1000/1666,67 = 3,6 V. */
+    const c = monta([
+      ['g', 'ground'], ['v', 'vsource', 9],
+      ['r1', 'resistor', 1000], ['r2', 'resistor', 2000], ['rl', 'resistor', 1000]
+    ]);
+    c.cable('v', 1, 'g', 0); c.cable('v', 0, 'r1', 0);
+    c.cable('r1', 1, 'r2', 0); c.cable('r2', 1, 'g', 0);
+    c.cable('r1', 1, 'rl', 0); c.cable('rl', 1, 'g', 0);
+    const r = S.simulate(c.c);
+    assert.ok(r.ok, `no resolvió: ${r.error}`);
+    cerca(vDe(r, c, 'rl', 0), 3.6, 'la tensión con carga');
+    cerca(Math.abs(iDe(r, c, 'rl')), 3.6e-3, 'la corriente de carga');
+  });
+
+  console.log('');
+  console.log(`Resultado: ${passed} ok, ${failed} fallidos`);
+  if (failed) process.exitCode = 1;
+})().catch(error => { console.error(error); process.exitCode = 1; });

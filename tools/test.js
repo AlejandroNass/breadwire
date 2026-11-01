@@ -164,6 +164,7 @@ const SUITES = [
   { file: 'bot-eval.test.js' },
   { file: 'analog-convert.test.js' },
   { file: 'mna.test.js' },
+  { file: 'solver.test.js' },
   { file: 'sim-wires.test.js' },
   { file: 'net-view.test.js' },
   { file: 'bw-check.test.js' },

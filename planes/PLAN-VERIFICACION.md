@@ -804,7 +804,7 @@ que el código no haga trabajo de más.
 | # | Tarea | Cómo | Hecho cuando | Prueba |
 | --- | --- | --- | --- | --- |
 | **V4.01** | Cada botón y cada control | Sonda por control, como en la fase 1 | `cover-ui` |  |
-| **V4.02** | Exactitud CC | Punto de trabajo contra solución cerrada y contra ngspice `.op` | Error relativo ≤ 1e-9 | `solver.test.js` |
+| **V4.02** | ~~Exactitud CC~~ | **Hecho el 1 nov la mitad de solución cerrada; ngspice `sin verificar` con motivo.** `tests/solver.test.js`, **7 comprobaciones**, con la cuenta escrita a mano al lado: **divisor** (9 V, 1k/2k → 6 V y 3 mA), **paralelo** (13,5 mA por la fuente), **superposición** (9 V y 3 V que se oponen → 3 mA), **fuente de corriente** (1 mA en 1k → 1 V), **puente equilibrado** (los dos puntos medios a 8 V), **escalera de tres tramos** (1 625 Ω, 6,1538 mA) y **Thévenin con carga** (6 V en vacío, 666,67 Ω, con 1k baja a 3,6 V). Todas con **error relativo ≤ 1e-9**; probado al revés, metiendo un **0,01 %** de error en las resistencias, la prueba lo caza («error 1,00e-4»). **Contra ngspice `.op`: `sin verificar`** — en este equipo no hay ngspice (`which ngspice` no devuelve nada el 1 nov) y no se inventa una comparación | Error relativo ≤ 1e-9 | `solver.test.js` |
 | **V4.03** | Diodos y LED | Shockley + Newton con límite de paso; convergencia en 20 casos duros | 20/20 convergen | `solver.test.js` |
 | **V4.04** | Transitorio | Modelos compañeros; RC, RL, RLC en los tres amortiguamientos | Curva contra la analítica | `transient.test.js` |
 | **V4.05** | El 555 | Modo comportamiento: astable y monoastable contra la hoja | Frecuencia y ciclo | `ne555-behaviour.test.js` |
