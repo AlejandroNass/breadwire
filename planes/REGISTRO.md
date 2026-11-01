@@ -1469,7 +1469,7 @@ no leyendo el HTML: la mitad los crea el JavaScript.
 | home.html | `txt:a:Abrir Análisis de circuitos` | Abrir Análisis de circuitos | no | **pendiente** |
 | home.html | `txt:a:Ver la corrección del factor de potencia` | Ver la corrección del factor de potencia | no | **pendiente** |
 | home.html | `txt:a:Formato del proyecto (JSON Schema)` | Formato del proyecto (JSON Schema) | sí | **pendiente** |
-| home.html | `txt:a:Empezar` | Empezar | sí | **pendiente** |
+| home.html | `txt:a:Empezar` | Empezar | sí | t-lessons |
 | home.html | `data:data-env=traductor` | Traductor | sí | t-templates |
 | home.html | `data:data-env=digital` | Digital | sí | t-templates |
 | home.html | `data:data-env=simulador` | Simulador | sí | t-templates |
@@ -1511,7 +1511,7 @@ no leyendo el HTML: la mitad los crea el JavaScript.
 | home.html | `data:data-open=0` | Abrir | no | **pendiente** |
 | home.html | `data:data-open=1` | Abrir | no | **pendiente** |
 | home.html | `data:data-open=2` | Abrir | no | **pendiente** |
-| home.html | `data:data-open=3` | Abrir | no | **pendiente** |
+| home.html | `data:data-open=3` | Abrir | no | t-templates |
 | home.html | `data:data-open=4` | Abrir | no | **pendiente** |
 | home.html | `data:data-open=5` | Abrir | no | **pendiente** |
 | home.html | `data:data-open=6` | Abrir | no | **pendiente** |
@@ -1526,7 +1526,7 @@ no leyendo el HTML: la mitad los crea el JavaScript.
 | home.html | `data:data-open=15` | Abrir | no | **pendiente** |
 | home.html | `data:data-open=16` | Abrir | no | **pendiente** |
 | home.html | `data:data-open=17` | Abrir | no | **pendiente** |
-| home.html | `data:data-open=18` | Abrir | no | **pendiente** |
+| home.html | `data:data-open=18` | Abrir | no | t-templates |
 | home.html | `data:data-open=19` | Abrir | no | **pendiente** |
 | home.html | `data:data-open=20` | Abrir | no | **pendiente** |
 | home.html | `data:data-open=21` | Abrir | no | **pendiente** |
@@ -2122,12 +2122,12 @@ no leyendo el HTML: la mitad los crea el JavaScript.
 | digital.html | `id:btnZoom3d` | Zoom | no | t-audit-features |
 | digital.html | `id:btnLabDrives3` | La placa manda | no | t-both-ways |
 | digital.html | `id:btnStep3` | Paso | no | t-buttons-digital2 |
-| digital.html | `id:btnRun3` | Simular | no | t-buttons-digital2 |
-| digital.html | `id:btnDel3` | Borrar | no | t-buttons-digital2 |
+| digital.html | `id:btnRun3` | Simular | no | **pendiente** |
+| digital.html | `id:btnDel3` | Borrar | no | **pendiente** |
 | digital.html | `id:btnRot3` | Girar | no | t-3d-parity |
 | digital.html | `id:btnDup3` | Duplicar | no | t-3d-parity |
 | digital.html | `id:btnTidy3` | Ordenar | no | t-3d-parity |
-| digital.html | `id:btnGuide3d` | Guía | no | t-buttons-digital2 |
+| digital.html | `id:btnGuide3d` | Guía | no | **pendiente** |
 | digital.html | `id:btnBoard3Png` | PNG | no | t-3d-parity |
 | digital.html | `id:btnFit3` | Encuadrar | no | t-audit-features |
 | digital.html | `id:view3Sel` | Diagonal Arriba Frente Lado | no | t-mount-2d |

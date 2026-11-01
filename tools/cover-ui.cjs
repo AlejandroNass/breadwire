@@ -22,6 +22,8 @@
      node tools/cover-ui.cjs --strict            falla si algo visible no tiene sonda
      node tools/cover-ui.cjs --page=digital.html sólo una página
      node tools/cover-ui.cjs --base=http://localhost:3000
+     node tools/cover-ui.cjs --auditar          cruza el manifiesto con la
+                                                 EVIDENCIA de cada sonda (V5.23)
    ============================================================ */
 
 const fs = require('fs');
@@ -37,6 +39,7 @@ const argv = process.argv.slice(2);
 const soloInit = argv.includes('--init');
 const soloDeclarar = argv.includes('--declarar');
 const strict = argv.includes('--strict');
+const auditar = argv.includes('--auditar');
 const unaPagina = (argv.find(a => a.startsWith('--page=')) || '').split('=')[1] || '';
 const baseArg = (argv.find(a => a.startsWith('--base=')) || '').split('=')[1] || '';
 
@@ -228,6 +231,59 @@ function declarar() {
 
 /* ---------- principal ---------- */
 
+/* ------------------------------------------------------------
+   --auditar (V5.23): que la sonda que dice el manifiesto lo haya pulsado
+   DE VERDAD.
+   ------------------------------------------------------------
+   El manifiesto se rellena con la evidencia del grabador, así que una fila
+   con `sonda` debería tener su clave en `planes/cobertura/<sonda>.json`. Si
+   no la tiene, o la sonda cambió y ya no pulsa ese control, o alguien
+   escribió la fila a mano: las dos cosas son una mentira firmada, y por eso
+   esto falla. No abre el navegador: lee ficheros.
+   ------------------------------------------------------------ */
+/* Filas cuya sonda declarada no tiene su clave en la evidencia (V5.23). */
+function respaldo() {
+  const man = JSON.parse(fs.readFileSync(MANIFIESTO, 'utf8'));
+  const cache = new Map();
+  const evidencia = sonda => {
+    if (cache.has(sonda)) return cache.get(sonda);
+    let set = null;
+    try {
+      const j = JSON.parse(fs.readFileSync(path.join(RAIZ, 'planes', 'cobertura', sonda + '.json'), 'utf8'));
+      set = new Set(j.claves || []);
+    } catch (_) {
+      /* Sin fichero de evidencia: se trata como «no hay», no como «vale». */
+      set = null;
+    }
+    cache.set(sonda, set);
+    return set;
+  };
+  const malas = [];
+  for (const c of man.controles) {
+    if (!c.sonda) continue;
+    const ev = evidencia(c.sonda);
+    const clave = c.pagina + '|' + c.clave;
+    if (!ev || !ev.has(clave)) malas.push(clave + ' → ' + c.sonda);
+  }
+  return malas;
+}
+
+if (auditar) {
+  const man = JSON.parse(fs.readFileSync(MANIFIESTO, 'utf8'));
+  const conSonda = man.controles.filter(c => c.sonda).length;
+  const malas = respaldo();
+  console.log('Auditoría del manifiesto (I-2)');
+  console.log('  controles con sonda declarada: ' + conSonda);
+  if (malas.length) {
+    console.log('  ' + malas.length + ' fila(s) que afirman una sonda que no los pulsa:');
+    for (const l of malas.slice(0, 20)) console.log('    · ' + l);
+    console.log('\n' + malas.length + ' fila(s) sin respaldo.');
+    process.exit(1);
+  }
+  console.log('\nTodas las filas tienen su respaldo.');
+  process.exit(0);
+}
+
 (async () => {
   /* Declarar no necesita navegador: cruza la evidencia con el manifiesto. */
   if (soloDeclarar) { declarar(); return; }
@@ -359,6 +415,13 @@ function declarar() {
   } else {
     console.log(`\nInventario I-2: ${controles.length} elementos · ` +
       `${sinSonda.length} controles sin sonda · ${muertos.length} deshabilitados sin motivo (pendiente de V1.02 y V1.03).`);
+    /* V5.23 · y el aviso de si esas sondas tienen respaldo. Se cuenta aquí
+       (no se falla) porque las sondas se corren después: la puerta lo exige
+       con `--auditar`, que sí falla. */
+    const sin = respaldo();
+    console.log(sin.length
+      ? `  aviso: ${sin.length} fila(s) afirman una sonda que su evidencia no respalda · pasa \`--auditar\``
+      : '  auditoría: todas las filas con sonda tienen su respaldo en la evidencia.');
   }
 })().catch(e => {
   console.error('cover-ui:', e && e.message);

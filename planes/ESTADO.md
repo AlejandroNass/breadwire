@@ -14,6 +14,14 @@ Fecha: **29 de octubre de 2026** · Versión **1.0.0-beta.5** · copia de trabaj
 > **204 módulos, ninguno falta**, y **la URL publicada comprobada**: `breadwire-beta.vercel.app/circuitos.html` responde **200** y sirve el `app.js` nuevo.
 > **No se tocó el umbral**: se volvió a medir, que era la primera de las dos salidas que dejó escritas el parte de ayer.
 >
+> **1 nov · V5.23: cada botón, con su sonda, y 76 filas que mentían.** `cover-ui` gana **`--auditar`**: cruza el manifiesto con la **evidencia** de cada sonda y
+> falla si una fila dice tener sonda y esa sonda no pulsó el control. Salió lo que tenía que salir: **76 filas** decían «lo pulsa `t-ui-vivo`» y esa sonda **no las
+> había pulsado nunca** —el manifiesto las heredó de una tanda anterior—. Se limpiaron, `t-ui-vivo` pulsó **74** (todas responden), `--declarar` las rellenó y ahora
+> hay **727 con sonda y 0 sin respaldo**. **Dos defectos de la sonda, arreglados**: pulsar el botón de japonés dejaba la app en japonés para el resto de la tanda
+> —las claves pasaban a estar en japonés— y ahora se fija el idioma en cada carga con la clave real (`wireboard.lang.v1`); y medía el centro del control sin
+> centrarlo antes, así que uno pegado al borde salía «tapado por la barra de estado» sin que nadie lo tapara. **Registrado como B-2, sin arreglar**: con la barra
+> de estado en rojo y la ventana baja, la barra puede quedar sobre la última pieza de la paleta; se alcanza desplazando, pero es un defecto de disposición.
+>
 > **1 nov · V5.21: los tres formatos de exportación, y el PDF escrito a mano.** `js/circuitos/exportar.js` (puro) y seis comprobaciones nuevas en
 > `tests/export.test.js` (**12**). **CSV** con BOM, `;` y CRLF —el convenio del entorno digital—, una fila por pieza y R1 a **4,5 V**. **Netlist `.ac`**: una línea
 > por pieza con sus dos nodos y su valor, `.ac dec n desde hasta` **sólo si hay fuente de alterna** (si no, lo dice), la impedancia genérica partida en R + L/C a
@@ -1140,30 +1148,26 @@ Está en **`planes/PLAN.md`**. Ya no hay orden recomendado en dos sitios.
 
 ## 6.5 · Parte de fin de sesión (§0.10)
 
-1. **Qué tarea se estaba haciendo.** V5.21, cerrada; la siguiente es **V5.23**
-   (cada botón de Análisis con su sonda). **V5.22 (ngspice) queda `sin
-   verificar` con motivo**: no hay ngspice en este equipo, y el `.ac` que se
-   exporta sí está comprobado contra el formato.
-2. **En qué estado quedó.** V5.21 `hecho`. La fase V5 va por **21 de 24**:
-   V5.01–V5.21. **V4 cerrada** con su puerta.
-3. **Qué lo demuestra.** `tests/export.test.js` (**12**),
-   `tests/instrumentos.test.js` (7), `tests/bode.test.js` (17),
-   `tests/fasores.test.js` (8), `tests/explain.test.js` (9),
-   `tests/circuitos-libro.test.js` (**60/60**), `tests/potencia.test.js` (8),
-   `tests/teoremas.test.js` (7), `tests/superposicion.test.js` (8),
-   `tests/cuadripolos.test.js` (11), `tests/trifasica.test.js` (14),
-   `tests/trafo.test.js` (12), `tests/calc.test.js` (100 + 8),
-   `tests/units.test.js` (310), `tests/elements.test.js` (11),
-   `circuitos-acoplamiento.test.js` (16); `tools/t-circuitos.cjs` (**35**);
-   test completo **145/145**, `cover-all --strict` **7/7 · 878 ficheros ·
-   1 060 controles**.
+1. **Qué tarea se estaba haciendo.** V5.23, cerrada; la siguiente es **V5.24**
+   (cobertura del temario: los 168 temas con su estado). **V5.22 (ngspice)
+   queda `sin verificar` con motivo**: no hay ngspice en este equipo.
+2. **En qué estado quedó.** V5.23 `hecho`, con **B-2 registrado** (la barra de
+   estado puede quedar sobre la última pieza de la paleta). La fase V5 va por
+   **22 de 24**: V5.01–V5.21 y V5.23. **V4 cerrada** con su puerta.
+3. **Qué lo demuestra.** `cover-ui --auditar` (**727 filas, 0 sin respaldo**),
+   `cover-ui --strict` (1 060 elementos, 0 sin sonda), `t-ui-vivo`
+   (**74/74**), `tests/export.test.js` (12), `tests/instrumentos.test.js` (7),
+   `tests/bode.test.js` (17), `tests/fasores.test.js` (8),
+   `tests/explain.test.js` (9), `tests/circuitos-libro.test.js` (**60/60**);
+   `tools/t-circuitos.cjs` (**35**); test completo **145/145**, `cover-all
+   --strict` **7/7 · 878 ficheros · 1 060 controles**.
 4. **Qué se aprendió que no estaba escrito.** `node tools/cover-report.cjs`
    **regenera el registro desde cero**: borra las secciones que rellenan
    `cover-ui`, `cover-strings`, `cover-templates` y `cover-parts` (se pasó de
    1 042 filas de controles a 39). Lo que hay que correr es **`cover-all`**, que
    las vuelve a escribir todas; `cover-report` solo, no. Va al Anexo H.
-5. **La siguiente tarea exacta.** **V5.23** (cada botón de Análisis, con su
-   sonda declarada), y detrás V5.24 (cobertura del temario).
+5. **La siguiente tarea exacta.** **V5.24** (cobertura del temario: los 168
+   temas de `ANALISIS-TEMARIO.md` con su estado y su prueba).
 
 ---
 

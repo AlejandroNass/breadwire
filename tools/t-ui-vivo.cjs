@@ -91,6 +91,15 @@ function asegurarServidor() {
   const pw = require('./_pw.cjs');
   const browser = await pw.chromium.launch({ channel: 'chrome' });
   const ctx = await browser.newContext();
+  /* El idioma se fija en ESPAÑOL en cada carga (V5.23). Sin esto, pulsar el
+     botón de japonés deja la aplicación en japonés para el resto de la
+     tanda, y las claves de los controles pasan a estar en japonés: el
+     manifiesto y la evidencia dejan de hablar del mismo control. La prueba
+     del botón sigue valiendo —al pulsarlo, la página cambia—, pero el
+     siguiente control se busca donde toca. */
+  await ctx.addInitScript(() => {
+    try { localStorage.setItem('wireboard.lang.v1', 'es'); } catch (_) { /* sin almacén */ }
+  });
   const page = await ctx.newPage();
 
   const errores = [];
@@ -224,6 +233,10 @@ function asegurarServidor() {
 
         /* Si después de abrirlo sigue tapado, eso sí es un hallazgo. */
         const tapado = await el.evaluate(nodo => {
+          /* Se centra el control antes de medir: si queda en el borde de su
+             columna, el punto medio puede caer sobre la barra de estado y
+             la sonda diría «tapado» sin que nadie lo haya tapado. */
+          if (nodo.scrollIntoView) nodo.scrollIntoView({ block: 'center', inline: 'nearest' });
           const r = nodo.getBoundingClientRect();
           const top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
           if (!top || top === nodo || nodo.contains(top)) return '';

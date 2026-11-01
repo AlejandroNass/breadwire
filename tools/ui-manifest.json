@@ -857,9 +857,9 @@
       "tipo": "enlace",
       "etiqueta": "a",
       "texto": "Empezar",
-      "sonda": "",
+      "sonda": "t-lessons",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "home.html",
@@ -1277,9 +1277,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Abrir",
-      "sonda": "",
+      "sonda": "t-templates",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "home.html",
@@ -1427,9 +1427,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Abrir",
-      "sonda": "",
+      "sonda": "t-templates",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "home.html",
@@ -7387,9 +7387,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Simular",
-      "sonda": "t-buttons-digital2",
+      "sonda": "",
       "espera": "",
-      "estado": "cubierto"
+      "estado": "pendiente"
     },
     {
       "pagina": "digital.html",
@@ -7397,9 +7397,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Borrar",
-      "sonda": "t-buttons-digital2",
+      "sonda": "",
       "espera": "",
-      "estado": "cubierto"
+      "estado": "pendiente"
     },
     {
       "pagina": "digital.html",
@@ -7437,9 +7437,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Guía",
-      "sonda": "t-buttons-digital2",
+      "sonda": "",
       "espera": "",
-      "estado": "cubierto"
+      "estado": "pendiente"
     },
     {
       "pagina": "digital.html",
