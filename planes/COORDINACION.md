@@ -194,3 +194,10 @@ portada, que es de CC).
   índice, y antes de commitear otra mano commitea y se lo lleva. **Mientras
   haya dos manos: `git add` y `git commit` en la misma línea, sin nada en
   medio.**
+- **31 oct · V1.22 tocó `css/theme.css`.** El arreglo de impresión es un
+  bloque `@media print` **al final** del fichero, autocontenido: no toca
+  ninguna regla de pantalla. `css/theme.css` aparece en §3 como zona de CC
+  (la portada, del 28 oct), pero **no tenía cambios pendientes** cuando se
+  editó, y la fila de §3 se quedó vieja. Si CC está con él ahora: el bloque
+  va del final hacia arriba y se puede quitar o mover sin leer nada más.
+  Aviso, no excusa: la próxima vez se apunta en §3 *antes*.

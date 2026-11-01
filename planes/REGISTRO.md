@@ -52,7 +52,7 @@ Generado el 2026-10-31.
 | `css/protoboard.css` | código | pendiente |  |  |
 | `css/shell.css` | código | pendiente |  |  |
 | `css/sim.css` | código | pendiente |  |  |
-| `css/theme.css` | código | pendiente |  |  |
+| `css/theme.css` | código | hecho | `t-print` | V1.22 · el bloque `@media print`: papel blanco, tinta negra y las capas de pantalla fuera |
 | `digital.html` | código | pendiente |  |  |
 | `docs/ARDUINO-COMPAT.md` | documento | pendiente |  |  |
 | `docs/ATAJOS.md` | documento | pendiente |  |  |
@@ -814,6 +814,7 @@ Generado el 2026-10-31.
 | `tools/t-public.cjs` | código | hecho | `t-public` | V1.20 · las tres páginas públicas (privacidad, condiciones y 404) en es/en/ja y a 1280 y 375: 4 ok, 0 fallos |
 | `tools/t-puerta-rota.cjs` | código | pendiente |  |  |
 | `tools/t-pwa.cjs` | código | hecho | `t-pwa` | V1.21 · las tres de la ficha: instalar (lo dice Chrome), abrir sin red (13 páginas) y actualizar sin quedar en versión vieja |
+| `tools/t-print.cjs` | código | hecho | `t-print` | V1.22 · las 13 páginas en modo print: papel claro, tinta que se lee (18,88:1) y sin capas fijas encima · 5 ok, 0 fallos |
 | `tools/t-rails-freeze.cjs` | código | pendiente |  |  |
 | `tools/t-rotate.cjs` | código | pendiente |  |  |
 | `tools/t-sch-edit.cjs` | código | pendiente |  |  |
@@ -1087,6 +1088,7 @@ Generado el 2026-10-31.
 | `tools/t-public.cjs` | hecho | 3 | V1.20 · privacidad, condiciones y 404, en los tres idiomas y dos anchos: 4 ok, 0 fallos |
 | `tools/t-puerta-rota.cjs` | pendiente |  |  |
 | `tools/t-pwa.cjs` | hecho | 13 | V1.21 · 13 ok a 1280 y a 375: instalar, sin red y actualizar |
+| `tools/t-print.cjs` | hecho | 5 | V1.22 · 13 páginas en modo print: papel claro, tinta AA, sin flotantes, sin desbordes y con PDF |
 | `tools/t-rails-freeze.cjs` | pendiente |  |  |
 | `tools/t-rotate.cjs` | pendiente |  |  |
 | `tools/t-sch-edit.cjs` | pendiente |  |  |
@@ -1376,7 +1378,7 @@ no leyendo el HTML: la mitad los crea el JavaScript.
 | home.html | `id:lndSecGo` | Empezar | no | **pendiente** |
 | home.html | `id:btnPlay` | Empezar | sí | t-buttons |
 | home.html | `id:lndTry` | Probar con un ejemplo | sí | t-home |
-| home.html | `id:lndMascot` | 01 11 ×× −− ~~ !! zzZ ♪♫♪ Z = R + jX 9.0 | sí | t-buttons |
+| home.html | `id:lndMascot` | 01 11 ×× −− ~~ !! zzZ ♪♫♪ V = I·R 9.00 1 | sí | t-buttons |
 | home.html | `id:lndTab-traductor` | Traductor | sí | t-buttons |
 | home.html | `id:lndTab-digital` | Digital | sí | t-buttons |
 | home.html | `id:lndTab-simulador` | Simulador | sí | t-buttons |
@@ -2411,7 +2413,7 @@ Cada fila es una cadena que se ve; las columnas dicen qué le falta.
 | home.html | Diseña, simula y monta circuitos en el navegador. | sí | sí | sí | sí |
 | home.html | Cuatro entornos en una sola web para el esquema, la lógica digital, la simulación y el análisis en alterna. | sí | sí | sí | sí |
 | home.html | Probar con un ejemplo | sí | sí | sí | sí |
-| home.html | V = I·R | **no** | **no** | — | sí |
+| home.html | Z = R + jX | sí | sí | **no** | sí |
 | home.html | AI | **no** | **no** | — | sí |
 | home.html | Traductor | sí | sí | sí | sí |
 | home.html | Digital | sí | sí | **no** | sí |

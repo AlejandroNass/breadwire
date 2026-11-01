@@ -1892,3 +1892,57 @@ html .dd-item.on{
 .bw-ask button.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent,#111)}
 .bw-ask button.danger{background:var(--err);border-color:var(--err);color:#fff}
 .bw-ask button:focus-visible{outline:2px solid var(--accent-ink);outline-offset:2px}
+
+/* ============================================================
+   V1.22 · Imprimir
+   ------------------------------------------------------------
+   Chrome **no imprime los fondos** salvo que se le pida, y la app es un
+   tema oscuro: `--text` es casi blanco (#eef3ff) sobre un sustrato casi
+   negro. Impresa sin fondo, eso es **texto blanco sobre papel blanco**:
+   la página sale en blanco y parece que la impresora está rota.
+
+   Dos cosas, y una sola regla sirve para las trece páginas porque todas
+   cargan este fichero:
+
+     1. **Papel blanco, tinta negra.** Se cambian los tokens de color en
+        `@media print`, no elemento a elemento: así el texto que usa
+        `var(--text)`, `var(--text-dim)`… se vuelve oscuro de golpe, en
+        cualquier tema que tenga puesto el visitante.
+     2. **Lo que es de pantalla, fuera.** El aviso de la nube, la barra de
+        lecciones, los cajones y modales, la tarjeta de misiones y los
+        avisos flotantes van `position:fixed`: impresos salen **encima**
+        del contenido, en mitad de la hoja. No se imprimen.
+
+   Lo que **no** se toca: los `sticky` (una cabecera de tabla pegajosa se
+   imprime donde toca) ni los dibujos de verdad —el esquema, la placa, el
+   cronograma—, que son el contenido y se quieren en el papel.
+   ============================================================ */
+@media print{
+  :root, html[data-theme]{
+    --bg:#fff; --bg2:#fff; --surface:#fff;
+    --border:#bbb; --border-hi:#8a8a8a;
+    --text:#111; --text-dim:#3a3a3a; --text-mute:#555;
+    --accent-ink:#111; --on-accent:#fff;
+    --canvas-bg:#fff; --canvas-ink:#111; --canvas-ink2:#444; --canvas-paper:#fff;
+    --canvas-grid:#d8d8d8; --grid-line:#d8d8d8;
+    --code-bg:#f2f2f2; --code-fg:#111;
+    --glass-1:#fff; --glass-2:#fff; --glass-3:#fff; --glass-solid:#fff;
+    --glass-border:#c8c8c8; --glass-border-hi:#9a9a9a;
+    --glass-control:#fff; --glass-control-hi:#f0f0f0;
+    --glass-specular:none; --glass-shadow:none; --shadow:transparent;
+    --stage-bg:none; --body-glow:none; --float:#fff;
+  }
+  html, body{background:#fff !important; color:#111 !important}
+  /* Nada de desenfoques ni sombras: en papel sólo ensucian. */
+  *{backdrop-filter:none !important; -webkit-backdrop-filter:none !important; box-shadow:none !important;
+    text-shadow:none !important; animation:none !important; transition:none !important}
+  /* Lo que es de pantalla, fuera de la hoja. */
+  .bw-cloud, .bw-cloud-dlg, .bw-embed-open, .bw-les-bar,
+  .lnd-scrim, .lnd-menu, .lnd-modal, .lnd-mascot.docked,
+  .mb-back, .bw-mis, .toast, .bw-guide, .bw-tutorial{display:none !important}
+  /* Los diálogos que quedaran abiertos tampoco se imprimen encima. */
+  dialog, [role="dialog"]{display:none !important}
+  /* Un enlace impreso dice a dónde va. */
+  a[href^="http"]::after{content:" (" attr(href) ")"; font-size:.85em; color:#444}
+  @page{margin:14mm}
+}
