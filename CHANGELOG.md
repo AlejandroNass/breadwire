@@ -31,6 +31,14 @@ o si una deja de aparecer. Con rieles no se compara la facilidad —el real usa 
 como bus—, pero sí la validez y el número de cables. La alarma se prueba al revés:
 una pata movida y un cable quitado los ven **los dos** comprobadores.
 
+## 31 de octubre de 2026 · V3.07: el cableado, pata a pata
+
+Un cable une **sus dos patas y nada más**; VCC y GND son redes fijas; los cables
+encadenados unen a los tres; y uno de una pata a sí misma no inventa nada. El
+union-find se contrasta en **100 circuitos aleatorios** con una cuenta hecha a
+mano: **807 cables, 4 261 pares de patas, cero discrepancias** —y 79 de los 100
+acaban con más de una red, para que comparar la partición diga algo—.
+
 ## 31 de octubre de 2026 · V3.03: los secuenciales, con su cronograma
 
 **8 biestables** —el D 7474 y los JK 7473, 7476A, 74107, 74109, 74112, 74113 y

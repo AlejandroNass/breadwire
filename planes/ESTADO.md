@@ -6,6 +6,11 @@ Fecha: **29 de octubre de 2026** · Versión **1.0.0-beta.5** · copia de trabaj
 
 > **30 oct**: el plan es ahora el **plan definitivo de verificación** (`planes/PLAN.md`, fases F0–F9, que WorkBuddy ejecuta solo). Los números de tarea antiguos que cita este documento (`PLAN 0.1`, `2.3`, `D-9`…) son del plan archivado en `docs/historia/PLAN-hasta-2026-10-30.md`; su equivalencia está en el registro del plan nuevo.
 
+> **31 oct · V3.07: el cableado, pata a pata.** Un cable une **sus dos patas y nada más**; VCC y GND son redes
+> fijas; los cables encadenados unen a los tres; y uno de una pata a sí misma no inventa nada. El union-find se
+> contrasta en **100 circuitos aleatorios** con una cuenta hecha a mano: **807 cables, 4 261 pares de patas, cero
+> discrepancias**, y **79 de los 100** con más de una red, para que comparar la partición diga algo.
+>
 > **31 oct · V3.03: los secuenciales, en el tiempo.** **8 biestables** —el D 7474 y los JK 7473, 7476A, 74107,
 > 74109, 74112, 74113 y 74114— cada uno **en su flanco y sólo en su flanco**; JK con mantener, conmutar, poner y
 > borrar; D copiando en el flanco; reset y preset sin reloj. Y **dos contadores** con su secuencia completa: 74160

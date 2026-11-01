@@ -53,6 +53,8 @@ const SUITES = [
   { file: 'truth-table.test.js' },
   /* V3.03: flanco, estado, reset y preset de los secuenciales. */
   { file: 'sequential.test.js' },
+  /* V3.07: un cable une dos patas y nada más; union-find en 100 circuitos. */
+  { file: 'lab-engine.test.js' },
   { file: 'catalog-chips.test.js' },
   { file: 'catalog-all.test.js', vm: true },
   { file: 'digital.test.js' },
