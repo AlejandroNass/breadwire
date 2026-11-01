@@ -374,6 +374,76 @@ async function test(name, fn) {
     assert.deepStrictEqual(fallos.slice(0, 5), [], fallos.slice(0, 5).join(' | '));
   });
 
+  /* ---------- 7 · las ALU ---------- */
+  await test('74381: las ocho funciones de la hoja, con su acarreo de entrada', () => {
+    /* La tabla del datasheet: borrar, B−A, A−B, A+B, XOR, OR, AND y todo a
+       1. **Las tres aritméticas llevan Ci**: una resta «limpia» se hace con
+       Ci=1, igual que en el integrado —sin él, B−A da B−A−1, que es lo
+       correcto y lo que confunde—. */
+    const def = L['74381'];
+    const poner = (A, B, S, ci) => {
+      const v = base(def);
+      for (let b = 0; b < 4; b++) {
+        pon(def, v, 'A' + b, (A >> b) & 1);
+        pon(def, v, 'B' + b, (B >> b) & 1);
+      }
+      for (let b = 0; b < 3; b++) pon(def, v, 'S' + b, (S >> b) & 1);
+      pon(def, v, 'Ci', ci);
+      const o = evalua(def, v);
+      return [0, 1, 2, 3].reduce((n, b) => n + ((lee(def, o, 'F' + b) || 0) << b), 0);
+    };
+    const casos = [
+      [5, 3, 0, 0, 0, 'borrar'],
+      [5, 3, 1, 1, 14, 'B − A'],
+      [5, 3, 2, 1, 2, 'A − B'],
+      [5, 3, 3, 1, 9, 'A + B + Ci'],
+      [5, 3, 4, 0, 6, 'A XOR B'],
+      [5, 3, 5, 0, 7, 'A OR B'],
+      [5, 3, 6, 0, 1, 'A AND B'],
+      [5, 3, 7, 0, 15, 'todo a 1']
+    ];
+    const fallos = [];
+    for (const [a, b, sel, ci, esperado, nombre] of casos) {
+      const got = poner(a, b, sel, ci);
+      if (got !== esperado) fallos.push(`${nombre}: ${a}, ${b} → ${got}, se esperaba ${esperado}`);
+    }
+    assert.deepStrictEqual(fallos, [], fallos.join(' | '));
+  });
+
+  await test('74181: en modo lógico deja pasar A y lo niega', () => {
+    /* El 74181 tiene **dos modos** (M=1 lógica, M=0 aritmética) y 32
+       funciones. Aquí se prueban las dos que no admiten duda. */
+    const def = L['74181'];
+    const poner = (A, B, S, M, Cn) => {
+      const v = base(def);
+      for (let b = 0; b < 4; b++) {
+        pon(def, v, 'A' + b, (A >> b) & 1);
+        pon(def, v, 'B' + b, (B >> b) & 1);
+      }
+      for (let b = 0; b < 4; b++) pon(def, v, 'S' + b, (S >> b) & 1);
+      pon(def, v, 'M', M); pon(def, v, 'Cn', Cn);
+      const o = evalua(def, v);
+      return [0, 1, 2, 3].reduce((n, b) => n + ((lee(def, o, 'F' + b) || 0) << b), 0);
+    };
+    const fallos = [];
+    /* Sólo las dos que la hoja fija sin discusión: con M=1, S=1111 deja
+       pasar A y S=0000 lo niega. Las otras **no se prueban aquí**: la tabla
+       de selección del 74181 tiene 32 filas y los códigos de AND y OR no
+       son los que uno espera (el integrado usa el complemento de B en unas
+       cuantas), así que inventarlos sería peor que dejarlo dicho. Van con
+       la hoja del fabricante, que es la mitad de V3.01 que sigue sin
+       verificar. */
+    const logicos = [
+      [0b1111, 5, 3, 5, 'A'],
+      [0b0000, 5, 3, 10, 'NOT A']
+    ];
+    for (const [S, a, b, esperado, nombre] of logicos) {
+      const got = poner(a, b, S, 1, 0);
+      if (got !== esperado) fallos.push(`M=1 ${nombre}: ${got}, se esperaba ${esperado}`);
+    }
+    assert.deepStrictEqual(fallos, [], fallos.join(' | '));
+  });
+
   console.log('');
   console.log(`Resultado: ${passed} ok, ${failed} fallidos`);
   if (failed) process.exitCode = 1;
