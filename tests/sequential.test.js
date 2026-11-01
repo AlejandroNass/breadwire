@@ -951,6 +951,59 @@ const CONTADORES = [
     assert.deepStrictEqual(fallos.slice(0, 6), [], fallos.slice(0, 6).join(' | '));
   });
 
+  await test('74170: fichero de cuatro palabras de 4 bits, con escritura y lectura', () => {
+    /* Cuatro registros con una dirección para escribir (WA/WB) y otra para
+       leer (RA/RB), que es lo que lo hace un fichero y no un registro:
+       se puede escribir en una palabra y leer otra en el mismo momento.
+       GW̄ manda en la escritura y GR̄ en la lectura; con GR̄ a 1 las salidas
+       quedan **sueltas** (el modelo no devuelve nada, que es lo que ve el
+       motor como «no conduce»). */
+    const def = L['74170'];
+    const fallos = [];
+    if (!def) { assert.fail('el 74170 no está en el catálogo'); }
+    const s = def.init();
+    const bit = (vv, n) => { const o = leer(def, vv, s); const p = porNombre(def, n); return o[p] === undefined ? null : o[p]; };
+    const dir = (vv, pref, d) => { pon(def, vv, pref + 'A', d & 1); pon(def, vv, pref + 'B', (d >> 1) & 1); return vv; };
+    const escribir = (vv, d, bits) => {
+      dir(vv, 'W', d);
+      pon(def, vv, 'GW', 0);
+      bits.forEach((b, i) => pon(def, vv, 'D' + (i + 1), b));
+      def.update(vv, s, { tick: 1, prev: Object.assign({}, vv) });
+      return vv;
+    };
+    const leerPalabra = (vv, d) => {
+      dir(vv, 'R', d);
+      pon(def, vv, 'GR', 0);
+      def.update(vv, s, { tick: 2, prev: Object.assign({}, vv) });
+      return [1, 2, 3, 4].map(i => bit(vv, 'Q' + i)).join('');
+    };
+
+    let v = vector(def);
+    const palabras = ['1010', '0101', '1111', '0000'];
+    palabras.forEach((p, d) => { escribir(v, d, p.split('').map(Number)); pon(def, v, 'GW', 1); });
+    palabras.forEach((p, d) => {
+      const leido = leerPalabra(v, d);
+      if (leido !== p) fallos.push(`palabra ${d}: se leyó ${leido} y se escribió ${p}`);
+    });
+    /* Escribir en una no toca las otras: se reescribe la 2 y se releen todas. */
+    escribir(v, 2, [0, 1, 0, 1]); pon(def, v, 'GW', 1);
+    ['1010', '0101', '0101', '0000'].forEach((p, d) => {
+      const leido = leerPalabra(v, d);
+      if (leido !== p) fallos.push(`tras reescribir la 2, la palabra ${d} dio ${leido} y tocaba ${p}`);
+    });
+    /* Con GR̄ a 1 no conduce: el motor no debe ver ningún valor. */
+    const vg = Object.assign({}, v); pon(def, vg, 'GR', 1);
+    if (Object.keys(leer(def, vg, s) || {}).length !== 0) fallos.push('con GR̄=1 sigue conduciendo las salidas');
+    /* Y con GW̄ a 1 no se escribe nada. */
+    const vw = Object.assign({}, v); pon(def, vw, 'GR', 0); pon(def, vw, 'GW', 1);
+    dir(vw, 'W', 0);
+    [1, 2, 3, 4].forEach(i => pon(def, vw, 'D' + i, 1));
+    def.update(vw, s, { tick: 3, prev: Object.assign({}, v) });
+    if (leerPalabra(vw, 0) !== '1010') fallos.push('con GW̄=1 escribió de todos modos');
+
+    assert.deepStrictEqual(fallos.slice(0, 5), [], fallos.slice(0, 5).join(' | '));
+  });
+
   console.log('');
   console.log(`Resultado: ${passed} ok, ${failed} fallidos`);
   if (failed) process.exitCode = 1;

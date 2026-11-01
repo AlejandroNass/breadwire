@@ -619,7 +619,7 @@ Generado el 2026-10-31.
 | `tests/rows.test.js` | código | pendiente |  |  |
 | `tests/scope.test.js` | código | pendiente |  |  |
 | `tests/servo.test.js` | código | pendiente |  |  |
-| `tests/sequential.test.js` | código | hecho | `sequential.test.js` | V3.03 · flancos, latches, registros y contadores; 19 ok |
+| `tests/sequential.test.js` | código | hecho | `sequential.test.js` | V3.03 · flancos, latches, registros y contadores; 20 ok |
 | `tests/share-url.test.js` | código | pendiente |  |  |
 | `tests/shopping.test.js` | código | pendiente |  |  |
 | `tests/sim-store.test.js` | código | pendiente |  |  |
@@ -634,7 +634,7 @@ Generado el 2026-10-31.
 | `tests/table-to-board.test.js` | código | pendiente |  |  |
 | `tests/templates.test.js` | código | pendiente |  |  |
 | `tests/timing.test.js` | código | hecho | `timing.test.js` | V3.12 · diez ondas contra la teoría, y la ventana mide lo que hay |
-| `tests/truth-blocks.test.js` | código | hecho | `truth-blocks.test.js` | V3.01 (función) · nueve bloques combinacionales con su tabla entera |
+| `tests/truth-blocks.test.js` | código | hecho | `truth-blocks.test.js` | V3.01 (función) · 18 bloques combinacionales con su tabla entera |
 | `tests/truth-table.test.js` | código | pendiente |  |  |
 | `tests/thumb.test.js` | código | pendiente |  |  |
 | `tests/transient.test.js` | código | pendiente |  |  |
@@ -962,7 +962,7 @@ Generado el 2026-10-31.
 | `tests/rows.test.js` | pendiente |  |  |
 | `tests/scope.test.js` | pendiente |  |  |
 | `tests/servo.test.js` | pendiente |  |  |
-| `tests/sequential.test.js` | hecho | `sequential.test.js` | V3.03 · 19 comprobaciones |
+| `tests/sequential.test.js` | hecho | `sequential.test.js` | V3.03 · 20 comprobaciones |
 | `tests/share-url.test.js` | pendiente |  |  |
 | `tests/shopping.test.js` | pendiente |  |  |
 | `tests/sim-store.test.js` | pendiente |  |  |
@@ -977,7 +977,7 @@ Generado el 2026-10-31.
 | `tests/table-to-board.test.js` | pendiente |  |  |
 | `tests/templates.test.js` | pendiente |  |  |
 | `tests/timing.test.js` | hecho | `timing.test.js` | V3.12 · diez ondas contra la teoría |
-| `tests/truth-blocks.test.js` | hecho | `truth-blocks.test.js` | V3.01 (función) · nueve bloques con su tabla |
+| `tests/truth-blocks.test.js` | hecho | `truth-blocks.test.js` | V3.01 (función) · 18 bloques con su tabla |
 | `tests/truth-table.test.js` | pendiente |  |  |
 | `tests/thumb.test.js` | pendiente |  |  |
 | `tests/transient.test.js` | pendiente |  |  |

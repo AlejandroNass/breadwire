@@ -9,12 +9,13 @@
    combinacionales**, que no se prueban con una tabla de dos entradas sino
    recorriendo su función entera:
 
-     · decodificadores — 74138 (3 a 8), 74139 (doble 2 a 4) y 7442
-       (BCD a decimal): una salida activa por código, y con el enable
-       apagado ninguna;
-     · multiplexores — 74151 (8 a 1), 74153 (doble 4 a 1) y 74157
-       (cuádruple 2 a 1): la salida es la entrada que dice la dirección,
-       con su complemento donde lo hay;
+     · decodificadores — 74138 (3 a 8), 74139 (doble 2 a 4), 7442
+       (BCD a decimal) y 74155 (doble 2 a 4 con el enable asimétrico):
+       una salida activa por código, y con el enable apagado ninguna;
+     · multiplexores — 74151 (8 a 1), 74153 (doble 4 a 1), 74352 (el
+       mismo con la salida negada) y 74157 (cuádruple 2 a 1): la salida
+       es la entrada que dice la dirección, con su complemento donde lo
+       hay;
      · el codificador de prioridad 74147: con varias teclas, gana la más
        alta, y sin ninguna no hay número;
      · la aritmética — 74283 (sumador de 4 bits) y 7485 (comparador de
@@ -172,6 +173,68 @@ async function test(name, fn) {
       const o = evalua(def, v);
       if (lee(def, o, '1Y') !== p1[a]) fallos.push(`dirección ${a}: 1Y = ${lee(def, o, '1Y')}`);
       if (lee(def, o, '2Y') !== p2[a]) fallos.push(`dirección ${a}: 2Y = ${lee(def, o, '2Y')}`);
+    }
+    assert.deepStrictEqual(fallos.slice(0, 5), [], fallos.slice(0, 5).join(' | '));
+  });
+
+  await test('74352: el 74153 con la salida negada', () => {
+    /* No es un 74153 con otro nombre: la hoja lo llama «doble 4 a 1 con
+       salidas negadas», así que con la misma entrada la salida es la
+       contraria, y apagado se va a **1**, no a 0. Compararlo con el 74153
+       patrón a patrón es lo que lo demuestra. */
+    const def = L['74352'];
+    const fallos = [];
+    for (let a = 0; a < 4; a++) {
+      const v = base(def);
+      pon(def, v, '1G', 0); pon(def, v, '2G', 0);
+      pon(def, v, 'A', a & 1); pon(def, v, 'B', (a >> 1) & 1);
+      const p1 = [1, 0, 0, 1], p2 = [0, 0, 1, 1];
+      for (let i = 0; i < 4; i++) {
+        pon(def, v, '1C' + i, p1[i]);
+        pon(def, v, '2C' + i, p2[i]);
+      }
+      const o = evalua(def, v);
+      const y1 = lee(def, o, '1Y'), y2 = lee(def, o, '2Y');
+      if (y1 !== 1 - p1[a]) fallos.push(`dirección ${a}: 1Y = ${y1}, tocaba ${1 - p1[a]}`);
+      if (y2 !== 1 - p2[a]) fallos.push(`dirección ${a}: 2Y = ${y2}, tocaba ${1 - p2[a]}`);
+      /* Apagado: la salida negada se queda a 1. */
+      const vd = Object.assign({}, v); pon(def, vd, '1G', 1);
+      if (lee(def, evalua(def, vd), '1Y') !== 1) fallos.push(`dirección ${a}: con 1G=1 la salida no se fue a 1`);
+    }
+    assert.deepStrictEqual(fallos.slice(0, 5), [], fallos.slice(0, 5).join(' | '));
+  });
+
+  await test('74155: dos decodificadores 2 a 4 con el enable asimétrico', () => {
+    /* El 74155 no es el 74139: cada mitad tiene **dos** habilitaciones y
+       no son iguales. La primera va con 1Ḡ a 0 y 1C a **1**; la segunda
+       con 2Ḡ a 0 y 2C̄ a **0**. Esa asimetría es la que se equivoca al
+       cablearlo, y es lo que se prueba aquí, mitad por mitad. */
+    const def = L['74155'];
+    const fallos = [];
+    const salidas = (o, pref) => [0, 1, 2, 3].map(i => lee(def, o, pref + i)).join('');
+    for (let a = 0; a < 4; a++) {
+      const v = base(def);
+      pon(def, v, 'A', a & 1); pon(def, v, 'B', (a >> 1) & 1);
+      pon(def, v, '1G', 0); pon(def, v, '1C', 1);
+      pon(def, v, '2G', 0); pon(def, v, '2C', 0);
+      const esperado = [0, 1, 2, 3].map(i => (i === a ? 0 : 1)).join('');
+      const o = evalua(def, v);
+      if (salidas(o, '1Y') !== esperado) fallos.push(`dirección ${a}: 1Y = ${salidas(o, '1Y')}, tocaba ${esperado}`);
+      if (salidas(o, '2Y') !== esperado) fallos.push(`dirección ${a}: 2Y = ${salidas(o, '2Y')}, tocaba ${esperado}`);
+
+      /* 1C a 0 apaga la primera y no toca la segunda. */
+      const v1 = Object.assign({}, v); pon(def, v1, '1C', 0);
+      const o1 = evalua(def, v1);
+      if (salidas(o1, '1Y') !== '1111') fallos.push(`dirección ${a}: con 1C=0 la primera no se apagó`);
+      if (salidas(o1, '2Y') !== esperado) fallos.push(`dirección ${a}: apagar 1C tocó la segunda mitad`);
+      /* 2C a 1 apaga la segunda. */
+      const v2 = Object.assign({}, v); pon(def, v2, '2C', 1);
+      const o2 = evalua(def, v2);
+      if (salidas(o2, '2Y') !== '1111') fallos.push(`dirección ${a}: con 2C=1 la segunda no se apagó`);
+      if (salidas(o2, '1Y') !== esperado) fallos.push(`dirección ${a}: apagar 2C tocó la primera mitad`);
+      /* Y el enable general de cada mitad también manda. */
+      const v3 = Object.assign({}, v); pon(def, v3, '1G', 1);
+      if (salidas(evalua(def, v3), '1Y') !== '1111') fallos.push(`dirección ${a}: con 1G=1 la primera no se apagó`);
     }
     assert.deepStrictEqual(fallos.slice(0, 5), [], fallos.slice(0, 5).join(' | '));
   });

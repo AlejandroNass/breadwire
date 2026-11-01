@@ -6,6 +6,15 @@ Fecha: **29 de octubre de 2026** · Versión **1.0.0-beta.5** · copia de trabaj
 
 > **30 oct**: el plan es ahora el **plan definitivo de verificación** (`planes/PLAN.md`, fases F0–F9, que WorkBuddy ejecuta solo). Los números de tarea antiguos que cita este documento (`PLAN 0.1`, `2.3`, `D-9`…) son del plan archivado en `docs/historia/PLAN-hasta-2026-10-30.md`; su equivalencia está en el registro del plan nuevo.
 
+> **1 nov · los tres últimos integrados que no probaba nadie: 74155, 74170 y 74352.** Ya no queda ninguno del catálogo sin
+> nombrar en una prueba. **74352** es el 74153 con la salida **negada** (y apagado se va a 1, no a 0), así que se compara
+> patrón a patrón contra lo que hace el 74153; **74155** no es el 74139: cada mitad tiene dos habilitaciones y **no son
+> iguales** —1Ḡ a 0 con 1C a **1**, y 2Ḡ a 0 con 2C̄ a **0**—, que es justo lo que se cablea mal; **74170** es un fichero de
+> cuatro palabras con dirección de escritura y de lectura separadas, y se comprueba que escribir en una no toca las otras y
+> que con GR̄ a 1 las salidas no conducen. Probado al revés las tres: sin negar el 352, con el 1C del 155 al revés y con la
+> dirección de lectura del 170 cambiada, las tres se ponen rojas. **110 de 119** con prueba de comportamiento; los **9** que
+> quedan sólo aparecen en la tabla de patas.
+>
 > **1 nov · cuatro registros que no probaba nadie: 74174, 74375, 74378 y 74379.** No son la misma pieza y por eso van juntos
 > en una prueba que los distingue: el **74174** es un registro de seis con **borrado asíncrono** (CLR a 0 borra sin reloj); el
 > **74375** es un **latch** —con G a 1 copia sin reloj, con G a 0 se queda— y sus dos grupos son independientes; el **74378**
