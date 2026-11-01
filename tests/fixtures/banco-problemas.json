@@ -1,0 +1,839 @@
+{
+ "nota": "Banco de 60 problemas de V5.14. Cada uno lleva sus datos, su respuesta calculada a mano y su fuente. La fuente va como `sin verificar` con motivo: en este equipo no hay extractor de PDF y no se inventa una cita.",
+ "problemas": [
+  {
+   "familia": "divisor",
+   "datos": {
+    "vs": 9,
+    "r1": 1000,
+    "r2": 2000
+   },
+   "esperado": 6.0,
+   "unidad": "V",
+   "id": "CC-01",
+   "bloque": "cc",
+   "fuente": "sin verificar",
+   "motivo": "no hay extractor de PDF en este equipo: los datos son propios y la respuesta se comprueba con la cuenta escrita al lado y con el motor"
+  },
+  {
+   "familia": "divisor",
+   "datos": {
+    "vs": 12,
+    "r1": 2200,
+    "r2": 3300
+   },
+   "esperado": 7.2,
+   "unidad": "V",
+   "id": "CC-02",
+   "bloque": "cc",
+   "fuente": "sin verificar",
+   "motivo": "no hay extractor de PDF en este equipo: los datos son propios y la respuesta se comprueba con la cuenta escrita al lado y con el motor"
+  },
+  {
+   "familia": "divisor",
+   "datos": {
+    "vs": 5,
+    "r1": 470,
+    "r2": 1000
+   },
+   "esperado": 3.401360544217687,
+   "unidad": "V",
+   "id": "CC-03",
+   "bloque": "cc",
+   "fuente": "sin verificar",
+   "motivo": "no hay extractor de PDF en este equipo: los datos son propios y la respuesta se comprueba con la cuenta escrita al lado y con el motor"
+  },
+  {
+   "familia": "divisor",
+   "datos": {
+    "vs": 24,
+    "r1": 10000,
+    "r2": 4700
+   },
+   "esperado": 7.673469387755102,
+   "unidad": "V",
+   "id": "CC-04",
+   "bloque": "cc",
+   "fuente": "sin verificar",
+   "motivo": "no hay extractor de PDF en este equipo: los datos son propios y la respuesta se comprueba con la cuenta escrita al lado y con el motor"
+  },
+  {
+   "familia": "paralelo",
+   "datos": {
+    "vs": 9,
+    "r1": 1000,
+    "r2": 1000
+   },
+   "esperado": 0.018000000000000002,
+   "unidad": "A",
+   "id": "CC-05",
+   "bloque": "cc",
+   "fuente": "sin verificar",
+   "motivo": "no hay extractor de PDF en este equipo: los datos son propios y la respuesta se comprueba con la cuenta escrita al lado y con el motor"
+  },
+  {
+   "familia": "paralelo",
+   "datos": {
+    "vs": 12,
+    "r1": 470,
+    "r2": 220
+   },
+   "esperado": 0.08007736943907157,
+   "unidad": "A",
+   "id": "CC-06",
+   "bloque": "cc",
+   "fuente": "sin verificar",
+   "motivo": "no hay extractor de PDF en este equipo: los datos son propios y la respuesta se comprueba con la cuenta escrita al lado y con el motor"
+  },
+  {
+   "familia": "paralelo",
+   "datos": {
+    "vs": 5,
+    "r1": 100,
+    "r2": 330
+   },
+   "esperado": 0.06515151515151515,
+   "unidad": "A",
+   "id": "CC-07",
+   "bloque": "cc",
+   "fuente": "sin verificar",
+   "motivo": "no hay extractor de PDF en este equipo: los datos son propios y la respuesta se comprueba con la cuenta escrita al lado y con el motor"
+  },
+  {
+   "familia": "escalera",
+   "datos": {
+    "vs": 10,
+    "r1": 1000,
+    "r2": 2000,
+    "r3": 2000
+   },
+   "esperado": 5.0,
+   "unidad": "V",
+   "id": "CC-08",
+   "bloque": "cc",
+   "fuente": "sin verificar",
+   "motivo": "no hay extractor de PDF en este equipo: los datos son propios y la respuesta se comprueba con la cuenta escrita al lado y con el motor"
+  },
+  {
+   "familia": "escalera",
+   "datos": {
+    "vs": 12,
+    "r1": 1500,
+    "r2": 3000,
+    "r3": 6000
+   },
+   "esperado": 6.857142857142857,
+   "unidad": "V",
+   "id": "CC-09",
+   "bloque": "cc",
+   "fuente": "sin verificar",
+   "motivo": "no hay extractor de PDF en este equipo: los datos son propios y la respuesta se comprueba con la cuenta escrita al lado y con el motor"
+  },
+  {
+   "familia": "escalera",
+   "datos": {
+    "vs": 9,
+    "r1": 220,
+    "r2": 470,
+    "r3": 470
+   },
+   "esperado": 4.648351648351649,
+   "unidad": "V",
+   "id": "CC-10",
+   "bloque": "cc",
+   "fuente": "sin verificar",
+   "motivo": "no hay extractor de PDF en este equipo: los datos son propios y la respuesta se comprueba con la cuenta escrita al lado y con el motor"
+  },
+  {
+   "familia": "fuenteCorriente",
+   "datos": {
+    "is": 0.01,
+    "r1": 1000,
+    "r2": 1000
+   },
+   "esperado": 5.0,
+   "unidad": "V",
+   "id": "CC-11",
+   "bloque": "cc",
+   "fuente": "sin verificar",
+   "motivo": "no hay extractor de PDF en este equipo: los datos son propios y la respuesta se comprueba con la cuenta escrita al lado y con el motor"
+  },
+  {
+   "familia": "fuenteCorriente",
+   "datos": {
+    "is": 0.005,
+    "r1": 2200,
+    "r2": 3300
+   },
+   "esperado": 6.6000000000000005,
+   "unidad": "V",
+   "id": "CC-12",
+   "bloque": "cc",
+   "fuente": "sin verificar",
+   "motivo": "no hay extractor de PDF en este equipo: los datos son propios y la respuesta se comprueba con la cuenta escrita al lado y con el motor"
+  },
+  {
+   "familia": "fuenteCorriente",
+   "datos": {
+    "is": 0.02,
+    "r1": 470,
+    "r2": 1000
+   },
+   "esperado": 6.394557823129252,
+   "unidad": "V",
+   "id": "CC-13",
+   "bloque": "cc",
+   "fuente": "sin verificar",
+   "motivo": "no hay extractor de PDF en este equipo: los datos son propios y la respuesta se comprueba con la cuenta escrita al lado y con el motor"
+  },
+  {
+   "familia": "thevenin",
+   "datos": {
+    "vs": 9,
+    "r1": 1000,
+    "r2": 2000
+   },
+   "esperado": 6.0,
+   "unidad": "V",
+   "id": "CC-14",
+   "bloque": "cc",
+   "fuente": "sin verificar",
+   "motivo": "no hay extractor de PDF en este equipo: los datos son propios y la respuesta se comprueba con la cuenta escrita al lado y con el motor"
+  },
+  {
+   "familia": "thevenin",
+   "datos": {
+    "vs": 12,
+    "r1": 470,
+    "r2": 470
+   },
+   "esperado": 6.0,
+   "unidad": "V",
+   "id": "CC-15",
+   "bloque": "cc",
+   "fuente": "sin verificar",
+   "motivo": "no hay extractor de PDF en este equipo: los datos son propios y la respuesta se comprueba con la cuenta escrita al lado y con el motor"
+  },
+  {
+   "familia": "thevenin",
+   "datos": {
+    "vs": 5,
+    "r1": 10000,
+    "r2": 3300
+   },
+   "esperado": 1.2406015037593985,
+   "unidad": "V",
+   "id": "CC-16",
+   "bloque": "cc",
+   "fuente": "sin verificar",
+   "motivo": "no hay extractor de PDF en este equipo: los datos son propios y la respuesta se comprueba con la cuenta escrita al lado y con el motor"
+  },
+  {
+   "familia": "maximaTransferencia",
+   "datos": {
+    "vs": 9,
+    "r1": 1000,
+    "r2": 2000
+   },
+   "esperado": 0.013500000000000002,
+   "unidad": "W",
+   "id": "CC-17",
+   "bloque": "cc",
+   "fuente": "sin verificar",
+   "motivo": "no hay extractor de PDF en este equipo: los datos son propios y la respuesta se comprueba con la cuenta escrita al lado y con el motor"
+  },
+  {
+   "familia": "maximaTransferencia",
+   "datos": {
+    "vs": 12,
+    "r1": 470,
+    "r2": 470
+   },
+   "esperado": 0.03829787234042553,
+   "unidad": "W",
+   "id": "CC-18",
+   "bloque": "cc",
+   "fuente": "sin verificar",
+   "motivo": "no hay extractor de PDF en este equipo: los datos son propios y la respuesta se comprueba con la cuenta escrita al lado y con el motor"
+  },
+  {
+   "familia": "superposicion",
+   "datos": {
+    "v1": 9,
+    "v2": 3,
+    "r1": 1000,
+    "r2": 1000
+   },
+   "esperado": 6.0,
+   "unidad": "V",
+   "id": "CC-19",
+   "bloque": "cc",
+   "fuente": "sin verificar",
+   "motivo": "no hay extractor de PDF en este equipo: los datos son propios y la respuesta se comprueba con la cuenta escrita al lado y con el motor"
+  },
+  {
+   "familia": "superposicion",
+   "datos": {
+    "v1": 10,
+    "v2": 5,
+    "r1": 2000,
+    "r2": 2000
+   },
+   "esperado": 7.5,
+   "unidad": "V",
+   "id": "CC-20",
+   "bloque": "cc",
+   "fuente": "sin verificar",
+   "motivo": "no hay extractor de PDF en este equipo: los datos son propios y la respuesta se comprueba con la cuenta escrita al lado y con el motor"
+  },
+  {
+   "familia": "impedanciaL",
+   "datos": {
+    "r": 100,
+    "l": 0.01,
+    "f": 1000
+   },
+   "esperado": 118.10098120013967,
+   "unidad": "Ω",
+   "id": "CA-01",
+   "bloque": "ca",
+   "fuente": "sin verificar",
+   "motivo": "no hay extractor de PDF en este equipo: los datos son propios y la respuesta se comprueba con la cuenta escrita al lado y con el motor"
+  },
+  {
+   "familia": "impedanciaL",
+   "datos": {
+    "r": 220,
+    "l": 0.05,
+    "f": 60
+   },
+   "esperado": 220.8060365081517,
+   "unidad": "Ω",
+   "id": "CA-02",
+   "bloque": "ca",
+   "fuente": "sin verificar",
+   "motivo": "no hay extractor de PDF en este equipo: los datos son propios y la respuesta se comprueba con la cuenta escrita al lado y con el motor"
+  },
+  {
+   "familia": "impedanciaL",
+   "datos": {
+    "r": 47,
+    "l": 0.001,
+    "f": 10000
+   },
+   "esperado": 78.46554505281756,
+   "unidad": "Ω",
+   "id": "CA-03",
+   "bloque": "ca",
+   "fuente": "sin verificar",
+   "motivo": "no hay extractor de PDF en este equipo: los datos son propios y la respuesta se comprueba con la cuenta escrita al lado y con el motor"
+  },
+  {
+   "familia": "impedanciaC",
+   "datos": {
+    "r": 100,
+    "c": 1e-06,
+    "f": 1000
+   },
+   "esperado": 187.96354942005232,
+   "unidad": "Ω",
+   "id": "CA-04",
+   "bloque": "ca",
+   "fuente": "sin verificar",
+   "motivo": "no hay extractor de PDF en este equipo: los datos son propios y la respuesta se comprueba con la cuenta escrita al lado y con el motor"
+  },
+  {
+   "familia": "impedanciaC",
+   "datos": {
+    "r": 220,
+    "c": 4.7e-06,
+    "f": 60
+   },
+   "esperado": 605.742450372762,
+   "unidad": "Ω",
+   "id": "CA-05",
+   "bloque": "ca",
+   "fuente": "sin verificar",
+   "motivo": "no hay extractor de PDF en este equipo: los datos son propios y la respuesta se comprueba con la cuenta escrita al lado y con el motor"
+  },
+  {
+   "familia": "impedanciaC",
+   "datos": {
+    "r": 47,
+    "c": 1e-09,
+    "f": 10000
+   },
+   "esperado": 15915.56370681995,
+   "unidad": "Ω",
+   "id": "CA-06",
+   "bloque": "ca",
+   "fuente": "sin verificar",
+   "motivo": "no hay extractor de PDF en este equipo: los datos son propios y la respuesta se comprueba con la cuenta escrita al lado y con el motor"
+  },
+  {
+   "familia": "divisorCA",
+   "datos": {
+    "vs": 10,
+    "r": 1000,
+    "c": 1e-06,
+    "f": 60
+   },
+   "esperado": 9.35715220278705,
+   "unidad": "V",
+   "id": "CA-07",
+   "bloque": "ca",
+   "fuente": "sin verificar",
+   "motivo": "no hay extractor de PDF en este equipo: los datos son propios y la respuesta se comprueba con la cuenta escrita al lado y con el motor"
+  },
+  {
+   "familia": "divisorCA",
+   "datos": {
+    "vs": 5,
+    "r": 2200,
+    "c": 1e-07,
+    "f": 1000
+   },
+   "esperado": 2.9306715443791655,
+   "unidad": "V",
+   "id": "CA-08",
+   "bloque": "ca",
+   "fuente": "sin verificar",
+   "motivo": "no hay extractor de PDF en este equipo: los datos son propios y la respuesta se comprueba con la cuenta escrita al lado y con el motor"
+  },
+  {
+   "familia": "divisorCA",
+   "datos": {
+    "vs": 12,
+    "r": 470,
+    "c": 1e-05,
+    "f": 50
+   },
+   "esperado": 6.729058889076875,
+   "unidad": "V",
+   "id": "CA-09",
+   "bloque": "ca",
+   "fuente": "sin verificar",
+   "motivo": "no hay extractor de PDF en este equipo: los datos son propios y la respuesta se comprueba con la cuenta escrita al lado y con el motor"
+  },
+  {
+   "familia": "resonancia",
+   "datos": {
+    "l": 0.01,
+    "c": 1e-06
+   },
+   "esperado": 1591.5494309189535,
+   "unidad": "Hz",
+   "id": "CA-10",
+   "bloque": "ca",
+   "fuente": "sin verificar",
+   "motivo": "no hay extractor de PDF en este equipo: los datos son propios y la respuesta se comprueba con la cuenta escrita al lado y con el motor"
+  },
+  {
+   "familia": "resonancia",
+   "datos": {
+    "l": 0.1,
+    "c": 1e-07
+   },
+   "esperado": 1591.5494309189535,
+   "unidad": "Hz",
+   "id": "CA-11",
+   "bloque": "ca",
+   "fuente": "sin verificar",
+   "motivo": "no hay extractor de PDF en este equipo: los datos son propios y la respuesta se comprueba con la cuenta escrita al lado y con el motor"
+  },
+  {
+   "familia": "resonancia",
+   "datos": {
+    "l": 0.001,
+    "c": 1e-09
+   },
+   "esperado": 159154.94309189531,
+   "unidad": "Hz",
+   "id": "CA-12",
+   "bloque": "ca",
+   "fuente": "sin verificar",
+   "motivo": "no hay extractor de PDF en este equipo: los datos son propios y la respuesta se comprueba con la cuenta escrita al lado y con el motor"
+  },
+  {
+   "familia": "factorPotencia",
+   "datos": {
+    "r": 10,
+    "l": 0.05,
+    "f": 60
+   },
+   "esperado": 0.4686497918574229,
+   "unidad": "",
+   "id": "CA-13",
+   "bloque": "ca",
+   "fuente": "sin verificar",
+   "motivo": "no hay extractor de PDF en este equipo: los datos son propios y la respuesta se comprueba con la cuenta escrita al lado y con el motor"
+  },
+  {
+   "familia": "factorPotencia",
+   "datos": {
+    "r": 100,
+    "l": 0.5,
+    "f": 50
+   },
+   "esperado": 0.5370292721463151,
+   "unidad": "",
+   "id": "CA-14",
+   "bloque": "ca",
+   "fuente": "sin verificar",
+   "motivo": "no hay extractor de PDF en este equipo: los datos son propios y la respuesta se comprueba con la cuenta escrita al lado y con el motor"
+  },
+  {
+   "familia": "factorPotencia",
+   "datos": {
+    "r": 5,
+    "l": 0.01,
+    "f": 1000
+   },
+   "esperado": 0.07932669684365855,
+   "unidad": "",
+   "id": "CA-15",
+   "bloque": "ca",
+   "fuente": "sin verificar",
+   "motivo": "no hay extractor de PDF en este equipo: los datos son propios y la respuesta se comprueba con la cuenta escrita al lado y con el motor"
+  },
+  {
+   "familia": "corteRC",
+   "datos": {
+    "r": 1000,
+    "c": 1e-06
+   },
+   "esperado": 159.15494309189535,
+   "unidad": "Hz",
+   "id": "CA-16",
+   "bloque": "ca",
+   "fuente": "sin verificar",
+   "motivo": "no hay extractor de PDF en este equipo: los datos son propios y la respuesta se comprueba con la cuenta escrita al lado y con el motor"
+  },
+  {
+   "familia": "corteRC",
+   "datos": {
+    "r": 2200,
+    "c": 1e-07
+   },
+   "esperado": 723.4315595086151,
+   "unidad": "Hz",
+   "id": "CA-17",
+   "bloque": "ca",
+   "fuente": "sin verificar",
+   "motivo": "no hay extractor de PDF en este equipo: los datos son propios y la respuesta se comprueba con la cuenta escrita al lado y con el motor"
+  },
+  {
+   "familia": "corteRC",
+   "datos": {
+    "r": 470,
+    "c": 1e-05
+   },
+   "esperado": 33.862753849339434,
+   "unidad": "Hz",
+   "id": "CA-18",
+   "bloque": "ca",
+   "fuente": "sin verificar",
+   "motivo": "no hay extractor de PDF en este equipo: los datos son propios y la respuesta se comprueba con la cuenta escrita al lado y con el motor"
+  },
+  {
+   "familia": "factorQ",
+   "datos": {
+    "r": 20,
+    "l": 0.01,
+    "c": 1e-06
+   },
+   "esperado": 5.0,
+   "unidad": "",
+   "id": "CA-19",
+   "bloque": "ca",
+   "fuente": "sin verificar",
+   "motivo": "no hay extractor de PDF en este equipo: los datos son propios y la respuesta se comprueba con la cuenta escrita al lado y con el motor"
+  },
+  {
+   "familia": "factorQ",
+   "datos": {
+    "r": 10,
+    "l": 0.1,
+    "c": 1e-07
+   },
+   "esperado": 100.0,
+   "unidad": "",
+   "id": "CA-20",
+   "bloque": "ca",
+   "fuente": "sin verificar",
+   "motivo": "no hay extractor de PDF en este equipo: los datos son propios y la respuesta se comprueba con la cuenta escrita al lado y con el motor"
+  },
+  {
+   "familia": "factorQ",
+   "datos": {
+    "r": 50,
+    "l": 0.001,
+    "c": 1e-09
+   },
+   "esperado": 19.999999999999996,
+   "unidad": "",
+   "id": "CA-21",
+   "bloque": "ca",
+   "fuente": "sin verificar",
+   "motivo": "no hay extractor de PDF en este equipo: los datos son propios y la respuesta se comprueba con la cuenta escrita al lado y con el motor"
+  },
+  {
+   "familia": "corrienteCA",
+   "datos": {
+    "vs": 10,
+    "r": 100,
+    "l": 0.01,
+    "f": 1000
+   },
+   "esperado": 0.08467330159648304,
+   "unidad": "A",
+   "id": "CA-22",
+   "bloque": "ca",
+   "fuente": "sin verificar",
+   "motivo": "no hay extractor de PDF en este equipo: los datos son propios y la respuesta se comprueba con la cuenta escrita al lado y con el motor"
+  },
+  {
+   "familia": "corrienteCA",
+   "datos": {
+    "vs": 5,
+    "r": 220,
+    "l": 0.05,
+    "f": 60
+   },
+   "esperado": 0.02264430845764224,
+   "unidad": "A",
+   "id": "CA-23",
+   "bloque": "ca",
+   "fuente": "sin verificar",
+   "motivo": "no hay extractor de PDF en este equipo: los datos son propios y la respuesta se comprueba con la cuenta escrita al lado y con el motor"
+  },
+  {
+   "familia": "potenciaMedia",
+   "datos": {
+    "v": 220,
+    "r": 100
+   },
+   "esperado": 484.0,
+   "unidad": "W",
+   "id": "CA-24",
+   "bloque": "ca",
+   "fuente": "sin verificar",
+   "motivo": "no hay extractor de PDF en este equipo: los datos son propios y la respuesta se comprueba con la cuenta escrita al lado y con el motor"
+  },
+  {
+   "familia": "potenciaMedia",
+   "datos": {
+    "v": 120,
+    "r": 50
+   },
+   "esperado": 288.0,
+   "unidad": "W",
+   "id": "CA-25",
+   "bloque": "ca",
+   "fuente": "sin verificar",
+   "motivo": "no hay extractor de PDF en este equipo: los datos son propios y la respuesta se comprueba con la cuenta escrita al lado y con el motor"
+  },
+  {
+   "familia": "estrella",
+   "datos": {
+    "vf": 220,
+    "z": 10
+   },
+   "esperado": 22.0,
+   "unidad": "A",
+   "id": "TF-01",
+   "bloque": "tf",
+   "fuente": "sin verificar",
+   "motivo": "no hay extractor de PDF en este equipo: los datos son propios y la respuesta se comprueba con la cuenta escrita al lado y con el motor"
+  },
+  {
+   "familia": "estrella",
+   "datos": {
+    "vf": 380,
+    "z": 20
+   },
+   "esperado": 19.0,
+   "unidad": "A",
+   "id": "TF-02",
+   "bloque": "tf",
+   "fuente": "sin verificar",
+   "motivo": "no hay extractor de PDF en este equipo: los datos son propios y la respuesta se comprueba con la cuenta escrita al lado y con el motor"
+  },
+  {
+   "familia": "estrella",
+   "datos": {
+    "vf": 127,
+    "z": 5
+   },
+   "esperado": 25.4,
+   "unidad": "A",
+   "id": "TF-03",
+   "bloque": "tf",
+   "fuente": "sin verificar",
+   "motivo": "no hay extractor de PDF en este equipo: los datos son propios y la respuesta se comprueba con la cuenta escrita al lado y con el motor"
+  },
+  {
+   "familia": "estrella",
+   "datos": {
+    "vf": 220,
+    "z": 44
+   },
+   "esperado": 5.0,
+   "unidad": "A",
+   "id": "TF-04",
+   "bloque": "tf",
+   "fuente": "sin verificar",
+   "motivo": "no hay extractor de PDF en este equipo: los datos son propios y la respuesta se comprueba con la cuenta escrita al lado y con el motor"
+  },
+  {
+   "familia": "triangulo",
+   "datos": {
+    "vl": 380,
+    "z": 30
+   },
+   "esperado": 21.939310229205777,
+   "unidad": "A",
+   "id": "TF-05",
+   "bloque": "tf",
+   "fuente": "sin verificar",
+   "motivo": "no hay extractor de PDF en este equipo: los datos son propios y la respuesta se comprueba con la cuenta escrita al lado y con el motor"
+  },
+  {
+   "familia": "triangulo",
+   "datos": {
+    "vl": 220,
+    "z": 10
+   },
+   "esperado": 38.1051177665153,
+   "unidad": "A",
+   "id": "TF-06",
+   "bloque": "tf",
+   "fuente": "sin verificar",
+   "motivo": "no hay extractor de PDF en este equipo: los datos son propios y la respuesta se comprueba con la cuenta escrita al lado y con el motor"
+  },
+  {
+   "familia": "triangulo",
+   "datos": {
+    "vl": 400,
+    "z": 50
+   },
+   "esperado": 13.856406460551018,
+   "unidad": "A",
+   "id": "TF-07",
+   "bloque": "tf",
+   "fuente": "sin verificar",
+   "motivo": "no hay extractor de PDF en este equipo: los datos son propios y la respuesta se comprueba con la cuenta escrita al lado y con el motor"
+  },
+  {
+   "familia": "potenciaTrifasica",
+   "datos": {
+    "vf": 220,
+    "z": 10
+   },
+   "esperado": 14520.0,
+   "unidad": "VA",
+   "id": "TF-08",
+   "bloque": "tf",
+   "fuente": "sin verificar",
+   "motivo": "no hay extractor de PDF en este equipo: los datos son propios y la respuesta se comprueba con la cuenta escrita al lado y con el motor"
+  },
+  {
+   "familia": "potenciaTrifasica",
+   "datos": {
+    "vf": 380,
+    "z": 20
+   },
+   "esperado": 21660.0,
+   "unidad": "VA",
+   "id": "TF-09",
+   "bloque": "tf",
+   "fuente": "sin verificar",
+   "motivo": "no hay extractor de PDF en este equipo: los datos son propios y la respuesta se comprueba con la cuenta escrita al lado y con el motor"
+  },
+  {
+   "familia": "potenciaTrifasica",
+   "datos": {
+    "vf": 127,
+    "z": 4
+   },
+   "esperado": 12096.75,
+   "unidad": "VA",
+   "id": "TF-10",
+   "bloque": "tf",
+   "fuente": "sin verificar",
+   "motivo": "no hay extractor de PDF en este equipo: los datos son propios y la respuesta se comprueba con la cuenta escrita al lado y con el motor"
+  },
+  {
+   "familia": "mutua",
+   "datos": {
+    "l1": 0.01,
+    "l2": 0.04,
+    "k": 0.5
+   },
+   "esperado": 0.01,
+   "unidad": "H",
+   "id": "AC-01",
+   "bloque": "ac",
+   "fuente": "sin verificar",
+   "motivo": "no hay extractor de PDF en este equipo: los datos son propios y la respuesta se comprueba con la cuenta escrita al lado y con el motor"
+  },
+  {
+   "familia": "mutua",
+   "datos": {
+    "l1": 0.1,
+    "l2": 0.1,
+    "k": 0.9
+   },
+   "esperado": 0.09000000000000001,
+   "unidad": "H",
+   "id": "AC-02",
+   "bloque": "ac",
+   "fuente": "sin verificar",
+   "motivo": "no hay extractor de PDF en este equipo: los datos son propios y la respuesta se comprueba con la cuenta escrita al lado y con el motor"
+  },
+  {
+   "familia": "serieAditiva",
+   "datos": {
+    "l1": 0.01,
+    "l2": 0.04,
+    "k": 0.5
+   },
+   "esperado": 0.07,
+   "unidad": "H",
+   "id": "AC-03",
+   "bloque": "ac",
+   "fuente": "sin verificar",
+   "motivo": "no hay extractor de PDF en este equipo: los datos son propios y la respuesta se comprueba con la cuenta escrita al lado y con el motor"
+  },
+  {
+   "familia": "serieAditiva",
+   "datos": {
+    "l1": 0.1,
+    "l2": 0.1,
+    "k": 1.0
+   },
+   "esperado": 0.4,
+   "unidad": "H",
+   "id": "AC-04",
+   "bloque": "ac",
+   "fuente": "sin verificar",
+   "motivo": "no hay extractor de PDF en este equipo: los datos son propios y la respuesta se comprueba con la cuenta escrita al lado y con el motor"
+  },
+  {
+   "familia": "reflejada",
+   "datos": {
+    "r": 50,
+    "l1": 0.1,
+    "l2": 0.1,
+    "k": 1.0,
+    "f": 1000
+   },
+   "esperado": 49.842433607516455,
+   "unidad": "Ω",
+   "id": "AC-05",
+   "bloque": "ac",
+   "fuente": "sin verificar",
+   "motivo": "no hay extractor de PDF en este equipo: los datos son propios y la respuesta se comprueba con la cuenta escrita al lado y con el motor"
+  }
+ ]
+}

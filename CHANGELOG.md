@@ -20,6 +20,15 @@ roto— está en **`planes/ESTADO.md`**; cómo funciona por dentro, en
   `circuitos-acoplamiento.test.js`, **16 comprobaciones** —M = k·√(L1·L2), el
   convenio de puntos, el término cruzado en la matriz y la pareja borrada que no
   rompe el fichero—.
+- **V5.14 · el banco de 60 problemas, con cuatro montajes míos corregidos.**
+  `tests/fixtures/banco-problemas.json` y `tests/circuitos-libro.test.js`,
+  **60/60 en verde**: 20 de continua, 25 de alterna, 10 trifásicos y 5 de
+  acoplamiento, cada uno con su respuesta calculada a mano (en Python, para que
+  sea una implementación distinta) y comprobada contra el motor al montarlo. La
+  **fuente va `sin verificar` con motivo en los 60** —no hay extractor de PDF y
+  no se inventa una cita—, y el test falla si falta el motivo. Los cuatro
+  montajes mal: fuentes en paralelo en la superposición, el desfase del inductor
+  en la resonancia, el fp de la resistencia y un secundario cortocircuitado.
 - **V5.13 · los ocho filtros, con el corte buscado y comprobado.**
   `js/circuitos/laplace.js` gana ocho plantillas y `tests/bode.test.js` sube a
   **14 comprobaciones**: el corte de −3 dB se busca numéricamente y se compara

@@ -10,11 +10,11 @@ Generado el 2026-11-01.
 
 | Inventario | Unidades | Implementado por |
 | --- | --- | --- |
-| I-1 Ficheros | 870 | `cover-report` + `cover-files` |
-| I-2 Controles | 323 | `cover-ui` (hoy: sólo HTML) |
+| I-1 Ficheros | 872 | `cover-report` + `cover-files` |
+| I-2 Controles | 324 | `cover-ui` (hoy: sólo HTML) |
 | I-3 Piezas | 129 | `cover-parts` |
 | I-4 Plantillas | 4 | `cover-report` |
-| I-5 Suites | 142 | `cover-report` |
+| I-5 Suites | 143 | `cover-report` |
 | I-6 Sondas | 117 | `cover-report` |
 | I-7 Cadenas | — | `cover-strings` (sin escribir) |
 
@@ -548,6 +548,7 @@ Generado el 2026-11-01.
 | `tests/chip-595.test.js` | código | pendiente |  |  |
 | `tests/chip-symbols.test.js` | código | pendiente |  |  |
 | `tests/circuitos-acoplamiento.test.js` | código | pendiente |  |  |
+| `tests/circuitos-libro.test.js` | código | pendiente |  |  |
 | `tests/circuitos-store.test.js` | código | pendiente |  |  |
 | `tests/circuitos.test.js` | código | pendiente |  |  |
 | `tests/classpack.test.js` | código | pendiente |  |  |
@@ -575,6 +576,7 @@ Generado el 2026-11-01.
 | `tests/erc-golden.test.js` | código | pendiente |  |  |
 | `tests/estado.test.js` | código | pendiente |  |  |
 | `tests/export.test.js` | código | pendiente |  |  |
+| `tests/fixtures/banco-problemas.json` | dato | pendiente |  |  |
 | `tests/fixtures/density-baseline-v9.json` | dato | pendiente |  |  |
 | `tests/fixtures/hojas/1n4007.json` | dato | pendiente |  |  |
 | `tests/fixtures/hojas/1n4148.json` | dato | pendiente |  |  |
@@ -929,6 +931,7 @@ Generado el 2026-11-01.
 | `tests/chip-595.test.js` | pendiente |  |  |
 | `tests/chip-symbols.test.js` | pendiente |  |  |
 | `tests/circuitos-acoplamiento.test.js` | pendiente |  |  |
+| `tests/circuitos-libro.test.js` | pendiente |  |  |
 | `tests/circuitos-store.test.js` | pendiente |  |  |
 | `tests/circuitos.test.js` | pendiente |  |  |
 | `tests/classpack.test.js` | pendiente |  |  |
@@ -2481,7 +2484,7 @@ Cada fila es una cadena que se ve; las columnas dicen qué le falta.
 | home.html | Diseña, simula y monta circuitos en el navegador. | sí | sí | sí | sí |
 | home.html | Cuatro entornos en una sola web para el esquema, la lógica digital, la simulación y el análisis en alterna. | sí | sí | sí | sí |
 | home.html | Probar con un ejemplo | sí | sí | sí | sí |
-| home.html | f = 1/2πRC | **no** | **no** | — | sí |
+| home.html | V = I·R | **no** | **no** | — | sí |
 | home.html | AI | **no** | **no** | — | sí |
 | home.html | Traductor | sí | sí | sí | sí |
 | home.html | Digital | sí | sí | **no** | sí |

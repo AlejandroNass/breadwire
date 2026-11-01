@@ -142,6 +142,7 @@ const SUITES = [
   { file: 'teoremas.test.js' },
   { file: 'potencia.test.js' },
   { file: 'bode.test.js' },
+  { file: 'circuitos-libro.test.js' },
   { file: 'circuitos-store.test.js' },
   { file: 'digital-history.test.js' },
   { file: 'mcu-placas.test.js' },
