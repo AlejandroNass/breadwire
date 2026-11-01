@@ -55,6 +55,7 @@ al commitear. Si un fichero está aquí, el otro no lo edita.
 | Fichero(s) | De quién | Para qué | Desde |
 | --- | --- | --- | --- |
 | `home.html`, `login.html`, `css/home.css`, `css/login.css`, `css/theme.css`, `js/home-hero.js`, `js/home-bg.js`, `js/theme.js`, `js/templates.js`, `img/home/digital-3d.jpg` y su bloque de claves en `js/i18n*.js` | CC | La portada y la puerta nuevas (`PLAN.md` 0.3) | 28 oct |
+| `js/circuitos/analysis.js`, `js/circuitos/app.js`, `js/circuitos/store.js`, `js/ask.js` | CC | Sin commitear desde el 30–31 oct (medido el 1 nov: mtime 30 18:39, 31 09:32, 30 18:43, 31 13:53) | 30 oct |
 
 > **31 oct · lo que pasó con V2.09, para que no se repita.** Dos manos
 > empezaron el diferencial a la vez: una escribió `tools/diff-translator.cjs`
@@ -201,6 +202,12 @@ portada, que es de CC).
   editó, y la fila de §3 se quedó vieja. Si CC está con él ahora: el bloque
   va del final hacia arriba y se puede quitar o mover sin leer nada más.
   Aviso, no excusa: la próxima vez se apunta en §3 *antes*.
+- **1 nov · WB · V5.04 queda bloqueada por §3, y se dice en vez de pisar.** La tarea pide los elementos que faltan en el motor
+  de Análisis (fuentes controladas, operacional ideal, trifásica, cuadripolo) y todos viven en `js/circuitos/analysis.js`, que
+  está **modificado sin commitear** por la otra mano. Lo mismo V5.19 y V5.20 (`app.js`). No se ha tocado ni una línea: mezclar mi
+  cambio con el suyo en el mismo diff es exactamente lo que pasó con V1.19, V1.20, V1.21 y V2.09. **Cuando esos ficheros estén
+  commiteados, V5.04 se puede empezar por las fuentes controladas** (VCVS, VCCS, CCVS, CCCS), que son las cuatro que se
+  estampan en el mismo sitio de la matriz y se prueban con un caso cada una.
 - **31 oct · V1.23 tocó `js/i18n.js`.** Sólo el **motor de patrones**
   (`patternsFor` y `matchIn`): un pre-filtro por ancla antes de cada
   expresión regular, que es lo que hacía lento el arranque (el 25 % de las
