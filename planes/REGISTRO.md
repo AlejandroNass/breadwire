@@ -10,12 +10,12 @@ Generado el 2026-10-31.
 
 | Inventario | Unidades | Implementado por |
 | --- | --- | --- |
-| I-1 Ficheros | 821 | `cover-report` + `cover-files` |
+| I-1 Ficheros | 822 | `cover-report` + `cover-files` |
 | I-2 Controles | 314 | `cover-ui` (hoy: sólo HTML) |
 | I-3 Piezas | 129 | `cover-parts` |
 | I-4 Plantillas | 4 | `cover-report` |
 | I-5 Suites | 123 | `cover-report` |
-| I-6 Sondas | 109 | `cover-report` |
+| I-6 Sondas | 110 | `cover-report` |
 | I-7 Cadenas | — | `cover-strings` (sin escribir) |
 
 ## I-1 · Ficheros
@@ -791,6 +791,7 @@ Generado el 2026-10-31.
 | `tools/t-mount-2d.cjs` | código | pendiente |  |  |
 | `tools/t-mount-3d.cjs` | código | pendiente |  |  |
 | `tools/t-mute-parts.cjs` | código | pendiente |  |  |
+| `tools/t-perf.cjs` | código | pendiente |  |  |
 | `tools/t-netview.cjs` | código | pendiente |  |  |
 | `tools/t-note.cjs` | código | pendiente |  |  |
 | `tools/t-pla.cjs` | código | pendiente |  |  |
@@ -1056,6 +1057,7 @@ Generado el 2026-10-31.
 | `tools/t-mount-2d.cjs` | pendiente |  |  |
 | `tools/t-mount-3d.cjs` | pendiente |  |  |
 | `tools/t-mute-parts.cjs` | pendiente |  |  |
+| `tools/t-perf.cjs` | pendiente |  |  |
 | `tools/t-netview.cjs` | pendiente |  |  |
 | `tools/t-note.cjs` | pendiente |  |  |
 | `tools/t-pla.cjs` | pendiente |  |  |
@@ -1200,14 +1202,14 @@ está verificada cuando las seis columnas están en «sí»; mientras tanto,
 | `7492` | digital | **no** | **no** | **no** | **no** | **no** | sí |
 | `7493` | digital | **no** | **no** | **no** | **no** | **no** | sí |
 | `7495` | digital | **no** | **no** | **no** | **no** | **no** | sí |
-| `74107` | digital | **no** | **no** | **no** | **no** | **no** | **no** |
+| `74107` | digital | **no** | **no** | **no** | **no** | **no** | sí |
 | `74109` | digital | **no** | **no** | **no** | **no** | **no** | sí |
 | `74112` | digital | **no** | **no** | **no** | **no** | **no** | sí |
-| `74113` | digital | **no** | **no** | **no** | **no** | **no** | **no** |
-| `74114` | digital | **no** | **no** | **no** | **no** | **no** | **no** |
+| `74113` | digital | **no** | **no** | **no** | **no** | **no** | sí |
+| `74114` | digital | **no** | **no** | **no** | **no** | **no** | sí |
 | `74123` | digital | **no** | **no** | **no** | **no** | **no** | sí |
 | `74125` | digital | **no** | **no** | **no** | **no** | **no** | sí |
-| `74133` | digital | **no** | **no** | **no** | **no** | **no** | **no** |
+| `74133` | digital | **no** | **no** | **no** | **no** | **no** | sí |
 | `74137` | digital | **no** | **no** | **no** | **no** | **no** | sí |
 | `74138` | digital | **no** | **no** | **no** | **no** | **no** | sí |
 | `74139` | digital | **no** | **no** | **no** | **no** | **no** | sí |
@@ -1248,7 +1250,7 @@ está verificada cuando las seis columnas están en «sí»; mientras tanto,
 | `74247` | digital | **no** | **no** | **no** | **no** | **no** | sí |
 | `74256` | digital | **no** | **no** | **no** | **no** | **no** | sí |
 | `74259` | digital | **no** | **no** | **no** | **no** | **no** | sí |
-| `74260` | digital | **no** | **no** | **no** | **no** | **no** | **no** |
+| `74260` | digital | **no** | **no** | **no** | **no** | **no** | sí |
 | `74266` | digital | **no** | **no** | **no** | **no** | **no** | sí |
 | `74273` | digital | **no** | **no** | **no** | **no** | **no** | sí |
 | `74279` | digital | **no** | **no** | **no** | **no** | **no** | sí |
