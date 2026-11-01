@@ -671,6 +671,84 @@ const CONTADORES = [
     assert.deepStrictEqual(fallos.slice(0, 5), [], fallos.slice(0, 5).join(' | '));
   });
 
+  await test('74190 y 74191: sube, baja, carga y avisa por los dos lados', () => {
+    /* El mismo contador con otro módulo: el 190 cuenta 0–9 y el 191 0–15.
+       Una sola pata manda el sentido (D/U alto = cuenta abajo), CTEN̄ a 0
+       habilita y LOAD̄ carga A–D sin esperar reloj.
+       Los dos avisos dependen del sentido: MAX/MIN y RCŌ marcan el FINAL
+       de la cuenta, que subiendo es el máximo y bajando es el **cero**.
+       Escribir «MAX/MIN alto en el máximo» y dejarlo ahí es el error
+       fácil: en bajada el integrado avisa al llegar a 0, no al salir. */
+    const casos = [
+      { id: '74190', mod: 10 },
+      { id: '74191', mod: 16 }
+    ];
+    const fallos = [];
+    for (const c of casos) {
+      const def = L[c.id];
+      if (!def) { fallos.push(`${c.id}: no está en el catálogo`); continue; }
+      const clk = porNombre(def, 'CLK');
+      const s = def.init();
+      const leerBit = (vv, nombre) => leer(def, vv, s)[porNombre(def, nombre)] || 0;
+      const valor = vv => leerBit(vv, 'QA') | (leerBit(vv, 'QB') << 1) | (leerBit(vv, 'QC') << 2) | (leerBit(vv, 'QD') << 3);
+      const subir = vv => {
+        const v0 = Object.assign({}, vv, { [clk]: 0 });
+        def.update(v0, s, { tick: 1, prev: Object.assign({}, v0) });
+        const v1 = Object.assign({}, vv, { [clk]: 1 });
+        def.update(v1, s, { tick: 2, prev: Object.assign({}, v0) });
+        return v1;
+      };
+      /* Los avisos, valor a valor: MAX/MIN alto y RCŌ bajo en el final. */
+      const recorrido = (vv, final) => {
+        const mm = leerBit(vv, 'MAX/MIN');
+        const rco = leerBit(vv, 'RCO');
+        const v = valor(vv);
+        if (mm !== (v === final ? 1 : 0)) fallos.push(`${c.id}: con la cuenta en ${v}, MAX/MIN = ${mm}`);
+        if (rco !== (v === final ? 0 : 1)) fallos.push(`${c.id}: con la cuenta en ${v}, RCO = ${rco}`);
+      };
+
+      /* Subiendo desde 0: 1, 2 … módulo−1 y vuelta a 0. */
+      const base = vector(def);
+      pon(def, base, 'LOAD', 1); pon(def, base, 'CTEN', 0); pon(def, base, 'D/U', 0);
+      let v = Object.assign({}, base);
+      def.update(v, s, { tick: 0, prev: Object.assign({}, v) });
+      const subida = [];
+      for (let i = 0; i < c.mod; i++) { v = subir(v); subida.push(valor(v)); recorrido(v, c.mod - 1); }
+      const esperadoSubida = Array.from({ length: c.mod }, (_, i) => (i + 1) % c.mod);
+      if (subida.join(',') !== esperadoSubida.join(',')) {
+        fallos.push(`${c.id}: subiendo dio ${subida.join(',')} y tocaba ${esperadoSubida.join(',')}`);
+      }
+
+      /* Bajando desde 0: primero al último valor y luego hacia abajo. */
+      const vb = Object.assign({}, base); pon(def, vb, 'D/U', 1);
+      def.update(vb, s, { tick: 3, prev: Object.assign({}, vb) });
+      const bajada = [];
+      let vd = vb;
+      for (let i = 0; i < c.mod; i++) { vd = subir(vd); bajada.push(valor(vd)); recorrido(vd, 0); }
+      const esperadoBajada = Array.from({ length: c.mod }, (_, i) => (c.mod - 1 - i) % c.mod);
+      if (bajada.join(',') !== esperadoBajada.join(',')) {
+        fallos.push(`${c.id}: bajando dio ${bajada.join(',')} y tocaba ${esperadoBajada.join(',')}`);
+      }
+
+      /* CTEN a 1: el reloj no mueve la cuenta. */
+      const ve = Object.assign({}, vd); pon(def, ve, 'CTEN', 1);
+      const vq = subir(ve);
+      if (valor(vq) !== valor(vd)) fallos.push(`${c.id}: con CTEN=1 siguió contando (${valor(vd)} → ${valor(vq)})`);
+
+      /* LOAD̄ carga al momento, sin reloj, y mientras está a 0 la salida
+         sigue a A–D (no es una carga de un flanco). */
+      const vl = Object.assign({}, vq); pon(def, vl, 'CTEN', 0); pon(def, vl, 'LOAD', 0);
+      [['A', 1], ['B', 0], ['C', 1], ['D', 0]].forEach(([n, bit]) => pon(def, vl, n, bit));
+      def.update(vl, s, { tick: 4, prev: Object.assign({}, vq) });
+      if (valor(vl) !== 5) fallos.push(`${c.id}: LOAD=0 con A–D=0101 dio ${valor(vl)}`);
+      const vl2 = Object.assign({}, vl);
+      [['A', 1], ['B', 1], ['C', 0], ['D', 0]].forEach(([n, bit]) => pon(def, vl2, n, bit));
+      def.update(vl2, s, { tick: 5, prev: Object.assign({}, vl) });
+      if (valor(vl2) !== 3) fallos.push(`${c.id}: con LOAD=0 no siguió a A–D (${valor(vl2)})`);
+    }
+    assert.deepStrictEqual(fallos.slice(0, 6), [], fallos.slice(0, 6).join(' | '));
+  });
+
   console.log('');
   console.log(`Resultado: ${passed} ok, ${failed} fallidos`);
   if (failed) process.exitCode = 1;

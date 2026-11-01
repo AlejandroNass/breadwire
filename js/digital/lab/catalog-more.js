@@ -222,10 +222,15 @@ function upDownCounter(mod) {
     },
     outputs(v, s) {
       const q = s.n;
+      /* Los dos avisos miran el sentido: RCŌ y MAX/MIN señalan el FINAL de
+         la cuenta, que subiendo es el máximo y bajando es el cero. Dejar
+         MAX/MIN en «alto en el máximo» acierta la mitad de las veces y
+         falla la otra mitad (lo cazó sequential.test.js). */
+      const final = b(v, 5) ? q === 0 : q === mod - 1;
       return {
         2: q & 1, 3: (q >> 1) & 1, 6: (q >> 2) & 1, 7: (q >> 3) & 1,
-        12: (b(v, 5) ? q === 0 : q === mod - 1) ? 0 : 1,
-        13: q === mod - 1 ? 1 : 0
+        12: final ? 0 : 1,
+        13: final ? 1 : 0
       };
     }
   };

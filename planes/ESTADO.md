@@ -6,6 +6,12 @@ Fecha: **29 de octubre de 2026** · Versión **1.0.0-beta.5** · copia de trabaj
 
 > **30 oct**: el plan es ahora el **plan definitivo de verificación** (`planes/PLAN.md`, fases F0–F9, que WorkBuddy ejecuta solo). Los números de tarea antiguos que cita este documento (`PLAN 0.1`, `2.3`, `D-9`…) son del plan archivado en `docs/historia/PLAN-hasta-2026-10-30.md`; su equivalencia está en el registro del plan nuevo.
 
+> **1 nov · 74190 y 74191, y un defecto de verdad en MAX/MIN.** Una sola pata manda el sentido (D/U alto = abajo), CTEN̄
+> habilita, LOAD̄ carga A–D sin reloj, y se recorre la cuenta entera en los dos sentidos. **MAX/MIN estaba escrito «alto en
+> el máximo»**, así que en bajada avisaba al salir del máximo en vez de al llegar a **cero**: acertaba la mitad de las
+> veces y nadie lo había mirado. Ahora RCŌ y MAX/MIN miran el sentido (`catalog-more.js`, 4 líneas). El ancho del pulso
+> de RCŌ y su condición de CTEN̄ quedan `sin verificar` con motivo. `sequential.test.js` en **17 comprobaciones**.
+>
 > **1 nov · V3.03 cerrada por arriba: los cuatro latches que faltaban.** `sequential.test.js` sube a **16 comprobaciones**:
 > **74256** (dos latches de 4 bits que comparten A0/A1 — escribe **sólo** la dirección que le toca, cada mitad con su dato
 > y CLR̄ que borra las dos) y los tres multiplexores con registro **74298 / 74398 / 74399** (S elige D0 o D1, el flanco
