@@ -20,6 +20,15 @@ Fecha: **29 de octubre de 2026** · Versión **1.0.0-beta.5** · copia de trabaj
 > equipo —52 % de CPU y un juego usando 10 GB—, exactamente el mismo diagnóstico que en V4, y por eso la regla es volver a medir y no bajar el listón.
 > `cover-all --strict` sigue en **7/7** (878 ficheros · 1 060 controles · 22 plantillas).
 >
+> **1 nov · build y URL real: el último punto de la puerta de V5.** `build-deploy.js --keep`: grafo de **213 archivos alcanzados, ninguno falta**;
+> `master` subido a GitHub (`da27b47..1bed0ea`, los dos commits de hoy son de documentación, sin cambio de producto). La URL publicada,
+> **abierta de verdad**: las **nueve páginas responden 200**, la tarjeta **Exportar** de V5.21 está en `circuitos.html` servido por Vercel,
+> `js/circuitos/exportar.js` y `js/circuitos/app.js` 200, los tres vendor (three, blockly, supabase-js) 200 y `translator.js` 200.
+> Ojo con el marcador: la `VERSION` del `sw.js` de Vercel **nunca** coincide con la de un build local, porque Vercel minifica con esbuild
+> (`installCommand`) y el build local no — contenido distinto, hash distinto. La comprobación buena es de contenido (un fichero creado en la
+> fase que responde 200), no de versión. Con esto la puerta de §0.3 queda completa para V5: test 145/145, sondas pasadas, cover-all 7/7,
+> build y URL real, ESTADO y CHANGELOG al día, registro sin rojos. **V5.22 queda «sin verificar»** (no hay ngspice en este equipo): no bloquea (§0.5).
+>
 > **1 nov · V5.24: los 168 temas, cada uno con su estado, y tres citas falsas.** `temario-check` gana la comprobación que le faltaba: **que la prueba que cita
 > cada tema exista** —suite en `tests/` **y registrada** en `tools/test.js`, sonda en `tools/`—. Encontró **9 temas que citaban `acoplamiento.test.js`** cuando la
 > suite se llama `circuitos-acoplamiento.test.js`, **A12.02 citando `complex.test.js`** (que no existe: la aritmética compleja la prueba `mna.test.js`) y que el
