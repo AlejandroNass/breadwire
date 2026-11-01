@@ -93,7 +93,15 @@ function check(name, cond, info) {
   /* Arrastrar la flecha X: la pieza se mueve de columna. */
   await page.mouse.move(pos.x.x, pos.x.y);
   await page.mouse.down();
-  await page.mouse.move(pos.x.x + 90, pos.x.x ? pos.x.y : pos.x.y, { steps: 10 });
+  /* El asentado importa: sin esta pausa el primer `pointermove` se pierde
+     y el arrastre no arranca (fallaba 1 de cada 3, y más con la máquina
+     cargada). El primer paso va corto para pasar el umbral y el resto
+     reparte el recorrido. */
+  await page.waitForTimeout(80);
+  await page.mouse.move(pos.x.x + 12, pos.x.y, { steps: 2 });
+  await page.waitForTimeout(40);
+  await page.mouse.move(pos.x.x + 90, pos.x.y, { steps: 10 });
+  await page.waitForTimeout(60);
   await page.mouse.up();
   await page.waitForTimeout(400);
 

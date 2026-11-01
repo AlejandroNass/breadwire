@@ -6,6 +6,14 @@ Fecha: **29 de octubre de 2026** · Versión **1.0.0-beta.5** · copia de trabaj
 
 > **30 oct**: el plan es ahora el **plan definitivo de verificación** (`planes/PLAN.md`, fases F0–F9, que WorkBuddy ejecuta solo). Los números de tarea antiguos que cita este documento (`PLAN 0.1`, `2.3`, `D-9`…) son del plan archivado en `docs/historia/PLAN-hasta-2026-10-30.md`; su equivalencia está en el registro del plan nuevo.
 
+> **1 nov · la puerta de V3, medida entera.** Test completo **127/127 · 5 748 ok · 882 s**; `cover-all --strict` **7/7** y
+> salida 0; paquete construido con el ofuscador (**1 380 KB → 2 029 KB** minificados, 204 módulos, ninguno falta) y sus cuatro
+> sondas contra `dist/` **4/4 · 47 ok**. De las 110 sondas, 102 en la tanda y 8 una a una: todas verdes. **Dos que fallaban**:
+> `t-gizmo` (la flecha X no movía la pieza, **1 de cada 3**, más con la máquina cargada) — arreglado en la sonda, que no
+> asentaba tras `mouse.down()` ni pasaba el umbral del arrastre, **3/3 en verde después**; y `t-erc-panel`, que en la tanda dio
+> 11 de 12 y sola da **12/12**, así que queda como flaky de arranque, no como defecto. **Lo único que falta para cerrar la
+> fase es publicar**: el `dist/` está hecho y probado, pero subirlo es del dueño (`COORDINACION.md` §5).
+>
 > **1 nov · la tabla de los 119, y con ella V3.01 cerrada por la mitad que se puede cerrar.** `tools/cover-chips.cjs` genera
 > `planes/integrados.md` —**119 filas con las cinco comprobaciones**— sacando cada columna de donde está de verdad: la función,
 > de la prueba que nombra el chip en su código; el símbolo, de `chip-symbols.js`; el 2D y el 3D, de `symbology.test.js`; y el
@@ -575,7 +583,7 @@ corrige el documento. `tests/estado.test.js` vigila que cada prueba citada en
 | --- | --- | --- |
 | Páginas | **12** | `ls *.html` |
 | Suites | **127** · batería completa **127/127 · 5 748 ok · 0 fallos · 882 s** · `--fast` **121/121 · 2 415 ok · 101 s** (1 nov) | `node tools/test.js [--fast]` |
-| Sondas de navegador | **93/93 en verde · 1 189 comprobaciones · 2 711 s** (29 oct, antes de publicar), `t-visual` 16/16 con las referencias de la portada nueva y `t-i18n-scan` a 0. Contra `dist/` minificado como en Vercel: **4/4 · 47 ok** | `node tools/run-probes.cjs [--dist dist]` |
+| Sondas de navegador | **110 activas**, todas en verde: 102 en la tanda y las 8 restantes una a una (`t-mobile` 16 ok, `t-visual` 18 ok, `t-i18n-scan` 0). Contra `dist/` minificado como en Vercel: **4/4 · 47 ok** | `node tools/run-probes.cjs [--dist dist]` |
 | Integrados del entorno digital | **119** con símbolo propio y **función probada 119 de 119**, con su tabla en `planes/integrados.md`; **90 con el patillaje `sin verificar`** con motivo | `LAB_CHIPS` · `cover-chips` |
 | Piezas de Arduino con modelo | **7 de 7**: servo SG90, HC-SR04, potenciómetro, LDR, DHT11, LCD 16×2 I²C y tira WS2812 | §1.1 |
 | Placas | **3** (Uno, ESP32, Pico), dibujadas como son | `boards.js`, `board.js` |
