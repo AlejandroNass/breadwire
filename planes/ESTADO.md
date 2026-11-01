@@ -6,6 +6,13 @@ Fecha: **29 de octubre de 2026** · Versión **1.0.0-beta.5** · copia de trabaj
 
 > **30 oct**: el plan es ahora el **plan definitivo de verificación** (`planes/PLAN.md`, fases F0–F9, que WorkBuddy ejecuta solo). Los números de tarea antiguos que cita este documento (`PLAN 0.1`, `2.3`, `D-9`…) son del plan archivado en `docs/historia/PLAN-hasta-2026-10-30.md`; su equivalencia está en el registro del plan nuevo.
 
+> **1 nov · cuatro registros que no probaba nadie: 74174, 74375, 74378 y 74379.** No son la misma pieza y por eso van juntos
+> en una prueba que los distingue: el **74174** es un registro de seis con **borrado asíncrono** (CLR a 0 borra sin reloj); el
+> **74375** es un **latch** —con G a 1 copia sin reloj, con G a 0 se queda— y sus dos grupos son independientes; el **74378**
+> (seis bits) y el **74379** (cuatro, con negada) son de flanco con **Ḡ activa a 0**. Probado al revés las dos cosas que
+> importan: el 74174 con el borrado hecho síncrono («CLR=0 no borró sin reloj») y la Ḡ cambiada de nivel (el 378 y el 379 se
+> caen con seis fallos). **Quedan 3** integrados sin ninguna prueba: 74155, 74170 y 74352.
+>
 > **1 nov · 74169 y 74669: los dos que no salían en ninguna prueba.** Comparten modelo (`udCounter`) y no aparecían ni en un
 > comentario. Se prueban sus tres costumbres, que no son las del 74190: **ENP̄ y ENT̄ activas a 0** (al revés que la familia
 > del 74160), **LOAD̄ síncrona** —no carga hasta el flanco— y **RCŌ condicionada por ENT̄**, que es lo que permite encadenarlos.

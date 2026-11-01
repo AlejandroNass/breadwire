@@ -844,6 +844,113 @@ const CONTADORES = [
     assert.deepStrictEqual(fallos.slice(0, 6), [], fallos.slice(0, 6).join(' | '));
   });
 
+  await test('74174, 74375, 74378 y 74379: los cuatro registros que no probaba nadie', () => {
+    /* Cuatro piezas que no aparecían en ninguna prueba, y no son la misma:
+       74174 es un registro de seis con borrado asíncrono; 74375 es un
+       **latch** (transparente con G, se queda con G a 0) y los otros dos
+       son registros de flanco con habilitación Ḡ activa a 0. */
+    const fallos = [];
+    const flanco = (def, s, vv, clk, activo = 1, reposo = 0) => {
+      const v0 = Object.assign({}, vv, { [clk]: reposo });
+      def.update(v0, s, { tick: 1, prev: Object.assign({}, v0) });
+      const v1 = Object.assign({}, vv, { [clk]: activo });
+      def.update(v1, s, { tick: 2, prev: Object.assign({}, v0) });
+      return v1;
+    };
+
+    /* ---------- 74174: seis bits, borrado asíncrono ---------- */
+    {
+      const def = L['74174'];
+      if (!def) fallos.push('74174: no está en el catálogo');
+      else {
+        const s = def.init();
+        const clk = porNombre(def, 'CLK');
+        const q = (vv, i) => leer(def, vv, s)[porNombre(def, 'Q' + i)] || 0;
+        let v = vector(def);
+        pon(def, v, 'CLR', 1);
+        [1, 0, 1, 0, 1, 0].forEach((bit, i) => pon(def, v, 'D' + i, bit));
+        v = flanco(def, s, v, clk);
+        const leido = [0, 1, 2, 3, 4, 5].map(i => q(v, i)).join('');
+        if (leido !== '101010') fallos.push(`74174: el flanco no copió D (${leido})`);
+        /* Entre flancos no sigue a D. */
+        const vh = Object.assign({}, v);
+        [0, 1, 2, 3, 4, 5].forEach(i => pon(def, vh, 'D' + i, 0));
+        def.update(vh, s, { tick: 3, prev: Object.assign({}, v) });
+        if ([0, 1, 2, 3, 4, 5].map(i => q(vh, i)).join('') !== '101010') fallos.push('74174: siguió a D sin flanco');
+        /* CLR a 0 borra sin reloj. */
+        const vc = Object.assign({}, vh); pon(def, vc, 'CLR', 0);
+        def.update(vc, s, { tick: 4, prev: Object.assign({}, vh) });
+        if ([0, 1, 2, 3, 4, 5].map(i => q(vc, i)).join('') !== '000000') fallos.push('74174: CLR=0 no borró sin reloj');
+      }
+    }
+
+    /* ---------- 74375: latch, no registro ---------- */
+    {
+      const def = L['74375'];
+      if (!def) fallos.push('74375: no está en el catálogo');
+      else {
+        const s = def.init();
+        const q = (vv, n) => leer(def, vv, s)[porNombre(def, n)] || 0;
+        /* Con la habilitación abierta copia sin reloj. */
+        let v = vector(def);
+        pon(def, v, '1D', 1); pon(def, v, '1G', 1);
+        def.update(v, s, { tick: 1, prev: Object.assign({}, v) });
+        if (q(v, '1Q') !== 1) fallos.push('74375: con 1G=1 no copió el 1');
+        if (q(v, '1Qb') !== 0) fallos.push('74375: la negada no siguió al 1');
+        /* Con la habilitación cerrada se queda con lo último. */
+        const vh = Object.assign({}, v);
+        pon(def, vh, '1G', 0); pon(def, vh, '1D', 0);
+        def.update(vh, s, { tick: 2, prev: Object.assign({}, v) });
+        if (q(vh, '1Q') !== 1) fallos.push('74375: con 1G=0 no mantuvo el 1');
+        /* El otro grupo va por su cuenta: 3G manda sobre 3D/3Q. */
+        const v3 = Object.assign({}, vh);
+        pon(def, v3, '3G', 1); pon(def, v3, '3D', 1);
+        def.update(v3, s, { tick: 3, prev: Object.assign({}, vh) });
+        if (q(v3, '3Q') !== 1) fallos.push('74375: 3G no abrió el segundo grupo');
+        if (q(v3, '1Q') !== 1) fallos.push('74375: abrir 3G tocó el primer grupo');
+      }
+    }
+
+    /* ---------- 74378 y 74379: flanco con Ḡ ---------- */
+    const registros = [
+      { id: '74378', n: 6, qb: false },
+      { id: '74379', n: 4, qb: true }
+    ];
+    for (const c of registros) {
+      const def = L[c.id];
+      if (!def) { fallos.push(`${c.id}: no está en el catálogo`); continue; }
+      const s = def.init();
+      const clk = porNombre(def, 'CLK');
+      /* Los nombres: el 379 usa 1Q..4Q y el 378 1Q..6Q. */
+      const qn = i => (i + 1) + 'Q';
+      const dn = i => (i + 1) + 'D';
+      let v = vector(def);
+      pon(def, v, 'G', 0);                       /* Ḡ a 0: habilitado */
+      const patron = c.n === 4 ? [1, 0, 1, 0] : [1, 0, 1, 0, 1, 0];
+      patron.forEach((bit, i) => pon(def, v, dn(i), bit));
+      v = flanco(def, s, v, clk);
+      const leido = patron.map((_, i) => leer(def, v, s)[porNombre(def, qn(i))] || 0).join('');
+      if (leido !== patron.join('')) fallos.push(`${c.id}: el flanco no copió D (${leido})`);
+      if (c.qb) {
+        const negada = patron.map((_, i) => leer(def, v, s)[porNombre(def, (i + 1) + 'Qb')] || 0).join('');
+        if (negada !== patron.map(b => 1 - b).join('')) fallos.push(`${c.id}: la negada no es la contraria (${negada})`);
+      }
+      /* Con Ḡ a 1 el flanco no carga nada. */
+      const vg = Object.assign({}, v); pon(def, vg, 'G', 1);
+      patron.forEach((bit, i) => pon(def, vg, dn(i), 1 - bit));
+      const vg2 = flanco(def, s, vg, clk);
+      const tras = patron.map((_, i) => leer(def, vg2, s)[porNombre(def, qn(i))] || 0).join('');
+      if (tras !== patron.join('')) fallos.push(`${c.id}: con Ḡ=1 cargó de todos modos (${tras})`);
+      /* Y entre flancos se queda con lo que tiene. */
+      const vh = Object.assign({}, vg2); pon(def, vh, 'G', 0);
+      def.update(vh, s, { tick: 9, prev: Object.assign({}, vg2) });
+      if (patron.map((_, i) => leer(def, vh, s)[porNombre(def, qn(i))] || 0).join('') !== patron.join('')) {
+        fallos.push(`${c.id}: siguió a D sin flanco`);
+      }
+    }
+    assert.deepStrictEqual(fallos.slice(0, 6), [], fallos.slice(0, 6).join(' | '));
+  });
+
   console.log('');
   console.log(`Resultado: ${passed} ok, ${failed} fallidos`);
   if (failed) process.exitCode = 1;
