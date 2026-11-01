@@ -4,18 +4,18 @@
 unidad; el estado lo pone la persona que la cierra, no el generador.
 Estados: `hecho` · `sin verificar` · `roto` · `pendiente`.
 
-Generado el 2026-10-31.
+Generado el 2026-11-01.
 
 ## Resumen
 
 | Inventario | Unidades | Implementado por |
 | --- | --- | --- |
-| I-1 Ficheros | 822 | `cover-report` + `cover-files` |
+| I-1 Ficheros | 855 | `cover-report` + `cover-files` |
 | I-2 Controles | 314 | `cover-ui` (hoy: sólo HTML) |
 | I-3 Piezas | 129 | `cover-parts` |
 | I-4 Plantillas | 4 | `cover-report` |
-| I-5 Suites | 127 | `cover-report` |
-| I-6 Sondas | 112 | `cover-report` |
+| I-5 Suites | 135 | `cover-report` |
+| I-6 Sondas | 117 | `cover-report` |
 | I-7 Cadenas | — | `cover-strings` (sin escribir) |
 
 ## I-1 · Ficheros
@@ -26,7 +26,7 @@ Generado el 2026-10-31.
 | `.github/workflows/supabase-keepalive.yml` | otro | pendiente |  |  |
 | `.github/workflows/test.yml` | otro | pendiente |  |  |
 | `.gitignore` | otro | pendiente |  |  |
-| `404.html` | código | hecho | `links.test.js` | V1.20 · la página para quien se equivoca de ruta: existe, está en git y viaja en el paquete · legible y traducida en es/en/ja |
+| `404.html` | código | pendiente |  |  |
 | `AGENTS.md` | documento | pendiente |  |  |
 | `CHANGELOG.md` | documento | pendiente |  |  |
 | `README.md` | documento | pendiente |  |  |
@@ -38,7 +38,7 @@ Generado el 2026-10-31.
 | `api/bot.js` | código | pendiente |  |  |
 | `breadwire-logo.svg` | dato | pendiente |  |  |
 | `circuitos.html` | código | pendiente |  |  |
-| `condiciones.html` | código | hecho | `t-public` | V1.19 · 0 errores en es/en/ja y legible a 1280 y 375 |
+| `condiciones.html` | código | pendiente |  |  |
 | `css/bot.css` | código | pendiente |  |  |
 | `css/circuitos.css` | código | pendiente |  |  |
 | `css/design.css` | código | pendiente |  |  |
@@ -52,7 +52,7 @@ Generado el 2026-10-31.
 | `css/protoboard.css` | código | pendiente |  |  |
 | `css/shell.css` | código | pendiente |  |  |
 | `css/sim.css` | código | pendiente |  |  |
-| `css/theme.css` | código | hecho | `t-print` | V1.22 · el bloque `@media print`: papel blanco, tinta negra y las capas de pantalla fuera |
+| `css/theme.css` | código | pendiente |  |  |
 | `digital.html` | código | pendiente |  |  |
 | `docs/ARDUINO-COMPAT.md` | documento | pendiente |  |  |
 | `docs/ATAJOS.md` | documento | pendiente |  |  |
@@ -299,7 +299,7 @@ Generado el 2026-10-31.
 | `js/home-hero.js` | código | pendiente |  |  |
 | `js/i18n-boot.js` | código | pendiente |  |  |
 | `js/i18n-ja.js` | código | pendiente |  |  |
-| `js/i18n.js` | código | hecho | `t-perf` | V1.23 · pre-filtro por ancla antes de cada expresión regular: el arranque pasa de 25 % en regex a 1 % |
+| `js/i18n.js` | código | pendiente |  |  |
 | `js/lessons-ui.js` | código | pendiente |  |  |
 | `js/lessons.js` | código | pendiente |  |  |
 | `js/lock.js` | código | pendiente |  |  |
@@ -340,7 +340,7 @@ Generado el 2026-10-31.
 | `js/protoboard/source-rendering.js` | código | pendiente |  |  |
 | `js/protoboard/state.js` | código | pendiente |  |  |
 | `js/protoboard/viewport.js` | código | pendiente |  |  |
-| `js/pwa.js` | código | hecho | `pwa.test.js` | V1.21 · registra el worker con `updateViaCache: none`: el navegador no contesta con uno cacheado |
+| `js/pwa.js` | código | pendiente |  |  |
 | `js/share-url.js` | código | pendiente |  |  |
 | `js/shell.js` | código | pendiente |  |  |
 | `js/sim/app.js` | código | pendiente |  |  |
@@ -371,12 +371,10 @@ Generado el 2026-10-31.
 | `knowledge.md` | documento | pendiente |  |  |
 | `llms.txt` | otro | pendiente |  |  |
 | `login.html` | código | pendiente |  |  |
-| `manifest.webmanifest` | dato | hecho | `pwa.test.js` | V1.21 · Chrome no le encuentra un solo error; 192 y 512 reales, y enlazado en las 13 páginas |
+| `manifest.webmanifest` | dato | pendiente |  |  |
 | `planes/ANALISIS-TEMARIO.md` | documento | pendiente |  |  |
 | `planes/COORDINACION.md` | documento | pendiente |  |  |
 | `planes/ESTADO.md` | documento | pendiente |  |  |
-| `planes/huerfanos.json` | dato | hecho | `cover-orphans` | V3.16 · una fila por módulo huérfano con dueño y destino |
-| `planes/integrados.md` | dato | hecho | `cover-chips` | V3.01 · 119 integrados con sus 5 comprobaciones; 90 con el patillaje sin verificar y su motivo |
 | `planes/MATRIZ-F-V.md` | documento | pendiente |  |  |
 | `planes/PLAN-VERIFICACION.md` | documento | pendiente |  |  |
 | `planes/PLAN.md` | documento | pendiente |  |  |
@@ -415,6 +413,7 @@ Generado el 2026-10-31.
 | `planes/cobertura/t-chips.json` | dato | pendiente |  |  |
 | `planes/cobertura/t-circuitos.json` | dato | pendiente |  |  |
 | `planes/cobertura/t-clock.json` | dato | pendiente |  |  |
+| `planes/cobertura/t-cuatro-vistas.json` | dato | pendiente |  |  |
 | `planes/cobertura/t-debug.json` | dato | pendiente |  |  |
 | `planes/cobertura/t-dht.json` | dato | pendiente |  |  |
 | `planes/cobertura/t-digital-bands.json` | dato | pendiente |  |  |
@@ -423,6 +422,8 @@ Generado el 2026-10-31.
 | `planes/cobertura/t-display.json` | dato | pendiente |  |  |
 | `planes/cobertura/t-display3d-zoom.json` | dato | pendiente |  |  |
 | `planes/cobertura/t-display3d.json` | dato | pendiente |  |  |
+| `planes/cobertura/t-dist-extra.json` | dato | pendiente |  |  |
+| `planes/cobertura/t-dist-lab.json` | dato | pendiente |  |  |
 | `planes/cobertura/t-double.json` | dato | pendiente |  |  |
 | `planes/cobertura/t-easiest.json` | dato | pendiente |  |  |
 | `planes/cobertura/t-edit2d.json` | dato | pendiente |  |  |
@@ -449,12 +450,13 @@ Generado el 2026-10-31.
 | `planes/cobertura/t-menu-parity.json` | dato | pendiente |  |  |
 | `planes/cobertura/t-menu.json` | dato | pendiente |  |  |
 | `planes/cobertura/t-misiones.json` | dato | pendiente |  |  |
-| `planes/cobertura/t-mobile.json` | dato | hecho | `t-mobile` | V1.17 · la evidencia del recorrido a 375 px |
+| `planes/cobertura/t-mobile.json` | dato | pendiente |  |  |
 | `planes/cobertura/t-mount-2d.json` | dato | pendiente |  |  |
 | `planes/cobertura/t-mount-3d.json` | dato | pendiente |  |  |
 | `planes/cobertura/t-mute-parts.json` | dato | pendiente |  |  |
 | `planes/cobertura/t-netview.json` | dato | pendiente |  |  |
 | `planes/cobertura/t-note.json` | dato | pendiente |  |  |
+| `planes/cobertura/t-perf.json` | dato | pendiente |  |  |
 | `planes/cobertura/t-pla.json` | dato | pendiente |  |  |
 | `planes/cobertura/t-placa-dibujo.json` | dato | pendiente |  |  |
 | `planes/cobertura/t-placa.json` | dato | pendiente |  |  |
@@ -468,23 +470,29 @@ Generado el 2026-10-31.
 | `planes/cobertura/t-shopping.json` | dato | pendiente |  |  |
 | `planes/cobertura/t-sim-buttons.json` | dato | pendiente |  |  |
 | `planes/cobertura/t-sim-store.json` | dato | pendiente |  |  |
+| `planes/cobertura/t-sim.json` | dato | pendiente |  |  |
 | `planes/cobertura/t-sonar.json` | dato | pendiente |  |  |
 | `planes/cobertura/t-splitter.json` | dato | pendiente |  |  |
 | `planes/cobertura/t-sync.json` | dato | pendiente |  |  |
+| `planes/cobertura/t-temas.json` | dato | pendiente |  |  |
 | `planes/cobertura/t-templates.json` | dato | pendiente |  |  |
 | `planes/cobertura/t-traductor-botones.json` | dato | pendiente |  |  |
 | `planes/cobertura/t-translator-v10.json` | dato | pendiente |  |  |
 | `planes/cobertura/t-ttl.json` | dato | pendiente |  |  |
 | `planes/cobertura/t-ui-vivo.json` | dato | pendiente |  |  |
 | `planes/cobertura/t-versions.json` | dato | pendiente |  |  |
-| `planes/cobertura/t-visual.json` | dato | hecho | `t-visual` | V1.18 · la evidencia de la pintura: 18 capturas, 0 fallos |
+| `planes/cobertura/t-visual.json` | dato | pendiente |  |  |
 | `planes/cobertura/t-wire-via.json` | dato | pendiente |  |  |
 | `planes/cobertura/t-wokwi.json` | dato | pendiente |  |  |
 | `planes/cobertura/t-ws2812.json` | dato | pendiente |  |  |
-| `planes/cobertura/t-temas.json` | dato | hecho | `t-temas` | V3.13 · la evidencia de los clics del engranaje |
-| `planes/cobertura/t-perf.json` | dato | hecho | `t-perf` | V3.15 · la evidencia de los clics del buscador |
 | `planes/cobertura/t-zorder.json` | dato | pendiente |  |  |
-| `privacidad.html` | código | hecho | `t-public` | V1.19 · 0 errores en es/en/ja y legible a 1280 y 375 |
+| `planes/cobertura/v4.js.json` | dato | pendiente |  |  |
+| `planes/cobertura/v5.js.json` | dato | pendiente |  |  |
+| `planes/cobertura/v6.js.json` | dato | pendiente |  |  |
+| `planes/cobertura/v7.js.json` | dato | pendiente |  |  |
+| `planes/huerfanos.json` | dato | pendiente |  |  |
+| `planes/integrados.md` | documento | pendiente |  |  |
+| `privacidad.html` | código | pendiente |  |  |
 | `projects.html` | código | pendiente |  |  |
 | `protoboard.html` | código | pendiente |  |  |
 | `protoboard3d.html` | código | pendiente |  |  |
@@ -494,7 +502,7 @@ Generado el 2026-10-31.
 | `supabase/functions/delete-account/index.ts` | otro | pendiente |  |  |
 | `supabase/migrations/0001_init.sql` | otro | pendiente |  |  |
 | `supabase/migrations/0002_comunidad_y_clases.sql` | otro | pendiente |  |  |
-| `sw.js` | código | hecho | `pwa.test.js` | V1.21 · releva sin segunda recarga (`skipWaiting` + `claim`) y borra las cachés viejas al activar |
+| `sw.js` | código | pendiente |  |  |
 | `tests/.tmp-icsp.html` | código | pendiente |  |  |
 | `tests/.tmp-icsp.js` | código | pendiente |  |  |
 | `tests/.tmp-icsp.png` | otro | pendiente |  |  |
@@ -505,11 +513,11 @@ Generado el 2026-10-31.
 | `tests/analysis.test.js` | código | pendiente |  |  |
 | `tests/analyze.test.js` | código | pendiente |  |  |
 | `tests/appearance.test.js` | código | pendiente |  |  |
+| `tests/arduino-compat.test.js` | código | pendiente |  |  |
 | `tests/arduino-debug.test.js` | código | pendiente |  |  |
 | `tests/arduino-placa.test.js` | código | pendiente |  |  |
+| `tests/arduino-runtime.test.js` | código | pendiente |  |  |
 | `tests/arduino.test.js` | código | pendiente |  |  |
-| `tests/arduino-compat.test.js` | código | hecho | `arduino-compat.test.js` | V3.08 · 88 construcciones de ARDUINO-COMPAT.md, compiladas |
-| `tests/arduino-runtime.test.js` | código | hecho | `arduino-runtime.test.js` | V3.09 · el tiempo del micro en 20 sketches y las interrupciones |
 | `tests/asset-version.test.js` | código | pendiente |  |  |
 | `tests/auth-session.test.js` | código | pendiente |  |  |
 | `tests/bench-phase-meter.js` | código | pendiente |  |  |
@@ -544,17 +552,18 @@ Generado el 2026-10-31.
 | `tests/design-i18n.test.js` | código | pendiente |  |  |
 | `tests/design.test.js` | código | pendiente |  |  |
 | `tests/determinism.test.js` | código | pendiente |  |  |
-| `tests/differential.test.js` | código | hecho | `differential.test.js` | V2.09: 500 + 50 esquemas contra un segundo traductor |
 | `tests/dht.test.js` | código | pendiente |  |  |
 | `tests/diagnose.test.js` | código | pendiente |  |  |
+| `tests/differential.test.js` | código | pendiente |  |  |
 | `tests/digital-history.test.js` | código | pendiente |  |  |
 | `tests/digital-netlist.test.js` | código | pendiente |  |  |
 | `tests/digital-schematic.test.js` | código | pendiente |  |  |
 | `tests/digital.test.js` | código | pendiente |  |  |
 | `tests/edge.test.js` | código | pendiente |  |  |
 | `tests/editor-history.test.js` | código | pendiente |  |  |
-| `tests/erc-golden.test.js` | código | pendiente |  |  |
 | `tests/eeprom.test.js` | código | pendiente |  |  |
+| `tests/elements.test.js` | código | pendiente |  |  |
+| `tests/erc-golden.test.js` | código | pendiente |  |  |
 | `tests/estado.test.js` | código | pendiente |  |  |
 | `tests/export.test.js` | código | pendiente |  |  |
 | `tests/fixtures/density-baseline-v9.json` | dato | pendiente |  |  |
@@ -586,19 +595,21 @@ Generado el 2026-10-31.
 | `tests/ino.test.js` | código | pendiente |  |  |
 | `tests/invariants.test.js` | código | pendiente |  |  |
 | `tests/jwt.test.js` | código | pendiente |  |  |
+| `tests/lab-engine.test.js` | código | pendiente |  |  |
 | `tests/lab-to-circuit.test.js` | código | pendiente |  |  |
 | `tests/lab-to-table.test.js` | código | pendiente |  |  |
 | `tests/lab.test.js` | código | pendiente |  |  |
-| `tests/lab-engine.test.js` | código | pendiente |  |  |
 | `tests/lcd.test.js` | código | pendiente |  |  |
+| `tests/leak.test.js` | código | pendiente |  |  |
 | `tests/lessons.test.js` | código | pendiente |  |  |
 | `tests/lib.test.js` | código | pendiente |  |  |
 | `tests/limits.test.js` | código | pendiente |  |  |
-| `tests/links.test.js` | código | hecho | `links.test.js` | V1.20 · ningún enlace interno a un fichero que no existe, y todo destino en git: 5 ok, 0 fallos |
+| `tests/links.test.js` | código | pendiente |  |  |
 | `tests/logic-proof.test.js` | código | pendiente |  |  |
 | `tests/mcu-placas.test.js` | código | pendiente |  |  |
 | `tests/menu-tree.test.js` | código | pendiente |  |  |
 | `tests/metrics.test.js` | código | pendiente |  |  |
+| `tests/mna.test.js` | código | pendiente |  |  |
 | `tests/modules.test.js` | código | pendiente |  |  |
 | `tests/multiboard.test.js` | código | pendiente |  |  |
 | `tests/mute-parts.test.js` | código | pendiente |  |  |
@@ -609,27 +620,25 @@ Generado el 2026-10-31.
 | `tests/net-view.test.js` | código | pendiente |  |  |
 | `tests/parity-attrs.test.js` | código | pendiente |  |  |
 | `tests/parity.test.js` | código | pendiente |  |  |
-| `tests/perf.test.js` | código | pendiente |  |  |
-| `tests/project-format.test.js` | código | pendiente |  |  |
 | `tests/pcb-board.test.js` | código | pendiente |  |  |
+| `tests/perf.test.js` | código | pendiente |  |  |
 | `tests/plotter.test.js` | código | pendiente |  |  |
+| `tests/project-format.test.js` | código | pendiente |  |  |
 | `tests/project-model.test.js` | código | pendiente |  |  |
-| `tests/pwa.test.js` | código | hecho | `pwa.test.js` | V1.21 · las 13 páginas enlazan el manifest, y una actualización llega: 9 ok, 0 fallos |
+| `tests/pwa.test.js` | código | pendiente |  |  |
 | `tests/repro-multiboard.js` | código | pendiente |  |  |
 | `tests/rotate.test.js` | código | pendiente |  |  |
 | `tests/rows.test.js` | código | pendiente |  |  |
+| `tests/scope-sim.test.js` | código | pendiente |  |  |
 | `tests/scope.test.js` | código | pendiente |  |  |
+| `tests/sequential.test.js` | código | pendiente |  |  |
 | `tests/servo.test.js` | código | pendiente |  |  |
-| `tests/sequential.test.js` | código | hecho | `sequential.test.js` | V3.03 · flancos, latches, registros y contadores; 24 ok |
 | `tests/share-url.test.js` | código | pendiente |  |  |
 | `tests/shopping.test.js` | código | pendiente |  |  |
 | `tests/sim-store.test.js` | código | pendiente |  |  |
-| `tests/mna.test.js` | código | hecho | `mna.test.js` | V5.01 · pivoteo y residuo por KCL en los 8 ejemplos (≤ 5,0e-12) |
-| `tests/solver.test.js` | código | hecho | `solver.test.js` | V4.02 · siete circuitos contra su solución cerrada, error ≤ 1e-9; ngspice sin verificar (no está instalado) |
-| `tests/scope-sim.test.js` | código | hecho | `scope-sim.test.js` | V4.07 · diez medidas, dos canales y base de tiempo del osciloscopio del simulador |
-| `tests/leak.test.js` | código | hecho | `leak.test.js` | V4.09 · 1 000 puntos y 500 transitorios sin crecer el heap (Δ ≤ 0,4 MB con GC) |
 | `tests/sim-wires.test.js` | código | pendiente |  |  |
 | `tests/sim.test.js` | código | pendiente |  |  |
+| `tests/solver.test.js` | código | pendiente |  |  |
 | `tests/sonar.test.js` | código | pendiente |  |  |
 | `tests/status-text.test.js` | código | pendiente |  |  |
 | `tests/strips.test.js` | código | pendiente |  |  |
@@ -638,39 +647,39 @@ Generado el 2026-10-31.
 | `tests/symbols.test.js` | código | pendiente |  |  |
 | `tests/table-to-board.test.js` | código | pendiente |  |  |
 | `tests/templates.test.js` | código | pendiente |  |  |
-| `tests/timing.test.js` | código | hecho | `timing.test.js` | V3.12 · diez ondas contra la teoría, y la ventana mide lo que hay |
-| `tests/truth-blocks.test.js` | código | hecho | `truth-blocks.test.js` | V3.01 (función) · 18 bloques combinacionales con su tabla entera |
-| `tests/truth-table.test.js` | código | pendiente |  |  |
 | `tests/thumb.test.js` | código | pendiente |  |  |
+| `tests/timing.test.js` | código | pendiente |  |  |
 | `tests/transient.test.js` | código | pendiente |  |  |
 | `tests/translator-coverage.test.js` | código | pendiente |  |  |
 | `tests/translator-golden.test.js` | código | pendiente |  |  |
 | `tests/translator-quality.test.js` | código | pendiente |  |  |
 | `tests/translator-v10.test.js` | código | pendiente |  |  |
 | `tests/translator.test.js` | código | pendiente |  |  |
+| `tests/truth-blocks.test.js` | código | pendiente |  |  |
 | `tests/truth-e2e.test.js` | código | pendiente |  |  |
+| `tests/truth-table.test.js` | código | pendiente |  |  |
 | `tests/ttl-extra.test.js` | código | pendiente |  |  |
 | `tests/vectors.test.js` | código | pendiente |  |  |
 | `tests/versions.test.js` | código | pendiente |  |  |
 | `tests/vhdl.test.js` | código | pendiente |  |  |
-| `tests/visual-baseline/digital-1366.png` | otro | hecho | `t-visual` | V1.18 · la referencia que compara la sonda (0,01 %) |
-| `tests/visual-baseline/digital-390.png` | otro | hecho | `t-visual` | V1.18 · repintada con los objetivos de 44 px |
-| `tests/visual-baseline/digital2d-1366.png` | otro | hecho | `t-visual` | V1.18 · la referencia que compara la sonda (0,01 %) |
-| `tests/visual-baseline/digital2d-390.png` | otro | hecho | `t-visual` | V1.18 · repintada con los objetivos de 44 px |
-| `tests/visual-baseline/home-1366.png` | otro | hecho | `t-visual` | V1.18 · la referencia que compara la sonda (0,06 %) |
-| `tests/visual-baseline/home-390.png` | otro | hecho | `t-visual` | V1.18 · repintada con los objetivos de 44 px |
-| `tests/visual-baseline/home-menu-1366.png` | otro | hecho | `t-visual` | V1.18 · la referencia que compara la sonda (0,04 %) |
-| `tests/visual-baseline/home-menu-390.png` | otro | hecho | `t-visual` | V1.18 · repintada con los objetivos de 44 px |
-| `tests/visual-baseline/index-1366.png` | otro | hecho | `t-visual` | V1.18 · la referencia que compara la sonda (0,06 %) |
-| `tests/visual-baseline/index-390.png` | otro | hecho | `t-visual` | V1.18 · repintada con los objetivos de 44 px |
-| `tests/visual-baseline/login-1366.png` | otro | hecho | `t-visual` | V1.18 · la puerta; el saludo (`?gate=1`), que es lo que se ve al abrirla |
-| `tests/visual-baseline/login-390.png` | otro | hecho | `t-visual` | V1.18 · la puerta a 390 con dedo (44 px) |
-| `tests/visual-baseline/protoboard-1366.png` | otro | hecho | `t-visual` | V1.18 · la referencia que compara la sonda (0,01 %) |
-| `tests/visual-baseline/protoboard-390.png` | otro | hecho | `t-visual` | V1.18 · repintada con los objetivos de 44 px |
-| `tests/visual-baseline/protoboard3d-1366.png` | otro | hecho | `t-visual` | V1.18 · la referencia que compara la sonda (0,01 %) |
-| `tests/visual-baseline/protoboard3d-390.png` | otro | hecho | `t-visual` | V1.18 · repintada con los objetivos de 44 px |
-| `tests/visual-baseline/simulador-1366.png` | otro | hecho | `t-visual` | V1.18 · la referencia que compara la sonda (0,23 %) |
-| `tests/visual-baseline/simulador-390.png` | otro | hecho | `t-visual` | V1.18 · repintada con los objetivos de 44 px |
+| `tests/visual-baseline/digital-1366.png` | otro | pendiente |  |  |
+| `tests/visual-baseline/digital-390.png` | otro | pendiente |  |  |
+| `tests/visual-baseline/digital2d-1366.png` | otro | pendiente |  |  |
+| `tests/visual-baseline/digital2d-390.png` | otro | pendiente |  |  |
+| `tests/visual-baseline/home-1366.png` | otro | pendiente |  |  |
+| `tests/visual-baseline/home-390.png` | otro | pendiente |  |  |
+| `tests/visual-baseline/home-menu-1366.png` | otro | pendiente |  |  |
+| `tests/visual-baseline/home-menu-390.png` | otro | pendiente |  |  |
+| `tests/visual-baseline/index-1366.png` | otro | pendiente |  |  |
+| `tests/visual-baseline/index-390.png` | otro | pendiente |  |  |
+| `tests/visual-baseline/login-1366.png` | otro | pendiente |  |  |
+| `tests/visual-baseline/login-390.png` | otro | pendiente |  |  |
+| `tests/visual-baseline/protoboard-1366.png` | otro | pendiente |  |  |
+| `tests/visual-baseline/protoboard-390.png` | otro | pendiente |  |  |
+| `tests/visual-baseline/protoboard3d-1366.png` | otro | pendiente |  |  |
+| `tests/visual-baseline/protoboard3d-390.png` | otro | pendiente |  |  |
+| `tests/visual-baseline/simulador-1366.png` | otro | pendiente |  |  |
+| `tests/visual-baseline/simulador-390.png` | otro | pendiente |  |  |
 | `tests/wire-via.test.js` | código | pendiente |  |  |
 | `tests/wokwi.test.js` | código | pendiente |  |  |
 | `tests/ws2812.test.js` | código | pendiente |  |  |
@@ -694,10 +703,10 @@ Generado el 2026-10-31.
 | `tools/button-audit.cjs` | código | pendiente |  |  |
 | `tools/bw-check.cjs` | código | pendiente |  |  |
 | `tools/cover-all.cjs` | código | pendiente |  |  |
+| `tools/cover-chips.cjs` | código | pendiente |  |  |
 | `tools/cover-files.cjs` | código | pendiente |  |  |
 | `tools/cover-lines.cjs` | código | pendiente |  |  |
-| `tools/cover-chips.cjs` | código | hecho | `cover-chips` | V3.01 · genera la tabla de los 119 y sale con 1 si alguno no tiene función probada |
-| `tools/cover-orphans.cjs` | código | hecho | `cover-orphans` | V3.16 · los 8 huérfanos, con dueño y destino; la puerta falla si aparece uno nuevo |
+| `tools/cover-orphans.cjs` | código | pendiente |  |  |
 | `tools/cover-parts.cjs` | código | pendiente |  |  |
 | `tools/cover-plan.cjs` | código | pendiente |  |  |
 | `tools/cover-report.cjs` | código | pendiente |  |  |
@@ -742,7 +751,7 @@ Generado el 2026-10-31.
 | `tools/t-ask.cjs` | código | pendiente |  |  |
 | `tools/t-atajos.cjs` | código | pendiente |  |  |
 | `tools/t-audit-features.cjs` | código | pendiente |  |  |
-| `tools/t-auditoria.cjs` | código | hecho | `t-auditoria` | V1.24 · las 24 capturas (12 páginas × 2 temas) con su fila: contenido, tema aplicado y 0 desbordes · 3 ok, 0 fallos |
+| `tools/t-auditoria.cjs` | código | pendiente |  |  |
 | `tools/t-barra.cjs` | código | pendiente |  |  |
 | `tools/t-blocks.cjs` | código | pendiente |  |  |
 | `tools/t-board-views.cjs` | código | pendiente |  |  |
@@ -761,6 +770,7 @@ Generado el 2026-10-31.
 | `tools/t-circuitos.cjs` | código | pendiente |  |  |
 | `tools/t-clock.cjs` | código | pendiente |  |  |
 | `tools/t-csp.cjs` | código | pendiente |  |  |
+| `tools/t-cuatro-vistas.cjs` | código | pendiente |  |  |
 | `tools/t-debug.cjs` | código | pendiente |  |  |
 | `tools/t-dht.cjs` | código | pendiente |  |  |
 | `tools/t-digital-bands.cjs` | código | pendiente |  |  |
@@ -775,10 +785,8 @@ Generado el 2026-10-31.
 | `tools/t-double.cjs` | código | pendiente |  |  |
 | `tools/t-easiest.cjs` | código | pendiente |  |  |
 | `tools/t-edit2d.cjs` | código | pendiente |  |  |
-| `tools/t-erc-panel.cjs` | código | pendiente |  |  |
-| `tools/t-traductor-botones.cjs` | código | pendiente |  |  |
-| `tools/t-tres-pasos.cjs` | código | pendiente |  |  |
 | `tools/t-empty.cjs` | código | pendiente |  |  |
+| `tools/t-erc-panel.cjs` | código | pendiente |  |  |
 | `tools/t-ficha.cjs` | código | pendiente |  |  |
 | `tools/t-file.cjs` | código | pendiente |  |  |
 | `tools/t-flow3d.cjs` | código | pendiente |  |  |
@@ -805,24 +813,22 @@ Generado el 2026-10-31.
 | `tools/t-menu.cjs` | código | pendiente |  |  |
 | `tools/t-migrate.cjs` | código | pendiente |  |  |
 | `tools/t-misiones.cjs` | código | pendiente |  |  |
-| `tools/t-mobile.cjs` | código | hecho | `t-mobile` | V1.17 · 16 ok a 375 px (44 px y nada al borde) |
+| `tools/t-mobile.cjs` | código | pendiente |  |  |
 | `tools/t-models-all.cjs` | código | pendiente |  |  |
 | `tools/t-mount-2d.cjs` | código | pendiente |  |  |
 | `tools/t-mount-3d.cjs` | código | pendiente |  |  |
 | `tools/t-mute-parts.cjs` | código | pendiente |  |  |
-| `tools/t-perf.cjs` | código | hecho | `t-perf` | V1.23 · las 13 páginas en frío: la congelación más larga del hilo < 1 s y algo que pulsar · 7 ok, 0 fallos |
-| `tools/t-temas.cjs` | código | hecho | `t-temas` | V3.13 · el engranaje en las once páginas: 55 ok |
-| `tools/t-cuatro-vistas.cjs` | código | hecho | `t-cuatro-vistas` | V3.14 · las cuatro vistas en diez circuitos: 5 ok |
 | `tools/t-netview.cjs` | código | pendiente |  |  |
 | `tools/t-note.cjs` | código | pendiente |  |  |
+| `tools/t-perf.cjs` | código | pendiente |  |  |
 | `tools/t-pla.cjs` | código | pendiente |  |  |
 | `tools/t-placa-dibujo.cjs` | código | pendiente |  |  |
 | `tools/t-placa.cjs` | código | pendiente |  |  |
+| `tools/t-print.cjs` | código | pendiente |  |  |
 | `tools/t-projects.cjs` | código | pendiente |  |  |
-| `tools/t-public.cjs` | código | hecho | `t-public` | V1.20 · las tres páginas públicas (privacidad, condiciones y 404) en es/en/ja y a 1280 y 375: 4 ok, 0 fallos |
+| `tools/t-public.cjs` | código | pendiente |  |  |
 | `tools/t-puerta-rota.cjs` | código | pendiente |  |  |
-| `tools/t-pwa.cjs` | código | hecho | `t-pwa` | V1.21 · las tres de la ficha: instalar (lo dice Chrome), abrir sin red (13 páginas) y actualizar sin quedar en versión vieja |
-| `tools/t-print.cjs` | código | hecho | `t-print` | V1.22 · las 13 páginas en modo print: papel claro, tinta que se lee (18,88:1) y sin capas fijas encima · 5 ok, 0 fallos |
+| `tools/t-pwa.cjs` | código | pendiente |  |  |
 | `tools/t-rails-freeze.cjs` | código | pendiente |  |  |
 | `tools/t-rotate.cjs` | código | pendiente |  |  |
 | `tools/t-sch-edit.cjs` | código | pendiente |  |  |
@@ -831,17 +837,20 @@ Generado el 2026-10-31.
 | `tools/t-share.cjs` | código | pendiente |  |  |
 | `tools/t-shopping.cjs` | código | pendiente |  |  |
 | `tools/t-sim-buttons.cjs` | código | pendiente |  |  |
-| `tools/t-sim.cjs` | código | hecho | `t-sim` | V4.12 · diez circuitos: 2D y esquemático cuentan lo mismo, 3D con lienzo, traza y 375 |
 | `tools/t-sim-store.cjs` | código | pendiente |  |  |
+| `tools/t-sim.cjs` | código | pendiente |  |  |
 | `tools/t-sonar.cjs` | código | pendiente |  |  |
 | `tools/t-splitter.cjs` | código | pendiente |  |  |
 | `tools/t-sync.cjs` | código | pendiente |  |  |
+| `tools/t-temas.cjs` | código | pendiente |  |  |
 | `tools/t-templates.cjs` | código | pendiente |  |  |
+| `tools/t-traductor-botones.cjs` | código | pendiente |  |  |
 | `tools/t-translator-v10.cjs` | código | pendiente |  |  |
+| `tools/t-tres-pasos.cjs` | código | pendiente |  |  |
 | `tools/t-ttl.cjs` | código | pendiente |  |  |
 | `tools/t-ui-vivo.cjs` | código | pendiente |  |  |
 | `tools/t-versions.cjs` | código | pendiente |  |  |
-| `tools/t-visual.cjs` | código | hecho | `t-visual` | V1.18 · compara la pintura: 9 pantallas × 2 tamaños, 0 fallos |
+| `tools/t-visual.cjs` | código | pendiente |  |  |
 | `tools/t-wire-via.cjs` | código | pendiente |  |  |
 | `tools/t-wokwi.cjs` | código | pendiente |  |  |
 | `tools/t-ws2812.cjs` | código | pendiente |  |  |
@@ -879,11 +888,11 @@ Generado el 2026-10-31.
 | `tests/analysis.test.js` | pendiente |  |  |
 | `tests/analyze.test.js` | pendiente |  |  |
 | `tests/appearance.test.js` | pendiente |  |  |
+| `tests/arduino-compat.test.js` | pendiente |  |  |
 | `tests/arduino-debug.test.js` | pendiente |  |  |
 | `tests/arduino-placa.test.js` | pendiente |  |  |
+| `tests/arduino-runtime.test.js` | pendiente |  |  |
 | `tests/arduino.test.js` | pendiente |  |  |
-| `tests/arduino-compat.test.js` | hecho | `arduino-compat.test.js` | V3.08 · 88 construcciones compiladas |
-| `tests/arduino-runtime.test.js` | hecho | `arduino-runtime.test.js` | V3.09 · el tiempo del micro |
 | `tests/asset-version.test.js` | pendiente |  |  |
 | `tests/auth-session.test.js` | pendiente |  |  |
 | `tests/blocks.test.js` | pendiente |  |  |
@@ -896,6 +905,7 @@ Generado el 2026-10-31.
 | `tests/bus.test.js` | pendiente |  |  |
 | `tests/bw-check.test.js` | pendiente |  |  |
 | `tests/cable-surface.test.js` | pendiente |  |  |
+| `tests/calc.test.js` | pendiente |  |  |
 | `tests/catalog-all.test.js` | pendiente |  |  |
 | `tests/catalog-chips.test.js` | pendiente |  |  |
 | `tests/catalog.test.js` | pendiente |  |  |
@@ -915,17 +925,18 @@ Generado el 2026-10-31.
 | `tests/design-i18n.test.js` | pendiente |  |  |
 | `tests/design.test.js` | pendiente |  |  |
 | `tests/determinism.test.js` | pendiente |  |  |
-| `tests/differential.test.js` | hecho | `differential.test.js` | V2.09 · 3 313 ok |
 | `tests/dht.test.js` | pendiente |  |  |
 | `tests/diagnose.test.js` | pendiente |  |  |
+| `tests/differential.test.js` | pendiente |  |  |
 | `tests/digital-history.test.js` | pendiente |  |  |
 | `tests/digital-netlist.test.js` | pendiente |  |  |
 | `tests/digital-schematic.test.js` | pendiente |  |  |
 | `tests/digital.test.js` | pendiente |  |  |
 | `tests/edge.test.js` | pendiente |  |  |
 | `tests/editor-history.test.js` | pendiente |  |  |
-| `tests/erc-golden.test.js` | pendiente |  |  |
 | `tests/eeprom.test.js` | pendiente |  |  |
+| `tests/elements.test.js` | pendiente |  |  |
+| `tests/erc-golden.test.js` | pendiente |  |  |
 | `tests/estado.test.js` | pendiente |  |  |
 | `tests/export.test.js` | pendiente |  |  |
 | `tests/flow3d.test.js` | pendiente |  |  |
@@ -936,19 +947,21 @@ Generado el 2026-10-31.
 | `tests/ino.test.js` | pendiente |  |  |
 | `tests/invariants.test.js` | pendiente |  |  |
 | `tests/jwt.test.js` | pendiente |  |  |
+| `tests/lab-engine.test.js` | pendiente |  |  |
 | `tests/lab-to-circuit.test.js` | pendiente |  |  |
 | `tests/lab-to-table.test.js` | pendiente |  |  |
 | `tests/lab.test.js` | pendiente |  |  |
-| `tests/lab-engine.test.js` | pendiente |  |  |
 | `tests/lcd.test.js` | pendiente |  |  |
+| `tests/leak.test.js` | pendiente |  |  |
 | `tests/lessons.test.js` | pendiente |  |  |
 | `tests/lib.test.js` | pendiente |  |  |
 | `tests/limits.test.js` | pendiente |  |  |
-| `tests/links.test.js` | hecho | 5 | V1.20 · 12 páginas · 222 enlaces internos, 0 destinos que falten y 0 fuera de git |
+| `tests/links.test.js` | pendiente |  |  |
 | `tests/logic-proof.test.js` | pendiente |  |  |
 | `tests/mcu-placas.test.js` | pendiente |  |  |
 | `tests/menu-tree.test.js` | pendiente |  |  |
 | `tests/metrics.test.js` | pendiente |  |  |
+| `tests/mna.test.js` | pendiente |  |  |
 | `tests/modules.test.js` | pendiente |  |  |
 | `tests/multiboard.test.js` | pendiente |  |  |
 | `tests/mute-parts.test.js` | pendiente |  |  |
@@ -959,22 +972,24 @@ Generado el 2026-10-31.
 | `tests/net-view.test.js` | pendiente |  |  |
 | `tests/parity-attrs.test.js` | pendiente |  |  |
 | `tests/parity.test.js` | pendiente |  |  |
-| `tests/perf.test.js` | pendiente |  |  |
-| `tests/project-format.test.js` | pendiente |  |  |
 | `tests/pcb-board.test.js` | pendiente |  |  |
+| `tests/perf.test.js` | pendiente |  |  |
 | `tests/plotter.test.js` | pendiente |  |  |
+| `tests/project-format.test.js` | pendiente |  |  |
 | `tests/project-model.test.js` | pendiente |  |  |
-| `tests/pwa.test.js` | hecho | 9 | V1.21 · instalable y con la actualización medida: 9 ok, 0 fallidos |
+| `tests/pwa.test.js` | pendiente |  |  |
 | `tests/rotate.test.js` | pendiente |  |  |
 | `tests/rows.test.js` | pendiente |  |  |
+| `tests/scope-sim.test.js` | pendiente |  |  |
 | `tests/scope.test.js` | pendiente |  |  |
+| `tests/sequential.test.js` | pendiente |  |  |
 | `tests/servo.test.js` | pendiente |  |  |
-| `tests/sequential.test.js` | hecho | `sequential.test.js` | V3.03 · 24 comprobaciones |
 | `tests/share-url.test.js` | pendiente |  |  |
 | `tests/shopping.test.js` | pendiente |  |  |
 | `tests/sim-store.test.js` | pendiente |  |  |
 | `tests/sim-wires.test.js` | pendiente |  |  |
 | `tests/sim.test.js` | pendiente |  |  |
+| `tests/solver.test.js` | pendiente |  |  |
 | `tests/sonar.test.js` | pendiente |  |  |
 | `tests/status-text.test.js` | pendiente |  |  |
 | `tests/strips.test.js` | pendiente |  |  |
@@ -983,18 +998,19 @@ Generado el 2026-10-31.
 | `tests/symbols.test.js` | pendiente |  |  |
 | `tests/table-to-board.test.js` | pendiente |  |  |
 | `tests/templates.test.js` | pendiente |  |  |
-| `tests/timing.test.js` | hecho | `timing.test.js` | V3.12 · diez ondas contra la teoría |
-| `tests/truth-blocks.test.js` | hecho | `truth-blocks.test.js` | V3.01 (función) · 18 bloques con su tabla |
-| `tests/truth-table.test.js` | pendiente |  |  |
 | `tests/thumb.test.js` | pendiente |  |  |
+| `tests/timing.test.js` | pendiente |  |  |
 | `tests/transient.test.js` | pendiente |  |  |
 | `tests/translator-coverage.test.js` | pendiente |  |  |
 | `tests/translator-golden.test.js` | pendiente |  |  |
 | `tests/translator-quality.test.js` | pendiente |  |  |
 | `tests/translator-v10.test.js` | pendiente |  |  |
 | `tests/translator.test.js` | pendiente |  |  |
+| `tests/truth-blocks.test.js` | pendiente |  |  |
 | `tests/truth-e2e.test.js` | pendiente |  |  |
+| `tests/truth-table.test.js` | pendiente |  |  |
 | `tests/ttl-extra.test.js` | pendiente |  |  |
+| `tests/units.test.js` | pendiente |  |  |
 | `tests/vectors.test.js` | pendiente |  |  |
 | `tests/versions.test.js` | pendiente |  |  |
 | `tests/vhdl.test.js` | pendiente |  |  |
@@ -1019,7 +1035,7 @@ Generado el 2026-10-31.
 | `tools/t-ask.cjs` | pendiente |  |  |
 | `tools/t-atajos.cjs` | pendiente |  |  |
 | `tools/t-audit-features.cjs` | pendiente |  |  |
-| `tools/t-auditoria.cjs` | hecho | 3 | V1.24 · 24 capturas (12 páginas × 2 temas): contenido, tema aplicado y 0 desbordes · la revisión humana queda sin verificar |
+| `tools/t-auditoria.cjs` | pendiente |  |  |
 | `tools/t-barra.cjs` | pendiente |  |  |
 | `tools/t-blocks.cjs` | pendiente |  |  |
 | `tools/t-board-views.cjs` | pendiente |  |  |
@@ -1038,6 +1054,7 @@ Generado el 2026-10-31.
 | `tools/t-circuitos.cjs` | pendiente |  |  |
 | `tools/t-clock.cjs` | pendiente |  |  |
 | `tools/t-csp.cjs` | pendiente |  |  |
+| `tools/t-cuatro-vistas.cjs` | pendiente |  |  |
 | `tools/t-debug.cjs` | pendiente |  |  |
 | `tools/t-dht.cjs` | pendiente |  |  |
 | `tools/t-digital-bands.cjs` | pendiente |  |  |
@@ -1052,10 +1069,8 @@ Generado el 2026-10-31.
 | `tools/t-double.cjs` | pendiente |  |  |
 | `tools/t-easiest.cjs` | pendiente |  |  |
 | `tools/t-edit2d.cjs` | pendiente |  |  |
-| `tools/t-erc-panel.cjs` | pendiente |  |  |
-| `tools/t-traductor-botones.cjs` | pendiente |  |  |
-| `tools/t-tres-pasos.cjs` | pendiente |  |  |
 | `tools/t-empty.cjs` | pendiente |  |  |
+| `tools/t-erc-panel.cjs` | pendiente |  |  |
 | `tools/t-ficha.cjs` | pendiente |  |  |
 | `tools/t-file.cjs` | pendiente |  |  |
 | `tools/t-flow3d.cjs` | pendiente |  |  |
@@ -1082,24 +1097,22 @@ Generado el 2026-10-31.
 | `tools/t-menu.cjs` | pendiente |  |  |
 | `tools/t-migrate.cjs` | pendiente |  |  |
 | `tools/t-misiones.cjs` | pendiente |  |  |
-| `tools/t-mobile.cjs` | hecho | 11 | V1.17 · 16 ok a 375 px |
+| `tools/t-mobile.cjs` | pendiente |  |  |
 | `tools/t-models-all.cjs` | pendiente |  |  |
 | `tools/t-mount-2d.cjs` | pendiente |  |  |
 | `tools/t-mount-3d.cjs` | pendiente |  |  |
 | `tools/t-mute-parts.cjs` | pendiente |  |  |
-| `tools/t-perf.cjs` | hecho | 7 | V1.23 · las 13 páginas: congelación del hilo < 1 s (máx 376 ms) y algo que pulsar |
-| `tools/t-temas.cjs` | hecho | `t-temas` | V3.13 · el engranaje en las once páginas |
-| `tools/t-cuatro-vistas.cjs` | hecho | `t-cuatro-vistas` | V3.14 · las cuatro vistas |
 | `tools/t-netview.cjs` | pendiente |  |  |
 | `tools/t-note.cjs` | pendiente |  |  |
+| `tools/t-perf.cjs` | pendiente |  |  |
 | `tools/t-pla.cjs` | pendiente |  |  |
 | `tools/t-placa-dibujo.cjs` | pendiente |  |  |
 | `tools/t-placa.cjs` | pendiente |  |  |
+| `tools/t-print.cjs` | pendiente |  |  |
 | `tools/t-projects.cjs` | pendiente |  |  |
-| `tools/t-public.cjs` | hecho | 3 | V1.20 · privacidad, condiciones y 404, en los tres idiomas y dos anchos: 4 ok, 0 fallos |
+| `tools/t-public.cjs` | pendiente |  |  |
 | `tools/t-puerta-rota.cjs` | pendiente |  |  |
-| `tools/t-pwa.cjs` | hecho | 13 | V1.21 · 13 ok a 1280 y a 375: instalar, sin red y actualizar |
-| `tools/t-print.cjs` | hecho | 5 | V1.22 · 13 páginas en modo print: papel claro, tinta AA, sin flotantes, sin desbordes y con PDF |
+| `tools/t-pwa.cjs` | pendiente |  |  |
 | `tools/t-rails-freeze.cjs` | pendiente |  |  |
 | `tools/t-rotate.cjs` | pendiente |  |  |
 | `tools/t-sch-edit.cjs` | pendiente |  |  |
@@ -1109,15 +1122,19 @@ Generado el 2026-10-31.
 | `tools/t-shopping.cjs` | pendiente |  |  |
 | `tools/t-sim-buttons.cjs` | pendiente |  |  |
 | `tools/t-sim-store.cjs` | pendiente |  |  |
+| `tools/t-sim.cjs` | pendiente |  |  |
 | `tools/t-sonar.cjs` | pendiente |  |  |
 | `tools/t-splitter.cjs` | pendiente |  |  |
 | `tools/t-sync.cjs` | pendiente |  |  |
+| `tools/t-temas.cjs` | pendiente |  |  |
 | `tools/t-templates.cjs` | pendiente |  |  |
+| `tools/t-traductor-botones.cjs` | pendiente |  |  |
 | `tools/t-translator-v10.cjs` | pendiente |  |  |
+| `tools/t-tres-pasos.cjs` | pendiente |  |  |
 | `tools/t-ttl.cjs` | pendiente |  |  |
 | `tools/t-ui-vivo.cjs` | pendiente |  |  |
 | `tools/t-versions.cjs` | pendiente |  |  |
-| `tools/t-visual.cjs` | hecho | 7 | V1.18 · 18 capturas (9 pantallas × 2), 0 fallos · sin verificar: la tarjeta de entrar (`#btnEnter`) sale `hidden` sin nube |
+| `tools/t-visual.cjs` | pendiente |  |  |
 | `tools/t-wire-via.cjs` | pendiente |  |  |
 | `tools/t-wokwi.cjs` | pendiente |  |  |
 | `tools/t-ws2812.cjs` | pendiente |  |  |
@@ -2430,7 +2447,7 @@ Cada fila es una cadena que se ve; las columnas dicen qué le falta.
 | home.html | Diseña, simula y monta circuitos en el navegador. | sí | sí | sí | sí |
 | home.html | Cuatro entornos en una sola web para el esquema, la lógica digital, la simulación y el análisis en alterna. | sí | sí | sí | sí |
 | home.html | Probar con un ejemplo | sí | sí | sí | sí |
-| home.html | V = I·R | **no** | **no** | — | sí |
+| home.html | Z = R + jX | sí | sí | **no** | sí |
 | home.html | AI | **no** | **no** | — | sí |
 | home.html | Traductor | sí | sí | sí | sí |
 | home.html | Digital | sí | sí | **no** | sí |
@@ -4229,7 +4246,7 @@ Cada fila es una cadena que se ve; las columnas dicen qué le falta.
 | circuitos.html | \|H\| (dB) | **no** | **no** | — | sí |
 | circuitos.html | Fase (°) | sí | sí | sí | sí |
 | circuitos.html | Calculadora de fasores | sí | sí | sí | sí |
-| circuitos.html | Escribe en forma rectangular (3+4j) o polar (10∠30, 10<30 o 10@30, en grados). Valen + − × ÷ ^, paréntesis y sufijos k, m, u, n. | sí | sí | sí | sí |
+| circuitos.html | Escribe en forma rectangular (3+4j) o polar (10∠30, 10<30 o 10@30, en grados). Valen + − × ÷ ^, paréntesis y sufijos k, m, u, n, también en medio como en un esquema (4k7, 2M2). | sí | sí | sí | sí |
 | circuitos.html | par( ) | **no** | **no** | — | sí |
 | circuitos.html | conj( ) | **no** | **no** | — | sí |
 | circuitos.html | abs( ) | **no** | **no** | — | sí |
@@ -4628,44 +4645,3 @@ Cada fila es una cadena que se ve; las columnas dicen qué le falta.
 | condiciones.html | #94A3B8 | **no** | **no** | — | sí |
 | condiciones.html | Acento #94A3B8 | sí | sí | sí | sí |
 | condiciones.html | Estilo del fondo | sí | sí | sí | sí |
-
-## I-8 · Capturas de la auditoría (V1.24)
-
-Las **12 páginas × 2 temas** a 1280 px, sacadas y comprobadas una a una por
-`tools/t-auditoria.cjs`. Lo que la herramienta **sí** afirma de cada fila: que
-la página tenía texto y controles, que el tema pedido se aplicó (`data-theme`) y
-que no se sale a lo ancho. Lo que **no** afirma: que se vea bien — eso lo mira
-una persona, y **queda pendiente del dueño**: la revisión humana una a una está
-**sin verificar**, con ese motivo, no aprobada.
-
-| Captura | Página | Tema | Letras | Controles | data-theme |
-| --- | --- | --- | --- | --- | --- |
-| `auditoria/home-oscuro.png` | `home.html` | oscuro | 8807 | 167 | `default` |
-| `auditoria/home-papel.png` | `home.html` | papel | 8807 | 167 | `light` |
-| `auditoria/index-oscuro.png` | `index.html` | oscuro | 1241 | 130 | `default` |
-| `auditoria/index-papel.png` | `index.html` | papel | 1241 | 131 | `light` |
-| `auditoria/protoboard-oscuro.png` | `protoboard.html` | oscuro | 407 | 92 | `default` |
-| `auditoria/protoboard-papel.png` | `protoboard.html` | papel | 407 | 92 | `light` |
-| `auditoria/protoboard3d-oscuro.png` | `protoboard3d.html` | oscuro | 242 | 93 | `default` |
-| `auditoria/protoboard3d-papel.png` | `protoboard3d.html` | papel | 242 | 93 | `light` |
-| `auditoria/simulador-oscuro.png` | `simulador.html` | oscuro | 1074 | 75 | `default` |
-| `auditoria/simulador-papel.png` | `simulador.html` | papel | 1074 | 75 | `light` |
-| `auditoria/digital-oscuro.png` | `digital.html` | oscuro | 758 | 189 | `default` |
-| `auditoria/digital-papel.png` | `digital.html` | papel | 758 | 189 | `light` |
-| `auditoria/circuitos-oscuro.png` | `circuitos.html` | oscuro | 1443 | 99 | `default` |
-| `auditoria/circuitos-papel.png` | `circuitos.html` | papel | 1443 | 99 | `light` |
-| `auditoria/projects-oscuro.png` | `projects.html` | oscuro | 87 | 49 | `default` |
-| `auditoria/projects-papel.png` | `projects.html` | papel | 87 | 49 | `light` |
-| `auditoria/privacidad-oscuro.png` | `privacidad.html` | oscuro | 2780 | 46 | `default` |
-| `auditoria/privacidad-papel.png` | `privacidad.html` | papel | 2780 | 46 | `light` |
-| `auditoria/condiciones-oscuro.png` | `condiciones.html` | oscuro | 2058 | 46 | `default` |
-| `auditoria/condiciones-papel.png` | `condiciones.html` | papel | 2058 | 46 | `light` |
-| `auditoria/login-oscuro.png` | `login.html` | oscuro | 709 | 56 | `default` |
-| `auditoria/login-papel.png` | `login.html` | papel | 709 | 56 | `light` |
-| `auditoria/404-oscuro.png` | `404.html` | oscuro | 123 | 44 | `default` |
-| `auditoria/404-papel.png` | `404.html` | papel | 123 | 44 | `light` |
-
-Los **tres anchos** que pide la ficha no se sacan aquí: `t-anchos` barre **7
-anchos × 11 páginas** (320, 375, 768, 1024, 1440, 1920 y 640×400) y `t-mobile`
-recorre a **375** con el pulgar, los dos en verde. Aquí se miran los **dos
-temas**, que es lo que no miraba nadie.

@@ -2336,7 +2336,7 @@ export const JA = {
   'Corrientes': '電流',
   'Cada flecha es un fasor: su largo es la magnitud y su giro, la fase. Pulsa una pieza en el esquemático para ver sus ondas.': '矢印はそれぞれフェーザです。長さが大きさ、向きが位相です。回路図で部品をクリックすると波形が見られます。',
   'Calculadora de fasores': 'フェーザ計算機',
-  'Escribe en forma rectangular (3+4j) o polar (10∠30, 10<30 o 10@30, en grados). Valen + − × ÷ ^, paréntesis y sufijos k, m, u, n.': '直交形式（3+4j）または極形式（10∠30、10<30、10@30、角度は度）で入力します。+ − × ÷ ^、括弧、接尾辞 k, m, u, n が使えます。',
+  'Escribe en forma rectangular (3+4j) o polar (10∠30, 10<30 o 10@30, en grados). Valen + − × ÷ ^, paréntesis y sufijos k, m, u, n, también en medio como en un esquema (4k7, 2M2).': '直交形式（3+4j）または極形式（10∠30、10<30、10@30、角度は度）で入力します。+ − × ÷ ^、括弧、接尾辞 k, m, u, n が使え、図面のように中間に入れる形（4k7、2M2）も使えます。',
   'Ejemplos:': '例：',
   'Impedancia de un elemento': '素子のインピーダンス',
   'Elemento': '素子',

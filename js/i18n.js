@@ -2545,7 +2545,7 @@ export const DICT = {
     'Corrientes': 'Currents',
     'Cada flecha es un fasor: su largo es la magnitud y su giro, la fase. Pulsa una pieza en el esquemático para ver sus ondas.': 'Each arrow is a phasor: its length is the magnitude and its angle, the phase. Click a part in the schematic to see its waveforms.',
     'Calculadora de fasores': 'Phasor calculator',
-    'Escribe en forma rectangular (3+4j) o polar (10∠30, 10<30 o 10@30, en grados). Valen + − × ÷ ^, paréntesis y sufijos k, m, u, n.': 'Write in rectangular form (3+4j) or polar form (10∠30, 10<30 or 10@30, in degrees). You can use + − × ÷ ^, parentheses and the suffixes k, m, u, n.',
+    'Escribe en forma rectangular (3+4j) o polar (10∠30, 10<30 o 10@30, en grados). Valen + − × ÷ ^, paréntesis y sufijos k, m, u, n, también en medio como en un esquema (4k7, 2M2).': 'Write in rectangular form (3+4j) or polar form (10∠30, 10<30 or 10@30, in degrees). You can use + − × ÷ ^, parentheses and the suffixes k, m, u, n, also in the middle as on a schematic (4k7, 2M2).',
     'Ejemplos:': 'Examples:',
     'Impedancia de un elemento': 'Impedance of one element',
     'Elemento': 'Element',

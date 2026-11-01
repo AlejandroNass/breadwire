@@ -45,10 +45,22 @@ function tokenize(src) {
       let v = parseFloat(m[0]);
       i += m[0].length;
       /* Sufijo SI pegado al número, sólo si no empieza una palabra
-         (10m sí; 10max no). «j» detrás de un número es imaginario. */
+         (10m sí; 10max no). «j» detrás de un número es imaginario.
+
+         Notación RKM (4k7, 2M2, 1n5): el multiplicador va EN MEDIO y los
+         dígitos que le siguen son los decimales —es como se rotula una
+         resistencia en un esquema—, así que `4k7` es 4,7 kΩ y `1M5` es
+         1,5 MΩ. Sin esto, `4k7` se leería como 4·k·7 y no hay ninguna `k`
+         que multiplicar. */
       const rest = s.slice(i);
-      const sm = /^([pnuµmkKMG])(?![a-zA-Z(])/.exec(rest);
-      if (sm) { v *= SUFFIX[sm[1]]; i += 1; }
+      const rkm = /^([pnuµmkKMG])(\d+)(?![0-9])/.exec(rest);
+      if (rkm) {
+        v = (v + parseFloat('0.' + rkm[2])) * SUFFIX[rkm[1]];
+        i += 1 + rkm[2].length;
+      } else {
+        const sm = /^([pnuµmkKMG])(?![a-zA-Z(])/.exec(rest);
+        if (sm) { v *= SUFFIX[sm[1]]; i += 1; }
+      }
       if (s[i] === 'j' || s[i] === 'i') {
         if (!/[a-zA-Z(]/.test(s[i + 1] || '')) { out.push({ t: 'num', v: C(0, v) }); i++; continue; }
       }

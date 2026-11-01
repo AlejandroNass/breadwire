@@ -12,6 +12,13 @@ Fecha: **29 de octubre de 2026** · Versión **1.0.0-beta.5** · copia de trabaj
 > **1 036 elementos · 0 sin sonda**, `lint-rules` **0 hallazgos**. **No se tocó el umbral**: se volvió a medir, que era la primera de las dos salidas que
 > dejó escritas el parte de ayer.
 >
+> **1 nov · V5.19 y V5.20: las unidades y la calculadora, con 310 y 100 casos.** `tests/units.test.js` (**310 entradas**, la ficha pedía 300): notación **RKM**
+> (`4k7`, `2M2`, `1n5`), sufijo al final, **coma decimal**, **polar** con `∠` y **rectangular**. Lo que faltaba de verdad era la RKM: el analizador leía
+> `10µ` y `2.2k`, pero `4k7` se partía en 4·k·7 y no había `k` que multiplicar; ahora el multiplicador puede ir **en medio** y lo que sigue son decimales.
+> Se prueban los pares que se confunden (`1M` contra `1m`, y `4K7` con K mayúscula) y que `10max` **no** sea 0,01. `tests/calc.test.js`, **100 expresiones**
+> más 8 comprobaciones de contrato: rectangular ↔ polar sin pérdida, `ans`, `ω` atada a la frecuencia y **ocho errores que dan mensaje** en vez de un número.
+> La nota de la calculadora en `circuitos.html` ya cuenta la notación RKM, en los tres idiomas.
+>
 > **1 nov · V5.04: los seis elementos que faltaban en Análisis.** `tests/elements.test.js` (nuevo, **11 comprobaciones**): **admitancia** (9 V sobre 1 mS dan
 > 9 mA; dos en serie reparten como resistencias invertidas), **VCVS** (μ = 2 sobre un divisor de 4,5 V da 9 V, y en CA multiplica el **fasor** —módulo 3·10/√2
 > y −45°—, no sólo el módulo), **VCCS** (g = 1 mS con 4,5 V de mando mete 4,5 mA en 1 kΩ), **CCVS** (r = 1 kΩ con 3 mA de mando da 3 V), **CCCS** (β = 2 con
@@ -1021,6 +1028,30 @@ no se pierde cobertura.
 ## 6. Orden
 
 Está en **`planes/PLAN.md`**. Ya no hay orden recomendado en dos sitios.
+
+---
+
+## 6.5 · Parte de fin de sesión (§0.10)
+
+1. **Qué tarea se estaba haciendo.** V5.20, cerrada; la siguiente es **V5.06**
+   (el transformador: ideal con `n` y puntos, real con `Lm` y pérdidas, y
+   autotransformador).
+2. **En qué estado quedó.** V5.20 `hecho`. La fase V5 va por **7 de 24**:
+   V5.01, V5.02, V5.03, V5.04, V5.05, V5.19 y V5.20. **V4 cerrada** con su
+   puerta.
+3. **Qué lo demuestra.** `tests/calc.test.js` (100 expresiones + 8 de
+   contrato), `tests/units.test.js` (310 entradas), `tests/elements.test.js`
+   (11), `circuitos-acoplamiento.test.js` (16); `tools/t-circuitos.cjs` (22);
+   test completo **134/134**, `cover-all --strict` **7/7 · 855 ficheros · 1 042
+   controles · 22 plantillas**.
+4. **Qué se aprendió que no estaba escrito.** `node tools/cover-report.cjs`
+   **regenera el registro desde cero**: borra las secciones que rellenan
+   `cover-ui`, `cover-strings`, `cover-templates` y `cover-parts` (se pasó de
+   1 042 filas de controles a 39). Lo que hay que correr es **`cover-all`**, que
+   las vuelve a escribir todas; `cover-report` solo, no. Va al Anexo H.
+5. **La siguiente tarea exacta.** **V5.06** (`trafo.test.js`), y detrás V5.07
+   (trifásica) y V5.08 (cuadripolos), que son las tres que el temario marca
+   como «nada en el código».
 
 ---
 

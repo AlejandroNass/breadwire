@@ -20,6 +20,14 @@ roto— está en **`planes/ESTADO.md`**; cómo funciona por dentro, en
   `circuitos-acoplamiento.test.js`, **16 comprobaciones** —M = k·√(L1·L2), el
   convenio de puntos, el término cruzado en la matriz y la pareja borrada que no
   rompe el fichero—.
+- **V5.19 · las unidades como se rotula un esquema.** `tests/units.test.js`,
+  **310 entradas**: notación **RKM** (`4k7`, `2M2`, `1n5`), sufijo al final,
+  **coma decimal**, polar con `∠` y rectangular. Lo que faltaba era la RKM: `4k7`
+  se partía en 4·k·7 y no había `k` que multiplicar.
+- **V5.20 · la calculadora, con 100 expresiones.** `tests/calc.test.js`:
+  aritmética y precedencia, polar ↔ rectangular sin pérdida, paralelo, `ans`,
+  `ω` atada a la frecuencia y ocho errores que **dan mensaje** en vez de un
+  número.
 - **V4 cerrada.** `perf.test.js` se volvió a medir con la máquina sola y el caso
   de 100 piezas bajó de **2 289–2 310 ms** a **1 361** (tope 2 000); el de 20,
   de 268 a 150. El umbral **no se tocó**. La puerta entera, hoy: test completo

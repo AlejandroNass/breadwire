@@ -333,6 +333,16 @@ enlaza `css/theme.css` y `css/shell.css`, añade `js/i18n-boot.js` y
 
 ## 7. Trampas (todas han pasado ya)
 
+### Las del 1 de noviembre (leer antes de tocar la verificación)
+
+- **`node tools/cover-report.cjs` solo BORRA el registro.** Regenera
+  `planes/REGISTRO.md` desde cero y deja fuera las secciones que rellenan
+  `cover-ui` (los 1 042 controles), `cover-strings` (las 2 245 cadenas),
+  `cover-templates` (las 22 plantillas) y `cover-parts` (las 162 piezas): se
+  pasó de 1 042 filas de controles a 39 y de 22 plantillas a 4. Lo que hay que
+  correr es **`cover-all`**, que las vuelve a escribir todas; `cover-report`
+  solo, no. Si hace falta regenerar, se corre `cover-all --strict` detrás.
+
 ### Las del 27–28 de octubre (leer antes de tocar nada)
 
 - **Un archivo que existe en el disco puede no estar en git, y eso tumba el

@@ -133,6 +133,8 @@ const SUITES = [
   { file: 'circuitos.test.js' },
   { file: 'circuitos-acoplamiento.test.js' },
   { file: 'elements.test.js' },
+  { file: 'units.test.js' },
+  { file: 'calc.test.js' },
   { file: 'circuitos-store.test.js' },
   { file: 'digital-history.test.js' },
   { file: 'mcu-placas.test.js' },
