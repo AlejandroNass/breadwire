@@ -199,112 +199,89 @@ function absorb(sets) {
   return out;
 }
 
+/* ---------- la cobertura mínima ----------
+   Se elige con **ramificación y poda** sobre los primos, no con Petrick
+   más reducción de filas. Dos razones, las dos medidas:
+
+     · **El tiempo.** Petrick construye productos de primos y, con seis
+       variables y una función con muchos primos, la lista crece hasta el
+       tope y el cálculo se va a minutos: la prueba de 200 tablas al azar
+       de 5 y 6 variables (V3.05) no terminaba. Aquí el árbol se poda por
+       (términos, literales) y se corta por número de nodos, así que el
+       peor caso está acotado y se dice cuando no se llegó.
+     · **La reducción de filas** comparaba los primos de dos en dos («lo
+       que cubre A está dentro de lo que cubre B») y hay primos que sólo
+       están dominados por una pareja. Con la fuerza bruta corregida no se
+       ha encontrado un caso que falle, pero la poda del árbol hace el
+       mismo trabajo sin suponer nada.
+
+   Es exacto mientras quepa en el presupuesto; si se agota, devuelve la
+   mejor cobertura vista y `exact: false`, que es lo honesto. */
 function chooseCover(primes, ones, nVars = 0) {
   const budget = chartBudget(nVars);
-  /* El producto previo sólo se acota a partir de 7 variables: hasta 6
-     el tope de después basta y así el resultado no cambia. */
-  const preBudget = nVars > 6 ? budget : Infinity;
   const coverOf = primes.map(p => p.covers.filter(m => ones.has(m)));
-  const chosen = new Set();
+  const lits = primes.map(p => popcount(p.mask));
+  const lista = [...ones];
+  const idx = new Map(lista.map((m, i) => [m, i]));
+  const cov = coverOf.map(c => c.map(m => idx.get(m)));
+
+  const chosen = [];
   const covered = new Set();
-  let exact = true;
 
-  /* --- reducción de columnas: primos esenciales --- */
-  for (const m of ones) {
-    if (covered.has(m)) continue;
+  /* Primos esenciales: un minterm que sólo lo cubre uno obliga en toda
+     cobertura mínima, así que se toma antes y ahorra ramas. */
+  for (let i = 0; i < lista.length; i++) {
+    if (covered.has(i)) continue;
     const who = [];
-    coverOf.forEach((c, i) => { if (!chosen.has(i) && c.includes(m)) who.push(i); });
+    for (let k = 0; k < cov.length; k++) if (cov[k].includes(i)) who.push(k);
     if (who.length === 1) {
-      chosen.add(who[0]);
-      coverOf[who[0]].forEach(x => covered.add(x));
+      chosen.push(who[0]);
+      for (const m of cov[who[0]]) covered.add(m);
     }
   }
 
-  let pending = [...ones].filter(m => !covered.has(m));
-  /* `pending` se consulta dentro de dos bucles dobles y en el goloso;
-     con `includes` cada consulta recorría la lista entera y una función
-     de nueve variables se iba al segundo sin necesidad. */
-  const pendingSet = new Set(pending);
+  /* `best` empieza VACÍO y sin tope: si se arrancara con la cobertura de
+     los esenciales, cualquier rama tendría más términos que el tope y la
+     poda la cortaría antes de empezar. */
+  let best = null;
+  let bestT = Infinity;
+  let bestL = Infinity;
+  let nodos = 0;
+  let agotado = false;
 
-  /* --- reducción de filas: primo dominado ---
-     Si lo que cubre A está contenido en lo que cubre B Y B no cuesta más
-     literales que A, A sobra. Sin la condición del coste se borraba el de
-     índice mayor entre dos que cubren lo mismo, y a veces era el barato:
-     unos {0} con «no importa» {1,2,3,4} daba B'·C' en vez de A'. El nº de
-     términos seguía siendo mínimo, pero no el de literales (lo cazó un
-     cotejo exhaustivo contra fuerza bruta, 1–4 variables). */
-  const alive = [];
-  for (let i = 0; i < primes.length; i++) {
-    if (chosen.has(i)) continue;
-    const rem = coverOf[i].filter(m => pendingSet.has(m));
-    if (!rem.length) continue;
-    alive.push(i);
-  }
-  const keep = new Set(alive);
-  for (const a of alive) {
-    for (const b of alive) {
-      if (a === b || !keep.has(a)) continue;
-      const ca = coverOf[a].filter(m => pendingSet.has(m));
-      const cb = coverOf[b].filter(m => pendingSet.has(m));
-      if (!ca.every(m => cb.includes(m))) continue;
-      const la = popcount(primes[a].mask), lb = popcount(primes[b].mask);
-      if (lb > la) continue;
-      if (ca.length < cb.length || lb < la || a > b) keep.delete(a);
+  const rec = (t, l, elegidos) => {
+    if (agotado) return;
+    if (t > bestT || (t === bestT && l >= bestL)) return;
+    if (covered.size === lista.length) { best = elegidos.slice(); bestT = t; bestL = l; return; }
+    if (++nodos > budget) { agotado = true; return; }
+    /* El minterm sin cubrir con menos opciones: es el que más poda. */
+    let pick = -1, opts = null;
+    for (let i = 0; i < lista.length; i++) {
+      if (covered.has(i)) continue;
+      const o = [];
+      for (let k = 0; k < cov.length; k++) if (cov[k].includes(i)) o.push(k);
+      if (!o.length) return;
+      if (!opts || o.length < opts.length) { pick = i; opts = o; if (o.length === 1) break; }
     }
-  }
-
-  /* --- Petrick --- */
-  let products = [new Set()];
-  for (const m of pending) {
-    const opts = [...keep].filter(i => coverOf[i].includes(m));
-    if (!opts.length) continue;                  /* imposible: no debería pasar */
-    if (products.length * opts.length > preBudget) { exact = false; break; }
-    const next = [];
-    for (const p of products) {
-      for (const o of opts) {
-        const s = new Set(p);
-        s.add(o);
-        next.push(s);
-      }
+    if (pick < 0) return;
+    opts.sort((a, b) => lits[a] - lits[b]);
+    for (const k of opts) {
+      const add = [];
+      for (const m of cov[k]) if (!covered.has(m)) { covered.add(m); add.push(m); }
+      elegidos.push(k);
+      rec(t + 1, l + lits[k], elegidos);
+      elegidos.pop();
+      for (const m of add) covered.delete(m);
+      if (agotado) return;
     }
-    products = absorb(next);
-    if (products.length > budget) { exact = false; break; }
-  }
+  };
+  rec(chosen.length, chosen.reduce((a, k) => a + lits[k], 0), chosen.slice());
 
-  if (!exact) {
-    /* Respaldo: el goloso de siempre, hasta no dejar nada pendiente. */
-    let rest = pending.filter(m => !covered.has(m));
-    let restSet = new Set(rest);
-    while (rest.length) {
-      let best = -1;
-      let bestScore = -1;
-      for (const i of keep) {
-        const gain = coverOf[i].filter(m => restSet.has(m)).length;
-        if (!gain) continue;
-        const score = gain * 100 - popcount(primes[i].mask);
-        if (score > bestScore) { bestScore = score; best = i; }
-      }
-      if (best < 0) break;
-      chosen.add(best);
-      coverOf[best].forEach(x => covered.add(x));
-      rest = rest.filter(m => !covered.has(m));
-      restSet = new Set(rest);
-    }
-    return { chosen: [...chosen], exact: false };
-  }
-
-  /* De las coberturas mínimas, la que usa menos literales (más bits
-     «no importa»), que es el desempate. */
-  let bestSet = null;
-  let bestScore = Infinity;
-  for (const p of products) {
-    const literals = [...p].reduce((acc, i) => acc + popcount(primes[i].mask), 0);
-    const score = p.size * 1000 + literals;
-    if (score < bestScore) { bestScore = score; bestSet = p; }
-  }
-  if (bestSet) for (const i of bestSet) chosen.add(i);
-
-  return { chosen: [...chosen], exact: true };
+  /* Si no se encontró una cobertura completa (presupuesto agotado), se
+     devuelve lo que hay y se dice que no es exacta: nunca una cobertura a
+     medias con la etiqueta de exacta. */
+  const unicos = best ? [...new Set(best)] : [...new Set(chosen)];
+  return { chosen: unicos, exact: !agotado && !!best };
 }
 
 /* ---------- 3. expresión ---------- */

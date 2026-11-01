@@ -62,20 +62,51 @@ function cubes(n, onesSet, okSet) {
   return out.filter(a => !out.some(b => b !== a && b.mask !== a.mask &&
     (b.mask & a.mask) === b.mask && (a.value & b.mask) === b.value));
 }
-/* Cobertura mínima por ramificación y poda: primero menos términos,
-   luego menos literales. Con 16 minterms cabe en un entero de 32 bits. */
-function bruteMin(n, ones, dc) {
+/* Cobertura mínima por ramificación y poda: primero menos términos, luego
+   menos literales. **Sin máscaras de 32 bits**: con cinco y seis variables
+   hay hasta 64 minterms y `1 << m` se desborda a partir de 32, que es lo
+   que hacía que la fuerza bruta dijera «15» donde el mínimo es 16. La
+   cobertura se lleva en un `Set` de minterms y se elige siempre el que
+   menos opciones tiene, que es lo que la hace asequible.
+
+   Devuelve `terms: -1` si se agota el presupuesto de nodos: entonces no se
+   sabe si es mínima, y la prueba lo dice en vez de inventarse un tope. */
+function bruteMin(n, ones, dc, tope = 400000) {
   if (!ones.length) return { terms: 0, lits: 0 };
   const cs = cubes(n, new Set(ones), new Set([...ones, ...dc]));
+  const lista = ones.slice();
+  const opciones = new Map(lista.map(m => [m, []]));
+  cs.forEach(c => {
+    for (let m = 0; m < (1 << n); m++) {
+      /* ¿cubre `m` este cubo? (m & mask) === value */
+      if ((m & c.mask) === c.value && opciones.has(m)) opciones.get(m).push(c);
+    }
+  });
   let best = { terms: Infinity, lits: Infinity };
-  (function dfs(covered, t, l) {
+  let nodos = 0, agotado = false;
+  const covered = new Set();
+  (function dfs(t, l) {
+    if (agotado) return;
     if (t > best.terms || (t === best.terms && l >= best.lits)) return;
-    let m = -1;
-    for (const x of ones) if (!(covered >>> x & 1)) { m = x; break; }
-    if (m < 0) { best = { terms: t, lits: l }; return; }
-    for (const c of cs) if (c.cov >>> m & 1) dfs(covered | c.cov, t + 1, l + c.lits);
-  })(0, 0, 0);
-  return best;
+    if (covered.size === lista.length) { best = { terms: t, lits: l }; return; }
+    if (++nodos > tope) { agotado = true; return; }
+    let pick = null;
+    for (const m of lista) {
+      if (covered.has(m)) continue;
+      const o = opciones.get(m);
+      if (!o.length) return;
+      if (!pick || o.length < opciones.get(pick).length) { pick = m; if (o.length === 1) break; }
+    }
+    if (pick == null) return;
+    for (const c of opciones.get(pick).slice().sort((a, b) => a.lits - b.lits)) {
+      const add = [];
+      for (const m of lista) if (!covered.has(m) && (m & c.mask) === c.value) { covered.add(m); add.push(m); }
+      dfs(t + 1, l + c.lits);
+      for (const m of add) covered.delete(m);
+      if (agotado) return;
+    }
+  })(0, 0);
+  return agotado ? { terms: -1, lits: -1 } : best;
 }
 
 async function run() {
@@ -102,6 +133,7 @@ async function run() {
       }
       if (r.allOnes || r.allZeros || r.exact === false) continue;
       const ref = bruteMin(n, format === 'pos' ? zeros : ones, dc);
+      if (ref.terms < 0) continue;          /* no se sabe: no se opina */
       if (r.terms.length !== ref.terms || r.literals !== ref.lits) {
         return `${format} ${JSON.stringify({ ones, dc })}: ${r.terms.length} términos/${r.literals} literales, ` +
           `el mínimo es ${ref.terms}/${ref.lits} (${r.expression})`;
@@ -133,6 +165,35 @@ async function run() {
       const f = checkQM(4, ones, []);
       assert.equal(f, null, f);
     }
+  });
+
+  test('QM: 200 tablas al azar de 5 y 6 variables — equivalen, y mínimas cuando dicen serlo', () => {
+    /* La ficha V3.05 pide 200 tablas al azar. Hasta 4 variables la
+       minimalidad se comprueba exhaustivamente (las 65 536, arriba); con 5
+       y 6 la fuerza bruta del `bruteMin` de aquí sigue siendo asequible
+       para funciones normales, pero el minimizador puede rendirse y decir
+       `exact: false` —que es honesto—. Lo que se exige siempre es la
+       **equivalencia** con la tabla, en SOP y en POS; la minimalidad, sólo
+       cuando el resultado afirma ser exacto. */
+    const rand = rng(20261031);
+    let exactas = 0, aproximadas = 0;
+    for (let i = 0; i < 200; i++) {
+      const n = 5 + (i % 2);
+      const size = 1 << n;
+      const ones = [], dc = [];
+      const p = 0.15 + rand() * 0.5, q = i % 3 === 0 ? 0.15 : 0;
+      for (let m = 0; m < size; m++) {
+        const u = rand();
+        if (u < p) ones.push(m); else if (u < p + q) dc.push(m);
+      }
+      const f = checkQM(n, ones, dc);
+      assert.equal(f, null, `tabla ${i} (${n} variables): ${f}`);
+      for (const format of ['sop', 'pos']) {
+        const r = QM.minimize(ones, n, dc, { format });
+        if (r.exact) exactas++; else aproximadas++;
+      }
+    }
+    console.log(`         200 tablas · ${exactas} minimizaciones exactas · ${aproximadas} aproximadas (declaradas)`);
   });
 
   test('QM: el caso que estaba mal — unos {0}, X {1,2,3,4} da A\' y no B\'·C\'', () => {

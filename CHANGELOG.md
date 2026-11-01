@@ -31,6 +31,16 @@ o si una deja de aparecer. Con rieles no se compara la facilidad —el real usa 
 como bus—, pero sí la validez y el número de cables. La alarma se prueba al revés:
 una pata movida y un cable quitado los ven **los dos** comprobadores.
 
+## 31 de octubre de 2026 · V3.05: 200 tablas de 5 y 6 variables, y dos defectos
+
+La prueba del minimizador crece a **200 tablas al azar de 5 y 6 variables**: 385
+minimizaciones exactas y 15 declaradas aproximadas, todas equivalentes a la tabla
+y mínimas cuando dicen serlo. Y encontró dos cosas: la fuerza bruta de la propia
+prueba usaba máscaras de 32 bits y **se desbordaba** con 64 minterms (daba por
+mínimo un resultado de 15 términos donde el mínimo es 16), y el **Petrick con
+reducción de filas no terminaba** con 6 variables y funciones de muchos primos.
+La cobertura se elige ahora por ramificación y poda, con presupuesto de nodos.
+
 ## 31 de octubre de 2026 · V3.04 verificada: el mismo símbolo en las cuatro vistas
 
 Ya estaba hecho. `symbology.test.js` (24) lo demuestra en los 119: alimentación

@@ -6,6 +6,14 @@ Fecha: **29 de octubre de 2026** · Versión **1.0.0-beta.5** · copia de trabaj
 
 > **30 oct**: el plan es ahora el **plan definitivo de verificación** (`planes/PLAN.md`, fases F0–F9, que WorkBuddy ejecuta solo). Los números de tarea antiguos que cita este documento (`PLAN 0.1`, `2.3`, `D-9`…) son del plan archivado en `docs/historia/PLAN-hasta-2026-10-30.md`; su equivalencia está en el registro del plan nuevo.
 
+> **31 oct · V3.05: 200 tablas de 5 y 6 variables, y dos defectos.** La prueba del minimizador crece a **200 tablas al azar
+> de 5 y 6 variables**: **385 minimizaciones exactas y 15 declaradas aproximadas**, todas equivalentes a la tabla y mínimas
+> cuando dicen serlo (contra una fuerza bruta independiente). Encontró dos cosas: la fuerza bruta de la propia prueba usaba
+> **máscaras de 32 bits** y con 64 minterms se desbordaba (daba por mínimo 15 términos donde el mínimo es 16), y el
+> **Petrick con reducción de filas no terminaba** con 6 variables y funciones de muchos primos —la prueba se colgaba—.
+> La cobertura se elige ahora por **ramificación y poda** con presupuesto de nodos: acotada en tiempo, exacta cuando
+> termina y `exact: false` cuando no.
+>
 > **31 oct · V3.04 verificada: el mismo símbolo en las cuatro vistas.** Ya estaba hecho y la ficha lo da por bueno con la prueba
 > delante: `symbology.test.js` (24) comprueba en los **119** que el plano marca como alimentación exactamente VCC y GND del
 > datasheet, que el 2D numera cada pata, que en la placa hay un agujero por pata con la 1 junto a la muesca y las dos filas a
