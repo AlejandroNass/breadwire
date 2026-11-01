@@ -70,6 +70,11 @@ const PALETTE = [
   ] },
   /* V5.06: el transformador ideal. El real no es otra pieza: son dos
      bobinas acopladas con su resistencia de devanado. */
+  /* V5.18: el polímetro, con sus tres modos. Es UNA pieza porque es un
+     instrumento físico único: lo que cambia es dónde se conecta. */
+  { group: 'Instrumentos', items: [
+    { type: 'meter', label: 'Polímetro', hint: 'Voltímetro, amperímetro o vatímetro' }
+  ] },
   { group: 'Magnético', items: [
     { type: 'transformer', label: 'Transformador ideal', hint: 'n = N₁/N₂; el punto cambia el signo' }
   ] },
@@ -320,6 +325,13 @@ function elemEditor(c) {
       + `<label class="fld"><span>${t('Secuencia')}</span>
           <select data-field="seq"><option value="abc"${c.seq !== 'acb' ? ' selected' : ''}>abc</option><option value="acb"${c.seq === 'acb' ? ' selected' : ''}>acb</option></select></label>`
       + `<p class="sim-hint">${t('La tensión de línea es √3 veces la de fase. Las tres fases van a 120°.')}</p>`; break;
+    case 'meter': f = `<label class="fld"><span>${t('Qué mide')}</span>
+        <select data-field="mode">
+          <option value="V"${c.mode !== 'A' && c.mode !== 'W' ? ' selected' : ''}>${t('Voltímetro (en paralelo)')}</option>
+          <option value="A"${c.mode === 'A' ? ' selected' : ''}>${t('Amperímetro (en serie)')}</option>
+          <option value="W"${c.mode === 'W' ? ' selected' : ''}>${t('Vatímetro (en serie, del lado de la fuente)')}</option>
+        </select></label>
+        <p class="sim-hint">${t('El voltímetro lleva 10 MΩ dentro y el amperímetro 0,1 Ω: por eso la lectura se desvía un poco.')}</p>`; break;
     case 'transformer': f = field(t('Relación de espiras n = N₁/N₂'), 'value', c.value)
       + `<label class="fld fld-row"><span>${t('Punto del secundario en la pata 1')}</span><input type="checkbox" data-field="dot"${c.dot === false ? ' checked' : ''}></label>`
       + `<p class="sim-hint">${t('El transformador real son dos bobinas acopladas con su resistencia de devanado; el autotransformador, esas dos bobinas en serie.')}</p>`; break;
@@ -328,7 +340,7 @@ function elemEditor(c) {
   /* Thévenin «visto desde aquí» quita la pieza y mide entre sus dos patas:
      en una controlada eso cambia el circuito de sitio (el mando deja de
      existir), así que no se ofrece. */
-  const SIN_THEV = new Set(['ground', 'switch', 'vcvs', 'vccs', 'ccvs', 'cccs', 'opamp', 'transformer', 'trifasica']);
+  const SIN_THEV = new Set(['ground', 'switch', 'vcvs', 'vccs', 'ccvs', 'cccs', 'opamp', 'transformer', 'trifasica', 'meter']);
   const canThev = !SIN_THEV.has(c.type);
   return `<div class="elem-head"><b>${esc(c.ref)}</b><span>${t(DEVICES[c.type].label)}</span></div>
     <div class="elem-fields">${f}</div>
@@ -344,6 +356,7 @@ function wireEditor(host) {
       const f = input.dataset.field;
       if (f === 'closed') c.closed = input.checked;
       else if (f === 'seq') c.seq = input.value === 'acb' ? 'acb' : 'abc';
+      else if (f === 'mode') c.mode = ['V', 'A', 'W'].includes(input.value) ? input.value : 'V';
       else if (f === 'dot') c.dot = !input.checked;      // «punto en la pata 1» quita el de la pata 0
       else if (f === 'couple') {
         c.couple = input.value || null;
@@ -412,6 +425,15 @@ function updateReadouts() {
     html += row(t('I de neutro'), corrienteDeNeutro(il), 'A');
     html += `<div class="ca-row pow"><span>${t('S total entregada')}</span><b>${si(-p.p, 'W')} · ${si(-p.q, 'var')}</b></div>`;
   }
+  /* V5.18 · lo que MARCA el instrumento, que no es lo mismo que lo que
+     disipa: el voltímetro da |V|, el amperímetro |I| y el vatímetro la
+     potencia del ramal. */
+  if (c.type === 'meter') {
+    const que = c.mode === 'A' ? si(abs(r.i), 'A') : c.mode === 'W'
+      ? si(r.watt ? r.watt.re : 0, 'W') : si(abs(r.v), 'V');
+    html += `<div class="ca-row pow"><span>${t('Marca')}</span><b>${que}</b></div>`;
+  }
+
   /* V5.10 · compensación: lo que cambiaría la corriente de ESTA pieza si su
      impedancia cambiara un 10 %, con la Z de Thévenin vista desde ella. Es
      la fórmula de siempre y sirve para ver de un vistazo si la pieza manda

@@ -14,7 +14,9 @@ const TIPOS = new Set(['vsource', 'isource', 'vac', 'iac', 'resistor', 'capacito
   /* V5.04: las cuatro fuentes controladas y el operacional ideal. */
   'vcvs', 'vccs', 'ccvs', 'cccs', 'opamp',
   /* V5.06: el transformador ideal. V5.07: la fuente trifásica. */
-  'transformer', 'trifasica']);
+  'transformer', 'trifasica',
+  /* V5.18: el polímetro, con su modo. */
+  'meter']);
 const num = (v, def) => (Number.isFinite(Number(v)) ? Number(v) : def);
 
 function almacen() {
@@ -59,7 +61,8 @@ export function sane(circuito) {
       ...(c.type === 'inductor' && Number.isFinite(Number(c.r))
         ? { r: Math.max(0, Number(c.r)) } : {}),
       ...(c.type === 'transformer' && c.dot === false ? { dot: false } : {}),
-      ...(c.type === 'trifasica' ? { seq: c.seq === 'acb' ? 'acb' : 'abc' } : {})
+      ...(c.type === 'trifasica' ? { seq: c.seq === 'acb' ? 'acb' : 'abc' } : {}),
+      ...(c.type === 'meter' ? { mode: ['V', 'A', 'W'].includes(c.mode) ? c.mode : 'V' } : {})
     });
   }
 

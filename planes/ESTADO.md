@@ -14,6 +14,13 @@ Fecha: **29 de octubre de 2026** · Versión **1.0.0-beta.5** · copia de trabaj
 > **204 módulos, ninguno falta**, y **la URL publicada comprobada**: `breadwire-beta.vercel.app/circuitos.html` responde **200** y sirve el `app.js` nuevo.
 > **No se tocó el umbral**: se volvió a medir, que era la primera de las dos salidas que dejó escritas el parte de ayer.
 >
+> **1 nov · V5.18: los instrumentos, con su error por carga medido.** El **polímetro** entra en Análisis con sus **tres modos** —voltímetro, amperímetro y vatímetro— y
+> con su **impedancia interna**: **Rv = 10 MΩ**, **Ra = 0,1 Ω**. `tests/instrumentos.test.js`, **7 comprobaciones**, cada desviación contra su cuenta: el voltímetro
+> en un divisor de 9 V con dos 10 kΩ lee **4,4978 V** en vez de 4,5 y el error es exactamente **Rth/(Rv+Rth) = 0,05 %**; el amperímetro lee **8,9991 mA** en vez de 9;
+> el vatímetro mide la potencia del ramal con la tensión del **nudo de alimentación** —no la caída de su bobina— y su lectura **incluye lo que disipa su propia
+> bobina**, que es la diferencia con I²R y se dice; en una carga reactiva pura sólo marca eso, **Ra/|Z| = 1,6·10⁻³** de la aparente. En la paleta hay grupo
+> **Instrumentos**, el panel deja elegir qué mide y la lectura sale en **«Marca»**. `t-circuitos` sube a **34**.
+>
 > **1 nov · V5.17: el Bode completo, con cursor que lee en cualquier frecuencia.** `analysis.js` gana `lecturaEn(res, f)`, que interpola en **log(f)** entre los dos
 > puntos que rodean a `f` y devuelve dB, fase y módulo; marca `exacto` cuando cae justo encima de un punto muestreado. `tests/bode.test.js` sube a **17**: lee
 > exacto donde se muestreó, interpola la media en la media geométrica, **no se sale por los extremos** y **en el corte lee 3,01 dB por debajo del máximo**. En la
@@ -1126,26 +1133,29 @@ Está en **`planes/PLAN.md`**. Ya no hay orden recomendado en dos sitios.
 
 ## 6.5 · Parte de fin de sesión (§0.10)
 
-1. **Qué tarea se estaba haciendo.** V5.17, cerrada; la siguiente es **V5.18**
-   (instrumentos: voltímetro, amperímetro y vatímetro con su error por carga).
-2. **En qué estado quedó.** V5.17 `hecho`. La fase V5 va por **19 de 24**:
-   V5.01–V5.17, V5.19 y V5.20. **V4 cerrada** con su puerta.
-3. **Qué lo demuestra.** `tests/bode.test.js` (**17**), `tests/fasores.test.js`
-   (8), `tests/explain.test.js` (9), `tests/circuitos-libro.test.js`
-   (**60/60**), `tests/potencia.test.js` (8), `tests/teoremas.test.js` (7),
+1. **Qué tarea se estaba haciendo.** V5.18, cerrada; la siguiente es **V5.21**
+   (exportar: PDF del esquema y del razonamiento, CSV de resultados y `.ac`
+   para ngspice). V5.19 y V5.20 ya estaban; **V5.22 (ngspice) va a quedar
+   `sin verificar`**, porque no hay ngspice en este equipo.
+2. **En qué estado quedó.** V5.18 `hecho`. La fase V5 va por **20 de 24**:
+   V5.01–V5.20. **V4 cerrada** con su puerta.
+3. **Qué lo demuestra.** `tests/instrumentos.test.js` (7),
+   `tests/bode.test.js` (**17**), `tests/fasores.test.js` (8),
+   `tests/explain.test.js` (9), `tests/circuitos-libro.test.js` (**60/60**),
+   `tests/potencia.test.js` (8), `tests/teoremas.test.js` (7),
    `tests/superposicion.test.js` (8), `tests/cuadripolos.test.js` (11),
    `tests/trifasica.test.js` (14), `tests/trafo.test.js` (12),
    `tests/calc.test.js` (100 + 8), `tests/units.test.js` (310),
    `tests/elements.test.js` (11), `circuitos-acoplamiento.test.js` (16);
-   `tools/t-circuitos.cjs` (**33**); test completo **144/144**, `cover-all
-   --strict` **7/7 · 876 ficheros · 1 056 controles**.
+   `tools/t-circuitos.cjs` (**34**); test completo **145/145**, `cover-all
+   --strict` **7/7 · 877 ficheros · 1 057 controles**.
 4. **Qué se aprendió que no estaba escrito.** `node tools/cover-report.cjs`
    **regenera el registro desde cero**: borra las secciones que rellenan
    `cover-ui`, `cover-strings`, `cover-templates` y `cover-parts` (se pasó de
    1 042 filas de controles a 39). Lo que hay que correr es **`cover-all`**, que
    las vuelve a escribir todas; `cover-report` solo, no. Va al Anexo H.
-5. **La siguiente tarea exacta.** **V5.18** (instrumentos: voltímetro,
-   amperímetro y vatímetro, con su error por carga).
+5. **La siguiente tarea exacta.** **V5.21** (exportar: PDF del esquema y del
+   razonamiento, CSV de resultados y `.ac` para ngspice).
 
 ---
 

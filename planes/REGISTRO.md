@@ -10,11 +10,11 @@ Generado el 2026-11-01.
 
 | Inventario | Unidades | Implementado por |
 | --- | --- | --- |
-| I-1 Ficheros | 876 | `cover-report` + `cover-files` |
+| I-1 Ficheros | 877 | `cover-report` + `cover-files` |
 | I-2 Controles | 326 | `cover-ui` (hoy: sólo HTML) |
 | I-3 Piezas | 129 | `cover-parts` |
 | I-4 Plantillas | 4 | `cover-report` |
-| I-5 Suites | 145 | `cover-report` |
+| I-5 Suites | 146 | `cover-report` |
 | I-6 Sondas | 117 | `cover-report` |
 | I-7 Cadenas | — | `cover-strings` (sin escribir) |
 
@@ -608,6 +608,7 @@ Generado el 2026-11-01.
 | `tests/import-local.test.js` | código | pendiente |  |  |
 | `tests/imports.test.js` | código | pendiente |  |  |
 | `tests/ino.test.js` | código | pendiente |  |  |
+| `tests/instrumentos.test.js` | código | pendiente |  |  |
 | `tests/invariants.test.js` | código | pendiente |  |  |
 | `tests/jwt.test.js` | código | pendiente |  |  |
 | `tests/lab-engine.test.js` | código | pendiente |  |  |
@@ -971,6 +972,7 @@ Generado el 2026-11-01.
 | `tests/import-local.test.js` | pendiente |  |  |
 | `tests/imports.test.js` | pendiente |  |  |
 | `tests/ino.test.js` | pendiente |  |  |
+| `tests/instrumentos.test.js` | pendiente |  |  |
 | `tests/invariants.test.js` | pendiente |  |  |
 | `tests/jwt.test.js` | pendiente |  |  |
 | `tests/lab-engine.test.js` | pendiente |  |  |
@@ -1370,7 +1372,7 @@ está verificada cuando las seis columnas están en «sí»; mientras tanto,
 | `vsource` | análisis | **no** | **no** | sí | **no** | **no** | sí |
 | `isource` | análisis | **no** | **no** | sí | **no** | **no** | sí |
 | `vac` | análisis | **no** | **no** | **no** | **no** | **no** | sí |
-| `iac` | análisis | **no** | **no** | **no** | **no** | **no** | **no** |
+| `iac` | análisis | **no** | **no** | **no** | **no** | **no** | sí |
 | `switch` | análisis | **no** | **no** | **no** | **no** | **no** | sí |
 | `ground` | análisis | **no** | **no** | **no** | **no** | **no** | sí |
 
@@ -1437,7 +1439,7 @@ no leyendo el HTML: la mitad los crea el JavaScript.
 | home.html | `id:lndSecGo` | Empezar | no | **pendiente** |
 | home.html | `id:btnPlay` | Empezar | sí | t-buttons |
 | home.html | `id:lndTry` | Probar con un ejemplo | sí | t-home |
-| home.html | `id:lndMascot` | 01 11 ×× −− ~~ !! zzZ ♪♫♪ Q = C·V 9.00 1 | sí | t-buttons |
+| home.html | `id:lndMascot` | 01 11 ×× −− ~~ !! zzZ ♪♫♪ V = I·R 9.00 1 | sí | t-buttons |
 | home.html | `id:lndTab-traductor` | Traductor | sí | t-buttons |
 | home.html | `id:lndTab-digital` | Digital | sí | t-buttons |
 | home.html | `id:lndTab-simulador` | Simulador | sí | t-buttons |
@@ -2247,6 +2249,7 @@ no leyendo el HTML: la mitad los crea el JavaScript.
 | circuitos.html | `data:data-type=ccvs` | H Tensión controlada por corrienteH: v = | sí | t-circuitos |
 | circuitos.html | `data:data-type=cccs` | F Corriente controlada por corrienteF: i | sí | t-circuitos |
 | circuitos.html | `data:data-type=opamp` | + − Amplificador operacionalIdeal: v(+)  | sí | t-circuitos |
+| circuitos.html | `data:data-type=meter` | V PolímetroVoltímetro, amperímetro o vat | sí | t-circuitos |
 | circuitos.html | `data:data-type=transformer` | Transformador idealn = N₁/N₂; el punto c | sí | t-circuitos |
 | circuitos.html | `data:data-type=switch` | InterruptorDoble clic para abrir/cerrar | sí | t-ui-vivo |
 | circuitos.html | `data:data-type=ground` | TierraNodo de referencia (0 V) | sí | t-ui-vivo |
@@ -2492,7 +2495,7 @@ Cada fila es una cadena que se ve; las columnas dicen qué le falta.
 | home.html | Diseña, simula y monta circuitos en el navegador. | sí | sí | sí | sí |
 | home.html | Cuatro entornos en una sola web para el esquema, la lógica digital, la simulación y el análisis en alterna. | sí | sí | sí | sí |
 | home.html | Probar con un ejemplo | sí | sí | sí | sí |
-| home.html | Q = C·V | **no** | **no** | — | sí |
+| home.html | V = I·R | **no** | **no** | — | sí |
 | home.html | AI | **no** | **no** | — | sí |
 | home.html | Traductor | sí | sí | sí | sí |
 | home.html | Digital | sí | sí | **no** | sí |
@@ -4273,6 +4276,9 @@ Cada fila es una cadena que se ve; las columnas dicen qué le falta.
 | circuitos.html | F: i = β · i_mando (mando en serie, patas 2–3) | sí | sí | sí | sí |
 | circuitos.html | Amplificador operacional | sí | sí | sí | sí |
 | circuitos.html | Ideal: v(+) = v(−) | sí | sí | **no** | sí |
+| circuitos.html | Instrumentos | sí | sí | sí | sí |
+| circuitos.html | Polímetro | sí | sí | sí | sí |
+| circuitos.html | Voltímetro, amperímetro o vatímetro | sí | sí | sí | sí |
 | circuitos.html | Magnético | sí | sí | sí | sí |
 | circuitos.html | Transformador ideal | sí | sí | sí | sí |
 | circuitos.html | n = N₁/N₂; el punto cambia el signo | sí | sí | sí | sí |

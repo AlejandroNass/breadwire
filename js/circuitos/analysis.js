@@ -54,6 +54,8 @@ export function impedanceOf(c, omega) {
     /* Admitancia: se guarda Y en siemens y aquí se devuelve Z = 1/Y. Una
        Y de 0 es un circuito abierto (Z infinita), no un corto. */
     case 'admittance': return v > 0 ? C(1 / v, 0) : C(Infinity, 0);
+    /* El polímetro, según su modo: en paralelo (V) o en serie (A y W). */
+    case 'meter': return C(c.mode === 'A' || c.mode === 'W' ? RA : RV, 0);
     default: return null;
   }
 }
@@ -70,7 +72,26 @@ export function sourceValue(c, mode) {
 
 const VOLT = new Set(['vsource', 'vac']);
 const CURR = new Set(['isource', 'iac']);
-const PASSIVE = new Set(['resistor', 'inductor', 'capacitor', 'impedance', 'admittance']);
+const PASSIVE = new Set(['resistor', 'inductor', 'capacitor', 'impedance', 'admittance', 'meter']);
+
+/* ------------------------------------------------------------
+   Instrumentos (V5.18)
+   ------------------------------------------------------------
+   Un instrumento real NO es ideal, y esa es toda la lección: el
+   voltímetro se pone EN PARALELO y su resistencia finita se lleva algo de
+   corriente; el amperímetro se pone EN SERIE y su resistencia pequeña
+   añade una caída. Aquí se modelan con su impedancia interna:
+
+     · voltímetro  Rv = 10 MΩ   (el de un polímetro de 10 MΩ/V, en la
+                                 escala que se esté usando)
+     · amperímetro Ra = 0,1 Ω
+     · vatímetro   Ra = 0,1 Ω   (la bobina de corriente) y mide P = Re(V·I*)
+
+   El error que introducen se puede calcular y por eso se puede exigir en
+   la prueba: no es «más o menos lo mismo», es una cuenta.
+   ------------------------------------------------------------ */
+const RV = 10e6;      // Ω del voltímetro
+const RA = 0.1;       // Ω del amperímetro y de la bobina de corriente
 
 /* ------------------------------------------------------------
    Fuentes controladas y amplificador operacional (V5.04)
@@ -575,6 +596,19 @@ export function analyze(circuit, opts = {}) {
     const I = isFinite(e.z.re) ? div(V, e.z) : ZERO;
     record(e.c, V, I, { z: e.z });
   }
+  /* V5.18 · el vatímetro. Su bobina de corriente es de 0,1 Ω, así que su
+     propia caída no es lo que mide: mide la potencia del ramal, que es la
+     tensión del nudo por donde entra —respecto de la tierra, que es donde
+     vuelve la carga— por la corriente que lo atraviesa. Se guarda aparte,
+     en `watt`, para no confundirlo con lo que disipa su bobina. */
+  for (const e of passives) {
+    if (e.c.type !== 'meter' || e.c.mode !== 'W') continue;
+    const r0 = el.get(e.c.id);
+    if (!r0 || r0.floating) continue;
+    const Vn = v[e.a] || ZERO;
+    r0.watt = scale(mul(Vn, conj(r0.i)), k);
+  }
+
   for (const p of pairs) {
     const [pa, na] = p.na, [pb, nb] = p.nb;
     record(p.a, sub(v[pa], v[na]), x[pairIndex.get(p.a.id)], {

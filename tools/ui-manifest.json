@@ -8663,6 +8663,16 @@
     },
     {
       "pagina": "circuitos.html",
+      "clave": "data:data-type=meter",
+      "tipo": "control",
+      "etiqueta": "button",
+      "texto": "V PolímetroVoltímetro, amperímetro o vat",
+      "sonda": "t-circuitos",
+      "espera": "",
+      "estado": "cubierto"
+    },
+    {
+      "pagina": "circuitos.html",
       "clave": "data:data-type=transformer",
       "tipo": "control",
       "etiqueta": "button",

@@ -247,7 +247,7 @@ const estado = page => page.evaluate(() => {
      Además de probarlo, esto es lo que deja en la evidencia del grabador
      que estos seis botones los pulsa esta sonda, que es lo que pide el
      inventario de controles (I-2). */
-  const nuevos = ['admittance', 'vcvs', 'vccs', 'ccvs', 'cccs', 'opamp', 'transformer', 'trifasica'];
+  const nuevos = ['admittance', 'vcvs', 'vccs', 'ccvs', 'cccs', 'opamp', 'transformer', 'trifasica', 'meter'];
   const caja2 = await page.locator('#svgSch').boundingBox();
   for (let i = 0; i < nuevos.length; i++) {
     const tipo = nuevos[i];
