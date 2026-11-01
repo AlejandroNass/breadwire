@@ -138,6 +138,7 @@ const SUITES = [
   { file: 'trafo.test.js' },
   { file: 'trifasica.test.js' },
   { file: 'cuadripolos.test.js' },
+  { file: 'superposicion.test.js' },
   { file: 'circuitos-store.test.js' },
   { file: 'digital-history.test.js' },
   { file: 'mcu-placas.test.js' },

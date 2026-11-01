@@ -313,6 +313,17 @@ export function analyze(circuit, opts = {}) {
     if (p.mutual.clamped) warnings.push('couplingClamped:' + p.a.id);
   }
 
+  /* V5.09: una fuente puede llevar SU frecuencia (`c.freq`); si no la
+     lleva, vale la del análisis. Con `soloFreq` se apagan las que no son
+     de esa frecuencia, que es exactamente lo que hace la superposición:
+     una resolución por frecuencia y la suma se hace después, en el tiempo. */
+  const atFreq = c => {
+    if (opts.soloFreq == null) return true;
+    const own = Number(c.freq) > 0 ? Number(c.freq) : freq;
+    return Math.abs(own - opts.soloFreq) <= 1e-9 * Math.max(1, own);
+  };
+  const valOf = c => (opts.zeroSources || !atFreq(c) ? ZERO : sourceValue(c, mode));
+
   const vbranches = [];   // { c, p, n, val }
   const passives = [];    // { c, a, b, z }
   const currents = [];    // { c, p, n, val }
@@ -336,7 +347,7 @@ export function analyze(circuit, opts = {}) {
       const mag = Number(c.value) || 0;
       const ph = Number(c.phase) || 0;
       const sgn = c.seq === 'acb' ? -1 : 1;
-      const vals = mode === 'ac'
+      const vals = mode === 'ac' && atFreq(c)
         ? [polar(mag, ph), polar(mag, ph - sgn * 120), polar(mag, ph + sgn * 120)]
         : [ZERO, ZERO, ZERO];
       if (vals.some(x => !isZero(x))) anySource = true;
@@ -377,17 +388,17 @@ export function analyze(circuit, opts = {}) {
       c.type === 'trifasica') continue;   // ya recogidos arriba
     const on = live.has(n[0]) && live.has(n[1]);
     if (n[0] === n[1]) {
-      if (VOLT.has(c.type) && on && !isZero(opts.zeroSources ? ZERO : sourceValue(c, mode))) return fail('sourceShort');
+      if (VOLT.has(c.type) && on && !isZero(valOf(c))) return fail('sourceShort');
       if (PASSIVE.has(c.type) || VOLT.has(c.type) || CURR.has(c.type)) warnings.push('shorted:' + c.id);
       continue;
     }
     if (!on) { if (conducts(c)) floating.push(c); continue; }
     if (VOLT.has(c.type)) {
-      const val = opts.zeroSources ? ZERO : sourceValue(c, mode);
+      const val = valOf(c);
       if (!isZero(val)) anySource = true;
       vbranches.push({ c, p: n[0], n: n[1], val });
     } else if (CURR.has(c.type)) {
-      const val = opts.zeroSources ? ZERO : sourceValue(c, mode);
+      const val = valOf(c);
       if (!isZero(val)) anySource = true;
       currents.push({ c, p: n[0], n: n[1], val });
     } else if (PASSIVE.has(c.type)) {

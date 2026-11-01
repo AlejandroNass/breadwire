@@ -118,6 +118,17 @@ const estado = page => page.evaluate(() => {
     /\d\s*V\b/.test(lee) && /\d\s*A\b/.test(lee) && /Ω/.test(lee) && /(VA|var|\bW\b)/.test(lee),
     lee.replace(/\s+/g, ' ').slice(0, 90));
 
+  /* ============ 4 ter · El valor instantáneo (V5.09) ============ */
+  /* Con una sola frecuencia es √2·|V|·cos(ωt+φ); con varias, la suma en el
+     tiempo. Aquí basta con ver que el instante cambia la lectura: la cuenta
+     fina la prueba `superposicion.test.js`. */
+  const supAntes = await page.evaluate(() => (document.getElementById('supVal') || {}).textContent || '');
+  await page.fill('#supT', '0.002').catch(() => {});
+  await esperar(page, 350);
+  const supDespues = await page.evaluate(() => (document.getElementById('supVal') || {}).textContent || '');
+  check('el instante del valor instantáneo cambia la lectura',
+    !!supAntes && !!supDespues && supAntes !== supDespues, { antes: supAntes, despues: supDespues });
+
   /* ============ 5 · Cambiar la frecuencia cambia el resultado ============ */
   const antesFreq = (await estado(page)).lectura;
   await page.fill('#caFreq', '5000');

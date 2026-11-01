@@ -23,6 +23,7 @@ import { C, abs, argDeg, neg, conj, clean, fmtPolar, fmtRect, si, num } from './
 import { evaluate, elementZ, CalcError } from './calc.js';
 import { tensionesLinea, corrienteDeNeutro, potencias } from './trifasica.js';
 import { desdeABCD, conCarga, esReciproco, esSimetrico } from './cuadripolos.js';
+import { frecuencias, resolver, enElTiempo, fasorDe } from './superposicion.js';
 import { EXAMPLES } from './examples.js';
 import { save as saveState, load as loadState } from './store.js';
 import { t } from '../i18n.js';
@@ -96,6 +97,7 @@ const S = {
   view: 'sch',
   thev: null,           // { kind: 'node' | 'comp', id } pedido de Thévenin
   phasorKind: 'v',
+  supT: 0,              // instante del valor instantáneo (V5.09)
   hidden: new Set(),    // fasores ocultos en el diagrama
   add(type, x, y) {
     const c = addComp(S.circuit, type, x, y, SOURCES.has(type) ? { rot: 90 } : {});
@@ -183,6 +185,10 @@ function updateStatus() {
     : t('Resuelto en CA a {f} · ω = {w} rad/s · {k} nodos', { f: si(S.freq, 'Hz'), w: num(a.omega, 4), k: a.nets.count });
   if (a.warnings.includes('autoGround')) { el.classList.add('warn'); txt += ' · ' + t('sin tierra: se tomó el nodo con más conexiones'); }
   if (a.warnings.some(w => String(w).startsWith('couplingClamped'))) { el.classList.add('warn'); txt += ' · ' + t('el acoplamiento no puede pasar de k = 1: se ha limitado'); }
+  /* V5.09: si las fuentes no son todas de la misma frecuencia, lo que se
+     está viendo es UNA de ellas; la suma se hace en el tiempo, abajo. */
+  const fs = frecuencias(S.circuit, S.freq);
+  if (fs.length > 1) txt += ' · ' + t('hay {n} frecuencias ({l}): esto es sólo la de {f}', { n: fs.length, l: fs.map(f => si(f, 'Hz')).join(', '), f: si(S.freq, 'Hz') });
   if (a.warnings.includes('floating')) { el.classList.add('warn'); txt += ' · ' + t('hay piezas sin conectar'); }
   el.textContent = txt;
 }
@@ -385,7 +391,38 @@ function updateReadouts() {
     html += row(t('I de neutro'), corrienteDeNeutro(il), 'A');
     html += `<div class="ca-row pow"><span>${t('S total entregada')}</span><b>${si(-p.p, 'W')} · ${si(-p.q, 'var')}</b></div>`;
   }
+  /* V5.09 · el valor instantáneo. Con una frecuencia es √2·|V|·cos(ωt+φ);
+     con varias es la SUMA EN EL TIEMPO, que no es la suma de fasores: dos
+     fasores de frecuencias distintas no se suman. */
+  if (S.mode === 'ac') {
+    const partes = resolver(S.circuit, { mode: 'ac', freq: S.freq, peak: S.peak });
+    const varias = partes.length > 1;
+    const lee = res => fasorDe(res, c.id, 'v');
+    const v0 = enElTiempo(partes, S.supT || 0, lee, { peak: S.peak });
+    html += `<div class="ca-row"><span>${t('v(t) a t =')} <input id="supT" class="ca-supt" type="number" step="any"
+      value="${Number(S.supT) || 0}" aria-label="${t('Instante (s)')}"> s</span><b id="supVal">${si(v0, 'V')}</b></div>`;
+    if (varias) {
+      html += partes.map(p => {
+        const z = lee(p.res);
+        return `<div class="ca-row"><span>${si(p.f, 'Hz')}</span><b>${z ? fmtPolar(z, 'V', 4) : '—'}</b></div>`;
+      }).join('');
+    }
+  }
   read.innerHTML = html;
+
+  /* El campo del instante se actualiza sin rehacer el panel: reconstruirlo
+     en cada tecla mataría el foco del que está escribiendo. */
+  const sup = $('#supT');
+  if (sup) {
+    sup.addEventListener('input', () => {
+      const val = parseFloat(sup.value);
+      S.supT = isFinite(val) ? val : 0;
+      const out = $('#supVal');
+      if (!out) return;
+      const partes = resolver(S.circuit, { mode: 'ac', freq: S.freq, peak: S.peak });
+      out.textContent = si(enElTiempo(partes, S.supT, res => fasorDe(res, c.id, 'v'), { peak: S.peak }), 'V');
+    });
+  }
 }
 
 const pfWord = pf => (pf.kind === 'lag' ? t('en atraso (inductivo)') : pf.kind === 'lead' ? t('en adelanto (capacitivo)') : t('unitario'));

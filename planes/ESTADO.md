@@ -14,6 +14,13 @@ Fecha: **29 de octubre de 2026** · Versión **1.0.0-beta.5** · copia de trabaj
 > **204 módulos, ninguno falta**, y **la URL publicada comprobada**: `breadwire-beta.vercel.app/circuitos.html` responde **200** y sirve el `app.js` nuevo.
 > **No se tocó el umbral**: se volvió a medir, que era la primera de las dos salidas que dejó escritas el parte de ayer.
 >
+> **1 nov · V5.09: la superposición, y la suma que no es de fasores.** El motor gana dos cosas pequeñas: cada fuente de alterna puede llevar **su propia**
+> `freq` y `analyze` acepta **`soloFreq`**, que apaga las que no son de esa frecuencia. Encima, `js/circuitos/superposicion.js` (puro) y `tests/superposicion.test.js`,
+> **8 comprobaciones** sobre dos fuentes en serie con una resistencia (10 V a 60 Hz y 5 V a 180 Hz): cada frecuencia se resuelve **sola** (10 y 5 V, no 15); la suma
+> es **en el tiempo** y da v(0) = **√2·15 = 21,21 V**; en **t = 1/240 s las dos valen cero a la vez** —lo que una suma de módulos no acertaría—; con fasores de pico
+> no se multiplica por √2; y el máximo de la suma **no es el de ninguna de las dos**, comprobado contra la fórmula cerrada barriendo un periodo. En pantalla, la
+> barra de estado avisa cuando hay varias frecuencias y el panel de la pieza añade **v(t) en un instante** que se escribe, con la aportación de cada frecuencia.
+>
 > **1 nov · V5.08: los cuadripolos, con su tarjeta en la pantalla.** `js/circuitos/cuadripolos.js` y `tests/cuadripolos.test.js`, **11 comprobaciones** sobre una
 > **T de 10/30/20 Ω**: sus Z se leen del dibujo (40 · 30 · 30 · 50) y de ahí salen **ABCD** (4/3 · 110/3 · 1/30 · 5/3, con **AD − BC = 1** comprobado a mano), **Y**
 > (la inversa, con **Z·Y = I** hecho a mano) y **h** (22 · 0,6 · −0,6 · 0,02). Se comprueba la **ida y vuelta** entre las cuatro familias, **recíproca** y
@@ -1060,24 +1067,25 @@ Está en **`planes/PLAN.md`**. Ya no hay orden recomendado en dos sitios.
 
 ## 6.5 · Parte de fin de sesión (§0.10)
 
-1. **Qué tarea se estaba haciendo.** V5.08, cerrada; la siguiente es **V5.09**
-   (superposición y varias ω: una resolución por frecuencia y suma **en el
-   tiempo**).
-2. **En qué estado quedó.** V5.08 `hecho`. La fase V5 va por **10 de 24**:
-   V5.01–V5.08, V5.19 y V5.20. **V4 cerrada** con su puerta.
-3. **Qué lo demuestra.** `tests/cuadripolos.test.js` (11),
-   `tests/trifasica.test.js` (14), `tests/trafo.test.js` (12),
-   `tests/calc.test.js` (100 + 8), `tests/units.test.js` (310),
-   `tests/elements.test.js` (11), `circuitos-acoplamiento.test.js` (16);
-   `tools/t-circuitos.cjs` (**25**); test completo **137/137**, `cover-all
-   --strict` **7/7 · 862 ficheros · 1 050 controles**.
+1. **Qué tarea se estaba haciendo.** V5.09, cerrada; la siguiente es **V5.10**
+   (teoremas menores: Millman, reciprocidad, sustitución, compensación y
+   dualidad).
+2. **En qué estado quedó.** V5.09 `hecho`. La fase V5 va por **11 de 24**:
+   V5.01–V5.09, V5.19 y V5.20. **V4 cerrada** con su puerta.
+3. **Qué lo demuestra.** `tests/superposicion.test.js` (8),
+   `tests/cuadripolos.test.js` (11), `tests/trifasica.test.js` (14),
+   `tests/trafo.test.js` (12), `tests/calc.test.js` (100 + 8),
+   `tests/units.test.js` (310), `tests/elements.test.js` (11),
+   `circuitos-acoplamiento.test.js` (16); `tools/t-circuitos.cjs` (**26**);
+   test completo **138/138**, `cover-all --strict` **7/7 · 864 ficheros ·
+   1 050 controles**.
 4. **Qué se aprendió que no estaba escrito.** `node tools/cover-report.cjs`
    **regenera el registro desde cero**: borra las secciones que rellenan
    `cover-ui`, `cover-strings`, `cover-templates` y `cover-parts` (se pasó de
    1 042 filas de controles a 39). Lo que hay que correr es **`cover-all`**, que
    las vuelve a escribir todas; `cover-report` solo, no. Va al Anexo H.
-5. **La siguiente tarea exacta.** **V5.09** (superposición y varias
-   frecuencias: resolver por frecuencia y sumar en el tiempo).
+5. **La siguiente tarea exacta.** **V5.10** (teoremas menores: Millman,
+   reciprocidad, sustitución, compensación y dualidad — cinco pruebas).
 
 ---
 

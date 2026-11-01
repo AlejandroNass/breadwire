@@ -10,11 +10,11 @@ Generado el 2026-11-01.
 
 | Inventario | Unidades | Implementado por |
 | --- | --- | --- |
-| I-1 Ficheros | 862 | `cover-report` + `cover-files` |
+| I-1 Ficheros | 864 | `cover-report` + `cover-files` |
 | I-2 Controles | 320 | `cover-ui` (hoy: sólo HTML) |
 | I-3 Piezas | 129 | `cover-parts` |
 | I-4 Plantillas | 4 | `cover-report` |
-| I-5 Suites | 138 | `cover-report` |
+| I-5 Suites | 139 | `cover-report` |
 | I-6 Sondas | 117 | `cover-report` |
 | I-7 Cadenas | — | `cover-strings` (sin escribir) |
 
@@ -209,6 +209,7 @@ Generado el 2026-11-01.
 | `js/circuitos/cuadripolos.js` | código | pendiente |  |  |
 | `js/circuitos/examples.js` | código | pendiente |  |  |
 | `js/circuitos/store.js` | código | pendiente |  |  |
+| `js/circuitos/superposicion.js` | código | pendiente |  |  |
 | `js/circuitos/trifasica.js` | código | pendiente |  |  |
 | `js/classpack.js` | código | pendiente |  |  |
 | `js/design/bom.js` | código | pendiente |  |  |
@@ -647,6 +648,7 @@ Generado el 2026-11-01.
 | `tests/status-text.test.js` | código | pendiente |  |  |
 | `tests/strips.test.js` | código | pendiente |  |  |
 | `tests/sub-layout.test.js` | código | pendiente |  |  |
+| `tests/superposicion.test.js` | código | pendiente |  |  |
 | `tests/symbology.test.js` | código | pendiente |  |  |
 | `tests/symbols.test.js` | código | pendiente |  |  |
 | `tests/table-to-board.test.js` | código | pendiente |  |  |
@@ -1002,6 +1004,7 @@ Generado el 2026-11-01.
 | `tests/status-text.test.js` | pendiente |  |  |
 | `tests/strips.test.js` | pendiente |  |  |
 | `tests/sub-layout.test.js` | pendiente |  |  |
+| `tests/superposicion.test.js` | pendiente |  |  |
 | `tests/symbology.test.js` | pendiente |  |  |
 | `tests/symbols.test.js` | pendiente |  |  |
 | `tests/table-to-board.test.js` | pendiente |  |  |
@@ -1416,7 +1419,7 @@ no leyendo el HTML: la mitad los crea el JavaScript.
 | home.html | `id:lndSecGo` | Empezar | no | **pendiente** |
 | home.html | `id:btnPlay` | Empezar | sí | t-buttons |
 | home.html | `id:lndTry` | Probar con un ejemplo | sí | t-home |
-| home.html | `id:lndMascot` | 01 11 ×× −− ~~ !! zzZ ♪♫♪ Q = C·V 9.00 1 | sí | t-buttons |
+| home.html | `id:lndMascot` | 01 11 ×× −− ~~ !! zzZ ♪♫♪ V = I·R 9.00 1 | sí | t-buttons |
 | home.html | `id:lndTab-traductor` | Traductor | sí | t-buttons |
 | home.html | `id:lndTab-digital` | Digital | sí | t-buttons |
 | home.html | `id:lndTab-simulador` | Simulador | sí | t-buttons |

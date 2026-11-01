@@ -20,6 +20,13 @@ roto— está en **`planes/ESTADO.md`**; cómo funciona por dentro, en
   `circuitos-acoplamiento.test.js`, **16 comprobaciones** —M = k·√(L1·L2), el
   convenio de puntos, el término cruzado en la matriz y la pareja borrada que no
   rompe el fichero—.
+- **V5.09 · la superposición, y la suma que no es de fasores.**
+  `js/circuitos/superposicion.js` y `tests/superposicion.test.js`, **8
+  comprobaciones** con dos fuentes en serie y una resistencia (10 V a 60 Hz y
+  5 V a 180 Hz): cada frecuencia se resuelve **sola** (10 y 5 V, no 15), la
+  suma es **en el tiempo** (v(0) = √2·15), en t = 1/240 s las dos valen cero a
+  la vez —lo que una suma de módulos no acierta— y el máximo de la suma no es
+  el de ninguna de las dos. El motor gana `freq` por fuente y `soloFreq`.
 - **V5.08 · los cuadripolos, con su tarjeta en la pantalla.**
   `js/circuitos/cuadripolos.js` y `tests/cuadripolos.test.js`, **11
   comprobaciones** sobre una T de 10/30/20 Ω: de sus Z salen ABCD (con

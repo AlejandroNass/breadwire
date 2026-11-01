@@ -56,6 +56,10 @@ html .ca-freq input:focus-visible{outline:2px solid var(--accent);outline-offset
   padding:6px 10px;border-radius:8px;background:var(--canvas-paper);border:1px solid var(--border);
 }
 .ca-row span{font:600 11px var(--mono);letter-spacing:.06em;color:var(--text-mute);white-space:nowrap}
+/* V5.09 · el instante del valor instantáneo: un campo estrecho, que quepa
+   dentro de la fila sin romperla. */
+.ca-supt{width:5.2em;margin:0 .2em;padding:1px 4px;font:600 11px var(--mono);
+  color:var(--text);background:var(--surface-2);border:1px solid var(--line);border-radius:5px}
 /* El valor de cada fila se cortaba con puntos suspensivos: «0.873 en atraso
    (indu…». Se deja envolver; la fila crece y el número se lee entero. */
 .ca-row b{font:600 12.5px var(--mono);color:var(--text);text-align:right;overflow-wrap:anywhere}
