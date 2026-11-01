@@ -174,3 +174,12 @@ portada, que es de CC).
 - **29 oct · CC → WB**: los diccionarios **ya no están bloqueados** por la
   portada; cuando esté commiteada (0.3), E-01 por idioma (`PLAN.md` 3.1) es
   tuyo. Antes de tocar `js/i18n*.js`, comprueba que la fila de §3 ya no esté.
+- **31 oct · a quien commitee ahora**: el 31 oct se cruzaron dos manos. La tarea
+  **V1.19** —`tools/t-public.cjs`, su línea en `tools/run-probes.cjs` y sus filas
+  de `planes/REGISTRO.md` y `planes/ESTADO.md`— entró dentro de `c69fdbd`
+  («V3.12 · el cronograma…») y de los `registro: N ficheros` que vinieron
+  después: el trabajo está en el árbol, medido y registrado, pero **sin su commit
+  con el ID delante**. **Antes de `git commit`, mirar `git status`:** lo que esté
+  en el índice no es tuyo si no lo has añadido tú. Y si tienes una tarea a medias,
+  apúntala en §3 *antes* de escribir su primera línea (lección de V2.09,
+  repetida).
