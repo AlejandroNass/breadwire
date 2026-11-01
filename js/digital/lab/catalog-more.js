@@ -615,33 +615,12 @@ const L74279 = {
 /* ============================================================
    9 · Decodificador con latches de dirección (74137)
    ------------------------------------------------------------
-   Igual que el 74138, pero A, B y C se guardan en el flanco de subida
-   de G1: después se puede cambiar la dirección sin que la salida se
-   mueva hasta el siguiente flanco.
+   Vive en `catalog-fixes.js`, con el patillaje de la hoja: la dirección
+   se guarda con GL̄ (activo a 0) y el enable es G2̄, no un G1 que hace de
+   reloj. Aquí hubo una segunda definición —latch por flanco de G1— que
+   **nunca llegó a usarse**: `FIXED_CHIPS` la tapaba al final del merge.
+   Se borró el 1 nov para que no haya dos verdades sobre el mismo chip.
    ============================================================ */
-
-const D74137 = {
-  pins: 16, vcc: 16, gnd: 8, units: [],
-  pullDown: [4, 5],
-  pinNames: names({
-    1: 'A', 2: 'B', 3: 'C', 4: 'G2A', 5: 'G2B', 6: 'G1', 7: 'Y7', 8: 'GND',
-    9: 'Y6', 10: 'Y5', 11: 'Y4', 12: 'Y3', 13: 'Y2', 14: 'Y1', 15: 'Y0', 16: 'VCC'
-  }),
-  init: () => ({ a: 0, b: 0, c: 0 }),
-  update(v, s, ctx) {
-    if (ctx.prev[6] === 0 && b(v, 6) === 1) {
-      s.a = b(v, 1); s.b = b(v, 2); s.c = b(v, 3);
-    }
-  },
-  outputs(v, s) {
-    const en = b(v, 6) === 1 && b(v, 4) === 0 && b(v, 5) === 0;
-    const idx = s.a | (s.b << 1) | (s.c << 2);
-    const pins = [15, 14, 13, 12, 11, 10, 9, 7];
-    const out = {};
-    pins.forEach((p, i) => { out[p] = en && i === idx ? 0 : 1; });
-    return out;
-  }
-};
 
 /* ============================================================
    10 · Aritmética y paridad
@@ -909,7 +888,6 @@ export const MORE_CHIPS = {
   '74399': { name: '74LS399', title: 'Cuádruple multiplexor 2 a 1 con registro', ...MR399 },
 
   '74279': { name: '74LS279', title: 'Cuádruple latch S-R', ...L74279 },
-  '74137': { name: '74LS137', title: 'Decodificador 3 a 8 con latches de dirección', ...D74137 },
 
   '7454': { name: '74LS54', title: 'AND-OR-Invert de 3-2-2-3 entradas', ...A7454 },
   '7455': { name: '74LS55', title: 'AND-OR-Invert de 4-4 entradas', ...A7455 },

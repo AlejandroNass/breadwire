@@ -6,6 +6,15 @@ Fecha: **29 de octubre de 2026** · Versión **1.0.0-beta.5** · copia de trabaj
 
 > **30 oct**: el plan es ahora el **plan definitivo de verificación** (`planes/PLAN.md`, fases F0–F9, que WorkBuddy ejecuta solo). Los números de tarea antiguos que cita este documento (`PLAN 0.1`, `2.3`, `D-9`…) son del plan archivado en `docs/historia/PLAN-hasta-2026-10-30.md`; su equivalencia está en el registro del plan nuevo.
 
+> **1 nov · los cinco últimos: 7495, 74137, 74195, 74196 y 74197. V3.01 queda en 119 de 119.** Ya no hay un solo integrado
+> del catálogo que no tenga una prueba de comportamiento. **7495** tiene dos relojes (uno para desplazar, otro para cargar) y
+> los elige MODE; **74195** tiene uno solo y su primera etapa es un **J-K̄**, con sus cuatro combinaciones; **74196/74197** son
+> los presettables ÷5 y ÷8, con LOAD̄ transparente mientras está a 0; y el **74137** guarda la dirección en un latch que se
+> abre con **GL̄ a 0**, no en un flanco de G1. Probado al revés: el latch siempre abierto, el 196 con módulo 4, el 7495 con los
+> relojes cambiados — las tres se caen. **Dos cosas que salieron de aquí**: el 74137 tenía **dos definiciones** y la de
+> `catalog-more.js` era código muerto que `FIXED_CHIPS` tapaba (se borró, con la razón escrita en su sitio); y `pon()` se
+> callaba cuando la pata no existía, que es lo que disfrazó el fallo — ahora **grita**. `sequential.test.js` en **24**.
+>
 > **1 nov · 7492, 74293 y 74490: los contadores de rizado.** Los tres cuentan en el flanco de **bajada** y tienen dos etapas
 > sin reloj común, pero no cuentan lo mismo: el **7492** hace ÷2 y ÷6, y su ÷6 **no es binario** (0, 1, 2, **4**, 5, 6 — se salta
 > el 3); el **74293** hace ÷2 y ÷8 binario; el **74490** lleva dos décadas independientes con borrado y puesta en 9 por mitad.

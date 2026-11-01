@@ -619,7 +619,7 @@ Generado el 2026-10-31.
 | `tests/rows.test.js` | código | pendiente |  |  |
 | `tests/scope.test.js` | código | pendiente |  |  |
 | `tests/servo.test.js` | código | pendiente |  |  |
-| `tests/sequential.test.js` | código | hecho | `sequential.test.js` | V3.03 · flancos, latches, registros y contadores; 21 ok |
+| `tests/sequential.test.js` | código | hecho | `sequential.test.js` | V3.03 · flancos, latches, registros y contadores; 24 ok |
 | `tests/share-url.test.js` | código | pendiente |  |  |
 | `tests/shopping.test.js` | código | pendiente |  |  |
 | `tests/sim-store.test.js` | código | pendiente |  |  |
@@ -962,7 +962,7 @@ Generado el 2026-10-31.
 | `tests/rows.test.js` | pendiente |  |  |
 | `tests/scope.test.js` | pendiente |  |  |
 | `tests/servo.test.js` | pendiente |  |  |
-| `tests/sequential.test.js` | hecho | `sequential.test.js` | V3.03 · 21 comprobaciones |
+| `tests/sequential.test.js` | hecho | `sequential.test.js` | V3.03 · 24 comprobaciones |
 | `tests/share-url.test.js` | pendiente |  |  |
 | `tests/shopping.test.js` | pendiente |  |  |
 | `tests/sim-store.test.js` | pendiente |  |  |
@@ -1221,7 +1221,7 @@ está verificada cuando las seis columnas están en «sí»; mientras tanto,
 | `7474` | digital | **no** | **no** | **no** | **no** | **no** | sí |
 | `7475` | digital | **no** | **no** | **no** | **no** | **no** | sí |
 | `7476` | digital | **no** | **no** | **no** | **no** | **no** | sí |
-| `7477` | digital | **no** | **no** | **no** | **no** | **no** | **no** |
+| `7477` | digital | **no** | **no** | **no** | **no** | **no** | sí |
 | `7485` | digital | **no** | **no** | **no** | **no** | **no** | sí |
 | `7486` | digital | **no** | **no** | **no** | **no** | **no** | sí |
 | `7487` | digital | **no** | **no** | **no** | **no** | **no** | sí |
@@ -1244,7 +1244,7 @@ está verificada cuando las seis columnas están en «sí»; mientras tanto,
 | `74148` | digital | **no** | **no** | **no** | **no** | **no** | sí |
 | `74151` | digital | **no** | **no** | **no** | **no** | **no** | sí |
 | `74153` | digital | **no** | **no** | **no** | **no** | **no** | sí |
-| `74155` | digital | **no** | **no** | **no** | **no** | **no** | **no** |
+| `74155` | digital | **no** | **no** | **no** | **no** | **no** | sí |
 | `74157` | digital | **no** | **no** | **no** | **no** | **no** | sí |
 | `74158` | digital | **no** | **no** | **no** | **no** | **no** | sí |
 | `74160` | digital | **no** | **no** | **no** | **no** | **no** | sí |
@@ -1255,7 +1255,7 @@ está verificada cuando las seis columnas están en «sí»; mientras tanto,
 | `74165` | digital | **no** | **no** | **no** | **no** | **no** | sí |
 | `74166` | digital | **no** | **no** | **no** | **no** | **no** | sí |
 | `74168` | digital | **no** | **no** | **no** | **no** | **no** | sí |
-| `74169` | digital | **no** | **no** | **no** | **no** | **no** | **no** |
+| `74169` | digital | **no** | **no** | **no** | **no** | **no** | sí |
 | `74170` | digital | **no** | **no** | **no** | **no** | **no** | sí |
 | `74173` | digital | **no** | **no** | **no** | **no** | **no** | sí |
 | `74174` | digital | **no** | **no** | **no** | **no** | **no** | sí |
@@ -1263,7 +1263,7 @@ está verificada cuando las seis columnas están en «sí»; mientras tanto,
 | `74181` | digital | **no** | **no** | **no** | **no** | **no** | sí |
 | `74182` | digital | **no** | **no** | **no** | **no** | **no** | sí |
 | `74190` | digital | **no** | **no** | **no** | **no** | **no** | sí |
-| `74191` | digital | **no** | **no** | **no** | **no** | **no** | **no** |
+| `74191` | digital | **no** | **no** | **no** | **no** | **no** | sí |
 | `74192` | digital | **no** | **no** | **no** | **no** | **no** | sí |
 | `74193` | digital | **no** | **no** | **no** | **no** | **no** | sí |
 | `74194` | digital | **no** | **no** | **no** | **no** | **no** | sí |
@@ -1287,21 +1287,21 @@ está verificada cuando las seis columnas están en «sí»; mientras tanto,
 | `74293` | digital | **no** | **no** | **no** | **no** | **no** | sí |
 | `74298` | digital | **no** | **no** | **no** | **no** | **no** | sí |
 | `74299` | digital | **no** | **no** | **no** | **no** | **no** | sí |
-| `74352` | digital | **no** | **no** | **no** | **no** | **no** | **no** |
-| `74375` | digital | **no** | **no** | **no** | **no** | **no** | **no** |
+| `74352` | digital | **no** | **no** | **no** | **no** | **no** | sí |
+| `74375` | digital | **no** | **no** | **no** | **no** | **no** | sí |
 | `74377` | digital | **no** | **no** | **no** | **no** | **no** | sí |
-| `74378` | digital | **no** | **no** | **no** | **no** | **no** | **no** |
-| `74379` | digital | **no** | **no** | **no** | **no** | **no** | **no** |
+| `74378` | digital | **no** | **no** | **no** | **no** | **no** | sí |
+| `74379` | digital | **no** | **no** | **no** | **no** | **no** | sí |
 | `74381` | digital | **no** | **no** | **no** | **no** | **no** | sí |
 | `74386` | digital | **no** | **no** | **no** | **no** | **no** | sí |
 | `74390` | digital | **no** | **no** | **no** | **no** | **no** | sí |
 | `74393` | digital | **no** | **no** | **no** | **no** | **no** | sí |
-| `74398` | digital | **no** | **no** | **no** | **no** | **no** | **no** |
-| `74399` | digital | **no** | **no** | **no** | **no** | **no** | **no** |
+| `74398` | digital | **no** | **no** | **no** | **no** | **no** | sí |
+| `74399` | digital | **no** | **no** | **no** | **no** | **no** | sí |
 | `74490` | digital | **no** | **no** | **no** | **no** | **no** | sí |
 | `74541` | digital | **no** | **no** | **no** | **no** | **no** | sí |
 | `74595` | digital | **no** | **no** | **no** | **no** | **no** | sí |
-| `74669` | digital | **no** | **no** | **no** | **no** | **no** | **no** |
+| `74669` | digital | **no** | **no** | **no** | **no** | **no** | sí |
 | `74670` | digital | **no** | **no** | **no** | **no** | **no** | sí |
 | `744060` | digital | **no** | **no** | **no** | **no** | **no** | sí |
 | `747266` | digital | **no** | **no** | **no** | **no** | **no** | sí |

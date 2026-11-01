@@ -306,7 +306,15 @@ const CONTADORES = [
   /* Pata por su nombre exacto (en este fichero se busca con expresión
      regular, que es lo que usa el resto). */
   const porNombre = (def, nombre) => pata(def, new RegExp('^' + nombre + '$'));
-  const pon = (def, v, nombre, valor) => { const p = porNombre(def, nombre); if (p != null) v[p] = valor; return v; };
+  /* `pon` grita si la pata no existe. Callarse fue lo que dejó pasar un
+     fallo el 1 nov: el 74137 se llama GL/G2 y no G2A/G2B, así que dos
+     `pon` no hicieron nada y la prueba acusó al modelo. */
+  const pon = (def, v, nombre, valor) => {
+    const p = porNombre(def, nombre);
+    if (p == null) throw new Error(`${def.name || 'integrado'}: no hay pata «${nombre}»`);
+    v[p] = valor;
+    return v;
+  };
   await test('7475 y 7477: el latch D es transparente con G y mantiene con G a 0', () => {
     /* Un latch no espera flanco: con la habilitación abierta **copia** y
        con la habilitación cerrada **se queda** con lo último. Es lo que lo
@@ -1128,6 +1136,196 @@ const CONTADORES = [
       def.update(vc, s, { tick: 5, prev: Object.assign({}, v9) });
       if (valor2(vc) !== 0) fallos.push(`74490: 2CLR no borró (${valor2(vc)})`);
     }
+
+    assert.deepStrictEqual(fallos.slice(0, 6), [], fallos.slice(0, 6).join(' | '));
+  });
+
+  await test('7495 y 74195: los dos registros de desplazamiento que faltaban', () => {
+    /* El 7495 tiene **dos relojes**: uno para desplazar y otro para cargar,
+       y los elige MODE. El 74195 tiene uno solo y elige con SH/LD̄; su
+       primera etapa es un J-K̄, no un D, así que las cuatro combinaciones
+       hacen cuatro cosas distintas. */
+    const fallos = [];
+    const bajar = (def, s, vv, clk) => {
+      const v0 = Object.assign({}, vv, { [clk]: 1 });
+      def.update(v0, s, { tick: 1, prev: Object.assign({}, v0) });
+      const v1 = Object.assign({}, vv, { [clk]: 0 });
+      def.update(v1, s, { tick: 2, prev: Object.assign({}, v0) });
+      return v1;
+    };
+    const subir = (def, s, vv, clk) => {
+      const v0 = Object.assign({}, vv, { [clk]: 0 });
+      def.update(v0, s, { tick: 1, prev: Object.assign({}, v0) });
+      const v1 = Object.assign({}, vv, { [clk]: 1 });
+      def.update(v1, s, { tick: 2, prev: Object.assign({}, v0) });
+      return v1;
+    };
+
+    /* ---------- 7495 ---------- */
+    {
+      const def = L['7495'];
+      const s = def.init();
+      const bit = (vv, n) => leer(def, vv, s)[porNombre(def, n)] || 0;
+      const palabra = vv => ['QA', 'QB', 'QC', 'QD'].map(n => bit(vv, n)).join('');
+      const clk = porNombre(def, 'CLK'), clk2 = porNombre(def, 'CLK2');
+      let v = vector(def);
+      pon(def, v, 'MODE', 0);
+      for (const b of [1, 0, 1]) { pon(def, v, 'SER', b); v = bajar(def, s, v, clk); }
+      if (palabra(v) !== '1010') fallos.push(`7495: tras meter 1, 0, 1 quedó ${palabra(v)} y tocaba 1010`);
+      /* MODE a 1: carga en paralelo con el otro reloj. */
+      const v2 = Object.assign({}, v);
+      pon(def, v2, 'MODE', 1);
+      [['A', 1], ['B', 1], ['C', 0], ['D', 1]].forEach(([n, b]) => pon(def, v2, n, b));
+      const v3 = bajar(def, s, v2, clk2);
+      if (palabra(v3) !== '1101') fallos.push(`7495: la carga dio ${palabra(v3)} y tocaba 1101`);
+      /* Y cada reloj manda en su modo: con MODE=1 el de desplazar no hace nada. */
+      const v4 = bajar(def, s, v3, clk);
+      if (palabra(v4) !== '1101') fallos.push(`7495: con MODE=1 el reloj de desplazar movió el registro (${palabra(v4)})`);
+      const v5 = Object.assign({}, v4);
+      pon(def, v5, 'MODE', 0);
+      const v6 = bajar(def, s, v5, clk2);
+      if (palabra(v6) !== '1101') fallos.push(`7495: con MODE=0 el reloj de carga movió el registro (${palabra(v6)})`);
+    }
+
+    /* ---------- 74195 ---------- */
+    {
+      const def = L['74195'];
+      const s = def.init();
+      const bit = (vv, n) => leer(def, vv, s)[porNombre(def, n)] || 0;
+      const palabra = vv => ['QA', 'QB', 'QC', 'QD'].map(n => bit(vv, n)).join('');
+      const clk = porNombre(def, 'CLK');
+      const base = () => {
+        const v = vector(def);
+        pon(def, v, 'CLR', 1);
+        return v;
+      };
+      /* Carga en paralelo con SH/LD̄ a 0. */
+      const vc = base();
+      pon(def, vc, 'SH/LD', 0);
+      [['A', 1], ['B', 1], ['C', 0], ['D', 1]].forEach(([n, b]) => pon(def, vc, n, b));
+      const vL = subir(def, s, vc, clk);
+      if (palabra(vL) !== '1101') fallos.push(`74195: la carga dio ${palabra(vL)} y tocaba 1101`);
+      if (bit(vL, 'QHb') !== 0) fallos.push('74195: QH̄ no es la negada de QD (QD=1)');
+
+      /* Las cuatro combinaciones de J y K̄, con QA a 0 y a 1. */
+      for (const [j, kb] of [[1, 1], [0, 0], [0, 1], [1, 0]]) {
+        for (const qa of [0, 1]) {
+          const v = base();
+          pon(def, v, 'SH/LD', 0);
+          pon(def, v, 'A', qa);
+          let vv = subir(def, s, v, clk);          /* carga: QA = qa */
+          pon(def, vv, 'SH/LD', 1);
+          pon(def, vv, 'J', j); pon(def, vv, 'Kb', kb);
+          vv = subir(def, s, vv, clk);             /* desplaza */
+          const esperado = j === kb ? j : (kb ? qa : 1 - qa);
+          if (bit(vv, 'QA') !== esperado) {
+            fallos.push(`74195: J=${j} K̄=${kb} con QA=${qa} dejó QA=${bit(vv, 'QA')}, tocaba ${esperado}`);
+          }
+        }
+      }
+      /* CLR a 0 borra sin reloj. */
+      const vc2 = base(); pon(def, vc2, 'SH/LD', 0); pon(def, vc2, 'A', 1);
+      let vb = subir(def, s, vc2, clk);
+      vb = Object.assign({}, vb); pon(def, vb, 'CLR', 0);
+      def.update(vb, s, { tick: 9, prev: Object.assign({}, vb) });
+      if (palabra(vb) !== '0000') fallos.push(`74195: CLR=0 no borró sin reloj (${palabra(vb)})`);
+    }
+
+    assert.deepStrictEqual(fallos.slice(0, 6), [], fallos.slice(0, 6).join(' | '));
+  });
+
+  await test('74196 y 74197: presettables, ÷2 por un lado y ÷5 o ÷8 por el otro', () => {
+    /* Como el 7490, dos etapas que no comparten reloj, pero con carga:
+       LOAD̄ a 0 pone A en QA y B, C, D en la otra mitad **sin reloj**, y
+       mientras está a 0 la salida sigue a las entradas. */
+    const casos = [{ id: '74196', mod: 5 }, { id: '74197', mod: 8 }];
+    const fallos = [];
+    for (const c of casos) {
+      const def = L[c.id];
+      if (!def) { fallos.push(`${c.id}: no está en el catálogo`); continue; }
+      const s = def.init();
+      const bit = (vv, n) => leer(def, vv, s)[porNombre(def, n)] || 0;
+      const alto = vv => bit(vv, 'QB') | (bit(vv, 'QC') << 1) | (bit(vv, 'QD') << 2);
+      const bajar = (vv, clk) => {
+        const v0 = Object.assign({}, vv, { [clk]: 1 });
+        def.update(v0, s, { tick: 1, prev: Object.assign({}, v0) });
+        const v1 = Object.assign({}, vv, { [clk]: 0 });
+        def.update(v1, s, { tick: 2, prev: Object.assign({}, v0) });
+        return v1;
+      };
+      let v = vector(def);
+      pon(def, v, 'CLR', 1); pon(def, v, 'LOAD', 1);
+      const c1 = porNombre(def, 'CLK1'), c2 = porNombre(def, 'CLK2');
+      /* QA divide por 2 con su reloj. */
+      const qa = [];
+      for (let i = 0; i < 4; i++) { v = bajar(v, c1); qa.push(bit(v, 'QA')); }
+      if (qa.join('') !== '1010') fallos.push(`${c.id}: QA dio ${qa.join('')} y tocaba 1010 (÷2)`);
+      /* La otra mitad cuenta 0 … mod−1 y vuelve. */
+      const sec = [];
+      for (let i = 0; i < c.mod + 1; i++) { v = bajar(v, c2); sec.push(alto(v)); }
+      const esperado = Array.from({ length: c.mod + 1 }, (_, i) => (i + 1) % c.mod);
+      if (sec.join(',') !== esperado.join(',')) fallos.push(`${c.id}: la otra mitad dio ${sec.join(',')} y tocaba ${esperado.join(',')}`);
+      /* La carga: A va a QA y B, C, D a la otra mitad, sin reloj. */
+      const vl = Object.assign({}, v);
+      pon(def, vl, 'LOAD', 0);
+      pon(def, vl, 'A', 1);
+      pon(def, vl, 'B', 1); pon(def, vl, 'C', 0); pon(def, vl, 'D', 0);
+      def.update(vl, s, { tick: 3, prev: Object.assign({}, v) });
+      if (bit(vl, 'QA') !== 1) fallos.push(`${c.id}: LOAD=0 no puso A en QA`);
+      if (alto(vl) !== 1) fallos.push(`${c.id}: LOAD=0 no puso B, C, D (dio ${alto(vl)})`);
+      /* Y sigue a las entradas mientras siga a 0. */
+      const vl2 = Object.assign({}, vl);
+      pon(def, vl2, 'B', 0); pon(def, vl2, 'C', 1);
+      def.update(vl2, s, { tick: 4, prev: Object.assign({}, vl) });
+      if (alto(vl2) !== 2) fallos.push(`${c.id}: con LOAD=0 no siguió a B, C, D (dio ${alto(vl2)})`);
+      /* CLR a 0 borra las dos etapas. */
+      const vc = Object.assign({}, vl2); pon(def, vc, 'LOAD', 1); pon(def, vc, 'CLR', 0);
+      def.update(vc, s, { tick: 5, prev: Object.assign({}, vl2) });
+      if (bit(vc, 'QA') !== 0 || alto(vc) !== 0) fallos.push(`${c.id}: CLR=0 no borró (${bit(vc, 'QA')}, ${alto(vc)})`);
+    }
+    assert.deepStrictEqual(fallos.slice(0, 6), [], fallos.slice(0, 6).join(' | '));
+  });
+
+  await test('74137: decodificador 3 a 8 con la dirección guardada por GL̄', () => {
+    /* No es un 74138 con otro nombre: la dirección entra por un **latch**
+       que se abre con GL̄ a 0 y se cierra con GL̄ a 1, así que después se
+       puede cambiar A, B y C sin que la salida se mueva. El enable es G2̄
+       (a 0) junto con G1 (a 1). Y ojo con los nombres: el chip llama GL y
+       G2 a lo que otros llaman G2A y G2B. */
+    const def = L['74137'];
+    const fallos = [];
+    if (!def) { assert.fail('el 74137 no está en el catálogo'); }
+    const s = def.init();
+    const bit = (vv, n) => leer(def, vv, s)[porNombre(def, n)] || 0;
+    const salida = vv => [0, 1, 2, 3, 4, 5, 6, 7].map(i => bit(vv, 'Y' + i)).join('');
+    /* La cadena esperada se construye, no se escribe a mano: contar
+       posiciones con la vista es de donde salieron tres fallos seguidos. */
+    const solo = i => [0, 1, 2, 3, 4, 5, 6, 7].map(k => (k === i ? 0 : 1)).join('');
+    const dir = (vv, d) => { pon(def, vv, 'A', d & 1); pon(def, vv, 'B', (d >> 1) & 1); pon(def, vv, 'C', (d >> 2) & 1); return vv; };
+    const actualiza = (vv, prev) => { def.update(vv, s, { tick: 1, prev: Object.assign({}, prev) }); return vv; };
+
+    let v = vector(def);
+    pon(def, v, 'G1', 1); pon(def, v, 'G2', 0); pon(def, v, 'GL', 0);
+    dir(v, 3);
+    actualiza(v, v);
+    if (salida(v) !== solo(3)) fallos.push(`74137: con GL̄=0 y la dirección 3 dio ${salida(v)}`);
+    /* GL̄ a 1 cierra el latch: cambiar la dirección ya no mueve la salida. */
+    const v2 = Object.assign({}, v); pon(def, v2, 'GL', 1); dir(v2, 5);
+    actualiza(v2, v);
+    if (salida(v2) !== solo(3)) fallos.push(`74137: con GL̄=1 la dirección nueva se coló (${salida(v2)})`);
+    /* Y al abrirlo otra vez, sigue a la dirección que hay. */
+    const v3 = Object.assign({}, v2); pon(def, v3, 'GL', 0);
+    actualiza(v3, v2);
+    if (salida(v3) !== solo(5)) fallos.push(`74137: al abrir GL̄ no siguió la dirección 5 (${salida(v3)})`);
+    /* Los enables: G2̄ a 1 apaga, G1 a 0 apaga. */
+    const v4 = Object.assign({}, v3); pon(def, v4, 'G2', 1);
+    if (salida(v4) !== '11111111') fallos.push(`74137: G2̄=1 no apagó las salidas (${salida(v4)})`);
+    const v5 = Object.assign({}, v3); pon(def, v5, 'G1', 0);
+    if (salida(v5) !== '11111111') fallos.push(`74137: G1=0 no apagó las salidas (${salida(v5)})`);
+    /* Y una dirección de las de arriba, la 7, para que no sea sólo el 3. */
+    const v6 = Object.assign({}, v3); dir(v6, 7);
+    actualiza(v6, v3);
+    if (salida(v6) !== solo(7)) fallos.push(`74137: con la dirección 7 dio ${salida(v6)}`);
 
     assert.deepStrictEqual(fallos.slice(0, 6), [], fallos.slice(0, 6).join(' | '));
   });
