@@ -285,6 +285,86 @@ const CONTADORES = [
     console.log(`         ${CONTADORES.map(c => c.id + ' (0–' + (c.modulo - 1) + ')').join(' · ')}`);
   });
 
+  /* ---------- los latches ---------- */
+  /* Pata por su nombre exacto (en este fichero se busca con expresión
+     regular, que es lo que usa el resto). */
+  const porNombre = (def, nombre) => pata(def, new RegExp('^' + nombre + '$'));
+  const pon = (def, v, nombre, valor) => { const p = porNombre(def, nombre); if (p != null) v[p] = valor; return v; };
+  await test('7475 y 7477: el latch D es transparente con G y mantiene con G a 0', () => {
+    /* Un latch no espera flanco: con la habilitación abierta **copia** y
+       con la habilitación cerrada **se queda** con lo último. Es lo que lo
+       distingue de un biestable, y lo que hay que probar. */
+    const fallos = [];
+    const casos = [
+      { id: '7475', d: '1D', g: '1G', q: '1Q', qb: '1Qb' },
+      { id: '7475', d: '4D', g: '3G', q: '4Q', qb: '4Qb' },
+      { id: '7477', d: '1D', g: 'G12', q: '1Q' },
+      { id: '7477', d: '4D', g: 'G34', q: '4Q' }
+    ];
+    for (const c of casos) {
+      const def = L[c.id];
+      if (!def) { fallos.push(`${c.id}: no está`); continue; }
+      const s = def.init();
+      let v = vector(def);
+      /* Abierto y con D=1: copia. */
+      pon(def, v, c.g, 1); pon(def, v, c.d, 1);
+      def.update(v, s, { tick: 1, prev: Object.assign({}, v) });
+      if (leer(def, v, s)[porNombre(def, c.q)] !== 1) { fallos.push(`${c.id} ${c.q}: con G=1 y D=1 no copió`); continue; }
+      /* Cerrado y con D=0: se queda con el 1. */
+      const v2 = Object.assign({}, v); pon(def, v2, c.g, 0); pon(def, v2, c.d, 0);
+      def.update(v2, s, { tick: 2, prev: Object.assign({}, v) });
+      if (leer(def, v2, s)[porNombre(def, c.q)] !== 1) fallos.push(`${c.id} ${c.q}: con G=0 no mantuvo el 1`);
+      /* Abierto otra vez: copia el 0. */
+      const v3 = Object.assign({}, v2); pon(def, v3, c.g, 1);
+      def.update(v3, s, { tick: 3, prev: Object.assign({}, v2) });
+      if (leer(def, v3, s)[porNombre(def, c.q)] !== 0) fallos.push(`${c.id} ${c.q}: al reabrir no copió el 0`);
+      if (c.qb && leer(def, v3, s)[porNombre(def, c.qb)] !== 1) fallos.push(`${c.id} ${c.qb}: la negada no siguió`);
+    }
+    assert.deepStrictEqual(fallos.slice(0, 5), [], fallos.slice(0, 5).join(' | '));
+  });
+
+  await test('74279: latch S-R con las entradas activas a 0', () => {
+    const def = L['74279'];
+    const fallos = [];
+    const s = def.init();
+    let v = vector(def);
+    pon(def, v, '1R', 1); pon(def, v, '1S1', 1); pon(def, v, '1S2', 1);
+    /* S a 0 pone; R a 0 borra; con las dos a 1, mantiene. */
+    const vS = Object.assign({}, v); pon(def, vS, '1S1', 0);
+    def.update(vS, s, { tick: 1, prev: Object.assign({}, v) });
+    if (leer(def, vS, s)[porNombre(def, '1Q')] !== 1) fallos.push('S=0 no puso Q a 1');
+    const vR = Object.assign({}, vS); pon(def, vR, '1S1', 1); pon(def, vR, '1R', 0);
+    def.update(vR, s, { tick: 2, prev: Object.assign({}, vS) });
+    if (leer(def, vR, s)[porNombre(def, '1Q')] !== 0) fallos.push('R=0 no bajó Q a 0');
+    const vH = Object.assign({}, vR); pon(def, vH, '1R', 1);
+    def.update(vH, s, { tick: 3, prev: Object.assign({}, vR) });
+    if (leer(def, vH, s)[porNombre(def, '1Q')] !== 0) fallos.push('con S y R a 1 no mantuvo el 0');
+    assert.deepStrictEqual(fallos, [], fallos.join(' | '));
+  });
+
+  await test('74259: latch direccionable — CLR borra y sólo escribe su dirección', () => {
+    const def = L['74259'];
+    const fallos = [];
+    const s = def.init();
+    const base0 = vector(def);
+    pon(def, base0, 'CLR', 0);
+    def.update(base0, s, { tick: 1, prev: Object.assign({}, base0) });
+    for (let i = 0; i < 8; i++) {
+      if (leer(def, base0, s)[porNombre(def, 'Q' + i)] !== 0) fallos.push(`CLR=0 no borró Q${i}`);
+    }
+    /* Con CLR a 1 y el enable a 0, D=1 en la dirección 3: sólo Q3. */
+    const v = vector(def);
+    pon(def, v, 'CLR', 1); pon(def, v, 'E', 0); pon(def, v, 'D', 1);
+    pon(def, v, 'A0', 1); pon(def, v, 'A1', 1); pon(def, v, 'A2', 0);
+    def.update(v, s, { tick: 2, prev: Object.assign({}, v) });
+    const o = leer(def, v, s);
+    for (let i = 0; i < 8; i++) {
+      const esperado = i === 3 ? 1 : 0;
+      if (o[porNombre(def, 'Q' + i)] !== esperado) fallos.push(`Q${i} = ${o[porNombre(def, 'Q' + i)]}, se esperaba ${esperado}`);
+    }
+    assert.deepStrictEqual(fallos.slice(0, 5), [], fallos.slice(0, 5).join(' | '));
+  });
+
   console.log('');
   console.log(`Resultado: ${passed} ok, ${failed} fallidos`);
   if (failed) process.exitCode = 1;
