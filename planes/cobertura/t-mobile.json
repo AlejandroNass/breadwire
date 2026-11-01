@@ -1,0 +1,15 @@
+{
+ "sonda": "t-mobile",
+ "fecha": "2026-11-01",
+ "claves": [
+  "digital.html|id:btnAll1",
+  "digital.html|id:btnGen",
+  "digital.html|id:tab2d",
+  "index.html|id:btnFile",
+  "index.html|id:miExample",
+  "index.html|id:paletteSearch",
+  "index.html|id:themeGear",
+  "index.html|txt:a:2D",
+  "protoboard.html|id:zoomIn"
+ ]
+}

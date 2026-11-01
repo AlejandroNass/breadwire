@@ -1702,13 +1702,17 @@ html .dd-pop.bw-pop-in,html .settings-pop.bw-pop-in{
 }
 
 /* ============================================================
-   Objetivos táctiles (25 oct 2026)
+   Objetivos táctiles (25 oct 2026 · 44 px desde V1.17)
    ------------------------------------------------------------
    Con el dedo, un botón de 26 px de alto se falla. El disparador es
    `pointer: coarse`, que es la señal correcta: cubre móviles y tabletas
    aunque la pantalla sea ancha, y **no cambia nada en un escritorio con
    ratón** (por eso las capturas y las sondas de siempre no se mueven ni
    un píxel).
+
+   Estaban a 40 px; la ficha V1.17 pide la talla del pulgar, **44 px**
+   (más que los 40 de `docs/DISENO.md` §4, que se queda corto para un
+   dedo). La sonda `t-mobile` lo mide a 375 px en las once páginas.
 
    Se sube con `min-height`/`min-width` y no con `height`, para no romper
    los controles que se estiran a lo ancho (`.tool` con rótulo largo).
@@ -1740,18 +1744,18 @@ html .dd-pop.bw-pop-in,html .settings-pop.bw-pop-in{
   html .sp-act,
   html #zoomWidget button,
   html input[type="range"]{
-    min-height:40px;
+    min-height:44px;
   }
   html .step-tab,
   html .modcell,
   html .dt-y,
   html .snd,
   html .lnd-ic,
-  html #zoomWidget button{min-width:40px}
-  html #themeGear{width:40px;height:40px}
+  html #zoomWidget button{min-width:44px}
+  html #themeGear{width:44px;height:44px}
   /* Alto fijo y ancho mínimo: en una tableta ancha el icono lleva su
      rótulo («Qué es», «Contacto»), y un ancho fijo lo cortaba. */
-  html .lnd-ic{height:40px}
+  html .lnd-ic{height:44px}
   /* Los hijos de `body` son ítems de un flex en columna y, por defecto, no
      bajan de su ancho `min-content` (`min-width:auto`). La barra del Esquema
      no cabe en 390 px y ensanchaba la página entera 12 px —scroll horizontal
@@ -1761,7 +1765,25 @@ html .dd-pop.bw-pop-in,html .settings-pop.bw-pop-in{
   html body > main{min-width:0}
   /* El carril del mando de densidad se queda igual; lo que crece es la
      zona que responde al dedo. */
-  html input[type="range"]{height:40px}
+  html input[type="range"]{height:44px}
+  /* La portada y la entrada (V1.17). `home.css` y `login.css` declaran su
+     talla a 40 px y ganan por orden de carga, así que hay que nombrar la
+     clase del cuerpo (`bw-landing`) para que la medida siga viviendo en un
+     solo sitio. La tuerca necesita además el contenedor: su regla
+     `html :is(.lnd-head,.lgn-head) #themeGear` es más específica. */
+  html .bw-landing .bw-link,
+  html .bw-landing .lnd-tpls-chips button,
+  html .bw-landing .lnd-close .bw-link.lnd-contact{min-height:44px}
+  /* Los del pie llevan además ancho mínimo: «Qué es» mide 43 px de texto y
+     el lado corto también cuenta. */
+  html .bw-landing .lnd-foot.lnd-foot-pro :is(a,button){min-height:44px;min-width:44px}
+  html .bw-landing .lnd-pause{width:44px;height:44px}
+  /* El punto de la guía crece sólo lo que responde al dedo: el punto y su
+     anillo (`inset`) se mueven con él para que se vean igual de grandes. */
+  html .bw-landing .lnd-hot{width:44px;height:44px;margin:-22px 0 0 -22px}
+  html .bw-landing .lnd-hot-dot{inset:14px}
+  html .bw-landing .lnd-hot::after{inset:11px}
+  html body :is(.lnd-head,.lgn-head) #themeGear{width:44px;height:44px}
 }
 
 /* ---------- Selector de color de «Color propio» ----------

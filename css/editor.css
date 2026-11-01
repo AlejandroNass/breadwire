@@ -390,14 +390,14 @@ html .vbadge.bad{animation:bwBadgePulse 1.8s ease-in-out infinite}
 @keyframes bwMisIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 .bw-mis-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
 .bw-mis-head b{font:600 13px var(--sans);color:var(--text)}
-/* 40 px de área táctil (PLAN 1.1): el dibujo sigue siendo la × de 15 px, pero
-   el botón mide 40 —lo que pide un dedo— y se compensa con márgenes negativos
-   para que la cabecera del globo no crezca ni un píxel. La sonda `t-mobile`
-   mide la caja del botón, no el dibujo: por eso el área va en el propio
-   botón y no en un `::before`. */
+/* Área táctil del tamaño del pulgar (V1.17): el dibujo sigue siendo la × de
+   15 px, pero el botón mide 44 —lo que pide un dedo— y se compensa con
+   márgenes negativos para que la cabecera del globo no crezca más de lo
+   justo. La sonda `t-mobile` mide la caja del botón, no el dibujo: por eso
+   el área va en el propio botón y no en un `::before`. */
 .bw-mis-x{
-  width:40px;height:40px;min-width:40px;min-height:40px;
-  margin:10px 10px 10px 0;padding:0;
+  width:44px;height:44px;min-width:44px;min-height:44px;
+  margin:8px 8px 8px 0;padding:0;
   display:grid;place-items:center;
   border-radius:10px;cursor:pointer;
   background:transparent;border:1px solid transparent;color:var(--text-mute);

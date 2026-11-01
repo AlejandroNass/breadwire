@@ -10,7 +10,7 @@ Generado el 2026-10-31.
 
 | Inventario | Unidades | Implementado por |
 | --- | --- | --- |
-| I-1 Ficheros | 817 | `cover-report` + `cover-files` |
+| I-1 Ficheros | 818 | `cover-report` + `cover-files` |
 | I-2 Controles | 314 | `cover-ui` (hoy: sólo HTML) |
 | I-3 Piezas | 129 | `cover-parts` |
 | I-4 Plantillas | 4 | `cover-report` |
@@ -446,6 +446,7 @@ Generado el 2026-10-31.
 | `planes/cobertura/t-menu-parity.json` | dato | pendiente |  |  |
 | `planes/cobertura/t-menu.json` | dato | pendiente |  |  |
 | `planes/cobertura/t-misiones.json` | dato | pendiente |  |  |
+| `planes/cobertura/t-mobile.json` | dato | hecho | `t-mobile` | V1.17 · la evidencia del recorrido a 375 px |
 | `planes/cobertura/t-mount-2d.json` | dato | pendiente |  |  |
 | `planes/cobertura/t-mount-3d.json` | dato | pendiente |  |  |
 | `planes/cobertura/t-mute-parts.json` | dato | pendiente |  |  |
@@ -782,7 +783,7 @@ Generado el 2026-10-31.
 | `tools/t-menu.cjs` | código | pendiente |  |  |
 | `tools/t-migrate.cjs` | código | pendiente |  |  |
 | `tools/t-misiones.cjs` | código | pendiente |  |  |
-| `tools/t-mobile.cjs` | código | pendiente |  |  |
+| `tools/t-mobile.cjs` | código | hecho | `t-mobile` | V1.17 · 16 ok a 375 px (44 px y nada al borde) |
 | `tools/t-models-all.cjs` | código | pendiente |  |  |
 | `tools/t-mount-2d.cjs` | código | pendiente |  |  |
 | `tools/t-mount-3d.cjs` | código | pendiente |  |  |
@@ -1044,7 +1045,7 @@ Generado el 2026-10-31.
 | `tools/t-menu.cjs` | pendiente |  |  |
 | `tools/t-migrate.cjs` | pendiente |  |  |
 | `tools/t-misiones.cjs` | pendiente |  |  |
-| `tools/t-mobile.cjs` | pendiente |  |  |
+| `tools/t-mobile.cjs` | hecho | 11 | V1.17 · 16 ok a 375 px |
 | `tools/t-models-all.cjs` | pendiente |  |  |
 | `tools/t-mount-2d.cjs` | pendiente |  |  |
 | `tools/t-mount-3d.cjs` | pendiente |  |  |
