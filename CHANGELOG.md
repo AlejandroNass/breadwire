@@ -20,6 +20,16 @@ roto— está en **`planes/ESTADO.md`**; cómo funciona por dentro, en
   `circuitos-acoplamiento.test.js`, **16 comprobaciones** —M = k·√(L1·L2), el
   convenio de puntos, el término cruzado en la matriz y la pareja borrada que no
   rompe el fichero—.
+- **V5.07 · la trifásica, con la teoría aparte y el motor debajo.**
+  `tests/trifasica.test.js`, **14 comprobaciones**, y un módulo puro nuevo
+  (`js/circuitos/trifasica.js`: secuencias, V_L/V_F, potencias, dos vatímetros,
+  Y↔Δ, corriente de neutro) más una **fuente trifásica de cuatro patas**. Las
+  tres fases suman cero, V_L = √3·V_F y 30° por delante, 220 V y 22 A por fase
+  con fp 0,866 dan 14 520 VA, y con φ = 90° **un vatímetro marca negativo** y P
+  sigue siendo 0. En el motor: estrella equilibrada 22 A por fase con el neutro
+  a cero, **sin neutro cableado lo mismo**, desequilibrada 10/20/40 Ω da 22, 11
+  y 5,5 A con 14,55 A por el neutro, en triángulo la de línea es √3 la de fase,
+  acb gira al revés y en continua la fuente se apaga con su mensaje.
 - **V5.06 · el transformador, en sus tres formas y con una sola pieza nueva.**
   `tests/trafo.test.js`, **12 comprobaciones**. El **ideal** va con una incógnita
   y una restricción —exacto, no una bobina enorme con k = 1—: n = 2 con 10 V da

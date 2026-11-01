@@ -8533,6 +8533,16 @@
     },
     {
       "pagina": "circuitos.html",
+      "clave": "data:data-type=trifasica",
+      "tipo": "control",
+      "etiqueta": "button",
+      "texto": "3~ A B C N Fuente trifásicaTres fases a ",
+      "sonda": "t-circuitos",
+      "espera": "",
+      "estado": "cubierto"
+    },
+    {
+      "pagina": "circuitos.html",
       "clave": "data:data-type=vsource",
       "tipo": "control",
       "etiqueta": "button",

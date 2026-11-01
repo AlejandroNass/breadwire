@@ -230,6 +230,21 @@ SYM.transformer = {
   }
 };
 
+/* Fuente trifásica (V5.07): una caja con las tres fases y el neutro a la
+   izquierda, en el orden A, B, C, N. */
+SYM.trifasica = {
+  pins: [[-46, -24], [-46, -8], [-46, 8], [-46, 24]],
+  box: { x: -32, y: -30, w: 64, h: 60 },
+  body: () => `
+    <path class="lead" d="M-46-24h16M-46-8h16M-46 8h16M-46 24h16"/>
+    <rect class="body" x="-32" y="-30" width="64" height="60" rx="3"/>
+    <text x="2" y="5" text-anchor="middle" font-size="13" font-weight="600" fill="currentColor">3~</text>
+    <text x="-25" y="-20" font-size="8" fill="currentColor">A</text>
+    <text x="-25" y="-4" font-size="8" fill="currentColor">B</text>
+    <text x="-25" y="12" font-size="8" fill="currentColor">C</text>
+    <text x="-25" y="28" font-size="8" fill="currentColor">N</text>`
+};
+
 export function pinsOfType(type) {
   return SYM[type] ? SYM[type].pins : [];
 }

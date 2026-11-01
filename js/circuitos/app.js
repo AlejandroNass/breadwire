@@ -21,6 +21,7 @@ import { symbolMarkup } from '../sim/symbols.js';
 import { analyze, thevenin, theveninAcross, powerFactor, impedanceOf, sweep, cutoffs, ERRORS } from './analysis.js';
 import { C, abs, argDeg, neg, conj, clean, fmtPolar, fmtRect, si, num } from './complex.js';
 import { evaluate, elementZ, CalcError } from './calc.js';
+import { tensionesLinea, corrienteDeNeutro, potencias } from './trifasica.js';
 import { EXAMPLES } from './examples.js';
 import { save as saveState, load as loadState } from './store.js';
 import { t } from '../i18n.js';
@@ -35,7 +36,8 @@ const esc = s => String(s).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;'
 const PALETTE = [
   { group: 'Fuentes de alterna', items: [
     { type: 'vac', label: 'Fuente de tensión CA', hint: 'Fasor: magnitud y fase' },
-    { type: 'iac', label: 'Fuente de corriente CA', hint: 'Fasor de corriente' }
+    { type: 'iac', label: 'Fuente de corriente CA', hint: 'Fasor de corriente' },
+    { type: 'trifasica', label: 'Fuente trifásica', hint: 'Tres fases a 120° y el neutro' }
   ] },
   { group: 'Fuentes de continua', items: [
     { type: 'vsource', label: 'Fuente de tensión CC', hint: 'Tensión fija' },
@@ -285,6 +287,11 @@ function elemEditor(c) {
     case 'ccvs': f = field(t('Transresistencia r (Ω)'), 'value', c.value, { signed: true }); break;
     case 'cccs': f = field(t('Ganancia β (A/A)'), 'value', c.value, { signed: true }); break;
     case 'opamp': f = `<p class="sim-hint">${t('Operacional ideal: la salida hace lo que haga falta para que v(+) = v(−). Necesita realimentación para tener una tensión definida.')}</p>`; break;
+    case 'trifasica': f = field(t('Tensión de fase (V eficaces)'), 'value', c.value)
+      + field(t('Fase de A (°)'), 'phase', c.phase, { signed: true })
+      + `<label class="fld"><span>${t('Secuencia')}</span>
+          <select data-field="seq"><option value="abc"${c.seq !== 'acb' ? ' selected' : ''}>abc</option><option value="acb"${c.seq === 'acb' ? ' selected' : ''}>acb</option></select></label>`
+      + `<p class="sim-hint">${t('La tensión de línea es √3 veces la de fase. Las tres fases van a 120°.')}</p>`; break;
     case 'transformer': f = field(t('Relación de espiras n = N₁/N₂'), 'value', c.value)
       + `<label class="fld fld-row"><span>${t('Punto del secundario en la pata 1')}</span><input type="checkbox" data-field="dot"${c.dot === false ? ' checked' : ''}></label>`
       + `<p class="sim-hint">${t('El transformador real son dos bobinas acopladas con su resistencia de devanado; el autotransformador, esas dos bobinas en serie.')}</p>`; break;
@@ -293,7 +300,7 @@ function elemEditor(c) {
   /* Thévenin «visto desde aquí» quita la pieza y mide entre sus dos patas:
      en una controlada eso cambia el circuito de sitio (el mando deja de
      existir), así que no se ofrece. */
-  const SIN_THEV = new Set(['ground', 'switch', 'vcvs', 'vccs', 'ccvs', 'cccs', 'opamp', 'transformer']);
+  const SIN_THEV = new Set(['ground', 'switch', 'vcvs', 'vccs', 'ccvs', 'cccs', 'opamp', 'transformer', 'trifasica']);
   const canThev = !SIN_THEV.has(c.type);
   return `<div class="elem-head"><b>${esc(c.ref)}</b><span>${t(DEVICES[c.type].label)}</span></div>
     <div class="elem-fields">${f}</div>
@@ -308,6 +315,7 @@ function wireEditor(host) {
       if (!c) return;
       const f = input.dataset.field;
       if (f === 'closed') c.closed = input.checked;
+      else if (f === 'seq') c.seq = input.value === 'acb' ? 'acb' : 'abc';
       else if (f === 'dot') c.dot = !input.checked;      // «punto en la pata 1» quita el de la pata 0
       else if (f === 'couple') {
         c.couple = input.value || null;
@@ -365,6 +373,16 @@ function updateReadouts() {
     const pf = powerFactor(s);
     html += `<div class="ca-row pow"><span>P · Q</span><b>${si(s.re, 'W')} · ${si(s.im, 'var')}</b></div>`;
     html += `<div class="ca-row"><span>${t('fp')}</span><b>${num(pf.pf, 3)} ${pfWord(pf)}</b></div>`;
+  }
+  /* Trifásica (V5.07): las tres fases, la de línea y lo que vuelve por el
+     neutro. La teoría vive en `trifasica.js`; aquí sólo se pinta. */
+  if (r.threePhase && Array.isArray(r.phases)) {
+    const vf = r.phases.map(x => x.v);
+    const il = r.phases.map(x => x.i);
+    const p = potencias(vf, il);
+    html += row(t('V de línea'), tensionesLinea(vf)[0], 'V');
+    html += row(t('I de neutro'), corrienteDeNeutro(il), 'A');
+    html += `<div class="ca-row pow"><span>${t('S total entregada')}</span><b>${si(-p.p, 'W')} · ${si(-p.q, 'var')}</b></div>`;
   }
   read.innerHTML = html;
 }

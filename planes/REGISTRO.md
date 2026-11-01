@@ -10,11 +10,11 @@ Generado el 2026-11-01.
 
 | Inventario | Unidades | Implementado por |
 | --- | --- | --- |
-| I-1 Ficheros | 857 | `cover-report` + `cover-files` |
+| I-1 Ficheros | 860 | `cover-report` + `cover-files` |
 | I-2 Controles | 314 | `cover-ui` (hoy: sólo HTML) |
 | I-3 Piezas | 129 | `cover-parts` |
 | I-4 Plantillas | 4 | `cover-report` |
-| I-5 Suites | 136 | `cover-report` |
+| I-5 Suites | 137 | `cover-report` |
 | I-6 Sondas | 117 | `cover-report` |
 | I-7 Cadenas | — | `cover-strings` (sin escribir) |
 
@@ -208,6 +208,7 @@ Generado el 2026-11-01.
 | `js/circuitos/complex.js` | código | pendiente |  |  |
 | `js/circuitos/examples.js` | código | pendiente |  |  |
 | `js/circuitos/store.js` | código | pendiente |  |  |
+| `js/circuitos/trifasica.js` | código | pendiente |  |  |
 | `js/classpack.js` | código | pendiente |  |  |
 | `js/design/bom.js` | código | pendiente |  |  |
 | `js/design/diagnose.js` | código | pendiente |  |  |
@@ -650,12 +651,14 @@ Generado el 2026-11-01.
 | `tests/templates.test.js` | código | pendiente |  |  |
 | `tests/thumb.test.js` | código | pendiente |  |  |
 | `tests/timing.test.js` | código | pendiente |  |  |
+| `tests/trafo.test.js` | código | pendiente |  |  |
 | `tests/transient.test.js` | código | pendiente |  |  |
 | `tests/translator-coverage.test.js` | código | pendiente |  |  |
 | `tests/translator-golden.test.js` | código | pendiente |  |  |
 | `tests/translator-quality.test.js` | código | pendiente |  |  |
 | `tests/translator-v10.test.js` | código | pendiente |  |  |
 | `tests/translator.test.js` | código | pendiente |  |  |
+| `tests/trifasica.test.js` | código | pendiente |  |  |
 | `tests/truth-blocks.test.js` | código | pendiente |  |  |
 | `tests/truth-e2e.test.js` | código | pendiente |  |  |
 | `tests/truth-table.test.js` | código | pendiente |  |  |
@@ -1009,6 +1012,7 @@ Generado el 2026-11-01.
 | `tests/translator-quality.test.js` | pendiente |  |  |
 | `tests/translator-v10.test.js` | pendiente |  |  |
 | `tests/translator.test.js` | pendiente |  |  |
+| `tests/trifasica.test.js` | pendiente |  |  |
 | `tests/truth-blocks.test.js` | pendiente |  |  |
 | `tests/truth-e2e.test.js` | pendiente |  |  |
 | `tests/truth-table.test.js` | pendiente |  |  |
@@ -1409,7 +1413,7 @@ no leyendo el HTML: la mitad los crea el JavaScript.
 | home.html | `id:lndSecGo` | Empezar | no | **pendiente** |
 | home.html | `id:btnPlay` | Empezar | sí | t-buttons |
 | home.html | `id:lndTry` | Probar con un ejemplo | sí | t-home |
-| home.html | `id:lndMascot` | 01 11 ×× −− ~~ !! zzZ ♪♫♪ P = V·I 9.00 1 | sí | t-buttons |
+| home.html | `id:lndMascot` | 01 11 ×× −− ~~ !! zzZ ♪♫♪ V = I·R 9.00 1 | sí | t-buttons |
 | home.html | `id:lndTab-traductor` | Traductor | sí | t-buttons |
 | home.html | `id:lndTab-digital` | Digital | sí | t-buttons |
 | home.html | `id:lndTab-simulador` | Simulador | sí | t-buttons |
@@ -2206,6 +2210,7 @@ no leyendo el HTML: la mitad los crea el JavaScript.
 | circuitos.html | `id:btnEmbed` | Insertar | sí | t-ui-vivo |
 | circuitos.html | `data:data-type=vac` | Fuente de tensión CAFasor: magnitud y fa | sí | t-ui-vivo |
 | circuitos.html | `data:data-type=iac` | Fuente de corriente CAFasor de corriente | sí | t-ui-vivo |
+| circuitos.html | `data:data-type=trifasica` | 3~ A B C N Fuente trifásicaTres fases a  | sí | t-circuitos |
 | circuitos.html | `data:data-type=vsource` | + − Fuente de tensión CCTensión fija | sí | t-ui-vivo |
 | circuitos.html | `data:data-type=isource` | + − Fuente de corriente CCCorriente fija | sí | t-ui-vivo |
 | circuitos.html | `data:data-type=resistor` | ResistenciaZ = R | sí | t-circuitos |
@@ -4202,6 +4207,9 @@ Cada fila es una cadena que se ve; las columnas dicen qué le falta.
 | circuitos.html | Fasor: magnitud y fase | sí | sí | sí | sí |
 | circuitos.html | Fuente de corriente CA | sí | sí | sí | sí |
 | circuitos.html | Fasor de corriente | sí | sí | sí | sí |
+| circuitos.html | 3~ | **no** | **no** | — | sí |
+| circuitos.html | Fuente trifásica | sí | sí | sí | sí |
+| circuitos.html | Tres fases a 120° y el neutro | sí | sí | sí | sí |
 | circuitos.html | Fuentes de continua | sí | sí | sí | sí |
 | circuitos.html | Fuente de tensión CC | sí | sí | sí | sí |
 | circuitos.html | Tensión fija | sí | sí | sí | sí |

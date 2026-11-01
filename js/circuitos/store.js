@@ -13,8 +13,8 @@ const TIPOS = new Set(['vsource', 'isource', 'vac', 'iac', 'resistor', 'capacito
   'impedance', 'admittance', 'switch', 'ground',
   /* V5.04: las cuatro fuentes controladas y el operacional ideal. */
   'vcvs', 'vccs', 'ccvs', 'cccs', 'opamp',
-  /* V5.06: el transformador ideal. */
-  'transformer']);
+  /* V5.06: el transformador ideal. V5.07: la fuente trifásica. */
+  'transformer', 'trifasica']);
 const num = (v, def) => (Number.isFinite(Number(v)) ? Number(v) : def);
 
 function almacen() {
@@ -58,7 +58,8 @@ export function sane(circuito) {
          transformador real, y el autotransformador sale de cablearlo. */
       ...(c.type === 'inductor' && Number.isFinite(Number(c.r))
         ? { r: Math.max(0, Number(c.r)) } : {}),
-      ...(c.type === 'transformer' && c.dot === false ? { dot: false } : {})
+      ...(c.type === 'transformer' && c.dot === false ? { dot: false } : {}),
+      ...(c.type === 'trifasica' ? { seq: c.seq === 'acb' ? 'acb' : 'abc' } : {})
     });
   }
 

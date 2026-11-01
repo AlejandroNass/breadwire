@@ -266,7 +266,8 @@ export function analyze(circuit, opts = {}) {
     adj.get(a).push(b); adj.get(b).push(a);
   };
   const conducts = c => PASSIVE.has(c.type) || VOLT.has(c.type) || CURR.has(c.type) ||
-    CTRL4.has(c.type) || c.type === 'opamp' || c.type === IDEAL_TRAFO;
+    CTRL4.has(c.type) || c.type === 'opamp' || c.type === IDEAL_TRAFO ||
+    c.type === 'trifasica';
   const skip = c => opts.exclude && c.id === opts.exclude;   // la carga que se quita (Thévenin)
   for (const c of circuit.comps) {
     const n = nodeOf(c.id);
@@ -279,6 +280,11 @@ export function analyze(circuit, opts = {}) {
       if (n[0] !== n[1]) edge(n[0], n[1]);
       if (n[2] !== n[3]) edge(n[2], n[3]);
       if (n[0] !== n[2]) edge(n[0], n[2]);
+    }
+    /* La fuente trifásica: las tres fases y el neutro son el mismo
+       generador, así que van juntos para decidir si algo está vivo. */
+    else if (c.type === 'trifasica') {
+      for (let i = 1; i < n.length; i++) if (n[0] !== n[i]) edge(n[0], n[i]);
     }
     /* El operacional ata sus tres patas (el nullator iguala las entradas y
        la salida cuelga de ellas). */
@@ -316,10 +322,33 @@ export function analyze(circuit, opts = {}) {
   /* Fuentes controladas y operacionales: se recogen aparte porque no son
      de dos patas. `ctrl` (en H y F) es el id de la fuente de tensión que
      mide la corriente de control. */
-  const vcvs = [], vccs = [], ccvs = [], cccs = [], opamps = [], trafos = [];
+  const vcvs = [], vccs = [], ccvs = [], cccs = [], opamps = [], trafos = [], tri = [];
   const ctrl4 = { vcvs, vccs, ccvs, cccs };
   for (const c of circuit.comps) {
     if (skip(c)) continue;
+    /* Fuente trifásica (V5.07): tres fuentes de tensión que comparten el
+       neutro. En continua se apagan, como cualquier fuente de alterna. */
+    if (c.type === 'trifasica') {
+      const n = nodeOf(c.id);
+      if (n.length !== 4) continue;
+      if (!n.every(nd => live.has(nd))) { floating.push(c); continue; }
+      const [A, B, C3, N] = n;
+      const mag = Number(c.value) || 0;
+      const ph = Number(c.phase) || 0;
+      const sgn = c.seq === 'acb' ? -1 : 1;
+      const vals = mode === 'ac'
+        ? [polar(mag, ph), polar(mag, ph - sgn * 120), polar(mag, ph + sgn * 120)]
+        : [ZERO, ZERO, ZERO];
+      if (vals.some(x => !isZero(x))) anySource = true;
+      const idx = [];
+      const nodos = [A, B, C3];
+      vals.forEach((val, k) => {
+        idx.push(vbranches.length);
+        vbranches.push({ c, p: nodos[k], n: N, val });
+      });
+      tri.push({ c, nodos, N, idx });
+      continue;
+    }
     if (c.type === IDEAL_TRAFO) {
       const n = nodeOf(c.id);
       if (n.length !== 4) continue;
@@ -344,7 +373,8 @@ export function analyze(circuit, opts = {}) {
   for (const c of circuit.comps) {
     const n = nodeOf(c.id);
     if (n.length !== 2 || skip(c)) continue;          // tierra, o la carga quitada
-    if (CTRL4.has(c.type) || c.type === 'opamp' || c.type === IDEAL_TRAFO) continue;   // ya recogidos arriba
+    if (CTRL4.has(c.type) || c.type === 'opamp' || c.type === IDEAL_TRAFO ||
+      c.type === 'trifasica') continue;   // ya recogidos arriba
     const on = live.has(n[0]) && live.has(n[1]);
     if (n[0] === n[1]) {
       if (VOLT.has(c.type) && on && !isZero(opts.zeroSources ? ZERO : sourceValue(c, mode))) return fail('sourceShort');
@@ -590,11 +620,17 @@ export function analyze(circuit, opts = {}) {
     const v2 = sub(v[e.s], v[e.t]);
     record(e.c, v1, i1, { source: true, transformer: true, ratio: rel, v2, i2, sigma });
   });
+  /* La fuente trifásica se mide entera: tensión y corriente de la fase a,
+     y las tres parejas para poder comprobar que están a 120°. */
+  for (const t of tri) {
+    const per = t.idx.map((k, j) => ({ v: sub(v[t.nodos[j]], v[t.N]), i: x[nLive + k] }));
+    record(t.c, per[0].v, per[0].i, { source: true, threePhase: true, phases: per });
+  }
   for (const c of floating) el.set(c.id, { floating: true });
 
   /* Balance: lo que entregan las fuentes = lo que absorben los demás. Las
      controladas son activas: entregan (o absorben) como una fuente. */
-  const ACTIVE = new Set(['vcvs', 'vccs', 'ccvs', 'cccs', 'opamp', 'transformer']);
+  const ACTIVE = new Set(['vcvs', 'vccs', 'ccvs', 'cccs', 'opamp', 'transformer', 'trifasica']);
   let Ssrc = ZERO, Sload = ZERO;
   for (const [id, r] of el) {
     if (r.floating) continue;

@@ -57,7 +57,10 @@ export const DEVICES = {
      secundario— y `value` es la relación de espiras n = N₁/N₂. El real se
      monta con dos bobinas acopladas y su `r`; el autotransformador, con esas
      dos bobinas cableadas en serie. */
-  transformer: { pins: 4, prefix: 'T', unit: '', def: 2, label: 'Transformador ideal' }
+  transformer: { pins: 4, prefix: 'T', unit: '', def: 2, label: 'Transformador ideal' },
+  /* V5.07: fuente trifásica. Cuatro patas —A, B, C y el neutro— y `value`
+     es el valor eficaz de FASE; la de línea sale de multiplicar por √3. */
+  trifasica: { pins: 4, prefix: 'TS', unit: 'V', def: 220, label: 'Fuente trifásica' }
 };
 
 /* Formas de onda del generador. */
