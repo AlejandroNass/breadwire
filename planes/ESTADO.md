@@ -6,6 +6,12 @@ Fecha: **29 de octubre de 2026** · Versión **1.0.0-beta.5** · copia de trabaj
 
 > **30 oct**: el plan es ahora el **plan definitivo de verificación** (`planes/PLAN.md`, fases F0–F9, que WorkBuddy ejecuta solo). Los números de tarea antiguos que cita este documento (`PLAN 0.1`, `2.3`, `D-9`…) son del plan archivado en `docs/historia/PLAN-hasta-2026-10-30.md`; su equivalencia está en el registro del plan nuevo.
 
+> **31 oct · la prueba de rendimiento deja de acusar a la máquina.** `perf.test.js` daba rojo con 3 539 ms en 100 piezas
+> cuando el mismo traductor había dado 1 552: **la máquina estaba cargada** —otra suite de 743 s al lado y cuatro agentes
+> trabajando—. Ahora se queda el **mínimo de cuatro muestras** (no la mediana) y hay una **guarda de entorno**: si el caso
+> pequeño (20 piezas, referencia 207 ms) pasa de 1,5 veces, la prueba **no juzga el presupuesto y lo dice**. El presupuesto
+> sigue siendo el de la ficha; lo que cambia es que no se acusa al código por la cola de la máquina.
+>
 > **31 oct · V3.14: las cuatro vistas, en diez circuitos.** `tools/t-cuatro-vistas.cjs`, **5 comprobaciones**: seis ejemplos
 > más cuatro circuitos generados, mirando la tabla, pasando por esquemático, 2D y 3D y **volviendo a la tabla**, que tiene que
 > salir igual. El 2D tiene los **mismos integrados que el laboratorio**, el 3D su lienzo, y no hay un error de consola.
