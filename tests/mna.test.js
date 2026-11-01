@@ -133,6 +133,62 @@ async function test(name, fn) {
     console.log('         residuo por ejemplo (A): ' + resumen.join(' · '));
   });
 
+  await test('200 nodos por debajo de 50 ms, y con la cuenta bien hecha', () => {
+    /* El presupuesto de V5.02. Se mide el **mínimo de tres** pasadas: la
+       primera paga el arranque de las cachés y la máquina puede estar
+       cargada (con cuatro manos trabajando, lo está a menudo). */
+    const cadena = (Model, n) => {
+      const c = Model.newCircuit();
+      const g = Model.addComp(c, 'ground', 10, 10);
+      const v = Model.addComp(c, 'vsource', 10, 10, { value: 9 });
+      Model.addWire(c, { comp: v.id, pin: 1 }, { comp: g.id, pin: 0 });
+      /* La cadena va de la SALIDA de una pieza a la ENTRADA de la
+         siguiente: la fuente por su pata 0 (+), y cada resistencia por la
+         1. Encadenar pin0 con pin0 deja todas colgando del mismo nodo —lo
+         que costó un intento—. */
+      let prev = v, pin = 0;
+      for (let i = 0; i < n; i++) {
+        const r = Model.addComp(c, 'resistor', 10, 10, { value: 1000 });
+        Model.addWire(c, { comp: prev.id, pin }, { comp: r.id, pin: 0 });
+        prev = r; pin = 1;
+      }
+      Model.addWire(c, { comp: prev.id, pin: 1 }, { comp: g.id, pin: 0 });
+      return c;
+    };
+    return at('js/sim/model.js').then(Model => {
+      const c = cadena(Model, 200);
+      const tiempos = [];
+      let r = null;
+      for (let i = 0; i < 3; i++) {
+        const t0 = performance.now();
+        r = S.simulate(c, {});
+        tiempos.push(performance.now() - t0);
+      }
+      const ms = Math.min(...tiempos);
+      assert.ok(r.ok, `no resolvió: ${r.error}`);
+      assert.strictEqual(r.unknowns, 201, `incógnitas ${r.unknowns}`);
+      assert.ok(ms < 50, `200 nodos en ${ms.toFixed(1)} ms, el presupuesto son 50`);
+
+      /* Y no vale resolver rápido mal: 200 resistencias iguales en serie
+         con 9 V son 45 µA por todas, y en cada una V = I·R. Se comprueba
+         pieza a pieza, que no depende de cómo numere los nodos el motor. */
+      const corrientes = [];
+      let peorOhm = 0;
+      for (const comp of c.comps) {
+        if (comp.type !== 'resistor') continue;
+        const e = r.el.get(comp.id);
+        if (!e) continue;
+        corrientes.push(Math.abs(e.i));
+        peorOhm = Math.max(peorOhm, Math.abs(Math.abs(e.v) - 1000 * Math.abs(e.i)));
+      }
+      const iMin = Math.min(...corrientes), iMax = Math.max(...corrientes);
+      assert.ok(iMax - iMin < 1e-15, `las corrientes no son iguales: ${iMin} … ${iMax}`);
+      assert.ok(Math.abs(iMax - 45e-6) < 1e-12, `la corriente es ${iMax} A y toca 45 µA`);
+      assert.ok(peorOhm < 1e-9, `alguna resistencia no cumple V = I·R (${peorOhm.toExponential(2)})`);
+      console.log(`         200 resistencias · 201 incógnitas · ${ms.toFixed(1)} ms (mínimo de 3)`);
+    });
+  });
+
   console.log('');
   console.log(`Resultado: ${passed} ok, ${failed} fallidos`);
   if (failed) process.exitCode = 1;

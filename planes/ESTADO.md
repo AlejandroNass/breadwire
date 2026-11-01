@@ -6,6 +6,14 @@ Fecha: **29 de octubre de 2026** · Versión **1.0.0-beta.5** · copia de trabaj
 
 > **30 oct**: el plan es ahora el **plan definitivo de verificación** (`planes/PLAN.md`, fases F0–F9, que WorkBuddy ejecuta solo). Los números de tarea antiguos que cita este documento (`PLAN 0.1`, `2.3`, `D-9`…) son del plan archivado en `docs/historia/PLAN-hasta-2026-10-30.md`; su equivalencia está en el registro del plan nuevo.
 
+> **1 nov · V5.02: el presupuesto de 200 nodos, cumplido, y el CSR que no hace falta.** La ficha pedía CSR por encima de 40
+> incógnitas y 200 nodos en menos de 50 ms. Medido primero: una **cadena de 200 resistencias** (201 incógnitas) se resuelve en
+> **1,5 ms** con el camino denso que ya había — **30 veces** por debajo del presupuesto. Así que la prueba fija el criterio y el
+> CSR **no se escribe**: sería reescribir el motor por cero ganancia, y se anota como optimización con su disparador (si el
+> presupuesto se pasa, o si los barridos largos lo piden). La prueba no se conforma con el tiempo: exige que las 200 corrientes
+> sean iguales (45 µA) y que cada resistencia cumpla V = I·R. Trampa del camino: encadenar `pin0` con `pin0` deja las 200
+> resistencias colgando del mismo nodo —el circuito resuelve, pero no es una cadena— y la prueba lo cazó.
+>
 > **1 nov · V5.01: el motor MNA, con su residuo medido.** `tests/mna.test.js`, **3 comprobaciones**. **Una incógnita por nodo y
 > una por fuente de tensión** en los **8 ejemplos** —`(nodos vivos − tierra) + fuentes + diodos`— y cuadran los ocho. **LU con
 > pivoteo**: `gauss()` resuelve un 3×3 con un **cero en la diagonal** y el residuo queda por debajo de 1e-12; quitando el
