@@ -1339,6 +1339,7 @@
   import { mountTemplates } from './js/templates.js';
   import './js/home-hero.js';
   import { t } from './js/i18n.js';
+  import { askAlert } from './js/ask.js';
   import { openSharedProject } from './js/share-url.js';
   import { initMetrics } from './js/metrics.js';
   import { CLOUD_ENABLED } from './js/auth/config.js';
@@ -1402,13 +1403,15 @@
     if (r.skipped || r.cancelled) return;
     if (!r.ok) {
       console.warn('[breadwire] enlace compartido:', r.error);
-      alert(t('El enlace no es válido.'));
+      /* Un aviso de la página, no `alert()`: un diálogo nativo para la
+         pestaña entera y una sonda no lo puede contestar. */
+      askAlert(t('El enlace no es válido.'));
       return;
     }
     location.replace(r.kind === 'analog' ? 'index.html' : 'digital.html');
   }).catch(function (e) {
     console.warn('[breadwire] enlace compartido:', e && e.message);
-    alert(t('El enlace no es válido.'));
+    askAlert(t('El enlace no es válido.'));
   });
 </script>
 </body>

@@ -50,9 +50,19 @@ function environment() {
     querySelector() { return null; }
     closest() { return null; }
     appendChild() {}
+    /* El DOM del navegador tiene `append(...nodos)` además de
+       `appendChild`; este doble no lo tenía y cualquier módulo que lo
+       usara (js/ask.js) reventaba en las suites lentas, no en las rápidas. */
+    append(...nodos) { for (const n of nodos) this.appendChild(n); }
     removeChild() {}
     remove() {}
     click() { this.fire('click'); }
+    /* Foco y selección: el navegador los tiene y `js/ask.js` los usa al
+       abrir un diálogo. Sin ellos, la suite lenta moría al importar un
+       esquemático con trabajo pendiente. */
+    focus() { this.focused = true; }
+    blur() { this.focused = false; }
+    select() {}
     fire(type, extra={}) { for(const l of this.listeners) if(l.type===type) l.fn({target:this,preventDefault(){},stopPropagation(){},...extra}); }
     getBoundingClientRect() { return { left:0, top:0, width:960, height:640 }; }
     getScreenCTM() { return { inverse(){return this;} }; }

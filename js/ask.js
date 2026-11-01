@@ -10,15 +10,20 @@
 
      askConfirm(texto, { ok, cancel, danger }) → Promise<boolean>
      askText(etiqueta, valor, { ok, cancel })   → Promise<string|null>
+     askAlert(texto, { ok })                    → Promise<true>
 
    Los textos llegan ya traducidos (cada página usa su `t`); los
    botones se traducen aquí. Esc o el botón de cancelar dicen «no».
    Una sonda contesta pulsando `.bw-ask [value="ok"]` o `[value="cancel"]`.
+
+   `askAlert` existe porque `alert()` tenía el mismo problema y además
+   no se puede contestar desde una sonda: un aviso también es un
+   diálogo, y también tiene que ser de la página.
    ============================================================ */
 
 import { t } from './i18n.js';
 
-function ask({ text, label, value = '', input = false, ok, cancel, danger = false }) {
+function ask({ text, label, value = '', input = false, ok, cancel = null, danger = false }) {
   return new Promise(resolve => {
     const dlg = document.createElement('dialog');
     dlg.className = 'bw-ask';
@@ -45,14 +50,18 @@ function ask({ text, label, value = '', input = false, ok, cancel, danger = fals
     }
     const acts = document.createElement('div');
     acts.className = 'bw-ask-acts';
-    const no = document.createElement('button');
-    no.value = 'cancel';
-    no.textContent = t(cancel);
+    /* Un aviso no tiene «cancelar»: sólo se puede decir que sí. */
+    if (cancel) {
+      const no = document.createElement('button');
+      no.value = 'cancel';
+      no.textContent = t(cancel);
+      acts.appendChild(no);
+    }
     const yes = document.createElement('button');
     yes.value = 'ok';
     yes.className = danger ? 'danger' : 'primary';
     yes.textContent = t(ok);
-    acts.append(no, yes);
+    acts.append(yes);
     form.appendChild(acts);
     dlg.appendChild(form);
     dlg.setAttribute('aria-label', input ? label : text);
@@ -74,4 +83,9 @@ export function askConfirm(text, { ok = 'Reemplazar', cancel = 'Cancelar', dange
 
 export function askText(label, value = '', { ok = 'Guardar', cancel = 'Cancelar' } = {}) {
   return ask({ label, value, input: true, ok, cancel });
+}
+
+/* Un aviso de una sola salida: lo que antes era `alert(...)`. */
+export function askAlert(text, { ok = 'Entendido' } = {}) {
+  return ask({ text, ok }).then(() => true);
 }
