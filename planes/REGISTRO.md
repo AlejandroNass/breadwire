@@ -831,6 +831,7 @@ Generado el 2026-10-31.
 | `tools/t-share.cjs` | código | pendiente |  |  |
 | `tools/t-shopping.cjs` | código | pendiente |  |  |
 | `tools/t-sim-buttons.cjs` | código | pendiente |  |  |
+| `tools/t-sim.cjs` | código | hecho | `t-sim` | V4.12 · diez circuitos: 2D y esquemático cuentan lo mismo, 3D con lienzo, traza y 375 |
 | `tools/t-sim-store.cjs` | código | pendiente |  |  |
 | `tools/t-sonar.cjs` | código | pendiente |  |  |
 | `tools/t-splitter.cjs` | código | pendiente |  |  |

@@ -6,6 +6,12 @@ Fecha: **29 de octubre de 2026** · Versión **1.0.0-beta.5** · copia de trabaj
 
 > **30 oct**: el plan es ahora el **plan definitivo de verificación** (`planes/PLAN.md`, fases F0–F9, que WorkBuddy ejecuta solo). Los números de tarea antiguos que cita este documento (`PLAN 0.1`, `2.3`, `D-9`…) son del plan archivado en `docs/historia/PLAN-hasta-2026-10-30.md`; su equivalencia está en el registro del plan nuevo.
 
+> **1 nov · V4.12: las cuatro vistas, con diez circuitos y a 375.** `tools/t-sim.cjs` (nuevo, 400 s en la tabla), **9 comprobaciones**. Los ocho ejemplos que
+> carga la app más dos montados con la paleta: en cada uno el 2D dibuja **las mismas** piezas que el esquemático, el 3D tiene lienzo y la traza su pantalla; las
+> tres pestañas cambian de vista y no hay un error de consola. A 375 también. **Dos tropiezos, los dos míos**: sembrar el `localStorage` a mano no llega a la
+> página —daba 4 piezas para diez circuitos— y el 2D pinta `.item2d`, no `.comp`. La primera versión de la sonda se borró sin commitear; la segunda monta por la
+> interfaz, que es lo que avisa `t-sim-store`.
+>
 > **1 nov · V4.11: guardar y abrir, y un defecto de verdad.** `sim-store.test.js`, **12 comprobaciones**. El defecto: `load()` **tiraba en silencio**
 > cualquier guardado cuya versión no fuera la actual —un circuito guardado antes de que existiera el campo `v` desaparecía al recargar—. Ahora se **migra** por
 > `sane()` y sólo se rechaza lo del **futuro**. Y **cambié una prueba existente**: la que decía «una versión vieja se ignora» afirmaba justo lo contrario de lo

@@ -176,6 +176,7 @@ const PROBES = [
 
   /* --- simulador analógico --- */
   { file: 't-sim-store.cjs' },
+  { file: 't-sim.cjs', timeout: 400 },
   { file: 't-sim-buttons.cjs', timeout: 480 },
   { file: 't-circuitos.cjs', timeout: 300 },
   /* Pulsa uno a uno los controles que ninguna otra sonda toca: es lenta a
