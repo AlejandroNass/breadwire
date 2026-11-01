@@ -37,7 +37,7 @@ Generado el 2026-10-31.
 | `api/bot.js` | código | pendiente |  |  |
 | `breadwire-logo.svg` | dato | pendiente |  |  |
 | `circuitos.html` | código | pendiente |  |  |
-| `condiciones.html` | código | pendiente |  |  |
+| `condiciones.html` | código | hecho | `t-public` | V1.19 · 0 errores en es/en/ja y legible a 1280 y 375 |
 | `css/bot.css` | código | pendiente |  |  |
 | `css/circuitos.css` | código | pendiente |  |  |
 | `css/design.css` | código | pendiente |  |  |
@@ -374,6 +374,7 @@ Generado el 2026-10-31.
 | `planes/ANALISIS-TEMARIO.md` | documento | pendiente |  |  |
 | `planes/COORDINACION.md` | documento | pendiente |  |  |
 | `planes/ESTADO.md` | documento | pendiente |  |  |
+| `planes/huerfanos.json` | dato | hecho | `cover-orphans` | V3.16 · una fila por módulo huérfano con dueño y destino |
 | `planes/MATRIZ-F-V.md` | documento | pendiente |  |  |
 | `planes/PLAN-VERIFICACION.md` | documento | pendiente |  |  |
 | `planes/PLAN.md` | documento | pendiente |  |  |
@@ -479,7 +480,7 @@ Generado el 2026-10-31.
 | `planes/cobertura/t-wokwi.json` | dato | pendiente |  |  |
 | `planes/cobertura/t-ws2812.json` | dato | pendiente |  |  |
 | `planes/cobertura/t-zorder.json` | dato | pendiente |  |  |
-| `privacidad.html` | código | pendiente |  |  |
+| `privacidad.html` | código | hecho | `t-public` | V1.19 · 0 errores en es/en/ja y legible a 1280 y 375 |
 | `projects.html` | código | pendiente |  |  |
 | `protoboard.html` | código | pendiente |  |  |
 | `protoboard3d.html` | código | pendiente |  |  |
@@ -682,6 +683,7 @@ Generado el 2026-10-31.
 | `tools/cover-all.cjs` | código | pendiente |  |  |
 | `tools/cover-files.cjs` | código | pendiente |  |  |
 | `tools/cover-lines.cjs` | código | pendiente |  |  |
+| `tools/cover-orphans.cjs` | código | hecho | `cover-orphans` | V3.16 · los 8 huérfanos, con dueño y destino; la puerta falla si aparece uno nuevo |
 | `tools/cover-parts.cjs` | código | pendiente |  |  |
 | `tools/cover-plan.cjs` | código | pendiente |  |  |
 | `tools/cover-report.cjs` | código | pendiente |  |  |
@@ -800,6 +802,7 @@ Generado el 2026-10-31.
 | `tools/t-placa-dibujo.cjs` | código | pendiente |  |  |
 | `tools/t-placa.cjs` | código | pendiente |  |  |
 | `tools/t-projects.cjs` | código | pendiente |  |  |
+| `tools/t-public.cjs` | código | hecho | `t-public` | V1.19 · las dos páginas legales en es/en/ja y a 1280 y 375: 4 ok, 0 fallos |
 | `tools/t-puerta-rota.cjs` | código | pendiente |  |  |
 | `tools/t-pwa.cjs` | código | pendiente |  |  |
 | `tools/t-rails-freeze.cjs` | código | pendiente |  |  |
@@ -1066,6 +1069,7 @@ Generado el 2026-10-31.
 | `tools/t-placa-dibujo.cjs` | pendiente |  |  |
 | `tools/t-placa.cjs` | pendiente |  |  |
 | `tools/t-projects.cjs` | pendiente |  |  |
+| `tools/t-public.cjs` | hecho | 2 | V1.19 · privacidad y condiciones, en los tres idiomas y dos anchos: 4 ok, 0 fallos |
 | `tools/t-puerta-rota.cjs` | pendiente |  |  |
 | `tools/t-pwa.cjs` | pendiente |  |  |
 | `tools/t-rails-freeze.cjs` | pendiente |  |  |
