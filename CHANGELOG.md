@@ -5,6 +5,21 @@ detallado —qué hace cada entorno, qué está probado, qué falta y qué está
 roto— está en **`planes/ESTADO.md`**; cómo funciona por dentro, en
 `docs/PROYECTO.md`; las reglas para tocar el código, en `AGENTS.md`.
 
+## 1 de noviembre de 2026 · V6: el contenido, y las cifras que no se escriben a mano
+
+- **V6.00 · la portada dice la verdad.** La frase «Una lección guiada, 22
+  plantillas ordenadas por nivel y 10 retos» tenía las dos cifras escritas en el
+  HTML: el día que se añada una plantilla, la portada seguiría diciendo 22 y no
+  habría nada que avisara. Ahora la frase lleva huecos (`{n}` y `{m}`) y las
+  cifras las cuenta **`js/home-counts.js`** de los índices de verdad, con el
+  mismo filtro que el selector de plantillas: 22 = 4 de `index.json` + 18 de
+  `entornos.json`, y 10 retos. `tests/portada-cifras.test.js`, **8
+  comprobaciones**: el HTML no lleva ni un dígito en esa frase, las cuentas
+  salen de los índices (y no cuentan lo que el selector no enseña), `rellenar()`
+  sustituye los huecos y los quita si el índice no cargó, y la frase tiene clave
+  en inglés y en japonés con los mismos huecos. La prueba habría fallado hoy con
+  el código de ayer: por eso existe.
+
 ## 1 de noviembre de 2026 · V5: los seis elementos que faltaban, y V4 cerrada
 
 - **V5.04 · admitancia, cuatro fuentes controladas y operacional ideal.**

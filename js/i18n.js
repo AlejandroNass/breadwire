@@ -3129,7 +3129,7 @@ export const DICT = {
     'En el Traductor y en Electrónica digital: archivo .breadwire.json con su JSON Schema publicado, versiones guardadas y enlace para compartir sin nube.': 'In the Translator and Digital electronics: .breadwire.json file with its published JSON Schema, saved versions and a share link with no cloud.',
     'Árbol mínimo con distancias reales: en el medidor de desfase (2×2 placas) pasó de 64 a 56 cables.': 'Minimum spanning tree with real distances: on the phase meter (2×2 boards) it went from 64 to 56 wires.',
     '119 piezas: 118 integrados de la serie 74, del 7400 al 747266 (con el 74HC595), y una PLA. Patillaje y símbolo contrastados con la hoja de datos.': '119 parts: 118 74-series chips, from the 7400 to the 747266 (including the 74HC595), and a PLA. Pinout and symbol checked against the datasheet.',
-    'Una lección guiada, 22 plantillas ordenadas por nivel y 10 retos que se corrigen solos.': 'One guided lesson, 22 templates sorted by level and 10 self-grading challenges.',
+    'Una lección guiada, {n} plantillas ordenadas por nivel y {m} retos que se corrigen solos.': 'One guided lesson, {n} templates sorted by level and {m} self-grading challenges.',
     'Empieza aquí': 'Start here',
     'Proyectos hechos de los cuatro entornos. Abrir uno sustituye lo que tengas en ese entorno.': 'Ready-made projects from the four environments. Opening one replaces what you have in that environment.',
     '¿Sabías que puedes analizar circuitos de corriente alterna con fasores?': 'Did you know you can analyse AC circuits with phasors?',

@@ -18,6 +18,7 @@ import { askConfirm } from './ask.js';
 import { applyProject, isProject, migrateProject } from './project-model.js';
 import { loadChallenges, startChallenge, challengeKind, completedChallenges } from './challenge.js';
 import { track } from './metrics.js';
+import { elegir, rellenar } from './home-counts.js';
 
 /* A qué página se va con cada tipo de proyecto. */
 const HOME = {
@@ -191,16 +192,19 @@ export async function mountTemplates() {
   });
   const [tpl, chs, links] = await Promise.allSettled([getJson('index.json'), loadChallenges(), getJson('entornos.json')]);
   const listOf = r => (r.status === 'fulfilled' && r.value && Array.isArray(r.value.items) ? r.value.items : []);
-  /* Orden: Traductor, Digital, Simulador, como en la portada. */
-  const ORDER = { traductor: 0, digital: 1, simulador: 2, circuitos: 3 };
-  items = [
-    ...listOf(tpl).filter(it => it && it.file && it.title),
-    ...listOf(links).filter(it => it && it.href && it.title && ORDER[it.env] !== undefined && /^(index|simulador|circuitos)\.html\?/.test(it.href))
-  ].filter(it => LEVELS.indexOf(it.level) !== -1)
-    .sort((a, b) => ORDER[envOf(a)] - ORDER[envOf(b)]);
+  /* El filtro vive en `home-counts.js` porque la portada cuenta con él las
+     mismas plantillas que enseña el selector: si se separan, la cifra de
+     la frase y la lista dejan de contar lo mismo (V6.00). */
+  items = elegir({ items: listOf(tpl) }, { items: listOf(links) });
   challenges = chs.status === 'fulfilled' && Array.isArray(chs.value.items)
     ? chs.value.items.filter(it => LEVELS.indexOf(it.level) !== -1)
     : [];
+
+  /* Las cifras de la frase de la portada. Si los índices no cargaron, se
+     quitan los huecos: una frase sin número antes que un número falso. */
+  const cargaron = tpl.status === 'fulfilled' || links.status === 'fulfilled' || chs.status === 'fulfilled';
+  rellenar(document.querySelector('[data-counts]'),
+    cargaron ? { plantillas: items.length, retos: challenges.length } : null);
   if (!items.length && !challenges.length) {
     box.innerHTML = '<p class="tpl-empty">' + t('No hay plantillas disponibles.') + '</p>';
     return true;

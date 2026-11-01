@@ -10,7 +10,7 @@ Generado el 2026-11-01.
 
 | Inventario | Unidades | Implementado por |
 | --- | --- | --- |
-| I-1 Ficheros | 878 | `cover-report` + `cover-files` |
+| I-1 Ficheros | 880 | `cover-report` + `cover-files` |
 | I-2 Controles | 329 | `cover-ui` (hoy: sólo HTML) |
 | I-3 Piezas | 129 | `cover-parts` |
 | I-4 Plantillas | 4 | `cover-report` |
@@ -305,6 +305,7 @@ Generado el 2026-11-01.
 | `js/gate.js` | código | pendiente |  |  |
 | `js/help.js` | código | pendiente |  |  |
 | `js/home-bg.js` | código | pendiente |  |  |
+| `js/home-counts.js` | código | pendiente |  |  |
 | `js/home-hero.js` | código | pendiente |  |  |
 | `js/i18n-boot.js` | código | pendiente |  |  |
 | `js/i18n-ja.js` | código | pendiente |  |  |
@@ -640,6 +641,7 @@ Generado el 2026-11-01.
 | `tests/pcb-board.test.js` | código | pendiente |  |  |
 | `tests/perf.test.js` | código | pendiente |  |  |
 | `tests/plotter.test.js` | código | pendiente |  |  |
+| `tests/portada-cifras.test.js` | código | pendiente |  |  |
 | `tests/potencia.test.js` | código | pendiente |  |  |
 | `tests/project-format.test.js` | código | pendiente |  |  |
 | `tests/project-model.test.js` | código | pendiente |  |  |

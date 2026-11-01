@@ -2912,7 +2912,7 @@ export const JA = {
   'En el Traductor y en Electrónica digital: archivo .breadwire.json con su JSON Schema publicado, versiones guardadas y enlace para compartir sin nube.': '変換ツールとデジタル電子回路では：公開された JSON Schema つきの .breadwire.json ファイル、保存されたバージョン、クラウド不要の共有リンク。',
   'Árbol mínimo con distancias reales: en el medidor de desfase (2×2 placas) pasó de 64 a 56 cables.': '実距離による最小全域木：位相計（2×2 ボード）で配線が 64 本から 56 本に。',
   '119 piezas: 118 integrados de la serie 74, del 7400 al 747266 (con el 74HC595), y una PLA. Patillaje y símbolo contrastados con la hoja de datos.': '119 部品：7400 から 747266 までの 74 シリーズ IC 118 種（74HC595 を含む）と PLA。ピン配置と記号はデータシートと照合済み。',
-  'Una lección guiada, 22 plantillas ordenadas por nivel y 10 retos que se corrigen solos.': 'ガイド付きレッスン 1 つ、レベル順のテンプレート 22 個、自動採点の課題 10 個。',
+  'Una lección guiada, {n} plantillas ordenadas por nivel y {m} retos que se corrigen solos.': 'ガイド付きレッスン 1 つ、レベル順のテンプレート {n} 個、自動採点の課題 {m} 個。',
   'Empieza aquí': 'ここから始める',
   'Proyectos hechos de los cuatro entornos. Abrir uno sustituye lo que tengas en ese entorno.': '4 つの環境の完成プロジェクト。開くと、その環境で作業中の内容と置き換わります。',
   '¿Sabías que puedes analizar circuitos de corriente alterna con fasores?': '交流回路をフェーザで解析できるって知ってた？',

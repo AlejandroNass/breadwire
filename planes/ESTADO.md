@@ -20,6 +20,12 @@ Fecha: **29 de octubre de 2026** · Versión **1.0.0-beta.5** · copia de trabaj
 > equipo —52 % de CPU y un juego usando 10 GB—, exactamente el mismo diagnóstico que en V4, y por eso la regla es volver a medir y no bajar el listón.
 > `cover-all --strict` sigue en **7/7** (878 ficheros · 1 060 controles · 22 plantillas).
 >
+> **1 nov · V6.00: la portada ya no escribe las cifras, las cuenta.** La frase de «Aprender y enseñar» decía «22 plantillas y 10 retos» con los dos números
+> escritos en el HTML; el día que se añada una plantilla, la portada seguiría diciendo 22. Ahora lleva **huecos `{n}` y `{m}`** y los rellena
+> **`js/home-counts.js`** con el **mismo filtro** que el selector (22 = 4 de `index.json` + 18 de `entornos.json`; 10 retos). `tests/portada-cifras.test.js`,
+> **8 comprobaciones** —incluida que el HTML no lleve ni un dígito en esa frase y que las claves inglesa y japonesa conserven los huecos—. `t-home` **23 ok**
+> y la frase mirada en Chrome a **1 280 y 375 px** (sale «One guided lesson, 22 templates sorted by level and 10 self-grading challenges.»).
+>
 > **1 nov · build y URL real: el último punto de la puerta de V5.** `build-deploy.js --keep`: grafo de **213 archivos alcanzados, ninguno falta**;
 > `master` subido a GitHub (`da27b47..1bed0ea`, los dos commits de hoy son de documentación, sin cambio de producto). La URL publicada,
 > **abierta de verdad**: las **nueve páginas responden 200**, la tarjeta **Exportar** de V5.21 está en `circuitos.html` servido por Vercel,
