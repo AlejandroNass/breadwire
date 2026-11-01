@@ -6,6 +6,12 @@ Fecha: **29 de octubre de 2026** · Versión **1.0.0-beta.5** · copia de trabaj
 
 > **30 oct**: el plan es ahora el **plan definitivo de verificación** (`planes/PLAN.md`, fases F0–F9, que WorkBuddy ejecuta solo). Los números de tarea antiguos que cita este documento (`PLAN 0.1`, `2.3`, `D-9`…) son del plan archivado en `docs/historia/PLAN-hasta-2026-10-30.md`; su equivalencia está en el registro del plan nuevo.
 
+> **31 oct · V3.02: cada puerta del catálogo digital, contra su tabla.** Las **25 puertas** —de 1 a 13
+> entradas— en **todas** sus combinaciones (**8 936**, incluida la de 8 192 del 74133); las cinco de tres
+> estados con el enable apagado; y un fuzz con semilla sobre los **119 integrados** (ninguno lanza, ninguno
+> devuelve algo que no sea 0 o 1, ninguno escribe en una pata que no sea de salida). Dos patas
+> bidireccionales declaradas: el BI/RBO del 7447 y del 74247, y el lado A del 74245.
+>
 > **31 oct · la fase 2 (el Traductor), tarea a tarea: V2.12 a V2.20 cerradas.**
 > Nueve fichas, cada una con su prueba delante: densidad y cable, rendimiento,
 > las reglas del ERC, los avisos que llevan a la pieza, cero falsos positivos,
@@ -14,12 +20,11 @@ Fecha: **29 de octubre de 2026** · Versión **1.0.0-beta.5** · copia de trabaj
 > **119/119 · 2 371 comprobaciones · 0 fallos · 314 s**; sondas **103, 1 581
 > comprobaciones, 0 rojas**; `cover-all --strict` **7/7 inventarios · 815
 > ficheros**; `dist/` regenerado con **204 archivos, ninguno falta** (sin
-> ofuscar: este equipo no tiene el ofuscador). Quedan **V2.04 y V2.05** «sin
-> verificar» con motivo —las medidas están en el plano mecánico del PDF y aquí no
-> hay extractor— y **V2.09**, que no es comprobar lo que hay sino **construir un
-> segundo traductor** para contrastar: la fase 2 **no se cierra** hasta que esa
-> pieza exista o el dueño decida que no entra. Tampoco se publica: publicar es el
-> último paso de una fase cerrada, y ésta no lo está.
+> ofuscar: este equipo no tiene el ofuscador). **V2.09 la cerró otra mano** el
+> mismo día (500 esquemas contra un segundo traductor, 3 313 comprobaciones), así
+> que de la fase 2 sólo quedan **V2.04 y V2.05**, «sin verificar» con motivo: las
+> medidas están en el plano mecánico del PDF y aquí no hay extractor. La fase 2
+> **no se publica** hasta que el dueño decida qué hacer con esas dos.
 >
 > **Lo que se encontró por el camino, que es la mitad del valor:** el traductor
 > tardaba 4,2 s con 100 piezas (ahora 1,55 s, con el golden bit a bit igual); la

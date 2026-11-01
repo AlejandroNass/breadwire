@@ -31,6 +31,17 @@ o si una deja de aparecer. Con rieles no se compara la facilidad —el real usa 
 como bus—, pero sí la validez y el número de cables. La alarma se prueba al revés:
 una pata movida y un cable quitado los ven **los dos** comprobadores.
 
+## 31 de octubre de 2026 · V3.02: cada puerta, contra su tabla de verdad
+
+Las **25 puertas** del catálogo digital —de 1 a 13 entradas— contra su función en
+**todas** las combinaciones: **8 936**, incluida la de 8 192 del 74133. La tabla
+esperada está escrita a mano desde el nombre del chip, así que una discrepancia
+señala a uno de los dos. Las cinco de tres estados se prueban con el enable
+apagado (la salida no se conduce) y los **119 integrados** pasan un fuzz con
+semilla: ninguno lanza, ninguno devuelve algo que no sea 0 o 1 y ninguno escribe
+en una pata que no sea de salida. Las dos patas bidireccionales —el BI/RBO del
+7447 y del 74247, el lado A del 74245— se declaran, no se ignoran.
+
 ## 31 de octubre de 2026 · V2.20: los tres pasos, de ida y vuelta
 
 Veinte esquemas recorren **esquema → 2D → 3D → 2D → esquema** y lo guardado vuelve

@@ -49,6 +49,8 @@ const SUITES = [
   { file: 'density.test.js', slow: true },
   /* V2.13: 20 piezas < 300 ms, 80 y 100 < 2 s, con las opciones de la app. */
   { file: 'perf.test.js', slow: true },
+  /* V3.02: cada puerta contra su tabla de verdad, y fuzz de los 119. */
+  { file: 'truth-table.test.js' },
   { file: 'catalog-chips.test.js' },
   { file: 'catalog-all.test.js', vm: true },
   { file: 'digital.test.js' },
