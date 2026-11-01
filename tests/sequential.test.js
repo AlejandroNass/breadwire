@@ -89,6 +89,9 @@ const CONTADORES = [
   /* El 74163 borra en el flanco, no en cuanto CLR baja: es la diferencia
      con el 74160 y la hoja lo dice. */
   { id: '74163', modulo: 16, salidas: ['QA', 'QB', 'QC', 'QD'], resetSincrono: true },
+  /* El 74162 es el hermano de década del 74163: mismo borrado síncrono y
+     mismo módulo 10 que el 74160, que borra en el acto. */
+  { id: '74162', modulo: 10, salidas: ['QA', 'QB', 'QC', 'QD'], resetSincrono: true },
   /* El 74161 es el binario con borrado asíncrono: el hermano del 74160. */
   { id: '74161', modulo: 16, salidas: ['QA', 'QB', 'QC', 'QD'], resetSincrono: false }
 ];
@@ -270,12 +273,24 @@ const CONTADORES = [
       const recortado = vistos.slice(0, c.modulo);
       const ok = recortado.every((x, i) => x === (i + desde) % c.modulo);
       if (!ok) fallos.push(`${c.id}: la secuencia salió ${recortado.join(',')} (se esperaba 0..${c.modulo - 1})`);
-      /* CLR lo devuelve a 0. */
-      if (clr) {
-        const vClr = Object.assign({}, v, { [clr]: 0 });
-        def.update(vClr, s, { tick: ++tick, prev: Object.assign({}, v) });
+      /* CLR lo devuelve a 0 — y para distinguir el borrado síncrono del
+         asíncrono hay que llegar con la cuenta en algo que no sea 0: si
+         está en 0 los dos «aciertan» y la prueba no dice nada. Se carga
+         un 5 con LOAD y se mira si CLR=0 borra sin reloj. */
+      if (clr && load) {
+        const vL = Object.assign({}, v, { [clr]: 1, [load]: 0 });
+        [['A', 1], ['B', 0], ['C', 1], ['D', 0]].forEach(([n, bit]) => {
+          const p = pata(def, new RegExp('^' + n + '$'));
+          if (p) vL[p] = bit;
+        });
+        const vCinco = pulso(def, s, vL, clk, 1, 0, ++tick);
+        const cinco = valor(vCinco);
+        if (cinco !== 5) { fallos.push(`${c.id}: la carga de un 5 dio ${cinco}`); continue; }
+        const vClr = Object.assign({}, vCinco, { [clr]: 0 });
+        def.update(vClr, s, { tick: ++tick, prev: Object.assign({}, vCinco) });
         if (c.resetSincrono) {
-          /* Con reloj: es cuando borra. */
+          /* Con reloj: es cuando borra. Sin reloj, no. */
+          if (valor(vClr) !== 5) fallos.push(`${c.id}: CLR=0 borró sin reloj (${cinco} → ${valor(vClr)})`);
           const vReloj = pulso(def, s, vClr, clk, 1, 0, ++tick);
           if (valor(vReloj) !== 0) fallos.push(`${c.id}: CLR=0 con reloj no lo devolvió a 0 (${valor(vReloj)})`);
         } else if (valor(vClr) !== 0) {

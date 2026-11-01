@@ -6,6 +6,21 @@ Fecha: **29 de octubre de 2026** · Versión **1.0.0-beta.5** · copia de trabaj
 
 > **30 oct**: el plan es ahora el **plan definitivo de verificación** (`planes/PLAN.md`, fases F0–F9, que WorkBuddy ejecuta solo). Los números de tarea antiguos que cita este documento (`PLAN 0.1`, `2.3`, `D-9`…) son del plan archivado en `docs/historia/PLAN-hasta-2026-10-30.md`; su equivalencia está en el registro del plan nuevo.
 
+> **1 nov · la cuenta de V3.01 estaba mal medida, y se corrige.** Decía **55**; lo bajé a **75** contando cinco archivos y a **77**
+> al añadir los dos contadores. Ninguna de las tres vale: el catálogo se prueba en **catorce** archivos y `catalog-chips.test.js`
+> (19 integrados) y `ttl-extra.test.js` (13) no estaban en la lista. Medido bien —id en el **código** de una prueba de
+> comportamiento, sin contar comentarios—: **101 de 119**, **9 sólo salen en la tabla de patas** de `datasheet.test.js` (7492,
+> 7495, 74137, 74168, 74195, 74196, 74197, 74293, 74490) y **9 no salen en ninguna prueba ni sonda** (74155, 74169, 74170,
+> 74174, 74352, 74375, 74378, 74379, 74669). Lo que falta de verdad son esos **18**, no 42. La tabla por integrado con las
+> cinco comprobaciones sigue sin hacerse, y eso no lo arregla un recuento.
+>
+> **1 nov · 74162 en la tabla de contadores, y el borrado síncrono ahora se nota.** Añadirlo era una línea, pero la prueba no
+> distinguía un borrado síncrono de uno asíncrono: llegaba al CLR con la cuenta en 0 y los dos acertaban. Ahora carga un **5**
+> con LOAD y exige que CLR=0 **no** borre hasta el flanco; probado al revés poniendo el 74162 asíncrono, y se pone rojo.
+> **Y una sospecha mía que era falsa**: creí que ENP/ENT del 74160 estaban invertidos respecto a la hoja. No: en la familia
+> 74160/161/162/163 son **activos a 1** y sólo el 74168/169/669 los lleva negados. El árbol ya lo decía en `chip-symbols.js`
+> y en `symbols.test.js`; la hoja lo confirma. No se tocó nada.
+>
 > **1 nov · 74190 y 74191, y un defecto de verdad en MAX/MIN.** Una sola pata manda el sentido (D/U alto = abajo), CTEN̄
 > habilita, LOAD̄ carga A–D sin reloj, y se recorre la cuenta entera en los dos sentidos. **MAX/MIN estaba escrito «alto en
 > el máximo»**, así que en bajada avisaba al salir del máximo en vez de al llegar a **cero**: acertaba la mitad de las
