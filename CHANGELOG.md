@@ -31,6 +31,16 @@ o si una deja de aparecer. Con rieles no se compara la facilidad —el real usa 
 como bus—, pero sí la validez y el número de cables. La alarma se prueba al revés:
 una pata movida y un cable quitado los ven **los dos** comprobadores.
 
+## 31 de octubre de 2026 · V3.12: el cronograma dibuja lo que calcula el motor
+
+Diez circuitos, ocho muestras cada uno, contra la teoría: reloj, inversora,
+NAND con las entradas juntas, AND, NOR, OR con la otra entrada a 1, el 7490
+dividiendo por 2, el 74160 en QA y QB, y el 7474 copiando D en el flanco. La
+ventana mide lo que hay (periodo, ciclo, flancos) y el anillo guarda las últimas
+64. Dos cosas que se aprendieron: sin un asentado previo el primer flanco no se
+ve, y el CSV del cronograma no es el de la tabla (`','` contra `';'` + BOM):
+apuntado como deuda B-3.
+
 ## 31 de octubre de 2026 · V3.16: los ocho módulos que ninguna página carga
 
 Un rastreo de verdad —`<script src>`, scripts en línea, `import`, `import()` y

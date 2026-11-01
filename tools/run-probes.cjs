@@ -109,6 +109,9 @@ const PROBES = [
   { file: 't-gear.cjs', timeout: 1200 },
   { file: 't-models-all.cjs', timeout: 480 },
   { file: 't-visual.cjs' },
+  /* V1.19: las dos páginas públicas (legales), en tres idiomas y dos anchos:
+     sin un solo error de consola ni petición fallida, y legibles. */
+  { file: 't-public.cjs' },
   { file: 't-bot.cjs' },
   { file: 't-share.cjs' },
   { file: 't-shopping.cjs' },

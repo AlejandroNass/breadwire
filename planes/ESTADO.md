@@ -6,6 +6,12 @@ Fecha: **29 de octubre de 2026** · Versión **1.0.0-beta.5** · copia de trabaj
 
 > **30 oct**: el plan es ahora el **plan definitivo de verificación** (`planes/PLAN.md`, fases F0–F9, que WorkBuddy ejecuta solo). Los números de tarea antiguos que cita este documento (`PLAN 0.1`, `2.3`, `D-9`…) son del plan archivado en `docs/historia/PLAN-hasta-2026-10-30.md`; su equivalencia está en el registro del plan nuevo.
 
+> **31 oct · V3.12: el cronograma dibuja lo que calcula el motor.** **10 circuitos × 8 muestras** contra la teoría:
+> reloj, inversora, NAND con A=B, AND, NOR, OR con la otra entrada a 1, el 7490 dividiendo por 2, el 74160 en QA y
+> QB, y el 7474 copiando D en el flanco. La ventana mide lo que hay (periodo 2 y ciclo 50 % del reloj, periodo 4 del
+> 7490, 0 flancos de la señal fija) y el anillo guarda las últimas 64. **Deuda B-3 apuntada**: el CSV del cronograma
+> usa `,` y `\n` mientras el de la tabla usa `;`, BOM y `\r\n` — un Excel en español abre el primero en una columna.
+>
 > **31 oct · V3.16: los ocho módulos que ninguna página carga, con dueño.** Un rastreo de verdad —`<script src>`,
 > scripts en línea, `import`, `import()` y `new Worker(new URL(…))`— deja el número en **8**, no en los 17 del primer
 > intento. Cuatro están **fuera del paquete por decisión escrita del plan** (`community` F9.3, `classpack` F6.6,
