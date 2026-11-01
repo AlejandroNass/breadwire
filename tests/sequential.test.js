@@ -367,6 +367,117 @@ const CONTADORES = [
     assert.deepStrictEqual(fallos.slice(0, 5), [], fallos.slice(0, 5).join(' | '));
   });
 
+  await test('74256: dos latches de 4 bits que comparten la dirección', () => {
+    /* No espera flanco: es un latch. Con Ē a 0 escribe **sólo** la salida
+       direccionada por A0/A1 —eso es lo que lo distingue de un registro de
+       4 bits— y cada mitad tiene su propia entrada de datos. CLR̄ borra las
+       dos mitades. */
+    const def = L['74256'];
+    const fallos = [];
+    if (!def) { assert.fail('el 74256 no está en el catálogo'); }
+    const s = def.init();
+    const q = (vv, nombre) => leer(def, vv, s)[porNombre(def, nombre)];
+    const direccion = (vv, d) => { pon(def, vv, 'A0', d & 1); pon(def, vv, 'A1', (d >> 1) & 1); return vv; };
+
+    let v = vector(def);
+    pon(def, v, 'CLR', 0);
+    def.update(v, s, { tick: 1, prev: Object.assign({}, v) });
+    for (let i = 0; i < 4; i++) {
+      if (q(v, '1Q' + i) !== 0) fallos.push(`CLR=0 no borró 1Q${i}`);
+      if (q(v, '2Q' + i) !== 0) fallos.push(`CLR=0 no borró 2Q${i}`);
+    }
+
+    /* Un 1 en la dirección 0 y un 0 en la 1: la 0 tiene que seguir a 1. */
+    v = vector(def);
+    pon(def, v, 'CLR', 1); pon(def, v, 'E', 0);
+    pon(def, v, '1D', 1); pon(def, v, '2D', 1);
+    direccion(v, 0);
+    def.update(v, s, { tick: 2, prev: Object.assign({}, v) });
+    const v2 = Object.assign({}, v);
+    direccion(v2, 1); pon(def, v2, '1D', 0); pon(def, v2, '2D', 0);
+    def.update(v2, s, { tick: 3, prev: Object.assign({}, v) });
+    if (q(v2, '1Q0') !== 1) fallos.push('escribir en la dirección 1 pisó 1Q0');
+    if (q(v2, '2Q0') !== 1) fallos.push('escribir en la dirección 1 pisó 2Q0');
+    if (q(v2, '1Q1') !== 0) fallos.push('1Q1 debía quedarse a 0');
+    if (q(v2, '2Q1') !== 0) fallos.push('2Q1 debía quedarse a 0');
+
+    /* Con E a 1 no se escribe nada, aunque cambien D y la dirección. */
+    const v3 = Object.assign({}, v2);
+    pon(def, v3, 'E', 1); pon(def, v3, '1D', 1); direccion(v3, 2);
+    def.update(v3, s, { tick: 4, prev: Object.assign({}, v2) });
+    if (q(v3, '1Q2') !== 0) fallos.push('con E=1 escribió de todos modos');
+    if (q(v3, '2Q2') !== 0) fallos.push('con E=1 escribió de todos modos en la segunda mitad');
+
+    assert.deepStrictEqual(fallos, [], fallos.join(' | '));
+  });
+
+  await test('74298 baja el reloj; 74398 y 74399 lo suben', () => {
+    /* Las tres son «multiplexor 2 a 1 con registro», y no son la misma
+       pieza: el 298 de ON Semiconductor carga en la transición de ALTO a
+       BAJO, y el 398/399 de Motorola son «fully positive edge triggered».
+       El 399 además lleva el reloj en la pata 9, no en la 11. Si alguien
+       «arregla» el 298 para que suba, esto se pone rojo. */
+    const casos = [
+      { id: '74298', flanco: 'bajada', negada: false, pataCLK: 11 },
+      { id: '74398', flanco: 'subida', negada: true, pataCLK: 11 },
+      { id: '74399', flanco: 'subida', negada: false, pataCLK: 9 }
+    ];
+    const fallos = [];
+    const D0 = ['1D0', '2D0', '3D0', '4D0'];
+    const D1 = ['1D1', '2D1', '3D1', '4D1'];
+    for (const c of casos) {
+      const def = L[c.id];
+      if (!def) { fallos.push(`${c.id}: no está en el catálogo`); continue; }
+      const clk = porNombre(def, 'CLK');
+      if (clk !== c.pataCLK) fallos.push(`${c.id}: CLK en la pata ${clk}, su hoja dice ${c.pataCLK}`);
+      const activo = c.flanco === 'subida' ? 1 : 0;
+      const reposo = 1 - activo;
+      const s = def.init();
+      const salida = vv => ['1Q', '2Q', '3Q', '4Q']
+        .map(n => (leer(def, vv, s)[porNombre(def, n)] ?? 'x')).join('');
+      const meter = (vv, nombres, bits) => {
+        nombres.forEach((n, i) => pon(def, vv, n, bits[i]));
+        return vv;
+      };
+      /* Un flanco de verdad: nivel de reposo, asentar, nivel activo. */
+      const flanco = (base, tick) => {
+        const v0 = Object.assign({}, base, { [clk]: reposo });
+        def.update(v0, s, { tick, prev: Object.assign({}, v0) });
+        const v1 = Object.assign({}, base, { [clk]: activo });
+        def.update(v1, s, { tick: tick + 1, prev: Object.assign({}, v0) });
+        return v1;
+      };
+
+      const v = vector(def);
+      meter(v, D0, [1, 0, 1, 0]); meter(v, D1, [0, 1, 0, 1]);
+      pon(def, v, 'S', 0);
+      const v1 = flanco(v, 1);
+      if (salida(v1) !== '1010') fallos.push(`${c.id}: con S=0 no copió D0 (${salida(v1)})`);
+
+      /* Entre flancos es un registro: si D cambia, Q no se mueve. */
+      const vh = Object.assign({}, v1);
+      meter(vh, D0, [0, 0, 0, 0]);
+      def.update(vh, s, { tick: 10, prev: Object.assign({}, v1) });
+      if (salida(vh) !== '1010') fallos.push(`${c.id}: siguió a D sin flanco (${salida(vh)})`);
+
+      /* S a 1 elige la otra palabra. */
+      const vs = Object.assign({}, vh);
+      pon(def, vs, 'S', 1);
+      const v2 = flanco(vs, 20);
+      if (salida(v2) !== '0101') fallos.push(`${c.id}: con S=1 no copió D1 (${salida(v2)})`);
+
+      /* El 398 saca también la negada; los otros dos no tienen esa pata. */
+      const qb = porNombre(def, '1Qb');
+      if (c.negada) {
+        if (qb == null) fallos.push(`${c.id}: su hoja le da Q̄ y el catálogo no`);
+        else if (leer(def, v2, s)[qb] !== 1) fallos.push(`${c.id}: Q̄ no es la negada de Q (Q=0)`);
+      } else if (qb != null) {
+        fallos.push(`${c.id}: el catálogo le inventa una pata Q̄`);
+      }
+    }
+    assert.deepStrictEqual(fallos.slice(0, 6), [], fallos.slice(0, 6).join(' | '));
+  });
+
   /* ---------- los registros de desplazamiento ---------- */
   /* Un pulso de reloj de verdad: se pone el nivel de reposo, se asienta y
      se sube. El motor detecta el flanco comparando con `prev`, así que hay

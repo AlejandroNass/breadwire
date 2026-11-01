@@ -6,6 +6,15 @@ Fecha: **29 de octubre de 2026** · Versión **1.0.0-beta.5** · copia de trabaj
 
 > **30 oct**: el plan es ahora el **plan definitivo de verificación** (`planes/PLAN.md`, fases F0–F9, que WorkBuddy ejecuta solo). Los números de tarea antiguos que cita este documento (`PLAN 0.1`, `2.3`, `D-9`…) son del plan archivado en `docs/historia/PLAN-hasta-2026-10-30.md`; su equivalencia está en el registro del plan nuevo.
 
+> **1 nov · V3.03 cerrada por arriba: los cuatro latches que faltaban.** `sequential.test.js` sube a **16 comprobaciones**:
+> **74256** (dos latches de 4 bits que comparten A0/A1 — escribe **sólo** la dirección que le toca, cada mitad con su dato
+> y CLR̄ que borra las dos) y los tres multiplexores con registro **74298 / 74398 / 74399** (S elige D0 o D1, el flanco
+> guarda, **entre flancos no sigue a D**, y el 398 saca además la negada). **La trampa**: no las tres cargan en el mismo
+> flanco —el 298 de ON Semiconductor **baja**, el 398/399 de Motorola son «fully positive edge triggered»— y el 399 lleva
+> el reloj en la **pata 9**, no en la 11. Se comprobó al revés: cambiando el flanco del 298 o moviendo el reloj del 399,
+> la prueba se pone roja. **V3.01 queda en 75 de 119** con nombre propio (decía 55: el número estaba viejo, contado chip a
+> chip el 1 nov) y **44 por hacer**.
+>
 > **31 oct · la prueba de rendimiento deja de acusar a la máquina.** `perf.test.js` daba rojo con 3 539 ms en 100 piezas
 > cuando el mismo traductor había dado 1 552: **la máquina estaba cargada** —otra suite de 743 s al lado y cuatro agentes
 > trabajando—. Ahora se queda el **mínimo de cuatro muestras** (no la mediana) y hay una **guarda de entorno**: si el caso
