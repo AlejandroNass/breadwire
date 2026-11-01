@@ -6,6 +6,11 @@ Fecha: **29 de octubre de 2026** · Versión **1.0.0-beta.5** · copia de trabaj
 
 > **30 oct**: el plan es ahora el **plan definitivo de verificación** (`planes/PLAN.md`, fases F0–F9, que WorkBuddy ejecuta solo). Los números de tarea antiguos que cita este documento (`PLAN 0.1`, `2.3`, `D-9`…) son del plan archivado en `docs/historia/PLAN-hasta-2026-10-30.md`; su equivalencia está en el registro del plan nuevo.
 
+> **31 oct · V3.15: los 119 integrados, listos en medio segundo.** Mediana de tres: **634 ms** en escritorio y
+> **576 ms** a 375, con el presupuesto de 1 s. El buscador deja «74LS1» en 47 integrados en **44 ms**. Se mide dentro
+> de la página (no desde la sonda, que añade 100–200 ms de ida y vuelta) y se repite tres veces: una sola muestra dio
+> 1653 ms en un pico de la máquina.
+>
 > **31 oct · V3.07: el cableado, pata a pata.** Un cable une **sus dos patas y nada más**; VCC y GND son redes
 > fijas; los cables encadenados unen a los tres; y uno de una pata a sí misma no inventa nada. El union-find se
 > contrasta en **100 circuitos aleatorios** con una cuenta hecha a mano: **807 cables, 4 261 pares de patas, cero

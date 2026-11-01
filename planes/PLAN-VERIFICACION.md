@@ -787,7 +787,7 @@ pruebas del traductor más las nuevas.
 | **V3.12** | Cronograma | Las ondas que se dibujan son las que calcula el motor | 10 casos | `timing.test.js` |
 | **V3.13** | Cada botón del entorno | Barra, menú, paleta, panel, laboratorio | `cover-ui` |  |
 | **V3.14** | Las 4 vistas | Tabla, esquemático, 2D, 3D: la misma verdad en las cuatro | 10 circuitos × 4 vistas | `t-digital` |
-| **V3.15** | Rendimiento | 119 integrados en la paleta sin que la página tarde | < 1 s | `perf` |
+| **V3.15** | ~~Rendimiento~~ | **Hecho el 31 oct**: `tools/t-perf.cjs`, **5 comprobaciones** a 1280 y a 375. Los **119 integrados están listos en 634 ms** de mediana en escritorio (637 / 549 / 634) y **576 ms** a 375 (1653 / 555 / 576), con el presupuesto de **1 s**. El **buscador** deja «74LS1» en **47 integrados en 44 ms** y borrarlo devuelve los 119 en 57 ms, con un tope de 150 ms —lo que tarda en notarse una tecla—. Se mide **dentro de la página** (`performance.now()`), no desde la sonda: el ida y vuelta de cada `waitForFunction` mete 100–200 ms que no espera nadie. Y se repite **tres veces y se queda la mediana**: una sola muestra dio 1653 ms en un pico de la máquina, y un tope que se decide por un pico no mide nada | < 1 s | `t-perf` |
 | **V3.16** | Los 8 módulos que ninguna página carga | Conectar los que el plan reclama o borrarlos con fila | I-1 sin huérfanos | `cover-files` |
 
 **Puerta de la fase 3**: 119 × 5 filas; tablas de verdad completas; el

@@ -86,6 +86,8 @@ const PROBES = [
   { file: 't-sch-edit.cjs' },
   /* V2.17: los controles del Traductor que sólo se ven tras una acción. */
   { file: 't-traductor-botones.cjs' },
+  /* V3.15: los 119 integrados listos en menos de 1 s, y el buscador. */
+  { file: 't-perf.cjs' },
   /* V2.20: esquema → 2D → 3D → 2D → esquema, veinte veces, sin perder nada.
      Tarda ~110 s: veinte esquemas por cinco cargas de página. */
   { file: 't-tres-pasos.cjs', timeout: 300 },

@@ -31,6 +31,14 @@ o si una deja de aparecer. Con rieles no se compara la facilidad —el real usa 
 como bus—, pero sí la validez y el número de cables. La alarma se prueba al revés:
 una pata movida y un cable quitado los ven **los dos** comprobadores.
 
+## 31 de octubre de 2026 · V3.15: los 119 integrados, listos en medio segundo
+
+Los **119 integrados están listos en 634 ms** de mediana (576 a 375), con el
+presupuesto de 1 s. El buscador deja «74LS1» en 47 integrados en **44 ms** y
+borrarlo devuelve los 119 en 57. Se mide dentro de la página y se repite tres
+veces: una sola muestra dio 1653 ms en un pico de la máquina, y un tope que se
+decide por un pico no mide nada.
+
 ## 31 de octubre de 2026 · V3.07: el cableado, pata a pata
 
 Un cable une **sus dos patas y nada más**; VCC y GND son redes fijas; los cables
