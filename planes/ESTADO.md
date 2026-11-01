@@ -8,9 +8,11 @@ Fecha: **29 de octubre de 2026** · Versión **1.0.0-beta.5** · copia de trabaj
 
 > **1 nov · V4 CERRADA: la puerta se midió con la máquina en reposo y bajó de 2 000 ms.** El fallo de `perf.test.js` era de la máquina cargada, no del
 > traductor: con el equipo solo, el caso de **100 piezas** pasa de **2 289–2 310 ms** a **1 361 ms** (tope 2 000) y el de **20 piezas** de **268** a **150** (tope
-> 300). El resto de la puerta, medido hoy: test completo **131/131 · 5 772 ok · 0 fallos · 364 s**, `cover-all --strict` **7/7** y salida 0, `cover-ui`
-> **1 036 elementos · 0 sin sonda**, `lint-rules` **0 hallazgos**. **No se tocó el umbral**: se volvió a medir, que era la primera de las dos salidas que
-> dejó escritas el parte de ayer.
+> 300). El resto de la puerta, medido hoy: test completo **134/134 · 5 799 ok · 0 fallos**, **111/111 sondas** (1 707 comprobaciones; la única roja de la tanda,
+> `t-erc-panel`, era una **carrera de arranque de la sonda** —miraba la pastilla una sola vez— y quedó 5/5 después de esperarla, sin tocar el producto),
+> `cover-all --strict` **7/7** y salida 0 (855 ficheros · 1 042 controles · 22 plantillas), `cover-ui` **0 sin sonda**, `lint-rules` **0 hallazgos**, paquete de
+> **204 módulos, ninguno falta**, y **la URL publicada comprobada**: `breadwire-beta.vercel.app/circuitos.html` responde **200** y sirve el `app.js` nuevo.
+> **No se tocó el umbral**: se volvió a medir, que era la primera de las dos salidas que dejó escritas el parte de ayer.
 >
 > **1 nov · V5.19 y V5.20: las unidades y la calculadora, con 310 y 100 casos.** `tests/units.test.js` (**310 entradas**, la ficha pedía 300): notación **RKM**
 > (`4k7`, `2M2`, `1n5`), sufijo al final, **coma decimal**, **polar** con `∠` y **rectangular**. Lo que faltaba de verdad era la RKM: el analizador leía
