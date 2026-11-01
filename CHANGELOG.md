@@ -31,6 +31,15 @@ o si una deja de aparecer. Con rieles no se compara la facilidad —el real usa 
 como bus—, pero sí la validez y el número de cables. La alarma se prueba al revés:
 una pata movida y un cable quitado los ven **los dos** comprobadores.
 
+## 31 de octubre de 2026 · V3.16: los ocho módulos que ninguna página carga
+
+Un rastreo de verdad —`<script src>`, scripts en línea, `import`, `import()` y
+`new Worker(new URL(…))`— deja el número en **8**, no en los 17 del primer
+intento. Cuatro están fuera del paquete por decisión escrita del plan
+(`community`, `classpack`, `upload`, `pcb/board`); los otros cuatro son las islas
+del digital, que no se borran porque son el destino de F3.15. La puerta exige que
+cada uno tenga fila: uno nuevo pone `cover-all` en rojo.
+
 ## 31 de octubre de 2026 · V3.15: los 119 integrados, listos en medio segundo
 
 Los **119 integrados están listos en 634 ms** de mediana (576 a 375), con el

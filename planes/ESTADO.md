@@ -6,6 +6,13 @@ Fecha: **29 de octubre de 2026** · Versión **1.0.0-beta.5** · copia de trabaj
 
 > **30 oct**: el plan es ahora el **plan definitivo de verificación** (`planes/PLAN.md`, fases F0–F9, que WorkBuddy ejecuta solo). Los números de tarea antiguos que cita este documento (`PLAN 0.1`, `2.3`, `D-9`…) son del plan archivado en `docs/historia/PLAN-hasta-2026-10-30.md`; su equivalencia está en el registro del plan nuevo.
 
+> **31 oct · V3.16: los ocho módulos que ninguna página carga, con dueño.** Un rastreo de verdad —`<script src>`,
+> scripts en línea, `import`, `import()` y `new Worker(new URL(…))`— deja el número en **8**, no en los 17 del primer
+> intento. Cuatro están **fuera del paquete por decisión escrita del plan** (`community` F9.3, `classpack` F6.6,
+> `upload` D-10, `pcb/board` F9.1); los otros cuatro son las **islas del digital** (`netlist`, `schematic`, `sim`,
+> `translate`), que **no se borran**: son el destino de F3.15 y 700 líneas con prueba no son basura por no estar
+> conectadas. `cover-all` exige que cada uno tenga fila en `planes/huerfanos.json`.
+>
 > **31 oct · V3.15: los 119 integrados, listos en medio segundo.** Mediana de tres: **634 ms** en escritorio y
 > **576 ms** a 375, con el presupuesto de 1 s. El buscador deja «74LS1» en 47 integrados en **44 ms**. Se mide dentro
 > de la página (no desde la sonda, que añade 100–200 ms de ida y vuelta) y se repite tres veces: una sola muestra dio
@@ -166,6 +173,13 @@ Fecha: **29 de octubre de 2026** · Versión **1.0.0-beta.5** · copia de trabaj
 > juego**, todos corregidos: la tuerca y las flechas del login a 2, las fichas de entorno a 1,75, el panel de
 > diseño a 2,1 y la onda del zumbador a 1,6. Quedan **24 notas declaradas** (iconos rellenos y dibujos pequeños de
 > la paleta, que no son del juego). `home.html` va **sin verificar**: la portada está en obras.
+>
+> **31 oct · V1.17–V1.19: el pulgar, la pintura y las páginas públicas.** `t-mobile` deja la app a 375 px —**11 páginas
+> sin desbordes, 44 px de objetivo, nada al borde**— y `t-visual` pasa a **18 capturas** (9 pantallas × 2 tamaños) con la
+> **puerta dentro por primera vez**: los **siete rojos** que aparecieron a 390 eran el crecimiento de 40 a 44 px de
+> V1.17 —probado sirviendo el `theme.css` anterior por intercepción— y no de la portada en obras. `t-public` abre las
+> dos páginas legales en **es/en/ja × 1280/375**: **0 errores de consola o de red, 0 cortes y 0 desbordes**. La tarjeta
+> de entrar de `login.html` queda **sin verificar** con motivo: sin nube `#btnEnter` sale `hidden`.
 >
 > **31 oct · V1.09 cerrada: el teclado llega a todo y se ve dónde está.** `audit-focus` recorre las once páginas con Tab de
 > verdad: **0 problemas · 2 notas** (las dos de `home.html`, en obras). Quedaban **dos campos sin señal de foco**

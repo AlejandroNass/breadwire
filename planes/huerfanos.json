@@ -1,0 +1,46 @@
+{
+  "que": "Los módulos de js/ que ninguna página carga, con su dueño y su destino. Lo comprueba tools/cover-orphans.cjs (y con él la puerta de cobertura). Una fila por huérfano: si aparece uno nuevo sin fila, la puerta falla; si una fila deja de ser huérfana, también, porque entonces la tabla miente.",
+  "medido": "2026-10-31",
+  "modulos": {
+    "js/auth/community.js": {
+      "dueno": "F9.3 · galería pública y clases",
+      "destino": "fuera del paquete",
+      "nota": "PLAN.md §F9.3 lo reclama para la galería con denuncias y las clases profesor/alumno. Necesita la migración 0002 aplicada (D-1). Se queda en el repo y no se publica, como dice PLAN.md §D-10."
+    },
+    "js/classpack.js": {
+      "dueno": "F6.6 · el paquete de clase",
+      "destino": "fuera del paquete",
+      "nota": "PLAN.md §F6.6 le da tres pantallas; ya tiene pruebas (classpack.test.js). Se queda en el repo y no se publica (D-10)."
+    },
+    "js/digital/arduino/upload.js": {
+      "dueno": "D-10 · Web Serial",
+      "destino": "fuera del paquete",
+      "nota": "PLAN.md §D-10: fuera del paquete publicado, se queda en el repo. Subir un sketch de verdad pide un navegador con Web Serial y un Arduino enchufado."
+    },
+    "js/pcb/board.js": {
+      "dueno": "F9.1 · PCB de una cara",
+      "destino": "fuera del paquete",
+      "nota": "PLAN.md §F9.1 construye el enrutador y el DRC encima; ya tiene pruebas (pcb-board.test.js 12). Se queda en el repo y no se publica (D-10)."
+    },
+    "js/digital/netlist.js": {
+      "dueno": "F3.15 · partir app.js por responsabilidad",
+      "destino": "sin decidir",
+      "nota": "Implementación coherente y probada (digital-netlist.test.js) que ninguna página carga: app.js lleva la suya dentro. O es el destino de la partición de F3.15, o es un duplicado que hay que borrar. No se borra hasta que F3.15 decida: 232 líneas con prueba no son basura por no estar conectadas."
+    },
+    "js/digital/schematic.js": {
+      "dueno": "F3.15 · partir app.js por responsabilidad",
+      "destino": "sin decidir",
+      "nota": "El dibujo del esquemático con símbolos IEEE distintivos, 260 líneas, sin página que lo cargue. Mismo caso que netlist.js: decidir en F3.15 entre conectarlo o borrarlo con su prueba."
+    },
+    "js/digital/sim.js": {
+      "dueno": "F3.15 · partir app.js por responsabilidad",
+      "destino": "sin decidir",
+      "nota": "El simulador por punto fijo, 73 líneas. app.js resuelve lo mismo por dentro. Decidir en F3.15."
+    },
+    "js/digital/translate.js": {
+      "dueno": "F3.15 · partir app.js por responsabilidad",
+      "destino": "sin decidir",
+      "nota": "Tabla → circuito (suma de productos, sólo NAND, sólo NOR), 148 líneas, con la comprobación fila por fila al final. Decidir en F3.15."
+    }
+  }
+}

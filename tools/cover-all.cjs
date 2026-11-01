@@ -56,7 +56,9 @@ const comprobaciones = [
   /* V1.09: recorrido con Tab, alcance, trampas, orden y señal de foco. */
   { id: 'foco', nombre: 'Foco y tabulación', script: 'audit-focus.cjs', args: [] },
   /* V2.01: cada pieza con su hoja, y la hoja del fabricante. */
-  { id: 'fuentes', nombre: 'Fuentes de las piezas', script: 't-fuentes.cjs', args: [] }
+  { id: 'fuentes', nombre: 'Fuentes de las piezas', script: 't-fuentes.cjs', args: [] },
+  /* V3.16: ningún módulo de `js/` sin dueño declarado. */
+  { id: 'huerfanos', nombre: 'Módulos huérfanos', script: 'cover-orphans.cjs', args: [] }
 ];
 
 const resultados = comprobaciones.map(c => ({ ...c, ...corre(c.script, c.args) }));
