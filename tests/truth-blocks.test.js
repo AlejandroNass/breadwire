@@ -314,6 +314,48 @@ async function test(name, fn) {
     assert.deepStrictEqual(fallos.slice(0, 5), [], fallos.slice(0, 5).join(' | '));
   });
 
+  /* ---------- 5b · las AND-OR-Invert y la AND-OR ---------- */
+  await test('7454, 7455 y 7464: cada grupo de AND enciende la salida invertida', () => {
+    /* Y = NOT( A·B·C + D·E + … ). Se prueba **grupo a grupo**: con un
+       grupo a 1 y lo demás a 0, la salida tiene que caer a 0; con todo a 0,
+       subir a 1. Es lo que distingue una AOI de una AND o de una OR. */
+    const FORMAS = {
+      '7454': { salida: 'Y', grupos: [['A', 'B', 'C'], ['D', 'E'], ['F', 'G'], ['H', 'I', 'J']] },
+      '7455': { salida: 'Y', grupos: [['A', 'B', 'C', 'D'], ['E', 'F', 'G', 'H']] },
+      '7464': { salida: 'Y', grupos: [['A', 'B', 'C', 'D'], ['E', 'F'], ['G', 'H', 'I'], ['J', 'K']] }
+    };
+    const fallos = [];
+    for (const [id, f] of Object.entries(FORMAS)) {
+      const def = L[id];
+      const v0 = base(def);
+      if (lee(def, evalua(def, v0), f.salida) !== 1) fallos.push(`${id}: con todo a 0 la salida no es 1`);
+      for (const grupo of f.grupos) {
+        const v = base(def);
+        for (const n of grupo) pon(def, v, n, 1);
+        if (lee(def, evalua(def, v), f.salida) !== 0) fallos.push(`${id}: el grupo ${grupo.join('·')} no bajó la salida`);
+      }
+    }
+    assert.deepStrictEqual(fallos.slice(0, 5), [], fallos.slice(0, 5).join(' | '));
+  });
+
+  await test('7458: dos AND-OR sin invertir, con sus grupos', () => {
+    const def = L['7458'];
+    const fallos = [];
+    /* Y0 = A0·B0·C0 + D0·E0·F0 (pata 8); Y1 = A1·B1 + C1·D1 (pata 6). */
+    const casos = [
+      [['A0', 'B0', 'C0'], 'Y0', 1], [['D0', 'E0', 'F0'], 'Y0', 1],
+      [['A1', 'B1'], 'Y1', 1], [['C1', 'D1'], 'Y1', 1],
+      [['A0', 'B0'], 'Y0', 0], [['A1'], 'Y1', 0]
+    ];
+    for (const [grupo, salida, esperado] of casos) {
+      const v = base(def);
+      for (const n of grupo) pon(def, v, n, 1);
+      const got = lee(def, evalua(def, v), salida);
+      if (got !== esperado) fallos.push(`${grupo.join('·')} → ${salida} = ${got}, se esperaba ${esperado}`);
+    }
+    assert.deepStrictEqual(fallos.slice(0, 5), [], fallos.slice(0, 5).join(' | '));
+  });
+
   /* ---------- 6 · la paridad ---------- */
   await test('74280: las 512 combinaciones de 9 bits, con paridad par e impar', () => {
     const def = L['74280'];
