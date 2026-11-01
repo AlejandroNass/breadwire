@@ -10,11 +10,11 @@ Generado el 2026-10-31.
 
 | Inventario | Unidades | Implementado por |
 | --- | --- | --- |
-| I-1 Ficheros | 819 | `cover-report` + `cover-files` |
+| I-1 Ficheros | 820 | `cover-report` + `cover-files` |
 | I-2 Controles | 314 | `cover-ui` (hoy: sólo HTML) |
 | I-3 Piezas | 129 | `cover-parts` |
 | I-4 Plantillas | 4 | `cover-report` |
-| I-5 Suites | 121 | `cover-report` |
+| I-5 Suites | 122 | `cover-report` |
 | I-6 Sondas | 109 | `cover-report` |
 | I-7 Cadenas | — | `cover-strings` (sin escribir) |
 
@@ -611,6 +611,7 @@ Generado el 2026-10-31.
 | `tests/rows.test.js` | código | pendiente |  |  |
 | `tests/scope.test.js` | código | pendiente |  |  |
 | `tests/servo.test.js` | código | pendiente |  |  |
+| `tests/sequential.test.js` | código | pendiente |  |  |
 | `tests/share-url.test.js` | código | pendiente |  |  |
 | `tests/shopping.test.js` | código | pendiente |  |  |
 | `tests/sim-store.test.js` | código | pendiente |  |  |
@@ -938,6 +939,7 @@ Generado el 2026-10-31.
 | `tests/rows.test.js` | pendiente |  |  |
 | `tests/scope.test.js` | pendiente |  |  |
 | `tests/servo.test.js` | pendiente |  |  |
+| `tests/sequential.test.js` | pendiente |  |  |
 | `tests/share-url.test.js` | pendiente |  |  |
 | `tests/shopping.test.js` | pendiente |  |  |
 | `tests/sim-store.test.js` | pendiente |  |  |
