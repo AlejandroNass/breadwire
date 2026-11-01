@@ -5,6 +5,38 @@ detallado —qué hace cada entorno, qué está probado, qué falta y qué está
 roto— está en **`planes/ESTADO.md`**; cómo funciona por dentro, en
 `docs/PROYECTO.md`; las reglas para tocar el código, en `AGENTS.md`.
 
+## 1 de noviembre de 2026 · V3.01: los 119 integrados, uno a uno
+
+La ficha pedía una tabla de **119 filas con cinco comprobaciones** por
+integrado. Ya está, y se regenera con un comando: `node tools/cover-chips.cjs`
+escribe `planes/integrados.md` y **sale con 1** si alguno se queda sin función
+probada. Está en la puerta, así que una fila vacía no puede pasar desapercibida.
+
+- **Función: 119 de 119.** Los últimos cinco —**7495**, **74137**, **74195**,
+  **74196** y **74197**— no aparecían ni en un comentario. Cada uno con lo que
+  lo distingue: el 7495 tiene **dos relojes** (desplazar y cargar) y los elige
+  MODE; el 74195 tiene uno solo y su primera etapa es un **J-K̄**; los 74196/197
+  son presettables ÷5 y ÷8 con LOAD̄ **transparente** mientras está a 0; y el
+  74137 guarda la dirección en un latch que abre **GL̄ a 0**, no en un flanco.
+- **Símbolo, 2D y 3D: 119 de 119**, los tres de `chip-symbols.js` y
+  `symbology.test.js`.
+- **Patillaje: 90 `sin verificar`, con el motivo escrito.** En este equipo no
+  hay extractor de PDF y no se rellena a ojo; los 29 que sí constan llevan su
+  hoja del fabricante. Una fila «sin verificar» no bloquea la puerta; una fila
+  vacía, sí.
+- **Un defecto de verdad, encontrado midiendo:** el **MAX/MIN** del 74190/74191
+  estaba escrito «alto en el máximo», así que contando hacia abajo avisaba al
+  *salir* del máximo en vez de al *llegar* a cero. Acertaba la mitad de las
+  veces. Ahora los dos avisos (RCŌ y MAX/MIN) miran el sentido de la cuenta.
+- **Y dos trampas que costaban fallos falsos:** el 74137 tenía **dos
+  definiciones** y la de `catalog-more.js` era código muerto que `FIXED_CHIPS`
+  tapaba (borrada); y `pon()` de la prueba se callaba cuando la pata no existía,
+  con lo que un nombre mal escrito acusaba al modelo. Ahora grita.
+
+`sequential.test.js` pasa de 14 a **24 comprobaciones**; `truth-blocks.test.js`,
+a **17**. La puerta de cobertura sigue en **7/7** y la suite rápida en
+**121/121 · 2 415 ok**.
+
 ## 31 de octubre de 2026 · V1.20–V1.24: cinco cosas que nadie miraba
 
 El cierre de la fase 1 dejó cinco huecos de verificación, y todos menos uno
