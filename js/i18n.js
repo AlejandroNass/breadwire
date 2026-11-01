@@ -56,9 +56,9 @@ const KEY = 'wireboard.lang.v1';
 export const DICT = {
   en: {
     /* --- navegación y cabecera --- */
-    'Esquema': 'Schematic',
     'Protoboard': 'Breadboard',
     'Protoboard 3D': 'Breadboard 3D',
+    'Esquema': 'Schematic',
     /* --- nombres de los tres entornos --- */
     'Modo de operación': 'Operating mode',
     'Traductor': 'Translator',
@@ -2740,6 +2740,13 @@ export const DICT = {
     'Vatímetro (en serie, del lado de la fuente)': 'Wattmeter (in series, on the supply side)',
     'El voltímetro lleva 10 MΩ dentro y el amperímetro 0,1 Ω: por eso la lectura se desvía un poco.': 'The voltmeter has 10 MΩ inside and the ammeter 0.1 Ω: that is why the reading drifts a little.',
     'Marca': 'Reads',
+    'Exportar': 'Export',
+    'La tabla de resultados en CSV, el circuito en netlist para ngspice, y una hoja en PDF con el esquema y los cinco pasos.': 'The results table as CSV, the circuit as an ngspice netlist, and a PDF sheet with the schematic and the five steps.',
+    'CSV de resultados': 'Results CSV',
+    'Netlist .ac': '.ac netlist',
+    'PDF de la hoja': 'Sheet PDF',
+    'Descargado: {n}': 'Downloaded: {n}',
+    'Este navegador no permite descargar desde aquí.': 'This browser does not allow downloading from here.',
     'Fuente de tensión alterna': 'AC voltage source',
     'Fuente de corriente alterna': 'AC current source',
     'Coloca piezas en la hoja para empezar.': 'Place parts on the sheet to start.',

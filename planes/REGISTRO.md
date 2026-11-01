@@ -10,8 +10,8 @@ Generado el 2026-11-01.
 
 | Inventario | Unidades | Implementado por |
 | --- | --- | --- |
-| I-1 Ficheros | 877 | `cover-report` + `cover-files` |
-| I-2 Controles | 326 | `cover-ui` (hoy: sólo HTML) |
+| I-1 Ficheros | 878 | `cover-report` + `cover-files` |
+| I-2 Controles | 329 | `cover-ui` (hoy: sólo HTML) |
 | I-3 Piezas | 129 | `cover-parts` |
 | I-4 Plantillas | 4 | `cover-report` |
 | I-5 Suites | 146 | `cover-report` |
@@ -209,6 +209,7 @@ Generado el 2026-11-01.
 | `js/circuitos/cuadripolos.js` | código | pendiente |  |  |
 | `js/circuitos/examples.js` | código | pendiente |  |  |
 | `js/circuitos/explain.js` | código | pendiente |  |  |
+| `js/circuitos/exportar.js` | código | pendiente |  |  |
 | `js/circuitos/fasores.js` | código | pendiente |  |  |
 | `js/circuitos/laplace.js` | código | pendiente |  |  |
 | `js/circuitos/potencia.js` | código | pendiente |  |  |
@@ -1468,7 +1469,7 @@ no leyendo el HTML: la mitad los crea el JavaScript.
 | home.html | `txt:a:Abrir Análisis de circuitos` | Abrir Análisis de circuitos | no | **pendiente** |
 | home.html | `txt:a:Ver la corrección del factor de potencia` | Ver la corrección del factor de potencia | no | **pendiente** |
 | home.html | `txt:a:Formato del proyecto (JSON Schema)` | Formato del proyecto (JSON Schema) | sí | **pendiente** |
-| home.html | `txt:a:Empezar` | Empezar | sí | t-lessons |
+| home.html | `txt:a:Empezar` | Empezar | sí | **pendiente** |
 | home.html | `data:data-env=traductor` | Traductor | sí | t-templates |
 | home.html | `data:data-env=digital` | Digital | sí | t-templates |
 | home.html | `data:data-env=simulador` | Simulador | sí | t-templates |
@@ -1510,7 +1511,7 @@ no leyendo el HTML: la mitad los crea el JavaScript.
 | home.html | `data:data-open=0` | Abrir | no | **pendiente** |
 | home.html | `data:data-open=1` | Abrir | no | **pendiente** |
 | home.html | `data:data-open=2` | Abrir | no | **pendiente** |
-| home.html | `data:data-open=3` | Abrir | no | t-templates |
+| home.html | `data:data-open=3` | Abrir | no | **pendiente** |
 | home.html | `data:data-open=4` | Abrir | no | **pendiente** |
 | home.html | `data:data-open=5` | Abrir | no | **pendiente** |
 | home.html | `data:data-open=6` | Abrir | no | **pendiente** |
@@ -1525,7 +1526,7 @@ no leyendo el HTML: la mitad los crea el JavaScript.
 | home.html | `data:data-open=15` | Abrir | no | **pendiente** |
 | home.html | `data:data-open=16` | Abrir | no | **pendiente** |
 | home.html | `data:data-open=17` | Abrir | no | **pendiente** |
-| home.html | `data:data-open=18` | Abrir | no | t-templates |
+| home.html | `data:data-open=18` | Abrir | no | **pendiente** |
 | home.html | `data:data-open=19` | Abrir | no | **pendiente** |
 | home.html | `data:data-open=20` | Abrir | no | **pendiente** |
 | home.html | `data:data-open=21` | Abrir | no | **pendiente** |
@@ -2288,6 +2289,9 @@ no leyendo el HTML: la mitad los crea el JavaScript.
 | circuitos.html | `id:lapDen` | 1e-3, 1 | no | **pendiente** |
 | circuitos.html | `id:lapGo` | Polos, ceros y estabilidad | no | t-circuitos |
 | circuitos.html | `id:explGo` | Ver los cinco pasos | no | t-circuitos |
+| circuitos.html | `id:expCsv` | CSV de resultados | no | t-circuitos |
+| circuitos.html | `id:expAc` | Netlist .ac | no | t-circuitos |
+| circuitos.html | `id:expPdf` | PDF de la hoja | no | t-circuitos |
 | circuitos.html | `id:btnThevClose` | ✕ | no | **pendiente** |
 | circuitos.html | `data:data-node=1` | N1 120 V ∠ 0° | sí | t-circuitos |
 | circuitos.html | `data:data-node=2` | N2 58.53 V ∠ 60.81° | sí | diag-nodo2 |
@@ -4363,6 +4367,11 @@ Cada fila es una cadena que se ve; las columnas dicen qué le falta.
 | circuitos.html | Cómo se resuelve | sí | sí | sí | sí |
 | circuitos.html | Los cinco pasos del circuito que hay en la hoja, con sus números: impedancias, ecuaciones de nudo, matriz, solución y balance. | sí | sí | sí | sí |
 | circuitos.html | Ver los cinco pasos | sí | sí | sí | sí |
+| circuitos.html | Exportar | sí | sí | sí | sí |
+| circuitos.html | La tabla de resultados en CSV, el circuito en netlist para ngspice, y una hoja en PDF con el esquema y los cinco pasos. | sí | sí | sí | sí |
+| circuitos.html | CSV de resultados | sí | sí | sí | sí |
+| circuitos.html | Netlist .ac | sí | sí | sí | sí |
+| circuitos.html | PDF de la hoja | sí | sí | sí | sí |
 | circuitos.html | Componente | sí | sí | sí | sí |
 | circuitos.html | Selecciona una pieza para ver su tensión, su corriente, su impedancia y su potencia. | sí | sí | sí | sí |
 | circuitos.html | Thévenin | sí | sí | sí | sí |

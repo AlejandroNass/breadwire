@@ -857,9 +857,9 @@
       "tipo": "enlace",
       "etiqueta": "a",
       "texto": "Empezar",
-      "sonda": "t-lessons",
+      "sonda": "",
       "espera": "",
-      "estado": "cubierto"
+      "estado": "pendiente"
     },
     {
       "pagina": "home.html",
@@ -1277,9 +1277,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Abrir",
-      "sonda": "t-templates",
+      "sonda": "",
       "espera": "",
-      "estado": "cubierto"
+      "estado": "pendiente"
     },
     {
       "pagina": "home.html",
@@ -1427,9 +1427,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Abrir",
-      "sonda": "t-templates",
+      "sonda": "",
       "espera": "",
-      "estado": "cubierto"
+      "estado": "pendiente"
     },
     {
       "pagina": "home.html",
@@ -9047,6 +9047,36 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Ver los cinco pasos",
+      "sonda": "t-circuitos",
+      "espera": "",
+      "estado": "cubierto"
+    },
+    {
+      "pagina": "circuitos.html",
+      "clave": "id:expCsv",
+      "tipo": "control",
+      "etiqueta": "button",
+      "texto": "CSV de resultados",
+      "sonda": "t-circuitos",
+      "espera": "",
+      "estado": "cubierto"
+    },
+    {
+      "pagina": "circuitos.html",
+      "clave": "id:expAc",
+      "tipo": "control",
+      "etiqueta": "button",
+      "texto": "Netlist .ac",
+      "sonda": "t-circuitos",
+      "espera": "",
+      "estado": "cubierto"
+    },
+    {
+      "pagina": "circuitos.html",
+      "clave": "id:expPdf",
+      "tipo": "control",
+      "etiqueta": "button",
+      "texto": "PDF de la hoja",
       "sonda": "t-circuitos",
       "espera": "",
       "estado": "cubierto"

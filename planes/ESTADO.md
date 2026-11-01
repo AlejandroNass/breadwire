@@ -14,6 +14,13 @@ Fecha: **29 de octubre de 2026** · Versión **1.0.0-beta.5** · copia de trabaj
 > **204 módulos, ninguno falta**, y **la URL publicada comprobada**: `breadwire-beta.vercel.app/circuitos.html` responde **200** y sirve el `app.js` nuevo.
 > **No se tocó el umbral**: se volvió a medir, que era la primera de las dos salidas que dejó escritas el parte de ayer.
 >
+> **1 nov · V5.21: los tres formatos de exportación, y el PDF escrito a mano.** `js/circuitos/exportar.js` (puro) y seis comprobaciones nuevas en
+> `tests/export.test.js` (**12**). **CSV** con BOM, `;` y CRLF —el convenio del entorno digital—, una fila por pieza y R1 a **4,5 V**. **Netlist `.ac`**: una línea
+> por pieza con sus dos nodos y su valor, `.ac dec n desde hasta` **sólo si hay fuente de alterna** (si no, lo dice), la impedancia genérica partida en R + L/C a
+> la frecuencia del análisis y el polímetro sustituido por su impedancia interna. **PDF 1.4 a mano**, sin dependencias: la prueba comprueba cabecera, catálogo,
+> página, el texto en el flujo, que **cada entrada del xref apunta a su objeto** —que es lo que hace que un visor lo abra— y que **tildes y grados sobreviven**
+> en cp1252. Tarjeta **Exportar** con tres botones que dicen qué han descargado. `t-circuitos` **35**.
+>
 > **1 nov · V5.18: los instrumentos, con su error por carga medido.** El **polímetro** entra en Análisis con sus **tres modos** —voltímetro, amperímetro y vatímetro— y
 > con su **impedancia interna**: **Rv = 10 MΩ**, **Ra = 0,1 Ω**. `tests/instrumentos.test.js`, **7 comprobaciones**, cada desviación contra su cuenta: el voltímetro
 > en un divisor de 9 V con dos 10 kΩ lee **4,4978 V** en vez de 4,5 y el error es exactamente **Rth/(Rv+Rth) = 0,05 %**; el amperímetro lee **8,9991 mA** en vez de 9;
@@ -1133,29 +1140,30 @@ Está en **`planes/PLAN.md`**. Ya no hay orden recomendado en dos sitios.
 
 ## 6.5 · Parte de fin de sesión (§0.10)
 
-1. **Qué tarea se estaba haciendo.** V5.18, cerrada; la siguiente es **V5.21**
-   (exportar: PDF del esquema y del razonamiento, CSV de resultados y `.ac`
-   para ngspice). V5.19 y V5.20 ya estaban; **V5.22 (ngspice) va a quedar
-   `sin verificar`**, porque no hay ngspice en este equipo.
-2. **En qué estado quedó.** V5.18 `hecho`. La fase V5 va por **20 de 24**:
-   V5.01–V5.20. **V4 cerrada** con su puerta.
-3. **Qué lo demuestra.** `tests/instrumentos.test.js` (7),
-   `tests/bode.test.js` (**17**), `tests/fasores.test.js` (8),
-   `tests/explain.test.js` (9), `tests/circuitos-libro.test.js` (**60/60**),
-   `tests/potencia.test.js` (8), `tests/teoremas.test.js` (7),
-   `tests/superposicion.test.js` (8), `tests/cuadripolos.test.js` (11),
-   `tests/trifasica.test.js` (14), `tests/trafo.test.js` (12),
-   `tests/calc.test.js` (100 + 8), `tests/units.test.js` (310),
-   `tests/elements.test.js` (11), `circuitos-acoplamiento.test.js` (16);
-   `tools/t-circuitos.cjs` (**34**); test completo **145/145**, `cover-all
-   --strict` **7/7 · 877 ficheros · 1 057 controles**.
+1. **Qué tarea se estaba haciendo.** V5.21, cerrada; la siguiente es **V5.23**
+   (cada botón de Análisis con su sonda). **V5.22 (ngspice) queda `sin
+   verificar` con motivo**: no hay ngspice en este equipo, y el `.ac` que se
+   exporta sí está comprobado contra el formato.
+2. **En qué estado quedó.** V5.21 `hecho`. La fase V5 va por **21 de 24**:
+   V5.01–V5.21. **V4 cerrada** con su puerta.
+3. **Qué lo demuestra.** `tests/export.test.js` (**12**),
+   `tests/instrumentos.test.js` (7), `tests/bode.test.js` (17),
+   `tests/fasores.test.js` (8), `tests/explain.test.js` (9),
+   `tests/circuitos-libro.test.js` (**60/60**), `tests/potencia.test.js` (8),
+   `tests/teoremas.test.js` (7), `tests/superposicion.test.js` (8),
+   `tests/cuadripolos.test.js` (11), `tests/trifasica.test.js` (14),
+   `tests/trafo.test.js` (12), `tests/calc.test.js` (100 + 8),
+   `tests/units.test.js` (310), `tests/elements.test.js` (11),
+   `circuitos-acoplamiento.test.js` (16); `tools/t-circuitos.cjs` (**35**);
+   test completo **145/145**, `cover-all --strict` **7/7 · 878 ficheros ·
+   1 060 controles**.
 4. **Qué se aprendió que no estaba escrito.** `node tools/cover-report.cjs`
    **regenera el registro desde cero**: borra las secciones que rellenan
    `cover-ui`, `cover-strings`, `cover-templates` y `cover-parts` (se pasó de
    1 042 filas de controles a 39). Lo que hay que correr es **`cover-all`**, que
    las vuelve a escribir todas; `cover-report` solo, no. Va al Anexo H.
-5. **La siguiente tarea exacta.** **V5.21** (exportar: PDF del esquema y del
-   razonamiento, CSV de resultados y `.ac` para ngspice).
+5. **La siguiente tarea exacta.** **V5.23** (cada botón de Análisis, con su
+   sonda declarada), y detrás V5.24 (cobertura del temario).
 
 ---
 

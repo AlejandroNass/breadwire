@@ -27,6 +27,7 @@ import { frecuencias, resolver, enElTiempo, fasorDe } from './superposicion.js';
 import { compensacion } from './teoremas.js';
 import { corregirFP } from './potencia.js';
 import { explicar } from './explain.js';
+import { aCSV, aNetlist, aPDF, rectasDelEsquema, filaTexto } from './exportar.js';
 import { escalaDe, proyectar, etiqueta, dibujable, arcoDeAngulo } from './fasores.js';
 import { polosYCeros, esEstable, margen, respuestaEnFrecuencia, amortiguamiento, PLANTILLAS, plantilla } from './laplace.js';
 import { EXAMPLES } from './examples.js';
@@ -1146,6 +1147,58 @@ function boot() {
   };
   const explGo = $('#explGo');
   if (explGo) explGo.addEventListener('click', runExplain);
+
+  /* Exportar (V5.21). La descarga la hace el navegador; el archivo lo
+     construye `exportar.js`, que es puro y por eso se puede probar. */
+  const descargar = (nombre, datos, tipo) => {
+    const out = $('#expOut');
+    try {
+      const blob = new Blob([datos], { type: tipo });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = nombre;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 2000);
+      if (out) out.textContent = t('Descargado: {n}', { n: nombre });
+    } catch (_) {
+      /* Sin descargas (por ejemplo, incrustado en otra web): se dice en vez
+         de fallar en silencio. */
+      if (out) out.textContent = t('Este navegador no permite descargar desde aquí.');
+    }
+  };
+  const expCsv = $('#expCsv');
+  if (expCsv) expCsv.addEventListener('click', () => {
+    const res = S.ana || analyze(S.circuit, { mode: S.mode, freq: S.freq, peak: S.peak });
+    descargar('breadwire-circuitos.csv', aCSV(S.circuit, res), 'text/csv;charset=utf-8');
+  });
+  const expAc = $('#expAc');
+  if (expAc) expAc.addEventListener('click', () => {
+    const [a, b] = bodeRange() || [1, 1e6];
+    descargar('breadwire.ac.cir', aNetlist(S.circuit, { freq: S.freq, from: a, to: b, points: 100 }), 'text/plain;charset=utf-8');
+  });
+  const expPdf = $('#expPdf');
+  if (expPdf) expPdf.addEventListener('click', () => {
+    const ex = explicar(S.circuit, { mode: S.mode, freq: S.freq, peak: S.peak });
+    const lineas = [];
+    if (ex.ok) {
+      for (const p of ex.pasos) {
+        lineas.push(p.n + '. ' + t(p.titulo));
+        for (const l of p.lineas.slice(0, 40)) lineas.push('   ' + l);
+      }
+    } else {
+      lineas.push(t(ERRORS[ex.error] || ERRORS.singular));
+    }
+    const paginas = [
+      { titulo: t('Esquema'), lineas: S.circuit.comps.map(c => {
+        const e = S.ana && S.ana.el ? S.ana.el.get(c.id) : null;
+        return filaTexto(c, e);
+      }), rectas: rectasDelEsquema(S.circuit) },
+      { titulo: t('Cómo se resuelve'), lineas }
+    ];
+    descargar('breadwire-hoja.pdf', aPDF(paginas, { titulo: 'breadwire' }), 'application/pdf');
+  });
 
   const qpGo = $('#qpGo');
   if (qpGo) qpGo.addEventListener('click', runCuadripolo);

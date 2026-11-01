@@ -143,6 +143,16 @@ const estado = page => page.evaluate(() => {
   check('«cómo se resuelve» enseña los cinco pasos',
     /1\./.test(expl) && /5\./.test(expl) && /Balance|Soluci/i.test(expl), expl.replace(/\s+/g, ' ').slice(0, 120));
 
+  /* ============ 2 septies · Exportar (V5.21) ============ */
+  /* Se pulsa cada botón y se mira que la página diga que ha descargado (o
+     que el navegador no deja): lo que no puede es quedarse callada. */
+  for (const id of ['expCsv', 'expAc', 'expPdf']) {
+    await page.click('#' + id).catch(() => {});
+    await esperar(page, 250);
+  }
+  const exp = await page.evaluate(() => (document.getElementById('expOut') || {}).textContent || '');
+  check('los tres botones de exportar responden', /Descargado|Downloaded|no permite|not allow/i.test(exp), exp.slice(0, 80));
+
   await page.click('[data-view="sch"]');
   await esperar(page, 500);
 
