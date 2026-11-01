@@ -83,6 +83,46 @@ function montaje(extra = {}) {
   const p = M.NE555_DEF;
   const a = N.astable(p.r1, p.r2, p.c);
 
+  await test('monoastable y astable: las dos fórmulas de la hoja, con sus constantes', async () => {
+    /* La hoja del 555 da dos números que no se inventan: el ancho del pulso
+       del monoastable es **1,1·R·C**, y el periodo del astable es
+       **0,693·(R1 + 2·R2)·C**, que es lo mismo que f = 1,44/((R1+2R2)·C).
+       Aquí se comprueban las dos contra esos números, no contra el código.
+       Lo que **no** está simulado es el monoastable: el modo comportamiento
+       del 555 sólo oscila (eso es V4.06 y el condensador del montaje). */
+    const { monostable, astable } = await at('js/parts/ne555.js');
+    const fallos = [];
+
+    /* Monoastable: 1,1·R·C en tres parejas y con R y C escalando. */
+    for (const [r, c] of [[1000, 1e-6], [10000, 100e-9], [47000, 10e-6]]) {
+      const m = monostable(r, c);
+      const hoja = 1.1 * r * c;
+      if (!m) { fallos.push(`monoastable(${r}, ${c}) devolvió null`); continue; }
+      if (Math.abs(m.width - hoja) > 1e-12 * hoja) {
+        fallos.push(`monoastable(${r}, ${c}) = ${m.width} y la hoja dice ${hoja}`);
+      }
+    }
+    /* Doblar R dobla el ancho; doblar C también. */
+    const base = monostable(1000, 1e-6).width;
+    if (Math.abs(monostable(2000, 1e-6).width - 2 * base) > 1e-15) fallos.push('doblar R no dobla el ancho');
+    if (Math.abs(monostable(1000, 2e-6).width - 2 * base) > 1e-15) fallos.push('doblar C no dobla el ancho');
+    if (monostable(0, 1e-6) !== null || monostable(1000, 0) !== null) fallos.push('con R o C a 0 no devuelve null');
+
+    /* Astable: f = 1,44/((R1+2R2)·C) y ciclo = (R1+R2)/(R1+2R2). */
+    for (const [r1, r2, c] of [[1000, 1000, 1e-6], [10000, 10000, 100e-9], [4700, 22000, 470e-9]]) {
+      const a = astable(r1, r2, c);
+      const fHoja = 1.44 / ((r1 + 2 * r2) * c);
+      const ciclo = (r1 + r2) / (r1 + 2 * r2);
+      if (!a) { fallos.push(`astable(${r1}, ${r2}, ${c}) devolvió null`); continue; }
+      /* 1/ln2 = 1,4427 frente al 1,44 que imprime la hoja: un 0,19 % de
+         diferencia, que es del redondeo de la constante, no del motor. La
+         tolerancia es del 0,3 % y se dice por qué. */
+      if (Math.abs(a.freq - fHoja) / fHoja > 3e-3) fallos.push(`astable: f = ${a.freq} y la hoja ${fHoja}`);
+      if (Math.abs(a.duty - ciclo) > 1e-12) fallos.push(`astable: ciclo ${a.duty} y la hoja ${ciclo}`);
+    }
+    assert.deepStrictEqual(fallos, [], fallos.join(' | '));
+  });
+
   await test('la pieza nace con sus cuatro números puestos', () => {
     const c = M.newCircuit();
     const u = M.addComp(c, 'ne555', 0, 0);

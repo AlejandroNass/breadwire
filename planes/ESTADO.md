@@ -6,6 +6,12 @@ Fecha: **29 de octubre de 2026** · Versión **1.0.0-beta.5** · copia de trabaj
 
 > **30 oct**: el plan es ahora el **plan definitivo de verificación** (`planes/PLAN.md`, fases F0–F9, que WorkBuddy ejecuta solo). Los números de tarea antiguos que cita este documento (`PLAN 0.1`, `2.3`, `D-9`…) son del plan archivado en `docs/historia/PLAN-hasta-2026-10-30.md`; su equivalencia está en el registro del plan nuevo.
 
+> **1 nov · V4.05: el 555, con el monoastable que sólo es fórmula.** `ne555-behaviour.test.js` sube a **19 comprobaciones**. El **astable** está simulado
+> de punta a punta y ya lo estaba; lo que faltaba era el **monoastable**, y se verifica **como fórmula** —`monostable(r,c)` contra el 1,1·R·C de la hoja en
+> tres parejas, doblando R, doblando C y con R o C a 0—, más el astable contra f = 1,44/((R1+2R2)·C) con tolerancia del 0,3 % **por el redondeo de la
+> constante** (1/ln2 = 1,4427 frente al 1,44 impreso: 0,19 %). **Lo que no hay**: el monoastable **no está simulado** —`js/sim/` no usa `monostable` en
+> ningún sitio— y no se escribe «simulado». Esa simulación va con V4.06.
+>
 > **1 nov · V4.04: el transitorio, con el RLC que faltaba.** `transient.test.js` sube a **14 comprobaciones**. RC y RL ya estaban contra su curva;
 > lo que faltaba era el **RLC en los tres amortiguamientos**, y se añadió con 10 mH y 1 µF (ω0 = 10 000 rad/s) y 20 Ω (ζ = 0,1), 200 Ω (ζ = 1) y 2 000 Ω
 > (ζ = 10), cada uno contra su solución cerrada —las tres formas distintas— con desviación por debajo de 0,1 V sobre 5 V. **El sobreamortiguado
