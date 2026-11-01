@@ -10,11 +10,11 @@ Generado el 2026-10-31.
 
 | Inventario | Unidades | Implementado por |
 | --- | --- | --- |
-| I-1 Ficheros | 818 | `cover-report` + `cover-files` |
+| I-1 Ficheros | 819 | `cover-report` + `cover-files` |
 | I-2 Controles | 314 | `cover-ui` (hoy: sólo HTML) |
 | I-3 Piezas | 129 | `cover-parts` |
 | I-4 Plantillas | 4 | `cover-report` |
-| I-5 Suites | 120 | `cover-report` |
+| I-5 Suites | 121 | `cover-report` |
 | I-6 Sondas | 109 | `cover-report` |
 | I-7 Cadenas | — | `cover-strings` (sin escribir) |
 
@@ -624,6 +624,7 @@ Generado el 2026-10-31.
 | `tests/symbols.test.js` | código | pendiente |  |  |
 | `tests/table-to-board.test.js` | código | pendiente |  |  |
 | `tests/templates.test.js` | código | pendiente |  |  |
+| `tests/truth-table.test.js` | código | pendiente |  |  |
 | `tests/thumb.test.js` | código | pendiente |  |  |
 | `tests/transient.test.js` | código | pendiente |  |  |
 | `tests/translator-coverage.test.js` | código | pendiente |  |  |
@@ -950,6 +951,7 @@ Generado el 2026-10-31.
 | `tests/symbols.test.js` | pendiente |  |  |
 | `tests/table-to-board.test.js` | pendiente |  |  |
 | `tests/templates.test.js` | pendiente |  |  |
+| `tests/truth-table.test.js` | pendiente |  |  |
 | `tests/thumb.test.js` | pendiente |  |  |
 | `tests/transient.test.js` | pendiente |  |  |
 | `tests/translator-coverage.test.js` | pendiente |  |  |

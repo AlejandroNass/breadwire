@@ -56,6 +56,15 @@ al commitear. Si un fichero está aquí, el otro no lo edita.
 | --- | --- | --- | --- |
 | `home.html`, `login.html`, `css/home.css`, `css/login.css`, `css/theme.css`, `js/home-hero.js`, `js/home-bg.js`, `js/theme.js`, `js/templates.js`, `img/home/digital-3d.jpg` y su bloque de claves en `js/i18n*.js` | CC | La portada y la puerta nuevas (`PLAN.md` 0.3) | 28 oct |
 
+> **31 oct · lo que pasó con V2.09, para que no se repita.** Dos manos
+> empezaron el diferencial a la vez: una escribió `tools/diff-translator.cjs`
+> y `tools/_diff-cases.cjs` mientras la otra commiteaba `tests/differential.test.js`
+> con su propio traductor dentro (`c106f93`). Se quedó el de la prueba —está
+> entero, con sus 3 313 comprobaciones— y los dos ficheros sueltos se
+> borraron sin llegar a commitear. **Antes de empezar una tarea: `git log
+> --oneline -5` y buscar su ID en los mensajes.** El registro de arriba sirve
+> si se escribe *antes* de la primera línea de código, no después.
+
 ## 4. Lo mínimo de cada tarea (para los dos)
 
 1. **Medido**: su prueba (`tests/*.test.js`) o su sonda (`tools/t-*.cjs`), y la
