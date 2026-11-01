@@ -26,7 +26,7 @@ import { desdeABCD, conCarga, esReciproco, esSimetrico } from './cuadripolos.js'
 import { frecuencias, resolver, enElTiempo, fasorDe } from './superposicion.js';
 import { compensacion } from './teoremas.js';
 import { corregirFP } from './potencia.js';
-import { polosYCeros, esEstable, margen, respuestaEnFrecuencia, amortiguamiento } from './laplace.js';
+import { polosYCeros, esEstable, margen, respuestaEnFrecuencia, amortiguamiento, PLANTILLAS, plantilla } from './laplace.js';
 import { EXAMPLES } from './examples.js';
 import { save as saveState, load as loadState } from './store.js';
 import { t } from '../i18n.js';
@@ -1037,6 +1037,22 @@ function boot() {
       (den.length === 3 ? `<div class="ca-row"><span>${t('Amortiguamiento')}</span><b>${t(amortiguamiento(den).split(' (')[0])}</b></div>` : '') +
       `<div class="ca-row pow"><span>${t('H(jω) a {f}', { f: si(S.freq, 'Hz') })}</span><b>${fmtRect(h, '', 4)}</b></div>`;
   };
+  /* Las ocho plantillas de filtro (V5.13) rellenan N(s) y D(s) con sus
+     coeficientes: es la forma de que estén a mano sin saberse las fórmulas. */
+  const lapSel = $('#lapPlantilla');
+  if (lapSel) {
+    lapSel.innerHTML = `<option value="">—</option>` +
+      PLANTILLAS.map(p => `<option value="${p.id}">${t(p.nombre)}</option>`).join('');
+    lapSel.addEventListener('change', () => {
+      if (!lapSel.value) return;
+      const r = plantilla(lapSel.value);
+      if (!r) return;
+      const num = $('#lapNum'), den = $('#lapDen');
+      if (num) num.value = r.num.join(', ');
+      if (den) den.value = r.den.join(', ');
+      runLaplace();
+    });
+  }
   const lapGo = $('#lapGo');
   if (lapGo) lapGo.addEventListener('click', runLaplace);
   if (lapGo) runLaplace();

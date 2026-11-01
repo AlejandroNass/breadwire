@@ -140,6 +140,95 @@ const cerca = (a, b, tol = 1e-6) => Math.abs(a - b) <= tol * Math.max(1, Math.ab
     assert.ok(cerca(reales[0], -2, 1e-9) && cerca(reales[1], -1, 1e-9), 'los polos no son −2 y −1: ' + reales);
   });
 
+  /* ---------- 4 · los filtros (V5.13) ---------- */
+
+  /* Cada plantilla contra su fórmula cerrada. El corte se busca
+     NUMÉRICAMENTE (barrido + bisección) y se compara con la cuenta de
+     siempre: si la búsqueda fuera mala, no acertaría en ocho formas
+     distintas. */
+  const TAU = 2 * Math.PI;
+  const filtros = [
+    { id: 'pb-rc', fc: 1 / (TAU * 1000 * 1e-6) },
+    { id: 'pa-rc', fc: 1 / (TAU * 1000 * 1e-6) },
+    { id: 'pb-rl', fc: 1000 / (TAU * 10e-3) },
+    { id: 'pa-rl', fc: 1000 / (TAU * 10e-3) },
+    /* Doble RC con las dos secciones iguales: el corte no es 1/(2πRC) sino
+       0,643594/(2πRC), porque son dos polos reales iguales. */
+    { id: 'pb-rc2', fc: 0.6435942529 / (TAU * 1000 * 1e-6) },
+    /* El paso alto doble NO corta en el mismo sitio que el bajo doble: su
+       |H| = x/(1+x) con x = (ωRC)², y eso da x = 1/(√2−1) = 2,4142, o sea
+       1,5538/(2πRC). Los dos factores son inversos: 0,6436 · 1,5538 = 1. */
+    { id: 'pa-rc2', fc: 1.5537739740 / (TAU * 1000 * 1e-6) }
+  ];
+
+  await test('las ocho plantillas existen y tienen su función de transferencia', () => {
+    assert.strictEqual(L.PLANTILLAS.length, 8, 'no hay ocho plantillas');
+    for (const p of L.PLANTILLAS) {
+      const r = L.plantilla(p.id);
+      assert.ok(Array.isArray(r.num) && Array.isArray(r.den), p.id + ' no da coeficientes');
+      assert.ok(r.den.length >= 2, p.id + ' no tiene denominador de orden ≥ 1');
+    }
+  });
+
+  await test('los seis filtros de primer y segundo orden cortan donde dice su fórmula', () => {
+    for (const f of filtros) {
+      const r = L.plantilla(f.id);
+      const c = L.cortes3dB(r.num, r.den);
+      assert.strictEqual(c.length, 1, f.id + ': no hay un solo corte de −3 dB (' + c.length + ')');
+      const err = Math.abs(c[0] - f.fc) / f.fc;
+      assert.ok(err < 5e-4, `${f.id}: el corte da ${c[0].toFixed(2)} Hz y la fórmula ${f.fc.toFixed(2)} (${(err * 100).toFixed(3)} %)`);
+    }
+  });
+
+  await test('paso banda: f₀ = 1/(2π√LC), ancho R/(2πL) y Q = 5', () => {
+    const r = L.plantilla('pb-banda');
+    const f0 = 1 / (TAU * Math.sqrt(10e-3 * 1e-6));
+    const bw = 20 / (TAU * 10e-3);
+    const c = L.cortes3dB(r.num, r.den);
+    assert.strictEqual(c.length, 2, 'un paso banda tiene dos cortes, no ' + c.length);
+    const ancho = L.anchoDeBanda(r.num, r.den);
+    assert.ok(Math.abs(ancho - bw) / bw < 1e-3, `el ancho da ${ancho.toFixed(2)} Hz y la fórmula ${bw.toFixed(2)}`);
+    /* La media geométrica de los dos cortes es f₀, y el máximo está ahí. */
+    const geo = Math.sqrt(c[0] * c[1]);
+    assert.ok(Math.abs(geo - f0) / f0 < 1e-4, 'la media geométrica no es f₀: ' + geo.toFixed(2));
+    const res = L.resonancia(r.num, r.den);
+    assert.ok(Math.abs(res.f - f0) / f0 < 1e-3, 'la resonancia no está en f₀: ' + res.f.toFixed(2));
+    /* Y Q = f₀/BW = 5. */
+    assert.ok(Math.abs(f0 / ancho - 5) < 0.01, 'Q no es 5: ' + (f0 / ancho).toFixed(3));
+  });
+
+  await test('rechazo: los mismos cortes que el paso banda, porque son complementarios', () => {
+    /* |H_pb|² + |H_rechazo|² = 1, así que los dos caen a 1/√2 en las
+       MISMAS frecuencias. Es una comprobación cruzada, no una repetición. */
+    const pb = L.plantilla('pb-banda');
+    const rc = L.plantilla('rechazo');
+    const c1 = L.cortes3dB(pb.num, pb.den);
+    const c2 = L.cortes3dB(rc.num, rc.den);
+    assert.strictEqual(c2.length, 2, 'el rechazo no tiene dos cortes');
+    for (let k = 0; k < 2; k++) {
+      assert.ok(Math.abs(c1[k] - c2[k]) / c1[k] < 1e-4, `el corte ${k} no coincide: ${c1[k]} vs ${c2[k]}`);
+    }
+    /* Y en f₀ el rechazo vale cero, que es lo que lo distingue. */
+    const f0 = 1 / (TAU * Math.sqrt(10e-3 * 1e-6));
+    const h = L.respuestaEnFrecuencia(rc.num, rc.den, TAU * f0);
+    assert.ok(Math.hypot(h.re, h.im) < 1e-9, 'el rechazo no anula en f₀: ' + Math.hypot(h.re, h.im));
+  });
+
+  await test('el paso bajo deja pasar en continua y el paso alto no', () => {
+    for (const id of ['pb-rc', 'pb-rl', 'pb-rc2']) {
+      const r = L.plantilla(id);
+      const h = L.respuestaEnFrecuencia(r.num, r.den, 1e-6);
+      assert.ok(Math.abs(Math.hypot(h.re, h.im) - 1) < 1e-4, id + ' no deja pasar en continua');
+    }
+    for (const id of ['pa-rc', 'pa-rl', 'pa-rc2']) {
+      const r = L.plantilla(id);
+      const h = L.respuestaEnFrecuencia(r.num, r.den, 1e-6);
+      assert.ok(Math.hypot(h.re, h.im) < 1e-3, id + ' no bloquea en continua');
+      const hf = L.respuestaEnFrecuencia(r.num, r.den, 2 * Math.PI * 1e7);
+      assert.ok(Math.abs(Math.hypot(hf.re, hf.im) - 1) < 1e-3, id + ' no deja pasar en alta');
+    }
+  });
+
   console.log('\nResultado: ' + passed + ' ok, ' + failed + ' fallidos');
   process.exit(failed ? 1 : 0);
 })();

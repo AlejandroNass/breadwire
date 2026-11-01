@@ -121,3 +121,143 @@ export function amortiguamiento(den) {
   const tipo = disc > 1e-12 ? 'sobreamortiguado' : disc < -1e-12 ? 'subamortiguado' : 'critico';
   return tipo + ' (ζ = ' + zeta.toFixed(3) + ')';
 }
+
+/* ============================================================
+   Filtros (V5.13)
+   ------------------------------------------------------------
+   Ocho plantillas de las de clase, cada una con su función de
+   transferencia y sus componentes. El corte se busca **numéricamente**
+   —donde el módulo cae 3 dB por debajo de su máximo— y se comprueba
+   contra la fórmula cerrada de cada una; eso es lo que hace que la
+   búsqueda valga algo.
+
+   Las ocho:
+     1. paso bajo RC          1 / (1 + sRC)
+     2. paso alto RC          sRC / (1 + sRC)
+     3. paso bajo RL          R / (R + sL)
+     4. paso alto RL          sL / (R + sL)
+     5. paso banda RLC serie  sRC / (s²LC + sRC + 1)
+     6. rechazo RLC serie     (s²LC + 1) / (s²LC + sRC + 1)
+     7. paso bajo RC doble    1 / ((1 + sR₁C₁)(1 + sR₂C₂))
+     8. paso alto RC doble    s²R₁C₁R₂C₂ / ((1 + sR₁C₁)(1 + sR₂C₂))
+   ============================================================ */
+
+/* Las ocho plantillas. `num` y `den` son funciones de los parámetros, que
+   se devuelven en coeficientes de mayor a menor grado. */
+export const PLANTILLAS = [
+  {
+    id: 'pb-rc', nombre: 'Paso bajo RC',
+    params: { r: 1000, c: 1e-6 },
+    num: () => [1],
+    den: p => [p.r * p.c, 1]
+  },
+  {
+    id: 'pa-rc', nombre: 'Paso alto RC',
+    params: { r: 1000, c: 1e-6 },
+    num: p => [p.r * p.c, 0],
+    den: p => [p.r * p.c, 1]
+  },
+  {
+    id: 'pb-rl', nombre: 'Paso bajo RL',
+    params: { r: 1000, l: 10e-3 },
+    num: p => [p.r],
+    den: p => [p.l, p.r]
+  },
+  {
+    id: 'pa-rl', nombre: 'Paso alto RL',
+    params: { r: 1000, l: 10e-3 },
+    num: p => [p.l, 0],
+    den: p => [p.l, p.r]
+  },
+  {
+    id: 'pb-banda', nombre: 'Paso banda RLC serie',
+    params: { r: 20, l: 10e-3, c: 1e-6 },
+    num: p => [p.r * p.c, 0],
+    den: p => [p.l * p.c, p.r * p.c, 1]
+  },
+  {
+    id: 'rechazo', nombre: 'Rechazo RLC serie',
+    params: { r: 20, l: 10e-3, c: 1e-6 },
+    num: p => [p.l * p.c, 0, 1],
+    den: p => [p.l * p.c, p.r * p.c, 1]
+  },
+  {
+    id: 'pb-rc2', nombre: 'Paso bajo RC doble',
+    params: { r1: 1000, c1: 1e-6, r2: 1000, c2: 1e-6 },
+    num: () => [1],
+    den: p => [p.r1 * p.c1 * p.r2 * p.c2, p.r1 * p.c1 + p.r2 * p.c2, 1]
+  },
+  {
+    id: 'pa-rc2', nombre: 'Paso alto RC doble',
+    params: { r1: 1000, c1: 1e-6, r2: 1000, c2: 1e-6 },
+    num: p => [p.r1 * p.c1 * p.r2 * p.c2, 0, 0],
+    den: p => [p.r1 * p.c1 * p.r2 * p.c2, p.r1 * p.c1 + p.r2 * p.c2, 1]
+  }
+];
+
+/* Módulo de H(jω). */
+export function moduloEn(num, den, omega) {
+  return abs(respuestaEnFrecuencia(num, den, omega));
+}
+
+/* Frecuencias donde el módulo cae 3 dB por debajo del máximo. Se busca
+   barriendo en escala logarítmica y afinando por bisección: sirve para
+   cualquier plantilla sin escribir una fórmula por cada una. Devuelve
+   los Hz, de menor a mayor. */
+export function cortes3dB(num, den, opts = {}) {
+  const desde = Number(opts.desde) || 0.1;
+  const hasta = Number(opts.hasta) || 1e7;
+  const N = Number(opts.puntos) || 6000;
+  const f = [], m = [];
+  for (let k = 0; k < N; k++) {
+    const fk = desde * Math.pow(hasta / desde, k / (N - 1));
+    f.push(fk); m.push(moduloEn(num, den, 2 * Math.PI * fk));
+  }
+  const tope = Math.max(...m);
+  if (!(tope > 0) || !isFinite(tope)) return [];
+  const nivel = tope / Math.SQRT2;
+  const salida = [];
+  for (let k = 1; k < N; k++) {
+    const a = m[k - 1] - nivel, b = m[k] - nivel;
+    if ((a > 0) !== (b > 0)) {
+      /* Bisección en log(f) entre f[k-1] y f[k]. */
+      let lo = Math.log10(f[k - 1]), hi = Math.log10(f[k]);
+      for (let i = 0; i < 60; i++) {
+        const mid = (lo + hi) / 2;
+        const v = moduloEn(num, den, 2 * Math.PI * Math.pow(10, mid)) - nivel;
+        if ((v > 0) === (a > 0)) lo = mid; else hi = mid;
+      }
+      salida.push(Math.pow(10, (lo + hi) / 2));
+    }
+  }
+  return salida;
+}
+
+/* Ancho de banda: la distancia entre los dos cortes de −3 dB. Un paso
+   bajo o un paso alto tienen uno solo, así que devuelve 0. */
+export function anchoDeBanda(num, den, opts = {}) {
+  const c = cortes3dB(num, den, opts);
+  return c.length >= 2 ? c[c.length - 1] - c[0] : 0;
+}
+
+/* Frecuencia de resonancia: donde el módulo es máximo. */
+export function resonancia(num, den, opts = {}) {
+  const desde = Number(opts.desde) || 0.1;
+  const hasta = Number(opts.hasta) || 1e7;
+  const N = Number(opts.puntos) || 6000;
+  let mejor = desde, alto = -1;
+  for (let k = 0; k < N; k++) {
+    const fk = desde * Math.pow(hasta / desde, k / (N - 1));
+    const v = moduloEn(num, den, 2 * Math.PI * fk);
+    if (v > alto) { alto = v; mejor = fk; }
+  }
+  return { f: mejor, modulo: alto };
+}
+
+/* La plantilla por su id, con los coeficientes ya hechos. */
+export function plantilla(id, params) {
+  const p = PLANTILLAS.find(x => x.id === id);
+  if (!p) return null;
+  const par = Object.assign({}, p.params, params || {});
+  return { ...p, params: par, num: p.num(par), den: p.den(par) };
+}

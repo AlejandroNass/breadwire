@@ -101,6 +101,15 @@ const estado = page => page.evaluate(() => {
   check('los polos y ceros se calculan y dicen si es estable',
     /-1|−1/.test(lap) && /Estable|Stable/i.test(lap), lap.replace(/\s+/g, ' ').slice(0, 100));
 
+  /* ============ 2 quinquies · Las plantillas de filtro (V5.13) ============ */
+  await page.selectOption('#lapPlantilla', 'pb-banda').catch(() => {});
+  await esperar(page, 600);
+  const denTxt = await page.evaluate(() => (document.getElementById('lapDen') || {}).value || '');
+  const lap2 = await page.evaluate(() => (document.getElementById('lapOut') || {}).textContent || '');
+  check('la plantilla de filtro rellena D(s) y recalcula',
+    denTxt.split(',').length === 3 && /Amortiguamiento|Damping/i.test(lap2),
+    { den: denTxt, salida: lap2.replace(/\s+/g, ' ').slice(0, 80) });
+
   await page.click('[data-view="sch"]');
   await esperar(page, 500);
 

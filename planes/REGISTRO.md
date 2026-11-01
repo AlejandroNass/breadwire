@@ -2270,6 +2270,7 @@ no leyendo el HTML: la mitad los crea el JavaScript.
 | circuitos.html | `id:qpD` | 5/3 | no | **pendiente** |
 | circuitos.html | `id:qpZL` | 50 | no | **pendiente** |
 | circuitos.html | `id:qpGo` | Calcular los parámetros | no | t-circuitos |
+| circuitos.html | `id:lapPlantilla` | —Paso bajo RCPaso alto RCPaso bajo RLPas | no | t-circuitos |
 | circuitos.html | `id:lapNum` | 1 | no | **pendiente** |
 | circuitos.html | `id:lapDen` | 1e-3, 1 | no | **pendiente** |
 | circuitos.html | `id:lapGo` | Polos, ceros y estabilidad | no | t-circuitos |
@@ -2480,7 +2481,7 @@ Cada fila es una cadena que se ve; las columnas dicen qué le falta.
 | home.html | Diseña, simula y monta circuitos en el navegador. | sí | sí | sí | sí |
 | home.html | Cuatro entornos en una sola web para el esquema, la lógica digital, la simulación y el análisis en alterna. | sí | sí | sí | sí |
 | home.html | Probar con un ejemplo | sí | sí | sí | sí |
-| home.html | V = I·R | **no** | **no** | — | sí |
+| home.html | f = 1/2πRC | **no** | **no** | — | sí |
 | home.html | AI | **no** | **no** | — | sí |
 | home.html | Traductor | sí | sí | sí | sí |
 | home.html | Digital | sí | sí | **no** | sí |
@@ -4322,6 +4323,15 @@ Cada fila es una cadena que se ve; las columnas dicen qué le falta.
 | circuitos.html | Zin con la carga | sí | sí | sí | sí |
 | circuitos.html | Polos y ceros | sí | sí | sí | sí |
 | circuitos.html | Coeficientes de mayor a menor grado, como en MATLAB: 1, 3, 2 es s² + 3s + 2. Se dice dónde caen los polos, si el sistema es estable y cuánto vale H(jω) a la frecuencia del análisis. | sí | sí | sí | sí |
+| circuitos.html | Plantilla | sí | sí | sí | sí |
+| circuitos.html | Paso bajo RC | sí | sí | sí | sí |
+| circuitos.html | Paso alto RC | sí | sí | sí | sí |
+| circuitos.html | Paso bajo RL | sí | sí | sí | sí |
+| circuitos.html | Paso alto RL | sí | sí | sí | sí |
+| circuitos.html | Paso banda RLC serie | sí | sí | sí | sí |
+| circuitos.html | Rechazo RLC serie | sí | sí | sí | sí |
+| circuitos.html | Paso bajo RC doble | sí | sí | sí | sí |
+| circuitos.html | Paso alto RC doble | sí | sí | sí | sí |
 | circuitos.html | N(s) | **no** | **no** | — | sí |
 | circuitos.html | D(s) | **no** | **no** | — | sí |
 | circuitos.html | Polos, ceros y estabilidad | sí | sí | sí | sí |

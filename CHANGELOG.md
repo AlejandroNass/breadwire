@@ -20,6 +20,13 @@ roto— está en **`planes/ESTADO.md`**; cómo funciona por dentro, en
   `circuitos-acoplamiento.test.js`, **16 comprobaciones** —M = k·√(L1·L2), el
   convenio de puntos, el término cruzado en la matriz y la pareja borrada que no
   rompe el fichero—.
+- **V5.13 · los ocho filtros, con el corte buscado y comprobado.**
+  `js/circuitos/laplace.js` gana ocho plantillas y `tests/bode.test.js` sube a
+  **14 comprobaciones**: el corte de −3 dB se busca numéricamente y se compara
+  con la fórmula cerrada de cada filtro (error < 0,05 % en seis formas
+  distintas); el paso banda da f₀ = 1 591,5 Hz, ancho 318,3 Hz y Q = 5; el
+  rechazo cae en las mismas frecuencias y anula en f₀. **Una cuenta mía estaba
+  mal**: el paso alto doble corta en 1,5538/(2πRC), no en 0,6436/(2πRC).
 - **V5.12 · Laplace, polos y ceros, y el fasor como caso particular.**
   `js/circuitos/laplace.js` (raíces por Durand-Kerner) y `tests/bode.test.js`,
   **9 comprobaciones**: el RC tiene su polo en −1000 y en ω = 1/RC el módulo es

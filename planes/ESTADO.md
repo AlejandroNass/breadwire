@@ -14,6 +14,13 @@ Fecha: **29 de octubre de 2026** · Versión **1.0.0-beta.5** · copia de trabaj
 > **204 módulos, ninguno falta**, y **la URL publicada comprobada**: `breadwire-beta.vercel.app/circuitos.html` responde **200** y sirve el `app.js` nuevo.
 > **No se tocó el umbral**: se volvió a medir, que era la primera de las dos salidas que dejó escritas el parte de ayer.
 >
+> **1 nov · V5.13: los ocho filtros, con el corte buscado y comprobado contra su fórmula.** Ocho plantillas en `js/circuitos/laplace.js` —paso bajo y alto RC, bajo y alto
+> RL, banda y rechazo RLC serie, y los dobles RC de paso bajo y alto—. El corte de **−3 dB** se busca **numéricamente** (barrido logarítmico de 6 000 puntos y
+> bisección) y se compara con la **fórmula cerrada** de cada una: acierta en seis formas distintas con error **< 0,05 %**, que es lo que demuestra que la búsqueda
+> sirve. El **paso banda** da f₀ = **1 591,5 Hz**, ancho **318,3 Hz** (R/2πL), media geométrica de los cortes = f₀ y **Q = 5**. El **rechazo** cae a −3 dB en las
+> **mismas** frecuencias que el paso banda —|H_pb|² + |H_rechazo|² = 1— y anula en f₀. **Una cuenta mía estaba mal y la cazó la prueba**: el paso alto doble no
+> corta en 0,6436/(2πRC) como el bajo doble, sino en **1,5538/(2πRC)**; los dos factores son inversos. La tarjeta «Polos y ceros» gana un **selector de plantilla**.
+>
 > **1 nov · V5.12: Laplace, polos y ceros, y el fasor como caso particular.** `js/circuitos/laplace.js` (puro, raíces por **Durand-Kerner**) y `tests/bode.test.js`,
 > **9 comprobaciones** con los tres casos de la ficha. **Primer orden**: el RC de 1 kΩ y 1 µF tiene el polo en **−1000**, margen 1000, y en ω = 1/RC el módulo es
 > **1/√2** con fase **−45°**. **Segundo orden**: el RLC de 10 mH, 1 µF y 20 Ω da polos **−1000 ± j·√99e6**, subamortiguado, y en ω₀ el módulo vale **Q = 5** exacto;
@@ -1090,26 +1097,28 @@ Está en **`planes/PLAN.md`**. Ya no hay orden recomendado en dos sitios.
 
 ## 6.5 · Parte de fin de sesión (§0.10)
 
-1. **Qué tarea se estaba haciendo.** V5.12, cerrada; la siguiente es **V5.13**
-   (filtros: paso bajo, alto, banda y rechazo, con −3 dB y ancho de banda —
-   ocho plantillas; comparte `bode.test.js` con la de hoy).
-2. **En qué estado quedó.** V5.12 `hecho`. La fase V5 va por **14 de 24**:
-   V5.01–V5.12, V5.19 y V5.20. **V4 cerrada** con su puerta.
-3. **Qué lo demuestra.** `tests/bode.test.js` (9), `tests/potencia.test.js`
+1. **Qué tarea se estaba haciendo.** V5.13, cerrada; la siguiente es **V5.14**
+   (el banco de 60 problemas: 20 de continua, 25 de alterna, 10 trifásicos y 5
+   de acoplamiento, cada uno con cita, datos y respuesta).
+2. **En qué estado quedó.** V5.13 `hecho`. La fase V5 va por **15 de 24**:
+   V5.01–V5.13, V5.19 y V5.20. **V4 cerrada** con su puerta.
+3. **Qué lo demuestra.** `tests/bode.test.js` (**14**), `tests/potencia.test.js`
    (8), `tests/teoremas.test.js` (7), `tests/superposicion.test.js` (8),
    `tests/cuadripolos.test.js` (11), `tests/trifasica.test.js` (14),
    `tests/trafo.test.js` (12), `tests/calc.test.js` (100 + 8),
    `tests/units.test.js` (310), `tests/elements.test.js` (11),
-   `circuitos-acoplamiento.test.js` (16); `tools/t-circuitos.cjs` (**28**);
+   `circuitos-acoplamiento.test.js` (16); `tools/t-circuitos.cjs` (**29**);
    test completo **141/141**, `cover-all --strict` **7/7 · 870 ficheros ·
-   1 053 controles**.
+   1 054 controles**.
 4. **Qué se aprendió que no estaba escrito.** `node tools/cover-report.cjs`
    **regenera el registro desde cero**: borra las secciones que rellenan
    `cover-ui`, `cover-strings`, `cover-templates` y `cover-parts` (se pasó de
    1 042 filas de controles a 39). Lo que hay que correr es **`cover-all`**, que
    las vuelve a escribir todas; `cover-report` solo, no. Va al Anexo H.
-5. **La siguiente tarea exacta.** **V5.13** (filtros: ocho plantillas de paso
-   bajo, alto, banda y rechazo, con −3 dB y ancho de banda).
+5. **La siguiente tarea exacta.** **V5.14** (el banco de 60 problemas). Ojo:
+   pide **cita del libro** en cada uno, y en este equipo no hay extractor de
+   PDF, así que la cita va como **`sin verificar`** con motivo salvo que se
+   puedan leer los datos del libro de otra forma.
 
 ---
 
