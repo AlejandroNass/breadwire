@@ -59,11 +59,21 @@ async function abrir(browser, ancho, alto) {
   }, ESQUEMA);
   await page.goto(BASE + '/index.html', { waitUntil: 'domcontentloaded' });
   await page.waitForSelector('#svg g.comp', { timeout: 15000 });
+  /* La pastilla la crea `initDesignPanel` un poco después de que el editor
+     monte, así que esperar sólo al dibujo deja una carrera: en una tanda
+     larga la primera comprobación caía («el panel de Diseño está en la
+     página») y a 375 no había pastilla que pulsar. Se espera a las dos. */
+  await page.waitForSelector('#bwDesignChip', { timeout: 15000 }).catch(() => {});
   return page;
 }
 
 async function abrirPanel(page) {
-  const chip = await page.$('#bwDesignChip');
+  /* La pastilla la crea `initDesignPanel` cuando el editor ya está montado,
+     así que en una tanda larga puede llegar un instante después del
+     `networkidle`. Mirar una sola vez hacía que la sonda se cayera **sólo
+     a 375 y sólo en la tanda** (12/12 sola, 8/12 en las 111): era una
+     carrera de arranque, no un defecto del producto. Se espera. */
+  const chip = await page.waitForSelector('#bwDesignChip', { timeout: 10000 }).catch(() => null);
   if (!chip) {
     console.log('        (sin pastilla en ' + page.url() + ' · título: ' + await page.title() + ')');
     return false;
