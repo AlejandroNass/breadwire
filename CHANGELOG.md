@@ -31,6 +31,16 @@ o si una deja de aparecer. Con rieles no se compara la facilidad —el real usa 
 como bus—, pero sí la validez y el número de cables. La alarma se prueba al revés:
 una pata movida y un cable quitado los ven **los dos** comprobadores.
 
+## 31 de octubre de 2026 · V3.14: las cuatro vistas, en diez circuitos
+
+La tabla, el esquemático, el 2D y el 3D, por el camino del usuario: mirar la
+tabla, pasar por las tres vistas y volver. Se exige que la tabla **no cambie** en
+la vuelta, que el esquemático dibuje sus compuertas, que el 2D tenga **los mismos
+integrados que el laboratorio**, que el 3D tenga lienzo y que no haya un error de
+consola. Diez circuitos: los seis ejemplos y cuatro generados. Y se aprendió que
+el esquemático pinta compuertas y el 2D integrados: comparar esos números daba un
+rojo falso.
+
 ## 31 de octubre de 2026 · V3.11: los 12 bloques y 30 programas, compilados
 
 Cada bloque del taller genera C++ que compila el compilador de verdad, uno a uno

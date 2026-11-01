@@ -6,6 +6,12 @@ Fecha: **29 de octubre de 2026** · Versión **1.0.0-beta.5** · copia de trabaj
 
 > **30 oct**: el plan es ahora el **plan definitivo de verificación** (`planes/PLAN.md`, fases F0–F9, que WorkBuddy ejecuta solo). Los números de tarea antiguos que cita este documento (`PLAN 0.1`, `2.3`, `D-9`…) son del plan archivado en `docs/historia/PLAN-hasta-2026-10-30.md`; su equivalencia está en el registro del plan nuevo.
 
+> **31 oct · V3.14: las cuatro vistas, en diez circuitos.** `tools/t-cuatro-vistas.cjs`, **5 comprobaciones**: seis ejemplos
+> más cuatro circuitos generados, mirando la tabla, pasando por esquemático, 2D y 3D y **volviendo a la tabla**, que tiene que
+> salir igual. El 2D tiene los **mismos integrados que el laboratorio**, el 3D su lienzo, y no hay un error de consola.
+> **Aprendido midiendo**: el esquemático pinta **compuertas** y el 2D **integrados** —compararlos daba un rojo falso— y el
+> selector de ejemplos vive en la barra de la tabla.
+>
 > **31 oct · V3.11: los 12 bloques y 30 programas, compilados.** `blocks.test.js` sube a **17 comprobaciones**: cada bloque
 > del taller genera C++ que **compila el compilador de verdad** (los de sentencia dentro de `loop`, las expresiones dentro
 > de un `println`), y **30 programas al azar** de 2 a 6 sentencias también. Un bloque nuevo que genere código roto se cae

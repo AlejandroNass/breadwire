@@ -88,6 +88,8 @@ const PROBES = [
   { file: 't-traductor-botones.cjs' },
   /* V3.15: los 119 integrados listos en menos de 1 s, y el buscador. */
   { file: 't-perf.cjs' },
+  /* V3.14: las cuatro vistas del digital, diez circuitos. */
+  { file: 't-cuatro-vistas.cjs' },
   /* V1.02 · V3.13: el engranaje de temas, abierto y pulsado en las once páginas.
      Tarda ~2 min: once cargas y unos veinte clics por página. */
   { file: 't-temas.cjs', timeout: 400 },
@@ -120,6 +122,9 @@ const PROBES = [
   { file: 't-shopping.cjs' },
   { file: 't-challenge.cjs' },
   { file: 't-pwa.cjs' },
+  /* V1.22: las trece páginas en modo «print» —papel claro, tinta que se lee,
+     sin capas fijas encima— y su PDF. */
+  { file: 't-print.cjs' },
   { file: 't-i18n-scan.cjs' },
 
   /* --- entorno digital --- */
