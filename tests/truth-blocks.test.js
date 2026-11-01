@@ -275,6 +275,63 @@ async function test(name, fn) {
     assert.deepStrictEqual(fallos.slice(0, 5), [], fallos.slice(0, 5).join(' | '));
   });
 
+  /* ---------- 5 · los decodificadores de 7 segmentos ---------- */
+  await test('7447 y 74247: los dígitos que no admiten duda, y el borrado', () => {
+    /* No se copia la tabla entera del datasheet —está en el modelo, y
+       compararla consigo misma no probaría nada—: se comprueban los casos
+       que la hoja fija sin ambigüedad y que distinguen un decodificador de
+       un sumador. El 6 y el 9 **sí** difieren entre los dos: el 7447 los
+       dibuja sin colita (segmentos a y d apagados) y el 74247 con ella. */
+    const fallos = [];
+    for (const id of ['7447', '74247']) {
+      const def = L[id];
+      if (!def) { fallos.push(`${id}: no está`); continue; }
+      const segDe = (n, extra = {}) => {
+        const v = base(def);
+        pon(def, v, 'LT', 1); pon(def, v, 'BI', 1); pon(def, v, 'RBI', 1);
+        pon(def, v, 'A', n & 1); pon(def, v, 'B', (n >> 1) & 1);
+        pon(def, v, 'C', (n >> 2) & 1); pon(def, v, 'D', (n >> 3) & 1);
+        for (const [k, val] of Object.entries(extra)) pon(def, v, k, val);
+        const o = evalua(def, v);
+        return 'abcdefg'.split('').filter(x => lee(def, o, x) === 0).join('');
+      };
+      const casos = { 0: 'abcdef', 1: 'bc', 7: 'abc', 8: 'abcdefg' };
+      for (const [n, esperado] of Object.entries(casos)) {
+        const got = segDe(+n);
+        if (got !== esperado) fallos.push(`${id} ${n}: encendió «${got}», se esperaba «${esperado}»`);
+      }
+      /* El 15 apaga todo, y BI también. */
+      if (segDe(15) !== '') fallos.push(`${id} 15: encendió «${segDe(15)}»`);
+      if (segDe(0, { BI: 0 }) !== '') fallos.push(`${id} con BI=0: encendió «${segDe(0, { BI: 0 })}»`);
+      /* LT enciende los siete, aunque el dígito sea cualquiera. */
+      if (segDe(5, { LT: 0 }) !== 'abcdefg') fallos.push(`${id} con LT=0: «${segDe(5, { LT: 0 })}»`);
+      /* RBI con un 0 borra el dígito y saca RBO por la pata 4. */
+      if (segDe(0, { RBI: 0 }) !== '') fallos.push(`${id} con RBI=0 y 0: encendió «${segDe(0, { RBI: 0 })}»`);
+      const v0 = base(def);
+      pon(def, v0, 'LT', 1); pon(def, v0, 'BI', 1); pon(def, v0, 'RBI', 0);
+      if (lee(def, evalua(def, v0), 'BI') !== 0) fallos.push(`${id}: RBO no tiró la pata BI/RBO a 0`);
+    }
+    assert.deepStrictEqual(fallos.slice(0, 5), [], fallos.slice(0, 5).join(' | '));
+  });
+
+  /* ---------- 6 · la paridad ---------- */
+  await test('74280: las 512 combinaciones de 9 bits, con paridad par e impar', () => {
+    const def = L['74280'];
+    const fallos = [];
+    const entradas = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I'].map(n => num(def, n));
+    if (entradas.some(p => p == null)) { assert.fail('faltan patas de entrada'); }
+    for (let k = 0; k < 512; k++) {
+      const v = base(def);
+      let unos = 0;
+      entradas.forEach((p, i) => { const bit = (k >> i) & 1; v[p] = bit; unos += bit; });
+      const o = evalua(def, v);
+      const par = unos % 2 === 0 ? 1 : 0;
+      if (lee(def, o, 'EVEN') !== par) fallos.push(`${k}: EVEN = ${lee(def, o, 'EVEN')} con ${unos} unos`);
+      if (lee(def, o, 'ODD') !== (par ? 0 : 1)) fallos.push(`${k}: ODD = ${lee(def, o, 'ODD')} con ${unos} unos`);
+    }
+    assert.deepStrictEqual(fallos.slice(0, 5), [], fallos.slice(0, 5).join(' | '));
+  });
+
   console.log('');
   console.log(`Resultado: ${passed} ok, ${failed} fallidos`);
   if (failed) process.exitCode = 1;
