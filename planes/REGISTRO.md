@@ -14,7 +14,7 @@ Generado el 2026-10-31.
 | I-2 Controles | 314 | `cover-ui` (hoy: sólo HTML) |
 | I-3 Piezas | 129 | `cover-parts` |
 | I-4 Plantillas | 4 | `cover-report` |
-| I-5 Suites | 125 | `cover-report` |
+| I-5 Suites | 126 | `cover-report` |
 | I-6 Sondas | 111 | `cover-report` |
 | I-7 Cadenas | — | `cover-strings` (sin escribir) |
 
@@ -507,6 +507,7 @@ Generado el 2026-10-31.
 | `tests/arduino-debug.test.js` | código | pendiente |  |  |
 | `tests/arduino-placa.test.js` | código | pendiente |  |  |
 | `tests/arduino.test.js` | código | pendiente |  |  |
+| `tests/arduino-compat.test.js` | código | hecho | `arduino-compat.test.js` | V3.08 · 88 construcciones de ARDUINO-COMPAT.md, compiladas |
 | `tests/asset-version.test.js` | código | pendiente |  |  |
 | `tests/auth-session.test.js` | código | pendiente |  |  |
 | `tests/bench-phase-meter.js` | código | pendiente |  |  |
@@ -870,6 +871,7 @@ Generado el 2026-10-31.
 | `tests/arduino-debug.test.js` | pendiente |  |  |
 | `tests/arduino-placa.test.js` | pendiente |  |  |
 | `tests/arduino.test.js` | pendiente |  |  |
+| `tests/arduino-compat.test.js` | hecho | `arduino-compat.test.js` | V3.08 · 88 construcciones compiladas |
 | `tests/asset-version.test.js` | pendiente |  |  |
 | `tests/auth-session.test.js` | pendiente |  |  |
 | `tests/blocks.test.js` | pendiente |  |  |
@@ -1372,7 +1374,7 @@ no leyendo el HTML: la mitad los crea el JavaScript.
 | home.html | `id:lndSecGo` | Empezar | no | **pendiente** |
 | home.html | `id:btnPlay` | Empezar | sí | t-buttons |
 | home.html | `id:lndTry` | Probar con un ejemplo | sí | t-home |
-| home.html | `id:lndMascot` | 01 11 ×× −− ~~ !! zzZ ♪♫♪ V = I·R 9.00 1 | sí | t-buttons |
+| home.html | `id:lndMascot` | 01 11 ×× −− ~~ !! zzZ ♪♫♪ Z = R + jX 9.0 | sí | t-buttons |
 | home.html | `id:lndTab-traductor` | Traductor | sí | t-buttons |
 | home.html | `id:lndTab-digital` | Digital | sí | t-buttons |
 | home.html | `id:lndTab-simulador` | Simulador | sí | t-buttons |
@@ -2563,6 +2565,9 @@ Cada fila es una cadena que se ve; las columnas dicen qué le falta.
 | home.html | Empieza aquí | sí | sí | sí | sí |
 | home.html | Lección guiada | sí | sí | sí | sí |
 | home.html | Un circuito, varios entornos y un paso a paso. Se guarda por dónde vas. | sí | sí | sí | sí |
+| home.html | La ley de Ohm, de la teoría a la placa | sí | sí | sí | sí |
+| home.html | 3 pasos · 25 min | **no** | **no** | — | sí |
+| home.html | Sin empezar | sí | sí | sí | sí |
 | home.html | 01 · Calcula | sí | sí | sí | sí |
 | home.html | V = I·R en cada resistencia del divisor. | sí | sí | sí | sí |
 | home.html | 02 · Mide | sí | sí | sí | sí |
@@ -2619,6 +2624,57 @@ Cada fila es una cadena que se ve; las columnas dicen qué le falta.
 | home.html | Principiante | sí | sí | sí | sí |
 | home.html | Intermedio | sí | sí | sí | sí |
 | home.html | Avanzado | sí | sí | sí | sí |
+| home.html | 5 min | **no** | **no** | — | sí |
+| home.html | LED con resistencia | sí | sí | sí | sí |
+| home.html | El primer circuito: pila, resistencia y LED, montado en la protoboard 3D con su guía. | sí | sí | sí | sí |
+| home.html | 10 min | **no** | **no** | — | sí |
+| home.html | Divisor de tensión | sí | sí | sí | sí |
+| home.html | Dos resistencias en serie y la tensión del medio, cableadas en la protoboard 2D. | sí | sí | sí | sí |
+| home.html | Puerta AND de 2 entradas | sí | sí | sí | sí |
+| home.html | La más corta: una 7408, dos interruptores y un LED. | sí | sí | sí | sí |
+| home.html | 20 min | **no** | **no** | — | sí |
+| home.html | Semisumador de 2 bits | sí | sí | sí | sí |
+| home.html | Suma y acarreo: media 7486 y media 7408 en el mismo integrado. | sí | sí | sí | sí |
+| home.html | 30 min | **no** | **no** | — | sí |
+| home.html | Detector de mayoría de 3 | sí | sí | sí | sí |
+| home.html | Vale 1 cuando al menos dos entradas están a 1. Un 7408 y un 7432. | sí | sí | sí | sí |
+| home.html | 60 min | **no** | **no** | — | sí |
+| home.html | BCD a 7 segmentos | sí | sí | sí | sí |
+| home.html | De 0 a 9 en siete salidas (a…g); de 10 a 15, apagado. | sí | sí | sí | sí |
+| home.html | Corriente en un LED | sí | sí | sí | sí |
+| home.html | Mide la corriente y la tensión del LED y mira cómo corre la corriente por los cables. | sí | sí | sí | sí |
+| home.html | Divisor de tensión con el polímetro | sí | sí | sí | sí |
+| home.html | Dos resistencias iguales y la mitad de la tensión en el punto medio. | sí | sí | sí | sí |
+| home.html | Dos LED en paralelo | sí | sí | sí | sí |
+| home.html | Cada LED con su resistencia: la corriente se reparte entre las dos ramas. | sí | sí | sí | sí |
+| home.html | Diodo en directa | sí | sí | sí | sí |
+| home.html | La caída de unos 0,7 V del diodo y la corriente que deja pasar. | sí | sí | sí | sí |
+| home.html | 15 min | **no** | **no** | — | sí |
+| home.html | Serie y paralelo | sí | sí | sí | sí |
+| home.html | Cómo se reparten la tensión y la corriente; compruébalo con el polímetro. | sí | sí | sí | sí |
+| home.html | Carga de un condensador | sí | sí | sí | sí |
+| home.html | La curva de carga RC en el osciloscopio y la constante de tiempo. | sí | sí | sí | sí |
+| home.html | Filtro RC paso bajo | sí | sí | sí | sí |
+| home.html | La señal del generador antes y después del filtro, en los dos canales del osciloscopio. | sí | sí | sí | sí |
+| home.html | Rectificador de media onda | sí | sí | sí | sí |
+| home.html | Del generador de funciones a la señal rectificada, con los dos canales del osciloscopio. | sí | sí | sí | sí |
+| home.html | Circuitos | sí | sí | sí | sí |
+| home.html | Dos mallas, dos fuentes | sí | sí | sí | sí |
+| home.html | Corrientes de malla y tensiones de nodo en continua, con el balance de potencias. | sí | sí | sí | sí |
+| home.html | Equivalente de Thévenin | sí | sí | sí | sí |
+| home.html | Vth y Rth vistos desde la carga, y la resistencia de máxima potencia. | sí | sí | sí | sí |
+| home.html | Divisor de tensión en CC | sí | sí | sí | sí |
+| home.html | Tensiones de nodo, corrientes y potencias de cada pieza, con el balance. | sí | sí | sí | sí |
+| home.html | Divisor de corriente | sí | sí | sí | sí |
+| home.html | Una fuente de corriente y dos resistencias en paralelo: cómo se reparte. | sí | sí | sí | sí |
+| home.html | RLC serie con fasores | sí | sí | sí | sí |
+| home.html | Impedancia, desfase entre tensión y corriente y triángulo de potencias a 60 Hz. | sí | sí | sí | sí |
+| home.html | Filtro RC en su frecuencia de corte | sí | sí | sí | sí |
+| home.html | La salida vale 0,707 de la entrada y va 45° atrasada; con el diagrama de Bode. | sí | sí | sí | sí |
+| home.html | Corrección del factor de potencia | sí | sí | sí | sí |
+| home.html | Un motor de fp 0,8 y el condensador que lo acerca a 1. | sí | sí | sí | sí |
+| home.html | Dos fuentes de alterna desfasadas | sí | sí | sí | sí |
+| home.html | Análisis nodal con fasores cuando las fuentes no están en fase. | sí | sí | sí | sí |
 | home.html | ¿Qué es breadwire? | sí | sí | sí | sí |
 | home.html | breadwire es un banco de trabajo de electrónica que funciona en el navegador. Reúne cuatro entornos: el Traductor de esquemático, Electrónica digital, el Simulador de circuitos y Análisis de circuitos. | sí | sí | sí | sí |
 | home.html | Es una versión beta, en desarrollo activo: puede tener errores. | sí | sí | sí | sí |
@@ -2685,60 +2741,6 @@ Cada fila es una cadena que se ve; las columnas dicen qué le falta.
 | home.html | Cerrar el menú | sí | sí | sí | sí |
 | home.html | Filtrar por entorno | sí | sí | sí | sí |
 | home.html | Filtrar por nivel | sí | sí | sí | sí |
-| home.html | La ley de Ohm, de la teoría a la placa | sí | sí | sí | sí |
-| home.html | 3 pasos · 25 min | **no** | **no** | — | sí |
-| home.html | Sin empezar | sí | sí | sí | sí |
-| home.html | 5 min | **no** | **no** | — | sí |
-| home.html | LED con resistencia | sí | sí | sí | sí |
-| home.html | El primer circuito: pila, resistencia y LED, montado en la protoboard 3D con su guía. | sí | sí | sí | sí |
-| home.html | 10 min | **no** | **no** | — | sí |
-| home.html | Divisor de tensión | sí | sí | sí | sí |
-| home.html | Dos resistencias en serie y la tensión del medio, cableadas en la protoboard 2D. | sí | sí | sí | sí |
-| home.html | Puerta AND de 2 entradas | sí | sí | sí | sí |
-| home.html | La más corta: una 7408, dos interruptores y un LED. | sí | sí | sí | sí |
-| home.html | 20 min | **no** | **no** | — | sí |
-| home.html | Semisumador de 2 bits | sí | sí | sí | sí |
-| home.html | Suma y acarreo: media 7486 y media 7408 en el mismo integrado. | sí | sí | sí | sí |
-| home.html | 30 min | **no** | **no** | — | sí |
-| home.html | Detector de mayoría de 3 | sí | sí | sí | sí |
-| home.html | Vale 1 cuando al menos dos entradas están a 1. Un 7408 y un 7432. | sí | sí | sí | sí |
-| home.html | 60 min | **no** | **no** | — | sí |
-| home.html | BCD a 7 segmentos | sí | sí | sí | sí |
-| home.html | De 0 a 9 en siete salidas (a…g); de 10 a 15, apagado. | sí | sí | sí | sí |
-| home.html | Corriente en un LED | sí | sí | sí | sí |
-| home.html | Mide la corriente y la tensión del LED y mira cómo corre la corriente por los cables. | sí | sí | sí | sí |
-| home.html | Divisor de tensión con el polímetro | sí | sí | sí | sí |
-| home.html | Dos resistencias iguales y la mitad de la tensión en el punto medio. | sí | sí | sí | sí |
-| home.html | Dos LED en paralelo | sí | sí | sí | sí |
-| home.html | Cada LED con su resistencia: la corriente se reparte entre las dos ramas. | sí | sí | sí | sí |
-| home.html | Diodo en directa | sí | sí | sí | sí |
-| home.html | La caída de unos 0,7 V del diodo y la corriente que deja pasar. | sí | sí | sí | sí |
-| home.html | 15 min | **no** | **no** | — | sí |
-| home.html | Serie y paralelo | sí | sí | sí | sí |
-| home.html | Cómo se reparten la tensión y la corriente; compruébalo con el polímetro. | sí | sí | sí | sí |
-| home.html | Carga de un condensador | sí | sí | sí | sí |
-| home.html | La curva de carga RC en el osciloscopio y la constante de tiempo. | sí | sí | sí | sí |
-| home.html | Filtro RC paso bajo | sí | sí | sí | sí |
-| home.html | La señal del generador antes y después del filtro, en los dos canales del osciloscopio. | sí | sí | sí | sí |
-| home.html | Rectificador de media onda | sí | sí | sí | sí |
-| home.html | Del generador de funciones a la señal rectificada, con los dos canales del osciloscopio. | sí | sí | sí | sí |
-| home.html | Circuitos | sí | sí | sí | sí |
-| home.html | Dos mallas, dos fuentes | sí | sí | sí | sí |
-| home.html | Corrientes de malla y tensiones de nodo en continua, con el balance de potencias. | sí | sí | sí | sí |
-| home.html | Equivalente de Thévenin | sí | sí | sí | sí |
-| home.html | Vth y Rth vistos desde la carga, y la resistencia de máxima potencia. | sí | sí | sí | sí |
-| home.html | Divisor de tensión en CC | sí | sí | sí | sí |
-| home.html | Tensiones de nodo, corrientes y potencias de cada pieza, con el balance. | sí | sí | sí | sí |
-| home.html | Divisor de corriente | sí | sí | sí | sí |
-| home.html | Una fuente de corriente y dos resistencias en paralelo: cómo se reparte. | sí | sí | sí | sí |
-| home.html | RLC serie con fasores | sí | sí | sí | sí |
-| home.html | Impedancia, desfase entre tensión y corriente y triángulo de potencias a 60 Hz. | sí | sí | sí | sí |
-| home.html | Filtro RC en su frecuencia de corte | sí | sí | sí | sí |
-| home.html | La salida vale 0,707 de la entrada y va 45° atrasada; con el diagrama de Bode. | sí | sí | sí | sí |
-| home.html | Corrección del factor de potencia | sí | sí | sí | sí |
-| home.html | Un motor de fp 0,8 y el condensador que lo acerca a 1. | sí | sí | sí | sí |
-| home.html | Dos fuentes de alterna desfasadas | sí | sí | sí | sí |
-| home.html | Análisis nodal con fasores cuando las fuentes no están en fase. | sí | sí | sí | sí |
 | login.html | Configuración | sí | sí | sí | sí |
 | login.html | Tema | sí | sí | sí | sí |
 | login.html | Temas | sí | sí | sí | sí |
