@@ -6,6 +6,12 @@ Fecha: **29 de octubre de 2026** · Versión **1.0.0-beta.5** · copia de trabaj
 
 > **30 oct**: el plan es ahora el **plan definitivo de verificación** (`planes/PLAN.md`, fases F0–F9, que WorkBuddy ejecuta solo). Los números de tarea antiguos que cita este documento (`PLAN 0.1`, `2.3`, `D-9`…) son del plan archivado en `docs/historia/PLAN-hasta-2026-10-30.md`; su equivalencia está en el registro del plan nuevo.
 
+> **1 nov · V4.04: el transitorio, con el RLC que faltaba.** `transient.test.js` sube a **14 comprobaciones**. RC y RL ya estaban contra su curva;
+> lo que faltaba era el **RLC en los tres amortiguamientos**, y se añadió con 10 mH y 1 µF (ω0 = 10 000 rad/s) y 20 Ω (ζ = 0,1), 200 Ω (ζ = 1) y 2 000 Ω
+> (ζ = 10), cada uno contra su solución cerrada —las tres formas distintas— con desviación por debajo de 0,1 V sobre 5 V. **El sobreamortiguado
+> «fallaba»** acabando en 4,59 V: no era el motor, era **mi tiempo** —su constante lenta es 2 ms y 5 ms son 2,5 τ—. Y un **1 %** de error en el
+> condensador del modelo compañero lo cazan RC y RLC.
+>
 > **1 nov · V4.03: diodos y LED, 22 casos duros.** `solver.test.js` con barrido por la rodilla, tres resistencias de 100 Ω a 1 MΩ, los tres LED,
 > reversa de −5 y −20 V, el régimen extremo (1 000 V con 1 Ω), dos en serie, dos opuestos, diodo con paralelo y puente rectificador: **todos convergen**
 > y dan algo físico. **Dos cosas medidas que se dicen**: quitar el límite de paso de Newton **no cambia nada** en estos casos (4–5 iteraciones igual), así

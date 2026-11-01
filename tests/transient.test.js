@@ -77,6 +77,59 @@ async function run() {
     assert.ok(worst < 0.0005, 'error máximo ' + (worst * 1000).toFixed(3) + ' mA');
   });
 
+  await test('RLC: los tres amortiguamientos contra su curva analítica', () => {
+    /* Serie R-L-C con un escalón de 5 V. Con L = 10 mH y C = 1 µF,
+       ω0 = 10 000 rad/s y la resistencia que marca el amortiguamiento es
+       2√(L/C) = 200 Ω: por debajo, subamortiguado; justo, crítico; por
+       encima, sobreamortiguado. La curva de v_C se compara punto a punto
+       con la solución cerrada de cada caso, que se escribe aquí. */
+    const V = 5, L = 10e-3, C = 1e-6;
+    const w0 = 1 / Math.sqrt(L * C);
+    /* Cada uno necesita su tiempo: el sobreamortiguado tiene la constante
+       lenta en 2 ms y con 5 ms se queda a media carga (4,59 V de 5). Eso
+       no es un fallo del motor, es que no le habíamos dado tiempo. */
+    const casos = [
+      { nombre: 'subamortiguado', R: 20, tEnd: 5e-3 },
+      { nombre: 'crítico', R: 200, tEnd: 5e-3 },
+      { nombre: 'sobreamortiguado', R: 2000, tEnd: 20e-3 }
+    ];
+    const fallos = [];
+    for (const k of casos) {
+      const { c, parts } = series({ type: 'vsource', value: V }, [
+        { type: 'resistor', value: k.R }, { type: 'inductor', value: L }, { type: 'capacitor', value: C }
+      ]);
+      const r = T.transient(c, { tEnd: k.tEnd });
+      if (!r.ok) { fallos.push(`${k.nombre}: no resolvió (${r.error})`); continue; }
+      const nd = nodeAt(r, parts[2], 0);
+      const zeta = (k.R / 2) * Math.sqrt(C / L);
+      const analitica = t => {
+        if (Math.abs(zeta - 1) < 1e-9) {
+          return V * (1 - Math.exp(-w0 * t) * (1 + w0 * t));
+        }
+        if (zeta < 1) {
+          const wd = w0 * Math.sqrt(1 - zeta * zeta);
+          return V * (1 - Math.exp(-zeta * w0 * t) * (Math.cos(wd * t) + (zeta / Math.sqrt(1 - zeta * zeta)) * Math.sin(wd * t)));
+        }
+        const raiz = Math.sqrt(zeta * zeta - 1);
+        const s1 = -w0 * (zeta - raiz), s2 = -w0 * (zeta + raiz);
+        return V * (1 - (s2 * Math.exp(s1 * t) - s1 * Math.exp(s2 * t)) / (s2 - s1));
+      };
+      let peor = 0, cuando = 0;
+      for (let i = 0; i < r.t.length; i++) {
+        const d = Math.abs(r.v[nd][i] - analitica(r.t[i]));
+        if (d > peor) { peor = d; cuando = r.t[i]; }
+      }
+      /* 2 % de 5 V = 0,1 V: el motor integra con paso fijo y esto es un
+         escalón, no una rampa. */
+      if (peor > 0.1) fallos.push(`${k.nombre} (ζ=${zeta.toFixed(2)}): se desvía ${peor.toFixed(4)} V en t=${(cuando * 1000).toFixed(2)} ms`);
+      /* Y tiene que acabar en V, que es lo que distingue amortiguar de
+         oscilar para siempre. */
+      const fin = r.v[nd][r.t.length - 1];
+      if (Math.abs(fin - V) > 0.1) fallos.push(`${k.nombre}: acaba en ${fin.toFixed(3)} V y toca ${V}`);
+    }
+    assert.deepStrictEqual(fallos, [], fallos.join(' | '));
+  });
+
   await test('filtro RC paso bajo: en la frecuencia de corte la salida es 1/√2 de la entrada', () => {
     const R = 1000, C = 1e-6, fc = 1 / (2 * Math.PI * R * C);
     const { c, parts } = series({ type: 'fgen', extra: { wave: 'sine', freq: fc, amp: 1, offset: 0 } },
