@@ -6,6 +6,11 @@ Fecha: **29 de octubre de 2026** · Versión **1.0.0-beta.5** · copia de trabaj
 
 > **30 oct**: el plan es ahora el **plan definitivo de verificación** (`planes/PLAN.md`, fases F0–F9, que WorkBuddy ejecuta solo). Los números de tarea antiguos que cita este documento (`PLAN 0.1`, `2.3`, `D-9`…) son del plan archivado en `docs/historia/PLAN-hasta-2026-10-30.md`; su equivalencia está en el registro del plan nuevo.
 
+> **31 oct · V3.11: los 12 bloques y 30 programas, compilados.** `blocks.test.js` sube a **17 comprobaciones**: cada bloque
+> del taller genera C++ que **compila el compilador de verdad** (los de sentencia dentro de `loop`, las expresiones dentro
+> de un `println`), y **30 programas al azar** de 2 a 6 sentencias también. Un bloque nuevo que genere código roto se cae
+> aquí.
+>
 > **31 oct · V3.10 verificada: las siete piezas de Arduino, con modelo.** Servo (11), HC-SR04 (6), potenciómetro y LDR
 > (13), DHT11 (11), LCD I²C (15) y tira WS2812 (12): **68 comprobaciones** en seis suites. La tira, que era la que faltaba,
 > prueba lo que más se falla en la placa: **sin `show()` no se enciende nada**. No son hojas de datos —el patillaje contra el
@@ -259,6 +264,17 @@ Fecha: **29 de octubre de 2026** · Versión **1.0.0-beta.5** · copia de trabaj
 > comprobaciones** (las **13** páginas enlazan el manifest, y las tres piezas de la actualización). **No hubo
 > defecto que arreglar**: el producto ya cumplía las tres; lo que faltaba era quien lo midiera, y que la prueba
 > dijera por qué. Probado al revés: contra una URL inexistente, la sonda sale en rojo.
+>
+> **31 oct · V1.22: imprimir, que hoy salía en blanco.** El defecto era de los que no se ven: Chrome **no
+> imprime los fondos** salvo que se le pida, y la app es un tema oscuro con `--text: #eef3ff`. Impresa sin
+> fondo, eso es **texto blanco sobre papel blanco** —la hoja sale en blanco y parece rota la impresora—. Medido:
+> contraste **1,11:1** en las trece páginas, y **3 a 5 capas `position:fixed`** imprimiéndose **encima** del
+> contenido (el aviso de la nube, la barra de lecciones, la tarjeta de misiones, los cajones y modales). El
+> arreglo es **un solo bloque `@media print` en `css/theme.css`** —que cargan las trece—: los tokens pasan a
+> papel blanco y tinta negra, se quitan desenfoques y sombras, y las capas de pantalla no se imprimen. Ahora
+> **18,88:1**, 0 flotantes y 0 desbordes, con el **PDF** de cada página. `tools/t-print.cjs`: **5 ok, 0 fallos**.
+> Nacido en rojo (3 fallos) y en verde con el arreglo: el defecto estaba, y la prueba lo cazó antes de tocar
+> nada.
 >
 > **31 oct · V1.09 cerrada: el teclado llega a todo y se ve dónde está.** `audit-focus` recorre las once páginas con Tab de
 > verdad: **0 problemas · 2 notas** (las dos de `home.html`, en obras). Quedaban **dos campos sin señal de foco**

@@ -220,6 +220,69 @@ async function run() {
     assert.equal(B.isEmptyWorkspace(B.starterWorkspace()), false, 'el de arranque ya hace algo');
   });
 
+  /* ---------- 7 · cada bloque del taller, y 30 programas ---------- */
+  /* Un bloque con los campos por defecto (la primera opción de cada
+     desplegable) y un número 1 en cada hueco de valor. */
+  const conDefecto = def => {
+    const fields = {};
+    for (const a of def.args0 || []) {
+      if (a.type === 'field_dropdown') fields[a.name] = a.options[0][1];
+      else if (a.type === 'field_number') fields[a.name] = a.value != null ? a.value : 1;
+    }
+    const inputs = {};
+    for (const a of def.args0 || []) {
+      if (a.type === 'input_value') inputs[a.name] = { block: { type: 'math_number', fields: { NUM: 1 } } };
+    }
+    const b = { type: def.type, fields };
+    if (Object.keys(inputs).length) b.inputs = inputs;
+    return b;
+  };
+  const taller = (...cadenas) => {
+    /* Encadena los bloques por `next` y mete la cadena en `loop`. */
+    let cabeza = null, ultimo = null;
+    for (const b of cadenas) {
+      if (!cabeza) cabeza = b; else ultimo.next = { block: b };
+      ultimo = b;
+    }
+    return { blocks: { languageVersion: 0, blocks: [{ type: 'bw_loop', inputs: cabeza ? { DO: { block: cabeza } } : {} }] }, variables: [] };
+  };
+
+  test('cada bloque del taller genera C++ que compila', () => {
+    const defs = B.blockDefs();
+    assert.equal(defs.length, 12, 'el taller tiene ' + defs.length + ' bloques');
+    const fallos = [];
+    for (const def of defs) {
+      let ws;
+      if (def.type === 'bw_setup' || def.type === 'bw_loop') {
+        ws = { blocks: { languageVersion: 0, blocks: [conDefecto(def)] }, variables: [] };
+      } else if (def.output) {
+        /* Una expresión no se sostiene sola: se imprime. */
+        ws = taller({ type: 'bw_println', inputs: { TEXT: { block: conDefecto(def) } } });
+      } else {
+        ws = taller(conDefecto(def));
+      }
+      const r = C.compile(cpp(ws));
+      if (!r || r.ok === false) fallos.push(`${def.type}: ${JSON.stringify((r && r.errors || []).slice(0, 1))}`);
+    }
+    assert.deepEqual(fallos, [], fallos.join('\n         '));
+  });
+
+  test('30 programas al azar de bloques compilan', () => {
+    /* Generador con semilla: si falla el 17, se puede volver a él. */
+    let s = 20261031;
+    const rnd = () => { s = (s * 1103515245 + 12345) & 0x7fffffff; return s / 0x7fffffff; };
+    const sentencias = B.blockDefs().filter(d => !d.output && d.type !== 'bw_setup' && d.type !== 'bw_loop');
+    const fallos = [];
+    for (let i = 0; i < 30; i++) {
+      const n = 2 + ((rnd() * 5) | 0);
+      const cadena = [];
+      for (let k = 0; k < n; k++) cadena.push(conDefecto(sentencias[(rnd() * sentencias.length) | 0]));
+      const r = C.compile(cpp(taller(...cadena)));
+      if (!r || r.ok === false) fallos.push(`programa ${i}: ${JSON.stringify((r && r.errors || []).slice(0, 1))}`);
+    }
+    assert.deepEqual(fallos, [], fallos.join('\n         '));
+  });
+
   console.log('');
   console.log(`Resultado: ${passed} ok, ${failed} fallidos`);
   if (failed) process.exitCode = 1;

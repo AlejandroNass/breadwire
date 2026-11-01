@@ -31,6 +31,13 @@ o si una deja de aparecer. Con rieles no se compara la facilidad —el real usa 
 como bus—, pero sí la validez y el número de cables. La alarma se prueba al revés:
 una pata movida y un cable quitado los ven **los dos** comprobadores.
 
+## 31 de octubre de 2026 · V3.11: los 12 bloques y 30 programas, compilados
+
+Cada bloque del taller genera C++ que compila el compilador de verdad, uno a uno
+—los de sentencia dentro de `loop`, las expresiones dentro de un `println`—, y 30
+programas al azar de 2 a 6 sentencias también. Un bloque nuevo que genere código
+roto se cae aquí.
+
 ## 31 de octubre de 2026 · V3.10 verificada: las siete piezas de Arduino, con modelo
 
 Servo (11), HC-SR04 (6), potenciómetro y LDR (13), DHT11 (11), LCD I²C (15) y
