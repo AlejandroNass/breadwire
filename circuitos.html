@@ -190,6 +190,17 @@
           <button class="sim-tool accent" id="qpGo" type="button">Calcular los parámetros</button>
           <div class="ca-calc-out" id="qpOut" aria-live="polite"></div>
         </section>
+
+        <section class="ca-card">
+          <h2>Polos y ceros</h2>
+          <p class="ca-note">Coeficientes de mayor a menor grado, como en MATLAB: 1, 3, 2 es s² + 3s + 2. Se dice dónde caen los polos, si el sistema es estable y cuánto vale H(jω) a la frecuencia del análisis.</p>
+          <div class="ca-zrow">
+            <label class="fld"><span>N(s)</span><input id="lapNum" type="text" value="1" spellcheck="false"></label>
+            <label class="fld"><span>D(s)</span><input id="lapDen" type="text" value="1e-3, 1" spellcheck="false"></label>
+          </div>
+          <button class="sim-tool accent" id="lapGo" type="button">Polos, ceros y estabilidad</button>
+          <div class="ca-calc-out" id="lapOut" aria-live="polite"></div>
+        </section>
       </div>
     </div>
   </div>

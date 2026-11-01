@@ -26,6 +26,7 @@ import { desdeABCD, conCarga, esReciproco, esSimetrico } from './cuadripolos.js'
 import { frecuencias, resolver, enElTiempo, fasorDe } from './superposicion.js';
 import { compensacion } from './teoremas.js';
 import { corregirFP } from './potencia.js';
+import { polosYCeros, esEstable, margen, respuestaEnFrecuencia, amortiguamiento } from './laplace.js';
 import { EXAMPLES } from './examples.js';
 import { save as saveState, load as loadState } from './store.js';
 import { t } from '../i18n.js';
@@ -1005,6 +1006,41 @@ function boot() {
       `<div class="ca-row"><span>${t('Simétrica')}</span><b>${esSimetrico(r.abcd) ? t('sí') : t('no')}</b></div>` +
       `<div class="ca-row pow"><span>${t('Zin con la carga')}</span><b>${fmtRect(rc.zin, 'Ω')}</b></div>`;
   };
+  /* Polos y ceros (V5.12): coeficientes separados por comas, de mayor a
+     menor grado. Se dice dónde caen, si es estable y H(jω) a la frecuencia
+     del análisis, que es la relación con el fasor. */
+  const runLaplace = () => {
+    const out = $('#lapOut');
+    if (!out) return;
+    const lee = id => {
+      const el = document.getElementById(id);
+      if (!el) return null;
+      const partes = el.value.split(/[,;\s]+/).filter(x => x.length);
+      const nums = partes.map(Number);
+      return nums.length && nums.every(Number.isFinite) ? nums : null;
+    };
+    const num = lee('lapNum'), den = lee('lapDen');
+    if (!num || !den) {
+      out.className = 'ca-calc-out err';
+      out.textContent = t('Revisa los coeficientes: van separados por comas.');
+      return;
+    }
+    const { polos, ceros } = polosYCeros(num, den);
+    const fmt = arr => arr.length ? arr.map(z => fmtRect(z, '', 4)).join(' · ') : '—';
+    const est = esEstable(polos);
+    const h = respuestaEnFrecuencia(num, den, 2 * Math.PI * S.freq);
+    out.className = 'ca-calc-out ok';
+    out.innerHTML =
+      `<div class="ca-row"><span>${t('Polos')}</span><b>${fmt(polos)}</b></div>` +
+      `<div class="ca-row"><span>${t('Ceros')}</span><b>${fmt(ceros)}</b></div>` +
+      `<div class="ca-row"><span>${t('Estable')}</span><b>${est ? t('sí') : t('no')} · ${t('margen')} ${si(margen(polos), '')}</b></div>` +
+      (den.length === 3 ? `<div class="ca-row"><span>${t('Amortiguamiento')}</span><b>${t(amortiguamiento(den).split(' (')[0])}</b></div>` : '') +
+      `<div class="ca-row pow"><span>${t('H(jω) a {f}', { f: si(S.freq, 'Hz') })}</span><b>${fmtRect(h, '', 4)}</b></div>`;
+  };
+  const lapGo = $('#lapGo');
+  if (lapGo) lapGo.addEventListener('click', runLaplace);
+  if (lapGo) runLaplace();
+
   const qpGo = $('#qpGo');
   if (qpGo) qpGo.addEventListener('click', runCuadripolo);
   if (qpGo) runCuadripolo();

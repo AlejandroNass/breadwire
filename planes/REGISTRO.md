@@ -10,11 +10,11 @@ Generado el 2026-11-01.
 
 | Inventario | Unidades | Implementado por |
 | --- | --- | --- |
-| I-1 Ficheros | 868 | `cover-report` + `cover-files` |
-| I-2 Controles | 320 | `cover-ui` (hoy: sólo HTML) |
+| I-1 Ficheros | 870 | `cover-report` + `cover-files` |
+| I-2 Controles | 323 | `cover-ui` (hoy: sólo HTML) |
 | I-3 Piezas | 129 | `cover-parts` |
 | I-4 Plantillas | 4 | `cover-report` |
-| I-5 Suites | 141 | `cover-report` |
+| I-5 Suites | 142 | `cover-report` |
 | I-6 Sondas | 117 | `cover-report` |
 | I-7 Cadenas | — | `cover-strings` (sin escribir) |
 
@@ -208,6 +208,7 @@ Generado el 2026-11-01.
 | `js/circuitos/complex.js` | código | pendiente |  |  |
 | `js/circuitos/cuadripolos.js` | código | pendiente |  |  |
 | `js/circuitos/examples.js` | código | pendiente |  |  |
+| `js/circuitos/laplace.js` | código | pendiente |  |  |
 | `js/circuitos/potencia.js` | código | pendiente |  |  |
 | `js/circuitos/store.js` | código | pendiente |  |  |
 | `js/circuitos/superposicion.js` | código | pendiente |  |  |
@@ -530,6 +531,7 @@ Generado el 2026-11-01.
 | `tests/blocks.test.js` | código | pendiente |  |  |
 | `tests/board-layout.test.js` | código | pendiente |  |  |
 | `tests/board-views.test.js` | código | pendiente |  |  |
+| `tests/bode.test.js` | código | pendiente |  |  |
 | `tests/bot-auth.test.js` | código | pendiente |  |  |
 | `tests/bot-eval.test.js` | código | pendiente |  |  |
 | `tests/bot.test.js` | código | pendiente |  |  |
@@ -911,6 +913,7 @@ Generado el 2026-11-01.
 | `tests/blocks.test.js` | pendiente |  |  |
 | `tests/board-layout.test.js` | pendiente |  |  |
 | `tests/board-views.test.js` | pendiente |  |  |
+| `tests/bode.test.js` | pendiente |  |  |
 | `tests/bot-auth.test.js` | pendiente |  |  |
 | `tests/bot-eval.test.js` | pendiente |  |  |
 | `tests/bot.test.js` | pendiente |  |  |
@@ -1425,7 +1428,7 @@ no leyendo el HTML: la mitad los crea el JavaScript.
 | home.html | `id:lndSecGo` | Empezar | no | **pendiente** |
 | home.html | `id:btnPlay` | Empezar | sí | t-buttons |
 | home.html | `id:lndTry` | Probar con un ejemplo | sí | t-home |
-| home.html | `id:lndMascot` | 01 11 ×× −− ~~ !! zzZ ♪♫♪ τ = R·C 9.00 1 | sí | t-buttons |
+| home.html | `id:lndMascot` | 01 11 ×× −− ~~ !! zzZ ♪♫♪ V = I·R 9.00 1 | sí | t-buttons |
 | home.html | `id:lndTab-traductor` | Traductor | sí | t-buttons |
 | home.html | `id:lndTab-digital` | Digital | sí | t-buttons |
 | home.html | `id:lndTab-simulador` | Simulador | sí | t-buttons |
@@ -2267,6 +2270,9 @@ no leyendo el HTML: la mitad los crea el JavaScript.
 | circuitos.html | `id:qpD` | 5/3 | no | **pendiente** |
 | circuitos.html | `id:qpZL` | 50 | no | **pendiente** |
 | circuitos.html | `id:qpGo` | Calcular los parámetros | no | t-circuitos |
+| circuitos.html | `id:lapNum` | 1 | no | **pendiente** |
+| circuitos.html | `id:lapDen` | 1e-3, 1 | no | **pendiente** |
+| circuitos.html | `id:lapGo` | Polos, ceros y estabilidad | no | t-circuitos |
 | circuitos.html | `id:btnThevClose` | ✕ | no | **pendiente** |
 | circuitos.html | `data:data-node=1` | N1 120 V ∠ 0° | sí | t-circuitos |
 | circuitos.html | `data:data-node=2` | N2 58.53 V ∠ 60.81° | sí | diag-nodo2 |
@@ -4314,6 +4320,18 @@ Cada fila es una cadena que se ve; las columnas dicen qué le falta.
 | circuitos.html | Simétrica | sí | sí | sí | sí |
 | circuitos.html | no | sí | sí | **no** | sí |
 | circuitos.html | Zin con la carga | sí | sí | sí | sí |
+| circuitos.html | Polos y ceros | sí | sí | sí | sí |
+| circuitos.html | Coeficientes de mayor a menor grado, como en MATLAB: 1, 3, 2 es s² + 3s + 2. Se dice dónde caen los polos, si el sistema es estable y cuánto vale H(jω) a la frecuencia del análisis. | sí | sí | sí | sí |
+| circuitos.html | N(s) | **no** | **no** | — | sí |
+| circuitos.html | D(s) | **no** | **no** | — | sí |
+| circuitos.html | Polos, ceros y estabilidad | sí | sí | sí | sí |
+| circuitos.html | Polos | sí | sí | sí | sí |
+| circuitos.html | −1 k | **no** | **no** | — | sí |
+| circuitos.html | Ceros | sí | sí | sí | sí |
+| circuitos.html | Estable | sí | sí | sí | sí |
+| circuitos.html | sí · margen 1 k | **no** | **no** | — | sí |
+| circuitos.html | H(jω) a 60 Hz | **no** | **no** | — | sí |
+| circuitos.html | 875.6 − j330.1 m | **no** | **no** | — | sí |
 | circuitos.html | Componente | sí | sí | sí | sí |
 | circuitos.html | Selecciona una pieza para ver su tensión, su corriente, su impedancia y su potencia. | sí | sí | sí | sí |
 | circuitos.html | Thévenin | sí | sí | sí | sí |

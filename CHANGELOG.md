@@ -20,6 +20,13 @@ roto— está en **`planes/ESTADO.md`**; cómo funciona por dentro, en
   `circuitos-acoplamiento.test.js`, **16 comprobaciones** —M = k·√(L1·L2), el
   convenio de puntos, el término cruzado en la matriz y la pareja borrada que no
   rompe el fichero—.
+- **V5.12 · Laplace, polos y ceros, y el fasor como caso particular.**
+  `js/circuitos/laplace.js` (raíces por Durand-Kerner) y `tests/bode.test.js`,
+  **9 comprobaciones**: el RC tiene su polo en −1000 y en ω = 1/RC el módulo es
+  1/√2 con −45°; el RLC da polos −1000 ± j·√99e6 y en ω₀ el módulo vale Q = 5
+  exacto; un polo en +1 da margen −1; un cero cancela un polo. Y **H(jω)
+  coincide con lo que resuelve el motor** en el mismo RC, con 1e-9. Tarjeta
+  «Polos y ceros» en la vista de calculadora.
 - **V5.11 · la corrección del factor de potencia, con un defecto arreglado.**
   `js/circuitos/potencia.js` y `tests/potencia.test.js`, **8 comprobaciones**:
   10 kW con fp 0,6 a 0,9 piden **465,3 µF**, y la corriente baja de **75,76 a

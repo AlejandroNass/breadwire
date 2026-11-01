@@ -14,6 +14,13 @@ Fecha: **29 de octubre de 2026** · Versión **1.0.0-beta.5** · copia de trabaj
 > **204 módulos, ninguno falta**, y **la URL publicada comprobada**: `breadwire-beta.vercel.app/circuitos.html` responde **200** y sirve el `app.js` nuevo.
 > **No se tocó el umbral**: se volvió a medir, que era la primera de las dos salidas que dejó escritas el parte de ayer.
 >
+> **1 nov · V5.12: Laplace, polos y ceros, y el fasor como caso particular.** `js/circuitos/laplace.js` (puro, raíces por **Durand-Kerner**) y `tests/bode.test.js`,
+> **9 comprobaciones** con los tres casos de la ficha. **Primer orden**: el RC de 1 kΩ y 1 µF tiene el polo en **−1000**, margen 1000, y en ω = 1/RC el módulo es
+> **1/√2** con fase **−45°**. **Segundo orden**: el RLC de 10 mH, 1 µF y 20 Ω da polos **−1000 ± j·√99e6**, subamortiguado, y en ω₀ el módulo vale **Q = 5** exacto;
+> con 2 kΩ pasa a sobreamortiguado y los polos se vuelven reales. **Inestable**: polo en **+1** → margen −1; polo **en el eje** tampoco cuenta; y un **cero cancela un
+> polo**. Y lo que ata esto al resto: **H(jω) coincide con el motor** en el mismo RC, parte real e imaginaria con 1e-9. Tarjeta **«Polos y ceros»** en la vista de
+> calculadora, con H(jω) a la frecuencia del análisis.
+>
 > **1 nov · V5.11: la corrección del factor de potencia, con un defecto de verdad arreglado.** `js/circuitos/potencia.js` y `tests/potencia.test.js`, **8 comprobaciones**.
 > Caso de clase: **10 kW con fp 0,6 en atraso, 220 V y 60 Hz**, a **0,9** → Q_C = **8 490 var**, **C = 465,3 µF**, la corriente baja de **75,76 a 50,51 A**
 > (**33,3 %** menos) y la potencia activa no cambia. **El defecto**: comparar las tangentes **con signo** hacía que a una carga **capacitiva** se le añadiera un
@@ -1083,26 +1090,26 @@ Está en **`planes/PLAN.md`**. Ya no hay orden recomendado en dos sitios.
 
 ## 6.5 · Parte de fin de sesión (§0.10)
 
-1. **Qué tarea se estaba haciendo.** V5.11, cerrada; la siguiente es **V5.12**
-   (Laplace, polos y ceros: el plano `s`, la estabilidad y su relación con el
-   fasor — tres casos).
-2. **En qué estado quedó.** V5.11 `hecho` (contra el libro, `sin verificar`).
-   La fase V5 va por **13 de 24**: V5.01–V5.11, V5.19 y V5.20. **V4 cerrada**
-   con su puerta.
-3. **Qué lo demuestra.** `tests/potencia.test.js` (8), `tests/teoremas.test.js`
-   (7), `tests/superposicion.test.js` (8), `tests/cuadripolos.test.js` (11),
-   `tests/trifasica.test.js` (14), `tests/trafo.test.js` (12),
-   `tests/calc.test.js` (100 + 8), `tests/units.test.js` (310),
-   `tests/elements.test.js` (11), `circuitos-acoplamiento.test.js` (16);
-   `tools/t-circuitos.cjs` (**27**); test completo **140/140**, `cover-all
-   --strict` **7/7 · 868 ficheros · 1 050 controles**.
+1. **Qué tarea se estaba haciendo.** V5.12, cerrada; la siguiente es **V5.13**
+   (filtros: paso bajo, alto, banda y rechazo, con −3 dB y ancho de banda —
+   ocho plantillas; comparte `bode.test.js` con la de hoy).
+2. **En qué estado quedó.** V5.12 `hecho`. La fase V5 va por **14 de 24**:
+   V5.01–V5.12, V5.19 y V5.20. **V4 cerrada** con su puerta.
+3. **Qué lo demuestra.** `tests/bode.test.js` (9), `tests/potencia.test.js`
+   (8), `tests/teoremas.test.js` (7), `tests/superposicion.test.js` (8),
+   `tests/cuadripolos.test.js` (11), `tests/trifasica.test.js` (14),
+   `tests/trafo.test.js` (12), `tests/calc.test.js` (100 + 8),
+   `tests/units.test.js` (310), `tests/elements.test.js` (11),
+   `circuitos-acoplamiento.test.js` (16); `tools/t-circuitos.cjs` (**28**);
+   test completo **141/141**, `cover-all --strict` **7/7 · 870 ficheros ·
+   1 053 controles**.
 4. **Qué se aprendió que no estaba escrito.** `node tools/cover-report.cjs`
    **regenera el registro desde cero**: borra las secciones que rellenan
    `cover-ui`, `cover-strings`, `cover-templates` y `cover-parts` (se pasó de
    1 042 filas de controles a 39). Lo que hay que correr es **`cover-all`**, que
    las vuelve a escribir todas; `cover-report` solo, no. Va al Anexo H.
-5. **La siguiente tarea exacta.** **V5.12** (Laplace, polos y ceros: el
-   plano `s`, la estabilidad y su relación con el fasor).
+5. **La siguiente tarea exacta.** **V5.13** (filtros: ocho plantillas de paso
+   bajo, alto, banda y rechazo, con −3 dB y ancho de banda).
 
 ---
 

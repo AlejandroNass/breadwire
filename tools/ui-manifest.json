@@ -566,7 +566,7 @@
       "clave": "id:lndMascot",
       "tipo": "control",
       "etiqueta": "button",
-      "texto": "01 11 ×× −− ~~ !! zzZ ♪♫♪ V = I·R 9.00 1",
+      "texto": "01 11 ×× −− ~~ !! zzZ ♪♫♪ P = V·I 9.00 1",
       "sonda": "t-buttons",
       "espera": "",
       "estado": "cubierto"
@@ -8977,6 +8977,36 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Calcular los parámetros",
+      "sonda": "t-circuitos",
+      "espera": "",
+      "estado": "cubierto"
+    },
+    {
+      "pagina": "circuitos.html",
+      "clave": "id:lapNum",
+      "tipo": "control",
+      "etiqueta": "input",
+      "texto": "1",
+      "sonda": "",
+      "espera": "",
+      "estado": "pendiente"
+    },
+    {
+      "pagina": "circuitos.html",
+      "clave": "id:lapDen",
+      "tipo": "control",
+      "etiqueta": "input",
+      "texto": "1e-3, 1",
+      "sonda": "",
+      "espera": "",
+      "estado": "pendiente"
+    },
+    {
+      "pagina": "circuitos.html",
+      "clave": "id:lapGo",
+      "tipo": "control",
+      "etiqueta": "button",
+      "texto": "Polos, ceros y estabilidad",
       "sonda": "t-circuitos",
       "espera": "",
       "estado": "cubierto"

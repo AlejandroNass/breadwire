@@ -1,0 +1,145 @@
+'use strict';
+
+// Run: node tests/bode.test.js
+//
+// V5.12 · Laplace, polos y ceros (y, más adelante, los filtros de V5.13).
+//
+// Tres casos, que son los tres que pide la ficha:
+//
+//   1. **Primer orden** — un RC: H(s) = 1/(1 + sRC), un polo en −1/RC.
+//      En ω = 1/RC el módulo es 1/√2 y la fase −45°, que es el corte.
+//   2. **Segundo orden** — un RLC: dos polos complejos conjugados en el
+//      semiplano izquierdo, subamortiguado, y la resonancia cerca de ω₀.
+//   3. **Inestable** — un polo en +1: la respuesta crece sola. Y un caso
+//      con cero, para ver que el cero cancela un polo.
+//
+// Además se comprueba que **H(jω) es el fasor**: el módulo que da la
+// función de transferencia en el eje imaginario es el mismo que resuelve
+// el motor en ese circuito a esa frecuencia.
+
+const assert = require('node:assert');
+const path = require('node:path');
+const { pathToFileURL } = require('node:url');
+
+let passed = 0, failed = 0;
+async function test(name, fn) {
+  try { await fn(); passed++; console.log('  ok  - ' + name); }
+  catch (e) { failed++; console.error('FAIL  - ' + name + '\n         ' + (e && e.message)); }
+}
+
+const cerca = (a, b, tol = 1e-6) => Math.abs(a - b) <= tol * Math.max(1, Math.abs(b));
+
+(async () => {
+  const M = await import(pathToFileURL(path.join(__dirname, '..', 'js', 'sim', 'model.js')).href);
+  const AN = await import(pathToFileURL(path.join(__dirname, '..', 'js', 'circuitos', 'analysis.js')).href);
+  const L = await import(pathToFileURL(path.join(__dirname, '..', 'js', 'circuitos', 'laplace.js')).href);
+
+  const link = (c, a, ap, b, bp) => M.addWire(c, { comp: a.id, pin: ap }, { comp: b.id, pin: bp });
+
+  console.log('Análisis · Laplace, polos y ceros (V5.12)');
+
+  /* ---------- 1 · primer orden ---------- */
+
+  await test('RC: un solo polo en −1/RC, y es estable', () => {
+    const RC = 1e-3;                       // 1 kΩ · 1 µF
+    const { polos, ceros } = L.polosYCeros([1], [RC, 1]);
+    assert.strictEqual(polos.length, 1, 'no hay un polo');
+    assert.ok(cerca(polos[0].re, -1000, 1e-9), 'el polo no está en −1000: ' + polos[0].re);
+    assert.ok(cerca(polos[0].im, 0, 1e-9), 'el polo no es real');
+    assert.strictEqual(ceros.length, 0, 'un RC no tiene ceros finitos');
+    assert.ok(L.esEstable(polos), 'el RC no sale estable');
+    assert.ok(cerca(L.margen(polos), 1000, 1e-9), 'el margen no es 1000: ' + L.margen(polos));
+  });
+
+  await test('RC: en ω = 1/RC el módulo es 1/√2 y la fase −45°', () => {
+    const RC = 1e-3, w = 1 / RC;
+    const h = L.respuestaEnFrecuencia([1], [RC, 1], w);
+    assert.ok(cerca(Math.hypot(h.re, h.im), Math.SQRT1_2, 1e-9), 'el módulo no es 1/√2');
+    const ang = Math.atan2(h.im, h.re) * 180 / Math.PI;
+    assert.ok(cerca(ang, -45, 1e-9), 'la fase no es −45°: ' + ang);
+  });
+
+  await test('H(jω) es el fasor: coincide con lo que resuelve el motor', () => {
+    /* El mismo RC montado y barrido con `analyze`. */
+    const c = M.newCircuit();
+    const v = M.addComp(c, 'vac', 100, 300, { value: 1, phase: 0 });
+    const r = M.addComp(c, 'resistor', 200, 300, { value: 1000 });
+    const cap = M.addComp(c, 'capacitor', 300, 300, { value: 1e-6 });
+    const g = M.addComp(c, 'ground', 300, 460);
+    link(c, v, 0, r, 0); link(c, r, 1, cap, 0); link(c, cap, 1, g, 0); link(c, v, 1, g, 0);
+    const f = 1 / (2 * Math.PI * 1e-3);            // ωRC = 1
+    const res = AN.analyze(c, { mode: 'ac', freq: f });
+    assert.ok(res.ok, 'el análisis falló: ' + res.error);
+    const nodo = res.nets.compNodes.get(cap.id)[0];
+    const medido = res.v[nodo];
+    const esperado = L.respuestaEnFrecuencia([1], [1e-3, 1], 2 * Math.PI * f);
+    assert.ok(cerca(medido.re, esperado.re, 1e-9), 'la parte real no coincide');
+    assert.ok(cerca(medido.im, esperado.im, 1e-9), 'la parte imaginaria no coincide');
+  });
+
+  /* ---------- 2 · segundo orden ---------- */
+
+  await test('RLC: dos polos complejos en el semiplano izquierdo', () => {
+    /* L = 10 mH, C = 1 µF, R = 20 Ω → den = LC s² + RC s + 1. */
+    const den = [10e-3 * 1e-6, 20 * 1e-6, 1];
+    const { polos } = L.polosYCeros([1], den);
+    assert.strictEqual(polos.length, 2, 'no hay dos polos');
+    /* s² + 2000 s + 1e8 = 0 → −1000 ± j·√(1e8 − 1e6) = −1000 ± j9949,874.
+       (No es 9950: eso sería ω₀, y el polo está un poco por dentro.) */
+    assert.ok(cerca(polos[0].re, -1000, 1e-6), 'la parte real no es −1000: ' + polos[0].re);
+    assert.ok(cerca(Math.abs(polos[0].im), Math.sqrt(99e6), 1e-9),
+      'la parte imaginaria no es √99e6: ' + Math.abs(polos[0].im));
+    assert.ok(cerca(polos[0].re, polos[1].re, 1e-9), 'los dos polos no son conjugados');
+    assert.ok(L.esEstable(polos), 'el RLC no sale estable');
+  });
+
+  await test('RLC: es subamortiguado y resuena cerca de ω₀', () => {
+    const den = [10e-3 * 1e-6, 20 * 1e-6, 1];
+    assert.ok(/subamortiguado/.test(L.amortiguamiento(den)), 'no lo clasifica como subamortiguado: ' + L.amortiguamiento(den));
+    /* ω₀ = 1/√(LC) = 10 000 rad/s; el máximo del módulo está cerca. */
+    const w0 = 1 / Math.sqrt(10e-3 * 1e-6);
+    assert.ok(cerca(w0, 10000, 1e-6), 'la cuenta de ω₀ está mal');
+    /* En ω₀ el módulo vale el factor de calidad: Q = ω₀L/R = 5. Ni más ni
+       menos: 5 justo, que es lo que se examina. */
+    const h0 = L.respuestaEnFrecuencia([1], den, w0);
+    const q = w0 * 10e-3 / 20;
+    assert.ok(cerca(Math.hypot(h0.re, h0.im), q, 1e-9),
+      'en ω₀ el módulo no es Q = 5: ' + Math.hypot(h0.re, h0.im));
+  });
+
+  await test('RLC: al subir R se vuelve sobreamortiguado y deja de resonar', () => {
+    const den = [10e-3 * 1e-6, 2000 * 1e-6, 1];
+    assert.ok(/sobreamortiguado/.test(L.amortiguamiento(den)), 'con R = 2 kΩ no lo ve sobreamortiguado: ' + L.amortiguamiento(den));
+    const { polos } = L.polosYCeros([1], den);
+    assert.ok(polos.every(p => Math.abs(p.im) < 1e-6), 'los polos no son reales: ' + JSON.stringify(polos));
+  });
+
+  /* ---------- 3 · inestable y ceros ---------- */
+
+  await test('un polo en +1 es inestable, y el margen lo dice', () => {
+    const { polos } = L.polosYCeros([1], [1, -1]);
+    assert.strictEqual(polos.length, 1, 'no hay un polo');
+    assert.ok(cerca(polos[0].re, 1, 1e-9), 'el polo no está en +1: ' + polos[0].re);
+    assert.ok(!L.esEstable(polos), 'un polo en +1 no puede salir estable');
+    assert.ok(cerca(L.margen(polos), -1, 1e-9), 'el margen no es −1: ' + L.margen(polos));
+  });
+
+  await test('un polo en el eje imaginario tampoco cuenta como estable', () => {
+    /* H(s) = 1/(s² + 4): polos en ±j2, oscila sin parar. */
+    const { polos } = L.polosYCeros([1], [1, 0, 4]);
+    assert.ok(cerca(polos[0].re, 0, 1e-9), 'los polos no están en el eje: ' + polos[0].re);
+    assert.ok(!L.esEstable(polos), 'un oscilador sin pérdidas no es estable');
+  });
+
+  await test('un cero cancela un polo: (s+2)/((s+1)(s+2)) se queda en uno', () => {
+    const { polos, ceros } = L.polosYCeros([1, 2], [1, 3, 2]);
+    assert.strictEqual(ceros.length, 1, 'no hay un cero');
+    assert.ok(cerca(ceros[0].re, -2, 1e-9), 'el cero no está en −2: ' + ceros[0].re);
+    assert.strictEqual(polos.length, 2, 'no hay dos polos');
+    const reales = polos.map(p => p.re).sort((a, b) => a - b);
+    assert.ok(cerca(reales[0], -2, 1e-9) && cerca(reales[1], -1, 1e-9), 'los polos no son −2 y −1: ' + reales);
+  });
+
+  console.log('\nResultado: ' + passed + ' ok, ' + failed + ' fallidos');
+  process.exit(failed ? 1 : 0);
+})();

@@ -92,6 +92,15 @@ const estado = page => page.evaluate(() => {
   check('el cuadripolo da Z, Y, h, si es recíproca y su Zin con carga',
     /31/.test(qp) && /Rec/.test(qp) && /Zin/.test(qp), qp.replace(/\s+/g, ' ').slice(0, 100));
 
+  /* ============ 2 quater · Polos y ceros (V5.12) ============ */
+  /* El RC que viene por defecto (1e-3, 1) tiene un polo en −1000 y es
+     estable; a 60 Hz, H(jω) ≈ 1. */
+  await page.click('#lapGo').catch(() => {});
+  await esperar(page, 400);
+  const lap = await page.evaluate(() => (document.getElementById('lapOut') || {}).textContent || '');
+  check('los polos y ceros se calculan y dicen si es estable',
+    /-1|−1/.test(lap) && /Estable|Stable/i.test(lap), lap.replace(/\s+/g, ' ').slice(0, 100));
+
   await page.click('[data-view="sch"]');
   await esperar(page, 500);
 
