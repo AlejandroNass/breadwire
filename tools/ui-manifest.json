@@ -8743,6 +8743,16 @@
     },
     {
       "pagina": "circuitos.html",
+      "clave": "id:bodeCur",
+      "tipo": "control",
+      "etiqueta": "input",
+      "texto": "500",
+      "sonda": "",
+      "espera": "",
+      "estado": "pendiente"
+    },
+    {
+      "pagina": "circuitos.html",
       "clave": "id:calcIn",
       "tipo": "control",
       "etiqueta": "input",

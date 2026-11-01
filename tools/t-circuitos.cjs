@@ -89,6 +89,18 @@ const estado = page => page.evaluate(() => {
   e = await estado(page);
   check('la vista de Bode dibuja magnitud y fase', e.bodeMag > 0 && e.bodePh > 0, { mag: e.bodeMag, ph: e.bodePh });
 
+  /* V5.17: el cursor del Bode lee en cualquier frecuencia, y se mueve. */
+  const curAntes = await page.evaluate(() => (document.getElementById('bodeCurRead') || {}).textContent || '');
+  await page.evaluate(() => {
+    const el = document.getElementById('bodeCur');
+    if (el) { el.value = '820'; el.dispatchEvent(new Event('input', { bubbles: true })); }
+  });
+  await esperar(page, 400);
+  const curDespues = await page.evaluate(() => (document.getElementById('bodeCurRead') || {}).textContent || '');
+  check('el cursor del Bode da frecuencia, dB y fase, y se mueve',
+    /dB/.test(curDespues) && /°/.test(curDespues) && curAntes !== curDespues,
+    { antes: curAntes.replace(/\s+/g, ' ').slice(0, 60), despues: curDespues.replace(/\s+/g, ' ').slice(0, 60) });
+
   await page.click('[data-view="calc"]');
   await esperar(page, 400);
   await page.fill('#calcIn', '10+3j');

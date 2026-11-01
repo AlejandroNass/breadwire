@@ -782,6 +782,39 @@ export function sweep(circuit, opts = {}) {
   return { ok: true, f, mag, db, phase, ref: src.ref, refKind: src.type };
 }
 
+/* V5.17 · lo que vale H en una frecuencia cualquiera, interpolando en log(f)
+   entre los dos puntos del barrido que la rodean. Es lo que necesita un
+   cursor: poder leer en cualquier sitio, no sólo donde se muestreó. */
+export function lecturaEn(res, f) {
+  if (!res || !res.ok || !res.f || !res.f.length) return null;
+  const xs = res.f;
+  const F = Number(f);
+  if (!(F > 0)) return null;
+  const fin = (k) => ({ f: xs[k], db: res.db[k], phase: res.phase[k], mag: res.mag[k], exacto: true });
+  if (F <= xs[0]) return { ...fin(0), f: F };
+  if (F >= xs[xs.length - 1]) return { ...fin(xs.length - 1), f: F };
+  let lo = 0, hi = xs.length - 1;
+  while (hi - lo > 1) {
+    const mid = (lo + hi) >> 1;
+    if (xs[mid] <= F) lo = mid; else hi = mid;
+  }
+  const l0 = Math.log10(xs[lo]), l1 = Math.log10(xs[hi]);
+  const lf = Math.log10(F);
+  /* Si cae JUSTO encima de un punto del barrido, se devuelve ese punto tal
+     cual: el cursor tiene que poder decir «esto es un dato», no una
+     interpolación que casualmente coincide. */
+  if (Math.abs(lf - l0) < 1e-12) return fin(lo);
+  if (Math.abs(lf - l1) < 1e-12) return fin(hi);
+  const t = (lf - l0) / (l1 - l0);
+  return {
+    f: F,
+    db: res.db[lo] + t * (res.db[hi] - res.db[lo]),
+    phase: res.phase[lo] + t * (res.phase[hi] - res.phase[lo]),
+    mag: res.mag[lo] + t * (res.mag[hi] - res.mag[lo]),
+    exacto: false
+  };
+}
+
 /* Frecuencias de corte: donde |H| cae 3 dB por debajo de su máximo
    (interpolando en escala logarítmica). */
 export function cutoffs(res) {

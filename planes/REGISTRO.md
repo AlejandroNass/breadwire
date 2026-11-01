@@ -11,7 +11,7 @@ Generado el 2026-11-01.
 | Inventario | Unidades | Implementado por |
 | --- | --- | --- |
 | I-1 Ficheros | 876 | `cover-report` + `cover-files` |
-| I-2 Controles | 325 | `cover-ui` (hoy: sólo HTML) |
+| I-2 Controles | 326 | `cover-ui` (hoy: sólo HTML) |
 | I-3 Piezas | 129 | `cover-parts` |
 | I-4 Plantillas | 4 | `cover-report` |
 | I-5 Suites | 145 | `cover-report` |
@@ -1437,7 +1437,7 @@ no leyendo el HTML: la mitad los crea el JavaScript.
 | home.html | `id:lndSecGo` | Empezar | no | **pendiente** |
 | home.html | `id:btnPlay` | Empezar | sí | t-buttons |
 | home.html | `id:lndTry` | Probar con un ejemplo | sí | t-home |
-| home.html | `id:lndMascot` | 01 11 ×× −− ~~ !! zzZ ♪♫♪ V = I·R 9.00 1 | sí | t-buttons |
+| home.html | `id:lndMascot` | 01 11 ×× −− ~~ !! zzZ ♪♫♪ Q = C·V 9.00 1 | sí | t-buttons |
 | home.html | `id:lndTab-traductor` | Traductor | sí | t-buttons |
 | home.html | `id:lndTab-digital` | Digital | sí | t-buttons |
 | home.html | `id:lndTab-simulador` | Simulador | sí | t-buttons |
@@ -2255,6 +2255,7 @@ no leyendo el HTML: la mitad los crea el JavaScript.
 | circuitos.html | `id:bodeOut` | Qué se mide a la salida | no | **pendiente** |
 | circuitos.html | `id:bodeFrom` | 1 | no | **pendiente** |
 | circuitos.html | `id:bodeTo` | 1M | no | **pendiente** |
+| circuitos.html | `id:bodeCur` | 500 | no | **pendiente** |
 | circuitos.html | `id:calcIn` | Expresión | no | t-circuitos |
 | circuitos.html | `id:calcGo` | = | no | t-circuitos |
 | circuitos.html | `data:data-ins=∠` | ∠ | no | **pendiente** |
@@ -2491,7 +2492,7 @@ Cada fila es una cadena que se ve; las columnas dicen qué le falta.
 | home.html | Diseña, simula y monta circuitos en el navegador. | sí | sí | sí | sí |
 | home.html | Cuatro entornos en una sola web para el esquema, la lógica digital, la simulación y el análisis en alterna. | sí | sí | sí | sí |
 | home.html | Probar con un ejemplo | sí | sí | sí | sí |
-| home.html | Z = R + jX | sí | sí | **no** | sí |
+| home.html | Q = C·V | **no** | **no** | — | sí |
 | home.html | AI | **no** | **no** | — | sí |
 | home.html | Traductor | sí | sí | sí | sí |
 | home.html | Digital | sí | sí | **no** | sí |
@@ -4292,6 +4293,7 @@ Cada fila es una cadena que se ve; las columnas dicen qué le falta.
 | circuitos.html | Salida | sí | sí | sí | sí |
 | circuitos.html | Desde (Hz) | sí | sí | sí | sí |
 | circuitos.html | Hasta (Hz) | sí | sí | sí | sí |
+| circuitos.html | Cursor (Hz) | sí | sí | **no** | sí |
 | circuitos.html | H(f) = salida / fuente de alterna. Las frecuencias de corte son donde \|H\| cae 3 dB. | sí | sí | sí | sí |
 | circuitos.html | \|H\| (dB) | **no** | **no** | — | sí |
 | circuitos.html | Fase (°) | sí | sí | sí | sí |
@@ -4437,6 +4439,7 @@ Cada fila es una cadena que se ve; las columnas dicen qué le falta.
 | circuitos.html | Tensión y corriente en el tiempo | sí | sí | sí | sí |
 | circuitos.html | Diagrama de Bode | sí | sí | sí | sí |
 | circuitos.html | Qué se mide a la salida | sí | sí | sí | sí |
+| circuitos.html | Frecuencia del cursor | **no** | **no** | — | sí |
 | circuitos.html | Magnitud en decibelios | sí | sí | sí | sí |
 | circuitos.html | Fase en grados | sí | sí | sí | sí |
 | circuitos.html | Expresión | sí | sí | sí | sí |

@@ -14,6 +14,12 @@ Fecha: **29 de octubre de 2026** · Versión **1.0.0-beta.5** · copia de trabaj
 > **204 módulos, ninguno falta**, y **la URL publicada comprobada**: `breadwire-beta.vercel.app/circuitos.html` responde **200** y sirve el `app.js` nuevo.
 > **No se tocó el umbral**: se volvió a medir, que era la primera de las dos salidas que dejó escritas el parte de ayer.
 >
+> **1 nov · V5.17: el Bode completo, con cursor que lee en cualquier frecuencia.** `analysis.js` gana `lecturaEn(res, f)`, que interpola en **log(f)** entre los dos
+> puntos que rodean a `f` y devuelve dB, fase y módulo; marca `exacto` cuando cae justo encima de un punto muestreado. `tests/bode.test.js` sube a **17**: lee
+> exacto donde se muestreó, interpola la media en la media geométrica, **no se sale por los extremos** y **en el corte lee 3,01 dB por debajo del máximo**. En la
+> vista, un **deslizador de cursor** mueve una vertical punteada por los dos gráficos y escribe frecuencia, dB y fase; mover el cursor **no vuelve a barrer** —usa el
+> último barrido guardado, que 260 resoluciones por píxel no hay quien las pague—. `t-circuitos` sube a **33**.
+>
 > **1 nov · V5.16: el diagrama fasorial, con la geometría aparte y probada con números.** `js/circuitos/fasores.js` (puro) y `tests/fasores.test.js`, **8 comprobaciones**:
 > la escala es un **número redondo de la escalera 1-2-5** —y nunca se queda corta ni se pasa de una década—, el fasor más largo cabe en el radio útil, el eje
 > imaginario va **hacia arriba** como en la pizarra, los ángulos salen en grados de −180 a 180, la etiqueta se lee («10 V ∠ 0°») y el arco de ángulo no existe a 0°
@@ -1120,26 +1126,26 @@ Está en **`planes/PLAN.md`**. Ya no hay orden recomendado en dos sitios.
 
 ## 6.5 · Parte de fin de sesión (§0.10)
 
-1. **Qué tarea se estaba haciendo.** V5.16, cerrada; la siguiente es **V5.17**
-   (Bode completo: magnitud en dB y **fase**, con cursores y −3 dB).
-2. **En qué estado quedó.** V5.16 `hecho`. La fase V5 va por **18 de 24**:
-   V5.01–V5.16, V5.19 y V5.20. **V4 cerrada** con su puerta.
-3. **Qué lo demuestra.** `tests/fasores.test.js` (8), `tests/explain.test.js`
-   (9), `tests/circuitos-libro.test.js` (**60/60**), `tests/bode.test.js` (14),
-   `tests/potencia.test.js` (8), `tests/teoremas.test.js` (7),
+1. **Qué tarea se estaba haciendo.** V5.17, cerrada; la siguiente es **V5.18**
+   (instrumentos: voltímetro, amperímetro y vatímetro con su error por carga).
+2. **En qué estado quedó.** V5.17 `hecho`. La fase V5 va por **19 de 24**:
+   V5.01–V5.17, V5.19 y V5.20. **V4 cerrada** con su puerta.
+3. **Qué lo demuestra.** `tests/bode.test.js` (**17**), `tests/fasores.test.js`
+   (8), `tests/explain.test.js` (9), `tests/circuitos-libro.test.js`
+   (**60/60**), `tests/potencia.test.js` (8), `tests/teoremas.test.js` (7),
    `tests/superposicion.test.js` (8), `tests/cuadripolos.test.js` (11),
    `tests/trifasica.test.js` (14), `tests/trafo.test.js` (12),
    `tests/calc.test.js` (100 + 8), `tests/units.test.js` (310),
    `tests/elements.test.js` (11), `circuitos-acoplamiento.test.js` (16);
-   `tools/t-circuitos.cjs` (**32**); test completo **144/144**, `cover-all
-   --strict` **7/7 · 876 ficheros · 1 055 controles**.
+   `tools/t-circuitos.cjs` (**33**); test completo **144/144**, `cover-all
+   --strict` **7/7 · 876 ficheros · 1 056 controles**.
 4. **Qué se aprendió que no estaba escrito.** `node tools/cover-report.cjs`
    **regenera el registro desde cero**: borra las secciones que rellenan
    `cover-ui`, `cover-strings`, `cover-templates` y `cover-parts` (se pasó de
    1 042 filas de controles a 39). Lo que hay que correr es **`cover-all`**, que
    las vuelve a escribir todas; `cover-report` solo, no. Va al Anexo H.
-5. **La siguiente tarea exacta.** **V5.17** (Bode completo: magnitud en dB y
-   fase, con cursores y −3 dB).
+5. **La siguiente tarea exacta.** **V5.18** (instrumentos: voltímetro,
+   amperímetro y vatímetro, con su error por carga).
 
 ---
 

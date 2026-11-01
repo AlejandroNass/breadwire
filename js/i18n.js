@@ -2731,6 +2731,8 @@ export const DICT = {
     'Matriz A·x = b': 'Matrix A·x = b',
     'Solución': 'Solution',
     'Balance': 'Balance',
+    'Cursor (Hz)': 'Cursor (Hz)',
+    'Cursor': 'Cursor',
     'Fuente de tensión alterna': 'AC voltage source',
     'Fuente de corriente alterna': 'AC current source',
     'Coloca piezas en la hoja para empezar.': 'Place parts on the sheet to start.',

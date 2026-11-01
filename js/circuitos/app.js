@@ -18,7 +18,7 @@ import { newCircuit, addComp, removeComp, DEVICES } from '../sim/model.js';
 import { askConfirm } from '../ask.js';
 import { createSchematic, netColor } from '../sim/schematic.js';
 import { symbolMarkup } from '../sim/symbols.js';
-import { analyze, thevenin, theveninAcross, powerFactor, impedanceOf, sweep, cutoffs, ERRORS } from './analysis.js';
+import { analyze, thevenin, theveninAcross, powerFactor, impedanceOf, sweep, cutoffs, lecturaEn, ERRORS } from './analysis.js';
 import { C, abs, argDeg, neg, conj, clean, fmtPolar, fmtRect, si, num } from './complex.js';
 import { evaluate, elementZ, CalcError } from './calc.js';
 import { tensionesLinea, corrienteDeNeutro, potencias } from './trifasica.js';
@@ -727,12 +727,41 @@ function plot(svg, xs, ys, opts) {
     g += `<path class="ca-fc" d="M${X(fc).toFixed(1)} ${T}V${H - B}"/>`;
     if (opts.label) g += `<text class="ca-fc-t" x="${(X(fc) + 4).toFixed(1)}" y="${T + 11}">fc ${si(fc, 'Hz', 3)}</text>`;
   }
+  if (opts.cursor && opts.cursor >= xs[0] && opts.cursor <= xs[xs.length - 1]) {
+    g += `<path class="ca-cursor" d="M${X(opts.cursor).toFixed(1)} ${T}V${H - B}"/>`;
+  }
   if (opts.now && opts.now >= xs[0] && opts.now <= xs[xs.length - 1]) {
     g += `<path class="ca-fnow" d="M${X(opts.now).toFixed(1)} ${T}V${H - B}"/>`;
     if (opts.label) g += `<text class="ca-fnow-t" x="${(X(opts.now) + 4).toFixed(1)}" y="${H - B - 6}">f ${si(opts.now, 'Hz', 3)}</text>`;
   }
   svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
   svg.innerHTML = g;
+}
+
+/* V5.17 · el último barrido y su rango, para que el cursor pueda leer sin
+   volver a barrer: mover el cursor no puede costar 260 resoluciones. */
+let bodeUltimo = null;
+
+function frecuenciaDelCursor() {
+  if (!bodeUltimo) return 0;
+  const [a, b] = bodeUltimo.range;
+  const t = Number($('#bodeCur').value) / 1000;
+  return Math.pow(10, Math.log10(a) + t * (Math.log10(b) - Math.log10(a)));
+}
+
+function pintarCursor() {
+  if (!bodeUltimo) return;
+  const f = frecuenciaDelCursor();
+  const L = lecturaEn(bodeUltimo.res, f);
+  if (!L) return;
+  plot($('#bodeMag'), bodeUltimo.res.f, bodeUltimo.res.db,
+    { floor: bodeUltimo.top - 120, step: 20, marks: bodeUltimo.fcs, now: S.freq, label: true, cursor: f });
+  plot($('#bodePh'), bodeUltimo.res.f, bodeUltimo.res.phase,
+    { step: 45, cls: 'ph', marks: bodeUltimo.fcs, now: S.freq, cursor: f });
+  const host = $('#bodeCurRead');
+  if (host) {
+    host.innerHTML = `<span>${t('Cursor')}</span><b>${si(L.f, 'Hz', 4)} · ${num(L.db, 4)} dB · ${num(L.phase, 4)}°</b>`;
+  }
 }
 
 function renderBode() {
@@ -756,12 +785,14 @@ function renderBode() {
   const top = Math.max(...res.db);
   plot($('#bodeMag'), res.f, res.db, { floor: top - 120, step: 20, marks: fcs, now: S.freq, label: true });
   plot($('#bodePh'), res.f, res.phase, { step: 45, cls: 'ph', marks: fcs, now: S.freq });
+  bodeUltimo = { res, range, fcs, top };
   const k = res.db.indexOf(top);
-  $('#bodeRead').innerHTML = `
+  $('#bodeRead').innerHTML = `<div id="bodeCurRead"></div>` + `
     <div><span>${t('Máximo')}</span><b>${num(Math.abs(top) < 1e-3 ? 0 : top, 4)} dB · ${si(res.f[k], 'Hz', 4)}</b></div>
     <div><span>${t('Frecuencias de corte (−3 dB)')}</span><b>${fcs.length ? fcs.map(x => si(x, 'Hz', 4)).join(' · ') : '—'}</b></div>
     ${fcs.length === 2 ? `<div><span>${t('Ancho de banda')}</span><b>${si(fcs[1] - fcs[0], 'Hz', 4)}</b></div>` : ''}
     <div><span>${t('Referencia')}</span><b>${esc(res.ref)}</b></div>`;
+  pintarCursor();
 }
 
 /* ------------------------------------------------------------
@@ -1097,6 +1128,9 @@ function boot() {
   const qpGo = $('#qpGo');
   if (qpGo) qpGo.addEventListener('click', runCuadripolo);
   if (qpGo) runCuadripolo();
+  const cur = $('#bodeCur');
+  if (cur) cur.addEventListener('input', pintarCursor);
+
   $('#calcGo').addEventListener('click', runCalc);
   $('#calcIn').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); runCalc(); } });
   $('#calcChips').addEventListener('click', e => {

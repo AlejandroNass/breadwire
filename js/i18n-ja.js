@@ -2521,6 +2521,8 @@ export const JA = {
   'Matriz A·x = b': '行列 A·x = b',
   'Solución': '解',
   'Balance': '鉄応',
+  'Cursor (Hz)': 'カーソル (Hz)',
+  'Cursor': 'カーソル',
   'Fuente de tensión alterna': '交流電圧源',
   'Fuente de corriente alterna': '交流電流源',
   'Coloca piezas en la hoja para empezar.': 'シートに部品を置いて始めましょう。',

@@ -36,6 +36,20 @@ const cerca = (a, b, tol = 1e-6) => Math.abs(a - b) <= tol * Math.max(1, Math.ab
 
   const link = (c, a, ap, b, bp) => M.addWire(c, { comp: a.id, pin: ap }, { comp: b.id, pin: bp });
 
+  /* El mismo RC de la plantilla, montado de verdad, para poder barrerlo. */
+  function fakeCircuit() {
+    const c = M.newCircuit();
+    const v = M.addComp(c, 'vac', 0, 0, { value: 1, phase: 0 });
+    const r = M.addComp(c, 'resistor', 0, 100, { value: 1000 });
+    const cap = M.addComp(c, 'capacitor', 0, 200, { value: 1e-6 });
+    const g = M.addComp(c, 'ground', 0, 300);
+    link(c, v, 0, r, 0); link(c, r, 1, cap, 0); link(c, cap, 1, g, 0); link(c, v, 1, g, 0);
+    /* Se devuelve también el condensador: la salida del filtro es SU tensión,
+       no la del nodo de entrada (que vale 1 a todas las frecuencias y no
+       tiene corte). */
+    return { c, cap };
+  }
+
   console.log('Análisis · Laplace, polos y ceros (V5.12)');
 
   /* ---------- 1 · primer orden ---------- */
@@ -227,6 +241,48 @@ const cerca = (a, b, tol = 1e-6) => Math.abs(a - b) <= tol * Math.max(1, Math.ab
       const hf = L.respuestaEnFrecuencia(r.num, r.den, 2 * Math.PI * 1e7);
       assert.ok(Math.abs(Math.hypot(hf.re, hf.im) - 1) < 1e-3, id + ' no deja pasar en alta');
     }
+  });
+
+  /* ---------- 5 · el cursor del Bode (V5.17) ---------- */
+
+  await test('el cursor lee exacto donde se muestreó', () => {
+    const r = L.plantilla('pb-rc');
+    const { c, cap } = fakeCircuit();
+    const res = AN.sweep(c, { from: 1, to: 1e5, points: 51, out: { kind: 'comp', id: cap.id, what: 'v' } });
+    assert.ok(res.ok, 'el barrido no salió: ' + res.error);
+    const k = 17;
+    const lec = AN.lecturaEn(res, res.f[k]);
+    assert.ok(lec && lec.exacto, 'no lo marca como exacto');
+    assert.ok(cerca(lec.db, res.db[k], 1e-12), 'el dB no es el del punto');
+    assert.ok(cerca(lec.phase, res.phase[k], 1e-12), 'la fase no es la del punto');
+  });
+
+  await test('entre dos puntos interpola, y no se sale por los extremos', () => {
+    const r = L.plantilla('pb-rc');
+    const { c, cap } = fakeCircuit();
+    const res = AN.sweep(c, { from: 1, to: 1e5, points: 51, out: { kind: 'comp', id: cap.id, what: 'v' } });
+    const a = res.f[10], b = res.f[11];
+    const medio = Math.sqrt(a * b);            // media geométrica: en log, el punto medio
+    const lec = AN.lecturaEn(res, medio);
+    assert.ok(!lec.exacto, 'no debería ser exacto');
+    const esperado = (res.db[10] + res.db[11]) / 2;
+    assert.ok(cerca(lec.db, esperado, 1e-9), `el dB interpolado ${lec.db} no es la media ${esperado}`);
+    /* Fuera del rango devuelve el extremo, no un número inventado. */
+    const bajo = AN.lecturaEn(res, 1e-6);
+    assert.ok(cerca(bajo.db, res.db[0], 1e-12), 'por debajo no devuelve el primer punto');
+    const alto = AN.lecturaEn(res, 1e9);
+    assert.ok(cerca(alto.db, res.db[res.db.length - 1], 1e-12), 'por encima no devuelve el último');
+  });
+
+  await test('en el corte de −3 dB el cursor lee 3,01 dB por debajo del máximo', () => {
+    const r = L.plantilla('pb-rc');
+    const { c, cap } = fakeCircuit();
+    const res = AN.sweep(c, { from: 1, to: 1e5, points: 260, out: { kind: 'comp', id: cap.id, what: 'v' } });
+    const fcs = AN.cutoffs(res);
+    assert.strictEqual(fcs.length, 1, 'no hay un corte');
+    const lec = AN.lecturaEn(res, fcs[0]);
+    const top = Math.max(...res.db);
+    assert.ok(cerca(lec.db, top - 3.0103, 1e-2), `en el corte el cursor da ${lec.db} y debería dar ${top - 3.0103}`);
   });
 
   console.log('\nResultado: ' + passed + ' ok, ' + failed + ' fallidos');
