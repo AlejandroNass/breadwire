@@ -619,7 +619,7 @@ Generado el 2026-10-31.
 | `tests/rows.test.js` | código | pendiente |  |  |
 | `tests/scope.test.js` | código | pendiente |  |  |
 | `tests/servo.test.js` | código | pendiente |  |  |
-| `tests/sequential.test.js` | código | hecho | `sequential.test.js` | V3.03 · flancos, latches, registros y contadores; 20 ok |
+| `tests/sequential.test.js` | código | hecho | `sequential.test.js` | V3.03 · flancos, latches, registros y contadores; 21 ok |
 | `tests/share-url.test.js` | código | pendiente |  |  |
 | `tests/shopping.test.js` | código | pendiente |  |  |
 | `tests/sim-store.test.js` | código | pendiente |  |  |
@@ -962,7 +962,7 @@ Generado el 2026-10-31.
 | `tests/rows.test.js` | pendiente |  |  |
 | `tests/scope.test.js` | pendiente |  |  |
 | `tests/servo.test.js` | pendiente |  |  |
-| `tests/sequential.test.js` | hecho | `sequential.test.js` | V3.03 · 20 comprobaciones |
+| `tests/sequential.test.js` | hecho | `sequential.test.js` | V3.03 · 21 comprobaciones |
 | `tests/share-url.test.js` | pendiente |  |  |
 | `tests/shopping.test.js` | pendiente |  |  |
 | `tests/sim-store.test.js` | pendiente |  |  |

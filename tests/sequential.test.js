@@ -1036,6 +1036,102 @@ const CONTADORES = [
     assert.deepStrictEqual(fallos.slice(0, 5), [], fallos.slice(0, 5).join(' | '));
   });
 
+  await test('7492, 74293 y 74490: los contadores de rizado que faltaban', () => {
+    /* Los tres cuentan en el flanco de **bajada** y tienen dos etapas que
+       no comparten reloj, pero no cuentan lo mismo: el 7492 hace ÷2 y ÷6
+       (y su ÷6 **no es binario**: 0, 1, 2, 4, 5, 6), el 74293 hace ÷2 y
+       ÷8 binario, y el 74490 lleva dos décadas independientes con borrado
+       y puesta en 9 por mitad. */
+    const fallos = [];
+    const bajar = (def, s, vv, clk) => {
+      const v0 = Object.assign({}, vv, { [clk]: 1 });
+      def.update(v0, s, { tick: 1, prev: Object.assign({}, v0) });
+      const v1 = Object.assign({}, vv, { [clk]: 0 });
+      def.update(v1, s, { tick: 2, prev: Object.assign({}, v0) });
+      return v1;
+    };
+    const q = (def, s, vv, n) => {
+      const o = leer(def, vv, s); const p = porNombre(def, n);
+      return o[p] === undefined ? null : o[p];
+    };
+    const tres = (def, s, vv, nombres) => nombres.map(n => q(def, s, vv, n)).join('');
+
+    /* ---------- 7492: ÷2 y ÷6, con el ÷6 que no es binario ---------- */
+    {
+      const def = L['7492'];
+      const s = def.init();
+      const cka = porNombre(def, 'CKA'), ckb = porNombre(def, 'CKB');
+      let v = vector(def);
+      pon(def, v, 'R01', 0); pon(def, v, 'R02', 0);
+      const qa = [];
+      for (let i = 0; i < 4; i++) { v = bajar(def, s, v, cka); qa.push(q(def, s, v, 'QA')); }
+      /* Cuatro flancos desde 0: 1, 0, 1, 0. El primero ya conmuta. */
+      if (qa.join('') !== '1010') fallos.push(`7492: QA dio ${qa.join('')} y tocaba 1010 (÷2)`);
+      const sec = [];
+      for (let i = 0; i < 7; i++) { v = bajar(def, s, v, ckb); sec.push(tres(def, s, v, ['QD', 'QC', 'QB'])); }
+      const esperado = ['001', '010', '100', '101', '110', '000', '001'];
+      if (sec.join(',') !== esperado.join(',')) fallos.push(`7492: QB..QD dio ${sec.join(',')} y tocaba ${esperado.join(',')}`);
+      /* R01 y R02 a 1 borran las dos etapas. */
+      const vr = Object.assign({}, v); pon(def, vr, 'R01', 1); pon(def, vr, 'R02', 1);
+      def.update(vr, s, { tick: 3, prev: Object.assign({}, v) });
+      if (tres(def, s, vr, ['QD', 'QC', 'QB', 'QA']) !== '0000') fallos.push('7492: R01·R02 no borró');
+    }
+
+    /* ---------- 74293: ÷2 y ÷8 binario ---------- */
+    {
+      const def = L['74293'];
+      const s = def.init();
+      const cka = porNombre(def, 'CKA'), ckb = porNombre(def, 'CKB');
+      let v = vector(def);
+      pon(def, v, 'R01', 0); pon(def, v, 'R02', 0);
+      const qa = [];
+      for (let i = 0; i < 4; i++) { v = bajar(def, s, v, cka); qa.push(q(def, s, v, 'QA')); }
+      if (qa.join('') !== '1010') fallos.push(`74293: QA dio ${qa.join('')} y tocaba 1010 (÷2)`);
+      const sec = [];
+      for (let i = 0; i < 9; i++) { v = bajar(def, s, v, ckb); sec.push(tres(def, s, v, ['QD', 'QC', 'QB'])); }
+      const esperado = ['001', '010', '011', '100', '101', '110', '111', '000', '001'];
+      if (sec.join(',') !== esperado.join(',')) fallos.push(`74293: QB..QD dio ${sec.join(',')} y tocaba ${esperado.join(',')}`);
+      const vr = Object.assign({}, v); pon(def, vr, 'R01', 1); pon(def, vr, 'R02', 1);
+      def.update(vr, s, { tick: 3, prev: Object.assign({}, v) });
+      if (tres(def, s, vr, ['QD', 'QC', 'QB', 'QA']) !== '0000') fallos.push('74293: R01·R02 no borró');
+    }
+
+    /* ---------- 74490: dos décadas independientes ---------- */
+    {
+      const def = L['74490'];
+      const s = def.init();
+      const c1 = porNombre(def, '1CLK'), c2 = porNombre(def, '2CLK');
+      let v = vector(def);
+      /* `vector()` pone a 1 toda pata que acabe en CLR porque las de los
+         biestables son activas a 0. En el 74490 el borrado es activo a 1,
+         así que hay que bajarlo o el contador se queda borrado para
+         siempre (costó un rato: la cuenta daba 0 y el modelo estaba bien). */
+      pon(def, v, '1CLR', 0); pon(def, v, '2CLR', 0);
+      const valor1 = vv => ['1QA', '1QB', '1QC', '1QD'].reduce((n, x, i) => n + ((q(def, s, vv, x) || 0) << i), 0);
+      const valor2 = vv => ['2QA', '2QB', '2QC', '2QD'].reduce((n, x, i) => n + ((q(def, s, vv, x) || 0) << i), 0);
+      const diez = [];
+      for (let i = 0; i < 11; i++) { v = bajar(def, s, v, c1); diez.push(valor1(v)); }
+      const esperado = [1, 2, 3, 4, 5, 6, 7, 8, 9, 0, 1];
+      if (diez.join(',') !== esperado.join(',')) fallos.push(`74490: la primera década dio ${diez.join(',')}`);
+      if (valor2(v) !== 0) fallos.push(`74490: contar en la primera movió la segunda (${valor2(v)})`);
+      /* La segunda mitad va por su cuenta. */
+      let v2 = v;
+      for (let i = 0; i < 3; i++) v2 = bajar(def, s, v2, c2);
+      if (valor2(v2) !== 3) fallos.push(`74490: la segunda década dio ${valor2(v2)} tras 3 pulsos`);
+      if (valor1(v2) !== 1) fallos.push(`74490: contar en la segunda movió la primera (${valor1(v2)})`);
+      /* Poner en 9 y borrar, por mitad. */
+      const v9 = Object.assign({}, v2); pon(def, v9, '2SET9', 1);
+      def.update(v9, s, { tick: 4, prev: Object.assign({}, v2) });
+      if (valor2(v9) !== 9) fallos.push(`74490: 2SET9 no puso 9 (${valor2(v9)})`);
+      if (valor1(v9) !== 1) fallos.push('74490: 2SET9 tocó la otra mitad');
+      const vc = Object.assign({}, v9); pon(def, vc, '2SET9', 0); pon(def, vc, '2CLR', 1);
+      def.update(vc, s, { tick: 5, prev: Object.assign({}, v9) });
+      if (valor2(vc) !== 0) fallos.push(`74490: 2CLR no borró (${valor2(vc)})`);
+    }
+
+    assert.deepStrictEqual(fallos.slice(0, 6), [], fallos.slice(0, 6).join(' | '));
+  });
+
   console.log('');
   console.log(`Resultado: ${passed} ok, ${failed} fallidos`);
   if (failed) process.exitCode = 1;

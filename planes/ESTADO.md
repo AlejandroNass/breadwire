@@ -6,6 +6,14 @@ Fecha: **29 de octubre de 2026** · Versión **1.0.0-beta.5** · copia de trabaj
 
 > **30 oct**: el plan es ahora el **plan definitivo de verificación** (`planes/PLAN.md`, fases F0–F9, que WorkBuddy ejecuta solo). Los números de tarea antiguos que cita este documento (`PLAN 0.1`, `2.3`, `D-9`…) son del plan archivado en `docs/historia/PLAN-hasta-2026-10-30.md`; su equivalencia está en el registro del plan nuevo.
 
+> **1 nov · 7492, 74293 y 74490: los contadores de rizado.** Los tres cuentan en el flanco de **bajada** y tienen dos etapas
+> sin reloj común, pero no cuentan lo mismo: el **7492** hace ÷2 y ÷6, y su ÷6 **no es binario** (0, 1, 2, **4**, 5, 6 — se salta
+> el 3); el **74293** hace ÷2 y ÷8 binario; el **74490** lleva dos décadas independientes con borrado y puesta en 9 por mitad.
+> Probado al revés: con el ÷6 binario y con las dos mitades del 490 en el mismo contador, las dos se caen. **La trampa**, otra
+> vez la misma familia de error: `vector()` pone a 1 toda pata que acabe en `CLR` porque en los biestables es activa a 0, y el
+> **CLR del 74490 es activo a 1** — la cuenta daba 0 y el modelo estaba bien. Quedan **5** integrados que sólo salen en la tabla
+> de patas: 7495, 74137, 74195, 74196 y 74197.
+>
 > **1 nov · el 74168 y su tabla rara.** Es el de década de la familia del 74169 y comparte prueba con él (0–9 en los dos
 > sentidos, habilitaciones, carga síncrona y RCŌ). Lo que tiene de suyo es lo de **fuera de BCD**: el chip real no salta a 0
 > —10→11 pero **11→4**, y 15 vuelve a 0—, y eso sale de los vectores del probador, no de un libro. La prueba carga el valor
