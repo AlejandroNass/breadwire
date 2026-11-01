@@ -272,6 +272,61 @@ async function test(name, fn) {
     console.log(`         ${n} barridos + serie, opuestos, paralelo y puente: todos convergen`);
   });
 
+  /* ---------- V4.08 · la factorización se reutiliza ---------- */
+  await test('200 nodos en transitorio: la matriz se factoriza UNA vez', async () => {
+    /* La prueba no es un cronómetro suelto: es la **firma** de factorizar
+       una vez. Con 200 nodos, refactorizar en cada paso serían ~200³/3
+       operaciones por paso (minutos para 2 000). Si se factoriza una vez,
+       el coste por paso es el de una sustitución (n²) y **baja** al subir
+       el número de pasos, porque el trozo fijo se reparte.
+       Se mide el mínimo de dos pasadas: la máquina puede estar cargada. */
+    const T = await at('js/sim/transient.js');
+    const red = n => {
+      const c = M.newCircuit();
+      const g = M.addComp(c, 'ground', 0, 0);
+      const v = M.addComp(c, 'vsource', 0, 0, { value: 9 });
+      M.addWire(c, { comp: v.id, pin: 1 }, { comp: g.id, pin: 0 });
+      let prev = v, pin = 0;
+      for (let i = 0; i < n; i++) {
+        const r = M.addComp(c, 'resistor', 0, 0, { value: 1000 });
+        M.addWire(c, { comp: prev.id, pin }, { comp: r.id, pin: 0 });
+        if (i % 5 === 0) {
+          const cap = M.addComp(c, 'capacitor', 0, 0, { value: 1e-9 });
+          M.addWire(c, { comp: r.id, pin: 1 }, { comp: cap.id, pin: 0 });
+          M.addWire(c, { comp: cap.id, pin: 1 }, { comp: g.id, pin: 0 });
+        }
+        prev = r; pin = 1;
+      }
+      M.addWire(c, { comp: prev.id, pin: 1 }, { comp: g.id, pin: 0 });
+      return c;
+    };
+    const mide = (c, pasos) => {
+      const ts = [];
+      let r = null;
+      for (let k = 0; k < 2; k++) {
+        const t0 = performance.now();
+        r = T.transient(c, { tEnd: 1e-6, dt: 1e-6 / pasos });
+        ts.push(performance.now() - t0);
+      }
+      return { ms: Math.min(...ts), ok: r.ok, pasos: r.t ? r.t.length : 0 };
+    };
+    const c = red(200);
+    const corto = mide(c, 500);
+    const largo = mide(c, 2000);
+    assert.ok(corto.ok && largo.ok, 'el transitorio no resolvió');
+    assert.ok(largo.pasos >= 2000, `sólo dio ${largo.pasos} pasos`);
+    const porPasoCorto = corto.ms / corto.pasos;
+    const porPasoLargo = largo.ms / largo.pasos;
+    /* Si se refactorizara por paso, los dos costes por paso serían iguales
+       (y enormes). Al amortiguar, el largo es bastante menor. */
+    assert.ok(porPasoLargo < porPasoCorto * 0.8,
+      `no se amortiza: ${porPasoCorto.toFixed(3)} ms/paso con 500 y ${porPasoLargo.toFixed(3)} con 2 000`);
+    /* Y el techo absoluto, con holgura para una máquina cargada. */
+    assert.ok(largo.ms < 2000, `2 000 pasos con 200 nodos tardaron ${largo.ms.toFixed(0)} ms`);
+    console.log(`         200 nodos · 500 pasos ${corto.ms.toFixed(0)} ms · 2 000 pasos ${largo.ms.toFixed(0)} ms ` +
+      `(${porPasoCorto.toFixed(3)} → ${porPasoLargo.toFixed(3)} ms/paso)`);
+  });
+
   console.log('');
   console.log(`Resultado: ${passed} ok, ${failed} fallidos`);
   if (failed) process.exitCode = 1;

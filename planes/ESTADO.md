@@ -6,6 +6,11 @@ Fecha: **29 de octubre de 2026** · Versión **1.0.0-beta.5** · copia de trabaj
 
 > **30 oct**: el plan es ahora el **plan definitivo de verificación** (`planes/PLAN.md`, fases F0–F9, que WorkBuddy ejecuta solo). Los números de tarea antiguos que cita este documento (`PLAN 0.1`, `2.3`, `D-9`…) son del plan archivado en `docs/historia/PLAN-hasta-2026-10-30.md`; su equivalencia está en el registro del plan nuevo.
 
+> **1 nov · V4.08: la factorización se reutiliza, y se demuestra por su firma.** `solver.test.js` mide una red de **200 nodos** con 500 pasos (**92 ms**) y
+> con 2 000 (**185 ms**): el coste por paso **baja a la mitad** (0,184 → 0,092 ms), que es lo que pasa cuando el trozo fijo se reparte. Si se refactorizara
+> por paso serían ~200³/3 operaciones cada uno —minutos—, así que la amortización **es** la prueba. El techo de 200 nodos < 50 ms ya estaba en V5.02 (1,5 ms).
+> Se rehace sólo cuando cambia la matriz: el 555 cableado y los diodos.
+>
 > **1 nov · V4.07: el osciloscopio del simulador, con sus diez medidas.** `tests/scope-sim.test.js` (nuevo), **4 comprobaciones**. Las diez medidas sobre una
 > cuadrada de 1 kHz generada en la prueba —mínimo, máximo, pico a pico, media, eficaz, frecuencia, periodo, ciclo, flancos y disparo— contra la cuenta; el desfase
 > de 90° entre dos canales por el primer cruce de cada uno; y la base de tiempo, que **redondea a la escala 1-2-5** del mando (0,5 ms/div → 5 periodos, que es lo
