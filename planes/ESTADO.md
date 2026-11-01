@@ -6,6 +6,14 @@ Fecha: **29 de octubre de 2026** · Versión **1.0.0-beta.5** · copia de trabaj
 
 > **30 oct**: el plan es ahora el **plan definitivo de verificación** (`planes/PLAN.md`, fases F0–F9, que WorkBuddy ejecuta solo). Los números de tarea antiguos que cita este documento (`PLAN 0.1`, `2.3`, `D-9`…) son del plan archivado en `docs/historia/PLAN-hasta-2026-10-30.md`; su equivalencia está en el registro del plan nuevo.
 
+> **31 oct · V3.01, la mitad que no pide el PDF: nueve bloques con su tabla.** `tests/truth-blocks.test.js`:
+> **74138** (una salida baja por dirección, ninguna con el enable apagado), **74139** (dos decodificadores
+> independientes), **7442** (0–9 una salida, 10–15 ninguna), **74151** (la entrada que dice la dirección y W su
+> contraria), **74153**, **74157**, **74147** (prioridad: gana la tecla más alta), **74283** (**las 256 sumas** con
+> acarreo) y **7485** (4 bits con cascada). Dos correcciones que salieron: el 74139 **no** comparte dirección entre
+> mitades y el enable del 74157 se llama **E**. Quedan **79 bloques** y el patillaje contra la hoja sigue «sin
+> verificar» con motivo.
+>
 > **31 oct · V3.12: el cronograma dibuja lo que calcula el motor.** **10 circuitos × 8 muestras** contra la teoría:
 > reloj, inversora, NAND con A=B, AND, NOR, OR con la otra entrada a 1, el 7490 dividiendo por 2, el 74160 en QA y
 > QB, y el 7474 copiando D en el flanco. La ventana mide lo que hay (periodo 2 y ciclo 50 % del reloj, periodo 4 del

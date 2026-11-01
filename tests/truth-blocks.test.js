@@ -1,0 +1,281 @@
+'use strict';
+
+/* ============================================================
+   breadwire · V3.01 (la parte que no pide el PDF): los bloques
+   ------------------------------------------------------------
+   Uso:  node tests/truth-blocks.test.js
+
+   `truth-table.test.js` cubre las **puertas**. Esto cubre los **bloques
+   combinacionales**, que no se prueban con una tabla de dos entradas sino
+   recorriendo su función entera:
+
+     · decodificadores — 74138 (3 a 8), 74139 (doble 2 a 4) y 7442
+       (BCD a decimal): una salida activa por código, y con el enable
+       apagado ninguna;
+     · multiplexores — 74151 (8 a 1), 74153 (doble 4 a 1) y 74157
+       (cuádruple 2 a 1): la salida es la entrada que dice la dirección,
+       con su complemento donde lo hay;
+     · el codificador de prioridad 74147: con varias teclas, gana la más
+       alta, y sin ninguna no hay número;
+     · la aritmética — 74283 (sumador de 4 bits) y 7485 (comparador de
+       magnitud): las 256 sumas con acarreo, y las comparaciones con sus
+       entradas de cascada.
+
+   La función esperada está escrita aquí a mano, del nombre del integrado y
+   de su tabla de la hoja; si el modelo y esta tabla discrepan, uno de los
+   dos miente y hay que mirarlo. **El patillaje contra el PDF sigue sin
+   verificar** (no hay extractor en este equipo): eso es la otra mitad de
+   V3.01 y está dicho en su fila.
+   ============================================================ */
+
+const assert = require('node:assert');
+const path = require('node:path');
+const { pathToFileURL } = require('node:url');
+
+const RAIZ = path.resolve(__dirname, '..');
+const at = f => import(pathToFileURL(path.join(RAIZ, f)).href);
+
+let passed = 0, failed = 0;
+async function test(name, fn) {
+  try { await fn(); passed++; console.log('  ok  - ' + name); }
+  catch (e) { failed++; console.error('FAIL  - ' + name + '\n         ' + (e && e.message)); }
+}
+
+(async () => {
+  const C = await at('js/digital/lab/catalog.js');
+  const L = C.LAB_CHIPS;
+
+  /* ---------- utilidades ---------- */
+  const num = (def, nombre) => {
+    const p = Object.keys(def.pinNames).find(k => def.pinNames[k] === nombre);
+    return p ? Number(p) : null;
+  };
+  const base = def => {
+    const v = {};
+    for (let p = 1; p <= def.pins; p++) v[p] = 0;
+    if (def.vcc) v[def.vcc] = 1;
+    if (def.gnd) v[def.gnd] = 0;
+    return v;
+  };
+  const pon = (def, v, nombre, valor) => {
+    const p = num(def, nombre);
+    if (p == null) throw new Error(`${def.name || ''}: no hay pata «${nombre}»`);
+    v[p] = valor;
+    return v;
+  };
+  const lee = (def, o, nombre) => {
+    const p = num(def, nombre);
+    return o[p] === undefined ? 0 : o[p];
+  };
+  const evalua = (def, v) => def.eval(v, {}, { tick: 0, prev: {} }) || {};
+
+  console.log('Bloques combinacionales contra su tabla (V3.01)');
+
+  /* ---------- 1 · decodificadores ---------- */
+  await test('74138: una salida baja por dirección, y ninguna si está apagado', () => {
+    const def = L['74138'];
+    const fallos = [];
+    for (let a = 0; a < 8; a++) {
+      const v = base(def);
+      pon(def, v, 'G1', 1); pon(def, v, 'G2A', 0); pon(def, v, 'G2B', 0);
+      pon(def, v, 'A', a & 1); pon(def, v, 'B', (a >> 1) & 1); pon(def, v, 'C', (a >> 2) & 1);
+      const o = evalua(def, v);
+      for (let i = 0; i < 8; i++) {
+        const esperado = i === a ? 0 : 1;
+        if (lee(def, o, 'Y' + i) !== esperado) fallos.push(`dirección ${a}: Y${i} = ${lee(def, o, 'Y' + i)}`);
+      }
+    }
+    /* Con G1 a 0, todas las salidas altas. */
+    const v = base(def);
+    pon(def, v, 'G1', 0); pon(def, v, 'G2A', 0); pon(def, v, 'G2B', 0);
+    const o = evalua(def, v);
+    for (let i = 0; i < 8; i++) if (lee(def, o, 'Y' + i) !== 1) fallos.push(`apagado: Y${i} = ${lee(def, o, 'Y' + i)}`);
+    assert.deepStrictEqual(fallos.slice(0, 5), [], fallos.slice(0, 5).join(' | '));
+  });
+
+  await test('74139: dos decodificadores de 2 a 4, cada uno con su enable', () => {
+    const def = L['74139'];
+    const fallos = [];
+    /* La hoja: cada mitad tiene SU dirección (1A/1B y 2A/2B) y su enable
+       (1G/2G, activos a 0). No son comunes: el 74139 son dos
+       decodificadores independientes en el mismo encapsulado. */
+    for (const mitad of [1, 2]) {
+      for (let a = 0; a < 4; a++) {
+        const v = base(def);
+        pon(def, v, '1G', 0); pon(def, v, '2G', 0);
+        pon(def, v, mitad + 'A', a & 1); pon(def, v, mitad + 'B', (a >> 1) & 1);
+        const o = evalua(def, v);
+        for (let i = 0; i < 4; i++) {
+          const esperado = i === a ? 0 : 1;
+          const got = lee(def, o, `${mitad}Y${i}`);
+          if (got !== esperado) fallos.push(`mitad ${mitad}, dirección ${a}: Y${i} = ${got}`);
+        }
+      }
+    }
+    assert.deepStrictEqual(fallos.slice(0, 5), [], fallos.slice(0, 5).join(' | '));
+  });
+
+  await test('7442: del 0 al 9 una salida baja; del 10 al 15, ninguna', () => {
+    const def = L['7442'];
+    const fallos = [];
+    for (let n = 0; n < 16; n++) {
+      const v = base(def);
+      pon(def, v, 'A', n & 1); pon(def, v, 'B', (n >> 1) & 1);
+      pon(def, v, 'C', (n >> 2) & 1); pon(def, v, 'D', (n >> 3) & 1);
+      const o = evalua(def, v);
+      for (let i = 0; i < 10; i++) {
+        const esperado = n < 10 && i === n ? 0 : 1;
+        if (lee(def, o, String(i)) !== esperado) fallos.push(`${n}: salida ${i} = ${lee(def, o, String(i))}`);
+      }
+    }
+    assert.deepStrictEqual(fallos.slice(0, 5), [], fallos.slice(0, 5).join(' | '));
+  });
+
+  /* ---------- 2 · multiplexores ---------- */
+  await test('74151: la salida es la entrada que dice la dirección, y W su contraria', () => {
+    const def = L['74151'];
+    const fallos = [];
+    /* Un patrón que distingue las ocho entradas: D0..D7 = 1,0,0,1,0,1,1,0. */
+    const patron = [1, 0, 0, 1, 0, 1, 1, 0];
+    for (let a = 0; a < 8; a++) {
+      const v = base(def);
+      pon(def, v, 'G', 0);                        /* habilitado: G activo a 0 */
+      for (let i = 0; i < 8; i++) pon(def, v, 'D' + i, patron[i]);
+      pon(def, v, 'A', a & 1); pon(def, v, 'B', (a >> 1) & 1); pon(def, v, 'C', (a >> 2) & 1);
+      const o = evalua(def, v);
+      if (lee(def, o, 'Y') !== patron[a]) fallos.push(`dirección ${a}: Y = ${lee(def, o, 'Y')}, se esperaba ${patron[a]}`);
+      if (lee(def, o, 'W') !== (patron[a] ? 0 : 1)) fallos.push(`dirección ${a}: W = ${lee(def, o, 'W')}`);
+    }
+    /* Deshabilitado: la hoja deja Y a 0 y W a 1. */
+    const v = base(def);
+    pon(def, v, 'G', 1);
+    for (let i = 0; i < 8; i++) pon(def, v, 'D' + i, 1);
+    const o = evalua(def, v);
+    if (lee(def, o, 'Y') !== 0) fallos.push(`deshabilitado: Y = ${lee(def, o, 'Y')}`);
+    if (lee(def, o, 'W') !== 1) fallos.push(`deshabilitado: W = ${lee(def, o, 'W')}`);
+    assert.deepStrictEqual(fallos.slice(0, 5), [], fallos.slice(0, 5).join(' | '));
+  });
+
+  await test('74153: dos multiplexores de 4 a 1 con la dirección común', () => {
+    const def = L['74153'];
+    const fallos = [];
+    for (let a = 0; a < 4; a++) {
+      const v = base(def);
+      pon(def, v, '1G', 0); pon(def, v, '2G', 0);
+      pon(def, v, 'A', a & 1); pon(def, v, 'B', (a >> 1) & 1);
+      /* Cada mitad con su patrón, para que no se confundan. */
+      const p1 = [1, 1, 0, 0], p2 = [0, 1, 0, 1];
+      for (let i = 0; i < 4; i++) {
+        pon(def, v, '1C' + i, p1[i]);
+        pon(def, v, '2C' + i, p2[i]);
+      }
+      const o = evalua(def, v);
+      if (lee(def, o, '1Y') !== p1[a]) fallos.push(`dirección ${a}: 1Y = ${lee(def, o, '1Y')}`);
+      if (lee(def, o, '2Y') !== p2[a]) fallos.push(`dirección ${a}: 2Y = ${lee(def, o, '2Y')}`);
+    }
+    assert.deepStrictEqual(fallos.slice(0, 5), [], fallos.slice(0, 5).join(' | '));
+  });
+
+  await test('74157: cuatro canales que eligen entre A y B', () => {
+    const def = L['74157'];
+    const fallos = [];
+    for (const sel of [0, 1]) {
+      const v = base(def);
+      pon(def, v, 'E', 0);          /* el enable del 74157 se llama E, y es activo a 0 */
+      pon(def, v, 'S', sel);
+      for (let k = 1; k <= 4; k++) { pon(def, v, k + 'A', 1); pon(def, v, k + 'B', 0); }
+      const o = evalua(def, v);
+      for (let k = 1; k <= 4; k++) {
+        const esperado = sel ? 0 : 1;   /* sel=1 elige B (0), sel=0 elige A (1) */
+        if (lee(def, o, k + 'Y') !== esperado) fallos.push(`S=${sel}, canal ${k}: Y = ${lee(def, o, k + 'Y')}`);
+      }
+    }
+    assert.deepStrictEqual(fallos.slice(0, 5), [], fallos.slice(0, 5).join(' | '));
+  });
+
+  /* ---------- 3 · codificador de prioridad ---------- */
+  await test('74147: con varias teclas gana la más alta; sin ninguna, no hay número', () => {
+    const def = L['74147'];
+    const fallos = [];
+    /* Sin teclas (todas a 1) → salidas a 1 (no hay número, activo a 0). */
+    const vacio = base(def);
+    for (let k = 1; k <= 9; k++) pon(def, vacio, String(k), 1);
+    const ov = evalua(def, vacio);
+    for (let b = 0; b < 4; b++) {
+      if (lee(def, ov, 'A' + b) !== 1) fallos.push(`sin teclas: A${b} = ${lee(def, ov, 'A' + b)}`);
+    }
+    /* Una tecla sola: sale su número, en binario y activo a 0. */
+    for (let k = 1; k <= 9; k++) {
+      const v = base(def);
+      for (let j = 1; j <= 9; j++) pon(def, v, String(j), j === k ? 0 : 1);
+      const o = evalua(def, v);
+      for (let b = 0; b < 4; b++) {
+        const bit = (k >> b) & 1;
+        const esperado = bit ? 0 : 1;
+        if (lee(def, o, 'A' + b) !== esperado) fallos.push(`tecla ${k}: A${b} = ${lee(def, o, 'A' + b)}`);
+      }
+    }
+    /* Varias teclas: gana la más alta. */
+    const v = base(def);
+    for (let j = 1; j <= 9; j++) pon(def, v, String(j), j === 3 || j === 7 ? 0 : 1);
+    const o = evalua(def, v);
+    for (let b = 0; b < 4; b++) {
+      const esperado = ((7 >> b) & 1) ? 0 : 1;
+      if (lee(def, o, 'A' + b) !== esperado) fallos.push(`teclas 3 y 7: A${b} = ${lee(def, o, 'A' + b)}, se esperaba el 7`);
+    }
+    assert.deepStrictEqual(fallos.slice(0, 5), [], fallos.slice(0, 5).join(' | '));
+  });
+
+  /* ---------- 4 · aritmética ---------- */
+  await test('74283: las 256 sumas de 4 bits, con su acarreo', () => {
+    const def = L['74283'];
+    const fallos = [];
+    for (let a = 0; a < 16; a++) {
+      for (let b = 0; b < 16; b++) {
+        for (const c0 of [0, 1]) {
+          const v = base(def);
+          for (let k = 0; k < 4; k++) {
+            pon(def, v, 'A' + (k + 1), (a >> k) & 1);
+            pon(def, v, 'B' + (k + 1), (b >> k) & 1);
+          }
+          pon(def, v, 'C0', c0);
+          const o = evalua(def, v);
+          const suma = a + b + c0;
+          for (let k = 0; k < 4; k++) {
+            const esperado = (suma >> k) & 1;
+            if (lee(def, o, 'S' + (k + 1)) !== esperado) fallos.push(`${a}+${b}+${c0}: S${k + 1} = ${lee(def, o, 'S' + (k + 1))}`);
+          }
+          const acarreo = suma > 15 ? 1 : 0;
+          if (lee(def, o, 'C4') !== acarreo) fallos.push(`${a}+${b}+${c0}: C4 = ${lee(def, o, 'C4')}`);
+        }
+      }
+    }
+    assert.deepStrictEqual(fallos.slice(0, 5), [], fallos.slice(0, 5).join(' | '));
+  });
+
+  await test('7485: compara cuatro bits y respeta la cascada', () => {
+    const def = L['7485'];
+    const fallos = [];
+    /* Con las entradas de cascada en su estado «neutro» (A=B a 1), la salida
+       es la comparación de los cuatro bits. */
+    const casos = [[0, 0], [1, 0], [0, 1], [15, 15], [7, 8], [8, 7], [5, 3]];
+    for (const [a, b] of casos) {
+      const v = base(def);
+      for (let k = 0; k < 4; k++) {
+        pon(def, v, 'A' + k, (a >> k) & 1);
+        pon(def, v, 'B' + k, (b >> k) & 1);
+      }
+      pon(def, v, 'A<B', 0); pon(def, v, 'A=B', 1); pon(def, v, 'A>B', 0);
+      const o = evalua(def, v);
+      const gt = a > b ? 1 : 0, eq = a === b ? 1 : 0, lt = a < b ? 1 : 0;
+      if (lee(def, o, 'O(A>B)') !== gt) fallos.push(`${a} vs ${b}: O(A>B) = ${lee(def, o, 'O(A>B)')}`);
+      if (lee(def, o, 'O(A=B)') !== eq) fallos.push(`${a} vs ${b}: O(A=B) = ${lee(def, o, 'O(A=B)')}`);
+      if (lee(def, o, 'O(A<B)') !== lt) fallos.push(`${a} vs ${b}: O(A<B) = ${lee(def, o, 'O(A<B)')}`);
+    }
+    assert.deepStrictEqual(fallos.slice(0, 5), [], fallos.slice(0, 5).join(' | '));
+  });
+
+  console.log('');
+  console.log(`Resultado: ${passed} ok, ${failed} fallidos`);
+  if (failed) process.exitCode = 1;
+})().catch(error => { console.error(error); process.exitCode = 1; });

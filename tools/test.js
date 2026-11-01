@@ -51,6 +51,8 @@ const SUITES = [
   { file: 'perf.test.js', slow: true },
   /* V3.02: cada puerta contra su tabla de verdad, y fuzz de los 119. */
   { file: 'truth-table.test.js' },
+  /* V3.01 (función): los bloques combinacionales contra su tabla. */
+  { file: 'truth-blocks.test.js' },
   /* V3.03: flanco, estado, reset y preset de los secuenciales. */
   { file: 'sequential.test.js' },
   /* V3.07: un cable une dos patas y nada más; union-find en 100 circuitos. */

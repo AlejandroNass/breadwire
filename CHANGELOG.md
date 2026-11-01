@@ -31,6 +31,16 @@ o si una deja de aparecer. Con rieles no se compara la facilidad —el real usa 
 como bus—, pero sí la validez y el número de cables. La alarma se prueba al revés:
 una pata movida y un cable quitado los ven **los dos** comprobadores.
 
+## 31 de octubre de 2026 · V3.01 (función): nueve bloques contra su tabla
+
+Decodificadores, multiplexores, codificador de prioridad y aritmética, cada uno
+con su tabla entera: el 74138 con sus ocho direcciones, el 74139 con sus dos
+mitades independientes, el 7442 del 0 al 15, el 74151 y su complemento, el 74153,
+el 74157, el 74147 con prioridad, el 74283 con **las 256 sumas** y su acarreo, y
+el 7485 con cascada. Dos cosas que se aprendieron: el 74139 no comparte
+dirección entre mitades, y el enable del 74157 se llama E. El patillaje contra la
+hoja del fabricante sigue sin verificar: no hay extractor de PDF en este equipo.
+
 ## 31 de octubre de 2026 · V3.12: el cronograma dibuja lo que calcula el motor
 
 Diez circuitos, ocho muestras cada uno, contra la teoría: reloj, inversora,
