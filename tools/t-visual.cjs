@@ -41,6 +41,7 @@ const VIEWPORTS = [
 const SCREENS = [
   { name: 'home', path: '/home.html', wait: 900 },
   { name: 'home-menu', path: '/home.html', wait: 700, after: p => p.click('#btnPlay') },
+  { name: 'login', path: '/login.html?gate=1', wait: 900 },
   { name: 'index', path: '/index.html', wait: 900 },
   { name: 'protoboard', path: '/protoboard.html', wait: 1200 },
   { name: 'protoboard3d', path: '/protoboard3d.html', wait: 2200 },

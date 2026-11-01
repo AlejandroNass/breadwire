@@ -474,7 +474,7 @@ Generado el 2026-10-31.
 | `planes/cobertura/t-ttl.json` | dato | pendiente |  |  |
 | `planes/cobertura/t-ui-vivo.json` | dato | pendiente |  |  |
 | `planes/cobertura/t-versions.json` | dato | pendiente |  |  |
-| `planes/cobertura/t-visual.json` | dato | pendiente |  |  |
+| `planes/cobertura/t-visual.json` | dato | hecho | `t-visual` | V1.18 · la evidencia de la pintura: 18 capturas, 0 fallos |
 | `planes/cobertura/t-wire-via.json` | dato | pendiente |  |  |
 | `planes/cobertura/t-wokwi.json` | dato | pendiente |  |  |
 | `planes/cobertura/t-ws2812.json` | dato | pendiente |  |  |
@@ -639,22 +639,24 @@ Generado el 2026-10-31.
 | `tests/vectors.test.js` | código | pendiente |  |  |
 | `tests/versions.test.js` | código | pendiente |  |  |
 | `tests/vhdl.test.js` | código | pendiente |  |  |
-| `tests/visual-baseline/digital-1366.png` | otro | pendiente |  |  |
-| `tests/visual-baseline/digital-390.png` | otro | pendiente |  |  |
-| `tests/visual-baseline/digital2d-1366.png` | otro | pendiente |  |  |
-| `tests/visual-baseline/digital2d-390.png` | otro | pendiente |  |  |
-| `tests/visual-baseline/home-1366.png` | otro | pendiente |  |  |
-| `tests/visual-baseline/home-390.png` | otro | pendiente |  |  |
-| `tests/visual-baseline/home-menu-1366.png` | otro | pendiente |  |  |
-| `tests/visual-baseline/home-menu-390.png` | otro | pendiente |  |  |
-| `tests/visual-baseline/index-1366.png` | otro | pendiente |  |  |
-| `tests/visual-baseline/index-390.png` | otro | pendiente |  |  |
-| `tests/visual-baseline/protoboard-1366.png` | otro | pendiente |  |  |
-| `tests/visual-baseline/protoboard-390.png` | otro | pendiente |  |  |
-| `tests/visual-baseline/protoboard3d-1366.png` | otro | pendiente |  |  |
-| `tests/visual-baseline/protoboard3d-390.png` | otro | pendiente |  |  |
-| `tests/visual-baseline/simulador-1366.png` | otro | pendiente |  |  |
-| `tests/visual-baseline/simulador-390.png` | otro | pendiente |  |  |
+| `tests/visual-baseline/digital-1366.png` | otro | hecho | `t-visual` | V1.18 · la referencia que compara la sonda (0,01 %) |
+| `tests/visual-baseline/digital-390.png` | otro | hecho | `t-visual` | V1.18 · repintada con los objetivos de 44 px |
+| `tests/visual-baseline/digital2d-1366.png` | otro | hecho | `t-visual` | V1.18 · la referencia que compara la sonda (0,01 %) |
+| `tests/visual-baseline/digital2d-390.png` | otro | hecho | `t-visual` | V1.18 · repintada con los objetivos de 44 px |
+| `tests/visual-baseline/home-1366.png` | otro | hecho | `t-visual` | V1.18 · la referencia que compara la sonda (0,06 %) |
+| `tests/visual-baseline/home-390.png` | otro | hecho | `t-visual` | V1.18 · repintada con los objetivos de 44 px |
+| `tests/visual-baseline/home-menu-1366.png` | otro | hecho | `t-visual` | V1.18 · la referencia que compara la sonda (0,04 %) |
+| `tests/visual-baseline/home-menu-390.png` | otro | hecho | `t-visual` | V1.18 · repintada con los objetivos de 44 px |
+| `tests/visual-baseline/index-1366.png` | otro | hecho | `t-visual` | V1.18 · la referencia que compara la sonda (0,06 %) |
+| `tests/visual-baseline/index-390.png` | otro | hecho | `t-visual` | V1.18 · repintada con los objetivos de 44 px |
+| `tests/visual-baseline/login-1366.png` | otro | hecho | `t-visual` | V1.18 · la puerta; el saludo (`?gate=1`), que es lo que se ve al abrirla |
+| `tests/visual-baseline/login-390.png` | otro | hecho | `t-visual` | V1.18 · la puerta a 390 con dedo (44 px) |
+| `tests/visual-baseline/protoboard-1366.png` | otro | hecho | `t-visual` | V1.18 · la referencia que compara la sonda (0,01 %) |
+| `tests/visual-baseline/protoboard-390.png` | otro | hecho | `t-visual` | V1.18 · repintada con los objetivos de 44 px |
+| `tests/visual-baseline/protoboard3d-1366.png` | otro | hecho | `t-visual` | V1.18 · la referencia que compara la sonda (0,01 %) |
+| `tests/visual-baseline/protoboard3d-390.png` | otro | hecho | `t-visual` | V1.18 · repintada con los objetivos de 44 px |
+| `tests/visual-baseline/simulador-1366.png` | otro | hecho | `t-visual` | V1.18 · la referencia que compara la sonda (0,23 %) |
+| `tests/visual-baseline/simulador-390.png` | otro | hecho | `t-visual` | V1.18 · repintada con los objetivos de 44 px |
 | `tests/wire-via.test.js` | código | pendiente |  |  |
 | `tests/wokwi.test.js` | código | pendiente |  |  |
 | `tests/ws2812.test.js` | código | pendiente |  |  |
@@ -817,7 +819,7 @@ Generado el 2026-10-31.
 | `tools/t-ttl.cjs` | código | pendiente |  |  |
 | `tools/t-ui-vivo.cjs` | código | pendiente |  |  |
 | `tools/t-versions.cjs` | código | pendiente |  |  |
-| `tools/t-visual.cjs` | código | pendiente |  |  |
+| `tools/t-visual.cjs` | código | hecho | `t-visual` | V1.18 · compara la pintura: 9 pantallas × 2 tamaños, 0 fallos |
 | `tools/t-wire-via.cjs` | código | pendiente |  |  |
 | `tools/t-wokwi.cjs` | código | pendiente |  |  |
 | `tools/t-ws2812.cjs` | código | pendiente |  |  |
@@ -1083,7 +1085,7 @@ Generado el 2026-10-31.
 | `tools/t-ttl.cjs` | pendiente |  |  |
 | `tools/t-ui-vivo.cjs` | pendiente |  |  |
 | `tools/t-versions.cjs` | pendiente |  |  |
-| `tools/t-visual.cjs` | pendiente |  |  |
+| `tools/t-visual.cjs` | hecho | 7 | V1.18 · 18 capturas (9 pantallas × 2), 0 fallos · sin verificar: la tarjeta de entrar (`#btnEnter`) sale `hidden` sin nube |
 | `tools/t-wire-via.cjs` | pendiente |  |  |
 | `tools/t-wokwi.cjs` | pendiente |  |  |
 | `tools/t-ws2812.cjs` | pendiente |  |  |
