@@ -46,7 +46,9 @@ export function impedanceOf(c, omega) {
   const v = Number(c.value);
   switch (c.type) {
     case 'resistor': return C(Math.max(v || 0, 1e-12), 0);
-    case 'inductor': return omega > 0 ? C(0, omega * (v || 0)) : C(0, 0);
+    /* La bobina lleva su resistencia de devanado (`r`): Z = r + jωL. Es la
+       misma `r` que convierte un par acoplado en un transformador real. */
+    case 'inductor': return C(Number(c.r) || 0, omega > 0 ? omega * (v || 0) : 0);
     case 'capacitor': return omega > 0 && v > 0 ? C(0, -1 / (omega * v)) : C(Infinity, 0);
     case 'impedance': return C(Number(c.value) || 0, Number(c.reac) || 0);
     /* Admitancia: se guarda Y en siemens y aquí se devuelve Z = 1/Y. Una
@@ -92,6 +94,30 @@ const PASSIVE = new Set(['resistor', 'inductor', 'capacitor', 'impedance', 'admi
    modela (el mundo de la señal, no el de la fuente de alimentación).
    ------------------------------------------------------------ */
 const CTRL4 = new Set(['vcvs', 'vccs', 'ccvs', 'cccs']);
+
+/* ------------------------------------------------------------
+   Transformador ideal (V5.06)
+   ------------------------------------------------------------
+   Cuatro patas: 0 y 1 el primario, 2 y 3 el secundario. Las dos
+   bobinas están **galvánicamente separadas**: lo único que las une es
+   el núcleo, y eso son dos ecuaciones, no un cable.
+
+     v₁ = σ · n · v₂          (tensiones en la misma proporción que espiras)
+     i₁ = −σ · i₂ / n         (potencias iguales: v₁i₁ + v₂i₂ = 0)
+
+   con n = N₁/N₂ y σ = +1 si los dos puntos están en la pata 0 (el caso
+   normal) y σ = −1 si el punto del secundario está en la pata 3.
+
+   Una sola incógnita —la corriente del secundario— y una sola ecuación
+   de restricción: la corriente del primario se escribe en función de
+   ella en las filas de KCL. Es exacto, no una bobina enorme con k = 1.
+
+   **El transformador real no es otra pieza**: es un par de bobinas
+   acopladas con su resistencia de devanado (`r`), que el motor ya
+   resuelve. Y el autotransformador es ese mismo par cableado en serie.
+   Por eso aquí sólo hay una pieza nueva.
+   ------------------------------------------------------------ */
+const IDEAL_TRAFO = 'transformer';
 
 /* Los pares de nodos de un elemento controlado, ya resueltos. Devuelve
    null si alguno de sus nodos no está vivo (la pieza queda flotante) o si
@@ -240,12 +266,20 @@ export function analyze(circuit, opts = {}) {
     adj.get(a).push(b); adj.get(b).push(a);
   };
   const conducts = c => PASSIVE.has(c.type) || VOLT.has(c.type) || CURR.has(c.type) ||
-    CTRL4.has(c.type) || c.type === 'opamp';
+    CTRL4.has(c.type) || c.type === 'opamp' || c.type === IDEAL_TRAFO;
   const skip = c => opts.exclude && c.id === opts.exclude;   // la carga que se quita (Thévenin)
   for (const c of circuit.comps) {
     const n = nodeOf(c.id);
     if (skip(c) || !conducts(c)) continue;
     if (n.length === 2) { if (n[0] !== n[1]) edge(n[0], n[1]); }
+    /* El transformador: cada devanado por dentro, y los dos unidos por el
+       núcleo. Sin ese segundo par de aristas, una carga aislada en el
+       secundario quedaría «flotante» aunque su tensión esté definida. */
+    else if (c.type === IDEAL_TRAFO) {
+      if (n[0] !== n[1]) edge(n[0], n[1]);
+      if (n[2] !== n[3]) edge(n[2], n[3]);
+      if (n[0] !== n[2]) edge(n[0], n[2]);
+    }
     /* El operacional ata sus tres patas (el nullator iguala las entradas y
        la salida cuelga de ellas). */
     else if (c.type === 'opamp') {
@@ -282,10 +316,18 @@ export function analyze(circuit, opts = {}) {
   /* Fuentes controladas y operacionales: se recogen aparte porque no son
      de dos patas. `ctrl` (en H y F) es el id de la fuente de tensión que
      mide la corriente de control. */
-  const vcvs = [], vccs = [], ccvs = [], cccs = [], opamps = [];
+  const vcvs = [], vccs = [], ccvs = [], cccs = [], opamps = [], trafos = [];
   const ctrl4 = { vcvs, vccs, ccvs, cccs };
   for (const c of circuit.comps) {
     if (skip(c)) continue;
+    if (c.type === IDEAL_TRAFO) {
+      const n = nodeOf(c.id);
+      if (n.length !== 4) continue;
+      if (n[0] === n[1] || n[2] === n[3]) { floating.push(c); continue; }
+      if (!n.every(nd => live.has(nd))) { floating.push(c); continue; }
+      trafos.push({ c, p: n[0], q: n[1], s: n[2], t: n[3] });
+      continue;
+    }
     if (c.type === 'opamp') {
       const n = nodeOf(c.id);
       if (n.length !== 3) continue;
@@ -302,7 +344,7 @@ export function analyze(circuit, opts = {}) {
   for (const c of circuit.comps) {
     const n = nodeOf(c.id);
     if (n.length !== 2 || skip(c)) continue;          // tierra, o la carga quitada
-    if (CTRL4.has(c.type) || c.type === 'opamp') continue;   // ya recogidos arriba
+    if (CTRL4.has(c.type) || c.type === 'opamp' || c.type === IDEAL_TRAFO) continue;   // ya recogidos arriba
     const on = live.has(n[0]) && live.has(n[1]);
     if (n[0] === n[1]) {
       if (VOLT.has(c.type) && on && !isZero(opts.zeroSources ? ZERO : sourceValue(c, mode))) return fail('sourceShort');
@@ -338,7 +380,8 @@ export function analyze(circuit, opts = {}) {
   const nH = ccvs.length;                   // por CCVS: la del corto de mando y la de salida
   const nF = cccs.length;                   // por CCCS: la del corto de mando
   const nO = opamps.length;                 // corriente de salida de cada operacional
-  const N = nLive + nV + nC + nE + 2 * nH + nF + nO;
+  const nT = trafos.length;                 // corriente del secundario de cada transformador
+  const N = nLive + nV + nC + nE + 2 * nH + nF + nO + nT;
   if (N <= 0) return fail('nothingToSolve');
   const row = nd => (nd === 0 ? -1 : rowIdx.has(nd) ? rowIdx.get(nd) : -1);
 
@@ -376,8 +419,11 @@ export function analyze(circuit, opts = {}) {
   const pairIndex = new Map();     // id de bobina → índice de su corriente
   pairs.forEach((p, i) => {
     const ra = nLive + nV + 2 * i, rb = ra + 1;
-    const za = C(0, omega * (Number(p.a.value) || 0));
-    const zb = C(0, omega * (Number(p.b.value) || 0));
+    /* La resistencia de devanado (`r`) va en la diagonal: la ecuación es
+       v = (r + jωL)·i, así que el transformador REAL se modela con este
+       mismo par, sin pieza nueva. */
+    const za = C(Number(p.a.r) || 0, omega * (Number(p.a.value) || 0));
+    const zb = C(Number(p.b.r) || 0, omega * (Number(p.b.value) || 0));
     const zm = C(0, omega * p.mutual.m * p.mutual.sign);
     const [pa, na] = p.na, [pb, nb] = p.nb;
     pairIndex.set(p.a.id, ra); pairIndex.set(p.b.id, rb);
@@ -402,6 +448,7 @@ export function analyze(circuit, opts = {}) {
   const baseH = baseE + nE;
   const baseF = baseH + 2 * nH;
   const baseO = baseF + nF;
+  const baseT = baseO + nO;
 
   /* VCVS: v(p) − v(q) = μ·(v(cp) − v(cn)), con su corriente de salida
      como incógnita (como una fuente de tensión). */
@@ -455,6 +502,23 @@ export function analyze(circuit, opts = {}) {
     put(row(e.out), r, C(1, 0));
   });
 
+  /* Transformador ideal: una incógnita, la corriente del secundario. La del
+     primario se escribe en función de ella (i₁ = −σ·i₂/n), y la restricción
+     es v₁ = σ·n·v₂. Nada de bobinas enormes con k = 1: es exacto. */
+  trafos.forEach((e, i) => {
+    const r = baseT + i;
+    const n = Number(e.c.value);
+    const rel = n > 0 ? n : 1;                       // un n ≤ 0 no es un transformador
+    const sigma = e.c.dot === false ? -1 : 1;
+    const k1 = -sigma / rel;                          // i₁ por unidad de i₂
+    put(row(e.p), r, C(k1, 0));
+    put(row(e.q), r, C(-k1, 0));
+    put(row(e.s), r, C(1, 0));
+    put(row(e.t), r, C(-1, 0));
+    put(r, row(e.p), C(1, 0)); put(r, row(e.q), C(-1, 0));
+    put(r, row(e.s), C(-sigma * rel, 0)); put(r, row(e.t), C(sigma * rel, 0));
+  });
+
   const x = solveComplex(A, z, N);
   if (!x) return fail('singular');
   const v = new Array(nets.count).fill(ZERO);
@@ -473,10 +537,10 @@ export function analyze(circuit, opts = {}) {
   for (const p of pairs) {
     const [pa, na] = p.na, [pb, nb] = p.nb;
     record(p.a, sub(v[pa], v[na]), x[pairIndex.get(p.a.id)], {
-      z: C(0, omega * (Number(p.a.value) || 0)), coupled: true, mutual: p.mutual
+      z: C(Number(p.a.r) || 0, omega * (Number(p.a.value) || 0)), coupled: true, mutual: p.mutual
     });
     record(p.b, sub(v[pb], v[nb]), x[pairIndex.get(p.b.id)], {
-      z: C(0, omega * (Number(p.b.value) || 0)), coupled: true, mutual: p.mutual
+      z: C(Number(p.b.r) || 0, omega * (Number(p.b.value) || 0)), coupled: true, mutual: p.mutual
     });
   }
   vbranches.forEach((s, i) => {
@@ -513,11 +577,24 @@ export function analyze(circuit, opts = {}) {
   opamps.forEach((e, i) => {
     record(e.c, v[e.out] || ZERO, x[baseO + i], { source: true, controlled: 'opamp' });
   });
+  /* El transformador se mide por el primario (tensión y corriente de
+     entrada) y se guardan también los del secundario, que es lo que se
+     comprueba a mano: v₁/v₂ = n y v₁i₁ + v₂i₂ = 0. */
+  trafos.forEach((e, i) => {
+    const n = Number(e.c.value);
+    const rel = n > 0 ? n : 1;
+    const sigma = e.c.dot === false ? -1 : 1;
+    const i2 = x[baseT + i];
+    const i1 = scale(i2, -sigma / rel);
+    const v1 = sub(v[e.p], v[e.q]);
+    const v2 = sub(v[e.s], v[e.t]);
+    record(e.c, v1, i1, { source: true, transformer: true, ratio: rel, v2, i2, sigma });
+  });
   for (const c of floating) el.set(c.id, { floating: true });
 
   /* Balance: lo que entregan las fuentes = lo que absorben los demás. Las
      controladas son activas: entregan (o absorben) como una fuente. */
-  const ACTIVE = new Set(['vcvs', 'vccs', 'ccvs', 'cccs', 'opamp']);
+  const ACTIVE = new Set(['vcvs', 'vccs', 'ccvs', 'cccs', 'opamp', 'transformer']);
   let Ssrc = ZERO, Sload = ZERO;
   for (const [id, r] of el) {
     if (r.floating) continue;

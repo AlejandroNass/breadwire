@@ -10,11 +10,11 @@ Generado el 2026-11-01.
 
 | Inventario | Unidades | Implementado por |
 | --- | --- | --- |
-| I-1 Ficheros | 855 | `cover-report` + `cover-files` |
+| I-1 Ficheros | 857 | `cover-report` + `cover-files` |
 | I-2 Controles | 314 | `cover-ui` (hoy: sólo HTML) |
 | I-3 Piezas | 129 | `cover-parts` |
 | I-4 Plantillas | 4 | `cover-report` |
-| I-5 Suites | 135 | `cover-report` |
+| I-5 Suites | 136 | `cover-report` |
 | I-6 Sondas | 117 | `cover-report` |
 | I-7 Cadenas | — | `cover-strings` (sin escribir) |
 
@@ -533,6 +533,7 @@ Generado el 2026-11-01.
 | `tests/bus.test.js` | código | pendiente |  |  |
 | `tests/bw-check.test.js` | código | pendiente |  |  |
 | `tests/cable-surface.test.js` | código | pendiente |  |  |
+| `tests/calc.test.js` | código | pendiente |  |  |
 | `tests/catalog-all.test.js` | código | pendiente |  |  |
 | `tests/catalog-chips.test.js` | código | pendiente |  |  |
 | `tests/catalog.test.js` | código | pendiente |  |  |
@@ -659,6 +660,7 @@ Generado el 2026-11-01.
 | `tests/truth-e2e.test.js` | código | pendiente |  |  |
 | `tests/truth-table.test.js` | código | pendiente |  |  |
 | `tests/ttl-extra.test.js` | código | pendiente |  |  |
+| `tests/units.test.js` | código | pendiente |  |  |
 | `tests/vectors.test.js` | código | pendiente |  |  |
 | `tests/versions.test.js` | código | pendiente |  |  |
 | `tests/vhdl.test.js` | código | pendiente |  |  |
@@ -1000,6 +1002,7 @@ Generado el 2026-11-01.
 | `tests/templates.test.js` | pendiente |  |  |
 | `tests/thumb.test.js` | pendiente |  |  |
 | `tests/timing.test.js` | pendiente |  |  |
+| `tests/trafo.test.js` | pendiente |  |  |
 | `tests/transient.test.js` | pendiente |  |  |
 | `tests/translator-coverage.test.js` | pendiente |  |  |
 | `tests/translator-golden.test.js` | pendiente |  |  |
@@ -1209,7 +1212,7 @@ está verificada cuando las seis columnas están en «sí»; mientras tanto,
 | `lm358` | traductor | **no** | **no** | **no** | **no** | **no** | sí |
 | `opamp` | traductor | **no** | **no** | **no** | **no** | **no** | sí |
 | `acs712` | traductor | **no** | **no** | **no** | **no** | **no** | sí |
-| `transformer` | traductor | **no** | **no** | **no** | **no** | **no** | **no** |
+| `transformer` | traductor | **no** | **no** | **no** | **no** | **no** | sí |
 | `bridge` | traductor | **no** | **no** | **no** | **no** | **no** | sí |
 | `mcu` | traductor | **no** | **no** | **no** | **no** | **no** | sí |
 | `display` | traductor | **no** | **no** | **no** | **no** | **no** | sí |
@@ -1406,7 +1409,7 @@ no leyendo el HTML: la mitad los crea el JavaScript.
 | home.html | `id:lndSecGo` | Empezar | no | **pendiente** |
 | home.html | `id:btnPlay` | Empezar | sí | t-buttons |
 | home.html | `id:lndTry` | Probar con un ejemplo | sí | t-home |
-| home.html | `id:lndMascot` | 01 11 ×× −− ~~ !! zzZ ♪♫♪ V = I·R 9.00 1 | sí | t-buttons |
+| home.html | `id:lndMascot` | 01 11 ×× −− ~~ !! zzZ ♪♫♪ P = V·I 9.00 1 | sí | t-buttons |
 | home.html | `id:lndTab-traductor` | Traductor | sí | t-buttons |
 | home.html | `id:lndTab-digital` | Digital | sí | t-buttons |
 | home.html | `id:lndTab-simulador` | Simulador | sí | t-buttons |
@@ -2082,7 +2085,7 @@ no leyendo el HTML: la mitad los crea el JavaScript.
 | digital.html | `id:btnAddSwBank3` | ×8 | no | t-buttons-digital2 |
 | digital.html | `id:btnAddLed3` | LED | no | t-both-ways |
 | digital.html | `id:sensorSel3` | Servo Sonar Potenciómetro LDR DHT11 LCD  | no | t-dht |
-| digital.html | `id:btnAddSensor3` | Añadir | no | t-dht |
+| digital.html | `id:btnAddSensor3` | Añadir | no | t-buttons-digital2 |
 | digital.html | `id:btnAddLedBank3` | ×8 | no | t-buttons-digital2 |
 | digital.html | `id:btnAddUno3` | Arduino | no | t-buttons-digital2 |
 | digital.html | `id:btnZoom3d` | Zoom | no | t-audit-features |
@@ -2215,6 +2218,7 @@ no leyendo el HTML: la mitad los crea el JavaScript.
 | circuitos.html | `data:data-type=ccvs` | H Tensión controlada por corrienteH: v = | sí | t-circuitos |
 | circuitos.html | `data:data-type=cccs` | F Corriente controlada por corrienteF: i | sí | t-circuitos |
 | circuitos.html | `data:data-type=opamp` | + − Amplificador operacionalIdeal: v(+)  | sí | t-circuitos |
+| circuitos.html | `data:data-type=transformer` | Transformador idealn = N₁/N₂; el punto c | sí | t-circuitos |
 | circuitos.html | `data:data-type=switch` | InterruptorDoble clic para abrir/cerrar | sí | t-ui-vivo |
 | circuitos.html | `data:data-type=ground` | TierraNodo de referencia (0 V) | sí | t-ui-vivo |
 | circuitos.html | `data:data-kind=v` | Tensiones | no | **pendiente** |
@@ -2447,7 +2451,7 @@ Cada fila es una cadena que se ve; las columnas dicen qué le falta.
 | home.html | Diseña, simula y monta circuitos en el navegador. | sí | sí | sí | sí |
 | home.html | Cuatro entornos en una sola web para el esquema, la lógica digital, la simulación y el análisis en alterna. | sí | sí | sí | sí |
 | home.html | Probar con un ejemplo | sí | sí | sí | sí |
-| home.html | Z = R + jX | sí | sí | **no** | sí |
+| home.html | V = I·R | **no** | **no** | — | sí |
 | home.html | AI | **no** | **no** | — | sí |
 | home.html | Traductor | sí | sí | sí | sí |
 | home.html | Digital | sí | sí | **no** | sí |
@@ -4225,6 +4229,9 @@ Cada fila es una cadena que se ve; las columnas dicen qué le falta.
 | circuitos.html | F: i = β · i_mando (mando en serie, patas 2–3) | sí | sí | sí | sí |
 | circuitos.html | Amplificador operacional | sí | sí | sí | sí |
 | circuitos.html | Ideal: v(+) = v(−) | sí | sí | **no** | sí |
+| circuitos.html | Magnético | sí | sí | sí | sí |
+| circuitos.html | Transformador ideal | sí | sí | sí | sí |
+| circuitos.html | n = N₁/N₂; el punto cambia el signo | sí | sí | sí | sí |
 | circuitos.html | Conexión | sí | sí | sí | sí |
 | circuitos.html | Interruptor | sí | sí | sí | sí |
 | circuitos.html | Doble clic para abrir/cerrar | sí | sí | sí | sí |

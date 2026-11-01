@@ -12,7 +12,9 @@ export const VERSION = 1;
 const TIPOS = new Set(['vsource', 'isource', 'vac', 'iac', 'resistor', 'capacitor', 'inductor',
   'impedance', 'admittance', 'switch', 'ground',
   /* V5.04: las cuatro fuentes controladas y el operacional ideal. */
-  'vcvs', 'vccs', 'ccvs', 'cccs', 'opamp']);
+  'vcvs', 'vccs', 'ccvs', 'cccs', 'opamp',
+  /* V5.06: el transformador ideal. */
+  'transformer']);
 const num = (v, def) => (Number.isFinite(Number(v)) ? Number(v) : def);
 
 function almacen() {
@@ -51,7 +53,12 @@ export function sane(circuito) {
       ...(c.type === 'inductor' && typeof c.couple === 'string' ? { couple: c.couple } : {}),
       ...(c.type === 'inductor' && Number.isFinite(Number(c.k))
         ? { k: Math.max(0, Math.min(1, Number(c.k))) } : {}),
-      ...(c.type === 'inductor' && c.dot === false ? { dot: false } : {})
+      ...(c.type === 'inductor' && c.dot === false ? { dot: false } : {}),
+      /* V5.06 · resistencia de devanado: convierte el par acoplado en un
+         transformador real, y el autotransformador sale de cablearlo. */
+      ...(c.type === 'inductor' && Number.isFinite(Number(c.r))
+        ? { r: Math.max(0, Number(c.r)) } : {}),
+      ...(c.type === 'transformer' && c.dot === false ? { dot: false } : {})
     });
   }
 

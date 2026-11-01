@@ -52,7 +52,12 @@ export const DEVICES = {
   vccs: { pins: 4, prefix: 'G', unit: 'S', def: 0.01, label: 'Corriente controlada por tensión' },
   ccvs: { pins: 4, prefix: 'H', unit: 'Ω', def: 1000, label: 'Tensión controlada por corriente' },
   cccs: { pins: 4, prefix: 'F', unit: '', def: 2, label: 'Corriente controlada por corriente' },
-  opamp: { pins: 3, prefix: 'U', unit: '', def: 0, label: 'Amplificador operacional' }
+  opamp: { pins: 3, prefix: 'U', unit: '', def: 0, label: 'Amplificador operacional' },
+  /* V5.06: transformador ideal. Cuatro patas —0 y 1 el primario, 2 y 3 el
+     secundario— y `value` es la relación de espiras n = N₁/N₂. El real se
+     monta con dos bobinas acopladas y su `r`; el autotransformador, con esas
+     dos bobinas cableadas en serie. */
+  transformer: { pins: 4, prefix: 'T', unit: '', def: 2, label: 'Transformador ideal' }
 };
 
 /* Formas de onda del generador. */

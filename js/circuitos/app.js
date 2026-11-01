@@ -59,6 +59,11 @@ const PALETTE = [
     { type: 'cccs', label: 'Corriente controlada por corriente', hint: 'F: i = β · i_mando (mando en serie, patas 2–3)' },
     { type: 'opamp', label: 'Amplificador operacional', hint: 'Ideal: v(+) = v(−)' }
   ] },
+  /* V5.06: el transformador ideal. El real no es otra pieza: son dos
+     bobinas acopladas con su resistencia de devanado. */
+  { group: 'Magnético', items: [
+    { type: 'transformer', label: 'Transformador ideal', hint: 'n = N₁/N₂; el punto cambia el signo' }
+  ] },
   { group: 'Conexión', items: [
     { type: 'switch', label: 'Interruptor', hint: 'Doble clic para abrir/cerrar' },
     { type: 'ground', label: 'Tierra', hint: 'Nodo de referencia (0 V)' }
@@ -262,7 +267,8 @@ function elemEditor(c) {
   let f = '';
   switch (c.type) {
     case 'resistor': f = field(t('Resistencia (Ω)'), 'value', c.value); break;
-    case 'inductor': f = field(t('Inductancia (mH)'), 'value', c.value, { scale: 1e-3 }) + coupleEditor(c); break;
+    case 'inductor': f = field(t('Inductancia (mH)'), 'value', c.value, { scale: 1e-3 })
+      + field(t('Resistencia del devanado (Ω)'), 'r', c.r || 0) + coupleEditor(c); break;
     case 'capacitor': f = field(t('Capacidad (µF)'), 'value', c.value, { scale: 1e-6 }); break;
     case 'impedance': f = field(t('Resistencia R (Ω)'), 'value', c.value) + field(t('Reactancia X (Ω)'), 'reac', c.reac, { signed: true }); break;
     case 'vsource': f = field(t('Tensión (V)'), 'value', c.value, { signed: true }); break;
@@ -279,12 +285,15 @@ function elemEditor(c) {
     case 'ccvs': f = field(t('Transresistencia r (Ω)'), 'value', c.value, { signed: true }); break;
     case 'cccs': f = field(t('Ganancia β (A/A)'), 'value', c.value, { signed: true }); break;
     case 'opamp': f = `<p class="sim-hint">${t('Operacional ideal: la salida hace lo que haga falta para que v(+) = v(−). Necesita realimentación para tener una tensión definida.')}</p>`; break;
+    case 'transformer': f = field(t('Relación de espiras n = N₁/N₂'), 'value', c.value)
+      + `<label class="fld fld-row"><span>${t('Punto del secundario en la pata 1')}</span><input type="checkbox" data-field="dot"${c.dot === false ? ' checked' : ''}></label>`
+      + `<p class="sim-hint">${t('El transformador real son dos bobinas acopladas con su resistencia de devanado; el autotransformador, esas dos bobinas en serie.')}</p>`; break;
     default: f = `<p class="sim-hint">${t('La tierra es el nodo de referencia: 0 V.')}</p>`;
   }
   /* Thévenin «visto desde aquí» quita la pieza y mide entre sus dos patas:
      en una controlada eso cambia el circuito de sitio (el mando deja de
      existir), así que no se ofrece. */
-  const SIN_THEV = new Set(['ground', 'switch', 'vcvs', 'vccs', 'ccvs', 'cccs', 'opamp']);
+  const SIN_THEV = new Set(['ground', 'switch', 'vcvs', 'vccs', 'ccvs', 'cccs', 'opamp', 'transformer']);
   const canThev = !SIN_THEV.has(c.type);
   return `<div class="elem-head"><b>${esc(c.ref)}</b><span>${t(DEVICES[c.type].label)}</span></div>
     <div class="elem-fields">${f}</div>

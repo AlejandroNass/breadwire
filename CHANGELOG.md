@@ -20,6 +20,15 @@ roto— está en **`planes/ESTADO.md`**; cómo funciona por dentro, en
   `circuitos-acoplamiento.test.js`, **16 comprobaciones** —M = k·√(L1·L2), el
   convenio de puntos, el término cruzado en la matriz y la pareja borrada que no
   rompe el fichero—.
+- **V5.06 · el transformador, en sus tres formas y con una sola pieza nueva.**
+  `tests/trafo.test.js`, **12 comprobaciones**. El **ideal** va con una incógnita
+  y una restricción —exacto, no una bobina enorme con k = 1—: n = 2 con 10 V da
+  5 V y 25 mA en el primario, la impedancia vista es n²·Z_L y el balance de
+  potencia cierra por debajo de 1e-9. **El real no es otra pieza**: es un par de
+  bobinas acopladas con su **resistencia de devanado `r`** (ahora en
+  `impedanceOf` y en la diagonal del par acoplado), y la diferencia de 1,2·10⁻⁵
+  con la cuenta sencilla **es la magnetización**. **El autotransformador** son
+  esas dos bobinas en serie.
 - **V5.19 · las unidades como se rotula un esquema.** `tests/units.test.js`,
   **310 entradas**: notación **RKM** (`4k7`, `2M2`, `1n5`), sufijo al final,
   **coma decimal**, polar con `∠` y rectangular. Lo que faltaba era la RKM: `4k7`

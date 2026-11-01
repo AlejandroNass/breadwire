@@ -165,14 +165,14 @@ const estado = page => page.evaluate(() => {
   await esperar(page, 400);
   await page.screenshot({ path: 'shots/circuitos-1280.png' }).catch(() => {});
 
-  /* ============ 8 ter · Los seis elementos nuevos (V5.04) ============ */
+  /* ============ 8 ter · Los elementos nuevos (V5.04 y V5.06) ============ */
   /* No se busca que resuelvan —eso lo prueba `tests/elements.test.js`, que
      compara contra la cuenta hecha a mano—: se busca que **el botón de la
      paleta arme la pieza, el lienzo la coloque y el panel la reconozca**.
      Además de probarlo, esto es lo que deja en la evidencia del grabador
      que estos seis botones los pulsa esta sonda, que es lo que pide el
      inventario de controles (I-2). */
-  const nuevos = ['admittance', 'vcvs', 'vccs', 'ccvs', 'cccs', 'opamp'];
+  const nuevos = ['admittance', 'vcvs', 'vccs', 'ccvs', 'cccs', 'opamp', 'transformer'];
   const caja2 = await page.locator('#svgSch').boundingBox();
   for (let i = 0; i < nuevos.length; i++) {
     const tipo = nuevos[i];

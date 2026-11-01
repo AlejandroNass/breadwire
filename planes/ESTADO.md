@@ -14,6 +14,15 @@ Fecha: **29 de octubre de 2026** · Versión **1.0.0-beta.5** · copia de trabaj
 > **204 módulos, ninguno falta**, y **la URL publicada comprobada**: `breadwire-beta.vercel.app/circuitos.html` responde **200** y sirve el `app.js` nuevo.
 > **No se tocó el umbral**: se volvió a medir, que era la primera de las dos salidas que dejó escritas el parte de ayer.
 >
+> **1 nov · V5.06: el transformador, y una sola pieza nueva para las tres formas.** `tests/trafo.test.js`, **12 comprobaciones**. El **ideal** (`transformer`, cuatro
+> patas) va con **una incógnita** —la corriente del secundario— y una restricción, no con una bobina enorme y k = 1: n = 2 con 10 V da **5 V** y **25 mA** en el
+> primario, n = 0,5 eleva al doble y pide cuatro veces la corriente, la impedancia vista es **n²·Z_L** y el balance de potencia cierra por debajo de 1e-9. El punto
+> invertido cambia el signo de v₂ y de i₂ **y deja igual el del primario**: sigue entregando la misma potencia, que es lo correcto. **El real no es otra pieza**:
+> es un par de bobinas acopladas con su **resistencia de devanado `r`** —ahora en `impedanceOf` y en la diagonal del par— y sale v₂ = **9,8039 V** frente a los
+> 9,80392 de la cuenta sencilla; esa diferencia de 1,2·10⁻⁵ **es la magnetización**, y se dice. **El autotransformador** son esas dos bobinas en serie. Y una
+> trampa que costó una prueba: la primera versión de la prueba pedía que la corriente del primario cambiara de signo con el punto invertido, y **no cambia** —lo
+> que cambia es la del secundario—; la prueba estaba mal, no el motor.
+>
 > **1 nov · V5.19 y V5.20: las unidades y la calculadora, con 310 y 100 casos.** `tests/units.test.js` (**310 entradas**, la ficha pedía 300): notación **RKM**
 > (`4k7`, `2M2`, `1n5`), sufijo al final, **coma decimal**, **polar** con `∠` y **rectangular**. Lo que faltaba de verdad era la RKM: el analizador leía
 > `10µ` y `2.2k`, pero `4k7` se partía en 4·k·7 y no había `k` que multiplicar; ahora el multiplicador puede ir **en medio** y lo que sigue son decimales.
@@ -1035,25 +1044,25 @@ Está en **`planes/PLAN.md`**. Ya no hay orden recomendado en dos sitios.
 
 ## 6.5 · Parte de fin de sesión (§0.10)
 
-1. **Qué tarea se estaba haciendo.** V5.20, cerrada; la siguiente es **V5.06**
-   (el transformador: ideal con `n` y puntos, real con `Lm` y pérdidas, y
-   autotransformador).
-2. **En qué estado quedó.** V5.20 `hecho`. La fase V5 va por **7 de 24**:
-   V5.01, V5.02, V5.03, V5.04, V5.05, V5.19 y V5.20. **V4 cerrada** con su
-   puerta.
-3. **Qué lo demuestra.** `tests/calc.test.js` (100 expresiones + 8 de
-   contrato), `tests/units.test.js` (310 entradas), `tests/elements.test.js`
-   (11), `circuitos-acoplamiento.test.js` (16); `tools/t-circuitos.cjs` (22);
-   test completo **134/134**, `cover-all --strict` **7/7 · 855 ficheros · 1 042
-   controles · 22 plantillas**.
+1. **Qué tarea se estaba haciendo.** V5.06, cerrada; la siguiente es **V5.07**
+   (trifásica: secuencias, Y/Δ, línea y fase, potencias, neutro con y sin
+   impedancia, dos vatímetros — A9.01–A9.14).
+2. **En qué estado quedó.** V5.06 `hecho`. La fase V5 va por **8 de 24**:
+   V5.01, V5.02, V5.03, V5.04, V5.05, V5.06, V5.19 y V5.20. **V4 cerrada** con
+   su puerta.
+3. **Qué lo demuestra.** `tests/trafo.test.js` (12), `tests/calc.test.js` (100
+   expresiones + 8 de contrato), `tests/units.test.js` (310 entradas),
+   `tests/elements.test.js` (11), `circuitos-acoplamiento.test.js` (16);
+   `tools/t-circuitos.cjs` (**23**); test completo **135/135**, `cover-all
+   --strict` **7/7 · 1 043 controles**.
 4. **Qué se aprendió que no estaba escrito.** `node tools/cover-report.cjs`
    **regenera el registro desde cero**: borra las secciones que rellenan
    `cover-ui`, `cover-strings`, `cover-templates` y `cover-parts` (se pasó de
    1 042 filas de controles a 39). Lo que hay que correr es **`cover-all`**, que
    las vuelve a escribir todas; `cover-report` solo, no. Va al Anexo H.
-5. **La siguiente tarea exacta.** **V5.06** (`trafo.test.js`), y detrás V5.07
-   (trifásica) y V5.08 (cuadripolos), que son las tres que el temario marca
-   como «nada en el código».
+5. **La siguiente tarea exacta.** **V5.07** (`trifasica.test.js`), y detrás
+   V5.08 (cuadripolos): son las dos que el temario marca como «nada en el
+   código», ya con el transformador hecho.
 
 ---
 

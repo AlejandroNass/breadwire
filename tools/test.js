@@ -135,6 +135,7 @@ const SUITES = [
   { file: 'elements.test.js' },
   { file: 'units.test.js' },
   { file: 'calc.test.js' },
+  { file: 'trafo.test.js' },
   { file: 'circuitos-store.test.js' },
   { file: 'digital-history.test.js' },
   { file: 'mcu-placas.test.js' },

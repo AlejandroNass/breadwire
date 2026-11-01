@@ -7327,7 +7327,7 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Añadir",
-      "sonda": "t-dht",
+      "sonda": "t-buttons-digital2",
       "espera": "",
       "estado": "cubierto"
     },
@@ -8647,6 +8647,16 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "+ − Amplificador operacionalIdeal: v(+) ",
+      "sonda": "t-circuitos",
+      "espera": "",
+      "estado": "cubierto"
+    },
+    {
+      "pagina": "circuitos.html",
+      "clave": "data:data-type=transformer",
+      "tipo": "control",
+      "etiqueta": "button",
+      "texto": "Transformador idealn = N₁/N₂; el punto c",
       "sonda": "t-circuitos",
       "espera": "",
       "estado": "cubierto"

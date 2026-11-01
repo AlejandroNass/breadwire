@@ -212,6 +212,24 @@ SYM.opamp = {
     <text x="-16" y="20" text-anchor="middle" font-size="13" font-weight="600" fill="currentColor">−</text>`
 };
 
+/* Transformador ideal (V5.06): dos devanados y el núcleo. Los puntos van
+   en la pata 0 de cada uno —arriba— salvo que el usuario los ponga al revés,
+   que es lo que cambia el signo de la relación. */
+SYM.transformer = {
+  pins: [[-40, -22], [-40, 22], [40, -22], [40, 22]],
+  box: { x: -22, y: -28, w: 44, h: 56 },
+  body: (comp) => {
+    const inv = comp && comp.dot === false;
+    return `
+    <path class="lead" d="M-40-22h26M-40 22h26M14-22h26M14 22h26"/>
+    <path class="body" d="M-14-18q-9 6 0 12q-9 6 0 12"/>
+    <path class="body" d="M14-18q9 6 0 12q9 6 0 12"/>
+    <path class="sym-mark thin" d="M-3-22v44M3-22v44"/>
+    <circle cx="-22" cy="-15" r="2.3" fill="currentColor"/>
+    <circle cx="22" cy="${inv ? 15 : -15}" r="2.3" fill="currentColor"/>`;
+  }
+};
+
 export function pinsOfType(type) {
   return SYM[type] ? SYM[type].pins : [];
 }
