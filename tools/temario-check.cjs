@@ -15,7 +15,13 @@
      4. cada bloque declara sus huecos («Huecos del bloque N»);
      5. el total del §1 coincide con las filas que hay de verdad;
      6. todo tema marcado **Nuevo** está recogido en el §3, que es la
-        lista de lo que hay que añadir a la fase 5.
+        lista de lo que hay que añadir a la fase 5;
+     7. **la prueba que cita cada tema existe de verdad** (V5.24): una
+        suite nombrada en la columna «Prueba» tiene que estar en
+        `tests/` y registrada en `tools/test.js`, y una sonda `t-…`
+        tiene que estar en `tools/`. Un tema sin prueba nombrada se
+        cuenta aparte y **no** bloquea si dice por qué; uno que nombra
+        una prueba que no existe sí bloquea, porque es una mentira.
 
    Uso:  node tools/temario-check.cjs
          node tools/temario-check.cjs --quiet   (sólo el veredicto)
@@ -58,11 +64,60 @@ lineas.forEach((linea, i) => {
 
   temas.push({
     codigo: `A${bloque}.${String(num).padStart(2, '0')}`,
+    texto: linea,
     bloque, num, celdas,
     linea: i + 1,
     como: resto[2] || ''
   });
 });
+
+/* ---------- 7 · la prueba que cita cada tema existe (V5.24) ---------- */
+
+const fsx = require('fs');
+const TESTJS = path.join(__dirname, 'test.js');
+let registroSuite = '';
+try { registroSuite = fsx.readFileSync(TESTJS, 'utf8'); } catch (_) { registroSuite = ''; }
+const haySuite = f => fsx.existsSync(path.join(__dirname, '..', 'tests', f)) && registroSuite.includes("'" + f + "'");
+const haySonda = n => fsx.existsSync(path.join(__dirname, n + '.cjs'));
+
+const conPrueba = [], fuera = [], sinEstado = [], rotas = [];
+for (const t of temas) {
+  /* La fila ENTERA: los bloques 1-11 tienen seis columnas y los 12-14
+     tres, con la prueba en otro sitio. Mirar dos posiciones fijas dejaba
+     fuera a los últimos sin avisar. */
+  const fila = t.texto;
+  const suites = (fila.match(/[\w-]+\.test\.js/g) || []);
+  /* Una suite se puede citar sin extensión: `circuitos-libro`. Si existe
+     `tests/<eso>.test.js`, vale. */
+  const sueltas = (fila.match(/`([\w-]+)`/g) || []).map(x => x.slice(1, -1));
+  for (const n of sueltas) {
+    if (/^t-/.test(n)) continue;
+    /* Se exige el nombre EXACTO en el registro, no sólo que el fichero
+       exista: en Windows el sistema de ficheros no distingue mayúsculas y
+       `TRAFO.test.js` «existe» porque es `trafo.test.js`. Eso convertía una
+       cita correcta en una falsa alarma. */
+    if (registroSuite.includes("'" + n + ".test.js'")) suites.push(n + '.test.js');
+  }
+  const sondas = (fila.match(/\bt-[\w-]+/g) || []);
+  const malas = suites.filter(f => !haySuite(f)).concat(sondas.filter(n => !haySonda(n)));
+  if (malas.length) rotas.push(`${t.codigo}: cita ${malas.join(', ')} y no existe`);
+  else if (suites.length || sondas.length) conPrueba.push(t.codigo);
+  /* Un tema sin prueba vale si **dice por qué**: el bloque 14 y A11.08
+     están fuera del motor con decisión escrita. Lo que no vale es el
+     silencio: un tema sin prueba y sin motivo es un hueco, no una decisión. */
+  else if (t.bloque === 14 || /\bFuera\b/.test(fila)) fuera.push(t.codigo);
+  else sinEstado.push(t.codigo);
+}
+if (sinEstado.length) {
+  fallos.push(`${sinEstado.length} tema(s) sin prueba y sin decisión escrita: ` +
+    sinEstado.slice(0, 12).join(', '));
+}
+if (rotas.length) {
+  /* Una sola entrada de fallo con la lista dentro: si cada línea contara
+     como un fallo, el resumen diría «12 fallos» cuando es uno. */
+  fallos.push(`${rotas.length} tema(s) citan una prueba que no existe://n    ` +
+    rotas.slice(0, 12).join('\n    '));
+}
 
 if (temas.length === 0) {
   console.error('No se encontró ni una fila de tema. ¿Cambió el formato del documento?');
@@ -196,6 +251,8 @@ if (!quiet) {
     console.log(`  Bloque ${String(b).padStart(2)} · ${String(n).padStart(3)} temas`);
   }
   console.log(`  Marcados «Nuevo»: ${nuevos.length} · recogidos en el §3: ${recogidos.size}`);
+  console.log(`  Con prueba que existe: ${conPrueba.length} de ${temas.length} · ` +
+    `fuera del motor con decisión escrita: ${fuera.length} · sin estado: ${sinEstado.length}`);
   for (const a of avisos) console.log(`  aviso: ${a}`);
 }
 

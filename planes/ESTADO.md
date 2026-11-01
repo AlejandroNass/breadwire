@@ -14,6 +14,21 @@ Fecha: **29 de octubre de 2026** · Versión **1.0.0-beta.5** · copia de trabaj
 > **204 módulos, ninguno falta**, y **la URL publicada comprobada**: `breadwire-beta.vercel.app/circuitos.html` responde **200** y sirve el `app.js` nuevo.
 > **No se tocó el umbral**: se volvió a medir, que era la primera de las dos salidas que dejó escritas el parte de ayer.
 >
+> **1 nov · la puerta de V5, medida y NO cerrada: `perf` está en rojo por la máquina.** El test completo da **144/145 · 5 908 ok · 1 fallo** y el que falla es
+> `perf.test.js`: **100 piezas en 2 069–2 107 ms** con tope de 2 000, y las 80 en 1 428 (esta mañana, con el equipo solo, eran **1 361** y **996**). **No se ha
+> tocado `translator.js` en toda la sesión** —los cambios son de `js/circuitos/`—, y el equipo está al **52 % de CPU con un cliente de juego usando 10 GB**:
+> el mismo caso, medido esta mañana con la máquina en reposo, daba 1 361 ms. **No se toca el umbral**: la puerta de la fase 5 queda pendiente de volver a medir
+> con el equipo libre, que es la misma regla que se aplicó a V4. Lo demás de la puerta, hoy: `cover-all --strict` **7/7** (878 ficheros · 1 060 controles ·
+> 22 plantillas), `cover-ui --auditar` **727 filas · 0 sin respaldo**, `t-ui-vivo` **74/74**, `t-circuitos` **35**, `temario-check` **168/168 con estado**.
+>
+> **1 nov · V5.24: los 168 temas, cada uno con su estado, y tres citas falsas.** `temario-check` gana la comprobación que le faltaba: **que la prueba que cita
+> cada tema exista** —suite en `tests/` **y registrada** en `tools/test.js`, sonda en `tools/`—. Encontró **9 temas que citaban `acoplamiento.test.js`** cuando la
+> suite se llama `circuitos-acoplamiento.test.js`, **A12.02 citando `complex.test.js`** (que no existe: la aritmética compleja la prueba `mna.test.js`) y que el
+> comprobador **no miraba los bloques 12-14** —tres columnas, la prueba en otro sitio— porque leía dos posiciones fijas. Los tres, arreglados. **Dos trampas del
+> comprobador**: en Windows `existsSync('tests/TRAFO.test.js')` da cierto porque no distingue mayúsculas (se exige el nombre exacto en el registro), y contar cada
+> línea de una lista como fallo decía «12 fallos» donde había uno. **168 de 168 con estado**: 159 con prueba que existe · 9 fuera del motor con decisión escrita ·
+> 0 sin estado. Un tema sin prueba y sin motivo **sí falla**. Y `temario-check` entra en `cover-all`.
+>
 > **1 nov · V5.23: cada botón, con su sonda, y 76 filas que mentían.** `cover-ui` gana **`--auditar`**: cruza el manifiesto con la **evidencia** de cada sonda y
 > falla si una fila dice tener sonda y esa sonda no pulsó el control. Salió lo que tenía que salir: **76 filas** decían «lo pulsa `t-ui-vivo`» y esa sonda **no las
 > había pulsado nunca** —el manifiesto las heredó de una tanda anterior—. Se limpiaron, `t-ui-vivo` pulsó **74** (todas responden), `--declarar` las rellenó y ahora
@@ -1148,14 +1163,16 @@ Está en **`planes/PLAN.md`**. Ya no hay orden recomendado en dos sitios.
 
 ## 6.5 · Parte de fin de sesión (§0.10)
 
-1. **Qué tarea se estaba haciendo.** V5.23, cerrada; la siguiente es **V5.24**
-   (cobertura del temario: los 168 temas con su estado). **V5.22 (ngspice)
-   queda `sin verificar` con motivo**: no hay ngspice en este equipo.
-2. **En qué estado quedó.** V5.23 `hecho`, con **B-2 registrado** (la barra de
-   estado puede quedar sobre la última pieza de la paleta). La fase V5 va por
-   **22 de 24**: V5.01–V5.21 y V5.23. **V4 cerrada** con su puerta.
-3. **Qué lo demuestra.** `cover-ui --auditar` (**727 filas, 0 sin respaldo**),
-   `cover-ui --strict` (1 060 elementos, 0 sin sonda), `t-ui-vivo`
+1. **Qué tarea se estaba haciendo.** V5.24, cerrada: **la fase V5 está
+   terminada por tareas** (23 de 24 hechas; V5.22 queda `sin verificar` con
+   motivo: no hay ngspice en este equipo). Lo siguiente es **la puerta de la
+   fase**: test completo, sondas, `cover-all --strict`, **build y URL real**,
+   ESTADO y CHANGELOG al día y el registro sin rojos.
+2. **En qué estado quedó.** V5.24 `hecho`; **B-2 registrado** (la barra de
+   estado puede quedar sobre la última pieza de la paleta). V5 va por **23 de
+   24**. **V4 cerrada** con su puerta.
+3. **Qué lo demuestra.** `temario-check` (**168 de 168 con estado**),
+   `cover-ui --auditar` (**727 filas, 0 sin respaldo**), `t-ui-vivo`
    (**74/74**), `tests/export.test.js` (12), `tests/instrumentos.test.js` (7),
    `tests/bode.test.js` (17), `tests/fasores.test.js` (8),
    `tests/explain.test.js` (9), `tests/circuitos-libro.test.js` (**60/60**);
@@ -1166,8 +1183,10 @@ Está en **`planes/PLAN.md`**. Ya no hay orden recomendado en dos sitios.
    `cover-ui`, `cover-strings`, `cover-templates` y `cover-parts` (se pasó de
    1 042 filas de controles a 39). Lo que hay que correr es **`cover-all`**, que
    las vuelve a escribir todas; `cover-report` solo, no. Va al Anexo H.
-5. **La siguiente tarea exacta.** **V5.24** (cobertura del temario: los 168
-   temas de `ANALISIS-TEMARIO.md` con su estado y su prueba).
+5. **La siguiente tarea exacta.** **La puerta de la fase V5**: correr las
+   sondas enteras, el test completo, `cover-all --strict`, el build y abrir la
+   URL publicada de verdad. Sin eso la fase no está cerrada aunque sus tareas
+   sí.
 
 ---
 

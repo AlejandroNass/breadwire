@@ -60,7 +60,10 @@ const comprobaciones = [
   /* V3.16: ningún módulo de `js/` sin dueño declarado. */
   { id: 'huerfanos', nombre: 'Módulos huérfanos', script: 'cover-orphans.cjs', args: [] },
   /* V3.01: la tabla de los 119 integrados con sus cinco comprobaciones. */
-  { id: 'chips', nombre: 'V3.01 Integrados', script: 'cover-chips.cjs', args: [] }
+  { id: 'chips', nombre: 'V3.01 Integrados', script: 'cover-chips.cjs', args: [] },
+  /* V5.24: los 168 temas del temario de Análisis, cada uno con su prueba
+     existente o con su decisión escrita. */
+  { id: 'temario', nombre: 'V5.24 Temario', script: 'temario-check.cjs', args: ['--quiet'] }
 ];
 
 const resultados = comprobaciones.map(c => ({ ...c, ...corre(c.script, c.args) }));

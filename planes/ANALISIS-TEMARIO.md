@@ -255,16 +255,16 @@ autotransformador) y el equivalente en T.
 
 | # | Tema | El alumno tiene que poder | Cómo se hace | Prueba | Libro |
 | --- | --- | --- | --- | --- | --- |
-| A8.01 | Autoinducción y ley de Faraday | Ver que `v = N·dΦ/dt` y de dónde sale `L` | Panel de la bobina con `L` y `N` (informativo) | `acoplamiento.test.js` | Sadiku 13.2 |
-| A8.02 | Inductancia mutua `M` | Poner dos bobinas y ver que una afecta a la otra | **Nuevo**: pieza `MUTUA` con `L1`, `L2`, `M` | `acoplamiento.test.js` | Sadiku 13.2 |
-| A8.03 | Coeficiente de acoplamiento `k` | Pasar de `M` a `k` y ver el límite `k ≤ 1` | `M = k·√(L1·L2)` en el panel, con rechazo si `k > 1` | `acoplamiento.test.js` | Sadiku 13.3 |
-| A8.04 | Convención de puntos | Elegir la polaridad y ver que cambia el signo | Marca de punto en la pieza, con el signo aplicado en el `stamp` | `acoplamiento.test.js` | Sadiku 13.2 |
+| A8.01 | Autoinducción y ley de Faraday | Ver que `v = N·dΦ/dt` y de dónde sale `L` | Panel de la bobina con `L` y `N` (informativo) | `circuitos-acoplamiento.test.js` | Sadiku 13.2 |
+| A8.02 | Inductancia mutua `M` | Poner dos bobinas y ver que una afecta a la otra | **Nuevo**: pieza `MUTUA` con `L1`, `L2`, `M` | `circuitos-acoplamiento.test.js` | Sadiku 13.2 |
+| A8.03 | Coeficiente de acoplamiento `k` | Pasar de `M` a `k` y ver el límite `k ≤ 1` | `M = k·√(L1·L2)` en el panel, con rechazo si `k > 1` | `circuitos-acoplamiento.test.js` | Sadiku 13.3 |
+| A8.04 | Convención de puntos | Elegir la polaridad y ver que cambia el signo | Marca de punto en la pieza, con el signo aplicado en el `stamp` | `circuitos-acoplamiento.test.js` | Sadiku 13.2 |
 | A8.05 | Ecuaciones de las bobinas acopladas | Escribir las dos ecuaciones con `±M` | `stamp` de 4 nodos: `+jωM` cruzado, signo según los puntos | `mna.test.js` | Hayt 13.2 |
-| A8.06 | Energía en bobinas acopladas | Ver que `w = ½L1i1² + ½L2i2² ± M·i1·i2` y que puede ser negativa si `k > 1` | **Nuevo**: energía por pieza en el panel | `acoplamiento.test.js` | Sadiku 13.3 |
-| A8.07 | Bobinas en serie aditiva y sustractiva | Medir `L_eq = L1 + L2 ± 2M` | Dos bobinas en serie y el resultado de `Z` | `acoplamiento.test.js` | Sadiku 13.4 |
-| A8.08 | Bobinas en paralelo | `L_eq` con acoplamiento | Igual, en paralelo | `acoplamiento.test.js` | Hayt 13.4 |
-| A8.09 | Equivalente en T | Sustituir el par acoplado por tres bobinas sin acoplar | **Nuevo**: operación de conversión | `acoplamiento.test.js` | Hayt 13.3 |
-| A8.10 | Impedancia reflejada | Ver cómo la carga del secundario aparece en el primario | **Nuevo**: panel del par acoplado con `Z_reflejada` | `acoplamiento.test.js` | Sadiku 13.5 |
+| A8.06 | Energía en bobinas acopladas | Ver que `w = ½L1i1² + ½L2i2² ± M·i1·i2` y que puede ser negativa si `k > 1` | **Nuevo**: energía por pieza en el panel | `circuitos-acoplamiento.test.js` | Sadiku 13.3 |
+| A8.07 | Bobinas en serie aditiva y sustractiva | Medir `L_eq = L1 + L2 ± 2M` | Dos bobinas en serie y el resultado de `Z` | `circuitos-acoplamiento.test.js` | Sadiku 13.4 |
+| A8.08 | Bobinas en paralelo | `L_eq` con acoplamiento | Igual, en paralelo | `circuitos-acoplamiento.test.js` | Hayt 13.4 |
+| A8.09 | Equivalente en T | Sustituir el par acoplado por tres bobinas sin acoplar | **Nuevo**: operación de conversión | `circuitos-acoplamiento.test.js` | Hayt 13.3 |
+| A8.10 | Impedancia reflejada | Ver cómo la carga del secundario aparece en el primario | **Nuevo**: panel del par acoplado con `Z_reflejada` | `circuitos-acoplamiento.test.js` | Sadiku 13.5 |
 | A8.11 | Transformador ideal | Poner `n` y ver tensiones y corrientes | **Nuevo**: pieza `TRAFO` con `n` y puntos | `trafo.test.js` | Sadiku 13.6 |
 | A8.12 | Reflexión de impedancias | Ver `Z' = Z/n²` y usarlo para adaptar | Panel del trafo con la impedancia reflejada | `trafo.test.js` | Sadiku 13.6 |
 | A8.13 | Transformador real | Modelo con inductancia magnetizante y pérdidas | **Nuevo**: `TRAFO` con `Lm`, `R` de cobre y núcleo | `trafo.test.js` | Spinadel |
@@ -352,7 +352,7 @@ Aquí no hay teoría que enseñar: es lo que hace que los números sean ciertos.
 | # | Tema | Cómo se hace | Prueba |
 | --- | --- | --- | --- |
 | A12.01 | MNA complejo | `mna.js` (F5.2a): una incógnita por nodo y una por fuente de tensión | `mna.test.js` |
-| A12.02 | LU con pivoteo parcial | `complex.js`: descomposición y sustitución | `complex.test.js` |
+| A12.02 | LU con pivoteo parcial | `complex.js`: descomposición y sustitución | `mna.test.js` |
 | A12.03 | Residuo y condicionamiento | `‖Ax−b‖/‖b‖ < 1e-10`, aviso si no | `mna.test.js` |
 | A12.04 | Dispersa (CSR) | Por encima de 40 incógnitas, sin llenar la matriz | `mna.test.js` (200 nodos) |
 | A12.05 | Reutilizar la factorización | Un barrido de frecuencia no refactoriza si no cambia la estructura | `bode.test.js` (presupuesto) |
