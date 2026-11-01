@@ -22,6 +22,7 @@ import { analyze, thevenin, theveninAcross, powerFactor, impedanceOf, sweep, cut
 import { C, abs, argDeg, neg, conj, clean, fmtPolar, fmtRect, si, num } from './complex.js';
 import { evaluate, elementZ, CalcError } from './calc.js';
 import { tensionesLinea, corrienteDeNeutro, potencias } from './trifasica.js';
+import { desdeABCD, conCarga, esReciproco, esSimetrico } from './cuadripolos.js';
 import { EXAMPLES } from './examples.js';
 import { save as saveState, load as loadState } from './store.js';
 import { t } from '../i18n.js';
@@ -903,6 +904,41 @@ function boot() {
   ['#bodeFrom', '#bodeTo'].forEach(s => $(s).addEventListener('input', () => render()));
 
   /* Calculadora. */
+  /* Cuadripolo (V5.08): las cuatro casillas aceptan cualquier expresión de
+     la calculadora, así que 4/3 o j10 valen igual que 10. */
+  const runCuadripolo = () => {
+    const out = $('#qpOut');
+    if (!out) return;
+    const lee = id => {
+      const el = document.getElementById(id);
+      if (!el) return null;
+      try { return evaluate(el.value, { f: S.freq, ans: S.ans }); }
+      catch (_) { return null; }
+    };
+    const v = ['qpA', 'qpB', 'qpC', 'qpD'].map(lee);
+    const zl = lee('qpZL');
+    if (v.some(x => !x) || !zl) {
+      out.className = 'ca-calc-out err';
+      out.textContent = t('Revisa los números: alguno no se entiende.');
+      return;
+    }
+    const r = desdeABCD(v[0], v[1], v[2], v[3]);
+    const rc = conCarga(r.abcd, zl);
+    const fila = (rot, arr) => arr
+      ? `<div class="ca-row"><span>${rot}</span><b>${arr.map(x => fmtRect(x, '')).join(' · ')}</b></div>`
+      : `<div class="ca-row"><span>${rot}</span><b>${t('no existe para esta red')}</b></div>`;
+    out.className = 'ca-calc-out ok';
+    out.innerHTML =
+      fila('Z', r.z) +
+      fila('Y', r.y) +
+      fila('h', r.h) +
+      `<div class="ca-row"><span>${t('Recíproca')}</span><b>${esReciproco(r.abcd) ? t('sí') : t('no')}</b></div>` +
+      `<div class="ca-row"><span>${t('Simétrica')}</span><b>${esSimetrico(r.abcd) ? t('sí') : t('no')}</b></div>` +
+      `<div class="ca-row pow"><span>${t('Zin con la carga')}</span><b>${fmtRect(rc.zin, 'Ω')}</b></div>`;
+  };
+  const qpGo = $('#qpGo');
+  if (qpGo) qpGo.addEventListener('click', runCuadripolo);
+  if (qpGo) runCuadripolo();
   $('#calcGo').addEventListener('click', runCalc);
   $('#calcIn').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); runCalc(); } });
   $('#calcChips').addEventListener('click', e => {

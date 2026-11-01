@@ -14,6 +14,14 @@ Fecha: **29 de octubre de 2026** · Versión **1.0.0-beta.5** · copia de trabaj
 > **204 módulos, ninguno falta**, y **la URL publicada comprobada**: `breadwire-beta.vercel.app/circuitos.html` responde **200** y sirve el `app.js` nuevo.
 > **No se tocó el umbral**: se volvió a medir, que era la primera de las dos salidas que dejó escritas el parte de ayer.
 >
+> **1 nov · V5.08: los cuadripolos, con su tarjeta en la pantalla.** `js/circuitos/cuadripolos.js` y `tests/cuadripolos.test.js`, **11 comprobaciones** sobre una
+> **T de 10/30/20 Ω**: sus Z se leen del dibujo (40 · 30 · 30 · 50) y de ahí salen **ABCD** (4/3 · 110/3 · 1/30 · 5/3, con **AD − BC = 1** comprobado a mano), **Y**
+> (la inversa, con **Z·Y = I** hecho a mano) y **h** (22 · 0,6 · −0,6 · 0,02). Se comprueba la **ida y vuelta** entre las cuatro familias, **recíproca** y
+> **simétrica**, **con carga** (Zin = **31 Ω** con 50 Ω), la **serie** [1, Z, 0, 1] y la **derivación** [1, 0, Y, 1] —y que con C = 0 los Z **no existen**, en vez de
+> inventar un número—, la **cascada** (serie de 10 Ω y 0,1 S dan [[2, 10], [0,1, 1]]) y una red compleja con bobina y condensador. En la vista de calculadora hay
+> una tarjeta **«Cuadripolo»** con cuatro casillas que aceptan cualquier expresión (`4/3`, `j10`) y una carga; sin ella el módulo sería una isla y el inventario de
+> huérfanos lo cazaría. `t-circuitos` sube a **25** e I-2 a **1 050 elementos · 0 sin sonda**.
+>
 > **1 nov · V5.07: la trifásica, con la teoría aparte y el motor debajo.** `tests/trifasica.test.js`, **14 comprobaciones**, y un módulo puro nuevo
 > (`js/circuitos/trifasica.js`: secuencias, V_L/V_F, potencias, dos vatímetros, Y↔Δ, corriente de neutro) más una **fuente trifásica de cuatro patas** que son
 > tres fuentes de tensión compartiendo el neutro. Teoría: las tres fases **suman cero**, V_L = **√3·V_F y 30° por delante**, 220 V y 22 A por fase con fp 0,866
@@ -1052,23 +1060,24 @@ Está en **`planes/PLAN.md`**. Ya no hay orden recomendado en dos sitios.
 
 ## 6.5 · Parte de fin de sesión (§0.10)
 
-1. **Qué tarea se estaba haciendo.** V5.07, cerrada; la siguiente es **V5.08**
-   (cuadripolos: Z, Y, h, ABCD, conversión, reciprocidad, interconexión y con
-   carga — A10.01–A10.12).
-2. **En qué estado quedó.** V5.07 `hecho`. La fase V5 va por **9 de 24**:
-   V5.01–V5.07, V5.19 y V5.20. **V4 cerrada** con su puerta.
-3. **Qué lo demuestra.** `tests/trifasica.test.js` (14), `tests/trafo.test.js`
-   (12), `tests/calc.test.js` (100 + 8), `tests/units.test.js` (310),
+1. **Qué tarea se estaba haciendo.** V5.08, cerrada; la siguiente es **V5.09**
+   (superposición y varias ω: una resolución por frecuencia y suma **en el
+   tiempo**).
+2. **En qué estado quedó.** V5.08 `hecho`. La fase V5 va por **10 de 24**:
+   V5.01–V5.08, V5.19 y V5.20. **V4 cerrada** con su puerta.
+3. **Qué lo demuestra.** `tests/cuadripolos.test.js` (11),
+   `tests/trifasica.test.js` (14), `tests/trafo.test.js` (12),
+   `tests/calc.test.js` (100 + 8), `tests/units.test.js` (310),
    `tests/elements.test.js` (11), `circuitos-acoplamiento.test.js` (16);
-   `tools/t-circuitos.cjs` (**24**); test completo **136/136**, `cover-all
-   --strict` **7/7 · 860 ficheros · 1 044 controles**.
+   `tools/t-circuitos.cjs` (**25**); test completo **137/137**, `cover-all
+   --strict` **7/7 · 862 ficheros · 1 050 controles**.
 4. **Qué se aprendió que no estaba escrito.** `node tools/cover-report.cjs`
    **regenera el registro desde cero**: borra las secciones que rellenan
    `cover-ui`, `cover-strings`, `cover-templates` y `cover-parts` (se pasó de
    1 042 filas de controles a 39). Lo que hay que correr es **`cover-all`**, que
    las vuelve a escribir todas; `cover-report` solo, no. Va al Anexo H.
-5. **La siguiente tarea exacta.** **V5.08** (`cuadripolos.test.js`), la última
-   de las tres que el temario marcaba como «nada en el código».
+5. **La siguiente tarea exacta.** **V5.09** (superposición y varias
+   frecuencias: resolver por frecuencia y sumar en el tiempo).
 
 ---
 

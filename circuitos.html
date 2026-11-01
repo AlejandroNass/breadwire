@@ -176,6 +176,20 @@
           <p class="ca-zout" id="zOut"></p>
           <p class="ca-note" data-i18n-html>Z<sub>R</sub> = R · Z<sub>L</sub> = jωL · Z<sub>C</sub> = 1 / (jωC) = −j / (ωC), con ω = 2πf.</p>
         </section>
+
+        <section class="ca-card">
+          <h2>Cuadripolo</h2>
+          <p class="ca-note">Los cuatro parámetros ABCD de una red de dos puertas y lo que se deduce: Z, Y, h, si es recíproca y su impedancia de entrada con una carga. En cada casilla vale cualquier expresión de la calculadora (4/3, 10, j10).</p>
+          <div class="ca-zrow">
+            <label class="fld"><span>A</span><input id="qpA" type="text" value="4/3" spellcheck="false"></label>
+            <label class="fld"><span>B</span><input id="qpB" type="text" value="110/3" spellcheck="false"></label>
+            <label class="fld"><span>C</span><input id="qpC" type="text" value="1/30" spellcheck="false"></label>
+            <label class="fld"><span>D</span><input id="qpD" type="text" value="5/3" spellcheck="false"></label>
+            <label class="fld"><span>Z<sub>L</sub> (Ω)</span><input id="qpZL" type="text" value="50" spellcheck="false"></label>
+          </div>
+          <button class="sim-tool accent" id="qpGo" type="button">Calcular los parámetros</button>
+          <div class="ca-calc-out" id="qpOut" aria-live="polite"></div>
+        </section>
       </div>
     </div>
   </div>

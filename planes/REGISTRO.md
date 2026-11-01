@@ -10,11 +10,11 @@ Generado el 2026-11-01.
 
 | Inventario | Unidades | Implementado por |
 | --- | --- | --- |
-| I-1 Ficheros | 860 | `cover-report` + `cover-files` |
-| I-2 Controles | 314 | `cover-ui` (hoy: sólo HTML) |
+| I-1 Ficheros | 862 | `cover-report` + `cover-files` |
+| I-2 Controles | 320 | `cover-ui` (hoy: sólo HTML) |
 | I-3 Piezas | 129 | `cover-parts` |
 | I-4 Plantillas | 4 | `cover-report` |
-| I-5 Suites | 137 | `cover-report` |
+| I-5 Suites | 138 | `cover-report` |
 | I-6 Sondas | 117 | `cover-report` |
 | I-7 Cadenas | — | `cover-strings` (sin escribir) |
 
@@ -206,6 +206,7 @@ Generado el 2026-11-01.
 | `js/circuitos/app.js` | código | pendiente |  |  |
 | `js/circuitos/calc.js` | código | pendiente |  |  |
 | `js/circuitos/complex.js` | código | pendiente |  |  |
+| `js/circuitos/cuadripolos.js` | código | pendiente |  |  |
 | `js/circuitos/examples.js` | código | pendiente |  |  |
 | `js/circuitos/store.js` | código | pendiente |  |  |
 | `js/circuitos/trifasica.js` | código | pendiente |  |  |
@@ -548,6 +549,7 @@ Generado el 2026-11-01.
 | `tests/clock.test.js` | código | pendiente |  |  |
 | `tests/cloud.test.js` | código | pendiente |  |  |
 | `tests/community.test.js` | código | pendiente |  |  |
+| `tests/cuadripolos.test.js` | código | pendiente |  |  |
 | `tests/datasheet.test.js` | código | pendiente |  |  |
 | `tests/density.test.js` | código | pendiente |  |  |
 | `tests/design-erc.test.js` | código | pendiente |  |  |
@@ -924,6 +926,7 @@ Generado el 2026-11-01.
 | `tests/clock.test.js` | pendiente |  |  |
 | `tests/cloud.test.js` | pendiente |  |  |
 | `tests/community.test.js` | pendiente |  |  |
+| `tests/cuadripolos.test.js` | pendiente |  |  |
 | `tests/datasheet.test.js` | pendiente |  |  |
 | `tests/density.test.js` | pendiente |  |  |
 | `tests/design-erc.test.js` | pendiente |  |  |
@@ -1413,7 +1416,7 @@ no leyendo el HTML: la mitad los crea el JavaScript.
 | home.html | `id:lndSecGo` | Empezar | no | **pendiente** |
 | home.html | `id:btnPlay` | Empezar | sí | t-buttons |
 | home.html | `id:lndTry` | Probar con un ejemplo | sí | t-home |
-| home.html | `id:lndMascot` | 01 11 ×× −− ~~ !! zzZ ♪♫♪ V = I·R 9.00 1 | sí | t-buttons |
+| home.html | `id:lndMascot` | 01 11 ×× −− ~~ !! zzZ ♪♫♪ Q = C·V 9.00 1 | sí | t-buttons |
 | home.html | `id:lndTab-traductor` | Traductor | sí | t-buttons |
 | home.html | `id:lndTab-digital` | Digital | sí | t-buttons |
 | home.html | `id:lndTab-simulador` | Simulador | sí | t-buttons |
@@ -2249,6 +2252,12 @@ no leyendo el HTML: la mitad los crea el JavaScript.
 | circuitos.html | `id:zKind` | Resistencia (Ω)Bobina (H)Condensador (F) | no | **pendiente** |
 | circuitos.html | `id:zVal` | 50m | no | **pendiente** |
 | circuitos.html | `id:zFreq` | 60 | no | **pendiente** |
+| circuitos.html | `id:qpA` | 4/3 | no | **pendiente** |
+| circuitos.html | `id:qpB` | 110/3 | no | **pendiente** |
+| circuitos.html | `id:qpC` | 1/30 | no | **pendiente** |
+| circuitos.html | `id:qpD` | 5/3 | no | **pendiente** |
+| circuitos.html | `id:qpZL` | 50 | no | **pendiente** |
+| circuitos.html | `id:qpGo` | Calcular los parámetros | no | t-circuitos |
 | circuitos.html | `id:btnThevClose` | ✕ | no | **pendiente** |
 | circuitos.html | `data:data-node=1` | N1 120 V ∠ 0° | sí | t-circuitos |
 | circuitos.html | `data:data-node=2` | N2 58.53 V ∠ 60.81° | sí | diag-nodo2 |
@@ -4285,6 +4294,17 @@ Cada fila es una cadena que se ve; las columnas dicen qué le falta.
 | circuitos.html | = R · Z | **no** | **no** | — | sí |
 | circuitos.html | = jωL · Z | **no** | **no** | — | sí |
 | circuitos.html | = 1 / (jωC) = −j / (ωC), con ω = 2πf. | **no** | **no** | — | sí |
+| circuitos.html | Cuadripolo | sí | sí | sí | sí |
+| circuitos.html | Los cuatro parámetros ABCD de una red de dos puertas y lo que se deduce: Z, Y, h, si es recíproca y su impedancia de entrada con una carga. En cada casilla vale cualquier expresión de la calculadora (4/3, 10, j10). | sí | sí | sí | sí |
+| circuitos.html | (Ω) | **no** | **no** | — | sí |
+| circuitos.html | Calcular los parámetros | sí | sí | sí | sí |
+| circuitos.html | 45.45 m · −27.27 m · −27.27 m · 36.36 m | **no** | **no** | — | sí |
+| circuitos.html | 22 · 600 m · −600 m · 20 m | **no** | **no** | — | sí |
+| circuitos.html | Recíproca | sí | sí | sí | sí |
+| circuitos.html | sí | sí | sí | sí | sí |
+| circuitos.html | Simétrica | sí | sí | sí | sí |
+| circuitos.html | no | sí | sí | **no** | sí |
+| circuitos.html | Zin con la carga | sí | sí | sí | sí |
 | circuitos.html | Componente | sí | sí | sí | sí |
 | circuitos.html | Selecciona una pieza para ver su tensión, su corriente, su impedancia y su potencia. | sí | sí | sí | sí |
 | circuitos.html | Thévenin | sí | sí | sí | sí |

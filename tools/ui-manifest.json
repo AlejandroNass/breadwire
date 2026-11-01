@@ -8923,6 +8923,66 @@
     },
     {
       "pagina": "circuitos.html",
+      "clave": "id:qpA",
+      "tipo": "control",
+      "etiqueta": "input",
+      "texto": "4/3",
+      "sonda": "",
+      "espera": "",
+      "estado": "pendiente"
+    },
+    {
+      "pagina": "circuitos.html",
+      "clave": "id:qpB",
+      "tipo": "control",
+      "etiqueta": "input",
+      "texto": "110/3",
+      "sonda": "",
+      "espera": "",
+      "estado": "pendiente"
+    },
+    {
+      "pagina": "circuitos.html",
+      "clave": "id:qpC",
+      "tipo": "control",
+      "etiqueta": "input",
+      "texto": "1/30",
+      "sonda": "",
+      "espera": "",
+      "estado": "pendiente"
+    },
+    {
+      "pagina": "circuitos.html",
+      "clave": "id:qpD",
+      "tipo": "control",
+      "etiqueta": "input",
+      "texto": "5/3",
+      "sonda": "",
+      "espera": "",
+      "estado": "pendiente"
+    },
+    {
+      "pagina": "circuitos.html",
+      "clave": "id:qpZL",
+      "tipo": "control",
+      "etiqueta": "input",
+      "texto": "50",
+      "sonda": "",
+      "espera": "",
+      "estado": "pendiente"
+    },
+    {
+      "pagina": "circuitos.html",
+      "clave": "id:qpGo",
+      "tipo": "control",
+      "etiqueta": "button",
+      "texto": "Calcular los parámetros",
+      "sonda": "t-circuitos",
+      "espera": "",
+      "estado": "cubierto"
+    },
+    {
+      "pagina": "circuitos.html",
       "clave": "id:btnThevClose",
       "tipo": "control",
       "etiqueta": "button",

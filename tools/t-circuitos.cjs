@@ -79,6 +79,15 @@ const estado = page => page.evaluate(() => {
   e = await estado(page);
   check('la calculadora compleja calcula', /10|3/.test(e.calcOut) && e.calcOut.trim().length > 0, e.calcOut.slice(0, 40));
 
+  /* ============ 2 ter · El cuadripolo (V5.08) ============ */
+  /* La T de 4/3, 110/3, 1/30 y 5/3 con 50 Ω de carga: Zin = 31 Ω y la red
+     es recíproca. Las casillas vienen rellenas con esas expresiones. */
+  await page.click('#qpGo').catch(() => {});
+  await esperar(page, 400);
+  const qp = await page.evaluate(() => (document.getElementById('qpOut') || {}).textContent || '');
+  check('el cuadripolo da Z, Y, h, si es recíproca y su Zin con carga',
+    /31/.test(qp) && /Rec/.test(qp) && /Zin/.test(qp), qp.replace(/\s+/g, ' ').slice(0, 100));
+
   await page.click('[data-view="sch"]');
   await esperar(page, 500);
 

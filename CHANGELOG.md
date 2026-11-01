@@ -20,6 +20,14 @@ roto— está en **`planes/ESTADO.md`**; cómo funciona por dentro, en
   `circuitos-acoplamiento.test.js`, **16 comprobaciones** —M = k·√(L1·L2), el
   convenio de puntos, el término cruzado en la matriz y la pareja borrada que no
   rompe el fichero—.
+- **V5.08 · los cuadripolos, con su tarjeta en la pantalla.**
+  `js/circuitos/cuadripolos.js` y `tests/cuadripolos.test.js`, **11
+  comprobaciones** sobre una T de 10/30/20 Ω: de sus Z salen ABCD (con
+  **AD − BC = 1** comprobado a mano), Y (con **Z·Y = I**) y h; ida y vuelta
+  entre las cuatro familias, recíproca y simétrica, Zin = **31 Ω** con 50 Ω de
+  carga, serie y derivación —y con C = 0 los Z **no existen**, en vez de
+  inventar un número— y cascada. En la vista de calculadora hay una tarjeta
+  «Cuadripolo» con cuatro casillas que aceptan cualquier expresión.
 - **V5.07 · la trifásica, con la teoría aparte y el motor debajo.**
   `tests/trifasica.test.js`, **14 comprobaciones**, y un módulo puro nuevo
   (`js/circuitos/trifasica.js`: secuencias, V_L/V_F, potencias, dos vatímetros,
