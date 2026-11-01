@@ -365,6 +365,106 @@ const CONTADORES = [
     assert.deepStrictEqual(fallos.slice(0, 5), [], fallos.slice(0, 5).join(' | '));
   });
 
+  /* ---------- los registros de desplazamiento ---------- */
+  /* Un pulso de reloj de verdad: se pone el nivel de reposo, se asienta y
+     se sube. El motor detecta el flanco comparando con `prev`, así que hay
+     que darle los dos pasos. */
+  const pulsoDe = (def, s, v, pinCLK, reposo = 0, activo = 1, tick = 1) => {
+    const v0 = Object.assign({}, v, { [pinCLK]: reposo });
+    def.update(v0, s, { tick, prev: Object.assign({}, v0) });
+    const v1 = Object.assign({}, v, { [pinCLK]: activo });
+    def.update(v1, s, { tick: tick + 1, prev: Object.assign({}, v0) });
+    return v1;
+  };
+
+  await test('74164: entra por A·B y sale en paralelo, un bit por flanco', () => {
+    const def = L['74164'];
+    const s = def.init();
+    let v = vector(def);
+    pon(def, v, 'CLR', 1);
+    const q = vv => ['QA', 'QB', 'QC', 'QD', 'QE', 'QF', 'QG', 'QH']
+      .map(n => (leer(def, vv, s)[porNombre(def, n)] || 0)).join('');
+    /* Se meten 1, 0, 1 y tiene que ir corriendo hacia la derecha. */
+    const patron = [1, 0, 1];
+    const esperado = ['10000000', '01000000', '10100000'];
+    for (let i = 0; i < patron.length; i++) {
+      pon(def, v, 'A', patron[i]); pon(def, v, 'B', patron[i]);
+      v = pulsoDe(def, s, v, porNombre(def, 'CLK'), 0, 1, i * 2 + 1);
+      if (q(v) !== esperado[i]) { assert.fail(`tras ${i + 1} flancos: ${q(v)}, se esperaba ${esperado[i]}`); }
+    }
+    /* CLR a 0 lo vacía sin reloj. */
+    const vc = Object.assign({}, v); pon(def, vc, 'CLR', 0);
+    def.update(vc, s, { tick: 20, prev: Object.assign({}, v) });
+    if (q(vc) !== '00000000') assert.fail('CLR=0 no vació el registro: ' + q(vc));
+  });
+
+  await test('74165: carga en paralelo con SH/LD y suelta por QH', () => {
+    const def = L['74165'];
+    const s = def.init();
+    let v = vector(def);
+    pon(def, v, 'CLKINH', 0);
+    /* Carga: SH/LD a 0 mete A..H de golpe (H en QH, el extremo de salida). */
+    pon(def, v, 'SH/LD', 0);
+    /* Patrón 0,1,0,1,0,1,0,1: H=1 y G=0, para que la carga y los dos
+       primeros desplazamientos se distingan (1, 0, 1). */
+    const letras = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
+    letras.forEach((n, i) => pon(def, v, n, i % 2 === 1 ? 1 : 0));
+    def.update(v, s, { tick: 1, prev: Object.assign({}, v) });
+    if (leer(def, v, s)[porNombre(def, 'QH')] !== 1) assert.fail('la carga no puso H (1) en QH');
+    /* Desplazar: con SH/LD a 1, cada flanco saca el siguiente por QH. */
+    pon(def, v, 'SH/LD', 1);
+    const salidas = [];
+    for (let i = 0; i < 3; i++) {
+      v = pulsoDe(def, s, v, porNombre(def, 'CLK'), 0, 1, 10 + i * 2);
+      salidas.push(leer(def, v, s)[porNombre(def, 'QH')]);
+    }
+    /* Sale G, F, E = 0, 1, 0. */
+    if (salidas.join('') !== '010') assert.fail('los bits desplazados fueron ' + JSON.stringify(salidas) + ', se esperaba 0,1,0');
+  });
+
+  await test('74194: universal — mantiene, desplaza a los dos lados y carga', () => {
+    const def = L['74194'];
+    const s = def.init();
+    let v = vector(def);
+    pon(def, v, 'CLR', 1);
+    const q = vv => ['QA', 'QB', 'QC', 'QD'].map(n => (leer(def, vv, s)[porNombre(def, n)] || 0)).join('');
+    /* Carga en paralelo: S1=S0=1. */
+    pon(def, v, 'S0', 1); pon(def, v, 'S1', 1);
+    pon(def, v, 'A', 1); pon(def, v, 'B', 0); pon(def, v, 'C', 1); pon(def, v, 'D', 0);
+    v = pulsoDe(def, s, v, porNombre(def, 'CLK'), 0, 1, 1);
+    if (q(v) !== '1010') assert.fail('la carga dio ' + q(v));
+    /* Mantener: S1=S0=0. */
+    pon(def, v, 'S0', 0); pon(def, v, 'S1', 0);
+    v = pulsoDe(def, s, v, porNombre(def, 'CLK'), 0, 1, 3);
+    if (q(v) !== '1010') assert.fail('con S=00 cambió a ' + q(v));
+    /* Desplazar a la derecha: S1=0, S0=1; entra SR=0 → 0101. */
+    pon(def, v, 'S0', 1); pon(def, v, 'S1', 0); pon(def, v, 'SR', 0);
+    v = pulsoDe(def, s, v, porNombre(def, 'CLK'), 0, 1, 5);
+    if (q(v) !== '0101') assert.fail('el desplazamiento a la derecha dio ' + q(v));
+    /* Desplazar a la izquierda: S1=1, S0=0; entra SL=1 → 1011. */
+    pon(def, v, 'S0', 0); pon(def, v, 'S1', 1); pon(def, v, 'SL', 1);
+    v = pulsoDe(def, s, v, porNombre(def, 'CLK'), 0, 1, 7);
+    if (q(v) !== '1011') assert.fail('el desplazamiento a la izquierda dio ' + q(v));
+  });
+
+  await test('74595: el latch de salida no cambia hasta que llega RCLK', () => {
+    const def = L['74595'];
+    const s = def.init();
+    let v = vector(def);
+    pon(def, v, 'SRCLR', 1); pon(def, v, 'OE', 0);
+    const q = vv => ['QA', 'QB', 'QC'].map(n => (leer(def, vv, s)[porNombre(def, n)] || 0)).join('');
+    /* Meter un 1 por SER y otro 0: el registro se llena, pero la salida
+       sigue a 0 hasta que RCLK copia el latch. */
+    pon(def, v, 'SER', 1);
+    v = pulsoDe(def, s, v, porNombre(def, 'SRCLK'), 0, 1, 1);
+    pon(def, v, 'SER', 0);
+    v = pulsoDe(def, s, v, porNombre(def, 'SRCLK'), 0, 1, 3);
+    if (q(v) !== '000') assert.fail('la salida cambió sin RCLK: ' + q(v));
+    /* RCLK copia: QB (el primero que entró) pasa a 1. */
+    v = pulsoDe(def, s, v, porNombre(def, 'RCLK'), 0, 1, 5);
+    if (q(v) !== '010') assert.fail('tras RCLK la salida es ' + q(v));
+  });
+
   console.log('');
   console.log(`Resultado: ${passed} ok, ${failed} fallidos`);
   if (failed) process.exitCode = 1;
