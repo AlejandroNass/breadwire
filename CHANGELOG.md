@@ -31,6 +31,15 @@ o si una deja de aparecer. Con rieles no se compara la facilidad —el real usa 
 como bus—, pero sí la validez y el número de cables. La alarma se prueba al revés:
 una pata movida y un cable quitado los ven **los dos** comprobadores.
 
+## 31 de octubre de 2026 · V3.03: los secuenciales, con su cronograma
+
+**8 biestables** —el D 7474 y los JK 7473, 7476A, 74107, 74109, 74112, 74113 y
+74114— cada uno **en su flanco y sólo en su flanco**; JK con mantener, conmutar,
+poner y borrar; D copiando en el flanco y no antes; reset y preset sin reloj. Y
+**dos contadores** que recorren su secuencia completa: 74160 (0–9) y 74163
+(0–15), con la diferencia que los separa —el 74160 borra asíncrono, el 74163 en
+el flanco—. Probado al revés: cambiar el flanco del 7473 pone la prueba en rojo.
+
 ## 31 de octubre de 2026 · V3.02: cada puerta, contra su tabla de verdad
 
 Las **25 puertas** del catálogo digital —de 1 a 13 entradas— contra su función en

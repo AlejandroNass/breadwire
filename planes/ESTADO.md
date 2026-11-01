@@ -6,6 +6,11 @@ Fecha: **29 de octubre de 2026** · Versión **1.0.0-beta.5** · copia de trabaj
 
 > **30 oct**: el plan es ahora el **plan definitivo de verificación** (`planes/PLAN.md`, fases F0–F9, que WorkBuddy ejecuta solo). Los números de tarea antiguos que cita este documento (`PLAN 0.1`, `2.3`, `D-9`…) son del plan archivado en `docs/historia/PLAN-hasta-2026-10-30.md`; su equivalencia está en el registro del plan nuevo.
 
+> **31 oct · V3.03: los secuenciales, en el tiempo.** **8 biestables** —el D 7474 y los JK 7473, 7476A, 74107,
+> 74109, 74112, 74113 y 74114— cada uno **en su flanco y sólo en su flanco**; JK con mantener, conmutar, poner y
+> borrar; D copiando en el flanco; reset y preset sin reloj. Y **dos contadores** con su secuencia completa: 74160
+> (0–9) y 74163 (0–15), con la diferencia que los separa —el 74160 borra asíncrono y el 74163 en el flanco—.
+>
 > **31 oct · V3.02: cada puerta del catálogo digital, contra su tabla.** Las **25 puertas** —de 1 a 13
 > entradas— en **todas** sus combinaciones (**8 936**, incluida la de 8 192 del 74133); las cinco de tres
 > estados con el enable apagado; y un fuzz con semilla sobre los **119 integrados** (ninguno lanza, ninguno

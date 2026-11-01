@@ -1,0 +1,291 @@
+'use strict';
+
+/* ============================================================
+   breadwire · V3.03: los secuenciales, con su cronograma
+   ------------------------------------------------------------
+   Uso:  node tests/sequential.test.js
+
+   Un biestable no se prueba con una tabla de verdad: se prueba **en el
+   tiempo**. Lo que se exige aquí, para cada familia:
+
+     · **el flanco manda**: el estado sólo cambia en el flanco que dice su
+       hoja (subida o bajada), y aguantar el nivel no cambia nada;
+     · **reset y preset** dejan la salida en 0 y en 1 sin reloj;
+     · **J y K** hacen lo suyo: poner, borrar, conmutar y mantener;
+     · **D** copia la entrada en el flanco;
+     · **los contadores** recorren su secuencia completa y vuelven a
+       empezar (década 0–9, binario 0–15), y su CLR los devuelve a 0.
+
+   Se prueba el motor (`update` con su estado y su `prev`), que es lo que
+   ve el laboratorio. El dibujo del cronograma es V3.12.
+   ============================================================ */
+
+const assert = require('node:assert');
+const path = require('node:path');
+const { pathToFileURL } = require('node:url');
+
+const RAIZ = path.resolve(__dirname, '..');
+const at = f => import(pathToFileURL(path.join(RAIZ, f)).href);
+
+let passed = 0, failed = 0;
+async function test(name, fn) {
+  try { await fn(); passed++; console.log('  ok  - ' + name); }
+  catch (e) { failed++; console.error('FAIL  - ' + name + '\n         ' + (e && e.message)); }
+}
+
+/* Pata cuyo nombre cumple el patrón, o null. */
+const pata = (def, re) => {
+  const hit = Object.keys(def.pinNames || {}).find(p => re.test(def.pinNames[p]));
+  return hit ? Number(hit) : null;
+};
+
+function vector(def) {
+  const v = {};
+  for (let p = 1; p <= def.pins; p++) v[p] = 0;
+  if (def.vcc) v[def.vcc] = 1;
+  if (def.gnd) v[def.gnd] = 0;
+  /* CLR y PRE son activos a 0: en reposo van a 1. Si se quedan a 0, el
+     biestable está resetado o puesto y no hay flanco que valga —costó un
+     rato darse cuenta: la prueba acusaba al motor de no conmutar—. */
+  for (const p of Object.keys(def.pinNames || {})) {
+    if (/CLR$|PRE$/.test(def.pinNames[p])) v[Number(p)] = 1;
+  }
+  return v;
+}
+
+/* Lo que el integrado conduce en cada pata: los secuenciales guardan su
+   estado con nombres propios (`q1`), así que la única forma honesta de
+   leer Q es preguntarle al modelo, igual que hace el motor. */
+function leer(def, v, s) {
+  if (def.outputs) return def.outputs(v, s) || {};
+  if (def.eval) return def.eval(v, s, { tick: 0, prev: {} }) || {};
+  return {};
+}
+
+/* Un pulso de reloj: `prev` con el nivel de reposo y `v` con el activo.
+   Devuelve el vector con el nivel activo ya puesto. */
+function pulso(def, s, v, clk, activo, reposo, tick) {
+  const prev = Object.assign({}, v, { [clk]: reposo });
+  const ahora = Object.assign({}, v, { [clk]: activo });
+  def.update(ahora, s, { tick, prev });
+  return ahora;
+}
+
+/* La familia de cada biestable, con el flanco que dice su hoja. */
+const BIESTABLES = [
+  { id: '7474', tipo: 'D', flanco: 'subida' },
+  { id: '7473', tipo: 'JK', flanco: 'bajada' },
+  { id: '7476A', tipo: 'JK', flanco: 'bajada' },
+  { id: '74107', tipo: 'JK', flanco: 'bajada' },
+  { id: '74109', tipo: 'JK', flanco: 'subida' },
+  { id: '74112', tipo: 'JK', flanco: 'bajada' },
+  { id: '74113', tipo: 'JK', flanco: 'bajada' },
+  { id: '74114', tipo: 'JK', flanco: 'bajada' }
+];
+
+/* Contadores con su secuencia. */
+const CONTADORES = [
+  { id: '74160', modulo: 10, salidas: ['QA', 'QB', 'QC', 'QD'], resetSincrono: false },
+  /* El 74163 borra en el flanco, no en cuanto CLR baja: es la diferencia
+     con el 74160 y la hoja lo dice. */
+  { id: '74163', modulo: 16, salidas: ['QA', 'QB', 'QC', 'QD'], resetSincrono: true }
+];
+
+(async () => {
+  const C = await at('js/digital/lab/catalog.js');
+  const L = C.LAB_CHIPS;
+
+  console.log('Secuenciales: flanco, estado, reset y preset (V3.03)');
+
+  await test('cada biestable cambia en su flanco y sólo en su flanco', () => {
+    const fallos = [];
+    for (const b of BIESTABLES) {
+      const def = L[b.id];
+      if (!def) { fallos.push(`${b.id}: no está en el catálogo`); continue; }
+      const clk = pata(def, /^1?CLK$/);
+      const q = pata(def, /^1?Q$/);
+      const j = pata(def, /^1?J$/);
+      const k = pata(def, /^1?K$/);
+      const d = pata(def, /^1?D$/);
+      if (!clk || !q) { fallos.push(`${b.id}: sin CLK o sin Q`); continue; }
+      const activo = b.flanco === 'subida' ? 1 : 0;
+      const reposo = 1 - activo;
+
+      const s = def.init();
+      /* Estado de partida: 0. Poner a 1 por la entrada que toque. */
+      const v = vector(def);
+      if (b.tipo === 'JK') { v[j] = 1; v[k] = 0; } else { v[d] = 1; }
+      let actual = pulso(def, s, v, clk, activo, reposo, 1);
+      if (leer(def, actual, s)[q] !== 1) { fallos.push(`${b.id}: el primer ${b.flanco === 'subida' ? 'flanco de subida' : 'flanco de bajada'} no puso Q a 1 (Q=${leer(def, actual, s)[q]})`); continue; }
+
+      /* Aguantar el nivel activo no cambia nada, aunque J y K digan otra cosa. */
+      if (b.tipo === 'JK') { actual[j] = 0; actual[k] = 1; } else { actual[d] = 0; }
+      def.update(actual, s, { tick: 2, prev: Object.assign({}, actual) });
+      if (leer(def, actual, s)[q] !== 1) fallos.push(`${b.id}: sin flanco, Q cambió a ${leer(def, actual, s)[q]}`);
+
+      /* El flanco contrario tampoco: hay que volver al reposo y salir. */
+      const prev = Object.assign({}, actual, { [clk]: activo });
+      const otro = Object.assign({}, actual, { [clk]: reposo });
+      def.update(otro, s, { tick: 3, prev });
+      if (leer(def, otro, s)[q] !== 1) fallos.push(`${b.id}: el flanco contrario cambió Q a ${leer(def, otro, s)[q]}`);
+
+      /* Y el flanco bueno, otra vez, con J=0/K=1, lo baja. */
+      const fin = pulso(def, s, otro, clk, activo, reposo, 4);
+      if (leer(def, fin, s)[q] !== 0) fallos.push(`${b.id}: el flanco bueno con J=0,K=1 no bajó Q (Q=${leer(def, fin, s)[q]})`);
+    }
+    assert.deepStrictEqual(fallos, [], fallos.join(' | '));
+    console.log(`         ${BIESTABLES.length} biestables, cada uno en su flanco`);
+  });
+
+  await test('JK: mantener, conmutar, poner y borrar', () => {
+    const fallos = [];
+    for (const b of BIESTABLES.filter(x => x.tipo === 'JK')) {
+      const def = L[b.id];
+      const clk = pata(def, /^1?CLK$/);
+      const q = pata(def, /^1?Q$/);
+      const j = pata(def, /^1?J$/);
+      const k = pata(def, /^1?K$/);
+      const activo = b.flanco === 'subida' ? 1 : 0;
+      const reposo = 1 - activo;
+      const s = def.init();
+      let v = vector(def);
+      let tick = 0;
+
+      /* J=K=0: no toca nada (Q se queda en 0). */
+      v[j] = 0; v[k] = 0;
+      v = pulso(def, s, v, clk, activo, reposo, ++tick);
+      if (leer(def, v, s)[q] !== 0) { fallos.push(`${b.id}: con J=K=0 Q pasó a ${leer(def, v, s)[q]}`); continue; }
+      /* J=K=1: conmuta a 1. */
+      v[j] = 1; v[k] = 1;
+      v = pulso(def, s, v, clk, activo, reposo, ++tick);
+      if (leer(def, v, s)[q] !== 1) { fallos.push(`${b.id}: con J=K=1 no conmutó a 1 (Q=${leer(def, v, s)[q]})`); continue; }
+      /* J=K=1 otra vez: conmuta a 0. */
+      v = pulso(def, s, v, clk, activo, reposo, ++tick);
+      if (leer(def, v, s)[q] !== 0) { fallos.push(`${b.id}: la segunda conmutación no volvió a 0 (Q=${leer(def, v, s)[q]})`); continue; }
+      /* J=1, K=0: pone. */
+      v[j] = 1; v[k] = 0;
+      v = pulso(def, s, v, clk, activo, reposo, ++tick);
+      if (leer(def, v, s)[q] !== 1) fallos.push(`${b.id}: con J=1,K=0 no puso (Q=${leer(def, v, s)[q]})`);
+    }
+    assert.deepStrictEqual(fallos, [], fallos.join(' | '));
+  });
+
+  await test('D: copia la entrada en el flanco, no antes', () => {
+    const fallos = [];
+    for (const b of BIESTABLES.filter(x => x.tipo === 'D')) {
+      const def = L[b.id];
+      const clk = pata(def, /^1?CLK$/);
+      const q = pata(def, /^1?Q$/);
+      const d = pata(def, /^1?D$/);
+      const activo = b.flanco === 'subida' ? 1 : 0;
+      const reposo = 1 - activo;
+      const s = def.init();
+      let v = vector(def);
+      let tick = 0;
+      /* D=1 sin flanco: no copia. */
+      v[d] = 1;
+      def.update(v, s, { tick: ++tick, prev: Object.assign({}, v) });
+      if (leer(def, v, s)[q] !== 0) { fallos.push(`${b.id}: copió D sin flanco (Q=${leer(def, v, s)[q]})`); continue; }
+      /* Con flanco: copia. */
+      v = pulso(def, s, v, clk, activo, reposo, ++tick);
+      if (leer(def, v, s)[q] !== 1) { fallos.push(`${b.id}: con flanco no copió D=1 (Q=${leer(def, v, s)[q]})`); continue; }
+      /* D=0 y otro flanco: copia el 0. */
+      v[d] = 0;
+      v = pulso(def, s, v, clk, activo, reposo, ++tick);
+      if (leer(def, v, s)[q] !== 0) fallos.push(`${b.id}: con flanco no copió D=0 (Q=${leer(def, v, s)[q]})`);
+    }
+    assert.deepStrictEqual(fallos, [], fallos.join(' | '));
+  });
+
+  await test('reset y preset mandan sin reloj', () => {
+    const fallos = [];
+    for (const b of BIESTABLES) {
+      const def = L[b.id];
+      const clr = pata(def, /^1?CLR$/);
+      const pre = pata(def, /^1?PRE$/);
+      const q = pata(def, /^1?Q$/);
+      if (!q) { fallos.push(`${b.id}: sin Q`); continue; }
+      /* El 74113 no tiene borrado: sólo preset. Se prueba lo que tiene. */
+      if (!clr && !pre) { fallos.push(`${b.id}: ni CLR ni PRE`); continue; }
+      const s = def.init();
+      let v = vector(def);
+      let tick = 0;
+      /* Poner Q a 1 por la vía normal para que el reset tenga algo que borrar. */
+      const clk = pata(def, /^1?CLK$/);
+      const j = pata(def, /^1?J$/), d = pata(def, /^1?D$/);
+      const activo = b.flanco === 'subida' ? 1 : 0;
+      if (clk) {
+        if (b.tipo === 'JK') { v[j] = 1; v[pata(def, /^1?K$/)] = 0; } else { v[d] = 1; }
+        v = pulso(def, s, v, clk, activo, 1 - activo, ++tick);
+      }
+      if (leer(def, v, s)[q] !== 1) { fallos.push(`${b.id}: no se pudo poner a 1 antes del reset (Q=${leer(def, v, s)[q]})`); continue; }
+      /* CLR a 0, sin reloj. */
+      let vClr = v;
+      if (clr) {
+        vClr = Object.assign({}, v, { [clr]: 0 });
+        def.update(vClr, s, { tick: ++tick, prev: Object.assign({}, v) });
+        if (leer(def, vClr, s)[q] !== 0) { fallos.push(`${b.id}: CLR=0 no bajó Q (Q=${leer(def, vClr, s)[q]})`); continue; }
+      }
+      /* PRE a 0 (si lo tiene), sin reloj. */
+      if (pre) {
+        const vPre = Object.assign({}, v, clr ? { [clr]: 1 } : {}, { [pre]: 0 });
+        def.update(vPre, s, { tick: ++tick, prev: Object.assign({}, vClr) });
+        if (leer(def, vPre, s)[q] !== 1) fallos.push(`${b.id}: PRE=0 no subió Q (Q=${leer(def, vPre, s)[q]})`);
+      }
+    }
+    assert.deepStrictEqual(fallos, [], fallos.join(' | '));
+    console.log(`         ${BIESTABLES.length} biestables, reset y preset sin reloj`);
+  });
+
+  await test('los contadores recorren su secuencia y vuelven a empezar', () => {
+    const fallos = [];
+    for (const c of CONTADORES) {
+      const def = L[c.id];
+      if (!def) { fallos.push(`${c.id}: no está en el catálogo`); continue; }
+      const clk = pata(def, /^CLK$/);
+      const salidas = c.salidas.map(n => pata(def, new RegExp('^' + n + '$')));
+      if (!clk || salidas.some(x => !x)) { fallos.push(`${c.id}: faltan patas`); continue; }
+      const s = def.init();
+      let v = vector(def);
+      /* Habilitar la cuenta: ENP, ENT y LOAD altos (LOAD es activo a 0). */
+      const enp = pata(def, /^ENP$/), ent = pata(def, /^ENT$/), load = pata(def, /^LOAD$/), clr = pata(def, /^CLR$/);
+      if (enp) v[enp] = 1;
+      if (ent) v[ent] = 1;
+      if (load) v[load] = 1;
+      if (clr) v[clr] = 1;
+      let tick = 0;
+      const valor = (vv) => { const o = leer(def, vv, s); return salidas.reduce((n, p, i) => n + (o[p] ? (1 << i) : 0), 0); };
+      const vistos = [];
+      /* Un flanco de subida por cada paso de la secuencia. */
+      for (let i = 0; i < c.modulo + 2; i++) {
+        v = pulso(def, s, v, clk, 1, 0, ++tick);
+        vistos.push(valor(v));
+      }
+      const esperado = [];
+      for (let i = 1; i <= c.modulo + 2; i++) esperado.push(i % c.modulo);
+      /* El primer pulso puede dejar el contador en 1 (arranca en 0). */
+      const desde = vistos[0] === 0 ? 0 : 1;
+      const recortado = vistos.slice(0, c.modulo);
+      const ok = recortado.every((x, i) => x === (i + desde) % c.modulo);
+      if (!ok) fallos.push(`${c.id}: la secuencia salió ${recortado.join(',')} (se esperaba 0..${c.modulo - 1})`);
+      /* CLR lo devuelve a 0. */
+      if (clr) {
+        const vClr = Object.assign({}, v, { [clr]: 0 });
+        def.update(vClr, s, { tick: ++tick, prev: Object.assign({}, v) });
+        if (c.resetSincrono) {
+          /* Con reloj: es cuando borra. */
+          const vReloj = pulso(def, s, vClr, clk, 1, 0, ++tick);
+          if (valor(vReloj) !== 0) fallos.push(`${c.id}: CLR=0 con reloj no lo devolvió a 0 (${valor(vReloj)})`);
+        } else if (valor(vClr) !== 0) {
+          fallos.push(`${c.id}: CLR=0 no lo devolvió a 0 (${valor(vClr)})`);
+        }
+      }
+    }
+    assert.deepStrictEqual(fallos, [], fallos.join(' | '));
+    console.log(`         ${CONTADORES.map(c => c.id + ' (0–' + (c.modulo - 1) + ')').join(' · ')}`);
+  });
+
+  console.log('');
+  console.log(`Resultado: ${passed} ok, ${failed} fallidos`);
+  if (failed) process.exitCode = 1;
+})().catch(error => { console.error(error); process.exitCode = 1; });

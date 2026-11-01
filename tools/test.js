@@ -51,6 +51,8 @@ const SUITES = [
   { file: 'perf.test.js', slow: true },
   /* V3.02: cada puerta contra su tabla de verdad, y fuzz de los 119. */
   { file: 'truth-table.test.js' },
+  /* V3.03: flanco, estado, reset y preset de los secuenciales. */
+  { file: 'sequential.test.js' },
   { file: 'catalog-chips.test.js' },
   { file: 'catalog-all.test.js', vm: true },
   { file: 'digital.test.js' },
