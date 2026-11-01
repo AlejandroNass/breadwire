@@ -5,6 +5,21 @@ detallado —qué hace cada entorno, qué está probado, qué falta y qué está
 roto— está en **`planes/ESTADO.md`**; cómo funciona por dentro, en
 `docs/PROYECTO.md`; las reglas para tocar el código, en `AGENTS.md`.
 
+## 31 de octubre de 2026 · V2.09: el diferencial, el traductor real contra uno tonto
+
+Se construye el **segundo traductor** que pedía la ficha: lento, sin optimizar, que
+coloca cada pieza en un carril y tiende un cable por red. `tests/differential.test.js`
+lo contrasta con el real en **500 esquemas generados con semilla** y **50 con rieles**:
+**3 313 comprobaciones, 0 fallos**. En los 550 el real monta y pasa el comprobador
+físico independiente; **no usa más cables que el bruto en ninguno** (mejor en 498) y
+no falla donde el bruto monta. La cifra de facilidad (`easeOf`) no empeora salvo en
+**dos casos declarados y medidos** —hashes `1736917593` (delta 2) y `1282698196`
+(delta 27)— donde el real usa **4 cables frente a 6** pero su cable ruteado mide más
+que la línea recta del bruto. La prueba falla si aparece otra excepción, si una crece
+o si una deja de aparecer. Con rieles no se compara la facilidad —el real usa el riel
+como bus—, pero sí la validez y el número de cables. La alarma se prueba al revés:
+una pata movida y un cable quitado los ven **los dos** comprobadores.
+
 ## 31 de octubre de 2026 · V2.20: los tres pasos, de ida y vuelta
 
 Veinte esquemas recorren **esquema → 2D → 3D → 2D → esquema** y lo guardado vuelve

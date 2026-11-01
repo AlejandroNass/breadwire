@@ -6,6 +6,17 @@ Fecha: **29 de octubre de 2026** · Versión **1.0.0-beta.5** · copia de trabaj
 
 > **30 oct**: el plan es ahora el **plan definitivo de verificación** (`planes/PLAN.md`, fases F0–F9, que WorkBuddy ejecuta solo). Los números de tarea antiguos que cita este documento (`PLAN 0.1`, `2.3`, `D-9`…) son del plan archivado en `docs/historia/PLAN-hasta-2026-10-30.md`; su equivalencia está en el registro del plan nuevo.
 
+> **31 oct · V2.09 cerrada: el diferencial ya existe.** `tests/differential.test.js`
+> construye el **segundo traductor** que faltaba —lento, tonto, un cable por red—
+> y lo contrasta con el real en **500 esquemas con semilla + 50 con rieles**:
+> **3 313 comprobaciones, 0 fallos**. El real monta en los 550, usa **menos o los
+> mismos cables en todos** (mejor en 498) y no falla donde el bruto monta. Quedan
+> **dos excepciones declaradas** de la cifra de facilidad (`easeOf`), con su hash y
+> su tope medidos: en ellas el real usa **4 cables frente a 6**, pero cobra la
+> longitud ruteada frente a la línea recta del bruto. La prueba falla si aparece
+> otra, si una crece o si una deja de aparecer. **La fase 2 queda pendiente sólo
+> de V2.04 y V2.05**, «sin verificar» por falta de extractor de PDF.
+
 > **31 oct · la verificación deja de ser una lista y pasa a ser una prueba.**
 > Los **1 036 controles** de las 11 páginas tienen ya su sonda: **0 visibles sin
 > sonda**. No lo dice una opinión, lo dice un clic grabado — `tools/_pw.cjs`

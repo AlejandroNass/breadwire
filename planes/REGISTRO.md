@@ -10,11 +10,11 @@ Generado el 2026-10-31.
 
 | Inventario | Unidades | Implementado por |
 | --- | --- | --- |
-| I-1 Ficheros | 812 | `cover-report` + `cover-files` |
+| I-1 Ficheros | 815 | `cover-report` + `cover-files` |
 | I-2 Controles | 314 | `cover-ui` (hoy: sólo HTML) |
 | I-3 Piezas | 129 | `cover-parts` |
 | I-4 Plantillas | 4 | `cover-report` |
-| I-5 Suites | 119 | `cover-report` |
+| I-5 Suites | 120 | `cover-report` |
 | I-6 Sondas | 109 | `cover-report` |
 | I-7 Cadenas | — | `cover-strings` (sin escribir) |
 
@@ -423,6 +423,7 @@ Generado el 2026-10-31.
 | `planes/cobertura/t-easiest.json` | dato | pendiente |  |  |
 | `planes/cobertura/t-edit2d.json` | dato | pendiente |  |  |
 | `planes/cobertura/t-empty.json` | dato | pendiente |  |  |
+| `planes/cobertura/t-erc-panel.json` | dato | pendiente |  |  |
 | `planes/cobertura/t-ficha.json` | dato | pendiente |  |  |
 | `planes/cobertura/t-file.json` | dato | pendiente |  |  |
 | `planes/cobertura/t-flow3d.json` | dato | pendiente |  |  |
@@ -466,6 +467,7 @@ Generado el 2026-10-31.
 | `planes/cobertura/t-splitter.json` | dato | pendiente |  |  |
 | `planes/cobertura/t-sync.json` | dato | pendiente |  |  |
 | `planes/cobertura/t-templates.json` | dato | pendiente |  |  |
+| `planes/cobertura/t-traductor-botones.json` | dato | pendiente |  |  |
 | `planes/cobertura/t-translator-v10.json` | dato | pendiente |  |  |
 | `planes/cobertura/t-ttl.json` | dato | pendiente |  |  |
 | `planes/cobertura/t-ui-vivo.json` | dato | pendiente |  |  |
@@ -533,6 +535,7 @@ Generado el 2026-10-31.
 | `tests/design-i18n.test.js` | código | pendiente |  |  |
 | `tests/design.test.js` | código | pendiente |  |  |
 | `tests/determinism.test.js` | código | pendiente |  |  |
+| `tests/differential.test.js` | código | hecho | `differential.test.js` | V2.09: 500 + 50 esquemas contra un segundo traductor |
 | `tests/dht.test.js` | código | pendiente |  |  |
 | `tests/diagnose.test.js` | código | pendiente |  |  |
 | `tests/digital-history.test.js` | código | pendiente |  |  |
@@ -879,6 +882,7 @@ Generado el 2026-10-31.
 | `tests/design-i18n.test.js` | pendiente |  |  |
 | `tests/design.test.js` | pendiente |  |  |
 | `tests/determinism.test.js` | pendiente |  |  |
+| `tests/differential.test.js` | hecho | `differential.test.js` | V2.09 · 3 313 ok |
 | `tests/dht.test.js` | pendiente |  |  |
 | `tests/diagnose.test.js` | pendiente |  |  |
 | `tests/digital-history.test.js` | pendiente |  |  |

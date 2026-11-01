@@ -43,6 +43,8 @@ const SUITES = [
   { file: 'project-format.test.js' },
   /* V2.11: 100 esquemas × 2 ejecuciones, byte a byte. */
   { file: 'determinism.test.js' },
+  /* V2.09: el diferencial, 500 esquemas contra un segundo traductor tonto. */
+  { file: 'differential.test.js', slow: true },
   /* V2.12: el mando de densidad separa y el cable no empeora frente a v9. */
   { file: 'density.test.js', slow: true },
   /* V2.13: 20 piezas < 300 ms, 80 y 100 < 2 s, con las opciones de la app. */
