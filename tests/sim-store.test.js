@@ -119,11 +119,30 @@ async function run() {
     assert.equal(S.load(), null);
   });
 
-  test('una versión vieja se ignora en vez de leerse a medias', () => {
+  test('una versión vieja se MIGRA; una del futuro se rechaza', () => {
+    /* Antes se tiraba: un circuito guardado antes de que existiera el campo
+       `v` desaparecía al recargar sin decir nada. Ahora se pasa por `sane()`,
+       que rellena lo que falta. Uno del futuro no se toca: leerlo a medias
+       es peor que no leerlo. */
     globalThis.localStorage.setItem(S.CLAVE, JSON.stringify({
-      v: 0, circuit: { comps: [], wires: [], seq: {} }
+      v: 0, circuit: { comps: [{ id: 'r1', type: 'resistor', value: 2200 }], wires: [], seq: {} }
     }));
-    assert.equal(S.load(), null, 'la versión 0 no debería cargarse');
+    const viejo = S.load();
+    assert.ok(viejo, 'la versión 0 debería migrarse, no tirarse');
+    assert.equal(viejo.comps.length, 1, 'la pieza se perdió en la migración');
+    assert.equal(viejo.comps[0].value, 2200, 'el valor se perdió en la migración');
+
+    /* Sin campo `v`, como los guardados anteriores al campo. */
+    globalThis.localStorage.setItem(S.CLAVE, JSON.stringify({
+      circuit: { comps: [{ id: 'r2', type: 'resistor', value: 1000 }], wires: [], seq: {} }
+    }));
+    assert.ok(S.load(), 'un guardado sin versión debería migrarse');
+
+    /* Del futuro: no. */
+    globalThis.localStorage.setItem(S.CLAVE, JSON.stringify({
+      v: S.VERSION + 1, circuit: { comps: [], wires: [], seq: {} }
+    }));
+    assert.equal(S.load(), null, 'una versión del futuro no se debe leer');
   });
 
   test('sin almacén (modo privado) guardar no revienta', () => {

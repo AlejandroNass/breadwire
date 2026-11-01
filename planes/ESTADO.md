@@ -6,6 +6,11 @@ Fecha: **29 de octubre de 2026** · Versión **1.0.0-beta.5** · copia de trabaj
 
 > **30 oct**: el plan es ahora el **plan definitivo de verificación** (`planes/PLAN.md`, fases F0–F9, que WorkBuddy ejecuta solo). Los números de tarea antiguos que cita este documento (`PLAN 0.1`, `2.3`, `D-9`…) son del plan archivado en `docs/historia/PLAN-hasta-2026-10-30.md`; su equivalencia está en el registro del plan nuevo.
 
+> **1 nov · V4.11: guardar y abrir, y un defecto de verdad.** `sim-store.test.js`, **12 comprobaciones**. El defecto: `load()` **tiraba en silencio**
+> cualquier guardado cuya versión no fuera la actual —un circuito guardado antes de que existiera el campo `v` desaparecía al recargar—. Ahora se **migra** por
+> `sane()` y sólo se rechaza lo del **futuro**. Y **cambié una prueba existente**: la que decía «una versión vieja se ignora» afirmaba justo lo contrario de lo
+> que pide la ficha; se reescribió con el motivo escrito (v0 migra, sin `v` migra, v+1 se rechaza). No se borró: se corrigió la expectativa y quedó documentado.
+>
 > **1 nov · V4.10: los cuatro estados imposibles, con tope de tiempo.** `solver.test.js`. **Sin tierra** el motor **auto-conecta una y avisa** (`autoGround`) —
 > no falla ni se calla, y la fuente sigue dando sus 9 V entre sus dos nodos—; **vacío** da `empty` con mensaje; **lazo de fuentes** da `singular` y **señala las dos**;
 > y **matriz singular** da `singular` con su mensaje. Cada uno con **tope de 100 ms**: colgarse es la mitad de la ficha que no se ve en un mensaje. Además, los

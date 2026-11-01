@@ -129,7 +129,15 @@ export function load() {
   } catch (_) {
     return null;
   }
-  if (!data || data.v !== VERSION) return null;
+  if (!data || typeof data !== 'object') return null;
+  /* **Migración** (V4.11): un guardado sin versión —de antes de que el
+     campo existiera— o de una versión vieja se pasa por `sane()`, que ya
+     rellena lo que falte y descarta lo que no conoce. Antes se tiraba sin
+     decir nada, y el circuito del usuario desaparecía al recargar.
+     Uno del **futuro** sí se rechaza: no se sabe qué significa, y leerlo a
+     medias es peor que no leerlo. */
+  const v = Number(data.v) || 0;
+  if (v > VERSION) return null;
   return sane(data.circuit);
 }
 
