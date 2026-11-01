@@ -42,6 +42,15 @@ Fecha: **29 de octubre de 2026** · Versión **1.0.0-beta.5** · copia de trabaj
 > otra, si una crece o si una deja de aparecer. **La fase 2 queda pendiente sólo
 > de V2.04 y V2.05**, «sin verificar» por falta de extractor de PDF.
 
+> **31 oct · V2.13, segunda pasada: 100 piezas vuelven a caber en 2 s.** La
+> puerta encontró el caso de 100 piezas en **2 105–2 249 ms**, por encima del
+> tope. El perfil volvía a señalar el ruteo: el A* usaba dos `Map` (ahora
+> `Float64Array`/`Int32Array` reutilizados), las posiciones físicas se
+> recalculaban en bucles dobles y `holeScore` construía cadenas por vecino.
+> **Mismo montaje** —el golden de los 60 casos sale bit a bit igual— y
+> **1 809 ms** de mediana en limpio. Queda anotado en `perf.test.js` y en la
+> ficha V2.13.
+
 > **31 oct · la verificación deja de ser una lista y pasa a ser una prueba.**
 > Los **1 036 controles** de las 11 páginas tienen ya su sonda: **0 visibles sin
 > sonda**. No lo dice una opinión, lo dice un clic grabado — `tools/_pw.cjs`
