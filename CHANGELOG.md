@@ -31,6 +31,15 @@ o si una deja de aparecer. Con rieles no se compara la facilidad —el real usa 
 como bus—, pero sí la validez y el número de cables. La alarma se prueba al revés:
 una pata movida y un cable quitado los ven **los dos** comprobadores.
 
+## 31 de octubre de 2026 · V3.09: el tiempo del micro, en veinte sketches
+
+Dieciséis sketches por el puerto serie con el valor exacto —`delay(500)` deja
+`millis` en 500, `micros()` va de 4 en 4, diez `delay(10)` son 100, `millis()` no
+retrocede, `while(millis()<50)` sale a los 50— y un `while(1)` sin `delay` que no
+congela el fotograma. Y cinco casos de interrupción por el camino de verdad, con
+el botón cableado a la pata: D2 y D3 en FALLING (2), RISING (2) y CHANGE (4), y
+`noInterrupts()` que las para todas.
+
 ## 31 de octubre de 2026 · V3.08: las 88 cosas que promete ARDUINO-COMPAT.md, compiladas
 
 Un sketch mínimo por construcción —pines, tiempo, sonido, shiftOut/shiftIn,

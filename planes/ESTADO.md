@@ -6,6 +6,12 @@ Fecha: **29 de octubre de 2026** · Versión **1.0.0-beta.5** · copia de trabaj
 
 > **30 oct**: el plan es ahora el **plan definitivo de verificación** (`planes/PLAN.md`, fases F0–F9, que WorkBuddy ejecuta solo). Los números de tarea antiguos que cita este documento (`PLAN 0.1`, `2.3`, `D-9`…) son del plan archivado en `docs/historia/PLAN-hasta-2026-10-30.md`; su equivalencia está en el registro del plan nuevo.
 
+> **31 oct · V3.09: el tiempo del micro, en veinte sketches.** Dieciséis por el puerto serie con el valor exacto (`delay(500)`
+> deja `millis` en 500, `micros()` de 4 en 4, diez `delay(10)` son 100, `millis()` no retrocede, `while(millis()<50)` sale a
+> los 50), un `while(1)` sin `delay` que **no congela** el fotograma, y **5 casos de interrupción** por el camino de verdad
+> —botón cableado, motor asentando, `sense()`—: D2 y D3 en FALLING (2), RISING (2) y CHANGE (4), y `noInterrupts()` que las
+> para todas.
+>
 > **31 oct · V3.08: las 88 cosas que promete `ARDUINO-COMPAT.md`, compiladas.** Un sketch mínimo por construcción, compilado
 > con el compilador de verdad: pines, tiempo, sonido, `shiftOut`/`shiftIn`, pulsos, interrupciones, las 17 funciones de
 > números, bits, caracteres, las 10 del puerto serie, las 24 constantes y las 6 bibliotecas. La lista y la prueba se vigilan
