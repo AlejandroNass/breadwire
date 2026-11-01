@@ -31,6 +31,14 @@ o si una deja de aparecer. Con rieles no se compara la facilidad —el real usa 
 como bus—, pero sí la validez y el número de cables. La alarma se prueba al revés:
 una pata movida y un cable quitado los ven **los dos** comprobadores.
 
+## 31 de octubre de 2026 · V3.04 verificada: el mismo símbolo en las cuatro vistas
+
+Ya estaba hecho. `symbology.test.js` (24) lo demuestra en los 119: alimentación
+exactamente VCC y GND del datasheet, numeración de patas en el 2D, un agujero por
+pata con la 1 junto a la muesca, y los seis símbolos comunes desde el módulo
+compartido. Las cuatro salidas no pueden discrepar: SVG, PNG y PDF serializan el
+nodo SVG vivo.
+
 ## 31 de octubre de 2026 · V3.13: el engranaje, pulsado en las once páginas
 
 Los siete temas a la vista se aplican (`data-theme`), las dos apariencias cambian

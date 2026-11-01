@@ -6,6 +6,12 @@ Fecha: **29 de octubre de 2026** · Versión **1.0.0-beta.5** · copia de trabaj
 
 > **30 oct**: el plan es ahora el **plan definitivo de verificación** (`planes/PLAN.md`, fases F0–F9, que WorkBuddy ejecuta solo). Los números de tarea antiguos que cita este documento (`PLAN 0.1`, `2.3`, `D-9`…) son del plan archivado en `docs/historia/PLAN-hasta-2026-10-30.md`; su equivalencia está en el registro del plan nuevo.
 
+> **31 oct · V3.04 verificada: el mismo símbolo en las cuatro vistas.** Ya estaba hecho y la ficha lo da por bueno con la prueba
+> delante: `symbology.test.js` (24) comprueba en los **119** que el plano marca como alimentación exactamente VCC y GND del
+> datasheet, que el 2D numera cada pata, que en la placa hay un agujero por pata con la 1 junto a la muesca y las dos filas a
+> caballo del canal, y que los seis símbolos comunes salen del módulo compartido. `chip-symbols.test.js` (19) mide familia,
+> geometría y patas. **Las cuatro salidas son la misma por construcción**: SVG, PNG y PDF serializan el nodo SVG vivo.
+>
 > **31 oct · V3.13: el engranaje de temas, pulsado en las once páginas.** `tools/t-temas.cjs`, **55 comprobaciones**:
 > los **7 temas a la vista** se aplican (`data-theme`), las **2 apariencias** cambian `<html>`, los **10 acentos**, los
 > **6 fondos** y los dos deslizadores responden, y la página vuelve al tema de siempre. Los **4 secretos** (`workbuddy`,
