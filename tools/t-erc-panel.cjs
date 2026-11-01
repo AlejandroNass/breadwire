@@ -52,6 +52,9 @@ async function abrir(browser, ancho, alto) {
     try {
       localStorage.setItem('wireboard.v1', JSON.stringify(s));
       localStorage.setItem('wireboard.lang.v1', 'es');
+      /* El tutorial se abre solo en la primera visita y tapa la pastilla:
+         esta sonda prueba el panel de revisión, no el tutorial. */
+      localStorage.setItem('wireboard.tutorial.v1', JSON.stringify({ seen: true, at: Date.now() }));
     } catch (_) { /* nada */ }
   }, ESQUEMA);
   await page.goto(BASE + '/index.html', { waitUntil: 'domcontentloaded' });
@@ -61,7 +64,10 @@ async function abrir(browser, ancho, alto) {
 
 async function abrirPanel(page) {
   const chip = await page.$('#bwDesignChip');
-  if (!chip) return false;
+  if (!chip) {
+    console.log('        (sin pastilla en ' + page.url() + ' · título: ' + await page.title() + ')');
+    return false;
+  }
   await chip.click();
   await page.waitForFunction(() => {
     const p = document.getElementById('bwDesignPanel');
