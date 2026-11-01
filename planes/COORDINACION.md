@@ -183,3 +183,14 @@ portada, que es de CC).
   en el índice no es tuyo si no lo has añadido tú. Y si tienes una tarea a medias,
   apúntala en §3 *antes* de escribir su primera línea (lección de V2.09,
   repetida).
+- **31 oct · V1.20 y V1.21, otra vez sin su commit.** Pasó lo mismo que con
+  V1.19, dos veces más el mismo día: la tarea **V1.20** (`tests/links.test.js`,
+  `404.html`, `tools/build-deploy.js`, `tools/t-public.cjs`, las claves en
+  `js/i18n*.js`) se salvó por poco —`fabe942` y `edeefe7` sí llevan su ID—,
+  pero la **V1.21** (`tools/t-pwa.cjs`, `tests/pwa.test.js`, sus filas de
+  `planes/REGISTRO.md` y `planes/ESTADO.md`) entró dentro de `9f4d77d`
+  («V3.06 · el laboratorio…»): está versionada, medida y registrada, **sin un
+  commit con `V1.21` delante**. La causa es siempre la misma: se añade al
+  índice, y antes de commitear otra mano commitea y se lo lleva. **Mientras
+  haya dos manos: `git add` y `git commit` en la misma línea, sin nada en
+  medio.**
