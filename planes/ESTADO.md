@@ -6,6 +6,12 @@ Fecha: **29 de octubre de 2026** · Versión **1.0.0-beta.5** · copia de trabaj
 
 > **30 oct**: el plan es ahora el **plan definitivo de verificación** (`planes/PLAN.md`, fases F0–F9, que WorkBuddy ejecuta solo). Los números de tarea antiguos que cita este documento (`PLAN 0.1`, `2.3`, `D-9`…) son del plan archivado en `docs/historia/PLAN-hasta-2026-10-30.md`; su equivalencia está en el registro del plan nuevo.
 
+> **1 nov · V4.03: diodos y LED, 22 casos duros.** `solver.test.js` con barrido por la rodilla, tres resistencias de 100 Ω a 1 MΩ, los tres LED,
+> reversa de −5 y −20 V, el régimen extremo (1 000 V con 1 Ω), dos en serie, dos opuestos, diodo con paralelo y puente rectificador: **todos convergen**
+> y dan algo físico. **Dos cosas medidas que se dicen**: quitar el límite de paso de Newton **no cambia nada** en estos casos (4–5 iteraciones igual), así
+> que el límite no es lo que los salva; y en los extremos manda el **1 Ω en serie** del diodo —con 500 A cae 500 V aunque la unión siga a 0,7—, que es lo
+> que hizo caer la primera versión de la prueba.
+>
 > **1 nov · V4.02: la exactitud en continua, contra la cuenta hecha a mano.** `tests/solver.test.js`, **7 comprobaciones** con
 > su solución cerrada al lado: divisor, paralelo, superposición, fuente de corriente, puente equilibrado, escalera de tres tramos
 > y Thévenin con carga. Todas con **error relativo ≤ 1e-9**; metiendo un **0,01 %** de error en las resistencias, la prueba lo

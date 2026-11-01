@@ -155,6 +155,123 @@ async function test(name, fn) {
     cerca(Math.abs(iDe(r, c, 'rl')), 3.6e-3, 'la corriente de carga');
   });
 
+  /* ---------- V4.03 · diodos y LED: 20 casos duros ---------- */
+  await test('diodos y LED: los 22 casos duros convergen y dan algo físico', () => {
+    /* Lo que se exige no es «no revienta»: es que **converja** en los 20
+       (incluidos los que suelen atascan a Newton: la rodilla, la reversa
+       grande, dos diodos en serie y un puente) y que el resultado sea
+       físico —0 < V_d < 1,2 V en silicio, la corriente crece con la
+       tensión, y en reversa no pasa nada—. */
+    const conDiodo = (V, R, tipo = 'diode', extra = {}) => {
+      const c = monta([['g', 'ground'], ['v', 'vsource', V], ['r', 'resistor', R], ['d', tipo, undefined]]);
+      Object.assign(c.p.d, extra);
+      c.cable('v', 1, 'g', 0); c.cable('v', 0, 'r', 0);
+      c.cable('r', 1, 'd', 0); c.cable('d', 1, 'g', 0);
+      return { c, r: S.simulate(c.c) };
+    };
+    const casos = [];
+
+    /* 1–8 · barrido por la rodilla con 1k. */
+    for (const V of [0.2, 0.4, 0.6, 0.8, 1.2, 2, 5, 12]) {
+      casos.push({ nombre: `diodo ${V} V con 1k`, V, R: 1000 });
+    }
+    /* 9–11 · la misma tensión con resistencias muy distintas. */
+    for (const R of [100, 10000, 1e6]) casos.push({ nombre: `diodo 5 V con ${R} Ω`, V: 5, R });
+    /* 12–14 · los tres LED. */
+    for (const color of ['red', 'green', 'blue']) {
+      casos.push({ nombre: `LED ${color} con 5 V y 220 Ω`, V: 5, R: 220, tipo: 'led', extra: { color }, led: true });
+    }
+    /* 15–16 · reversa: ni un microamperio. */
+    for (const V of [-5, -20]) casos.push({ nombre: `reversa de ${V} V`, V, R: 1000, reversa: true });
+    /* 17–18 · el régimen extremo, donde la exponencial se dispara: 1 000 V
+       con 1 Ω (1 kA si el diodo fuera un cable) y 50 V con 0,1 Ω. Se
+       añaden porque son los que de verdad ponen a prueba el tope de
+       `exp` y el amortiguado de Newton. */
+    for (const [V, R] of [[1000, 1], [50, 0.1]]) {
+      casos.push({ nombre: `extremo: ${V} V con ${R} Ω`, V, R, extremo: true });
+    }
+
+    const fallos = [];
+    let n = 0;
+    for (const k of casos) {
+      n++;
+      const { c, r } = conDiodo(k.V, k.R, k.tipo || 'diode', k.extra || {});
+      if (!r.ok) { fallos.push(`caso ${n} (${k.nombre}): no convergió (${r.error})`); continue; }
+      const e = r.el.get(c.p.d.id);
+      if (!e) { fallos.push(`caso ${n} (${k.nombre}): sin resultado del diodo`); continue; }
+      if (k.reversa) {
+        if (Math.abs(e.i) > 1e-6) fallos.push(`caso ${n} (${k.nombre}): conduce ${e.i} A en reversa`);
+      } else if (k.led) {
+        if (!(e.v > 1.5 && e.v < 3.5)) fallos.push(`caso ${n} (${k.nombre}): V_d = ${e.v} V`);
+        if (!(e.i > 1e-3)) fallos.push(`caso ${n} (${k.nombre}): apenas conduce (${e.i} A)`);
+      } else if (k.extremo) {
+        /* A 500 A la unión sigue a 0,7 V, pero el diodo del modelo lleva
+           **1 Ω en serie**: la caída del dispositivo es I·1 Ω. Así que
+           aquí se exige lo físico —conduce, y la caída no pasa de la
+           fuente— y no la rodilla de 0,7, que es de la unión. */
+        if (!(e.i > 0)) fallos.push(`caso ${n} (${k.nombre}): no conduce (${e.i} A)`);
+        if (!(e.v > 0.4 && e.v < k.V)) fallos.push(`caso ${n} (${k.nombre}): V_d = ${e.v} V con ${k.V} V de fuente`);
+        if (Math.abs(e.i * k.R + e.v - k.V) > 1e-6 * k.V) fallos.push(`caso ${n} (${k.nombre}): no cuadra V = I·R + V_d`);
+      } else {
+        if (!(e.v > 0 && e.v < 1.2)) fallos.push(`caso ${n} (${k.nombre}): V_d = ${e.v} V`);
+        if (!(e.i > 0)) fallos.push(`caso ${n} (${k.nombre}): no conduce (${e.i} A)`);
+      }
+    }
+
+    /* 17 · dos en serie: la caída se reparte, no se suma una sola. */
+    {
+      const c = monta([['g', 'ground'], ['v', 'vsource', 5], ['r', 'resistor', 1000],
+        ['d1', 'diode'], ['d2', 'diode']]);
+      c.cable('v', 1, 'g', 0); c.cable('v', 0, 'r', 0);
+      c.cable('r', 1, 'd1', 0); c.cable('d1', 1, 'd2', 0); c.cable('d2', 1, 'g', 0);
+      const r = S.simulate(c.c);
+      if (!r.ok) fallos.push('dos en serie: no convergió');
+      else {
+        const a = r.el.get(c.p.d1.id), b = r.el.get(c.p.d2.id);
+        if (!(a.v > 0.3 && a.v < 1.0 && b.v > 0.3 && b.v < 1.0)) fallos.push(`dos en serie: V_d = ${a.v} y ${b.v}`);
+      }
+    }
+    /* 18 · dos opuestos: no pasa corriente. */
+    {
+      const c = monta([['g', 'ground'], ['v', 'vsource', 5], ['r', 'resistor', 1000],
+        ['d1', 'diode'], ['d2', 'diode']]);
+      c.cable('v', 1, 'g', 0); c.cable('v', 0, 'r', 0);
+      c.cable('r', 1, 'd1', 0); c.cable('d1', 1, 'd2', 1); c.cable('d2', 0, 'g', 0);
+      const r = S.simulate(c.c);
+      if (!r.ok) fallos.push('dos opuestos: no convergió');
+      else if (Math.abs(r.el.get(c.p.r.id).i) > 1e-6) fallos.push(`dos opuestos: pasa ${r.el.get(c.p.r.id).i} A`);
+    }
+    /* 19 · diodo con una resistencia en paralelo (divisor cargado). */
+    {
+      const c = monta([['g', 'ground'], ['v', 'vsource', 9], ['r1', 'resistor', 1000],
+        ['d', 'diode'], ['r2', 'resistor', 10000]]);
+      c.cable('v', 1, 'g', 0); c.cable('v', 0, 'r1', 0);
+      c.cable('r1', 1, 'd', 0); c.cable('d', 1, 'g', 0);
+      c.cable('r1', 1, 'r2', 0); c.cable('r2', 1, 'g', 0);
+      const r = S.simulate(c.c);
+      if (!r.ok) fallos.push('diodo con paralelo: no convergió');
+      else if (!(r.el.get(c.p.d.id).v > 0.4 && r.el.get(c.p.d.id).v < 0.8)) fallos.push(`diodo con paralelo: V_d = ${r.el.get(c.p.d.id).v}`);
+    }
+    /* 20 · puente rectificador con carga. */
+    {
+      const c = monta([['g', 'ground'], ['v', 'vsource', 12], ['r', 'resistor', 1000],
+        ['d1', 'diode'], ['d2', 'diode'], ['d3', 'diode'], ['d4', 'diode']]);
+      /* Puente: v+ → d1 → salida+; gnd → d2 → salida+; salida− → d3 → v+;
+         salida− → d4 → gnd. La carga va de salida+ a salida−. */
+      c.cable('v', 1, 'g', 0);
+      c.cable('v', 0, 'd1', 0); c.cable('d1', 1, 'r', 0);
+      c.cable('g', 0, 'd2', 0); c.cable('d2', 1, 'r', 0);
+      c.cable('v', 0, 'd3', 1); c.cable('d3', 0, 'r', 1);
+      c.cable('g', 0, 'd4', 1); c.cable('d4', 0, 'r', 1);
+      const res = S.simulate(c.c);
+      if (!res.ok) fallos.push(`puente: no convergió (${res.error})`);
+      else if (!(res.el.get(c.p.r.id).i > 0)) fallos.push('puente: la carga no recibe corriente');
+    }
+
+    assert.deepStrictEqual(fallos, [], fallos.join(' | '));
+    console.log(`         ${n} barridos + serie, opuestos, paralelo y puente: todos convergen`);
+  });
+
   console.log('');
   console.log(`Resultado: ${passed} ok, ${failed} fallidos`);
   if (failed) process.exitCode = 1;
