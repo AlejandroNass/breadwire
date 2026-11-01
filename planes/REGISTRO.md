@@ -14,7 +14,7 @@ Generado el 2026-10-31.
 | I-2 Controles | 314 | `cover-ui` (hoy: sólo HTML) |
 | I-3 Piezas | 129 | `cover-parts` |
 | I-4 Plantillas | 4 | `cover-report` |
-| I-5 Suites | 123 | `cover-report` |
+| I-5 Suites | 124 | `cover-report` |
 | I-6 Sondas | 110 | `cover-report` |
 | I-7 Cadenas | — | `cover-strings` (sin escribir) |
 
@@ -627,6 +627,7 @@ Generado el 2026-10-31.
 | `tests/symbols.test.js` | código | pendiente |  |  |
 | `tests/table-to-board.test.js` | código | pendiente |  |  |
 | `tests/templates.test.js` | código | pendiente |  |  |
+| `tests/timing.test.js` | código | hecho | `timing.test.js` | V3.12 · diez ondas contra la teoría, y la ventana mide lo que hay |
 | `tests/truth-table.test.js` | código | pendiente |  |  |
 | `tests/thumb.test.js` | código | pendiente |  |  |
 | `tests/transient.test.js` | código | pendiente |  |  |
@@ -961,6 +962,7 @@ Generado el 2026-10-31.
 | `tests/symbols.test.js` | pendiente |  |  |
 | `tests/table-to-board.test.js` | pendiente |  |  |
 | `tests/templates.test.js` | pendiente |  |  |
+| `tests/timing.test.js` | hecho | `timing.test.js` | V3.12 · diez ondas contra la teoría |
 | `tests/truth-table.test.js` | pendiente |  |  |
 | `tests/thumb.test.js` | pendiente |  |  |
 | `tests/transient.test.js` | pendiente |  |  |
