@@ -15,7 +15,7 @@ Generado el 2026-10-31.
 | I-3 Piezas | 129 | `cover-parts` |
 | I-4 Plantillas | 4 | `cover-report` |
 | I-5 Suites | 125 | `cover-report` |
-| I-6 Sondas | 110 | `cover-report` |
+| I-6 Sondas | 111 | `cover-report` |
 | I-7 Cadenas | — | `cover-strings` (sin escribir) |
 
 ## I-1 · Ficheros
@@ -800,6 +800,7 @@ Generado el 2026-10-31.
 | `tools/t-mount-3d.cjs` | código | pendiente |  |  |
 | `tools/t-mute-parts.cjs` | código | pendiente |  |  |
 | `tools/t-perf.cjs` | código | pendiente |  |  |
+| `tools/t-temas.cjs` | código | hecho | `t-temas` | V3.13 · el engranaje en las once páginas: 55 ok |
 | `tools/t-netview.cjs` | código | pendiente |  |  |
 | `tools/t-note.cjs` | código | pendiente |  |  |
 | `tools/t-pla.cjs` | código | pendiente |  |  |
@@ -1070,6 +1071,7 @@ Generado el 2026-10-31.
 | `tools/t-mount-3d.cjs` | pendiente |  |  |
 | `tools/t-mute-parts.cjs` | pendiente |  |  |
 | `tools/t-perf.cjs` | pendiente |  |  |
+| `tools/t-temas.cjs` | hecho | `t-temas` | V3.13 · el engranaje en las once páginas |
 | `tools/t-netview.cjs` | pendiente |  |  |
 | `tools/t-note.cjs` | pendiente |  |  |
 | `tools/t-pla.cjs` | pendiente |  |  |
@@ -1116,7 +1118,7 @@ no declara un «esperado» (V6.03).
 | `mayoria-3.breadwire.json` | Detector de mayoría de 3 | tabla | 0 | 0 | abre |
 | `bcd-7seg.breadwire.json` | BCD a 7 segmentos | tabla | 0 | 0 | abre |
 | `index.html?ejemplo=led&ir=3d` | LED con resistencia | tabla | 1 | 0 | abre |
-| `index.html?ejemplo=divisor&ir=2d` | Divisor de tensión | tabla | 3 | 1 | **falla**: Transition was aborted because of invalid state. ViewTransition opt-in disabled |
+| `index.html?ejemplo=divisor&ir=2d` | Divisor de tensión | tabla | 3 | 0 | abre |
 | `simulador.html?ejemplo=led` | Corriente en un LED | tabla | 5 | 0 | abre |
 | `simulador.html?ejemplo=divider` | Divisor de tensión con el polímetro | tabla | 5 | 0 | abre |
 | `simulador.html?ejemplo=parallel` | Dos LED en paralelo | tabla | 6 | 0 | abre |
@@ -1318,44 +1320,44 @@ no leyendo el HTML: la mitad los crea el JavaScript.
 | home.html | `id:btnInfo` | Contacto | sí | t-buttons |
 | home.html | `id:themeGear` | Configuración | sí | cover-strings |
 | home.html | `txt:button:✕` | ✕ | no | **pendiente** |
-| home.html | `txt:button:Tema▾` | Tema▾ | no | **pendiente** |
-| home.html | `data:data-mode=theme` | Temas | no | **pendiente** |
-| home.html | `data:data-mode=custom` | Color propio | no | **pendiente** |
-| home.html | `data:data-base=default` | breadwire | no | **pendiente** |
-| home.html | `data:data-base=dark` | Noche azul | no | **pendiente** |
-| home.html | `data:data-base=midnight` | Medianoche | no | **pendiente** |
-| home.html | `data:data-base=neon` | Neón | no | **pendiente** |
-| home.html | `data:data-base=pcb` | Placa | no | **pendiente** |
-| home.html | `data:data-base=light` | Papel | no | **pendiente** |
-| home.html | `data:data-base=sepia` | Sepia | no | **pendiente** |
+| home.html | `txt:button:Tema▾` | Tema▾ | no | t-temas |
+| home.html | `data:data-mode=theme` | Temas | no | t-temas |
+| home.html | `data:data-mode=custom` | Color propio | no | t-temas |
+| home.html | `data:data-base=default` | breadwire | no | t-temas |
+| home.html | `data:data-base=dark` | Noche azul | no | t-temas |
+| home.html | `data:data-base=midnight` | Medianoche | no | t-temas |
+| home.html | `data:data-base=neon` | Neón | no | t-temas |
+| home.html | `data:data-base=pcb` | Placa | no | t-temas |
+| home.html | `data:data-base=light` | Papel | no | t-temas |
+| home.html | `data:data-base=sepia` | Sepia | no | t-temas |
 | home.html | `data:data-base=workbuddy` | WorkBuddy | no | **pendiente** |
 | home.html | `data:data-base=deepseek` | DeepSeek | no | **pendiente** |
 | home.html | `data:data-base=ivory` | Claude | no | **pendiente** |
 | home.html | `data:data-base=japan` | Japón | no | **pendiente** |
-| home.html | `data:data-appearance=dark` | Oscuro | no | **pendiente** |
-| home.html | `data:data-appearance=light` | Claro | no | **pendiente** |
+| home.html | `data:data-appearance=dark` | Oscuro | no | t-temas |
+| home.html | `data:data-appearance=light` | Claro | no | t-temas |
 | home.html | `txt:div:Saturación y brillo` | Saturación y brillo | no | **pendiente** |
 | home.html | `txt:input:187` | 187 | no | **pendiente** |
 | home.html | `txt:input:#00E0FF` | #00E0FF | no | **pendiente** |
-| home.html | `data:data-accent=#FFC83D` | Acento #FFC83D | no | **pendiente** |
-| home.html | `data:data-accent=#FF6B35` | Acento #FF6B35 | no | **pendiente** |
-| home.html | `data:data-accent=#E63946` | Acento #E63946 | no | **pendiente** |
-| home.html | `data:data-accent=#F72585` | Acento #F72585 | no | **pendiente** |
-| home.html | `data:data-accent=#7209B7` | Acento #7209B7 | no | **pendiente** |
-| home.html | `data:data-accent=#4361EE` | Acento #4361EE | no | **pendiente** |
-| home.html | `data:data-accent=#4CC9F0` | Acento #4CC9F0 | no | **pendiente** |
-| home.html | `data:data-accent=#2A9D8F` | Acento #2A9D8F | no | **pendiente** |
-| home.html | `data:data-accent=#52B788` | Acento #52B788 | no | **pendiente** |
-| home.html | `data:data-accent=#94A3B8` | Acento #94A3B8 | no | **pendiente** |
-| home.html | `data:data-bgmode=solid` | Sólido | no | **pendiente** |
-| home.html | `data:data-bgmode=live` | Interactivo | no | **pendiente** |
-| home.html | `data:data-bgstyle=tema` | Del tema | no | **pendiente** |
-| home.html | `data:data-bgstyle=corriente` | Corriente | no | **pendiente** |
-| home.html | `data:data-bgstyle=osciloscopio` | Señal | no | **pendiente** |
-| home.html | `data:data-bgstyle=binario` | Binario | no | **pendiente** |
-| home.html | `data:data-bgstyle=nodos` | Nodos | no | **pendiente** |
-| home.html | `data:data-bgstyle=ondas` | Ondas | no | **pendiente** |
-| home.html | `txt:button:Idioma▾` | Idioma▾ | no | **pendiente** |
+| home.html | `data:data-accent=#FFC83D` | Acento #FFC83D | no | t-temas |
+| home.html | `data:data-accent=#FF6B35` | Acento #FF6B35 | no | t-temas |
+| home.html | `data:data-accent=#E63946` | Acento #E63946 | no | t-temas |
+| home.html | `data:data-accent=#F72585` | Acento #F72585 | no | t-temas |
+| home.html | `data:data-accent=#7209B7` | Acento #7209B7 | no | t-temas |
+| home.html | `data:data-accent=#4361EE` | Acento #4361EE | no | t-temas |
+| home.html | `data:data-accent=#4CC9F0` | Acento #4CC9F0 | no | t-temas |
+| home.html | `data:data-accent=#2A9D8F` | Acento #2A9D8F | no | t-temas |
+| home.html | `data:data-accent=#52B788` | Acento #52B788 | no | t-temas |
+| home.html | `data:data-accent=#94A3B8` | Acento #94A3B8 | no | t-temas |
+| home.html | `data:data-bgmode=solid` | Sólido | no | t-temas |
+| home.html | `data:data-bgmode=live` | Interactivo | no | t-temas |
+| home.html | `data:data-bgstyle=tema` | Del tema | no | t-temas |
+| home.html | `data:data-bgstyle=corriente` | Corriente | no | t-temas |
+| home.html | `data:data-bgstyle=osciloscopio` | Señal | no | t-temas |
+| home.html | `data:data-bgstyle=binario` | Binario | no | t-temas |
+| home.html | `data:data-bgstyle=nodos` | Nodos | no | t-temas |
+| home.html | `data:data-bgstyle=ondas` | Ondas | no | t-temas |
+| home.html | `txt:button:Idioma▾` | Idioma▾ | no | t-temas |
 | home.html | `data:data-lang=en` | English | no | t-ui-vivo |
 | home.html | `data:data-lang=es` | Español | no | t-ui-vivo |
 | home.html | `data:data-lang=ja` | 日本語 | no | t-ui-vivo |
@@ -1464,44 +1466,44 @@ no leyendo el HTML: la mitad los crea el JavaScript.
 | login.html | `txt:a:breadwire beta` | breadwire beta | sí | **pendiente** |
 | login.html | `id:themeGear` | Configuración | sí | cover-strings |
 | login.html | `txt:button:✕` | ✕ | no | **pendiente** |
-| login.html | `txt:button:Tema▾` | Tema▾ | no | **pendiente** |
-| login.html | `data:data-mode=theme` | Temas | no | **pendiente** |
-| login.html | `data:data-mode=custom` | Color propio | no | **pendiente** |
-| login.html | `data:data-base=default` | breadwire | no | **pendiente** |
-| login.html | `data:data-base=dark` | Noche azul | no | **pendiente** |
-| login.html | `data:data-base=midnight` | Medianoche | no | **pendiente** |
-| login.html | `data:data-base=neon` | Neón | no | **pendiente** |
-| login.html | `data:data-base=pcb` | Placa | no | **pendiente** |
-| login.html | `data:data-base=light` | Papel | no | **pendiente** |
-| login.html | `data:data-base=sepia` | Sepia | no | **pendiente** |
+| login.html | `txt:button:Tema▾` | Tema▾ | no | t-temas |
+| login.html | `data:data-mode=theme` | Temas | no | t-temas |
+| login.html | `data:data-mode=custom` | Color propio | no | t-temas |
+| login.html | `data:data-base=default` | breadwire | no | t-temas |
+| login.html | `data:data-base=dark` | Noche azul | no | t-temas |
+| login.html | `data:data-base=midnight` | Medianoche | no | t-temas |
+| login.html | `data:data-base=neon` | Neón | no | t-temas |
+| login.html | `data:data-base=pcb` | Placa | no | t-temas |
+| login.html | `data:data-base=light` | Papel | no | t-temas |
+| login.html | `data:data-base=sepia` | Sepia | no | t-temas |
 | login.html | `data:data-base=workbuddy` | WorkBuddy | no | **pendiente** |
 | login.html | `data:data-base=deepseek` | DeepSeek | no | **pendiente** |
 | login.html | `data:data-base=ivory` | Claude | no | **pendiente** |
 | login.html | `data:data-base=japan` | Japón | no | **pendiente** |
-| login.html | `data:data-appearance=dark` | Oscuro | no | **pendiente** |
-| login.html | `data:data-appearance=light` | Claro | no | **pendiente** |
+| login.html | `data:data-appearance=dark` | Oscuro | no | t-temas |
+| login.html | `data:data-appearance=light` | Claro | no | t-temas |
 | login.html | `txt:div:Saturación y brillo` | Saturación y brillo | no | **pendiente** |
 | login.html | `txt:input:187` | 187 | no | **pendiente** |
 | login.html | `txt:input:#00E0FF` | #00E0FF | no | **pendiente** |
-| login.html | `data:data-accent=#FFC83D` | Acento #FFC83D | no | **pendiente** |
-| login.html | `data:data-accent=#FF6B35` | Acento #FF6B35 | no | **pendiente** |
-| login.html | `data:data-accent=#E63946` | Acento #E63946 | no | **pendiente** |
-| login.html | `data:data-accent=#F72585` | Acento #F72585 | no | **pendiente** |
-| login.html | `data:data-accent=#7209B7` | Acento #7209B7 | no | **pendiente** |
-| login.html | `data:data-accent=#4361EE` | Acento #4361EE | no | **pendiente** |
-| login.html | `data:data-accent=#4CC9F0` | Acento #4CC9F0 | no | **pendiente** |
-| login.html | `data:data-accent=#2A9D8F` | Acento #2A9D8F | no | **pendiente** |
-| login.html | `data:data-accent=#52B788` | Acento #52B788 | no | **pendiente** |
-| login.html | `data:data-accent=#94A3B8` | Acento #94A3B8 | no | **pendiente** |
-| login.html | `data:data-bgmode=solid` | Sólido | no | **pendiente** |
-| login.html | `data:data-bgmode=live` | Interactivo | no | **pendiente** |
-| login.html | `data:data-bgstyle=tema` | Del tema | no | **pendiente** |
-| login.html | `data:data-bgstyle=corriente` | Corriente | no | **pendiente** |
-| login.html | `data:data-bgstyle=osciloscopio` | Señal | no | **pendiente** |
-| login.html | `data:data-bgstyle=binario` | Binario | no | **pendiente** |
-| login.html | `data:data-bgstyle=nodos` | Nodos | no | **pendiente** |
-| login.html | `data:data-bgstyle=ondas` | Ondas | no | **pendiente** |
-| login.html | `txt:button:Idioma▾` | Idioma▾ | no | **pendiente** |
+| login.html | `data:data-accent=#FFC83D` | Acento #FFC83D | no | t-temas |
+| login.html | `data:data-accent=#FF6B35` | Acento #FF6B35 | no | t-temas |
+| login.html | `data:data-accent=#E63946` | Acento #E63946 | no | t-temas |
+| login.html | `data:data-accent=#F72585` | Acento #F72585 | no | t-temas |
+| login.html | `data:data-accent=#7209B7` | Acento #7209B7 | no | t-temas |
+| login.html | `data:data-accent=#4361EE` | Acento #4361EE | no | t-temas |
+| login.html | `data:data-accent=#4CC9F0` | Acento #4CC9F0 | no | t-temas |
+| login.html | `data:data-accent=#2A9D8F` | Acento #2A9D8F | no | t-temas |
+| login.html | `data:data-accent=#52B788` | Acento #52B788 | no | t-temas |
+| login.html | `data:data-accent=#94A3B8` | Acento #94A3B8 | no | t-temas |
+| login.html | `data:data-bgmode=solid` | Sólido | no | t-temas |
+| login.html | `data:data-bgmode=live` | Interactivo | no | t-temas |
+| login.html | `data:data-bgstyle=tema` | Del tema | no | t-temas |
+| login.html | `data:data-bgstyle=corriente` | Corriente | no | t-temas |
+| login.html | `data:data-bgstyle=osciloscopio` | Señal | no | t-temas |
+| login.html | `data:data-bgstyle=binario` | Binario | no | t-temas |
+| login.html | `data:data-bgstyle=nodos` | Nodos | no | t-temas |
+| login.html | `data:data-bgstyle=ondas` | Ondas | no | t-temas |
+| login.html | `txt:button:Idioma▾` | Idioma▾ | no | t-temas |
 | login.html | `data:data-lang=en` | English | no | **pendiente** |
 | login.html | `data:data-lang=es` | Español | no | **pendiente** |
 | login.html | `data:data-lang=ja` | 日本語 | no | **pendiente** |
@@ -1523,7 +1525,7 @@ no leyendo el HTML: la mitad los crea el JavaScript.
 | index.html | `txt:button:Tema▾` | Tema▾ | no | t-gear |
 | index.html | `data:data-mode=theme` | Temas | no | t-gear |
 | index.html | `data:data-mode=custom` | Color propio | no | t-gear |
-| index.html | `data:data-base=default` | breadwire | no | **pendiente** |
+| index.html | `data:data-base=default` | breadwire | no | t-temas |
 | index.html | `data:data-base=dark` | Noche azul | no | t-gear |
 | index.html | `data:data-base=midnight` | Medianoche | no | t-gear |
 | index.html | `data:data-base=neon` | Neón | no | t-gear |
@@ -1534,7 +1536,7 @@ no leyendo el HTML: la mitad los crea el JavaScript.
 | index.html | `data:data-base=deepseek` | DeepSeek | no | **pendiente** |
 | index.html | `data:data-base=ivory` | Claude | no | **pendiente** |
 | index.html | `data:data-base=japan` | Japón | no | **pendiente** |
-| index.html | `data:data-appearance=dark` | Oscuro | no | **pendiente** |
+| index.html | `data:data-appearance=dark` | Oscuro | no | t-temas |
 | index.html | `data:data-appearance=light` | Claro | no | t-gear |
 | index.html | `txt:div:Saturación y brillo` | Saturación y brillo | no | **pendiente** |
 | index.html | `txt:input:187` | 187 | no | **pendiente** |
@@ -1575,7 +1577,7 @@ no leyendo el HTML: la mitad los crea el JavaScript.
 | index.html | `id:btnDelete` | Borrar Supr | sí | t-buttons |
 | index.html | `id:btnLock` | Fijar | sí | t-buttons |
 | index.html | `id:btnFile` | Archivo ▾ | sí | t-buttons |
-| index.html | `id:miExample` | Circuito básico con LED | no | t-traductor-botones |
+| index.html | `id:miExample` | Circuito básico con LED | no | t-double |
 | index.html | `id:miPhaseMeter` | Medidor de desfase | no | t-easiest |
 | index.html | `id:miDivider` | Divisor de tensión | no | t-wokwi |
 | index.html | `id:miExport` | Exportar esquema | no | t-keys |
@@ -1599,12 +1601,12 @@ no leyendo el HTML: la mitad los crea el JavaScript.
 | index.html | `id:rb3` | Negro (×1)Marrón (×10)Rojo (×100)Naranja | no | **pendiente** |
 | index.html | `id:rb4` | Dorado ±5%Plateado ±10%Sin banda ±20% | no | **pendiente** |
 | index.html | `id:ledColor` | RojoVerdeAmarilloNaranjaAzulBlanco | no | t-traductor-botones |
-| index.html | `id:bwDesignChip` | Revisión | sí | dbg2.js |
+| index.html | `id:bwDesignChip` | Revisión | sí | t-buttons |
 | index.html | `id:statusbarClose` | × | sí | t-buttons |
 | index.html | `txt:a:Esquema` | Esquema | sí | **pendiente** |
-| index.html | `txt:a:2D` | 2D | sí | **pendiente** |
+| index.html | `txt:a:2D` | 2D | sí | t-mobile |
 | index.html | `txt:a:3D` | 3D | sí | **pendiente** |
-| index.html | `id:paletteSearch` | Buscar componente | sí | t-ui-vivo |
+| index.html | `id:paletteSearch` | Buscar componente | sí | t-mobile |
 | index.html | `id:paletteSearchClear` | ✕ | sí | t-ui-vivo |
 | index.html | `txt:button:Fuentes ▾` | Fuentes ▾ | sí | t-buttons |
 | index.html | `data:data-tool=battery` | Batería B | sí | t-ui-vivo |
@@ -1656,7 +1658,7 @@ no leyendo el HTML: la mitad los crea el JavaScript.
 | protoboard.html | `txt:button:Tema▾` | Tema▾ | no | t-gear |
 | protoboard.html | `data:data-mode=theme` | Temas | no | t-gear |
 | protoboard.html | `data:data-mode=custom` | Color propio | no | t-gear |
-| protoboard.html | `data:data-base=default` | breadwire | no | **pendiente** |
+| protoboard.html | `data:data-base=default` | breadwire | no | t-temas |
 | protoboard.html | `data:data-base=dark` | Noche azul | no | t-gear |
 | protoboard.html | `data:data-base=midnight` | Medianoche | no | t-gear |
 | protoboard.html | `data:data-base=neon` | Neón | no | t-gear |
@@ -1667,7 +1669,7 @@ no leyendo el HTML: la mitad los crea el JavaScript.
 | protoboard.html | `data:data-base=deepseek` | DeepSeek | no | **pendiente** |
 | protoboard.html | `data:data-base=ivory` | Claude | no | **pendiente** |
 | protoboard.html | `data:data-base=japan` | Japón | no | **pendiente** |
-| protoboard.html | `data:data-appearance=dark` | Oscuro | no | **pendiente** |
+| protoboard.html | `data:data-appearance=dark` | Oscuro | no | t-temas |
 | protoboard.html | `data:data-appearance=light` | Claro | no | t-gear |
 | protoboard.html | `txt:div:Saturación y brillo` | Saturación y brillo | no | **pendiente** |
 | protoboard.html | `txt:input:187` | 187 | no | **pendiente** |
@@ -1746,51 +1748,51 @@ no leyendo el HTML: la mitad los crea el JavaScript.
 | protoboard3d.html | `txt:a:breadwire` | breadwire | sí | **pendiente** |
 | protoboard3d.html | `id:themeGear` | Configuración | sí | cover-strings |
 | protoboard3d.html | `txt:button:✕` | ✕ | no | **pendiente** |
-| protoboard3d.html | `txt:button:Tema▾` | Tema▾ | no | **pendiente** |
-| protoboard3d.html | `data:data-mode=theme` | Temas | no | **pendiente** |
-| protoboard3d.html | `data:data-mode=custom` | Color propio | no | **pendiente** |
-| protoboard3d.html | `data:data-base=default` | breadwire | no | **pendiente** |
-| protoboard3d.html | `data:data-base=dark` | Noche azul | no | **pendiente** |
-| protoboard3d.html | `data:data-base=midnight` | Medianoche | no | **pendiente** |
-| protoboard3d.html | `data:data-base=neon` | Neón | no | **pendiente** |
-| protoboard3d.html | `data:data-base=pcb` | Placa | no | **pendiente** |
-| protoboard3d.html | `data:data-base=light` | Papel | no | **pendiente** |
-| protoboard3d.html | `data:data-base=sepia` | Sepia | no | **pendiente** |
+| protoboard3d.html | `txt:button:Tema▾` | Tema▾ | no | t-temas |
+| protoboard3d.html | `data:data-mode=theme` | Temas | no | t-temas |
+| protoboard3d.html | `data:data-mode=custom` | Color propio | no | t-temas |
+| protoboard3d.html | `data:data-base=default` | breadwire | no | t-temas |
+| protoboard3d.html | `data:data-base=dark` | Noche azul | no | t-temas |
+| protoboard3d.html | `data:data-base=midnight` | Medianoche | no | t-temas |
+| protoboard3d.html | `data:data-base=neon` | Neón | no | t-temas |
+| protoboard3d.html | `data:data-base=pcb` | Placa | no | t-temas |
+| protoboard3d.html | `data:data-base=light` | Papel | no | t-temas |
+| protoboard3d.html | `data:data-base=sepia` | Sepia | no | t-temas |
 | protoboard3d.html | `data:data-base=workbuddy` | WorkBuddy | no | **pendiente** |
 | protoboard3d.html | `data:data-base=deepseek` | DeepSeek | no | **pendiente** |
 | protoboard3d.html | `data:data-base=ivory` | Claude | no | **pendiente** |
 | protoboard3d.html | `data:data-base=japan` | Japón | no | **pendiente** |
-| protoboard3d.html | `data:data-appearance=dark` | Oscuro | no | **pendiente** |
-| protoboard3d.html | `data:data-appearance=light` | Claro | no | **pendiente** |
+| protoboard3d.html | `data:data-appearance=dark` | Oscuro | no | t-temas |
+| protoboard3d.html | `data:data-appearance=light` | Claro | no | t-temas |
 | protoboard3d.html | `txt:div:Saturación y brillo` | Saturación y brillo | no | **pendiente** |
 | protoboard3d.html | `txt:input:187` | 187 | no | **pendiente** |
 | protoboard3d.html | `txt:input:#00E0FF` | #00E0FF | no | **pendiente** |
-| protoboard3d.html | `data:data-accent=#FFC83D` | Acento #FFC83D | no | **pendiente** |
-| protoboard3d.html | `data:data-accent=#FF6B35` | Acento #FF6B35 | no | **pendiente** |
-| protoboard3d.html | `data:data-accent=#E63946` | Acento #E63946 | no | **pendiente** |
-| protoboard3d.html | `data:data-accent=#F72585` | Acento #F72585 | no | **pendiente** |
-| protoboard3d.html | `data:data-accent=#7209B7` | Acento #7209B7 | no | **pendiente** |
-| protoboard3d.html | `data:data-accent=#4361EE` | Acento #4361EE | no | **pendiente** |
-| protoboard3d.html | `data:data-accent=#4CC9F0` | Acento #4CC9F0 | no | **pendiente** |
-| protoboard3d.html | `data:data-accent=#2A9D8F` | Acento #2A9D8F | no | **pendiente** |
-| protoboard3d.html | `data:data-accent=#52B788` | Acento #52B788 | no | **pendiente** |
-| protoboard3d.html | `data:data-accent=#94A3B8` | Acento #94A3B8 | no | **pendiente** |
-| protoboard3d.html | `data:data-bgmode=solid` | Sólido | no | **pendiente** |
-| protoboard3d.html | `data:data-bgmode=live` | Interactivo | no | **pendiente** |
-| protoboard3d.html | `data:data-bgstyle=tema` | Del tema | no | **pendiente** |
-| protoboard3d.html | `data:data-bgstyle=corriente` | Corriente | no | **pendiente** |
-| protoboard3d.html | `data:data-bgstyle=osciloscopio` | Señal | no | **pendiente** |
-| protoboard3d.html | `data:data-bgstyle=binario` | Binario | no | **pendiente** |
-| protoboard3d.html | `data:data-bgstyle=nodos` | Nodos | no | **pendiente** |
-| protoboard3d.html | `data:data-bgstyle=ondas` | Ondas | no | **pendiente** |
-| protoboard3d.html | `txt:button:Idioma▾` | Idioma▾ | no | **pendiente** |
+| protoboard3d.html | `data:data-accent=#FFC83D` | Acento #FFC83D | no | t-temas |
+| protoboard3d.html | `data:data-accent=#FF6B35` | Acento #FF6B35 | no | t-temas |
+| protoboard3d.html | `data:data-accent=#E63946` | Acento #E63946 | no | t-temas |
+| protoboard3d.html | `data:data-accent=#F72585` | Acento #F72585 | no | t-temas |
+| protoboard3d.html | `data:data-accent=#7209B7` | Acento #7209B7 | no | t-temas |
+| protoboard3d.html | `data:data-accent=#4361EE` | Acento #4361EE | no | t-temas |
+| protoboard3d.html | `data:data-accent=#4CC9F0` | Acento #4CC9F0 | no | t-temas |
+| protoboard3d.html | `data:data-accent=#2A9D8F` | Acento #2A9D8F | no | t-temas |
+| protoboard3d.html | `data:data-accent=#52B788` | Acento #52B788 | no | t-temas |
+| protoboard3d.html | `data:data-accent=#94A3B8` | Acento #94A3B8 | no | t-temas |
+| protoboard3d.html | `data:data-bgmode=solid` | Sólido | no | t-temas |
+| protoboard3d.html | `data:data-bgmode=live` | Interactivo | no | t-temas |
+| protoboard3d.html | `data:data-bgstyle=tema` | Del tema | no | t-temas |
+| protoboard3d.html | `data:data-bgstyle=corriente` | Corriente | no | t-temas |
+| protoboard3d.html | `data:data-bgstyle=osciloscopio` | Señal | no | t-temas |
+| protoboard3d.html | `data:data-bgstyle=binario` | Binario | no | t-temas |
+| protoboard3d.html | `data:data-bgstyle=nodos` | Nodos | no | t-temas |
+| protoboard3d.html | `data:data-bgstyle=ondas` | Ondas | no | t-temas |
+| protoboard3d.html | `txt:button:Idioma▾` | Idioma▾ | no | t-temas |
 | protoboard3d.html | `data:data-lang=en` | English | no | **pendiente** |
 | protoboard3d.html | `data:data-lang=es` | Español | no | **pendiente** |
 | protoboard3d.html | `data:data-lang=ja` | 日本語 | no | **pendiente** |
-| protoboard3d.html | `txt:button:Cómo usar breadwire▾` | Cómo usar breadwire▾ | no | **pendiente** |
+| protoboard3d.html | `txt:button:Cómo usar breadwire▾` | Cómo usar breadwire▾ | no | t-temas |
 | protoboard3d.html | `data:data-helpTour=` | Ver el tutorial | no | **pendiente** |
 | protoboard3d.html | `data:data-helpOpen=` | Abrir en ventana | no | **pendiente** |
-| protoboard3d.html | `txt:button:Versiones▾` | Versiones▾ | no | **pendiente** |
+| protoboard3d.html | `txt:button:Versiones▾` | Versiones▾ | no | t-temas |
 | protoboard3d.html | `txt:button:Guardar versión` | Guardar versión | no | **pendiente** |
 | protoboard3d.html | `id:sizeBtn` | Placa Estándar ▾ | sí | t-barra |
 | protoboard3d.html | `data:data-size=mini` | Mini170 pts✓Proyectos micro y chips aisl | no | **pendiente** |
@@ -1840,49 +1842,49 @@ no leyendo el HTML: la mitad los crea el JavaScript.
 | simulador.html | `txt:a:breadwire` | breadwire | sí | **pendiente** |
 | simulador.html | `id:themeGear` | Configuración | sí | cover-strings |
 | simulador.html | `txt:button:✕` | ✕ | no | **pendiente** |
-| simulador.html | `txt:button:Tema▾` | Tema▾ | no | **pendiente** |
-| simulador.html | `data:data-mode=theme` | Temas | no | **pendiente** |
-| simulador.html | `data:data-mode=custom` | Color propio | no | **pendiente** |
-| simulador.html | `data:data-base=default` | breadwire | no | **pendiente** |
-| simulador.html | `data:data-base=dark` | Noche azul | no | **pendiente** |
-| simulador.html | `data:data-base=midnight` | Medianoche | no | **pendiente** |
-| simulador.html | `data:data-base=neon` | Neón | no | **pendiente** |
-| simulador.html | `data:data-base=pcb` | Placa | no | **pendiente** |
-| simulador.html | `data:data-base=light` | Papel | no | **pendiente** |
-| simulador.html | `data:data-base=sepia` | Sepia | no | **pendiente** |
+| simulador.html | `txt:button:Tema▾` | Tema▾ | no | t-temas |
+| simulador.html | `data:data-mode=theme` | Temas | no | t-temas |
+| simulador.html | `data:data-mode=custom` | Color propio | no | t-temas |
+| simulador.html | `data:data-base=default` | breadwire | no | t-temas |
+| simulador.html | `data:data-base=dark` | Noche azul | no | t-temas |
+| simulador.html | `data:data-base=midnight` | Medianoche | no | t-temas |
+| simulador.html | `data:data-base=neon` | Neón | no | t-temas |
+| simulador.html | `data:data-base=pcb` | Placa | no | t-temas |
+| simulador.html | `data:data-base=light` | Papel | no | t-temas |
+| simulador.html | `data:data-base=sepia` | Sepia | no | t-temas |
 | simulador.html | `data:data-base=workbuddy` | WorkBuddy | no | **pendiente** |
 | simulador.html | `data:data-base=deepseek` | DeepSeek | no | **pendiente** |
 | simulador.html | `data:data-base=ivory` | Claude | no | **pendiente** |
 | simulador.html | `data:data-base=japan` | Japón | no | **pendiente** |
-| simulador.html | `data:data-appearance=dark` | Oscuro | no | **pendiente** |
-| simulador.html | `data:data-appearance=light` | Claro | no | **pendiente** |
+| simulador.html | `data:data-appearance=dark` | Oscuro | no | t-temas |
+| simulador.html | `data:data-appearance=light` | Claro | no | t-temas |
 | simulador.html | `txt:div:Saturación y brillo` | Saturación y brillo | no | **pendiente** |
 | simulador.html | `txt:input:187` | 187 | no | **pendiente** |
 | simulador.html | `txt:input:#00E0FF` | #00E0FF | no | **pendiente** |
-| simulador.html | `data:data-accent=#FFC83D` | Acento #FFC83D | no | **pendiente** |
-| simulador.html | `data:data-accent=#FF6B35` | Acento #FF6B35 | no | **pendiente** |
-| simulador.html | `data:data-accent=#E63946` | Acento #E63946 | no | **pendiente** |
-| simulador.html | `data:data-accent=#F72585` | Acento #F72585 | no | **pendiente** |
-| simulador.html | `data:data-accent=#7209B7` | Acento #7209B7 | no | **pendiente** |
-| simulador.html | `data:data-accent=#4361EE` | Acento #4361EE | no | **pendiente** |
-| simulador.html | `data:data-accent=#4CC9F0` | Acento #4CC9F0 | no | **pendiente** |
-| simulador.html | `data:data-accent=#2A9D8F` | Acento #2A9D8F | no | **pendiente** |
-| simulador.html | `data:data-accent=#52B788` | Acento #52B788 | no | **pendiente** |
-| simulador.html | `data:data-accent=#94A3B8` | Acento #94A3B8 | no | **pendiente** |
-| simulador.html | `data:data-bgmode=solid` | Sólido | no | **pendiente** |
-| simulador.html | `data:data-bgmode=live` | Interactivo | no | **pendiente** |
-| simulador.html | `data:data-bgstyle=tema` | Del tema | no | **pendiente** |
-| simulador.html | `data:data-bgstyle=corriente` | Corriente | no | **pendiente** |
-| simulador.html | `data:data-bgstyle=osciloscopio` | Señal | no | **pendiente** |
-| simulador.html | `data:data-bgstyle=binario` | Binario | no | **pendiente** |
-| simulador.html | `data:data-bgstyle=nodos` | Nodos | no | **pendiente** |
-| simulador.html | `data:data-bgstyle=ondas` | Ondas | no | **pendiente** |
-| simulador.html | `txt:button:Idioma▾` | Idioma▾ | no | **pendiente** |
+| simulador.html | `data:data-accent=#FFC83D` | Acento #FFC83D | no | t-temas |
+| simulador.html | `data:data-accent=#FF6B35` | Acento #FF6B35 | no | t-temas |
+| simulador.html | `data:data-accent=#E63946` | Acento #E63946 | no | t-temas |
+| simulador.html | `data:data-accent=#F72585` | Acento #F72585 | no | t-temas |
+| simulador.html | `data:data-accent=#7209B7` | Acento #7209B7 | no | t-temas |
+| simulador.html | `data:data-accent=#4361EE` | Acento #4361EE | no | t-temas |
+| simulador.html | `data:data-accent=#4CC9F0` | Acento #4CC9F0 | no | t-temas |
+| simulador.html | `data:data-accent=#2A9D8F` | Acento #2A9D8F | no | t-temas |
+| simulador.html | `data:data-accent=#52B788` | Acento #52B788 | no | t-temas |
+| simulador.html | `data:data-accent=#94A3B8` | Acento #94A3B8 | no | t-temas |
+| simulador.html | `data:data-bgmode=solid` | Sólido | no | t-temas |
+| simulador.html | `data:data-bgmode=live` | Interactivo | no | t-temas |
+| simulador.html | `data:data-bgstyle=tema` | Del tema | no | t-temas |
+| simulador.html | `data:data-bgstyle=corriente` | Corriente | no | t-temas |
+| simulador.html | `data:data-bgstyle=osciloscopio` | Señal | no | t-temas |
+| simulador.html | `data:data-bgstyle=binario` | Binario | no | t-temas |
+| simulador.html | `data:data-bgstyle=nodos` | Nodos | no | t-temas |
+| simulador.html | `data:data-bgstyle=ondas` | Ondas | no | t-temas |
+| simulador.html | `txt:button:Idioma▾` | Idioma▾ | no | t-temas |
 | simulador.html | `data:data-lang=en` | English | no | **pendiente** |
 | simulador.html | `data:data-lang=es` | Español | no | **pendiente** |
 | simulador.html | `data:data-lang=ja` | 日本語 | no | **pendiente** |
 | simulador.html | `txt:button:AsistenteCtrl K` | AsistenteCtrl K | no | **pendiente** |
-| simulador.html | `txt:button:Versiones▾` | Versiones▾ | no | **pendiente** |
+| simulador.html | `txt:button:Versiones▾` | Versiones▾ | no | t-temas |
 | simulador.html | `txt:button:Guardar versión` | Guardar versión | no | **pendiente** |
 | simulador.html | `id:tabSch` | Esquemático | sí | t-brillo |
 | simulador.html | `id:tab2d` | 2D | sí | t-555 |
@@ -1916,51 +1918,51 @@ no leyendo el HTML: la mitad los crea el JavaScript.
 | digital.html | `txt:a:breadwire` | breadwire | sí | **pendiente** |
 | digital.html | `id:themeGear` | Configuración | sí | cover-strings |
 | digital.html | `txt:button:✕` | ✕ | no | **pendiente** |
-| digital.html | `txt:button:Tema▾` | Tema▾ | no | **pendiente** |
-| digital.html | `data:data-mode=theme` | Temas | no | **pendiente** |
-| digital.html | `data:data-mode=custom` | Color propio | no | **pendiente** |
-| digital.html | `data:data-base=default` | breadwire | no | **pendiente** |
-| digital.html | `data:data-base=dark` | Noche azul | no | **pendiente** |
-| digital.html | `data:data-base=midnight` | Medianoche | no | **pendiente** |
-| digital.html | `data:data-base=neon` | Neón | no | **pendiente** |
-| digital.html | `data:data-base=pcb` | Placa | no | **pendiente** |
-| digital.html | `data:data-base=light` | Papel | no | **pendiente** |
-| digital.html | `data:data-base=sepia` | Sepia | no | **pendiente** |
+| digital.html | `txt:button:Tema▾` | Tema▾ | no | t-temas |
+| digital.html | `data:data-mode=theme` | Temas | no | t-temas |
+| digital.html | `data:data-mode=custom` | Color propio | no | t-temas |
+| digital.html | `data:data-base=default` | breadwire | no | t-temas |
+| digital.html | `data:data-base=dark` | Noche azul | no | t-temas |
+| digital.html | `data:data-base=midnight` | Medianoche | no | t-temas |
+| digital.html | `data:data-base=neon` | Neón | no | t-temas |
+| digital.html | `data:data-base=pcb` | Placa | no | t-temas |
+| digital.html | `data:data-base=light` | Papel | no | t-temas |
+| digital.html | `data:data-base=sepia` | Sepia | no | t-temas |
 | digital.html | `data:data-base=workbuddy` | WorkBuddy | no | **pendiente** |
 | digital.html | `data:data-base=deepseek` | DeepSeek | no | **pendiente** |
 | digital.html | `data:data-base=ivory` | Claude | no | **pendiente** |
 | digital.html | `data:data-base=japan` | Japón | no | **pendiente** |
-| digital.html | `data:data-appearance=dark` | Oscuro | no | **pendiente** |
-| digital.html | `data:data-appearance=light` | Claro | no | **pendiente** |
+| digital.html | `data:data-appearance=dark` | Oscuro | no | t-temas |
+| digital.html | `data:data-appearance=light` | Claro | no | t-temas |
 | digital.html | `txt:div:Saturación y brillo` | Saturación y brillo | no | **pendiente** |
 | digital.html | `txt:input:187` | 187 | no | **pendiente** |
 | digital.html | `txt:input:#00E0FF` | #00E0FF | no | **pendiente** |
-| digital.html | `data:data-accent=#FFC83D` | Acento #FFC83D | no | **pendiente** |
-| digital.html | `data:data-accent=#FF6B35` | Acento #FF6B35 | no | **pendiente** |
-| digital.html | `data:data-accent=#E63946` | Acento #E63946 | no | **pendiente** |
-| digital.html | `data:data-accent=#F72585` | Acento #F72585 | no | **pendiente** |
-| digital.html | `data:data-accent=#7209B7` | Acento #7209B7 | no | **pendiente** |
-| digital.html | `data:data-accent=#4361EE` | Acento #4361EE | no | **pendiente** |
-| digital.html | `data:data-accent=#4CC9F0` | Acento #4CC9F0 | no | **pendiente** |
-| digital.html | `data:data-accent=#2A9D8F` | Acento #2A9D8F | no | **pendiente** |
-| digital.html | `data:data-accent=#52B788` | Acento #52B788 | no | **pendiente** |
-| digital.html | `data:data-accent=#94A3B8` | Acento #94A3B8 | no | **pendiente** |
-| digital.html | `data:data-bgmode=solid` | Sólido | no | **pendiente** |
-| digital.html | `data:data-bgmode=live` | Interactivo | no | **pendiente** |
-| digital.html | `data:data-bgstyle=tema` | Del tema | no | **pendiente** |
-| digital.html | `data:data-bgstyle=corriente` | Corriente | no | **pendiente** |
-| digital.html | `data:data-bgstyle=osciloscopio` | Señal | no | **pendiente** |
-| digital.html | `data:data-bgstyle=binario` | Binario | no | **pendiente** |
-| digital.html | `data:data-bgstyle=nodos` | Nodos | no | **pendiente** |
-| digital.html | `data:data-bgstyle=ondas` | Ondas | no | **pendiente** |
-| digital.html | `txt:button:Idioma▾` | Idioma▾ | no | **pendiente** |
+| digital.html | `data:data-accent=#FFC83D` | Acento #FFC83D | no | t-temas |
+| digital.html | `data:data-accent=#FF6B35` | Acento #FF6B35 | no | t-temas |
+| digital.html | `data:data-accent=#E63946` | Acento #E63946 | no | t-temas |
+| digital.html | `data:data-accent=#F72585` | Acento #F72585 | no | t-temas |
+| digital.html | `data:data-accent=#7209B7` | Acento #7209B7 | no | t-temas |
+| digital.html | `data:data-accent=#4361EE` | Acento #4361EE | no | t-temas |
+| digital.html | `data:data-accent=#4CC9F0` | Acento #4CC9F0 | no | t-temas |
+| digital.html | `data:data-accent=#2A9D8F` | Acento #2A9D8F | no | t-temas |
+| digital.html | `data:data-accent=#52B788` | Acento #52B788 | no | t-temas |
+| digital.html | `data:data-accent=#94A3B8` | Acento #94A3B8 | no | t-temas |
+| digital.html | `data:data-bgmode=solid` | Sólido | no | t-temas |
+| digital.html | `data:data-bgmode=live` | Interactivo | no | t-temas |
+| digital.html | `data:data-bgstyle=tema` | Del tema | no | t-temas |
+| digital.html | `data:data-bgstyle=corriente` | Corriente | no | t-temas |
+| digital.html | `data:data-bgstyle=osciloscopio` | Señal | no | t-temas |
+| digital.html | `data:data-bgstyle=binario` | Binario | no | t-temas |
+| digital.html | `data:data-bgstyle=nodos` | Nodos | no | t-temas |
+| digital.html | `data:data-bgstyle=ondas` | Ondas | no | t-temas |
+| digital.html | `txt:button:Idioma▾` | Idioma▾ | no | t-temas |
 | digital.html | `data:data-lang=en` | English | no | **pendiente** |
 | digital.html | `data:data-lang=es` | Español | no | **pendiente** |
 | digital.html | `data:data-lang=ja` | 日本語 | no | **pendiente** |
-| digital.html | `txt:button:Cómo usar breadwire▾` | Cómo usar breadwire▾ | no | **pendiente** |
+| digital.html | `txt:button:Cómo usar breadwire▾` | Cómo usar breadwire▾ | no | t-temas |
 | digital.html | `data:data-helpTour=` | Ver el tutorial | no | **pendiente** |
 | digital.html | `data:data-helpOpen=` | Abrir en ventana | no | **pendiente** |
-| digital.html | `txt:button:Versiones▾` | Versiones▾ | no | t-versions |
+| digital.html | `txt:button:Versiones▾` | Versiones▾ | no | t-temas |
 | digital.html | `txt:button:Guardar versión` | Guardar versión | no | t-versions |
 | digital.html | `txt:button:AsistenteCtrl K` | AsistenteCtrl K | no | **pendiente** |
 | digital.html | `txt:button:Archivo` | Archivo | sí | t-buttons-digital |
@@ -2106,44 +2108,44 @@ no leyendo el HTML: la mitad los crea el JavaScript.
 | circuitos.html | `txt:a:breadwire` | breadwire | sí | **pendiente** |
 | circuitos.html | `id:themeGear` | Configuración | sí | cover-strings |
 | circuitos.html | `txt:button:✕` | ✕ | no | **pendiente** |
-| circuitos.html | `txt:button:Tema▾` | Tema▾ | no | **pendiente** |
-| circuitos.html | `data:data-mode=theme` | Temas | no | **pendiente** |
-| circuitos.html | `data:data-mode=custom` | Color propio | no | **pendiente** |
-| circuitos.html | `data:data-base=default` | breadwire | no | **pendiente** |
-| circuitos.html | `data:data-base=dark` | Noche azul | no | **pendiente** |
-| circuitos.html | `data:data-base=midnight` | Medianoche | no | **pendiente** |
-| circuitos.html | `data:data-base=neon` | Neón | no | **pendiente** |
-| circuitos.html | `data:data-base=pcb` | Placa | no | **pendiente** |
-| circuitos.html | `data:data-base=light` | Papel | no | **pendiente** |
-| circuitos.html | `data:data-base=sepia` | Sepia | no | **pendiente** |
+| circuitos.html | `txt:button:Tema▾` | Tema▾ | no | t-temas |
+| circuitos.html | `data:data-mode=theme` | Temas | no | t-temas |
+| circuitos.html | `data:data-mode=custom` | Color propio | no | t-temas |
+| circuitos.html | `data:data-base=default` | breadwire | no | t-temas |
+| circuitos.html | `data:data-base=dark` | Noche azul | no | t-temas |
+| circuitos.html | `data:data-base=midnight` | Medianoche | no | t-temas |
+| circuitos.html | `data:data-base=neon` | Neón | no | t-temas |
+| circuitos.html | `data:data-base=pcb` | Placa | no | t-temas |
+| circuitos.html | `data:data-base=light` | Papel | no | t-temas |
+| circuitos.html | `data:data-base=sepia` | Sepia | no | t-temas |
 | circuitos.html | `data:data-base=workbuddy` | WorkBuddy | no | **pendiente** |
 | circuitos.html | `data:data-base=deepseek` | DeepSeek | no | **pendiente** |
 | circuitos.html | `data:data-base=ivory` | Claude | no | **pendiente** |
 | circuitos.html | `data:data-base=japan` | Japón | no | **pendiente** |
-| circuitos.html | `data:data-appearance=dark` | Oscuro | no | **pendiente** |
-| circuitos.html | `data:data-appearance=light` | Claro | no | **pendiente** |
+| circuitos.html | `data:data-appearance=dark` | Oscuro | no | t-temas |
+| circuitos.html | `data:data-appearance=light` | Claro | no | t-temas |
 | circuitos.html | `txt:div:Saturación y brillo` | Saturación y brillo | no | **pendiente** |
 | circuitos.html | `txt:input:187` | 187 | no | **pendiente** |
 | circuitos.html | `txt:input:#00E0FF` | #00E0FF | no | **pendiente** |
-| circuitos.html | `data:data-accent=#FFC83D` | Acento #FFC83D | no | **pendiente** |
-| circuitos.html | `data:data-accent=#FF6B35` | Acento #FF6B35 | no | **pendiente** |
-| circuitos.html | `data:data-accent=#E63946` | Acento #E63946 | no | **pendiente** |
-| circuitos.html | `data:data-accent=#F72585` | Acento #F72585 | no | **pendiente** |
-| circuitos.html | `data:data-accent=#7209B7` | Acento #7209B7 | no | **pendiente** |
-| circuitos.html | `data:data-accent=#4361EE` | Acento #4361EE | no | **pendiente** |
-| circuitos.html | `data:data-accent=#4CC9F0` | Acento #4CC9F0 | no | **pendiente** |
-| circuitos.html | `data:data-accent=#2A9D8F` | Acento #2A9D8F | no | **pendiente** |
-| circuitos.html | `data:data-accent=#52B788` | Acento #52B788 | no | **pendiente** |
-| circuitos.html | `data:data-accent=#94A3B8` | Acento #94A3B8 | no | **pendiente** |
-| circuitos.html | `data:data-bgmode=solid` | Sólido | no | **pendiente** |
-| circuitos.html | `data:data-bgmode=live` | Interactivo | no | **pendiente** |
-| circuitos.html | `data:data-bgstyle=tema` | Del tema | no | **pendiente** |
-| circuitos.html | `data:data-bgstyle=corriente` | Corriente | no | **pendiente** |
-| circuitos.html | `data:data-bgstyle=osciloscopio` | Señal | no | **pendiente** |
-| circuitos.html | `data:data-bgstyle=binario` | Binario | no | **pendiente** |
-| circuitos.html | `data:data-bgstyle=nodos` | Nodos | no | **pendiente** |
-| circuitos.html | `data:data-bgstyle=ondas` | Ondas | no | **pendiente** |
-| circuitos.html | `txt:button:Idioma▾` | Idioma▾ | no | **pendiente** |
+| circuitos.html | `data:data-accent=#FFC83D` | Acento #FFC83D | no | t-temas |
+| circuitos.html | `data:data-accent=#FF6B35` | Acento #FF6B35 | no | t-temas |
+| circuitos.html | `data:data-accent=#E63946` | Acento #E63946 | no | t-temas |
+| circuitos.html | `data:data-accent=#F72585` | Acento #F72585 | no | t-temas |
+| circuitos.html | `data:data-accent=#7209B7` | Acento #7209B7 | no | t-temas |
+| circuitos.html | `data:data-accent=#4361EE` | Acento #4361EE | no | t-temas |
+| circuitos.html | `data:data-accent=#4CC9F0` | Acento #4CC9F0 | no | t-temas |
+| circuitos.html | `data:data-accent=#2A9D8F` | Acento #2A9D8F | no | t-temas |
+| circuitos.html | `data:data-accent=#52B788` | Acento #52B788 | no | t-temas |
+| circuitos.html | `data:data-accent=#94A3B8` | Acento #94A3B8 | no | t-temas |
+| circuitos.html | `data:data-bgmode=solid` | Sólido | no | t-temas |
+| circuitos.html | `data:data-bgmode=live` | Interactivo | no | t-temas |
+| circuitos.html | `data:data-bgstyle=tema` | Del tema | no | t-temas |
+| circuitos.html | `data:data-bgstyle=corriente` | Corriente | no | t-temas |
+| circuitos.html | `data:data-bgstyle=osciloscopio` | Señal | no | t-temas |
+| circuitos.html | `data:data-bgstyle=binario` | Binario | no | t-temas |
+| circuitos.html | `data:data-bgstyle=nodos` | Nodos | no | t-temas |
+| circuitos.html | `data:data-bgstyle=ondas` | Ondas | no | t-temas |
+| circuitos.html | `txt:button:Idioma▾` | Idioma▾ | no | t-temas |
 | circuitos.html | `data:data-lang=en` | English | no | **pendiente** |
 | circuitos.html | `data:data-lang=es` | Español | no | **pendiente** |
 | circuitos.html | `data:data-lang=ja` | 日本語 | no | **pendiente** |
@@ -2206,49 +2208,49 @@ no leyendo el HTML: la mitad los crea el JavaScript.
 | projects.html | `txt:a:breadwire` | breadwire | sí | **pendiente** |
 | projects.html | `id:themeGear` | Configuración | sí | cover-strings |
 | projects.html | `txt:button:✕` | ✕ | no | **pendiente** |
-| projects.html | `txt:button:Tema▾` | Tema▾ | no | **pendiente** |
-| projects.html | `data:data-mode=theme` | Temas | no | **pendiente** |
-| projects.html | `data:data-mode=custom` | Color propio | no | **pendiente** |
-| projects.html | `data:data-base=default` | breadwire | no | **pendiente** |
-| projects.html | `data:data-base=dark` | Noche azul | no | **pendiente** |
-| projects.html | `data:data-base=midnight` | Medianoche | no | **pendiente** |
-| projects.html | `data:data-base=neon` | Neón | no | **pendiente** |
-| projects.html | `data:data-base=pcb` | Placa | no | **pendiente** |
-| projects.html | `data:data-base=light` | Papel | no | **pendiente** |
-| projects.html | `data:data-base=sepia` | Sepia | no | **pendiente** |
+| projects.html | `txt:button:Tema▾` | Tema▾ | no | t-temas |
+| projects.html | `data:data-mode=theme` | Temas | no | t-temas |
+| projects.html | `data:data-mode=custom` | Color propio | no | t-temas |
+| projects.html | `data:data-base=default` | breadwire | no | t-temas |
+| projects.html | `data:data-base=dark` | Noche azul | no | t-temas |
+| projects.html | `data:data-base=midnight` | Medianoche | no | t-temas |
+| projects.html | `data:data-base=neon` | Neón | no | t-temas |
+| projects.html | `data:data-base=pcb` | Placa | no | t-temas |
+| projects.html | `data:data-base=light` | Papel | no | t-temas |
+| projects.html | `data:data-base=sepia` | Sepia | no | t-temas |
 | projects.html | `data:data-base=workbuddy` | WorkBuddy | no | **pendiente** |
 | projects.html | `data:data-base=deepseek` | DeepSeek | no | **pendiente** |
 | projects.html | `data:data-base=ivory` | Claude | no | **pendiente** |
 | projects.html | `data:data-base=japan` | Japón | no | **pendiente** |
-| projects.html | `data:data-appearance=dark` | Oscuro | no | **pendiente** |
-| projects.html | `data:data-appearance=light` | Claro | no | **pendiente** |
+| projects.html | `data:data-appearance=dark` | Oscuro | no | t-temas |
+| projects.html | `data:data-appearance=light` | Claro | no | t-temas |
 | projects.html | `txt:div:Saturación y brillo` | Saturación y brillo | no | **pendiente** |
 | projects.html | `txt:input:187` | 187 | no | **pendiente** |
 | projects.html | `txt:input:#00E0FF` | #00E0FF | no | **pendiente** |
-| projects.html | `data:data-accent=#FFC83D` | Acento #FFC83D | no | **pendiente** |
-| projects.html | `data:data-accent=#FF6B35` | Acento #FF6B35 | no | **pendiente** |
-| projects.html | `data:data-accent=#E63946` | Acento #E63946 | no | **pendiente** |
-| projects.html | `data:data-accent=#F72585` | Acento #F72585 | no | **pendiente** |
-| projects.html | `data:data-accent=#7209B7` | Acento #7209B7 | no | **pendiente** |
-| projects.html | `data:data-accent=#4361EE` | Acento #4361EE | no | **pendiente** |
-| projects.html | `data:data-accent=#4CC9F0` | Acento #4CC9F0 | no | **pendiente** |
-| projects.html | `data:data-accent=#2A9D8F` | Acento #2A9D8F | no | **pendiente** |
-| projects.html | `data:data-accent=#52B788` | Acento #52B788 | no | **pendiente** |
-| projects.html | `data:data-accent=#94A3B8` | Acento #94A3B8 | no | **pendiente** |
-| projects.html | `data:data-bgmode=solid` | Sólido | no | **pendiente** |
-| projects.html | `data:data-bgmode=live` | Interactivo | no | **pendiente** |
-| projects.html | `data:data-bgstyle=tema` | Del tema | no | **pendiente** |
-| projects.html | `data:data-bgstyle=corriente` | Corriente | no | **pendiente** |
-| projects.html | `data:data-bgstyle=osciloscopio` | Señal | no | **pendiente** |
-| projects.html | `data:data-bgstyle=binario` | Binario | no | **pendiente** |
-| projects.html | `data:data-bgstyle=nodos` | Nodos | no | **pendiente** |
-| projects.html | `data:data-bgstyle=ondas` | Ondas | no | **pendiente** |
-| projects.html | `txt:button:Idioma▾` | Idioma▾ | no | **pendiente** |
+| projects.html | `data:data-accent=#FFC83D` | Acento #FFC83D | no | t-temas |
+| projects.html | `data:data-accent=#FF6B35` | Acento #FF6B35 | no | t-temas |
+| projects.html | `data:data-accent=#E63946` | Acento #E63946 | no | t-temas |
+| projects.html | `data:data-accent=#F72585` | Acento #F72585 | no | t-temas |
+| projects.html | `data:data-accent=#7209B7` | Acento #7209B7 | no | t-temas |
+| projects.html | `data:data-accent=#4361EE` | Acento #4361EE | no | t-temas |
+| projects.html | `data:data-accent=#4CC9F0` | Acento #4CC9F0 | no | t-temas |
+| projects.html | `data:data-accent=#2A9D8F` | Acento #2A9D8F | no | t-temas |
+| projects.html | `data:data-accent=#52B788` | Acento #52B788 | no | t-temas |
+| projects.html | `data:data-accent=#94A3B8` | Acento #94A3B8 | no | t-temas |
+| projects.html | `data:data-bgmode=solid` | Sólido | no | t-temas |
+| projects.html | `data:data-bgmode=live` | Interactivo | no | t-temas |
+| projects.html | `data:data-bgstyle=tema` | Del tema | no | t-temas |
+| projects.html | `data:data-bgstyle=corriente` | Corriente | no | t-temas |
+| projects.html | `data:data-bgstyle=osciloscopio` | Señal | no | t-temas |
+| projects.html | `data:data-bgstyle=binario` | Binario | no | t-temas |
+| projects.html | `data:data-bgstyle=nodos` | Nodos | no | t-temas |
+| projects.html | `data:data-bgstyle=ondas` | Ondas | no | t-temas |
+| projects.html | `txt:button:Idioma▾` | Idioma▾ | no | t-temas |
 | projects.html | `data:data-lang=en` | English | no | **pendiente** |
 | projects.html | `data:data-lang=es` | Español | no | **pendiente** |
 | projects.html | `data:data-lang=ja` | 日本語 | no | **pendiente** |
 | projects.html | `id:pjGateBtn` | Volver a breadwire | sí | **pendiente** |
-| projects.html | `id:pjNewAnalog` | Circuito | no | **pendiente** |
+| projects.html | `id:pjNewAnalog` | Circuito | no | t-double |
 | projects.html | `id:pjNewDigital` | Digital | no | **pendiente** |
 | projects.html | `id:pjSearch` | Buscar por nombre | no | **pendiente** |
 | projects.html | `id:pjFilter` | Todos Analógico Digital | no | t-projects |
@@ -2258,44 +2260,44 @@ no leyendo el HTML: la mitad los crea el JavaScript.
 | privacidad.html | `id:lglClose` |  | sí | **pendiente** |
 | privacidad.html | `id:themeGear` | Configuración | sí | cover-strings |
 | privacidad.html | `txt:button:✕` | ✕ | no | **pendiente** |
-| privacidad.html | `txt:button:Tema▾` | Tema▾ | no | **pendiente** |
-| privacidad.html | `data:data-mode=theme` | Temas | no | **pendiente** |
-| privacidad.html | `data:data-mode=custom` | Color propio | no | **pendiente** |
-| privacidad.html | `data:data-base=default` | breadwire | no | **pendiente** |
-| privacidad.html | `data:data-base=dark` | Noche azul | no | **pendiente** |
-| privacidad.html | `data:data-base=midnight` | Medianoche | no | **pendiente** |
-| privacidad.html | `data:data-base=neon` | Neón | no | **pendiente** |
-| privacidad.html | `data:data-base=pcb` | Placa | no | **pendiente** |
-| privacidad.html | `data:data-base=light` | Papel | no | **pendiente** |
-| privacidad.html | `data:data-base=sepia` | Sepia | no | **pendiente** |
+| privacidad.html | `txt:button:Tema▾` | Tema▾ | no | t-temas |
+| privacidad.html | `data:data-mode=theme` | Temas | no | t-temas |
+| privacidad.html | `data:data-mode=custom` | Color propio | no | t-temas |
+| privacidad.html | `data:data-base=default` | breadwire | no | t-temas |
+| privacidad.html | `data:data-base=dark` | Noche azul | no | t-temas |
+| privacidad.html | `data:data-base=midnight` | Medianoche | no | t-temas |
+| privacidad.html | `data:data-base=neon` | Neón | no | t-temas |
+| privacidad.html | `data:data-base=pcb` | Placa | no | t-temas |
+| privacidad.html | `data:data-base=light` | Papel | no | t-temas |
+| privacidad.html | `data:data-base=sepia` | Sepia | no | t-temas |
 | privacidad.html | `data:data-base=workbuddy` | WorkBuddy | no | **pendiente** |
 | privacidad.html | `data:data-base=deepseek` | DeepSeek | no | **pendiente** |
 | privacidad.html | `data:data-base=ivory` | Claude | no | **pendiente** |
 | privacidad.html | `data:data-base=japan` | Japón | no | **pendiente** |
-| privacidad.html | `data:data-appearance=dark` | Oscuro | no | **pendiente** |
-| privacidad.html | `data:data-appearance=light` | Claro | no | **pendiente** |
+| privacidad.html | `data:data-appearance=dark` | Oscuro | no | t-temas |
+| privacidad.html | `data:data-appearance=light` | Claro | no | t-temas |
 | privacidad.html | `txt:div:Saturación y brillo` | Saturación y brillo | no | **pendiente** |
 | privacidad.html | `txt:input:187` | 187 | no | **pendiente** |
 | privacidad.html | `txt:input:#00E0FF` | #00E0FF | no | **pendiente** |
-| privacidad.html | `data:data-accent=#FFC83D` | Acento #FFC83D | no | **pendiente** |
-| privacidad.html | `data:data-accent=#FF6B35` | Acento #FF6B35 | no | **pendiente** |
-| privacidad.html | `data:data-accent=#E63946` | Acento #E63946 | no | **pendiente** |
-| privacidad.html | `data:data-accent=#F72585` | Acento #F72585 | no | **pendiente** |
-| privacidad.html | `data:data-accent=#7209B7` | Acento #7209B7 | no | **pendiente** |
-| privacidad.html | `data:data-accent=#4361EE` | Acento #4361EE | no | **pendiente** |
-| privacidad.html | `data:data-accent=#4CC9F0` | Acento #4CC9F0 | no | **pendiente** |
-| privacidad.html | `data:data-accent=#2A9D8F` | Acento #2A9D8F | no | **pendiente** |
-| privacidad.html | `data:data-accent=#52B788` | Acento #52B788 | no | **pendiente** |
-| privacidad.html | `data:data-accent=#94A3B8` | Acento #94A3B8 | no | **pendiente** |
-| privacidad.html | `data:data-bgmode=solid` | Sólido | no | **pendiente** |
-| privacidad.html | `data:data-bgmode=live` | Interactivo | no | **pendiente** |
-| privacidad.html | `data:data-bgstyle=tema` | Del tema | no | **pendiente** |
-| privacidad.html | `data:data-bgstyle=corriente` | Corriente | no | **pendiente** |
-| privacidad.html | `data:data-bgstyle=osciloscopio` | Señal | no | **pendiente** |
-| privacidad.html | `data:data-bgstyle=binario` | Binario | no | **pendiente** |
-| privacidad.html | `data:data-bgstyle=nodos` | Nodos | no | **pendiente** |
-| privacidad.html | `data:data-bgstyle=ondas` | Ondas | no | **pendiente** |
-| privacidad.html | `txt:button:Idioma▾` | Idioma▾ | no | **pendiente** |
+| privacidad.html | `data:data-accent=#FFC83D` | Acento #FFC83D | no | t-temas |
+| privacidad.html | `data:data-accent=#FF6B35` | Acento #FF6B35 | no | t-temas |
+| privacidad.html | `data:data-accent=#E63946` | Acento #E63946 | no | t-temas |
+| privacidad.html | `data:data-accent=#F72585` | Acento #F72585 | no | t-temas |
+| privacidad.html | `data:data-accent=#7209B7` | Acento #7209B7 | no | t-temas |
+| privacidad.html | `data:data-accent=#4361EE` | Acento #4361EE | no | t-temas |
+| privacidad.html | `data:data-accent=#4CC9F0` | Acento #4CC9F0 | no | t-temas |
+| privacidad.html | `data:data-accent=#2A9D8F` | Acento #2A9D8F | no | t-temas |
+| privacidad.html | `data:data-accent=#52B788` | Acento #52B788 | no | t-temas |
+| privacidad.html | `data:data-accent=#94A3B8` | Acento #94A3B8 | no | t-temas |
+| privacidad.html | `data:data-bgmode=solid` | Sólido | no | t-temas |
+| privacidad.html | `data:data-bgmode=live` | Interactivo | no | t-temas |
+| privacidad.html | `data:data-bgstyle=tema` | Del tema | no | t-temas |
+| privacidad.html | `data:data-bgstyle=corriente` | Corriente | no | t-temas |
+| privacidad.html | `data:data-bgstyle=osciloscopio` | Señal | no | t-temas |
+| privacidad.html | `data:data-bgstyle=binario` | Binario | no | t-temas |
+| privacidad.html | `data:data-bgstyle=nodos` | Nodos | no | t-temas |
+| privacidad.html | `data:data-bgstyle=ondas` | Ondas | no | t-temas |
+| privacidad.html | `txt:button:Idioma▾` | Idioma▾ | no | t-temas |
 | privacidad.html | `data:data-lang=en` | English | no | **pendiente** |
 | privacidad.html | `data:data-lang=es` | Español | no | **pendiente** |
 | privacidad.html | `data:data-lang=ja` | 日本語 | no | **pendiente** |
@@ -2305,44 +2307,44 @@ no leyendo el HTML: la mitad los crea el JavaScript.
 | condiciones.html | `id:lglClose` |  | sí | **pendiente** |
 | condiciones.html | `id:themeGear` | Configuración | sí | cover-strings |
 | condiciones.html | `txt:button:✕` | ✕ | no | **pendiente** |
-| condiciones.html | `txt:button:Tema▾` | Tema▾ | no | **pendiente** |
-| condiciones.html | `data:data-mode=theme` | Temas | no | **pendiente** |
-| condiciones.html | `data:data-mode=custom` | Color propio | no | **pendiente** |
-| condiciones.html | `data:data-base=default` | breadwire | no | **pendiente** |
-| condiciones.html | `data:data-base=dark` | Noche azul | no | **pendiente** |
-| condiciones.html | `data:data-base=midnight` | Medianoche | no | **pendiente** |
-| condiciones.html | `data:data-base=neon` | Neón | no | **pendiente** |
-| condiciones.html | `data:data-base=pcb` | Placa | no | **pendiente** |
-| condiciones.html | `data:data-base=light` | Papel | no | **pendiente** |
-| condiciones.html | `data:data-base=sepia` | Sepia | no | **pendiente** |
+| condiciones.html | `txt:button:Tema▾` | Tema▾ | no | t-temas |
+| condiciones.html | `data:data-mode=theme` | Temas | no | t-temas |
+| condiciones.html | `data:data-mode=custom` | Color propio | no | t-temas |
+| condiciones.html | `data:data-base=default` | breadwire | no | t-temas |
+| condiciones.html | `data:data-base=dark` | Noche azul | no | t-temas |
+| condiciones.html | `data:data-base=midnight` | Medianoche | no | t-temas |
+| condiciones.html | `data:data-base=neon` | Neón | no | t-temas |
+| condiciones.html | `data:data-base=pcb` | Placa | no | t-temas |
+| condiciones.html | `data:data-base=light` | Papel | no | t-temas |
+| condiciones.html | `data:data-base=sepia` | Sepia | no | t-temas |
 | condiciones.html | `data:data-base=workbuddy` | WorkBuddy | no | **pendiente** |
 | condiciones.html | `data:data-base=deepseek` | DeepSeek | no | **pendiente** |
 | condiciones.html | `data:data-base=ivory` | Claude | no | **pendiente** |
 | condiciones.html | `data:data-base=japan` | Japón | no | **pendiente** |
-| condiciones.html | `data:data-appearance=dark` | Oscuro | no | **pendiente** |
-| condiciones.html | `data:data-appearance=light` | Claro | no | **pendiente** |
+| condiciones.html | `data:data-appearance=dark` | Oscuro | no | t-temas |
+| condiciones.html | `data:data-appearance=light` | Claro | no | t-temas |
 | condiciones.html | `txt:div:Saturación y brillo` | Saturación y brillo | no | **pendiente** |
 | condiciones.html | `txt:input:187` | 187 | no | **pendiente** |
 | condiciones.html | `txt:input:#00E0FF` | #00E0FF | no | **pendiente** |
-| condiciones.html | `data:data-accent=#FFC83D` | Acento #FFC83D | no | **pendiente** |
-| condiciones.html | `data:data-accent=#FF6B35` | Acento #FF6B35 | no | **pendiente** |
-| condiciones.html | `data:data-accent=#E63946` | Acento #E63946 | no | **pendiente** |
-| condiciones.html | `data:data-accent=#F72585` | Acento #F72585 | no | **pendiente** |
-| condiciones.html | `data:data-accent=#7209B7` | Acento #7209B7 | no | **pendiente** |
-| condiciones.html | `data:data-accent=#4361EE` | Acento #4361EE | no | **pendiente** |
-| condiciones.html | `data:data-accent=#4CC9F0` | Acento #4CC9F0 | no | **pendiente** |
-| condiciones.html | `data:data-accent=#2A9D8F` | Acento #2A9D8F | no | **pendiente** |
-| condiciones.html | `data:data-accent=#52B788` | Acento #52B788 | no | **pendiente** |
-| condiciones.html | `data:data-accent=#94A3B8` | Acento #94A3B8 | no | **pendiente** |
-| condiciones.html | `data:data-bgmode=solid` | Sólido | no | **pendiente** |
-| condiciones.html | `data:data-bgmode=live` | Interactivo | no | **pendiente** |
-| condiciones.html | `data:data-bgstyle=tema` | Del tema | no | **pendiente** |
-| condiciones.html | `data:data-bgstyle=corriente` | Corriente | no | **pendiente** |
-| condiciones.html | `data:data-bgstyle=osciloscopio` | Señal | no | **pendiente** |
-| condiciones.html | `data:data-bgstyle=binario` | Binario | no | **pendiente** |
-| condiciones.html | `data:data-bgstyle=nodos` | Nodos | no | **pendiente** |
-| condiciones.html | `data:data-bgstyle=ondas` | Ondas | no | **pendiente** |
-| condiciones.html | `txt:button:Idioma▾` | Idioma▾ | no | **pendiente** |
+| condiciones.html | `data:data-accent=#FFC83D` | Acento #FFC83D | no | t-temas |
+| condiciones.html | `data:data-accent=#FF6B35` | Acento #FF6B35 | no | t-temas |
+| condiciones.html | `data:data-accent=#E63946` | Acento #E63946 | no | t-temas |
+| condiciones.html | `data:data-accent=#F72585` | Acento #F72585 | no | t-temas |
+| condiciones.html | `data:data-accent=#7209B7` | Acento #7209B7 | no | t-temas |
+| condiciones.html | `data:data-accent=#4361EE` | Acento #4361EE | no | t-temas |
+| condiciones.html | `data:data-accent=#4CC9F0` | Acento #4CC9F0 | no | t-temas |
+| condiciones.html | `data:data-accent=#2A9D8F` | Acento #2A9D8F | no | t-temas |
+| condiciones.html | `data:data-accent=#52B788` | Acento #52B788 | no | t-temas |
+| condiciones.html | `data:data-accent=#94A3B8` | Acento #94A3B8 | no | t-temas |
+| condiciones.html | `data:data-bgmode=solid` | Sólido | no | t-temas |
+| condiciones.html | `data:data-bgmode=live` | Interactivo | no | t-temas |
+| condiciones.html | `data:data-bgstyle=tema` | Del tema | no | t-temas |
+| condiciones.html | `data:data-bgstyle=corriente` | Corriente | no | t-temas |
+| condiciones.html | `data:data-bgstyle=osciloscopio` | Señal | no | t-temas |
+| condiciones.html | `data:data-bgstyle=binario` | Binario | no | t-temas |
+| condiciones.html | `data:data-bgstyle=nodos` | Nodos | no | t-temas |
+| condiciones.html | `data:data-bgstyle=ondas` | Ondas | no | t-temas |
+| condiciones.html | `txt:button:Idioma▾` | Idioma▾ | no | t-temas |
 | condiciones.html | `data:data-lang=en` | English | no | **pendiente** |
 | condiciones.html | `data:data-lang=es` | Español | no | **pendiente** |
 | condiciones.html | `data:data-lang=ja` | 日本語 | no | **pendiente** |
@@ -2559,9 +2561,6 @@ Cada fila es una cadena que se ve; las columnas dicen qué le falta.
 | home.html | Empieza aquí | sí | sí | sí | sí |
 | home.html | Lección guiada | sí | sí | sí | sí |
 | home.html | Un circuito, varios entornos y un paso a paso. Se guarda por dónde vas. | sí | sí | sí | sí |
-| home.html | La ley de Ohm, de la teoría a la placa | sí | sí | sí | sí |
-| home.html | 3 pasos · 25 min | **no** | **no** | — | sí |
-| home.html | Sin empezar | sí | sí | sí | sí |
 | home.html | 01 · Calcula | sí | sí | sí | sí |
 | home.html | V = I·R en cada resistencia del divisor. | sí | sí | sí | sí |
 | home.html | 02 · Mide | sí | sí | sí | sí |
@@ -2618,57 +2617,6 @@ Cada fila es una cadena que se ve; las columnas dicen qué le falta.
 | home.html | Principiante | sí | sí | sí | sí |
 | home.html | Intermedio | sí | sí | sí | sí |
 | home.html | Avanzado | sí | sí | sí | sí |
-| home.html | 5 min | **no** | **no** | — | sí |
-| home.html | LED con resistencia | sí | sí | sí | sí |
-| home.html | El primer circuito: pila, resistencia y LED, montado en la protoboard 3D con su guía. | sí | sí | sí | sí |
-| home.html | 10 min | **no** | **no** | — | sí |
-| home.html | Divisor de tensión | sí | sí | sí | sí |
-| home.html | Dos resistencias en serie y la tensión del medio, cableadas en la protoboard 2D. | sí | sí | sí | sí |
-| home.html | Puerta AND de 2 entradas | sí | sí | sí | sí |
-| home.html | La más corta: una 7408, dos interruptores y un LED. | sí | sí | sí | sí |
-| home.html | 20 min | **no** | **no** | — | sí |
-| home.html | Semisumador de 2 bits | sí | sí | sí | sí |
-| home.html | Suma y acarreo: media 7486 y media 7408 en el mismo integrado. | sí | sí | sí | sí |
-| home.html | 30 min | **no** | **no** | — | sí |
-| home.html | Detector de mayoría de 3 | sí | sí | sí | sí |
-| home.html | Vale 1 cuando al menos dos entradas están a 1. Un 7408 y un 7432. | sí | sí | sí | sí |
-| home.html | 60 min | **no** | **no** | — | sí |
-| home.html | BCD a 7 segmentos | sí | sí | sí | sí |
-| home.html | De 0 a 9 en siete salidas (a…g); de 10 a 15, apagado. | sí | sí | sí | sí |
-| home.html | Corriente en un LED | sí | sí | sí | sí |
-| home.html | Mide la corriente y la tensión del LED y mira cómo corre la corriente por los cables. | sí | sí | sí | sí |
-| home.html | Divisor de tensión con el polímetro | sí | sí | sí | sí |
-| home.html | Dos resistencias iguales y la mitad de la tensión en el punto medio. | sí | sí | sí | sí |
-| home.html | Dos LED en paralelo | sí | sí | sí | sí |
-| home.html | Cada LED con su resistencia: la corriente se reparte entre las dos ramas. | sí | sí | sí | sí |
-| home.html | Diodo en directa | sí | sí | sí | sí |
-| home.html | La caída de unos 0,7 V del diodo y la corriente que deja pasar. | sí | sí | sí | sí |
-| home.html | 15 min | **no** | **no** | — | sí |
-| home.html | Serie y paralelo | sí | sí | sí | sí |
-| home.html | Cómo se reparten la tensión y la corriente; compruébalo con el polímetro. | sí | sí | sí | sí |
-| home.html | Carga de un condensador | sí | sí | sí | sí |
-| home.html | La curva de carga RC en el osciloscopio y la constante de tiempo. | sí | sí | sí | sí |
-| home.html | Filtro RC paso bajo | sí | sí | sí | sí |
-| home.html | La señal del generador antes y después del filtro, en los dos canales del osciloscopio. | sí | sí | sí | sí |
-| home.html | Rectificador de media onda | sí | sí | sí | sí |
-| home.html | Del generador de funciones a la señal rectificada, con los dos canales del osciloscopio. | sí | sí | sí | sí |
-| home.html | Circuitos | sí | sí | sí | sí |
-| home.html | Dos mallas, dos fuentes | sí | sí | sí | sí |
-| home.html | Corrientes de malla y tensiones de nodo en continua, con el balance de potencias. | sí | sí | sí | sí |
-| home.html | Equivalente de Thévenin | sí | sí | sí | sí |
-| home.html | Vth y Rth vistos desde la carga, y la resistencia de máxima potencia. | sí | sí | sí | sí |
-| home.html | Divisor de tensión en CC | sí | sí | sí | sí |
-| home.html | Tensiones de nodo, corrientes y potencias de cada pieza, con el balance. | sí | sí | sí | sí |
-| home.html | Divisor de corriente | sí | sí | sí | sí |
-| home.html | Una fuente de corriente y dos resistencias en paralelo: cómo se reparte. | sí | sí | sí | sí |
-| home.html | RLC serie con fasores | sí | sí | sí | sí |
-| home.html | Impedancia, desfase entre tensión y corriente y triángulo de potencias a 60 Hz. | sí | sí | sí | sí |
-| home.html | Filtro RC en su frecuencia de corte | sí | sí | sí | sí |
-| home.html | La salida vale 0,707 de la entrada y va 45° atrasada; con el diagrama de Bode. | sí | sí | sí | sí |
-| home.html | Corrección del factor de potencia | sí | sí | sí | sí |
-| home.html | Un motor de fp 0,8 y el condensador que lo acerca a 1. | sí | sí | sí | sí |
-| home.html | Dos fuentes de alterna desfasadas | sí | sí | sí | sí |
-| home.html | Análisis nodal con fasores cuando las fuentes no están en fase. | sí | sí | sí | sí |
 | home.html | ¿Qué es breadwire? | sí | sí | sí | sí |
 | home.html | breadwire es un banco de trabajo de electrónica que funciona en el navegador. Reúne cuatro entornos: el Traductor de esquemático, Electrónica digital, el Simulador de circuitos y Análisis de circuitos. | sí | sí | sí | sí |
 | home.html | Es una versión beta, en desarrollo activo: puede tener errores. | sí | sí | sí | sí |
@@ -2735,6 +2683,60 @@ Cada fila es una cadena que se ve; las columnas dicen qué le falta.
 | home.html | Cerrar el menú | sí | sí | sí | sí |
 | home.html | Filtrar por entorno | sí | sí | sí | sí |
 | home.html | Filtrar por nivel | sí | sí | sí | sí |
+| home.html | La ley de Ohm, de la teoría a la placa | sí | sí | sí | sí |
+| home.html | 3 pasos · 25 min | **no** | **no** | — | sí |
+| home.html | Sin empezar | sí | sí | sí | sí |
+| home.html | 5 min | **no** | **no** | — | sí |
+| home.html | LED con resistencia | sí | sí | sí | sí |
+| home.html | El primer circuito: pila, resistencia y LED, montado en la protoboard 3D con su guía. | sí | sí | sí | sí |
+| home.html | 10 min | **no** | **no** | — | sí |
+| home.html | Divisor de tensión | sí | sí | sí | sí |
+| home.html | Dos resistencias en serie y la tensión del medio, cableadas en la protoboard 2D. | sí | sí | sí | sí |
+| home.html | Puerta AND de 2 entradas | sí | sí | sí | sí |
+| home.html | La más corta: una 7408, dos interruptores y un LED. | sí | sí | sí | sí |
+| home.html | 20 min | **no** | **no** | — | sí |
+| home.html | Semisumador de 2 bits | sí | sí | sí | sí |
+| home.html | Suma y acarreo: media 7486 y media 7408 en el mismo integrado. | sí | sí | sí | sí |
+| home.html | 30 min | **no** | **no** | — | sí |
+| home.html | Detector de mayoría de 3 | sí | sí | sí | sí |
+| home.html | Vale 1 cuando al menos dos entradas están a 1. Un 7408 y un 7432. | sí | sí | sí | sí |
+| home.html | 60 min | **no** | **no** | — | sí |
+| home.html | BCD a 7 segmentos | sí | sí | sí | sí |
+| home.html | De 0 a 9 en siete salidas (a…g); de 10 a 15, apagado. | sí | sí | sí | sí |
+| home.html | Corriente en un LED | sí | sí | sí | sí |
+| home.html | Mide la corriente y la tensión del LED y mira cómo corre la corriente por los cables. | sí | sí | sí | sí |
+| home.html | Divisor de tensión con el polímetro | sí | sí | sí | sí |
+| home.html | Dos resistencias iguales y la mitad de la tensión en el punto medio. | sí | sí | sí | sí |
+| home.html | Dos LED en paralelo | sí | sí | sí | sí |
+| home.html | Cada LED con su resistencia: la corriente se reparte entre las dos ramas. | sí | sí | sí | sí |
+| home.html | Diodo en directa | sí | sí | sí | sí |
+| home.html | La caída de unos 0,7 V del diodo y la corriente que deja pasar. | sí | sí | sí | sí |
+| home.html | 15 min | **no** | **no** | — | sí |
+| home.html | Serie y paralelo | sí | sí | sí | sí |
+| home.html | Cómo se reparten la tensión y la corriente; compruébalo con el polímetro. | sí | sí | sí | sí |
+| home.html | Carga de un condensador | sí | sí | sí | sí |
+| home.html | La curva de carga RC en el osciloscopio y la constante de tiempo. | sí | sí | sí | sí |
+| home.html | Filtro RC paso bajo | sí | sí | sí | sí |
+| home.html | La señal del generador antes y después del filtro, en los dos canales del osciloscopio. | sí | sí | sí | sí |
+| home.html | Rectificador de media onda | sí | sí | sí | sí |
+| home.html | Del generador de funciones a la señal rectificada, con los dos canales del osciloscopio. | sí | sí | sí | sí |
+| home.html | Circuitos | sí | sí | sí | sí |
+| home.html | Dos mallas, dos fuentes | sí | sí | sí | sí |
+| home.html | Corrientes de malla y tensiones de nodo en continua, con el balance de potencias. | sí | sí | sí | sí |
+| home.html | Equivalente de Thévenin | sí | sí | sí | sí |
+| home.html | Vth y Rth vistos desde la carga, y la resistencia de máxima potencia. | sí | sí | sí | sí |
+| home.html | Divisor de tensión en CC | sí | sí | sí | sí |
+| home.html | Tensiones de nodo, corrientes y potencias de cada pieza, con el balance. | sí | sí | sí | sí |
+| home.html | Divisor de corriente | sí | sí | sí | sí |
+| home.html | Una fuente de corriente y dos resistencias en paralelo: cómo se reparte. | sí | sí | sí | sí |
+| home.html | RLC serie con fasores | sí | sí | sí | sí |
+| home.html | Impedancia, desfase entre tensión y corriente y triángulo de potencias a 60 Hz. | sí | sí | sí | sí |
+| home.html | Filtro RC en su frecuencia de corte | sí | sí | sí | sí |
+| home.html | La salida vale 0,707 de la entrada y va 45° atrasada; con el diagrama de Bode. | sí | sí | sí | sí |
+| home.html | Corrección del factor de potencia | sí | sí | sí | sí |
+| home.html | Un motor de fp 0,8 y el condensador que lo acerca a 1. | sí | sí | sí | sí |
+| home.html | Dos fuentes de alterna desfasadas | sí | sí | sí | sí |
+| home.html | Análisis nodal con fasores cuando las fuentes no están en fase. | sí | sí | sí | sí |
 | login.html | Configuración | sí | sí | sí | sí |
 | login.html | Tema | sí | sí | sí | sí |
 | login.html | Temas | sí | sí | sí | sí |
