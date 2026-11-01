@@ -3155,6 +3155,10 @@ export const DICT = {
     'Salida de la fila 5': 'Row 5 output',
     'Salida de la fila 6': 'Row 6 output',
     'Salida de la fila 7': 'Row 7 output',
+
+    /* --- V1.20 · la página 404 (404.html) --- */
+    'No encontramos esa página': 'We could not find that page',
+    'Puede que el enlace esté mal escrito o que la página se haya movido.': 'The link may be misspelled, or the page may have moved.',
   },
   es: {},
   /* El japonés vive en su propio módulo: es el diccionario más largo y

@@ -26,6 +26,7 @@ Generado el 2026-10-31.
 | `.github/workflows/supabase-keepalive.yml` | otro | pendiente |  |  |
 | `.github/workflows/test.yml` | otro | pendiente |  |  |
 | `.gitignore` | otro | pendiente |  |  |
+| `404.html` | código | hecho | `links.test.js` | V1.20 · la página para quien se equivoca de ruta: existe, está en git y viaja en el paquete · legible y traducida en es/en/ja |
 | `AGENTS.md` | documento | pendiente |  |  |
 | `CHANGELOG.md` | documento | pendiente |  |  |
 | `README.md` | documento | pendiente |  |  |
@@ -588,6 +589,7 @@ Generado el 2026-10-31.
 | `tests/lessons.test.js` | código | pendiente |  |  |
 | `tests/lib.test.js` | código | pendiente |  |  |
 | `tests/limits.test.js` | código | pendiente |  |  |
+| `tests/links.test.js` | código | hecho | `links.test.js` | V1.20 · ningún enlace interno a un fichero que no existe, y todo destino en git: 5 ok, 0 fallos |
 | `tests/logic-proof.test.js` | código | pendiente |  |  |
 | `tests/mcu-placas.test.js` | código | pendiente |  |  |
 | `tests/menu-tree.test.js` | código | pendiente |  |  |
@@ -804,7 +806,7 @@ Generado el 2026-10-31.
 | `tools/t-placa-dibujo.cjs` | código | pendiente |  |  |
 | `tools/t-placa.cjs` | código | pendiente |  |  |
 | `tools/t-projects.cjs` | código | pendiente |  |  |
-| `tools/t-public.cjs` | código | hecho | `t-public` | V1.19 · las dos páginas legales en es/en/ja y a 1280 y 375: 4 ok, 0 fallos |
+| `tools/t-public.cjs` | código | hecho | `t-public` | V1.20 · las tres páginas públicas (privacidad, condiciones y 404) en es/en/ja y a 1280 y 375: 4 ok, 0 fallos |
 | `tools/t-puerta-rota.cjs` | código | pendiente |  |  |
 | `tools/t-pwa.cjs` | código | pendiente |  |  |
 | `tools/t-rails-freeze.cjs` | código | pendiente |  |  |
@@ -925,6 +927,7 @@ Generado el 2026-10-31.
 | `tests/lessons.test.js` | pendiente |  |  |
 | `tests/lib.test.js` | pendiente |  |  |
 | `tests/limits.test.js` | pendiente |  |  |
+| `tests/links.test.js` | hecho | 5 | V1.20 · 12 páginas · 222 enlaces internos, 0 destinos que falten y 0 fuera de git |
 | `tests/logic-proof.test.js` | pendiente |  |  |
 | `tests/mcu-placas.test.js` | pendiente |  |  |
 | `tests/menu-tree.test.js` | pendiente |  |  |
@@ -1073,7 +1076,7 @@ Generado el 2026-10-31.
 | `tools/t-placa-dibujo.cjs` | pendiente |  |  |
 | `tools/t-placa.cjs` | pendiente |  |  |
 | `tools/t-projects.cjs` | pendiente |  |  |
-| `tools/t-public.cjs` | hecho | 2 | V1.19 · privacidad y condiciones, en los tres idiomas y dos anchos: 4 ok, 0 fallos |
+| `tools/t-public.cjs` | hecho | 3 | V1.20 · privacidad, condiciones y 404, en los tres idiomas y dos anchos: 4 ok, 0 fallos |
 | `tools/t-puerta-rota.cjs` | pendiente |  |  |
 | `tools/t-pwa.cjs` | pendiente |  |  |
 | `tools/t-rails-freeze.cjs` | pendiente |  |  |
@@ -1113,7 +1116,7 @@ no declara un «esperado» (V6.03).
 | `mayoria-3.breadwire.json` | Detector de mayoría de 3 | tabla | 0 | 0 | abre |
 | `bcd-7seg.breadwire.json` | BCD a 7 segmentos | tabla | 0 | 0 | abre |
 | `index.html?ejemplo=led&ir=3d` | LED con resistencia | tabla | 1 | 0 | abre |
-| `index.html?ejemplo=divisor&ir=2d` | Divisor de tensión | tabla | 3 | 0 | abre |
+| `index.html?ejemplo=divisor&ir=2d` | Divisor de tensión | tabla | 3 | 1 | **falla**: Transition was aborted because of invalid state. ViewTransition opt-in disabled |
 | `simulador.html?ejemplo=led` | Corriente en un LED | tabla | 5 | 0 | abre |
 | `simulador.html?ejemplo=divider` | Divisor de tensión con el polímetro | tabla | 5 | 0 | abre |
 | `simulador.html?ejemplo=parallel` | Dos LED en paralelo | tabla | 6 | 0 | abre |
@@ -1223,7 +1226,7 @@ está verificada cuando las seis columnas están en «sí»; mientras tanto,
 | `74137` | digital | **no** | **no** | **no** | **no** | **no** | sí |
 | `74138` | digital | **no** | **no** | **no** | **no** | **no** | sí |
 | `74139` | digital | **no** | **no** | **no** | **no** | **no** | sí |
-| `74147` | digital | **no** | **no** | **no** | **no** | **no** | **no** |
+| `74147` | digital | **no** | **no** | **no** | **no** | **no** | sí |
 | `74148` | digital | **no** | **no** | **no** | **no** | **no** | sí |
 | `74151` | digital | **no** | **no** | **no** | **no** | **no** | sí |
 | `74153` | digital | **no** | **no** | **no** | **no** | **no** | sí |

@@ -1,12 +1,13 @@
-/* Páginas públicas (V1.19): privacidad y condiciones, sin errores y legibles.
+/* Páginas públicas (V1.19, ampliada en V1.20): privacidad, condiciones y la 404,
+ * sin errores y legibles.
  * ------------------------------------------------------------------
- * Las dos páginas legales son las únicas que se ven **sin entrar**: las abre
- * cualquiera, desde el pie de la portada o desde la propia app, y en ellas
- * breadwire se juega lo único que no se puede rehacer —lo que dice que hace
- * con tus datos—. Una página legal rota no avisa: se pinta el texto y nadie
- * mira la consola.
+ * Las tres se ven **sin entrar**: las abre cualquiera, desde el pie de la
+ * portada o desde la propia app, y en ellas breadwire se juega lo único que no
+ * se puede rehacer —lo que dice que hace con tus datos— o, en la 404, la
+ * primera impresión de quien se ha equivocado de dirección. Una página rota no
+ * avisa: se pinta el texto y nadie mira la consola.
  *
- * Qué se mide, en **2 páginas × 3 idiomas × 2 anchos** (1280 y 375):
+ * Qué se mide, en **3 páginas × 3 idiomas × 2 anchos** (1280 y 375):
  *
  *  1. **Cero errores**: ni una excepción, ni un mensaje de error en consola,
  *     ni una petición que vuelva con 4xx/5xx o que ni siquiera salga. En una
@@ -30,7 +31,7 @@ const { chromium } = require('./_pw.cjs');
 
 const BASE = (process.env.BW_URL || 'http://127.0.0.1:3000').replace(/\/+$/, '');
 const SHOT = process.env.BW_SHOT || 'shots';
-const PAGINAS = ['privacidad.html', 'condiciones.html'];
+const PAGINAS = ['privacidad.html', 'condiciones.html', '404.html'];
 const IDIOMAS = ['es', 'en', 'ja'];
 const ANCHOS = [{ w: 1280, h: 900 }, { w: 375, h: 720 }];
 
@@ -88,8 +89,8 @@ const check = (n, c, i) => { if (c) { ok++; console.log('ok  - ' + n); }
     }
     if (m.es.titulo === m.en.titulo) flacos.push([pg, 'sin traducir', m.es.titulo]);
   }
-  check('las dos páginas cargan sin un solo error en es, en y ja', fallos.length === 0, fallos);
-  check('las dos páginas se pintan enteras y traducidas, con la misma estructura en los tres idiomas',
+  check('las tres páginas cargan sin un solo error en es, en y ja', fallos.length === 0, fallos);
+  check('las tres páginas se pintan enteras y traducidas, con la misma estructura en los tres idiomas',
     flacos.length === 0, flacos);
 
   /* ---------- 3 · legible en los dos anchos ---------- */

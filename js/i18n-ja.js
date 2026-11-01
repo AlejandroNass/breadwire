@@ -2938,4 +2938,8 @@ export const JA = {
   'Salida de la fila 5': '行 5 の出力',
   'Salida de la fila 6': '行 6 の出力',
   'Salida de la fila 7': '行 7 の出力',
+
+  /* --- V1.20 · 404 ページ (404.html) --- */
+  'No encontramos esa página': 'ページが見つかりません',
+  'Puede que el enlace esté mal escrito o que la página se haya movido.': 'リンクが間違っているか、ページが移動した可能性があります。',
 };
