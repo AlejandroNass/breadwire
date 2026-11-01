@@ -764,6 +764,86 @@ const CONTADORES = [
     assert.deepStrictEqual(fallos.slice(0, 6), [], fallos.slice(0, 6).join(' | '));
   });
 
+  await test('74169 y 74669: arriba/abajo con las dos habilitaciones y RCO', () => {
+    /* El hermano del 74190 con otras patas y otras costumbres: aquí las
+       habilitaciones ENP̄ y ENT̄ son **activas a 0** (al revés que en la
+       familia del 74160), LOAD̄ es **síncrona** —carga en el flanco, no
+       en cuanto baja— y RCŌ baja en el final de la cuenta **sólo si ENT̄
+       está a 0**, que es lo que permite encadenarlos. */
+    const casos = [
+      { id: '74169', mod: 16 },
+      { id: '74669', mod: 16 }
+    ];
+    const fallos = [];
+    for (const c of casos) {
+      const def = L[c.id];
+      if (!def) { fallos.push(`${c.id}: no está en el catálogo`); continue; }
+      const clk = porNombre(def, 'CLK');
+      const s = def.init();
+      const bit = (vv, n) => leer(def, vv, s)[porNombre(def, n)] || 0;
+      const valor = vv => bit(vv, 'QA') | (bit(vv, 'QB') << 1) | (bit(vv, 'QC') << 2) | (bit(vv, 'QD') << 3);
+      const subir = vv => {
+        const v0 = Object.assign({}, vv, { [clk]: 0 });
+        def.update(v0, s, { tick: 1, prev: Object.assign({}, v0) });
+        const v1 = Object.assign({}, vv, { [clk]: 1 });
+        def.update(v1, s, { tick: 2, prev: Object.assign({}, v0) });
+        return v1;
+      };
+      const paso = (vv, n) => { let x = vv; for (let i = 0; i < n; i++) x = subir(x); return x; };
+      const base = vector(def);
+      pon(def, base, 'LOAD', 1); pon(def, base, 'ENP', 0); pon(def, base, 'ENT', 0);
+
+      /* Subiendo desde 0: 1 … 15 y vuelta a 0. */
+      let v = Object.assign({}, base); pon(def, v, 'U/D', 1);
+      def.update(v, s, { tick: 0, prev: Object.assign({}, v) });
+      const subida = [];
+      for (let i = 0; i < c.mod; i++) { v = subir(v); subida.push(valor(v)); }
+      const esperado = Array.from({ length: c.mod }, (_, i) => (i + 1) % c.mod);
+      if (subida.join(',') !== esperado.join(',')) fallos.push(`${c.id}: subiendo dio ${subida.join(',')}`);
+
+      /* Bajando desde 0 (la cuenta está en 0): 15, 14 … y vuelta al 15. */
+      let vd = Object.assign({}, v); pon(def, vd, 'U/D', 0);
+      def.update(vd, s, { tick: 10, prev: Object.assign({}, v) });
+      const bajada = [];
+      for (let i = 0; i < c.mod; i++) { vd = subir(vd); bajada.push(valor(vd)); }
+      const esperadoBajada = Array.from({ length: c.mod }, (_, i) => (c.mod - 1 - i) % c.mod);
+      if (bajada.join(',') !== esperadoBajada.join(',')) fallos.push(`${c.id}: bajando dio ${bajada.join(',')}`);
+      /* RCŌ en el 0 bajando (la cuenta acaba de llegar ahí). */
+      if (valor(vd) !== 0) fallos.push(`${c.id}: la bajada no terminó en 0 (${valor(vd)})`);
+      else if (bit(vd, 'RCO') !== 0) fallos.push(`${c.id}: RCŌ no bajó en 0 bajando`);
+
+      /* Congelar en un valor que no sea 0, que si no el «no cambia» no
+         dice nada: se sube a 3 y se prueba cada habilitación por su lado. */
+      let vf = Object.assign({}, vd); pon(def, vf, 'U/D', 1);
+      vf = paso(vf, 3);
+      if (valor(vf) !== 3) fallos.push(`${c.id}: no llegó a 3 para probar la habilitación (${valor(vf)})`);
+      for (const [n, otro] of [['ENP', 'ENT'], ['ENT', 'ENP']]) {
+        const vx = Object.assign({}, vf); pon(def, vx, n, 1); pon(def, vx, otro, 0);
+        const vq = subir(vx);
+        if (valor(vq) !== 3) fallos.push(`${c.id}: con ${n}=1 siguió contando (3 → ${valor(vq)})`);
+      }
+
+      /* LOAD̄ es síncrona: con LOAD=0 y A–D=5 no cambia hasta el flanco. */
+      const vl = Object.assign({}, vf); pon(def, vl, 'LOAD', 0);
+      [['A', 1], ['B', 0], ['C', 1], ['D', 0]].forEach(([n, b]) => pon(def, vl, n, b));
+      def.update(vl, s, { tick: 20, prev: Object.assign({}, vl) });
+      if (valor(vl) !== 3) fallos.push(`${c.id}: LOAD=0 cargó sin reloj (3 → ${valor(vl)})`);
+      const vCarga = subir(vl);
+      if (valor(vCarga) !== 5) fallos.push(`${c.id}: con LOAD=0 el flanco no cargó un 5 (${valor(vCarga)})`);
+
+      /* RCŌ arriba: baja en 15 con ENT̄ a 0 y sube si ENT̄ sube. */
+      const vTop = paso(Object.assign({}, vCarga, { [porNombre(def, 'LOAD')]: 1 }), c.mod - 1 - 5);
+      if (valor(vTop) !== c.mod - 1) fallos.push(`${c.id}: no llegó al último valor (${valor(vTop)})`);
+      else {
+        if (bit(vTop, 'RCO') !== 0) fallos.push(`${c.id}: RCŌ no bajó en ${c.mod - 1} con ENT̄=0`);
+        const vNoEnt = Object.assign({}, vTop); pon(def, vNoEnt, 'ENT', 1);
+        def.update(vNoEnt, s, { tick: 99, prev: Object.assign({}, vTop) });
+        if (bit(vNoEnt, 'RCO') !== 1) fallos.push(`${c.id}: RCŌ bajó con ENT̄=1 (no está condicionada)`);
+      }
+    }
+    assert.deepStrictEqual(fallos.slice(0, 6), [], fallos.slice(0, 6).join(' | '));
+  });
+
   console.log('');
   console.log(`Resultado: ${passed} ok, ${failed} fallidos`);
   if (failed) process.exitCode = 1;

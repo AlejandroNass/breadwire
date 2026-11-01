@@ -6,6 +6,13 @@ Fecha: **29 de octubre de 2026** · Versión **1.0.0-beta.5** · copia de trabaj
 
 > **30 oct**: el plan es ahora el **plan definitivo de verificación** (`planes/PLAN.md`, fases F0–F9, que WorkBuddy ejecuta solo). Los números de tarea antiguos que cita este documento (`PLAN 0.1`, `2.3`, `D-9`…) son del plan archivado en `docs/historia/PLAN-hasta-2026-10-30.md`; su equivalencia está en el registro del plan nuevo.
 
+> **1 nov · 74169 y 74669: los dos que no salían en ninguna prueba.** Comparten modelo (`udCounter`) y no aparecían ni en un
+> comentario. Se prueban sus tres costumbres, que no son las del 74190: **ENP̄ y ENT̄ activas a 0** (al revés que la familia
+> del 74160), **LOAD̄ síncrona** —no carga hasta el flanco— y **RCŌ condicionada por ENT̄**, que es lo que permite encadenarlos.
+> Se recorren los 16 estados en los dos sentidos y se congelan las dos habilitaciones por separado. Probado al revés: quitando
+> la condición de ENT̄ sale «RCŌ bajó con ENT̄=1»; cambiando el sentido, la secuencia entera se cae. `sequential.test.js` en
+> **18 comprobaciones**; quedan **7** integrados sin ninguna prueba (74155, 74170, 74174, 74352, 74375, 74378 y 74379).
+>
 > **1 nov · la cuenta de V3.01 estaba mal medida, y se corrige.** Decía **55**; lo bajé a **75** contando cinco archivos y a **77**
 > al añadir los dos contadores. Ninguna de las tres vale: el catálogo se prueba en **catorce** archivos y `catalog-chips.test.js`
 > (19 integrados) y `ttl-extra.test.js` (13) no estaban en la lista. Medido bien —id en el **código** de una prueba de
