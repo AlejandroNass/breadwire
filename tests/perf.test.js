@@ -38,6 +38,17 @@
    numéricas del ruteo, el mismo caso tarda **1 591 ms** y el golden de los
    60 casos sigue saliendo bit a bit igual: se hizo más rápido sin cambiar
    ni un montaje.
+
+   Segunda pasada, el 31 oct por la tarde: en este equipo el caso de 100
+   piezas volvió a medir **2 105–2 249 ms** y puso la puerta en rojo. El
+   perfil señalaba el ruteo: el A* guardaba distancias y padres en dos `Map`
+   (ahora `Float64Array`/`Int32Array` reutilizados), las posiciones físicas
+   de los huecos se recalculaban dentro de bucles dobles (ahora una vez por
+   nodo) y `holeScore` construía dos cadenas por vecino para buscar en
+   `holeByPos` (ahora vecinos precalculados). Mismo montaje, **1 809 ms** de
+   mediana, y el golden de los 60 casos sigue idéntico. Lo que se mide aquí
+   es la máquina de hoy: por eso el tope es 2 s y no «lo que tardó ayer».
+
    ============================================================ */
 
 const fs = require('node:fs');

@@ -1675,33 +1675,33 @@ const GW = proj ? proj.W : (geom.phys ? geom.modules.length * geom.cpm : board.c
 const GH = proj ? proj.H : (geom.phys ? geom.GR * geom.rpm : board.layout.height);
 const walk = proj ? proj.walkable : null;
 const BODY_STEP = 8;
-physKeyOf = h => { const p = geom.physOf(h); return cellKey(p.x, p.y); };
+physKeyOf = h => { const p = geom.physOf(h); return p.x * GH + p.y; };
 const fieldCache = new Map();
 field = nid => {
 if (fieldCache.has(nid)) return fieldCache.get(nid);
 const node = board.nodes.get(nid);
-const dist = new Map();
+const dist = new Float64Array((GW + 1) * GH).fill(Infinity);
 const heap = geoHeap();
 if (node) node.holes.forEach(h => {
 if (occupancy.has(h.id)) return;
-const p = geom.physOf(h), k = cellKey(p.x, p.y);
-if (dist.has(k)) return;
-dist.set(k, 0); heap.push({ x: p.x, y: p.y, g: 0, f: 0 });
+const p = geom.physOf(h), k = p.x * GH + p.y;
+if (dist[k] !== Infinity) return;
+dist[k] = 0; heap.push({ x: p.x, y: p.y, g: 0, f: 0 });
 });
 let budget = 60000;
 while (heap.size() && budget-- > 0) {
 const c = heap.pop();
-const ck = cellKey(c.x, c.y);
-if (c.g > dist.get(ck)) continue;
+const ck = c.x * GH + c.y;
+if (c.g > dist[ck]) continue;
 for (const [dx, dy] of SIDES) {
 const nx = c.x + dx, ny = c.y + dy;
 if (nx < 1 || nx > GW || ny < 0 || ny > GH - 1) continue;
-const nk = cellKey(nx, ny);
-if (walk && !walk.has(nk)) continue;
-if (obst.blocked.has(nk)) continue;
-const g = c.g + 1 + (obst.body.has(nk) ? BODY_STEP : 0);
-const old = dist.get(nk);
-if (old === undefined || g < old) { dist.set(nk, g); heap.push({ x: nx, y: ny, g, f: g }); }
+const nk = nx * GH + ny, nkey = cellKey(nx, ny);
+if (walk && !walk.has(nkey)) continue;
+if (obst.blocked.has(nkey)) continue;
+const g = c.g + 1 + (obst.body.has(nkey) ? BODY_STEP : 0);
+const old = dist[nk];
+if (g < old) { dist[nk] = g; heap.push({ x: nx, y: ny, g, f: g }); }
 }
 }
 fieldCache.set(nid, dist);
@@ -1716,8 +1716,8 @@ if (!nb) return null;
 let best = Infinity;
 for (const h of nb.holes) {
 if (occupancy.has(h.id)) continue;
-const d = fa.get(physKeyOf(h));
-if (d !== undefined && d < best) best = d;
+const d = fa[physKeyOf(h)];
+if (d !== Infinity && d < best) best = d;
 }
 return isFinite(best) ? best : null;
 }
@@ -1732,12 +1732,15 @@ if (d != null) { distCache.set(k, d); return d; }
 }
 const na = board.nodes.get(a), nb = board.nodes.get(b);
 let best = Infinity;
-if (na && nb) for (const ha of na.holes) {
+if (na && nb) {
+const posB = nb.holes.map(h => geom.physOf(h));
+for (const ha of na.holes) {
 const p = geom.physOf(ha);
-for (const hb of nb.holes) {
-const q = geom.physOf(hb);
+for (let k = 0; k < posB.length; k++) {
+const q = posB[k];
 const d = Math.abs(p.x - q.x) + Math.abs(p.y - q.y);
 if (d < best) best = d;
+}
 }
 }
 /* Sin camino real (nodo encerrado): se deja como último recurso. */
@@ -1754,29 +1757,43 @@ return null;
    que pisar el extremo de otro (el router no deja pasar por ellos). */
 const jumperTerminals = new Set();
 const holeByPos = new Map();
-board.holes.forEach(h => holeByPos.set(h.x + '|' + h.y, h));
+board.holes.forEach(h => holeByPos.set(h.x * 1024 + h.y, h));
 const SIDES = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+/* Vecinos de cada hueco, calculados una vez: `holeScore` se llama por
+   cada pareja candidata de cada cable y antes construía dos cadenas por
+   vecino para buscar en `holeByPos`. La lista es la misma. */
+const neighbours = new Map();
+board.holes.forEach(h => {
+const list = [];
+for (const dir of SIDES) {
+const nb = holeByPos.get((h.x + dir[0]) * 1024 + (h.y + dir[1]));
+if (nb) list.push(nb);
+}
+neighbours.set(h.id, list);
+});
 function holeFree(h) {
 return !occupancy.has(h.id) && !jumperTerminals.has(h.id);
 }
 function holeExits(h, ignoreId) {
+const list = neighbours.get(h.id);
+if (!list) return 0;
 let n = 0;
-SIDES.forEach(dir => {
-const nb = holeByPos.get((h.x + dir[0]) + '|' + (h.y + dir[1]));
-if (!nb || nb.id === ignoreId) return;
-if (!holeFree(nb)) return;
+for (const nb of list) {
+if (nb.id === ignoreId) continue;
+if (!holeFree(nb)) continue;
 n++;
-});
+}
 return n;
 }
 /* ¿Elegir este hueco dejaría a otro extremo sin ninguna salida? */
 function sealedBy(h) {
+const list = neighbours.get(h.id);
+if (!list) return 0;
 let n = 0;
-SIDES.forEach(dir => {
-const nb = holeByPos.get((h.x + dir[0]) + '|' + (h.y + dir[1]));
-if (!nb || !jumperTerminals.has(nb.id)) return;
+for (const nb of list) {
+if (!jumperTerminals.has(nb.id)) continue;
 if (holeExits(nb, h.id) === 0) n++;
-});
+}
 return n;
 }
 /* Hondo penalizado: sin salidas propias o que sella a un extremo vecino;
@@ -1796,13 +1813,17 @@ if (!nA || !nB) return null;
 const fOther = exact ? (node => field(node.id)) : null;
 const near = (node, other) => {
 const fo = fOther ? fOther(other) : null;
+/* Las posiciones físicas del otro nodo se calculan UNA vez: antes se
+   pedían dentro del doble bucle y con dos rieles de 30 huecos eran 900
+   objetos por cada cable, por cada vuelta del optimizador. */
+const oPos = other.holes.map(o => geom.physOf(o));
 return node.holes
 .filter(h => !occupancy.has(h.id))
 .map(h => {
 const p = geom.physOf(h);
 let d = Infinity;
-for (const o of other.holes) { const q = geom.physOf(o); const dd = Math.abs(p.x - q.x) + Math.abs(p.y - q.y); if (dd < d) d = dd; }
-if (fo) { const r = fo.get(cellKey(p.x, p.y)); d = Math.max(d, r === undefined ? d + 1000 : r); }
+for (let k = 0; k < other.holes.length; k++) { const q = oPos[k]; const dd = Math.abs(p.x - q.x) + Math.abs(p.y - q.y); if (dd < d) d = dd; }
+if (fo) { const r = fo[physKeyOf(h)]; d = Math.max(d, r === Infinity ? d + 1000 : r); }
 return { h, d };
 })
 .sort((a, b) => a.d - b.d)
@@ -2188,6 +2209,8 @@ return { W, H, colsPerModule, gridRows, gridCols, toPhys, toLogical, boardAt, wa
    opts.cellUse  celdas compartidas: un cruce se permite, pagando
    opts.avoid    celdas caras pero PASABLES (patas y cuerpos de componentes):
                  el cable las rodea y solo las pisa si no le queda otra */
+/* Espacio de trabajo del A*, reutilizado entre rutas (ver geoRoute). */
+let A_STAR_DIST = null, A_STAR_PREV = null;
 function geoRoute(board, start, goal, opts) {
 if (!start || !goal) return null;
 const blocked = (opts && opts.blocked) || new Set();
@@ -2233,16 +2256,22 @@ const across = longIsCol ? dyOut : dxOut;
 return (along > GEO_DETOUR_SLACK ? (along - GEO_DETOUR_SLACK) * GEO_DETOUR_PENALTY : 0) + across * GEO_ACROSS_PENALTY;
 };
 const heap = geoHeap();
-const dist = new Map();
-const prev = new Map();
-/* Claves numéricas para `dist` y `prev`: el A* toca estos dos mapas cuatro
+/* `dist` y `prev` eran dos Map con clave numérica. El A* los toca cuatro
    veces por celda expandida y con 100 cables son cientos de miles de
-   búsquedas. `x|y|d` construía dos cadenas y las picaba cada vez; con un
-   entero la búsqueda es la misma y cuesta la mitad. `blocked`, `walk`,
-   `used` y `avoid` siguen con su clave de texto porque los construyen
-   otras funciones. */
-const KEY_W = 1024;
-const key = (x, y, d) => (x * KEY_W + y) * 8 + d;
+   búsquedas; un `Float64Array` y un `Int32Array` con la misma clave
+   cuestan una fracción y no cambian ni un coste ni un desempate, así que
+   el montaje sale idéntico. Se reutilizan entre rutas del mismo tamaño
+   para no llenar el heap de basura. `blocked`, `walk`, `used` y `avoid`
+   siguen con su clave de texto porque los construyen otras funciones. */
+const nCeldas = (W + 1) * H * 5;
+if (!A_STAR_DIST || A_STAR_DIST.length < nCeldas) {
+A_STAR_DIST = new Float64Array(nCeldas);
+A_STAR_PREV = new Int32Array(nCeldas);
+}
+const dist = A_STAR_DIST, prev = A_STAR_PREV;
+dist.fill(Infinity, 0, nCeldas);
+prev.fill(-1, 0, nCeldas);
+const idx = (x, y, d) => (x * H + y) * 5 + d;
 /* Relaja una arista: `cur` → (nx,ny) entrando en la dirección `di`. */
 const relaxFrom = (cur, nx, ny, di) => {
 if (nx < 1 || nx > W || ny < 0 || ny > H - 1) return;
@@ -2281,15 +2310,15 @@ if (avoid && avoidCost && avoid.has(nk2)) cost += avoidCost;
    correr en paralelo para no pisar a otro. */
 cost += outside(nx, ny);
 const ng = cur.g + cost;
-const nk = key(nx, ny, di);
-const old = dist.get(nk);
-if (old === undefined || ng < old - 1e-9) {
-dist.set(nk, ng);
-prev.set(nk, { x: cur.x, y: cur.y, d: cur.d });
+const nk = idx(nx, ny, di);
+const old = dist[nk];
+if (ng < old - 1e-9) {
+dist[nk] = ng;
+prev[nk] = idx(cur.x, cur.y, cur.d);
 heap.push({ x: nx, y: ny, d: di, g: ng, f: ng + hh(nx, ny) });
 }
 };
-dist.set(key(start.x, start.y, 4), 0);
+dist[idx(start.x, start.y, 4)] = 0;
 heap.push({ x: start.x, y: start.y, d: 4, g: 0, f: hh(start.x, start.y) });
 let found = null;
 /* Tope de seguridad: el A* siempre termina (los costes son positivos),
@@ -2300,18 +2329,19 @@ let budget = 400000;
 while (heap.size() && budget-- > 0) {
 const cur = heap.pop();
 if (cur.x === goal.x && cur.y === goal.y) { found = cur; break; }
-const ck = key(cur.x, cur.y, cur.d);
-if (cur.g > (dist.get(ck) === undefined ? Infinity : dist.get(ck)) + 1e-9) continue;
+const ck = idx(cur.x, cur.y, cur.d);
+if (cur.g > dist[ck] + 1e-9) continue;
 for (let di = 0; di < 4; di++) relaxFrom(cur, cur.x + DIRS[di][0], cur.y + DIRS[di][1], di);
 }
 if (!found) return null;
 const path = [{ x: found.x, y: found.y }];
-let ck2 = key(found.x, found.y, found.d);
+let ck2 = idx(found.x, found.y, found.d);
 let guard = 0;
-while (prev.has(ck2) && guard++ < 100000) {
-const p = prev.get(ck2);
-path.push({ x: p.x, y: p.y });
-ck2 = key(p.x, p.y, p.d);
+while (prev[ck2] >= 0 && guard++ < 100000) {
+const pk = prev[ck2];
+const pd = pk % 5, pt = (pk - pd) / 5, py = pt % H, px = (pt - py) / H;
+path.push({ x: px, y: py });
+ck2 = pk;
 }
 path.reverse();
 return path;
@@ -2463,10 +2493,26 @@ order.forEach(({ i }) => { routes[i] = routeOne(i); segsOf[i] = pathSegments(rou
 function involvement() {
 const per = new Array(jumpers.length).fill(0);
 let crossings = 0, overlaps = 0;
+/* Caja de cada cable: dos segmentos que no se solapan en x ni en y no
+   pueden cruzarse, y con 100 cables eso descarta la mayoría de las
+   parejas antes de tocar la geometría. La caja incluye los extremos. */
+const caja = new Array(segsOf.length).fill(null);
+for (let i = 0; i < segsOf.length; i++) {
+const ss = segsOf[i]; if (!ss || !ss.length) continue;
+let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+for (const s of ss) {
+if (s.x1 < x0) x0 = s.x1; if (s.x1 > x1) x1 = s.x1;
+if (s.x2 < x0) x0 = s.x2; if (s.x2 > x1) x1 = s.x2;
+if (s.y1 < y0) y0 = s.y1; if (s.y1 > y1) y1 = s.y1;
+if (s.y2 < y0) y0 = s.y2; if (s.y2 > y1) y1 = s.y2;
+}
+caja[i] = { x0, x1, y0, y1 };
+}
 for (let a = 0; a < segsOf.length; a++) {
-const sa = segsOf[a]; if (!sa) continue;
+const sa = segsOf[a], ba = caja[a]; if (!sa) continue;
 for (let b = a + 1; b < segsOf.length; b++) {
-const sb = segsOf[b]; if (!sb) continue;
+const sb = segsOf[b], bb = caja[b]; if (!sb) continue;
+if (ba.x1 < bb.x0 || bb.x1 < ba.x0 || ba.y1 < bb.y0 || bb.y1 < ba.y0) continue;
 let hit = false;
 for (const s1 of sa) { for (const s2 of sb) if (optSegCross(s1, s2)) { hit = true; break; } if (hit) break; }
 if (hit) { crossings++; per[a]++; per[b]++; }
@@ -2476,7 +2522,7 @@ const owners = new Map();
 routes.forEach((p, i) => {
 if (!p) return;
 p.forEach(q => {
-const k = cellKey(q.x, q.y);
+const k = q.x * 1024 + q.y;
 let s = owners.get(k);
 if (!s) owners.set(k, s = new Set());
 s.add(i);

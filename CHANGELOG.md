@@ -5,6 +5,17 @@ detallado —qué hace cada entorno, qué está probado, qué falta y qué está
 roto— está en **`planes/ESTADO.md`**; cómo funciona por dentro, en
 `docs/PROYECTO.md`; las reglas para tocar el código, en `AGENTS.md`.
 
+## 31 de octubre de 2026 · V2.13 (segunda pasada): 100 piezas vuelven a caber en 2 s
+
+La puerta de la fase 2 encontró el caso de **100 piezas en 2 105–2 249 ms**,
+por encima del tope de 2 000. El perfil volvía a señalar el ruteo, no la
+colocación: el A* guardaba distancias y padres en dos `Map` (ahora
+`Float64Array`/`Int32Array` reutilizados entre rutas), las posiciones físicas
+de los huecos se recalculaban dentro de bucles dobles (ahora una vez por nodo)
+y `holeScore` construía dos cadenas por vecino para buscar en `holeByPos`
+(ahora vecinos precalculados). **Mismo montaje**: el golden de los 60 casos sale
+**bit a bit igual**, y el caso de 100 piezas baja a **1 809 ms** de mediana.
+
 ## 31 de octubre de 2026 · V2.09: el diferencial, el traductor real contra uno tonto
 
 Se construye el **segundo traductor** que pedía la ficha: lento, sin optimizar, que
