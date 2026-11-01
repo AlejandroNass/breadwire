@@ -6,6 +6,12 @@ Fecha: **29 de octubre de 2026** · Versión **1.0.0-beta.5** · copia de trabaj
 
 > **30 oct**: el plan es ahora el **plan definitivo de verificación** (`planes/PLAN.md`, fases F0–F9, que WorkBuddy ejecuta solo). Los números de tarea antiguos que cita este documento (`PLAN 0.1`, `2.3`, `D-9`…) son del plan archivado en `docs/historia/PLAN-hasta-2026-10-30.md`; su equivalencia está en el registro del plan nuevo.
 
+> **31 oct · V3.06 verificada: el laboratorio ve lo que se dibujó.** En los dos sentidos: **ida** (tabla → esquemático →
+> placa → simulación **pata a pata** → tabla, 40 tablas × 4 modos = 160 vueltas, en `logic-proof.test.js`) y **vuelta**
+> (los **105 integrados** montados en la placa, pasados al esquemático y la tabla del plano comparada fila a fila con el
+> motor, **541 comprobaciones**, en `lab-to-table.test.js`). La comparación es de comportamiento y no de objetos de red: se
+> dice, y cubre la estructura porque una red mal unida cambia la tabla.
+>
 > **31 oct · V3.05: 200 tablas de 5 y 6 variables, y dos defectos.** La prueba del minimizador crece a **200 tablas al azar
 > de 5 y 6 variables**: **385 minimizaciones exactas y 15 declaradas aproximadas**, todas equivalentes a la tabla y mínimas
 > cuando dicen serlo (contra una fuerza bruta independiente). Encontró dos cosas: la fuerza bruta de la propia prueba usaba
@@ -224,6 +230,17 @@ Fecha: **29 de octubre de 2026** · Versión **1.0.0-beta.5** · copia de trabaj
 > (`tools/build-deploy.js`)—. `t-public` pasa a **3 páginas** (privacidad, condiciones y 404) en es/en/ja × 1280/375:
 > **4 ok, 0 fallos**. Probado al revés: sin la 404, la prueba sale en rojo. `cover-all --strict` **7/7**, I-1 cuadrado
 > (**831 versionados · 831 en el registro**), y el build de **204 archivos** sin ninguno suelto.
+>
+> **31 oct · V1.21: la PWA, medida por quien decide.** La ficha pide tres cosas y las tres se miden en
+> `tools/t-pwa.cjs` (**13 ok, 0 fallos**, a 1280 y a 375): **instalar** —se le pregunta a Chrome, que es quien
+> decide: `getAppManifest` sin un error y `getInstallabilityErrors` limpio (sólo sale `in-incognito`, que es el
+> perfil de Playwright y no del sitio, y se dice)—; **abrir sin red** —las **13 páginas**, no sólo la portada: cada
+> una se abre en línea y, sin red, vuelve **a sí misma** con su mismo título, no al respaldo de la portada—; y
+> **actualizar sin quedar en versión vieja** —leído del worker que sirve el sitio: `updateViaCache: 'none'`,
+> `skipWaiting()` + `clients.claim()` y borrado de las cachés viejas al activar—. `tests/pwa.test.js` sube a **9
+> comprobaciones** (las **13** páginas enlazan el manifest, y las tres piezas de la actualización). **No hubo
+> defecto que arreglar**: el producto ya cumplía las tres; lo que faltaba era quien lo midiera, y que la prueba
+> dijera por qué. Probado al revés: contra una URL inexistente, la sonda sale en rojo.
 >
 > **31 oct · V1.09 cerrada: el teclado llega a todo y se ve dónde está.** `audit-focus` recorre las once páginas con Tab de
 > verdad: **0 problemas · 2 notas** (las dos de `home.html`, en obras). Quedaban **dos campos sin señal de foco**

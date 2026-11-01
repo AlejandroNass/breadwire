@@ -31,6 +31,15 @@ o si una deja de aparecer. Con rieles no se compara la facilidad —el real usa 
 como bus—, pero sí la validez y el número de cables. La alarma se prueba al revés:
 una pata movida y un cable quitado los ven **los dos** comprobadores.
 
+## 31 de octubre de 2026 · V3.06 verificada: el laboratorio ve lo que se dibujó
+
+En los dos sentidos y con más de lo que pide la ficha: **ida**, tabla →
+esquemático → placa → simulación pata a pata → tabla en 40 tablas al azar × 4
+modos (160 vueltas); **vuelta**, los 105 integrados montados en la placa, pasados
+al esquemático y la tabla del plano comparada fila a fila con el motor (541
+comprobaciones). La comparación es de comportamiento, no de objetos de red: queda
+dicho, y cubre la estructura porque una red mal unida cambia la tabla.
+
 ## 31 de octubre de 2026 · V3.05: 200 tablas de 5 y 6 variables, y dos defectos
 
 La prueba del minimizador crece a **200 tablas al azar de 5 y 6 variables**: 385

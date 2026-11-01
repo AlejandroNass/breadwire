@@ -2,10 +2,11 @@
 
 // Run: node tests/pwa.test.js
 //
-// PWA instalable (plan 06 · N-15). No basta con tener un manifest: el
+// PWA instalable (plan 06 · N-15, V1.21). No basta con tener un manifest: el
 // navegador exige nombre, iconos de 192 y 512 reales, `display` de app y un
-// service worker con `fetch`. Además, las 11 páginas tienen que enlazarlo o
-// la instalación sólo aparece en una.
+// service worker con `fetch`. Además, las 13 páginas tienen que enlazarlo o
+// la instalación sólo aparece en una. Y una actualización tiene que **llegar**:
+// worker sin caché, relevo sin segunda recarga y caché vieja borrada.
 
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -13,8 +14,8 @@ const path = require('node:path');
 
 const ROOT = path.resolve(__dirname, '..');
 const PAGES = ['start.html', 'home.html', 'index.html', 'protoboard.html',
-  'protoboard3d.html', 'simulador.html', 'digital.html', 'login.html',
-  'projects.html', 'privacidad.html', 'condiciones.html'];
+  'protoboard3d.html', 'simulador.html', 'digital.html', 'circuitos.html',
+  'login.html', 'projects.html', 'privacidad.html', 'condiciones.html', '404.html'];
 
 let passed = 0;
 let failed = 0;
@@ -62,13 +63,31 @@ test('los iconos 192 y 512 existen y miden lo que declaran', () => {
   assert.ok(manifest.icons.some(i => i.purpose === 'maskable'), 'falta el maskable');
 });
 
-test('las 11 páginas enlazan el manifest y registran el worker', () => {
+test('las 13 páginas enlazan el manifest y registran el worker', () => {
   for (const page of PAGES) {
     const html = read(page);
     assert.match(html, /rel="manifest" href="manifest\.webmanifest"/, page);
     assert.match(html, /name="theme-color"/, page);
     assert.match(html, /src="\.\/js\/pwa\.js"/, page);
   }
+});
+
+/* V1.21: las tres cosas que hacen que una actualización **llegue**. Sin
+   ninguna de ellas, quien ya tiene la app instalada se queda con el
+   JavaScript viejo y no se entera. `t-pwa` las mide en el navegador; aquí se
+   vigilan en el fuente, que es donde se rompen al editar. */
+test('una actualización llega: worker sin caché, relevo solo y caché vieja fuera', () => {
+  const sw = read('sw.js');
+  const pwa = read('js/pwa.js');
+  /* 1. el navegador nunca contesta con un worker cacheado */
+  assert.match(pwa, /updateViaCache:\s*'none'/, 'sin updateViaCache: none el worker viejo sigue sirviéndose');
+  /* 2. el worker nuevo toma el mando sin pedir una segunda recarga */
+  assert.match(sw, /skipWaiting\(\)/);
+  assert.match(sw, /clients\.claim\(\)/);
+  /* 3. al activar borra las cachés viejas: no queda nada de la versión
+     anterior guardado bajo la misma URL */
+  assert.match(sw, /caches\.delete\(/);
+  assert.match(sw, /startsWith\('bw-'\)/);
 });
 
 test('el service worker instala, activa y atiende fetch', () => {

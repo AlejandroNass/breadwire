@@ -340,7 +340,7 @@ Generado el 2026-10-31.
 | `js/protoboard/source-rendering.js` | código | pendiente |  |  |
 | `js/protoboard/state.js` | código | pendiente |  |  |
 | `js/protoboard/viewport.js` | código | pendiente |  |  |
-| `js/pwa.js` | código | pendiente |  |  |
+| `js/pwa.js` | código | hecho | `pwa.test.js` | V1.21 · registra el worker con `updateViaCache: none`: el navegador no contesta con uno cacheado |
 | `js/share-url.js` | código | pendiente |  |  |
 | `js/shell.js` | código | pendiente |  |  |
 | `js/sim/app.js` | código | pendiente |  |  |
@@ -371,7 +371,7 @@ Generado el 2026-10-31.
 | `knowledge.md` | documento | pendiente |  |  |
 | `llms.txt` | otro | pendiente |  |  |
 | `login.html` | código | pendiente |  |  |
-| `manifest.webmanifest` | dato | pendiente |  |  |
+| `manifest.webmanifest` | dato | hecho | `pwa.test.js` | V1.21 · Chrome no le encuentra un solo error; 192 y 512 reales, y enlazado en las 13 páginas |
 | `planes/ANALISIS-TEMARIO.md` | documento | pendiente |  |  |
 | `planes/COORDINACION.md` | documento | pendiente |  |  |
 | `planes/ESTADO.md` | documento | pendiente |  |  |
@@ -493,7 +493,7 @@ Generado el 2026-10-31.
 | `supabase/functions/delete-account/index.ts` | otro | pendiente |  |  |
 | `supabase/migrations/0001_init.sql` | otro | pendiente |  |  |
 | `supabase/migrations/0002_comunidad_y_clases.sql` | otro | pendiente |  |  |
-| `sw.js` | código | pendiente |  |  |
+| `sw.js` | código | hecho | `pwa.test.js` | V1.21 · releva sin segunda recarga (`skipWaiting` + `claim`) y borra las cachés viejas al activar |
 | `tests/.tmp-icsp.html` | código | pendiente |  |  |
 | `tests/.tmp-icsp.js` | código | pendiente |  |  |
 | `tests/.tmp-icsp.png` | otro | pendiente |  |  |
@@ -611,7 +611,7 @@ Generado el 2026-10-31.
 | `tests/pcb-board.test.js` | código | pendiente |  |  |
 | `tests/plotter.test.js` | código | pendiente |  |  |
 | `tests/project-model.test.js` | código | pendiente |  |  |
-| `tests/pwa.test.js` | código | pendiente |  |  |
+| `tests/pwa.test.js` | código | hecho | `pwa.test.js` | V1.21 · las 13 páginas enlazan el manifest, y una actualización llega: 9 ok, 0 fallos |
 | `tests/repro-multiboard.js` | código | pendiente |  |  |
 | `tests/rotate.test.js` | código | pendiente |  |  |
 | `tests/rows.test.js` | código | pendiente |  |  |
@@ -811,7 +811,7 @@ Generado el 2026-10-31.
 | `tools/t-projects.cjs` | código | pendiente |  |  |
 | `tools/t-public.cjs` | código | hecho | `t-public` | V1.20 · las tres páginas públicas (privacidad, condiciones y 404) en es/en/ja y a 1280 y 375: 4 ok, 0 fallos |
 | `tools/t-puerta-rota.cjs` | código | pendiente |  |  |
-| `tools/t-pwa.cjs` | código | pendiente |  |  |
+| `tools/t-pwa.cjs` | código | hecho | `t-pwa` | V1.21 · las tres de la ficha: instalar (lo dice Chrome), abrir sin red (13 páginas) y actualizar sin quedar en versión vieja |
 | `tools/t-rails-freeze.cjs` | código | pendiente |  |  |
 | `tools/t-rotate.cjs` | código | pendiente |  |  |
 | `tools/t-sch-edit.cjs` | código | pendiente |  |  |
@@ -950,7 +950,7 @@ Generado el 2026-10-31.
 | `tests/pcb-board.test.js` | pendiente |  |  |
 | `tests/plotter.test.js` | pendiente |  |  |
 | `tests/project-model.test.js` | pendiente |  |  |
-| `tests/pwa.test.js` | pendiente |  |  |
+| `tests/pwa.test.js` | hecho | 9 | V1.21 · instalable y con la actualización medida: 9 ok, 0 fallidos |
 | `tests/rotate.test.js` | pendiente |  |  |
 | `tests/rows.test.js` | pendiente |  |  |
 | `tests/scope.test.js` | pendiente |  |  |
@@ -1082,7 +1082,7 @@ Generado el 2026-10-31.
 | `tools/t-projects.cjs` | pendiente |  |  |
 | `tools/t-public.cjs` | hecho | 3 | V1.20 · privacidad, condiciones y 404, en los tres idiomas y dos anchos: 4 ok, 0 fallos |
 | `tools/t-puerta-rota.cjs` | pendiente |  |  |
-| `tools/t-pwa.cjs` | pendiente |  |  |
+| `tools/t-pwa.cjs` | hecho | 13 | V1.21 · 13 ok a 1280 y a 375: instalar, sin red y actualizar |
 | `tools/t-rails-freeze.cjs` | pendiente |  |  |
 | `tools/t-rotate.cjs` | pendiente |  |  |
 | `tools/t-sch-edit.cjs` | pendiente |  |  |
