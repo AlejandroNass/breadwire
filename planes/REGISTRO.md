@@ -15,7 +15,7 @@ Generado el 2026-10-31.
 | I-3 Piezas | 129 | `cover-parts` |
 | I-4 Plantillas | 4 | `cover-report` |
 | I-5 Suites | 127 | `cover-report` |
-| I-6 Sondas | 111 | `cover-report` |
+| I-6 Sondas | 112 | `cover-report` |
 | I-7 Cadenas | — | `cover-strings` (sin escribir) |
 
 ## I-1 · Ficheros
@@ -805,6 +805,7 @@ Generado el 2026-10-31.
 | `tools/t-mute-parts.cjs` | código | pendiente |  |  |
 | `tools/t-perf.cjs` | código | pendiente |  |  |
 | `tools/t-temas.cjs` | código | hecho | `t-temas` | V3.13 · el engranaje en las once páginas: 55 ok |
+| `tools/t-cuatro-vistas.cjs` | código | hecho | `t-cuatro-vistas` | V3.14 · las cuatro vistas en diez circuitos: 5 ok |
 | `tools/t-netview.cjs` | código | pendiente |  |  |
 | `tools/t-note.cjs` | código | pendiente |  |  |
 | `tools/t-pla.cjs` | código | pendiente |  |  |
@@ -1079,6 +1080,7 @@ Generado el 2026-10-31.
 | `tools/t-mute-parts.cjs` | pendiente |  |  |
 | `tools/t-perf.cjs` | pendiente |  |  |
 | `tools/t-temas.cjs` | hecho | `t-temas` | V3.13 · el engranaje en las once páginas |
+| `tools/t-cuatro-vistas.cjs` | hecho | `t-cuatro-vistas` | V3.14 · las cuatro vistas |
 | `tools/t-netview.cjs` | pendiente |  |  |
 | `tools/t-note.cjs` | pendiente |  |  |
 | `tools/t-pla.cjs` | pendiente |  |  |
