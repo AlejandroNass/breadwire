@@ -6,6 +6,12 @@ Fecha: **29 de octubre de 2026** · Versión **1.0.0-beta.5** · copia de trabaj
 
 > **30 oct**: el plan es ahora el **plan definitivo de verificación** (`planes/PLAN.md`, fases F0–F9, que WorkBuddy ejecuta solo). Los números de tarea antiguos que cita este documento (`PLAN 0.1`, `2.3`, `D-9`…) son del plan archivado en `docs/historia/PLAN-hasta-2026-10-30.md`; su equivalencia está en el registro del plan nuevo.
 
+> **1 nov · V4.07: el osciloscopio del simulador, con sus diez medidas.** `tests/scope-sim.test.js` (nuevo), **4 comprobaciones**. Las diez medidas sobre una
+> cuadrada de 1 kHz generada en la prueba —mínimo, máximo, pico a pico, media, eficaz, frecuencia, periodo, ciclo, flancos y disparo— contra la cuenta; el desfase
+> de 90° entre dos canales por el primer cruce de cada uno; y la base de tiempo, que **redondea a la escala 1-2-5** del mando (0,5 ms/div → 5 periodos, que es lo
+> que hace un osciloscopio de verdad, no 2,5 imposibles). **Dos trampas**: una cuadrada que empieza en alto no tiene flanco en t=0 —el disparo cae en un periodo
+> entero—, y la media de una cuadrada discreta no es exactamente 2,5. Los cursores son de la ventana y no se prueban aquí: se dice.
+>
 > **1 nov · V4.06: N-19 estaba hecho, y la que estaba vieja era la memoria.** El condensador del 555 **ya se carga** en el montaje: `tools/trace-555.cjs`
 > —que existe desde el 28 oct— monta el astable con las R y C en el cableado y saca la traza: **2,997 … 6,004 V** con los umbrales en 3,00 y 6,00, y
 > **13,82 Hz** frente a 13,87 de la fórmula (**−0,4 %**). En el motor es el 555 cableado (comparadores y biestable), no la caja negra. El exceso de 3–4 mV
