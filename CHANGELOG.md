@@ -20,6 +20,13 @@ roto— está en **`planes/ESTADO.md`**; cómo funciona por dentro, en
   `circuitos-acoplamiento.test.js`, **16 comprobaciones** —M = k·√(L1·L2), el
   convenio de puntos, el término cruzado en la matriz y la pareja borrada que no
   rompe el fichero—.
+- **V5.10 · los teoremas menores, cada uno contra el motor.**
+  `js/circuitos/teoremas.js` y `tests/teoremas.test.js`, **7 comprobaciones**:
+  Millman (tres ramas dan 5 V y 400 Ω, y el motor lo confirma), reciprocidad
+  (3,333 mA por la puerta, igual al revés), sustitución (cambiar la rama por
+  una fuente de su tensión no cambia nada más), compensación (0,4167 mA con
+  Z_th = 500 Ω) y dualidad (la admitancia del dual es la impedancia del
+  original). En el panel, una pieza pasiva enseña **ΔI si cambia un 10 %**.
 - **V5.09 · la superposición, y la suma que no es de fasores.**
   `js/circuitos/superposicion.js` y `tests/superposicion.test.js`, **8
   comprobaciones** con dos fuentes en serie y una resistencia (10 V a 60 Hz y

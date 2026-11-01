@@ -10,11 +10,11 @@ Generado el 2026-11-01.
 
 | Inventario | Unidades | Implementado por |
 | --- | --- | --- |
-| I-1 Ficheros | 864 | `cover-report` + `cover-files` |
+| I-1 Ficheros | 866 | `cover-report` + `cover-files` |
 | I-2 Controles | 320 | `cover-ui` (hoy: sólo HTML) |
 | I-3 Piezas | 129 | `cover-parts` |
 | I-4 Plantillas | 4 | `cover-report` |
-| I-5 Suites | 139 | `cover-report` |
+| I-5 Suites | 140 | `cover-report` |
 | I-6 Sondas | 117 | `cover-report` |
 | I-7 Cadenas | — | `cover-strings` (sin escribir) |
 
@@ -210,6 +210,7 @@ Generado el 2026-11-01.
 | `js/circuitos/examples.js` | código | pendiente |  |  |
 | `js/circuitos/store.js` | código | pendiente |  |  |
 | `js/circuitos/superposicion.js` | código | pendiente |  |  |
+| `js/circuitos/teoremas.js` | código | pendiente |  |  |
 | `js/circuitos/trifasica.js` | código | pendiente |  |  |
 | `js/classpack.js` | código | pendiente |  |  |
 | `js/design/bom.js` | código | pendiente |  |  |
@@ -653,6 +654,7 @@ Generado el 2026-11-01.
 | `tests/symbols.test.js` | código | pendiente |  |  |
 | `tests/table-to-board.test.js` | código | pendiente |  |  |
 | `tests/templates.test.js` | código | pendiente |  |  |
+| `tests/teoremas.test.js` | código | pendiente |  |  |
 | `tests/thumb.test.js` | código | pendiente |  |  |
 | `tests/timing.test.js` | código | pendiente |  |  |
 | `tests/trafo.test.js` | código | pendiente |  |  |
@@ -1009,6 +1011,7 @@ Generado el 2026-11-01.
 | `tests/symbols.test.js` | pendiente |  |  |
 | `tests/table-to-board.test.js` | pendiente |  |  |
 | `tests/templates.test.js` | pendiente |  |  |
+| `tests/teoremas.test.js` | pendiente |  |  |
 | `tests/thumb.test.js` | pendiente |  |  |
 | `tests/timing.test.js` | pendiente |  |  |
 | `tests/trafo.test.js` | pendiente |  |  |

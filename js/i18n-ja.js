@@ -2488,6 +2488,7 @@ export const JA = {
   'v(t) a t =': 't = の時刻のv(t)',
   'Instante (s)': '時刻 (s)',
   'hay {n} frecuencias ({l}): esto es sólo la de {f}': '{n}通りの周波数（{l}）があります。これは{f}のみです',
+  'si su impedancia cambia un 10 %': 'インピーダンスが10%変わると',
   'Fuente de tensión alterna': '交流電圧源',
   'Fuente de corriente alterna': '交流電流源',
   'Coloca piezas en la hoja para empezar.': 'シートに部品を置いて始めましょう。',

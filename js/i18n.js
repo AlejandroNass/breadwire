@@ -2698,6 +2698,7 @@ export const DICT = {
     'v(t) a t =': 'v(t) at t =',
     'Instante (s)': 'Time (s)',
     'hay {n} frecuencias ({l}): esto es sólo la de {f}': '{n} frequencies ({l}): this is only the one at {f}',
+    'si su impedancia cambia un 10 %': 'if its impedance changes by 10%',
     'Fuente de tensión alterna': 'AC voltage source',
     'Fuente de corriente alterna': 'AC current source',
     'Coloca piezas en la hoja para empezar.': 'Place parts on the sheet to start.',

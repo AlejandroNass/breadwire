@@ -24,6 +24,7 @@ import { evaluate, elementZ, CalcError } from './calc.js';
 import { tensionesLinea, corrienteDeNeutro, potencias } from './trifasica.js';
 import { desdeABCD, conCarga, esReciproco, esSimetrico } from './cuadripolos.js';
 import { frecuencias, resolver, enElTiempo, fasorDe } from './superposicion.js';
+import { compensacion } from './teoremas.js';
 import { EXAMPLES } from './examples.js';
 import { save as saveState, load as loadState } from './store.js';
 import { t } from '../i18n.js';
@@ -391,6 +392,20 @@ function updateReadouts() {
     html += row(t('I de neutro'), corrienteDeNeutro(il), 'A');
     html += `<div class="ca-row pow"><span>${t('S total entregada')}</span><b>${si(-p.p, 'W')} · ${si(-p.q, 'var')}</b></div>`;
   }
+  /* V5.10 · compensación: lo que cambiaría la corriente de ESTA pieza si su
+     impedancia cambiara un 10 %, con la Z de Thévenin vista desde ella. Es
+     la fórmula de siempre y sirve para ver de un vistazo si la pieza manda
+     en el circuito o no. */
+  const PASIVAS = new Set(['resistor', 'inductor', 'capacitor', 'impedance', 'admittance']);
+  if (PASIVAS.has(c.type) && r.z && Math.hypot(r.z.re, r.z.im) > 0) {
+    const th = theveninAcross(S.circuit, c.id, { mode: S.mode, freq: S.freq, peak: S.peak });
+    if (th.ok) {
+      const dz = { re: r.z.re * 0.1, im: r.z.im * 0.1 };
+      const di = compensacion({ zth: th.zth, z: r.z, dz, i: r.i });
+      html += `<div class="ca-row"><span>${t('si su impedancia cambia un 10 %')}</span><b>ΔI = ${fmtRect(di, 'A')}</b></div>`;
+    }
+  }
+
   /* V5.09 · el valor instantáneo. Con una frecuencia es √2·|V|·cos(ωt+φ);
      con varias es la SUMA EN EL TIEMPO, que no es la suma de fasores: dos
      fasores de frecuencias distintas no se suman. */

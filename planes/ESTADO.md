@@ -14,6 +14,14 @@ Fecha: **29 de octubre de 2026** · Versión **1.0.0-beta.5** · copia de trabaj
 > **204 módulos, ninguno falta**, y **la URL publicada comprobada**: `breadwire-beta.vercel.app/circuitos.html` responde **200** y sirve el `app.js` nuevo.
 > **No se tocó el umbral**: se volvió a medir, que era la primera de las dos salidas que dejó escritas el parte de ayer.
 >
+> **1 nov · V5.10: los teoremas menores, cada uno contra el motor.** `js/circuitos/teoremas.js` (puro) y `tests/teoremas.test.js`, **7 comprobaciones**. **Millman**:
+> tres ramas en paralelo (10 V/1 k, 5 V/2 k, 0 V/1 k) dan **5 V** y **400 Ω**, y el motor da 5 V en el nodo común. **Reciprocidad**: en una T de tres 1 kΩ la
+> corriente de puerta es **3,333 mA** con la fuente en la 1 y lo mismo con la fuente en la 2 —medida en la puerta cortocircuitada con una fuente de 0 V, que es
+> la formulación correcta; la primera versión medía una rama interna y no era el teorema—. **Sustitución**: cambiar la rama de 3,333 V por una fuente de ese valor
+> deja el resto idéntico. **Compensación**: +100 Ω en 1 kΩ cambia la corriente **0,4167 mA**, y la fórmula con **Z_th = 500 Ω** coincide con el motor. **Dualidad**:
+> la admitancia del dual es la impedancia del original (10 − j990 a ω = 1000) en cuatro frecuencias y en resonancia. En el panel, una pieza pasiva enseña **ΔI si
+> su impedancia cambia un 10 %**.
+>
 > **1 nov · V5.09: la superposición, y la suma que no es de fasores.** El motor gana dos cosas pequeñas: cada fuente de alterna puede llevar **su propia**
 > `freq` y `analyze` acepta **`soloFreq`**, que apaga las que no son de esa frecuencia. Encima, `js/circuitos/superposicion.js` (puro) y `tests/superposicion.test.js`,
 > **8 comprobaciones** sobre dos fuentes en serie con una resistencia (10 V a 60 Hz y 5 V a 180 Hz): cada frecuencia se resuelve **sola** (10 y 5 V, no 15); la suma
@@ -1067,25 +1075,25 @@ Está en **`planes/PLAN.md`**. Ya no hay orden recomendado en dos sitios.
 
 ## 6.5 · Parte de fin de sesión (§0.10)
 
-1. **Qué tarea se estaba haciendo.** V5.09, cerrada; la siguiente es **V5.10**
-   (teoremas menores: Millman, reciprocidad, sustitución, compensación y
-   dualidad).
-2. **En qué estado quedó.** V5.09 `hecho`. La fase V5 va por **11 de 24**:
-   V5.01–V5.09, V5.19 y V5.20. **V4 cerrada** con su puerta.
-3. **Qué lo demuestra.** `tests/superposicion.test.js` (8),
-   `tests/cuadripolos.test.js` (11), `tests/trifasica.test.js` (14),
-   `tests/trafo.test.js` (12), `tests/calc.test.js` (100 + 8),
-   `tests/units.test.js` (310), `tests/elements.test.js` (11),
-   `circuitos-acoplamiento.test.js` (16); `tools/t-circuitos.cjs` (**26**);
-   test completo **138/138**, `cover-all --strict` **7/7 · 864 ficheros ·
-   1 050 controles**.
+1. **Qué tarea se estaba haciendo.** V5.10, cerrada; la siguiente es **V5.11**
+   (corrección del factor de potencia: la operación que añade el condensador y
+   compara antes y después).
+2. **En qué estado quedó.** V5.10 `hecho`. La fase V5 va por **12 de 24**:
+   V5.01–V5.10, V5.19 y V5.20. **V4 cerrada** con su puerta.
+3. **Qué lo demuestra.** `tests/teoremas.test.js` (7),
+   `tests/superposicion.test.js` (8), `tests/cuadripolos.test.js` (11),
+   `tests/trifasica.test.js` (14), `tests/trafo.test.js` (12),
+   `tests/calc.test.js` (100 + 8), `tests/units.test.js` (310),
+   `tests/elements.test.js` (11), `circuitos-acoplamiento.test.js` (16);
+   `tools/t-circuitos.cjs` (**26**); test completo **139/139**, `cover-all
+   --strict` **7/7 · 866 ficheros · 1 050 controles**.
 4. **Qué se aprendió que no estaba escrito.** `node tools/cover-report.cjs`
    **regenera el registro desde cero**: borra las secciones que rellenan
    `cover-ui`, `cover-strings`, `cover-templates` y `cover-parts` (se pasó de
    1 042 filas de controles a 39). Lo que hay que correr es **`cover-all`**, que
    las vuelve a escribir todas; `cover-report` solo, no. Va al Anexo H.
-5. **La siguiente tarea exacta.** **V5.10** (teoremas menores: Millman,
-   reciprocidad, sustitución, compensación y dualidad — cinco pruebas).
+5. **La siguiente tarea exacta.** **V5.11** (corrección del factor de
+   potencia: el condensador que se añade y el antes/después).
 
 ---
 
