@@ -10,11 +10,11 @@ Generado el 2026-10-31.
 
 | Inventario | Unidades | Implementado por |
 | --- | --- | --- |
-| I-1 Ficheros | 820 | `cover-report` + `cover-files` |
+| I-1 Ficheros | 821 | `cover-report` + `cover-files` |
 | I-2 Controles | 314 | `cover-ui` (hoy: sólo HTML) |
 | I-3 Piezas | 129 | `cover-parts` |
 | I-4 Plantillas | 4 | `cover-report` |
-| I-5 Suites | 122 | `cover-report` |
+| I-5 Suites | 123 | `cover-report` |
 | I-6 Sondas | 109 | `cover-report` |
 | I-7 Cadenas | — | `cover-strings` (sin escribir) |
 
@@ -582,6 +582,7 @@ Generado el 2026-10-31.
 | `tests/lab-to-circuit.test.js` | código | pendiente |  |  |
 | `tests/lab-to-table.test.js` | código | pendiente |  |  |
 | `tests/lab.test.js` | código | pendiente |  |  |
+| `tests/lab-engine.test.js` | código | pendiente |  |  |
 | `tests/lcd.test.js` | código | pendiente |  |  |
 | `tests/lessons.test.js` | código | pendiente |  |  |
 | `tests/lib.test.js` | código | pendiente |  |  |
@@ -911,6 +912,7 @@ Generado el 2026-10-31.
 | `tests/lab-to-circuit.test.js` | pendiente |  |  |
 | `tests/lab-to-table.test.js` | pendiente |  |  |
 | `tests/lab.test.js` | pendiente |  |  |
+| `tests/lab-engine.test.js` | pendiente |  |  |
 | `tests/lcd.test.js` | pendiente |  |  |
 | `tests/lessons.test.js` | pendiente |  |  |
 | `tests/lib.test.js` | pendiente |  |  |
