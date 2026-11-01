@@ -25,6 +25,7 @@ import { tensionesLinea, corrienteDeNeutro, potencias } from './trifasica.js';
 import { desdeABCD, conCarga, esReciproco, esSimetrico } from './cuadripolos.js';
 import { frecuencias, resolver, enElTiempo, fasorDe } from './superposicion.js';
 import { compensacion } from './teoremas.js';
+import { corregirFP } from './potencia.js';
 import { EXAMPLES } from './examples.js';
 import { save as saveState, load as loadState } from './store.js';
 import { t } from '../i18n.js';
@@ -190,6 +191,22 @@ function updateStatus() {
      está viendo es UNA de ellas; la suma se hace en el tiempo, abajo. */
   const fs = frecuencias(S.circuit, S.freq);
   if (fs.length > 1) txt += ' · ' + t('hay {n} frecuencias ({l}): esto es sólo la de {f}', { n: fs.length, l: fs.map(f => si(f, 'Hz')).join(', '), f: si(S.freq, 'Hz') });
+  /* V5.11 · el factor de potencia de la carga y, si es inductiva, el
+     condensador que lo lleva a 0,95. La potencia activa no cambia: lo que
+     baja es la corriente. */
+  if (S.mode === 'ac' && a.totals && a.totals.absorbed) {
+    const carga = a.totals.absorbed;
+    if (Math.abs(carga.re) > 1e-12 || Math.abs(carga.im) > 1e-12) {
+      const pf = powerFactor(carga);
+      txt += ' · ' + t('fp total {fp} ({k})', { fp: num(pf.pf, 3), k: pfWord(pf) });
+      const src = S.circuit.comps.find(x => x.type === 'vac');
+      const v = src ? Math.abs(Number(src.value) || 0) : 0;
+      if (v > 0) {
+        const r = corregirFP({ p: carga.re, q: carga.im, f: S.freq, v, objetivo: 0.95 });
+        if (r.c > 0) txt += ' · ' + t('un condensador de {c} lo lleva a 0,95', { c: si(r.c, 'F') });
+      }
+    }
+  }
   if (a.warnings.includes('floating')) { el.classList.add('warn'); txt += ' · ' + t('hay piezas sin conectar'); }
   el.textContent = txt;
 }

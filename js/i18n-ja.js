@@ -2489,6 +2489,8 @@ export const JA = {
   'Instante (s)': '時刻 (s)',
   'hay {n} frecuencias ({l}): esto es sólo la de {f}': '{n}通りの周波数（{l}）があります。これは{f}のみです',
   'si su impedancia cambia un 10 %': 'インピーダンスが10%変わると',
+  'fp total {fp} ({k})': '全体の力率 {fp} ({k})',
+  'un condensador de {c} lo lleva a 0,95': '{c} のコンデンサで 0.95 になります',
   'Fuente de tensión alterna': '交流電圧源',
   'Fuente de corriente alterna': '交流電流源',
   'Coloca piezas en la hoja para empezar.': 'シートに部品を置いて始めましょう。',

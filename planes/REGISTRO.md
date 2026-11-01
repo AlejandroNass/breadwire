@@ -10,11 +10,11 @@ Generado el 2026-11-01.
 
 | Inventario | Unidades | Implementado por |
 | --- | --- | --- |
-| I-1 Ficheros | 866 | `cover-report` + `cover-files` |
+| I-1 Ficheros | 868 | `cover-report` + `cover-files` |
 | I-2 Controles | 320 | `cover-ui` (hoy: sólo HTML) |
 | I-3 Piezas | 129 | `cover-parts` |
 | I-4 Plantillas | 4 | `cover-report` |
-| I-5 Suites | 140 | `cover-report` |
+| I-5 Suites | 141 | `cover-report` |
 | I-6 Sondas | 117 | `cover-report` |
 | I-7 Cadenas | — | `cover-strings` (sin escribir) |
 
@@ -208,6 +208,7 @@ Generado el 2026-11-01.
 | `js/circuitos/complex.js` | código | pendiente |  |  |
 | `js/circuitos/cuadripolos.js` | código | pendiente |  |  |
 | `js/circuitos/examples.js` | código | pendiente |  |  |
+| `js/circuitos/potencia.js` | código | pendiente |  |  |
 | `js/circuitos/store.js` | código | pendiente |  |  |
 | `js/circuitos/superposicion.js` | código | pendiente |  |  |
 | `js/circuitos/teoremas.js` | código | pendiente |  |  |
@@ -629,6 +630,7 @@ Generado el 2026-11-01.
 | `tests/pcb-board.test.js` | código | pendiente |  |  |
 | `tests/perf.test.js` | código | pendiente |  |  |
 | `tests/plotter.test.js` | código | pendiente |  |  |
+| `tests/potencia.test.js` | código | pendiente |  |  |
 | `tests/project-format.test.js` | código | pendiente |  |  |
 | `tests/project-model.test.js` | código | pendiente |  |  |
 | `tests/pwa.test.js` | código | pendiente |  |  |
@@ -987,6 +989,7 @@ Generado el 2026-11-01.
 | `tests/pcb-board.test.js` | pendiente |  |  |
 | `tests/perf.test.js` | pendiente |  |  |
 | `tests/plotter.test.js` | pendiente |  |  |
+| `tests/potencia.test.js` | pendiente |  |  |
 | `tests/project-format.test.js` | pendiente |  |  |
 | `tests/project-model.test.js` | pendiente |  |  |
 | `tests/pwa.test.js` | pendiente |  |  |
@@ -1422,7 +1425,7 @@ no leyendo el HTML: la mitad los crea el JavaScript.
 | home.html | `id:lndSecGo` | Empezar | no | **pendiente** |
 | home.html | `id:btnPlay` | Empezar | sí | t-buttons |
 | home.html | `id:lndTry` | Probar con un ejemplo | sí | t-home |
-| home.html | `id:lndMascot` | 01 11 ×× −− ~~ !! zzZ ♪♫♪ V = I·R 9.00 1 | sí | t-buttons |
+| home.html | `id:lndMascot` | 01 11 ×× −− ~~ !! zzZ ♪♫♪ τ = R·C 9.00 1 | sí | t-buttons |
 | home.html | `id:lndTab-traductor` | Traductor | sí | t-buttons |
 | home.html | `id:lndTab-digital` | Digital | sí | t-buttons |
 | home.html | `id:lndTab-simulador` | Simulador | sí | t-buttons |
@@ -4327,7 +4330,7 @@ Cada fila es una cadena que se ve; las columnas dicen qué le falta.
 | circuitos.html | pulsa uno: Thévenin | sí | sí | sí | sí |
 | circuitos.html | 58.53 V ∠ 60.81° | **no** | **no** | — | sí |
 | circuitos.html | 138.9 V ∠ −119.2° | **no** | **no** | — | sí |
-| circuitos.html | Resuelto en CA a 60 Hz · ω = 377 rad/s · 4 nodos | **no** | **no** | — | sí |
+| circuitos.html | Resuelto en CA a 60 Hz · ω = 377 rad/s · 4 nodos · fp total 0.873 (en atraso (inductivo)) · un condensador de 46.49 µF lo lleva a 0,95 | **no** | **no** | — | sí |
 | circuitos.html | Insertar en otra web | sí | sí | sí | sí |
 | circuitos.html | Pega este código en tu blog, aula virtual o presentación. Quien lo vea puede moverlo y medir, pero nada se guarda en su navegador. | sí | sí | sí | sí |
 | circuitos.html | Copiar | sí | sí | sí | sí |

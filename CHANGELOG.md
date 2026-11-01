@@ -20,6 +20,13 @@ roto— está en **`planes/ESTADO.md`**; cómo funciona por dentro, en
   `circuitos-acoplamiento.test.js`, **16 comprobaciones** —M = k·√(L1·L2), el
   convenio de puntos, el término cruzado en la matriz y la pareja borrada que no
   rompe el fichero—.
+- **V5.11 · la corrección del factor de potencia, con un defecto arreglado.**
+  `js/circuitos/potencia.js` y `tests/potencia.test.js`, **8 comprobaciones**:
+  10 kW con fp 0,6 a 0,9 piden **465,3 µF**, y la corriente baja de **75,76 a
+  50,51 A** (33,3 %) sin tocar la potencia activa. **El defecto**: comparar las
+  tangentes con signo añadía un condensador a una carga **capacitiva**, que la
+  empeoraría; hay que comparar el **módulo** del desfase. Contra el libro,
+  `sin verificar` con motivo.
 - **V5.10 · los teoremas menores, cada uno contra el motor.**
   `js/circuitos/teoremas.js` y `tests/teoremas.test.js`, **7 comprobaciones**:
   Millman (tres ramas dan 5 V y 400 Ω, y el motor lo confirma), reciprocidad

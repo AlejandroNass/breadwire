@@ -140,6 +140,7 @@ const SUITES = [
   { file: 'cuadripolos.test.js' },
   { file: 'superposicion.test.js' },
   { file: 'teoremas.test.js' },
+  { file: 'potencia.test.js' },
   { file: 'circuitos-store.test.js' },
   { file: 'digital-history.test.js' },
   { file: 'mcu-placas.test.js' },

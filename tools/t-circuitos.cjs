@@ -59,6 +59,10 @@ const estado = page => page.evaluate(() => {
   let e = await estado(page);
   check('la página abre y dibuja el circuito por omisión', e.comps > 0, e.comps);
   check('el análisis resuelve sin error', e.statusOk && e.status.length > 0, e.status);
+  /* V5.11: la barra dice el factor de potencia de la carga. */
+  /* La app arranca en inglés (`DEFAULT_LANG = 'en'`), así que la barra dice
+     «pf»; en español dice «fp». Se aceptan las dos. */
+  check('la barra dice el factor de potencia', /\bfp\b|\bpf\b/i.test(e.status), e.status.slice(0, 120));
 
   /* ============ 2 · Las cuatro vistas pintan ============ */
   await page.click('[data-view="fas"]');

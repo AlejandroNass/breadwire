@@ -14,6 +14,14 @@ Fecha: **29 de octubre de 2026** · Versión **1.0.0-beta.5** · copia de trabaj
 > **204 módulos, ninguno falta**, y **la URL publicada comprobada**: `breadwire-beta.vercel.app/circuitos.html` responde **200** y sirve el `app.js` nuevo.
 > **No se tocó el umbral**: se volvió a medir, que era la primera de las dos salidas que dejó escritas el parte de ayer.
 >
+> **1 nov · V5.11: la corrección del factor de potencia, con un defecto de verdad arreglado.** `js/circuitos/potencia.js` y `tests/potencia.test.js`, **8 comprobaciones**.
+> Caso de clase: **10 kW con fp 0,6 en atraso, 220 V y 60 Hz**, a **0,9** → Q_C = **8 490 var**, **C = 465,3 µF**, la corriente baja de **75,76 a 50,51 A**
+> (**33,3 %** menos) y la potencia activa no cambia. **El defecto**: comparar las tangentes **con signo** hacía que a una carga **capacitiva** se le añadiera un
+> condensador, que la empeoraría; lo correcto es comparar el **módulo** del desfase. Lo cazó la prueba «una carga capacitiva tampoco». Se prueba además que una
+> resistiva no lleva condensador, que si ya se pasa del objetivo no se añade nada, que sin tensión o sin frecuencia no se inventa nada, que C se dobla con la
+> potencia y baja a la cuarta parte al doblar la tensión, y los ángulos 53,13° y 25,84°. En la barra de estado, la carga dice su **fp total** y el condensador
+> que la lleva a 0,95. **Contra el libro: `sin verificar`** con motivo — no hay extractor de PDF aquí y no se copia un enunciado a ojo.
+>
 > **1 nov · V5.10: los teoremas menores, cada uno contra el motor.** `js/circuitos/teoremas.js` (puro) y `tests/teoremas.test.js`, **7 comprobaciones**. **Millman**:
 > tres ramas en paralelo (10 V/1 k, 5 V/2 k, 0 V/1 k) dan **5 V** y **400 Ω**, y el motor da 5 V en el nodo común. **Reciprocidad**: en una T de tres 1 kΩ la
 > corriente de puerta es **3,333 mA** con la fuente en la 1 y lo mismo con la fuente en la 2 —medida en la puerta cortocircuitada con una fuente de 0 V, que es
@@ -1075,25 +1083,26 @@ Está en **`planes/PLAN.md`**. Ya no hay orden recomendado en dos sitios.
 
 ## 6.5 · Parte de fin de sesión (§0.10)
 
-1. **Qué tarea se estaba haciendo.** V5.10, cerrada; la siguiente es **V5.11**
-   (corrección del factor de potencia: la operación que añade el condensador y
-   compara antes y después).
-2. **En qué estado quedó.** V5.10 `hecho`. La fase V5 va por **12 de 24**:
-   V5.01–V5.10, V5.19 y V5.20. **V4 cerrada** con su puerta.
-3. **Qué lo demuestra.** `tests/teoremas.test.js` (7),
-   `tests/superposicion.test.js` (8), `tests/cuadripolos.test.js` (11),
+1. **Qué tarea se estaba haciendo.** V5.11, cerrada; la siguiente es **V5.12**
+   (Laplace, polos y ceros: el plano `s`, la estabilidad y su relación con el
+   fasor — tres casos).
+2. **En qué estado quedó.** V5.11 `hecho` (contra el libro, `sin verificar`).
+   La fase V5 va por **13 de 24**: V5.01–V5.11, V5.19 y V5.20. **V4 cerrada**
+   con su puerta.
+3. **Qué lo demuestra.** `tests/potencia.test.js` (8), `tests/teoremas.test.js`
+   (7), `tests/superposicion.test.js` (8), `tests/cuadripolos.test.js` (11),
    `tests/trifasica.test.js` (14), `tests/trafo.test.js` (12),
    `tests/calc.test.js` (100 + 8), `tests/units.test.js` (310),
    `tests/elements.test.js` (11), `circuitos-acoplamiento.test.js` (16);
-   `tools/t-circuitos.cjs` (**26**); test completo **139/139**, `cover-all
-   --strict` **7/7 · 866 ficheros · 1 050 controles**.
+   `tools/t-circuitos.cjs` (**27**); test completo **140/140**, `cover-all
+   --strict` **7/7 · 868 ficheros · 1 050 controles**.
 4. **Qué se aprendió que no estaba escrito.** `node tools/cover-report.cjs`
    **regenera el registro desde cero**: borra las secciones que rellenan
    `cover-ui`, `cover-strings`, `cover-templates` y `cover-parts` (se pasó de
    1 042 filas de controles a 39). Lo que hay que correr es **`cover-all`**, que
    las vuelve a escribir todas; `cover-report` solo, no. Va al Anexo H.
-5. **La siguiente tarea exacta.** **V5.11** (corrección del factor de
-   potencia: el condensador que se añade y el antes/después).
+5. **La siguiente tarea exacta.** **V5.12** (Laplace, polos y ceros: el
+   plano `s`, la estabilidad y su relación con el fasor).
 
 ---
 
