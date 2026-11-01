@@ -53,6 +53,8 @@ const SUITES = [
   { file: 'truth-table.test.js' },
   /* V3.01 (función): los bloques combinacionales contra su tabla. */
   { file: 'truth-blocks.test.js' },
+  /* V3.08: cada cosa que promete ARDUINO-COMPAT.md, compilada. */
+  { file: 'arduino-compat.test.js' },
   /* V3.03: flanco, estado, reset y preset de los secuenciales. */
   { file: 'sequential.test.js' },
   /* V3.07: un cable une dos patas y nada más; union-find en 100 circuitos. */

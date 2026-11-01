@@ -6,6 +6,13 @@ Fecha: **29 de octubre de 2026** · Versión **1.0.0-beta.5** · copia de trabaj
 
 > **30 oct**: el plan es ahora el **plan definitivo de verificación** (`planes/PLAN.md`, fases F0–F9, que WorkBuddy ejecuta solo). Los números de tarea antiguos que cita este documento (`PLAN 0.1`, `2.3`, `D-9`…) son del plan archivado en `docs/historia/PLAN-hasta-2026-10-30.md`; su equivalencia está en el registro del plan nuevo.
 
+> **31 oct · V3.08: las 88 cosas que promete `ARDUINO-COMPAT.md`, compiladas.** Un sketch mínimo por construcción, compilado
+> con el compilador de verdad: pines, tiempo, sonido, `shiftOut`/`shiftIn`, pulsos, interrupciones, las 17 funciones de
+> números, bits, caracteres, las 10 del puerto serie, las 24 constantes y las 6 bibliotecas. La lista y la prueba se vigilan
+> **en los dos sentidos** (132 nombres en el documento, 169 en la prueba): si el documento promete algo sin caso, o al revés,
+> rojo. Lo que dice que no está (`Wire.h`) tampoco compila. **Dos trampas**: los errores traen `msg` y no `message` —filtrar
+> por `message` daba un verde que no miraba nada— y el bloque de constantes va partido en tres líneas.
+>
 > **31 oct · V3.06 verificada: el laboratorio ve lo que se dibujó.** En los dos sentidos: **ida** (tabla → esquemático →
 > placa → simulación **pata a pata** → tabla, 40 tablas × 4 modos = 160 vueltas, en `logic-proof.test.js`) y **vuelta**
 > (los **105 integrados** montados en la placa, pasados al esquemático y la tabla del plano comparada fila a fila con el

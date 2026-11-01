@@ -31,6 +31,15 @@ o si una deja de aparecer. Con rieles no se compara la facilidad —el real usa 
 como bus—, pero sí la validez y el número de cables. La alarma se prueba al revés:
 una pata movida y un cable quitado los ven **los dos** comprobadores.
 
+## 31 de octubre de 2026 · V3.08: las 88 cosas que promete ARDUINO-COMPAT.md, compiladas
+
+Un sketch mínimo por construcción —pines, tiempo, sonido, shiftOut/shiftIn,
+pulsos, interrupciones, números, bits, caracteres, puerto serie, las 24
+constantes y las 6 bibliotecas— y **cada uno compilado de verdad**. Y la lista y
+la prueba se vigilan en los dos sentidos: 132 nombres en el documento, 169 en la
+prueba; si uno promete algo sin caso, o al revés, la prueba se pone roja. Lo que
+el documento dice que no está (`Wire.h`) tampoco compila.
+
 ## 31 de octubre de 2026 · V3.06 verificada: el laboratorio ve lo que se dibujó
 
 En los dos sentidos y con más de lo que pide la ficha: **ida**, tabla →
