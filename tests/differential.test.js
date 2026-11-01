@@ -385,4 +385,7 @@ if (fallos.length) {
   console.log('\nFallos:');
   fallos.slice(0, 20).forEach(f => console.log('  · ' + f));
 }
+/* `tools/test.js` cuenta las suites por esta línea; sin ella la suite sale
+   en verde pero suma 0 comprobaciones al total. */
+console.log(`Resultado: ${ok} ok, ${ko} fallidos`);
 process.exit(ko ? 1 : 0);
