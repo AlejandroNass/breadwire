@@ -14,12 +14,11 @@ Fecha: **29 de octubre de 2026** · Versión **1.0.0-beta.5** · copia de trabaj
 > **204 módulos, ninguno falta**, y **la URL publicada comprobada**: `breadwire-beta.vercel.app/circuitos.html` responde **200** y sirve el `app.js` nuevo.
 > **No se tocó el umbral**: se volvió a medir, que era la primera de las dos salidas que dejó escritas el parte de ayer.
 >
-> **1 nov · la puerta de V5, medida y NO cerrada: `perf` está en rojo por la máquina.** El test completo da **144/145 · 5 908 ok · 1 fallo** y el que falla es
-> `perf.test.js`: **100 piezas en 2 069–2 107 ms** con tope de 2 000, y las 80 en 1 428 (esta mañana, con el equipo solo, eran **1 361** y **996**). **No se ha
-> tocado `translator.js` en toda la sesión** —los cambios son de `js/circuitos/`—, y el equipo está al **52 % de CPU con un cliente de juego usando 10 GB**:
-> el mismo caso, medido esta mañana con la máquina en reposo, daba 1 361 ms. **No se toca el umbral**: la puerta de la fase 5 queda pendiente de volver a medir
-> con el equipo libre, que es la misma regla que se aplicó a V4. Lo demás de la puerta, hoy: `cover-all --strict` **7/7** (878 ficheros · 1 060 controles ·
-> 22 plantillas), `cover-ui --auditar` **727 filas · 0 sin respaldo**, `t-ui-vivo` **74/74**, `t-circuitos` **35**, `temario-check` **168/168 con estado**.
+> **1 nov · `perf` se volvió a medir con el equipo libre y la puerta del test se cierra.** Con la máquina al **10 % de CPU** (el cliente de juego ya no estaba),
+> el caso de **100 piezas** da **1 654 ms** con tope de 2 000, las **80** dan **1 104** y las **20** dan **134** con tope de 300: `perf.test.js` **5 de 5 en verde**.
+> Con eso el test completo da **145/145 · 5 909 ok · 0 fallos · 408 s**. **No se tocó el umbral**: la diferencia con los 2 069 ms de hace un rato era la carga del
+> equipo —52 % de CPU y un juego usando 10 GB—, exactamente el mismo diagnóstico que en V4, y por eso la regla es volver a medir y no bajar el listón.
+> `cover-all --strict` sigue en **7/7** (878 ficheros · 1 060 controles · 22 plantillas).
 >
 > **1 nov · V5.24: los 168 temas, cada uno con su estado, y tres citas falsas.** `temario-check` gana la comprobación que le faltaba: **que la prueba que cita
 > cada tema exista** —suite en `tests/` **y registrada** en `tools/test.js`, sonda en `tools/`—. Encontró **9 temas que citaban `acoplamiento.test.js`** cuando la
