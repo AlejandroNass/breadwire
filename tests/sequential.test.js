@@ -88,7 +88,9 @@ const CONTADORES = [
   { id: '74160', modulo: 10, salidas: ['QA', 'QB', 'QC', 'QD'], resetSincrono: false },
   /* El 74163 borra en el flanco, no en cuanto CLR baja: es la diferencia
      con el 74160 y la hoja lo dice. */
-  { id: '74163', modulo: 16, salidas: ['QA', 'QB', 'QC', 'QD'], resetSincrono: true }
+  { id: '74163', modulo: 16, salidas: ['QA', 'QB', 'QC', 'QD'], resetSincrono: true },
+  /* El 74161 es el binario con borrado asíncrono: el hermano del 74160. */
+  { id: '74161', modulo: 16, salidas: ['QA', 'QB', 'QC', 'QD'], resetSincrono: false }
 ];
 
 (async () => {
@@ -463,6 +465,36 @@ const CONTADORES = [
     /* RCLK copia: QB (el primero que entró) pasa a 1. */
     v = pulsoDe(def, s, v, porNombre(def, 'RCLK'), 0, 1, 5);
     if (q(v) !== '010') assert.fail('tras RCLK la salida es ' + q(v));
+  });
+
+  await test('7490: dos relojes, ÷2 en QA y ÷5 en QB..QD', () => {
+    /* El 7490 no es un contador de 4 bits con un reloj: son **dos** etapas
+       —CKA mueve QA, CKB mueve QB..QD— y encadenarlas es cosa del montaje.
+       Se prueban las dos por separado, que es como se enseña. */
+    const def = L['7490'];
+    const s = def.init();
+    const lee = v => ['QA', 'QB', 'QC', 'QD'].map(n => (leer(def, v, s)[porNombre(def, n)] || 0));
+    const pulso = (pin, v) => {
+      const v0 = Object.assign({}, v, { [pin]: 1 });
+      def.update(v0, s, { tick: 1, prev: Object.assign({}, v0) });
+      const v1 = Object.assign({}, v, { [pin]: 0 });
+      def.update(v1, s, { tick: 2, prev: Object.assign({}, v0) });
+      return v1;
+    };
+    const cka = porNombre(def, 'CKA'), ckb = porNombre(def, 'CKB');
+    let v = vector(def);
+    const qa = [];
+    for (let i = 0; i < 4; i++) { v = pulso(cka, v); qa.push(lee(v)[0]); }
+    if (qa.join('') !== '1010') assert.fail('CKA no divide por 2: ' + qa.join(''));
+    /* La etapa de ÷5 va 1,2,3,4,0 y vuelve. */
+    let v2 = vector(def);
+    const cuenta = [];
+    for (let i = 0; i < 5; i++) {
+      v2 = pulso(ckb, v2);
+      const [a, b, c, d] = lee(v2);
+      cuenta.push(b + 2 * c + 4 * d);
+    }
+    if (cuenta.join(',') !== '1,2,3,4,0') assert.fail('CKB no cuenta 1..4 y vuelve a 0: ' + cuenta.join(','));
   });
 
   console.log('');
