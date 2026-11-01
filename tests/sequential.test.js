@@ -497,6 +497,69 @@ const CONTADORES = [
     if (cuenta.join(',') !== '1,2,3,4,0') assert.fail('CKB no cuenta 1..4 y vuelve a 0: ' + cuenta.join(','));
   });
 
+  await test('74192 y 74193: sube con UP, baja con DOWN, carga y borra', () => {
+    /* Los dos tienen **dos relojes** —UP y DOWN— y una carga asíncrona.
+       La diferencia es el módulo: el 74192 cuenta de 0 a 9 y el 74193 de 0
+       a 15. Se prueba el ciclo entero y la vuelta. */
+    const fallos = [];
+    for (const [id, modulo] of [['74192', 10], ['74193', 16]]) {
+      const def = L[id];
+      if (!def) { fallos.push(`${id}: no está`); continue; }
+      const s = def.init();
+      const val = v => ['QA', 'QB', 'QC', 'QD']
+        .reduce((n, nombre, i) => n + ((leer(def, v, s)[porNombre(def, nombre)] || 0) << i), 0);
+      const pulso = (pin, v) => {
+        const v0 = Object.assign({}, v, { [pin]: 0 });
+        def.update(v0, s, { tick: 1, prev: Object.assign({}, v0) });
+        const v1 = Object.assign({}, v, { [pin]: 1 });
+        def.update(v1, s, { tick: 2, prev: Object.assign({}, v0) });
+        return v1;
+      };
+      const up = porNombre(def, 'UP'), down = porNombre(def, 'DOWN');
+      let v = vector(def);
+      /* Ojo: el CLR del 74192/74193 es **activo a 1**, al revés que el de
+         los biestables, y `vector()` lo deja a 1 por costumbre. Aquí se
+         pone a 0 a mano. */
+      pon(def, v, 'CLR', 0);
+      pon(def, v, 'LOAD', 1);
+      /* Tres pulsos de subida: 1, 2, 3. */
+      for (let i = 1; i <= 3; i++) {
+        v = pulso(up, v);
+        if (val(v) !== i) { fallos.push(`${id}: tras ${i} UP vale ${val(v)}`); break; }
+      }
+      /* Uno de bajada: 2. */
+      v = pulso(down, v);
+      if (val(v) !== 2) fallos.push(`${id}: tras DOWN vale ${val(v)}`);
+      /* Carga asíncrona de 7 (A=1, B=1, C=1, D=0). */
+      const vl = Object.assign({}, v);
+      pon(def, vl, 'LOAD', 0);
+      [['A', 1], ['B', 1], ['C', 1], ['D', 0]].forEach(([n, bit]) => pon(def, vl, n, bit));
+      def.update(vl, s, { tick: 3, prev: Object.assign({}, v) });
+      if (val(vl) !== 7) fallos.push(`${id}: la carga dio ${val(vl)}`);
+      /* Borrado asíncrono. */
+      const vc = Object.assign({}, vl);
+      pon(def, vc, 'LOAD', 1); pon(def, vc, 'CLR', 1);
+      def.update(vc, s, { tick: 4, prev: Object.assign({}, vl) });
+      if (val(vc) !== 0) fallos.push(`${id}: CLR no borró (${val(vc)})`);
+      /* El módulo: desde modulo−1, un pulso más vuelve a 0. */
+      const vm = Object.assign({}, vc);
+      /* El valor de partida es el último del módulo: 9 en el 74192 (A y D)
+         y 15 en el 74193 (las cuatro). */
+      const ultimo = modulo - 1;
+      [['A', 0], ['B', 1], ['C', 2], ['D', 3]].forEach(([n, bit]) => pon(def, vm, n, (ultimo >> bit) & 1));
+      pon(def, vm, 'CLR', 0); pon(def, vm, 'LOAD', 0);
+      def.update(vm, s, { tick: 5, prev: Object.assign({}, vc) });
+      let v9 = Object.assign({}, vm); pon(def, v9, 'LOAD', 1);
+      def.update(v9, s, { tick: 6, prev: Object.assign({}, vm) });
+      const desde = val(v9);
+      if (desde !== modulo - 1) { fallos.push(`${id}: la carga del último valor dio ${desde} y tocaba ${modulo - 1}`); continue; }
+      const vf = pulso(up, v9);
+      const esperado = (desde + 1) % modulo;
+      if (val(vf) !== esperado) fallos.push(`${id}: desde ${desde}, un pulso dio ${val(vf)} y tocaba ${esperado}`);
+    }
+    assert.deepStrictEqual(fallos.slice(0, 5), [], fallos.slice(0, 5).join(' | '));
+  });
+
   console.log('');
   console.log(`Resultado: ${passed} ok, ${failed} fallidos`);
   if (failed) process.exitCode = 1;
