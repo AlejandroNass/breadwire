@@ -6,6 +6,31 @@ Fecha: **29 de octubre de 2026** · Versión **1.0.0-beta.5** · copia de trabaj
 
 > **30 oct**: el plan es ahora el **plan definitivo de verificación** (`planes/PLAN.md`, fases F0–F9, que WorkBuddy ejecuta solo). Los números de tarea antiguos que cita este documento (`PLAN 0.1`, `2.3`, `D-9`…) son del plan archivado en `docs/historia/PLAN-hasta-2026-10-30.md`; su equivalencia está en el registro del plan nuevo.
 
+> **31 oct · la fase 2 (el Traductor), tarea a tarea: V2.12 a V2.20 cerradas.**
+> Nueve fichas, cada una con su prueba delante: densidad y cable, rendimiento,
+> las reglas del ERC, los avisos que llevan a la pieza, cero falsos positivos,
+> los botones (también los escondidos), deshacer con número, guardar y abrir sin
+> pérdida, y los tres pasos de ida y vuelta. **Medido, no supuesto:** suite
+> **119/119 · 2 371 comprobaciones · 0 fallos · 314 s**; sondas **103, 1 581
+> comprobaciones, 0 rojas**; `cover-all --strict` **7/7 inventarios · 815
+> ficheros**; `dist/` regenerado con **204 archivos, ninguno falta** (sin
+> ofuscar: este equipo no tiene el ofuscador). Quedan **V2.04 y V2.05** «sin
+> verificar» con motivo —las medidas están en el plano mecánico del PDF y aquí no
+> hay extractor— y **V2.09**, que no es comprobar lo que hay sino **construir un
+> segundo traductor** para contrastar: la fase 2 **no se cierra** hasta que esa
+> pieza exista o el dueño decida que no entra. Tampoco se publica: publicar es el
+> último paso de una fase cerrada, y ésta no lo está.
+>
+> **Lo que se encontró por el camino, que es la mitad del valor:** el traductor
+> tardaba 4,2 s con 100 piezas (ahora 1,55 s, con el golden bit a bit igual); la
+> pastilla «Diseño» no se podía pulsar a 375 porque la paleta la tapaba; un
+> archivo de proyecto migrado **no pasaba su propio esquema** (`savedAt: null`);
+> y la cabecera de `erc.js` prometía pruebas que no existían.
+>
+> **La siguiente tarea exacta:** **V2.09 · diferencial** — el segundo traductor
+> (colocador exhaustivo + ruteo por red + 500 netlists con semilla) y la prueba
+> que compara el real contra él. Es lo único que separa la fase 2 del cierre.
+
 > **31 oct · V2.09 cerrada: el diferencial ya existe.** `tests/differential.test.js`
 > construye el **segundo traductor** que faltaba —lento, tonto, un cable por red—
 > y lo contrasta con el real en **500 esquemas con semilla + 50 con rieles**:
