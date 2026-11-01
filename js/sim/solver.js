@@ -364,7 +364,9 @@ export function simulate(circuit, opts = {}) {
     }
 
     x = gauss(A, z, nUnk);
-    if (!x) return fail('singular', warnings);
+    if (!x) {
+      return fail('singular', warnings, culpablesDeSingular(vsources, isources, floating, nd => (adj.get(nd) || []).length));
+    }
 
     /* Tensión en cada diodo y salto limitado (Newton amortiguado). */
     let maxDelta = 0;
@@ -528,8 +530,34 @@ export function ohmmeter(circuit, meter) {
 /* Lo que comparte el análisis transitorio (`transient.js`). */
 export { diodeParams, diodeI, diodeG, limitJunction, gauss, GMIN };
 
-function fail(code, warnings) {
-  return { ok: false, error: code, warnings: warnings || [], el: new Map(), leds: new Map(), v: new Float64Array(1) };
+function fail(code, warnings, culpables) {
+  return {
+    ok: false, error: code, warnings: warnings || [], culpables: culpables || [],
+    el: new Map(), leds: new Map(), v: new Float64Array(1)
+  };
+}
+
+/* Qué piezas tienen la culpa de una matriz singular (V5.03). Sólo se
+   llama cuando `gauss` ya ha fallado, así que no cuesta nada en los
+   circuitos que se resuelven. Tres causas, las de siempre:
+     · dos fuentes de tensión entre el mismo par de nodos (se pelean);
+     · una fuente de corriente con un extremo al aire (no hay por dónde
+       volver);
+     · una pieza que no llega a tierra (el motor ya las marca como
+       flotantes, pero se nombran aquí también). */
+function culpablesDeSingular(vsources, isources, floating, grado) {
+  const ids = [];
+  for (let i = 0; i < vsources.length; i++) {
+    for (let j = i + 1; j < vsources.length; j++) {
+      const a = vsources[i], b = vsources[j];
+      if ((a.p === b.p && a.n === b.n) || (a.p === b.n && a.n === b.p)) ids.push(a.c.id, b.c.id);
+    }
+  }
+  for (const s of isources) {
+    if (grado(s.p) <= 1 || grado(s.n) <= 1) ids.push(s.c.id);
+  }
+  for (const c of floating) ids.push(c.id);
+  return [...new Set(ids)];
 }
 
 /* Texto corto para el panel de estado, ya traducido por quien llama. */

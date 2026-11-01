@@ -189,6 +189,79 @@ async function test(name, fn) {
     });
   });
 
+  await test('circuitos imposibles: mensaje y piezas señaladas', () => {
+    /* V5.03. Los cuatro casos que dejan el sistema sin solución, o que
+       dejan una pieza fuera del circuito. Lo que se exige no es sólo
+       «falla»: es que diga **cuál** falla, porque un mensaje que no
+       nombra la pieza obliga a buscarla a mano. */
+    return at('js/sim/model.js').then(Model => {
+      const nuevo = () => Model.newCircuit();
+
+      /* 1 · lazo de tensión: dos fuentes entre los mismos dos nodos. */
+      {
+        const c = nuevo();
+        const g = Model.addComp(c, 'ground', 10, 10);
+        const v1 = Model.addComp(c, 'vsource', 10, 10, { value: 9 });
+        const v2 = Model.addComp(c, 'vsource', 10, 10, { value: 5 });
+        Model.addWire(c, { comp: v1.id, pin: 0 }, { comp: v2.id, pin: 0 });
+        Model.addWire(c, { comp: v1.id, pin: 1 }, { comp: g.id, pin: 0 });
+        Model.addWire(c, { comp: v2.id, pin: 1 }, { comp: g.id, pin: 0 });
+        const r = S.simulate(c, {});
+        assert.strictEqual(r.ok, false, 'el lazo de tensión resolvió');
+        assert.strictEqual(r.error, 'singular');
+        assert.ok(r.culpables.includes(v1.id) && r.culpables.includes(v2.id),
+          `señaló ${JSON.stringify(r.culpables)} y son ${v1.id} y ${v2.id}`);
+      }
+
+      /* 2 · corte de corriente: una fuente con un extremo al aire. */
+      {
+        const c = nuevo();
+        const g = Model.addComp(c, 'ground', 10, 10);
+        const i1 = Model.addComp(c, 'isource', 10, 10, { value: 0.001 });
+        Model.addWire(c, { comp: i1.id, pin: 0 }, { comp: g.id, pin: 0 });
+        const r = S.simulate(c, {});
+        assert.strictEqual(r.ok, false, 'el corte de corriente resolvió');
+        assert.strictEqual(r.error, 'singular');
+        assert.ok(r.culpables.includes(i1.id), `señaló ${JSON.stringify(r.culpables)} y era ${i1.id}`);
+      }
+
+      /* 3 · matriz singular sin fuentes peleadas: la corriente entra en un
+         nodo y no tiene por dónde salir. */
+      {
+        const c = nuevo();
+        const g = Model.addComp(c, 'ground', 10, 10);
+        const i1 = Model.addComp(c, 'isource', 10, 10, { value: 0.001 });
+        const r1 = Model.addComp(c, 'resistor', 10, 10, { value: 1000 });
+        Model.addWire(c, { comp: i1.id, pin: 0 }, { comp: r1.id, pin: 0 });
+        Model.addWire(c, { comp: r1.id, pin: 1 }, { comp: g.id, pin: 0 });
+        const r = S.simulate(c, {});
+        assert.strictEqual(r.ok, false, 'la matriz singular resolvió');
+        assert.strictEqual(r.error, 'singular');
+        assert.ok(r.culpables.includes(i1.id), `señaló ${JSON.stringify(r.culpables)} y era ${i1.id}`);
+      }
+
+      /* 4 · nodo flotante: una pieza que no llega a tierra no impide
+         resolver el resto, pero tiene que quedar marcada y no inventarse
+         una tensión. */
+      {
+        const c = nuevo();
+        const g = Model.addComp(c, 'ground', 10, 10);
+        const v = Model.addComp(c, 'vsource', 10, 10, { value: 9 });
+        const r1 = Model.addComp(c, 'resistor', 10, 10, { value: 1000 });
+        const suelta = Model.addComp(c, 'resistor', 10, 10, { value: 1000 });
+        Model.addWire(c, { comp: v.id, pin: 1 }, { comp: g.id, pin: 0 });
+        Model.addWire(c, { comp: v.id, pin: 0 }, { comp: r1.id, pin: 0 });
+        Model.addWire(c, { comp: r1.id, pin: 1 }, { comp: g.id, pin: 0 });
+        const r = S.simulate(c, {});
+        assert.strictEqual(r.ok, true, 'el nodo flotante tumbó el circuito entero');
+        assert.ok(r.floating >= 1, `floating = ${r.floating}`);
+        const e = r.el.get(suelta.id);
+        assert.ok(e && e.floating === true, 'la pieza suelta no quedó marcada como flotante');
+        assert.strictEqual(e.i, 0, 'la pieza suelta conduce corriente');
+      }
+    });
+  });
+
   console.log('');
   console.log(`Resultado: ${passed} ok, ${failed} fallidos`);
   if (failed) process.exitCode = 1;
