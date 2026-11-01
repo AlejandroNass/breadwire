@@ -6,6 +6,12 @@ Fecha: **29 de octubre de 2026** · Versión **1.0.0-beta.5** · copia de trabaj
 
 > **30 oct**: el plan es ahora el **plan definitivo de verificación** (`planes/PLAN.md`, fases F0–F9, que WorkBuddy ejecuta solo). Los números de tarea antiguos que cita este documento (`PLAN 0.1`, `2.3`, `D-9`…) son del plan archivado en `docs/historia/PLAN-hasta-2026-10-30.md`; su equivalencia está en el registro del plan nuevo.
 
+> **1 nov · V4.06: N-19 estaba hecho, y la que estaba vieja era la memoria.** El condensador del 555 **ya se carga** en el montaje: `tools/trace-555.cjs`
+> —que existe desde el 28 oct— monta el astable con las R y C en el cableado y saca la traza: **2,997 … 6,004 V** con los umbrales en 3,00 y 6,00, y
+> **13,82 Hz** frente a 13,87 de la fórmula (**−0,4 %**). En el motor es el 555 cableado (comparadores y biestable), no la caja negra. El exceso de 3–4 mV
+> es del **paso discreto** —el comparador ve el cruce en el paso siguiente— y se dice para que no se lea como error. La memoria de trabajo decía «todavía
+> no existe»: corregido.
+>
 > **1 nov · V4.05: el 555, con el monoastable que sólo es fórmula.** `ne555-behaviour.test.js` sube a **19 comprobaciones**. El **astable** está simulado
 > de punta a punta y ya lo estaba; lo que faltaba era el **monoastable**, y se verifica **como fórmula** —`monostable(r,c)` contra el 1,1·R·C de la hoja en
 > tres parejas, doblando R, doblando C y con R o C a 0—, más el astable contra f = 1,44/((R1+2R2)·C) con tolerancia del 0,3 % **por el redondeo de la
