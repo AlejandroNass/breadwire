@@ -25,6 +25,11 @@ const SHOT = process.env.BW_SHOT || os.tmpdir();
 const TOPE_LISTO = 1000;
 const TOPE_FILTRO = 150;
 
+/* V1.23: las trece páginas, no sólo el digital. */
+const PAGINAS = ['home.html', 'index.html', 'protoboard.html', 'protoboard3d.html',
+  'simulador.html', 'digital.html', 'circuitos.html', 'projects.html',
+  'privacidad.html', 'condiciones.html', 'start.html', 'login.html', '404.html'];
+
 let ok = 0, bad = 0;
 function check(name, cond, info) {
   if (cond) { ok++; console.log('ok  - ' + name); }
@@ -102,6 +107,85 @@ async function medir(browser, ancho, alto) {
     console.log(`         a 375: listo ${m375} ms (${listos375.join(' / ')}) · filtro ${ultima375.filtro} ms`);
     await ultima375.page.screenshot({ path: path.join(SHOT, 'bw-perf-digital-375.png') });
     await ultima375.page.close();
+
+    /* ---------- V1.23 · las trece páginas, usables en frío ----------
+       «Usable en frío» hay que definirlo, y hay dos cifras que **no** sirven
+       para juzgar la página:
+
+         · `load` espera **todos** los subrecursos (tipografías, imágenes);
+         · FCP depende de cuándo llegan el CSS y las fuentes, que con
+           `font-display: swap` no bloquean la lectura.
+
+       Las dos están dominadas por el **transporte**, y aquí no se puede
+       juzgar: el servidor de desarrollo es un Node sirviendo cuatrocientos
+       ficheros por carga, y contra la URL real (medido el 31 oct) la ida y
+       vuelta desde Colombia pone el FCP en 800–1500 ms **antes** de que la
+       página haga nada. Eso no es la página; eso es la red.
+
+       Lo que sí es de la página, y se mide aquí con `performance`, es **el
+       hilo**: si no hay ninguna tarea larga corriendo, el primer clic hace
+       algo. Ésa es la cifra que decide, y las otras dos se apuntan al lado
+       para verlas. Cada muestra usa un contexto nuevo —sin caché de HTTP
+       ni módulos calientes—, tres muestras y mediana. */
+    const frios = [];
+    const tiempos = [];
+    for (const pg of PAGINAS) {
+      const muestras = [];
+      let controles = 0;
+      const fcp = [], cargas = [], cierres = [];
+      for (let i = 0; i < 3; i++) {
+        const ctx = await browser.newContext({ viewport: { width: 1280, height: 860 } });
+        const p = await ctx.newPage();
+        await p.addInitScript(() => {
+          try {
+            localStorage.setItem('wireboard.lang.v1', 'es');
+            localStorage.setItem('wireboard.tutorial.v1', JSON.stringify({ seen: true, at: Date.now() }));
+          } catch (_) { /* nada */ }
+        });
+        await p.goto(BASE + '/' + pg, { waitUntil: 'load', timeout: 30000 });
+        const r = await p.evaluate(() => new Promise(res => {
+          const nav = performance.getEntriesByType('navigation')[0] || {};
+          /* La **duración** de la tarea larga más larga: cuánto llega a
+             congelarse el hilo de una vez. Su final no sirve como cifra —
+             entre tarea y tarea se espera a la red—, pero se apunta. */
+          let congelacion = 0, cierre = 0;
+          try {
+            new PerformanceObserver(l => {
+              for (const e of l.getEntries()) {
+                congelacion = Math.max(congelacion, e.duration);
+                cierre = Math.max(cierre, e.startTime + e.duration);
+              }
+            }).observe({ type: 'longtask', buffered: true });
+          } catch (_) { /* sin longtask: queda el pintado */ }
+          const fin = () => requestAnimationFrame(() => requestAnimationFrame(() => {
+            res({
+              fcp: Math.round((performance.getEntriesByType('paint')
+                .find(e => e.name === 'first-contentful-paint') || {}).startTime || 0),
+              congelacion: Math.round(congelacion),
+              cierre: Math.round(cierre),
+              controles: document.querySelectorAll('button,a[href],[role="button"],input,select,textarea').length,
+              load: Math.round(nav.loadEventEnd || 0)
+            });
+          }));
+          if (document.readyState === 'complete') fin(); else addEventListener('load', fin, { once: true });
+        }));
+        await ctx.close();
+        muestras.push(r.congelacion);
+        fcp.push(r.fcp); cargas.push(r.load); cierres.push(r.cierre);
+        controles = r.controles;
+      }
+      const m = mediana(muestras);
+      tiempos.push([pg, m, mediana(fcp), mediana(cargas), controles, mediana(cierres)]);
+      if (m >= TOPE_LISTO || !controles) frios.push([pg, m, muestras, controles]);
+    }
+    console.log('         congelación más larga del hilo (lo que decide): ' +
+      tiempos.map(([pg, m]) => pg.replace('.html', '') + ' ' + m).join(' · '));
+    console.log('         fcp · load · hilo libre (informativos, los manda la red): ' +
+      tiempos.map(([pg, , f, l, , c]) => pg.replace('.html', '') + ' ' + f + '·' + l + '·' + c).join(' · '));
+    check('ninguna página congela el hilo un segundo en frío (13)', frios.length === 0, frios);
+    check('las 13 tienen algo que pulsar en cuanto cargan',
+      tiempos.every(([, , , , c]) => c > 0),
+      tiempos.filter(([, , , , c]) => !c).map(([pg]) => pg));
   } finally {
     await browser.close();
   }

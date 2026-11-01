@@ -299,7 +299,7 @@ Generado el 2026-10-31.
 | `js/home-hero.js` | código | pendiente |  |  |
 | `js/i18n-boot.js` | código | pendiente |  |  |
 | `js/i18n-ja.js` | código | pendiente |  |  |
-| `js/i18n.js` | código | pendiente |  |  |
+| `js/i18n.js` | código | hecho | `t-perf` | V1.23 · pre-filtro por ancla antes de cada expresión regular: el arranque pasa de 25 % en regex a 1 % |
 | `js/lessons-ui.js` | código | pendiente |  |  |
 | `js/lessons.js` | código | pendiente |  |  |
 | `js/lock.js` | código | pendiente |  |  |
@@ -803,7 +803,7 @@ Generado el 2026-10-31.
 | `tools/t-mount-2d.cjs` | código | pendiente |  |  |
 | `tools/t-mount-3d.cjs` | código | pendiente |  |  |
 | `tools/t-mute-parts.cjs` | código | pendiente |  |  |
-| `tools/t-perf.cjs` | código | pendiente |  |  |
+| `tools/t-perf.cjs` | código | hecho | `t-perf` | V1.23 · las 13 páginas en frío: la congelación más larga del hilo < 1 s y algo que pulsar · 7 ok, 0 fallos |
 | `tools/t-temas.cjs` | código | hecho | `t-temas` | V3.13 · el engranaje en las once páginas: 55 ok |
 | `tools/t-cuatro-vistas.cjs` | código | hecho | `t-cuatro-vistas` | V3.14 · las cuatro vistas en diez circuitos: 5 ok |
 | `tools/t-netview.cjs` | código | pendiente |  |  |
@@ -1078,7 +1078,7 @@ Generado el 2026-10-31.
 | `tools/t-mount-2d.cjs` | pendiente |  |  |
 | `tools/t-mount-3d.cjs` | pendiente |  |  |
 | `tools/t-mute-parts.cjs` | pendiente |  |  |
-| `tools/t-perf.cjs` | pendiente |  |  |
+| `tools/t-perf.cjs` | hecho | 7 | V1.23 · las 13 páginas: congelación del hilo < 1 s (máx 376 ms) y algo que pulsar |
 | `tools/t-temas.cjs` | hecho | `t-temas` | V3.13 · el engranaje en las once páginas |
 | `tools/t-cuatro-vistas.cjs` | hecho | `t-cuatro-vistas` | V3.14 · las cuatro vistas |
 | `tools/t-netview.cjs` | pendiente |  |  |
@@ -2415,7 +2415,7 @@ Cada fila es una cadena que se ve; las columnas dicen qué le falta.
 | home.html | Diseña, simula y monta circuitos en el navegador. | sí | sí | sí | sí |
 | home.html | Cuatro entornos en una sola web para el esquema, la lógica digital, la simulación y el análisis en alterna. | sí | sí | sí | sí |
 | home.html | Probar con un ejemplo | sí | sí | sí | sí |
-| home.html | Z = R + jX | sí | sí | **no** | sí |
+| home.html | V = I·R | **no** | **no** | — | sí |
 | home.html | AI | **no** | **no** | — | sí |
 | home.html | Traductor | sí | sí | sí | sí |
 | home.html | Digital | sí | sí | **no** | sí |

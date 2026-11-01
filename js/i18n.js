@@ -3206,19 +3206,34 @@ function patternsFor(langId) {
   Object.keys(table).forEach(key => {
     if (key.indexOf('{') < 0) return;
     const names = [];
+    const trozos = [];          // los literales que quedan entre huecos
     let src = '', last = 0, m;
     const re = /\{(\w+)\}/g;
     while ((m = re.exec(key))) {
-      src += escapeRe(key.slice(last, m.index)) + '(.+?)';
+      const trozo = key.slice(last, m.index);
+      trozos.push(trozo);
+      src += escapeRe(trozo) + '(.+?)';
       names.push(m[1]);
       last = m.index + m[0].length;
     }
-    src += escapeRe(key.slice(last));
+    const cola = key.slice(last);
+    trozos.push(cola);
+    src += escapeRe(cola);
+    /* El trozo literal más largo es un **filtro**: si el texto no lo
+       contiene, la expresión regular no puede casar. Comprobarlo con
+       `includes` (una búsqueda de subcadena) en vez de ejecutar el `exec`
+       es la diferencia entre arrancar en frío en 1 s o en 3: los patrones
+       empiezan por `(.+?)`, así que no hay prefijo que valga, y una regex
+       con dos huecos retrocede por cada texto de la página. */
+    const ancla = trozos.reduce((a, b) => (b.length > a.length ? b : a), '');
     out.push({
       re: new RegExp('^' + src + '$'),
       names,
       tpl: table[key],
-      literal: key.replace(/\{\w+\}/g, '').length
+      literal: key.replace(/\{\w+\}/g, '').length,
+      ancla,
+      pre: trozos[0],
+      suf: cola
     });
   });
   out.sort((a, b) => b.literal - a.literal);
@@ -3234,6 +3249,12 @@ function matchIn(langId, text) {
   const pats = patternsFor(langId);
   for (let i = 0; i < pats.length; i++) {
     const p = pats[i];
+    /* Tres condiciones necesarias antes de la expresión regular: el texto
+       tiene que contener el trozo literal más largo y empezar y acabar
+       como el patrón. Todas son más baratas que un `exec`. */
+    if (p.ancla && !text.includes(p.ancla)) continue;
+    if (p.pre && !text.startsWith(p.pre)) continue;
+    if (p.suf && !text.endsWith(p.suf)) continue;
     const m = p.re.exec(text);
     if (!m) continue;
     let out = p.tpl, ok = true;

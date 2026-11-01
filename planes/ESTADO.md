@@ -282,6 +282,22 @@ Fecha: **29 de octubre de 2026** · Versión **1.0.0-beta.5** · copia de trabaj
 > Nacido en rojo (3 fallos) y en verde con el arreglo: el defecto estaba, y la prueba lo cazó antes de tocar
 > nada.
 >
+> **31 oct · V1.23: el arranque se pasaba de frenada por las expresiones regulares.** Medido en frío (contexto
+> nuevo) con `tools/t-perf.cjs` ampliada a las **13 páginas**: `protoboard3d` tardaba **3495 ms** hasta quedar
+> usable, con **una sola tarea de 1447 ms** congelando el hilo. El perfil de CPU del arranque lo dijo sin
+> ambigüedad: **~25 % de las muestras eran expresiones regulares** de i18n (del tipo
+> `^(.+?)\((.+?)\): la placa dibujada…$`), porque `matchIn` probaba **todos** los patrones contra **cada** texto
+> de la página. El arreglo son tres condiciones necesarias y baratas antes de cada `exec` —el texto tiene que
+> contener el trozo literal más largo y empezar y acabar como el patrón—: la regex baja del **25 % al 1 %**, la
+> tarea más larga de `protoboard3d` pasa de **1447 a 376 ms** y la página de **3495 a 1231 ms**. Ninguna
+> traducción se movió (0 textos sin traducir en `en`; en `ja` queda el `you@example.com` de `login.html`, ya
+> conocido). Las 13 páginas: **congelación más larga 376 ms**, FCP 116–448 ms. La sonda: **7 ok, 0 fallos**.
+>
+> Dicho lo que **no** se puede verificar aquí: el presupuesto de **1 s de *transporte*** no se juzga en este
+> equipo —el servidor de desarrollo sirve cuatrocientos ficheros por carga, y contra la URL real la ida y vuelta
+> desde Colombia pone el FCP en 800–1500 ms **antes** de que la página haga nada—. Lo que sí se verifica y se
+> exige es que la **página** no congele el hilo ni un segundo; `load` y FCP quedan apuntados, sin decidir.
+>
 > **31 oct · V1.09 cerrada: el teclado llega a todo y se ve dónde está.** `audit-focus` recorre las once páginas con Tab de
 > verdad: **0 problemas · 2 notas** (las dos de `home.html`, en obras). Quedaban **dos campos sin señal de foco**
 > —`#paletteSearch` y `#caFreq`—; ahora llevan `:focus-visible` con 2 px de acento. Y **seis de los ocho saltos de orden

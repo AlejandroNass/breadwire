@@ -201,3 +201,10 @@ portada, que es de CC).
   editó, y la fila de §3 se quedó vieja. Si CC está con él ahora: el bloque
   va del final hacia arriba y se puede quitar o mover sin leer nada más.
   Aviso, no excusa: la próxima vez se apunta en §3 *antes*.
+- **31 oct · V1.23 tocó `js/i18n.js`.** Sólo el **motor de patrones**
+  (`patternsFor` y `matchIn`): un pre-filtro por ancla antes de cada
+  expresión regular, que es lo que hacía lento el arranque (el 25 % de las
+  muestras del perfil). **No se añadió, quitó ni reordenó una sola clave** del
+  diccionario, ni se tocaron los bloques de nadie. Aun así, `js/i18n.js` es el
+  fichero que las dos manos editamos: quien añada claves, que relea justo antes
+  de escribir (§2) y no toque esta parte.
