@@ -26,6 +26,7 @@ import { desdeABCD, conCarga, esReciproco, esSimetrico } from './cuadripolos.js'
 import { frecuencias, resolver, enElTiempo, fasorDe } from './superposicion.js';
 import { compensacion } from './teoremas.js';
 import { corregirFP } from './potencia.js';
+import { explicar } from './explain.js';
 import { polosYCeros, esEstable, margen, respuestaEnFrecuencia, amortiguamiento, PLANTILLAS, plantilla } from './laplace.js';
 import { EXAMPLES } from './examples.js';
 import { save as saveState, load as loadState } from './store.js';
@@ -1056,6 +1057,26 @@ function boot() {
   const lapGo = $('#lapGo');
   if (lapGo) lapGo.addEventListener('click', runLaplace);
   if (lapGo) runLaplace();
+
+  /* «Cómo se resuelve» (V5.15): los cinco pasos del circuito de la hoja, con
+     los números puestos. Es el mismo motor con `trace`, no otra cuenta. */
+  const runExplain = () => {
+    const out = $('#explOut');
+    if (!out) return;
+    const ex = explicar(S.circuit, { mode: S.mode, freq: S.freq, peak: S.peak });
+    if (!ex.ok) {
+      out.className = 'ca-calc-out err';
+      out.textContent = t(ERRORS[ex.error] || ERRORS.singular);
+      return;
+    }
+    out.className = 'ca-calc-out ok';
+    out.innerHTML = ex.pasos.map(p =>
+      `<div class="ca-row"><span>${p.n}. ${t(p.titulo)}</span></div>` +
+      p.lineas.map(l => `<div class="ca-row"><b style="text-align:left">${esc(l)}</b></div>`).join('')
+    ).join('');
+  };
+  const explGo = $('#explGo');
+  if (explGo) explGo.addEventListener('click', runExplain);
 
   const qpGo = $('#qpGo');
   if (qpGo) qpGo.addEventListener('click', runCuadripolo);

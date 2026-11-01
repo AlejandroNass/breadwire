@@ -20,6 +20,14 @@ roto— está en **`planes/ESTADO.md`**; cómo funciona por dentro, en
   `circuitos-acoplamiento.test.js`, **16 comprobaciones** —M = k·√(L1·L2), el
   convenio de puntos, el término cruzado en la matriz y la pareja borrada que no
   rompe el fichero—.
+- **V5.15 · «cómo se resuelve», y dos defectos de balance que salieron al
+  enseñarlo.** `js/circuitos/explain.js` y `tests/explain.test.js`, **9
+  comprobaciones** sobre ocho circuitos: los cinco pasos con sus números, la
+  solución **idéntica** a la del motor (1e-12) y **A·x − b = 0** con residuo
+  < 1e-9. El motor gana `trace`. **Dos defectos de verdad**: la fuente
+  trifásica registraba sólo la potencia de la fase a (el balance salía con un
+  tercio) y el transformador ideal contaba su potencia dos veces; ahora la
+  trifásica suma sus tres fases y el transformador registra cero.
 - **V5.14 · el banco de 60 problemas, con cuatro montajes míos corregidos.**
   `tests/fixtures/banco-problemas.json` y `tests/circuitos-libro.test.js`,
   **60/60 en verde**: 20 de continua, 25 de alterna, 10 trifásicos y 5 de

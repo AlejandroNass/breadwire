@@ -10,11 +10,11 @@ Generado el 2026-11-01.
 
 | Inventario | Unidades | Implementado por |
 | --- | --- | --- |
-| I-1 Ficheros | 872 | `cover-report` + `cover-files` |
-| I-2 Controles | 324 | `cover-ui` (hoy: sólo HTML) |
+| I-1 Ficheros | 874 | `cover-report` + `cover-files` |
+| I-2 Controles | 325 | `cover-ui` (hoy: sólo HTML) |
 | I-3 Piezas | 129 | `cover-parts` |
 | I-4 Plantillas | 4 | `cover-report` |
-| I-5 Suites | 143 | `cover-report` |
+| I-5 Suites | 144 | `cover-report` |
 | I-6 Sondas | 117 | `cover-report` |
 | I-7 Cadenas | — | `cover-strings` (sin escribir) |
 
@@ -208,6 +208,7 @@ Generado el 2026-11-01.
 | `js/circuitos/complex.js` | código | pendiente |  |  |
 | `js/circuitos/cuadripolos.js` | código | pendiente |  |  |
 | `js/circuitos/examples.js` | código | pendiente |  |  |
+| `js/circuitos/explain.js` | código | pendiente |  |  |
 | `js/circuitos/laplace.js` | código | pendiente |  |  |
 | `js/circuitos/potencia.js` | código | pendiente |  |  |
 | `js/circuitos/store.js` | código | pendiente |  |  |
@@ -575,6 +576,7 @@ Generado el 2026-11-01.
 | `tests/elements.test.js` | código | pendiente |  |  |
 | `tests/erc-golden.test.js` | código | pendiente |  |  |
 | `tests/estado.test.js` | código | pendiente |  |  |
+| `tests/explain.test.js` | código | pendiente |  |  |
 | `tests/export.test.js` | código | pendiente |  |  |
 | `tests/fixtures/banco-problemas.json` | dato | pendiente |  |  |
 | `tests/fixtures/density-baseline-v9.json` | dato | pendiente |  |  |
@@ -958,6 +960,7 @@ Generado el 2026-11-01.
 | `tests/elements.test.js` | pendiente |  |  |
 | `tests/erc-golden.test.js` | pendiente |  |  |
 | `tests/estado.test.js` | pendiente |  |  |
+| `tests/explain.test.js` | pendiente |  |  |
 | `tests/export.test.js` | pendiente |  |  |
 | `tests/flow3d.test.js` | pendiente |  |  |
 | `tests/guide.test.js` | pendiente |  |  |
@@ -2277,6 +2280,7 @@ no leyendo el HTML: la mitad los crea el JavaScript.
 | circuitos.html | `id:lapNum` | 1 | no | **pendiente** |
 | circuitos.html | `id:lapDen` | 1e-3, 1 | no | **pendiente** |
 | circuitos.html | `id:lapGo` | Polos, ceros y estabilidad | no | t-circuitos |
+| circuitos.html | `id:explGo` | Ver los cinco pasos | no | t-circuitos |
 | circuitos.html | `id:btnThevClose` | ✕ | no | **pendiente** |
 | circuitos.html | `data:data-node=1` | N1 120 V ∠ 0° | sí | t-circuitos |
 | circuitos.html | `data:data-node=2` | N2 58.53 V ∠ 60.81° | sí | diag-nodo2 |
@@ -4345,6 +4349,9 @@ Cada fila es una cadena que se ve; las columnas dicen qué le falta.
 | circuitos.html | sí · margen 1 k | **no** | **no** | — | sí |
 | circuitos.html | H(jω) a 60 Hz | **no** | **no** | — | sí |
 | circuitos.html | 875.6 − j330.1 m | **no** | **no** | — | sí |
+| circuitos.html | Cómo se resuelve | sí | sí | sí | sí |
+| circuitos.html | Los cinco pasos del circuito que hay en la hoja, con sus números: impedancias, ecuaciones de nudo, matriz, solución y balance. | sí | sí | sí | sí |
+| circuitos.html | Ver los cinco pasos | sí | sí | sí | sí |
 | circuitos.html | Componente | sí | sí | sí | sí |
 | circuitos.html | Selecciona una pieza para ver su tensión, su corriente, su impedancia y su potencia. | sí | sí | sí | sí |
 | circuitos.html | Thévenin | sí | sí | sí | sí |

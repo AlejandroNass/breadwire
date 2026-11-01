@@ -14,6 +14,15 @@ Fecha: **29 de octubre de 2026** · Versión **1.0.0-beta.5** · copia de trabaj
 > **204 módulos, ninguno falta**, y **la URL publicada comprobada**: `breadwire-beta.vercel.app/circuitos.html` responde **200** y sirve el `app.js` nuevo.
 > **No se tocó el umbral**: se volvió a medir, que era la primera de las dos salidas que dejó escritas el parte de ayer.
 >
+> **1 nov · V5.15: «cómo se resuelve», y dos defectos de balance que salieron al enseñarlo.** `js/circuitos/explain.js` y `tests/explain.test.js`, **9 comprobaciones** sobre
+> **ocho circuitos** que usan todos los tipos de pieza. Los cinco pasos con sus números: impedancias (las del motor, una a una), ecuaciones de nudo, matriz A·x = b
+> (cuadrada y con sus filas), solución (**idéntica** a `analyze`, a 1e-12: no es una segunda implementación) y balance. Se exige además **A·x − b = 0** en todas
+> las filas, con residuo **< 1e-9** en los ocho. El motor gana `trace` (matriz y vector, sólo si se piden) y **salieron dos defectos de verdad**: la fuente
+> trifásica registraba **sólo la potencia de la fase a**, así que el balance salía con un tercio de lo entregado; y el **transformador ideal** contaba su potencia
+> dos veces. Ahora la trifásica suma sus tres fases y el transformador registra **cero** —transmite, no absorbe—. Tarjeta **«Cómo se resuelve»** en la vista de
+> calculadora; `t-circuitos` **30**. Lo que no se puede afirmar: «coincide con el libro en los 60» —no hay extractor de PDF—; lo probado es que lo que se enseña
+> es lo que el motor hace, y que el motor coincide con las 60 respuestas del banco.
+>
 > **1 nov · V5.14: el banco de 60 problemas, y cuatro montajes míos que estaban mal.** `tests/fixtures/banco-problemas.json` y `tests/circuitos-libro.test.js`,
 > **60/60 en verde**: **20 de continua**, **25 de alterna**, **10 trifásicos** y **5 de acoplamiento**, cada uno con sus datos y su respuesta calculada **a mano**
 > con su fórmula (en Python, para que sea una implementación distinta de la del motor) y comprobada **contra el motor** al montarlo, con 1e-5. **La fuente va
@@ -1105,29 +1114,26 @@ Está en **`planes/PLAN.md`**. Ya no hay orden recomendado en dos sitios.
 
 ## 6.5 · Parte de fin de sesión (§0.10)
 
-1. **Qué tarea se estaba haciendo.** V5.14, cerrada; la siguiente es **V5.15**
-   («cómo se resuelve»: los cinco pasos con los números del circuito, que tienen
-   que coincidir con el banco de los 60).
-2. **En qué estado quedó.** V5.14 `hecho`, con la cita `sin verificar` y su
-   motivo en los 60. La fase V5 va por **16 de 24**: V5.01–V5.14, V5.19 y
-   V5.20. **V4 cerrada** con su puerta.
-3. **Qué lo demuestra.** `tests/circuitos-libro.test.js` (**60/60**),
-   `tests/bode.test.js` (14), `tests/potencia.test.js` (8),
-   `tests/teoremas.test.js` (7), `tests/superposicion.test.js` (8),
-   `tests/cuadripolos.test.js` (11), `tests/trifasica.test.js` (14),
-   `tests/trafo.test.js` (12), `tests/calc.test.js` (100 + 8),
-   `tests/units.test.js` (310), `tests/elements.test.js` (11),
-   `circuitos-acoplamiento.test.js` (16); `tools/t-circuitos.cjs` (**29**);
-   test completo **142/142**, `cover-all --strict` **7/7 · 872 ficheros ·
-   1 054 controles**.
+1. **Qué tarea se estaba haciendo.** V5.15, cerrada; la siguiente es **V5.16**
+   (diagrama fasorial: fasores de lo que se elija, con escala y ángulo).
+2. **En qué estado quedó.** V5.15 `hecho`. La fase V5 va por **17 de 24**:
+   V5.01–V5.15, V5.19 y V5.20. **V4 cerrada** con su puerta.
+3. **Qué lo demuestra.** `tests/explain.test.js` (9),
+   `tests/circuitos-libro.test.js` (**60/60**), `tests/bode.test.js` (14),
+   `tests/potencia.test.js` (8), `tests/teoremas.test.js` (7),
+   `tests/superposicion.test.js` (8), `tests/cuadripolos.test.js` (11),
+   `tests/trifasica.test.js` (14), `tests/trafo.test.js` (12),
+   `tests/calc.test.js` (100 + 8), `tests/units.test.js` (310),
+   `tests/elements.test.js` (11), `circuitos-acoplamiento.test.js` (16);
+   `tools/t-circuitos.cjs` (**30**); test completo **143/143**, `cover-all
+   --strict` **7/7 · 874 ficheros · 1 055 controles**.
 4. **Qué se aprendió que no estaba escrito.** `node tools/cover-report.cjs`
    **regenera el registro desde cero**: borra las secciones que rellenan
    `cover-ui`, `cover-strings`, `cover-templates` y `cover-parts` (se pasó de
    1 042 filas de controles a 39). Lo que hay que correr es **`cover-all`**, que
    las vuelve a escribir todas; `cover-report` solo, no. Va al Anexo H.
-5. **La siguiente tarea exacta.** **V5.15** («cómo se resuelve»: los cinco
-   pasos con los números del circuito, que tienen que coincidir con el banco de
-   los 60).
+5. **La siguiente tarea exacta.** **V5.16** (el diagrama fasorial: fasores de
+   lo que se elija, con escala y ángulo).
 
 ---
 

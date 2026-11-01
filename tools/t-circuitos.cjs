@@ -110,6 +110,13 @@ const estado = page => page.evaluate(() => {
     denTxt.split(',').length === 3 && /Amortiguamiento|Damping/i.test(lap2),
     { den: denTxt, salida: lap2.replace(/\s+/g, ' ').slice(0, 80) });
 
+  /* ============ 2 sexies · Cómo se resuelve (V5.15) ============ */
+  await page.click('#explGo').catch(() => {});
+  await esperar(page, 600);
+  const expl = await page.evaluate(() => (document.getElementById('explOut') || {}).textContent || '');
+  check('«cómo se resuelve» enseña los cinco pasos',
+    /1\./.test(expl) && /5\./.test(expl) && /Balance|Soluci/i.test(expl), expl.replace(/\s+/g, ' ').slice(0, 120));
+
   await page.click('[data-view="sch"]');
   await esperar(page, 500);
 

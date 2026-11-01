@@ -9023,6 +9023,16 @@
     },
     {
       "pagina": "circuitos.html",
+      "clave": "id:explGo",
+      "tipo": "control",
+      "etiqueta": "button",
+      "texto": "Ver los cinco pasos",
+      "sonda": "t-circuitos",
+      "espera": "",
+      "estado": "cubierto"
+    },
+    {
+      "pagina": "circuitos.html",
       "clave": "id:btnThevClose",
       "tipo": "control",
       "etiqueta": "button",

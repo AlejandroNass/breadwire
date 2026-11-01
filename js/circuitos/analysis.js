@@ -629,13 +629,20 @@ export function analyze(circuit, opts = {}) {
     const i1 = scale(i2, -sigma / rel);
     const v1 = sub(v[e.p], v[e.q]);
     const v2 = sub(v[e.s], v[e.t]);
-    record(e.c, v1, i1, { source: true, transformer: true, ratio: rel, v2, i2, sigma });
+    /* Un transformador IDEAL no absorbe ni entrega: transmite. Su potencia
+       neta es cero (v₁i₁ + v₂i₂ = 0), así que se registra a cero para que el
+       balance del circuito no lo cuente dos veces. */
+    record(e.c, v1, i1, { source: true, transformer: true, ratio: rel, v2, i2, sigma, s: ZERO });
   });
   /* La fuente trifásica se mide entera: tensión y corriente de la fase a,
      y las tres parejas para poder comprobar que están a 120°. */
   for (const t of tri) {
     const per = t.idx.map((k, j) => ({ v: sub(v[t.nodos[j]], v[t.N]), i: x[nLive + k] }));
-    record(t.c, per[0].v, per[0].i, { source: true, threePhase: true, phases: per });
+    /* La potencia de una fuente trifásica es la de sus TRES fases: si se
+       registra sólo la de la fase a, el balance del circuito sale con un
+       tercio de lo entregado y no cierra. */
+    const st = per.reduce((acc, f) => add(acc, scale(mul(f.v, conj(f.i)), k)), ZERO);
+    record(t.c, per[0].v, per[0].i, { source: true, threePhase: true, phases: per, s: st });
   }
   for (const c of floating) el.set(c.id, { floating: true });
 
@@ -650,11 +657,21 @@ export function analyze(circuit, opts = {}) {
     else Sload = add(Sload, r.s);
   }
 
-  return {
+  const salida = {
     ok: true, warnings, nets, omega, freq, mode, peak: !!opts.peak, v, el,
     liveNodes: Array.from({ length: nets.count }, (_, i) => live.has(i)),
     totals: { delivered: Ssrc, absorbed: Sload, error: abs(sub(Ssrc, Sload)) }
   };
+  /* V5.15 · «cómo se resuelve»: con `trace` se devuelve también la matriz y
+     el término independiente, que es lo que hay que poder ENSEÑAR. Sólo se
+     calcula si se pide: no cuesta nada en el camino normal. */
+  if (opts.trace) {
+    salida.trace = {
+      A, z, x, nLive, nV, nC, nE, nH, nF, nO, nT,
+      rowIdx: Array.from(rowIdx.entries())
+    };
+  }
+  return salida;
 }
 
 /* ------------------------------------------------------------
