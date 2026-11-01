@@ -75,6 +75,14 @@ export function compValue(comp) {
       const r = Number(comp.value) || 0, x = Number(comp.reac) || 0;
       return x ? `${sig(r)} ${x < 0 ? '−' : '+'} j${sig(Math.abs(x))} Ω` : fmtR(r);
     }
+    /* V5.04: la admitancia en siemens y el factor de cada controlada, con
+       su unidad. El operacional no tiene valor de placa: no se pinta. */
+    case 'admittance': return si(Number(comp.value) || 0, 'S');
+    case 'vcvs': return 'μ = ' + sig(Number(comp.value) || 0);
+    case 'vccs': return 'g = ' + si(Number(comp.value) || 0, 'S');
+    case 'ccvs': return 'r = ' + fmtR(Number(comp.value) || 0);
+    case 'cccs': return 'β = ' + sig(Number(comp.value) || 0);
+    case 'opamp': return '';
     default: return '';
   }
 }

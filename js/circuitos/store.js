@@ -10,7 +10,9 @@ export const CLAVE = 'wireboard.circ.v1';
 export const VERSION = 1;
 
 const TIPOS = new Set(['vsource', 'isource', 'vac', 'iac', 'resistor', 'capacitor', 'inductor',
-  'impedance', 'switch', 'ground']);
+  'impedance', 'admittance', 'switch', 'ground',
+  /* V5.04: las cuatro fuentes controladas y el operacional ideal. */
+  'vcvs', 'vccs', 'ccvs', 'cccs', 'opamp']);
 const num = (v, def) => (Number.isFinite(Number(v)) ? Number(v) : def);
 
 function almacen() {
@@ -43,8 +45,22 @@ export function sane(circuito) {
       value: num(c.value, 0),
       ...(c.type === 'vac' || c.type === 'iac' ? { phase: num(c.phase, 0) } : {}),
       ...(c.type === 'impedance' ? { reac: num(c.reac, 0) } : {}),
-      ...(c.type === 'switch' ? { closed: c.closed !== false } : {})
+      ...(c.type === 'switch' ? { closed: c.closed !== false } : {}),
+      /* Acoplamiento magnético: sólo en bobinas, y `k` acotado a 0…1
+         (un k mayor no existe; el motor lo recortaría igual). */
+      ...(c.type === 'inductor' && typeof c.couple === 'string' ? { couple: c.couple } : {}),
+      ...(c.type === 'inductor' && Number.isFinite(Number(c.k))
+        ? { k: Math.max(0, Math.min(1, Number(c.k))) } : {}),
+      ...(c.type === 'inductor' && c.dot === false ? { dot: false } : {})
     });
+  }
+
+  /* Un acoplamiento sólo vale si la otra bobina sigue en el circuito:
+     si se borró la pareja, la bobina se queda suelta (y no rota al
+     cargar un fichero viejo o editado a mano). */
+  const bobinas = new Set(limpios.filter(c => c.type === 'inductor').map(c => c.id));
+  for (const c of limpios) {
+    if (c.couple && (c.couple === c.id || !bobinas.has(c.couple))) delete c.couple;
   }
   const cables = [];
   for (const w of wires) {

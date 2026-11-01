@@ -1,6 +1,6 @@
 {
  "sonda": "t-sync",
- "fecha": "2026-10-31",
+ "fecha": "2026-11-01",
  "claves": [
   "digital.html|data:data-add=in,data-name=D",
   "digital.html|data:data-lib=pullresistor,data-dragKind=lib,data-dragId=pullresistor,data-search=pull resistor resistencia de pull pullresistor",

@@ -132,6 +132,7 @@ const SUITES = [
   { file: 'community.test.js' },
   { file: 'circuitos.test.js' },
   { file: 'circuitos-acoplamiento.test.js' },
+  { file: 'elements.test.js' },
   { file: 'circuitos-store.test.js' },
   { file: 'digital-history.test.js' },
   { file: 'mcu-placas.test.js' },

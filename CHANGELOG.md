@@ -5,6 +5,27 @@ detallado —qué hace cada entorno, qué está probado, qué falta y qué está
 roto— está en **`planes/ESTADO.md`**; cómo funciona por dentro, en
 `docs/PROYECTO.md`; las reglas para tocar el código, en `AGENTS.md`.
 
+## 1 de noviembre de 2026 · V5: los seis elementos que faltaban, y V4 cerrada
+
+- **V5.04 · admitancia, cuatro fuentes controladas y operacional ideal.**
+  `tests/elements.test.js`, **11 comprobaciones** con la cuenta hecha a mano al
+  lado: 9 V sobre 1 mS dan 9 mA; μ = 2 sobre un divisor de 4,5 V da 9 V y en CA
+  multiplica el **fasor** (−45° incluidos); g = 1 mS con 4,5 V mete 4,5 mA;
+  r = 1 kΩ con 3 mA da 3 V; β = 2 con 3 mA mete 6 mA; el seguidor copia 2,5 V y
+  el no inversor da 1 + R2/R1 = 10. Las de corriente **cablean su mando**: las
+  patas 2 y 3 son un corto de 0 V en serie con la rama que se mide. Los seis
+  están en la paleta (grupo «Controladas»), en el panel con su unidad, con su
+  símbolo IEEE y sobreviven al guardado.
+- **V5.05 · bobinas acopladas**, que estaban escritas y sin commitear:
+  `circuitos-acoplamiento.test.js`, **16 comprobaciones** —M = k·√(L1·L2), el
+  convenio de puntos, el término cruzado en la matriz y la pareja borrada que no
+  rompe el fichero—.
+- **V4 cerrada.** `perf.test.js` se volvió a medir con la máquina sola y el caso
+  de 100 piezas bajó de **2 289–2 310 ms** a **1 361** (tope 2 000); el de 20,
+  de 268 a 150. El umbral **no se tocó**. La puerta entera, hoy: test completo
+  **131/131 · 5 772 ok**, `cover-all --strict` **7/7**, `cover-ui` **1 036
+  elementos · 0 sin sonda**, `lint-rules` **0 hallazgos**.
+
 ## 1 de noviembre de 2026 · V4: el simulador, medido entero
 
 Doce tareas de verificación cerradas en un día, cada una con su prueba y su

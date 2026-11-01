@@ -158,10 +158,63 @@ SYM.impedance = {
     <g transform="rotate(${-((comp && comp.rot) || 0)})"><text class="sym-letter" x="0" y="4.5" text-anchor="middle" style="font-size:12px">Z</text></g>`
 };
 
+/* ---------- V5.04: admitancia, controladas y operacional ----------
+   La admitancia es una caja con «Y». Las cuatro controladas son un rombo
+   —la forma IEEE de una fuente dependiente— con la salida a los lados y
+   el mando arriba y abajo; la letra de dentro dice cuál es (E, G, H, F) y
+   el mando lleva flecha cuando es una corriente (H y F). El operacional
+   es el triángulo de siempre, con + y −. */
+SYM.admittance = {
+  pins: [[-30, 0], [30, 0]],
+  box: { x: -22, y: -12, w: 44, h: 24 },
+  body: (comp) => `
+    <path class="lead" d="M-30 0h10M20 0h10"/>
+    <rect class="body" x="-20" y="-9" width="40" height="18" rx="2.5"/>
+    <g transform="rotate(${-((comp && comp.rot) || 0)})"><text class="sym-letter" x="0" y="4.5" text-anchor="middle" style="font-size:12px">Y</text></g>`
+};
+
+/* El rombo de una fuente dependiente. `letra` va dentro; `flecha` pinta
+   la punta en la pata de mando (corriente) en vez de nada (tensión). */
+function controlledBody(letra, flecha) {
+  return `
+    <path class="lead" d="M-44 0h16M16 0h28M-6-20v-18M-6 20v18"/>
+    <path class="body" d="M-28 0-6-20 16 0-6 20Z"/>
+    <text class="sym-letter" x="-6" y="5" text-anchor="middle" style="font-size:12px">${letra}</text>
+    ${flecha ? '<path class="sym-mark" d="M-6-32v9M-9.5-26.5-6-23-2.5-26.5"/>' : ''}`;
+}
+SYM.vcvs = {
+  pins: [[-44, 0], [44, 0], [-6, -38], [-6, 38]],
+  box: { x: -32, y: -24, w: 52, h: 48 },
+  body: () => controlledBody('E', false)
+};
+SYM.vccs = {
+  pins: [[-44, 0], [44, 0], [-6, -38], [-6, 38]],
+  box: { x: -32, y: -24, w: 52, h: 48 },
+  body: () => controlledBody('G', false)
+};
+SYM.ccvs = {
+  pins: [[-44, 0], [44, 0], [-6, -38], [-6, 38]],
+  box: { x: -32, y: -24, w: 52, h: 48 },
+  body: () => controlledBody('H', true)
+};
+SYM.cccs = {
+  pins: [[-44, 0], [44, 0], [-6, -38], [-6, 38]],
+  box: { x: -32, y: -24, w: 52, h: 48 },
+  body: () => controlledBody('F', true)
+};
+SYM.opamp = {
+  pins: [[-36, -14], [-36, 14], [36, 0]],
+  box: { x: -26, y: -28, w: 54, h: 56 },
+  body: () => `
+    <path class="lead" d="M-36-14h12M-36 14h12M28 0h8"/>
+    <path class="body" d="M-24-26 28 0-24 26Z"/>
+    <text x="-16" y="-9.5" text-anchor="middle" font-size="13" font-weight="600" fill="currentColor">+</text>
+    <text x="-16" y="20" text-anchor="middle" font-size="13" font-weight="600" fill="currentColor">−</text>`
+};
+
 export function pinsOfType(type) {
   return SYM[type] ? SYM[type].pins : [];
 }
-
 /* Posición de un pin en coordenadas del lienzo (aplica la rotación). */
 export function pinWorld(comp, i) {
   const p = SYM[comp.type].pins[i];

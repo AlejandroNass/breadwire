@@ -1,0 +1,10 @@
+{
+ "sonda": "t-dist-lab",
+ "fecha": "2026-11-01",
+ "claves": [
+  "digital.html|id:btnAddChip",
+  "digital.html|id:btnStep",
+  "digital.html|id:chipSel",
+  "digital.html|id:tab2d"
+ ]
+}

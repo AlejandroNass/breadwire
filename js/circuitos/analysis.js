@@ -49,6 +49,9 @@ export function impedanceOf(c, omega) {
     case 'inductor': return omega > 0 ? C(0, omega * (v || 0)) : C(0, 0);
     case 'capacitor': return omega > 0 && v > 0 ? C(0, -1 / (omega * v)) : C(Infinity, 0);
     case 'impedance': return C(Number(c.value) || 0, Number(c.reac) || 0);
+    /* Admitancia: se guarda Y en siemens y aquí se devuelve Z = 1/Y. Una
+       Y de 0 es un circuito abierto (Z infinita), no un corto. */
+    case 'admittance': return v > 0 ? C(1 / v, 0) : C(Infinity, 0);
     default: return null;
   }
 }
@@ -65,7 +68,114 @@ export function sourceValue(c, mode) {
 
 const VOLT = new Set(['vsource', 'vac']);
 const CURR = new Set(['isource', 'iac']);
-const PASSIVE = new Set(['resistor', 'inductor', 'capacitor', 'impedance']);
+const PASSIVE = new Set(['resistor', 'inductor', 'capacitor', 'impedance', 'admittance']);
+
+/* ------------------------------------------------------------
+   Fuentes controladas y amplificador operacional (V5.04)
+   ------------------------------------------------------------
+   Cuatro patas: 0 y 1 son la SALIDA (0 = «+»), 2 y 3 el CONTROL
+   (2 = «+»). El nombre y la unidad son los de la teoría:
+
+     · vcvs (E)  v₁₀ = μ · v₃₂        μ adimensional
+     · vccs (G)  i₁₀ = g · v₃₂        g en siemens (transconductancia)
+     · ccvs (H)  v₁₀ = r · i_ctrl     r en ohmios (transresistencia)
+     · cccs (F)  i₁₀ = β · i_ctrl     β adimensional
+
+   La corriente de control de H y F **no se inventa**: sus patas 2 y 3
+   son un cortocircuito de 0 V que se pone EN SERIE con la rama que se
+   quiere medir —que es como se dibuja en la teoría y como se hace en el
+   laboratorio— y la corriente que lo atraviesa es la de control. No hay
+   que elegir nada en el panel: se cablea.
+
+   El operacional es el modelo de nullor: v(+)=v(−) y la corriente de
+   salida es libre. No hay corriente de entrada, y su alimentación no se
+   modela (el mundo de la señal, no el de la fuente de alimentación).
+   ------------------------------------------------------------ */
+const CTRL4 = new Set(['vcvs', 'vccs', 'ccvs', 'cccs']);
+
+/* Los pares de nodos de un elemento controlado, ya resueltos. Devuelve
+   null si alguno de sus nodos no está vivo (la pieza queda flotante) o si
+   la salida está cortocircuitada consigo misma. */
+function nodes4(nodeOf, live, c) {
+  const n = nodeOf(c.id);
+  if (n.length !== 4) return null;
+  if (n[0] === n[1]) return null;
+  if (!live.has(n[0]) || !live.has(n[1])) return null;
+  if (!live.has(n[2]) || !live.has(n[3])) return null;
+  return { p: n[0], q: n[1], cp: n[2], cn: n[3] };
+}
+
+
+/* ------------------------------------------------------------
+   Bobinas acopladas
+   ------------------------------------------------------------
+   Dos bobinas normales (dos patas, sin piezas nuevas) se acoplan
+   poniendo en UNA de ellas:
+
+     · `couple`: el id de la otra bobina;
+     · `mutual`: M en henrios, o `k` (coeficiente de acoplamiento),
+       del que sale M = k·√(L1·L2);
+     · `dot`: en qué pata está el punto. Por omisión, la pata 0.
+
+   CONVENIO DE PUNTOS: las dos corrientes de rama entran por la pata 0.
+   Si los dos puntos están en la misma pata (las dos en 0 o las dos en
+   1), las corrientes entran las dos por el punto y M es POSITIVA. Si
+   están en patas distintas, una entra por el punto y la otra sale, y
+   M es NEGATIVA. Es el convenio de Sadiku (cap. 13) y de Hayt (cap. 13).
+
+   En la matriz, una bobina acoplada NO es una admitancia: su corriente
+   es una incógnita más, como la de una fuente de tensión, porque su
+   tensión depende de DOS corrientes:
+
+     v_a = jωL_a·i_a + jωM·i_b
+     v_b = jωM·i_a + jωL_b·i_b
+
+   En continua (ω = 0) las dos ecuaciones se quedan en v_a = 0 y
+   v_b = 0: dos cortos, que es lo que es una bobina en continua.
+   ------------------------------------------------------------ */
+
+/* Pares acoplados que de verdad se pueden resolver: las dos bobinas
+   existen, tienen dos nodos distintos y vivos, y ninguna está quitada
+   (el Thévenin de un elemento se mide sin él). */
+function coupledPairs(circuit, nodeOf, live, skip) {
+  const pairs = [];
+  const used = new Set();
+  const vale = c => {
+    if (!c || c.type !== 'inductor' || used.has(c.id) || skip(c)) return null;
+    const n = nodeOf(c.id);
+    if (n.length !== 2 || n[0] === n[1]) return null;
+    if (!live.has(n[0]) || !live.has(n[1])) return null;
+    return n;
+  };
+  for (const a of circuit.comps) {
+    if (a.type !== 'inductor' || !a.couple || used.has(a.id)) continue;
+    const b = circuit.comps.find(x => x.id === a.couple && x.type === 'inductor');
+    if (!b || b.id === a.id) continue;
+    const na = vale(a), nb = vale(b);
+    if (!na || !nb) continue;
+    used.add(a.id); used.add(b.id);
+    pairs.push({ a, b, na, nb });
+  }
+  return pairs;
+}
+
+/* M con signo del par. Se limita al máximo físico √(L1·L2): un M mayor
+   no existe, y dejarlo pasar rompería la energía del conjunto. */
+function mutualOf(p) {
+  const la = Math.max(0, Number(p.a.value) || 0);
+  const lb = Math.max(0, Number(p.b.value) || 0);
+  const tope = Math.sqrt(la * lb);
+  let m = Number(p.a.mutual);
+  if (!(m >= 0)) m = Number(p.b.mutual);
+  if (!(m >= 0)) {
+    const k = Number.isFinite(Number(p.a.k)) ? Number(p.a.k) : Number(p.b.k);
+    m = (Number.isFinite(k) ? Math.abs(k) : 0) * tope;
+  }
+  const clamped = m > tope * (1 + 1e-9);
+  const da = p.a.dot !== false;      // por omisión, el punto en la pata 0
+  const db = p.b.dot !== false;
+  return { m: Math.min(m, tope), sign: da === db ? 1 : -1, clamped };
+}
 
 /* Resolución de A·x = z con eliminación gaussiana y pivoteo parcial.
    Devuelve null si la matriz es singular. */
@@ -129,11 +239,22 @@ export function analyze(circuit, opts = {}) {
     if (!adj.has(b)) adj.set(b, []);
     adj.get(a).push(b); adj.get(b).push(a);
   };
-  const conducts = c => PASSIVE.has(c.type) || VOLT.has(c.type) || CURR.has(c.type);
+  const conducts = c => PASSIVE.has(c.type) || VOLT.has(c.type) || CURR.has(c.type) ||
+    CTRL4.has(c.type) || c.type === 'opamp';
   const skip = c => opts.exclude && c.id === opts.exclude;   // la carga que se quita (Thévenin)
   for (const c of circuit.comps) {
     const n = nodeOf(c.id);
-    if (!skip(c) && conducts(c) && n.length === 2 && n[0] !== n[1]) edge(n[0], n[1]);
+    if (skip(c) || !conducts(c)) continue;
+    if (n.length === 2) { if (n[0] !== n[1]) edge(n[0], n[1]); }
+    /* El operacional ata sus tres patas (el nullator iguala las entradas y
+       la salida cuelga de ellas). */
+    else if (c.type === 'opamp') {
+      for (let i = 1; i < n.length; i++) if (n[0] !== n[i]) edge(n[0], n[i]);
+    }
+    /* Una fuente controlada NO ata su mando a su salida: son dos puertos
+       separados. El mando tiene que llegar a la tierra por su cuenta, o la
+       pieza queda flotante y se avisa. */
+    else if (n[0] !== n[1]) edge(n[0], n[1]);
   }
   const live = new Set([0]);
   const stack = [0];
@@ -142,15 +263,46 @@ export function analyze(circuit, opts = {}) {
     for (const nb of adj.get(nd) || []) if (!live.has(nb)) { live.add(nb); stack.push(nb); }
   }
 
+  /* Los pares acoplados, antes del bucle: el bucle tiene que saber qué
+     bobinas resuelve el par y no meterlas como admitancia suelta. */
+  const pairs = coupledPairs(circuit, nodeOf, live, skip);
+  const pairedIds = new Set();
+  for (const p of pairs) {
+    pairedIds.add(p.a.id); pairedIds.add(p.b.id);
+    p.mutual = mutualOf(p);
+    if (p.mutual.clamped) warnings.push('couplingClamped:' + p.a.id);
+  }
+
   const vbranches = [];   // { c, p, n, val }
   const passives = [];    // { c, a, b, z }
   const currents = [];    // { c, p, n, val }
   const floating = [];
   let anySource = false;
 
+  /* Fuentes controladas y operacionales: se recogen aparte porque no son
+     de dos patas. `ctrl` (en H y F) es el id de la fuente de tensión que
+     mide la corriente de control. */
+  const vcvs = [], vccs = [], ccvs = [], cccs = [], opamps = [];
+  const ctrl4 = { vcvs, vccs, ccvs, cccs };
+  for (const c of circuit.comps) {
+    if (skip(c)) continue;
+    if (c.type === 'opamp') {
+      const n = nodeOf(c.id);
+      if (n.length !== 3) continue;
+      if (!n.every(nd => live.has(nd))) { floating.push(c); continue; }
+      opamps.push({ c, inp: n[0], inn: n[1], out: n[2] });
+      continue;
+    }
+    if (!CTRL4.has(c.type)) continue;
+    const q = nodes4(nodeOf, live, c);
+    if (!q) { floating.push(c); continue; }
+    ctrl4[c.type].push({ c, ...q });
+  }
+
   for (const c of circuit.comps) {
     const n = nodeOf(c.id);
     if (n.length !== 2 || skip(c)) continue;          // tierra, o la carga quitada
+    if (CTRL4.has(c.type) || c.type === 'opamp') continue;   // ya recogidos arriba
     const on = live.has(n[0]) && live.has(n[1]);
     if (n[0] === n[1]) {
       if (VOLT.has(c.type) && on && !isZero(opts.zeroSources ? ZERO : sourceValue(c, mode))) return fail('sourceShort');
@@ -167,6 +319,7 @@ export function analyze(circuit, opts = {}) {
       if (!isZero(val)) anySource = true;
       currents.push({ c, p: n[0], n: n[1], val });
     } else if (PASSIVE.has(c.type)) {
+      if (pairedIds.has(c.id)) continue;      // la resuelve su par acoplado
       const z = impedanceOf(c, omega);
       if (isZero(z)) vbranches.push({ c, p: n[0], n: n[1], val: ZERO, wire: true });   // corto (bobina en CC, Z = 0)
       else passives.push({ c, a: n[0], b: n[1], z });
@@ -180,7 +333,12 @@ export function analyze(circuit, opts = {}) {
   let nLive = 0;
   for (let i = 1; i < nets.count; i++) if (live.has(i)) rowIdx.set(i, nLive++);
   const nV = vbranches.length;
-  const N = nLive + nV;
+  const nC = pairs.length * 2;              // una incógnita de corriente por bobina acoplada
+  const nE = vcvs.length;                   // corriente de salida de cada VCVS
+  const nH = ccvs.length;                   // por CCVS: la del corto de mando y la de salida
+  const nF = cccs.length;                   // por CCCS: la del corto de mando
+  const nO = opamps.length;                 // corriente de salida de cada operacional
+  const N = nLive + nV + nC + nE + 2 * nH + nF + nO;
   if (N <= 0) return fail('nothingToSolve');
   const row = nd => (nd === 0 ? -1 : rowIdx.has(nd) ? rowIdx.get(nd) : -1);
 
@@ -212,9 +370,93 @@ export function analyze(circuit, opts = {}) {
     putZ(r, s.val);
   });
 
+  /* Bobinas acopladas: dos incógnitas de corriente por par y las dos
+     ecuaciones de acoplamiento. El término cruzado va en la fila de una
+     bobina y en la columna de la otra; los dos, con el signo del punto. */
+  const pairIndex = new Map();     // id de bobina → índice de su corriente
+  pairs.forEach((p, i) => {
+    const ra = nLive + nV + 2 * i, rb = ra + 1;
+    const za = C(0, omega * (Number(p.a.value) || 0));
+    const zb = C(0, omega * (Number(p.b.value) || 0));
+    const zm = C(0, omega * p.mutual.m * p.mutual.sign);
+    const [pa, na] = p.na, [pb, nb] = p.nb;
+    pairIndex.set(p.a.id, ra); pairIndex.set(p.b.id, rb);
+
+    put(ra, row(pa), C(1, 0)); put(ra, row(na), C(-1, 0));
+    put(ra, ra, neg(za));      put(ra, rb, neg(zm));
+
+    put(rb, row(pb), C(1, 0)); put(rb, row(nb), C(-1, 0));
+    put(rb, ra, neg(zm));      put(rb, rb, neg(zb));
+
+    put(row(pa), ra, C(1, 0)); put(row(na), ra, C(-1, 0));
+    put(row(pb), rb, C(1, 0)); put(row(nb), rb, C(-1, 0));
+  });
+
+  /* ------------------------------------------------------------
+     Fuentes controladas y operacional (V5.04)
+     ------------------------------------------------------------
+     La corriente de control de H y F es la que atraviesa un
+     cortocircuito de 0 V entre sus patas 2 y 3: se cablea en serie con
+     la rama que se quiere medir, como en el dibujo de la teoría. */
+  const baseE = nLive + nV + nC;
+  const baseH = baseE + nE;
+  const baseF = baseH + 2 * nH;
+  const baseO = baseF + nF;
+
+  /* VCVS: v(p) − v(q) = μ·(v(cp) − v(cn)), con su corriente de salida
+     como incógnita (como una fuente de tensión). */
+  vcvs.forEach((e, i) => {
+    const r = baseE + i;
+    const mu = C(Number(e.c.value) || 0, 0);
+    put(r, row(e.p), C(1, 0)); put(r, row(e.q), C(-1, 0));
+    put(r, row(e.cp), neg(mu)); put(r, row(e.cn), mu);
+    put(row(e.p), r, C(1, 0)); put(row(e.q), r, C(-1, 0));
+  });
+
+  /* VCCS: i = g·(v(cp) − v(cn)) y **entra por la pata 0**, como una fuente
+     de corriente normal de este motor (la flecha apunta a esa pata). Por
+     dentro, la corriente va de la 1 a la 0: por eso el signo. */
+  for (const e of vccs) {
+    const g = C(Number(e.c.value) || 0, 0);
+    put(row(e.p), row(e.cp), neg(g));  put(row(e.p), row(e.cn), g);
+    put(row(e.q), row(e.cp), g);       put(row(e.q), row(e.cn), neg(g));
+  }
+
+  /* CCVS: el corto de mando (v(cp) = v(cn), con su corriente como
+     incógnita) y la salida v(p) − v(q) = r·i_ctrl. */
+  ccvs.forEach((e, i) => {
+    const rc = baseH + 2 * i, ro = rc + 1;
+    const rm = C(Number(e.c.value) || 0, 0);
+    put(rc, row(e.cp), C(1, 0)); put(rc, row(e.cn), C(-1, 0));
+    put(row(e.cp), rc, C(1, 0)); put(row(e.cn), rc, C(-1, 0));
+    put(ro, row(e.p), C(1, 0)); put(ro, row(e.q), C(-1, 0));
+    put(ro, rc, neg(rm));
+    put(row(e.p), ro, C(1, 0)); put(row(e.q), ro, C(-1, 0));
+  });
+
+  /* CCCS: el mismo corto de mando, y la salida como una fuente de
+     corriente de valor β·i_ctrl que entra por la pata 0. El acoplamiento
+     es lineal, así que entra directo en la matriz: no hace falta iterar. */
+  cccs.forEach((e, i) => {
+    const rc = baseF + i;
+    const beta = C(Number(e.c.value) || 0, 0);
+    put(rc, row(e.cp), C(1, 0)); put(rc, row(e.cn), C(-1, 0));
+    put(row(e.cp), rc, C(1, 0)); put(row(e.cn), rc, C(-1, 0));
+    put(row(e.p), rc, neg(beta));
+    put(row(e.q), rc, beta);
+  });
+
+  /* Operacional ideal (nullor): v(+) = v(−) y la corriente de salida es
+     libre; sólo aparece en el nodo de salida, porque la alimentación no
+     se modela. */
+  opamps.forEach((e, i) => {
+    const r = baseO + i;
+    put(r, row(e.inp), C(1, 0)); put(r, row(e.inn), C(-1, 0));
+    put(row(e.out), r, C(1, 0));
+  });
+
   const x = solveComplex(A, z, N);
   if (!x) return fail('singular');
-
   const v = new Array(nets.count).fill(ZERO);
   for (const [nd, r] of rowIdx) v[nd] = x[r];
 
@@ -228,6 +470,15 @@ export function analyze(circuit, opts = {}) {
     const I = isFinite(e.z.re) ? div(V, e.z) : ZERO;
     record(e.c, V, I, { z: e.z });
   }
+  for (const p of pairs) {
+    const [pa, na] = p.na, [pb, nb] = p.nb;
+    record(p.a, sub(v[pa], v[na]), x[pairIndex.get(p.a.id)], {
+      z: C(0, omega * (Number(p.a.value) || 0)), coupled: true, mutual: p.mutual
+    });
+    record(p.b, sub(v[pb], v[nb]), x[pairIndex.get(p.b.id)], {
+      z: C(0, omega * (Number(p.b.value) || 0)), coupled: true, mutual: p.mutual
+    });
+  }
   vbranches.forEach((s, i) => {
     const V = sub(v[s.p], v[s.n]);
     record(s.c, V, x[nLive + i], s.wire ? { z: ZERO } : { source: true });
@@ -236,14 +487,42 @@ export function analyze(circuit, opts = {}) {
     const V = sub(v[s.p], v[s.n]);
     record(s.c, V, neg(s.val), { source: true });   // por dentro va de la pata 1 a la 0
   }
+
+  /* Los controlados: la tensión es la de su salida y la corriente, la que
+     de verdad circula por ella (la incógnita, o la que impone el mando). */
+  vcvs.forEach((e, i) => {
+    record(e.c, sub(v[e.p], v[e.q]), x[baseE + i], { source: true, controlled: 'vcvs' });
+  });
+  for (const e of vccs) {
+    const I = scale(sub(v[e.cp], v[e.cn]), -(Number(e.c.value) || 0));
+    record(e.c, sub(v[e.p], v[e.q]), I, { source: true, controlled: 'vccs' });
+  }
+  ccvs.forEach((e, i) => {
+    record(e.c, sub(v[e.p], v[e.q]), x[baseH + 2 * i + 1], {
+      source: true, controlled: 'ccvs', ctrl: x[baseH + 2 * i]
+    });
+  });
+  cccs.forEach((e, i) => {
+    const I = scale(x[baseF + i], -(Number(e.c.value) || 0));
+    record(e.c, sub(v[e.p], v[e.q]), I, {
+      source: true, controlled: 'cccs', ctrl: x[baseF + i]
+    });
+  });
+  /* El operacional no tiene una «vuelta»: su tensión es la del nodo de
+     salida respecto de la tierra, que es lo que se mide con el polímetro. */
+  opamps.forEach((e, i) => {
+    record(e.c, v[e.out] || ZERO, x[baseO + i], { source: true, controlled: 'opamp' });
+  });
   for (const c of floating) el.set(c.id, { floating: true });
 
-  /* Balance: lo que entregan las fuentes = lo que absorben los demás. */
+  /* Balance: lo que entregan las fuentes = lo que absorben los demás. Las
+     controladas son activas: entregan (o absorben) como una fuente. */
+  const ACTIVE = new Set(['vcvs', 'vccs', 'ccvs', 'cccs', 'opamp']);
   let Ssrc = ZERO, Sload = ZERO;
   for (const [id, r] of el) {
     if (r.floating) continue;
     const c = circuit.comps.find(x => x.id === id);
-    if (VOLT.has(c.type) || CURR.has(c.type)) Ssrc = add(Ssrc, neg(r.s));
+    if (VOLT.has(c.type) || CURR.has(c.type) || ACTIVE.has(c.type)) Ssrc = add(Ssrc, neg(r.s));
     else Sload = add(Sload, r.s);
   }
 

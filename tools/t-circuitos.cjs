@@ -165,6 +165,34 @@ const estado = page => page.evaluate(() => {
   await esperar(page, 400);
   await page.screenshot({ path: 'shots/circuitos-1280.png' }).catch(() => {});
 
+  /* ============ 8 ter · Los seis elementos nuevos (V5.04) ============ */
+  /* No se busca que resuelvan —eso lo prueba `tests/elements.test.js`, que
+     compara contra la cuenta hecha a mano—: se busca que **el botón de la
+     paleta arme la pieza, el lienzo la coloque y el panel la reconozca**.
+     Además de probarlo, esto es lo que deja en la evidencia del grabador
+     que estos seis botones los pulsa esta sonda, que es lo que pide el
+     inventario de controles (I-2). */
+  const nuevos = ['admittance', 'vcvs', 'vccs', 'ccvs', 'cccs', 'opamp'];
+  const caja2 = await page.locator('#svgSch').boundingBox();
+  for (let i = 0; i < nuevos.length; i++) {
+    const tipo = nuevos[i];
+    const antesN = (await estado(page)).comps;
+    await page.click(`.pal-item[data-type="${tipo}"]`);
+    if (caja2) {
+      await page.mouse.click(
+        caja2.x + 70 + (i % 3) * 130,
+        caja2.y + 90 + Math.floor(i / 3) * 150);
+    }
+    await esperar(page, 450);
+    const despuesN = (await estado(page)).comps;
+    check(`la paleta coloca «${tipo}» y el lienzo lo dibuja`, despuesN > antesN, { antesN, despuesN });
+  }
+  const nombrePanel = await page.evaluate(() => {
+    const h = document.querySelector('#panelElem .elem-head');
+    return h ? (h.textContent || '').replace(/\s+/g, ' ').trim() : '';
+  });
+  check('el panel reconoce la última pieza colocada', nombrePanel.length > 2, nombrePanel.slice(0, 60));
+
   /* ============ 9 · Consola limpia ============ */
   check('ningún paso deja un error en consola', errs.length === 0, errs.slice(0, 4));
 

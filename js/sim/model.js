@@ -43,7 +43,16 @@ export const DEVICES = {
      El Simulador no las pone en su paleta ni las resuelve. */
   vac: { pins: 2, prefix: 'V', unit: 'V', def: 120, label: 'Fuente de tensión alterna' },
   iac: { pins: 2, prefix: 'I', unit: 'A', def: 1, label: 'Fuente de corriente alterna' },
-  impedance: { pins: 2, prefix: 'Z', unit: 'Ω', def: 10, label: 'Impedancia' }
+  impedance: { pins: 2, prefix: 'Z', unit: 'Ω', def: 10, label: 'Impedancia' },
+  /* V5.04: la admitancia (Y en siemens), las cuatro fuentes controladas
+     y el operacional ideal. Las controladas tienen cuatro patas: 0 y 1 la
+     salida, 2 y 3 el mando. El operacional, tres: +, − y salida. */
+  admittance: { pins: 2, prefix: 'Y', unit: 'S', def: 0.01, label: 'Admitancia' },
+  vcvs: { pins: 4, prefix: 'E', unit: '', def: 2, label: 'Tensión controlada por tensión' },
+  vccs: { pins: 4, prefix: 'G', unit: 'S', def: 0.01, label: 'Corriente controlada por tensión' },
+  ccvs: { pins: 4, prefix: 'H', unit: 'Ω', def: 1000, label: 'Tensión controlada por corriente' },
+  cccs: { pins: 4, prefix: 'F', unit: '', def: 2, label: 'Corriente controlada por corriente' },
+  opamp: { pins: 3, prefix: 'U', unit: '', def: 0, label: 'Amplificador operacional' }
 };
 
 /* Formas de onda del generador. */

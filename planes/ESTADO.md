@@ -6,12 +6,28 @@ Fecha: **29 de octubre de 2026** · Versión **1.0.0-beta.5** · copia de trabaj
 
 > **30 oct**: el plan es ahora el **plan definitivo de verificación** (`planes/PLAN.md`, fases F0–F9, que WorkBuddy ejecuta solo). Los números de tarea antiguos que cita este documento (`PLAN 0.1`, `2.3`, `D-9`…) son del plan archivado en `docs/historia/PLAN-hasta-2026-10-30.md`; su equivalencia está en el registro del plan nuevo.
 
-> **1 nov · la puerta de V4 NO se cierra: `perf.test.js` está en rojo, y se dice por qué.** Test completo **130/131 · 5 771 ok · 1 fallo**. El que falla es el
-> traductor con **100 piezas: 2 289 y 2 310 ms** en dos pasadas más, con tope de **2 000** (las 80 van en 1 670). **No es mío**: hoy no se ha tocado
-> `translator.js` —los cambios del día son el motor del simulador y las pruebas—, y el caso de 20 piezas da **268 ms frente a la referencia de 207**, un 30 %
-> por encima, que es la máquina cargada. La guarda de la prueba salta a **1,5×** (310 ms) y este 1,29× se le escapa, así que juzga y falla. **Dos salidas y
-> ninguna es tocar el umbral para que pase**: (a) volver a medir con la máquina sola, o (b) apretar la guarda a 1,25×, que es una decisión sobre la prueba y
-> pide su propio commit con el motivo. Hasta entonces **la fase V4 no está cerrada**, aunque sus doce tareas sí.
+> **1 nov · V4 CERRADA: la puerta se midió con la máquina en reposo y bajó de 2 000 ms.** El fallo de `perf.test.js` era de la máquina cargada, no del
+> traductor: con el equipo solo, el caso de **100 piezas** pasa de **2 289–2 310 ms** a **1 361 ms** (tope 2 000) y el de **20 piezas** de **268** a **150** (tope
+> 300). El resto de la puerta, medido hoy: test completo **131/131 · 5 772 ok · 0 fallos · 364 s**, `cover-all --strict` **7/7** y salida 0, `cover-ui`
+> **1 036 elementos · 0 sin sonda**, `lint-rules` **0 hallazgos**. **No se tocó el umbral**: se volvió a medir, que era la primera de las dos salidas que
+> dejó escritas el parte de ayer.
+>
+> **1 nov · V5.04: los seis elementos que faltaban en Análisis.** `tests/elements.test.js` (nuevo, **11 comprobaciones**): **admitancia** (9 V sobre 1 mS dan
+> 9 mA; dos en serie reparten como resistencias invertidas), **VCVS** (μ = 2 sobre un divisor de 4,5 V da 9 V, y en CA multiplica el **fasor** —módulo 3·10/√2
+> y −45°—, no sólo el módulo), **VCCS** (g = 1 mS con 4,5 V de mando mete 4,5 mA en 1 kΩ), **CCVS** (r = 1 kΩ con 3 mA de mando da 3 V), **CCCS** (β = 2 con
+> 3 mA mete 6 mA) y el **operacional ideal** (seguidor que copia 2,5 V y no inversor con 1 + R2/R1 = 10). Las cuatro controladas tienen cuatro patas —0 y 1
+> la salida, 2 y 3 el mando— y en las de **corriente el mando es un corto de 0 V que se cablea en serie** con la rama medida: no hay que elegir nada en el
+> panel, se cablea, que es como se dibuja en la teoría. **Dos convenios que hubo que fijar midiendo**: la fuente de corriente controlada **entra por la pata
+> 0** como una `isource` (si no, la carga veía −4,5 V), y la tensión del operacional es la de su **nodo de salida** respecto de la tierra, no la del puerto.
+> Los seis tipos están en `DEVICES`, en `symbols.js` con su símbolo, en la paleta con su grupo «Controladas», en el panel con su unidad y **sobreviven al
+> guardado** (`sane()` los admite). `instrumentos`, `trifásica` y `cuadripolo` no entran aquí: son V5.18, V5.07 y V5.08, cada una con su suite.
+>
+> **1 nov · V5.05 cerrada: las bobinas acopladas, que estaban hechas y sin commitear.** `tests/circuitos-acoplamiento.test.js`, **16 comprobaciones**: M =
+> k·√(L1·L2) con el convenio de puntos (en serie aditiva L = L1 + L2 + 2M), el término cruzado en la matriz con una incógnita de corriente por bobina, el
+> acoplamiento que sobrevive al guardado y la pareja borrada que deja la bobina suelta sin romper el fichero. El motor (`coupledPairs`, `mutualOf`), el panel
+> (`coupleEditor`) y el saneado estaban escritos en el árbol de trabajo desde el 30–31 de octubre y **no se habían commiteado**; se han verificado y entran con
+> su fila. **Con esto V5 pasa de 3 a 5 tareas cerradas.**
+
 >
 > **1 nov · V4.01: cada botón del simulador, con la herramienta delante.** `cover-ui --strict` → **1 036 elementos** en once páginas, **0 visibles sin
 > sonda** y **0 deshabilitados sin motivo**; del simulador, **76**. Los pulsa `t-sim-buttons` (480 s, recarga por botón) más `t-sim`, `t-sim-store`, `t-scope` y

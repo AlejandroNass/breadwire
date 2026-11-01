@@ -1917,7 +1917,7 @@ no leyendo el HTML: la mitad los crea el JavaScript.
 | simulador.html | `id:btnFlow` | Corriente | sí | t-brillo |
 | simulador.html | `id:btnSim` | Simular | sí | t-555 |
 | simulador.html | `id:btnScope` | Osciloscopio | sí | t-555 |
-| simulador.html | `id:exampleSel` | LED con resistenciaDivisor de tensiónDos | sí | t-sim-buttons |
+| simulador.html | `id:exampleSel` | LED con resistenciaDivisor de tensiónDos | sí | t-sim |
 | simulador.html | `id:btnEmbed` | Insertar | sí | t-buttons |
 | simulador.html | `data:data-type=vsource` | + − Pila / fuenteTensión continua | sí | t-buttons |
 | simulador.html | `data:data-type=isource` | + − Fuente de corrienteCorriente fija | sí | t-buttons |
@@ -2065,7 +2065,7 @@ no leyendo el HTML: la mitad los crea el JavaScript.
 | digital.html | `id:btnAddSwBank3` | ×8 | no | t-buttons-digital2 |
 | digital.html | `id:btnAddLed3` | LED | no | t-both-ways |
 | digital.html | `id:sensorSel3` | Servo Sonar Potenciómetro LDR DHT11 LCD  | no | t-dht |
-| digital.html | `id:btnAddSensor3` | Añadir | no | t-buttons-digital2 |
+| digital.html | `id:btnAddSensor3` | Añadir | no | t-dht |
 | digital.html | `id:btnAddLedBank3` | ×8 | no | t-buttons-digital2 |
 | digital.html | `id:btnAddUno3` | Arduino | no | t-buttons-digital2 |
 | digital.html | `id:btnZoom3d` | Zoom | no | t-audit-features |
@@ -2192,6 +2192,12 @@ no leyendo el HTML: la mitad los crea el JavaScript.
 | circuitos.html | `data:data-type=inductor` | BobinaZ = jωL | sí | t-ui-vivo |
 | circuitos.html | `data:data-type=capacitor` | CondensadorZ = 1 / jωC | sí | t-ui-vivo |
 | circuitos.html | `data:data-type=impedance` | Z ImpedanciaZ = R + jX | sí | t-ui-vivo |
+| circuitos.html | `data:data-type=admittance` | Y AdmitanciaY en siemens: Z = 1 / Y | sí | t-circuitos |
+| circuitos.html | `data:data-type=vcvs` | E Tensión controlada por tensiónE: v = μ | sí | t-circuitos |
+| circuitos.html | `data:data-type=vccs` | G Corriente controlada por tensiónG: i = | sí | t-circuitos |
+| circuitos.html | `data:data-type=ccvs` | H Tensión controlada por corrienteH: v = | sí | t-circuitos |
+| circuitos.html | `data:data-type=cccs` | F Corriente controlada por corrienteF: i | sí | t-circuitos |
+| circuitos.html | `data:data-type=opamp` | + − Amplificador operacionalIdeal: v(+)  | sí | t-circuitos |
 | circuitos.html | `data:data-type=switch` | InterruptorDoble clic para abrir/cerrar | sí | t-ui-vivo |
 | circuitos.html | `data:data-type=ground` | TierraNodo de referencia (0 V) | sí | t-ui-vivo |
 | circuitos.html | `data:data-kind=v` | Tensiones | no | **pendiente** |
@@ -4189,6 +4195,19 @@ Cada fila es una cadena que se ve; las columnas dicen qué le falta.
 | circuitos.html | Z = 1 / jωC | sí | sí | **no** | sí |
 | circuitos.html | Impedancia | sí | sí | sí | sí |
 | circuitos.html | Z = R + jX | sí | sí | **no** | sí |
+| circuitos.html | Admitancia | sí | sí | sí | sí |
+| circuitos.html | Y en siemens: Z = 1 / Y | sí | sí | sí | sí |
+| circuitos.html | Controladas | sí | sí | sí | sí |
+| circuitos.html | Tensión controlada por tensión | sí | sí | sí | sí |
+| circuitos.html | E: v = μ · v_mando | sí | sí | sí | sí |
+| circuitos.html | Corriente controlada por tensión | sí | sí | sí | sí |
+| circuitos.html | G: i = g · v_mando | sí | sí | sí | sí |
+| circuitos.html | Tensión controlada por corriente | sí | sí | sí | sí |
+| circuitos.html | H: v = r · i_mando (mando en serie, patas 2–3) | sí | sí | sí | sí |
+| circuitos.html | Corriente controlada por corriente | sí | sí | sí | sí |
+| circuitos.html | F: i = β · i_mando (mando en serie, patas 2–3) | sí | sí | sí | sí |
+| circuitos.html | Amplificador operacional | sí | sí | sí | sí |
+| circuitos.html | Ideal: v(+) = v(−) | sí | sí | **no** | sí |
 | circuitos.html | Conexión | sí | sí | sí | sí |
 | circuitos.html | Interruptor | sí | sí | sí | sí |
 | circuitos.html | Doble clic para abrir/cerrar | sí | sí | sí | sí |

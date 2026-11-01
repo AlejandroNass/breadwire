@@ -45,7 +45,19 @@ const PALETTE = [
     { type: 'resistor', label: 'Resistencia', hint: 'Z = R' },
     { type: 'inductor', label: 'Bobina', hint: 'Z = jωL' },
     { type: 'capacitor', label: 'Condensador', hint: 'Z = 1 / jωC' },
-    { type: 'impedance', label: 'Impedancia', hint: 'Z = R + jX' }
+    { type: 'impedance', label: 'Impedancia', hint: 'Z = R + jX' },
+    { type: 'admittance', label: 'Admitancia', hint: 'Y en siemens: Z = 1 / Y' }
+  ] },
+  /* V5.04: las cuatro fuentes dependientes y el operacional. Las
+     controladas tienen cuatro patas —0 y 1 la salida, 2 y 3 el mando— y
+     en las de corriente el mando es un corto de 0 V que se cablea en
+     serie con la rama que se quiere medir. */
+  { group: 'Controladas', items: [
+    { type: 'vcvs', label: 'Tensión controlada por tensión', hint: 'E: v = μ · v_mando' },
+    { type: 'vccs', label: 'Corriente controlada por tensión', hint: 'G: i = g · v_mando' },
+    { type: 'ccvs', label: 'Tensión controlada por corriente', hint: 'H: v = r · i_mando (mando en serie, patas 2–3)' },
+    { type: 'cccs', label: 'Corriente controlada por corriente', hint: 'F: i = β · i_mando (mando en serie, patas 2–3)' },
+    { type: 'opamp', label: 'Amplificador operacional', hint: 'Ideal: v(+) = v(−)' }
   ] },
   { group: 'Conexión', items: [
     { type: 'switch', label: 'Interruptor', hint: 'Doble clic para abrir/cerrar' },
@@ -162,6 +174,7 @@ function updateStatus() {
     ? t('Resuelto en CC · {k} nodos', { k: a.nets.count })
     : t('Resuelto en CA a {f} · ω = {w} rad/s · {k} nodos', { f: si(S.freq, 'Hz'), w: num(a.omega, 4), k: a.nets.count });
   if (a.warnings.includes('autoGround')) { el.classList.add('warn'); txt += ' · ' + t('sin tierra: se tomó el nodo con más conexiones'); }
+  if (a.warnings.some(w => String(w).startsWith('couplingClamped'))) { el.classList.add('warn'); txt += ' · ' + t('el acoplamiento no puede pasar de k = 1: se ha limitado'); }
   if (a.warnings.includes('floating')) { el.classList.add('warn'); txt += ' · ' + t('hay piezas sin conectar'); }
   el.textContent = txt;
 }
@@ -188,6 +201,59 @@ function renderPanel() {
   renderThevenin();
 }
 
+/* ------------------------------------------------------------
+   Acoplamiento magnético
+   ------------------------------------------------------------
+   Dos bobinas normales se acoplan desde el panel de una de ellas: no
+   hay pieza nueva ni patas nuevas. Se guarda en UNA sola de las dos
+   (`couple` = id de la otra) para que el par no se duplique:
+
+     · `couple`: con quién está acoplada;
+     · `k`: coeficiente de acoplamiento, de 0 a 1 → M = k·√(L1·L2);
+     · `dot`: el punto está en la pata 0 (por omisión). Marcado, en la
+       pata 1. Los dos puntos en la misma pata suman; en patas
+       distintas, restan.
+
+   El motor lo resuelve en `analysis.js` (`coupledPairs` y `mutualOf`).
+   ------------------------------------------------------------ */
+function coupleEditor(c) {
+  const otras = S.circuit.comps.filter(x => x.type === 'inductor' && x.id !== c.id);
+  if (!otras.length) return `<p class="sim-hint">${t('Pon otra bobina en la hoja para poder acoplarlas.')}</p>`;
+  const cur = c.couple && otras.some(x => x.id === c.couple) ? c.couple : '';
+  const lista = [`<option value="">${t('Sin acoplar')}</option>`]
+    .concat(otras.map(x => `<option value="${esc(x.id)}"${x.id === cur ? ' selected' : ''}>${esc(x.ref)}</option>`));
+  let html = `<label class="fld"><span>${t('Acoplada con')}</span>
+      <select data-field="couple">${lista.join('')}</select></label>`;
+  if (cur) {
+    const otra = otras.find(x => x.id === cur);
+    const la = Math.max(0, Number(c.value) || 0);
+    const lb = Math.max(0, Number(otra.value) || 0);
+    const k = Number.isFinite(Number(c.k)) ? Number(c.k) : 0;
+    const m = Math.min(Math.abs(k), 1) * Math.sqrt(la * lb);
+    html += `<label class="fld"><span>${t('Acoplamiento k (0 a 1)')}</span>
+        <input type="number" step="any" min="0" max="1" data-field="k" data-scale="1"
+          value="${Number(k.toPrecision(6))}"></label>
+      <label class="fld fld-row"><span>${t('Punto en la pata 1')}</span><input type="checkbox" data-field="dot"${c.dot === false ? ' checked' : ''}></label>
+      <p class="sim-hint" id="coupleHint">M = ${si(m, 'H')} · ${t('los dos puntos en la misma pata suman; en patas distintas restan')}</p>`;
+  }
+  return html;
+}
+
+/* El rótulo de M se refresca sin rehacer el panel: reconstruirlo en cada
+   tecla mataría el foco del campo que se está escribiendo. */
+function refreshCoupleHint() {
+  const c = selComp();
+  const box = $('#coupleHint');
+  if (!c || !box || !c.couple) return;
+  const otra = S.circuit.comps.find(x => x.id === c.couple);
+  if (!otra) return;
+  const la = Math.max(0, Number(c.value) || 0);
+  const lb = Math.max(0, Number(otra.value) || 0);
+  const k = Math.min(Math.abs(Number(c.k) || 0), 1);
+  box.textContent = 'M = ' + si(k * Math.sqrt(la * lb), 'H') + ' · ' +
+    t('los dos puntos en la misma pata suman; en patas distintas restan');
+}
+
 function elemEditor(c) {
   if (!c) return `<p class="sim-hint">${t('Selecciona una pieza para ver su tensión, su corriente, su impedancia y su potencia.')}</p>`;
   const field = (label, f, val, opt = {}) => `<label class="fld"><span>${label}</span>
@@ -196,7 +262,7 @@ function elemEditor(c) {
   let f = '';
   switch (c.type) {
     case 'resistor': f = field(t('Resistencia (Ω)'), 'value', c.value); break;
-    case 'inductor': f = field(t('Inductancia (mH)'), 'value', c.value, { scale: 1e-3 }); break;
+    case 'inductor': f = field(t('Inductancia (mH)'), 'value', c.value, { scale: 1e-3 }) + coupleEditor(c); break;
     case 'capacitor': f = field(t('Capacidad (µF)'), 'value', c.value, { scale: 1e-6 }); break;
     case 'impedance': f = field(t('Resistencia R (Ω)'), 'value', c.value) + field(t('Reactancia X (Ω)'), 'reac', c.reac, { signed: true }); break;
     case 'vsource': f = field(t('Tensión (V)'), 'value', c.value, { signed: true }); break;
@@ -204,9 +270,22 @@ function elemEditor(c) {
     case 'vac': f = field(S.peak ? t('Magnitud (V de pico)') : t('Magnitud (V eficaces)'), 'value', c.value) + field(t('Fase (°)'), 'phase', c.phase, { signed: true }); break;
     case 'iac': f = field(S.peak ? t('Magnitud (A de pico)') : t('Magnitud (A eficaces)'), 'value', c.value) + field(t('Fase (°)'), 'phase', c.phase, { signed: true }); break;
     case 'switch': f = `<label class="fld fld-row"><span>${t('Cerrado')}</span><input type="checkbox" data-field="closed"${c.closed ? ' checked' : ''}></label>`; break;
+    /* V5.04. La admitancia va en milisiemens para que se pueda escribir
+       «1» en vez de «0,001»; los factores de las controladas, en su
+       unidad (μ y β no tienen, g en mS, r en Ω). */
+    case 'admittance': f = field(t('Admitancia (mS)'), 'value', c.value, { scale: 1e-3 }); break;
+    case 'vcvs': f = field(t('Ganancia μ (V/V)'), 'value', c.value, { signed: true }); break;
+    case 'vccs': f = field(t('Transconductancia g (mS)'), 'value', c.value, { scale: 1e-3, signed: true }); break;
+    case 'ccvs': f = field(t('Transresistencia r (Ω)'), 'value', c.value, { signed: true }); break;
+    case 'cccs': f = field(t('Ganancia β (A/A)'), 'value', c.value, { signed: true }); break;
+    case 'opamp': f = `<p class="sim-hint">${t('Operacional ideal: la salida hace lo que haga falta para que v(+) = v(−). Necesita realimentación para tener una tensión definida.')}</p>`; break;
     default: f = `<p class="sim-hint">${t('La tierra es el nodo de referencia: 0 V.')}</p>`;
   }
-  const canThev = c.type !== 'ground' && c.type !== 'switch';
+  /* Thévenin «visto desde aquí» quita la pieza y mide entre sus dos patas:
+     en una controlada eso cambia el circuito de sitio (el mando deja de
+     existir), así que no se ofrece. */
+  const SIN_THEV = new Set(['ground', 'switch', 'vcvs', 'vccs', 'ccvs', 'cccs', 'opamp']);
+  const canThev = !SIN_THEV.has(c.type);
   return `<div class="elem-head"><b>${esc(c.ref)}</b><span>${t(DEVICES[c.type].label)}</span></div>
     <div class="elem-fields">${f}</div>
     <div class="ca-read" id="elemRead"></div>
@@ -220,12 +299,19 @@ function wireEditor(host) {
       if (!c) return;
       const f = input.dataset.field;
       if (f === 'closed') c.closed = input.checked;
-      else {
+      else if (f === 'dot') c.dot = !input.checked;      // «punto en la pata 1» quita el de la pata 0
+      else if (f === 'couple') {
+        c.couple = input.value || null;
+        const host2 = $('#panelElem');
+        if (host2) host2.dataset.key = '';               // el panel cambia de campos
+      } else {
         const v = parseFloat(input.value);
         if (!isFinite(v)) return;
         c[f] = v * (Number(input.dataset.scale) || 1);
       }
       simulate();
+      if (f === 'couple') renderPanel();
+      else if (f === 'k' || f === 'value' || f === 'dot') refreshCoupleHint();
     };
     input.addEventListener('input', handler);
     input.addEventListener('change', handler);

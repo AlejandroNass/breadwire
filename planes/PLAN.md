@@ -11,6 +11,12 @@ está aquí, en su fase (la equivalencia está en el registro, al final). Lo que
 mide va a `planes/ESTADO.md`; lo que se hace, al registro de este fichero y a
 `CHANGELOG.md`.
 
+**Cómo se cierra.** La verificación —los siete inventarios, la cobertura línea a
+línea, las puertas y la definición de terminado— está en
+**`planes/PLAN-VERIFICACION.md`**. Ninguna fase de este plan se da por cerrada
+hasta que esa puerta esté en verde: lo construido sin prueba no cuenta como
+hecho.
+
 ### El objetivo
 
 Llevar breadwire al nivel de los programas de electrónica serios —KiCad,
@@ -1285,8 +1291,28 @@ Es lo que demuestra que el entorno sigue «la lógica real».
 Cada módulo puro, con su suite. `circuitos.test.js` (15) se conserva y crece.
 Revisión con el Anexo I y cobertura ≥ 95 % en los módulos puros.
 
+### F5.7 · La cobertura de la teoría: `planes/ANALISIS-TEMARIO.md`
+
+Esta fase dice **cómo** se construye el entorno; el temario dice **qué temas**
+tiene que tocar, uno a uno, para que «todo lo de Circuitos 2» signifique algo.
+Son 168 temas en 14 bloques —138 de teoría y 30 de método— sacados de los libros
+de §1.1: cada uno con lo que el alumno tiene que poder hacer, cómo se resuelve
+(pieza, *stamp*, análisis o vista), qué prueba lo demuestra y en qué libro se
+estudia.
+
+No cambia nada de F5.1–F5.6: añade la capa que faltaba. Los bloques 8
+(acoplamiento magnético), 9 (trifásica) y 10 (cuadripolos) son hoy **nada** en
+el código, y son justo lo que separa un simulador de continua de un curso de
+alterna.
+
+`node tools/temario-check.cjs` comprueba que el temario no se queda viejo:
+numeración sin saltos, cinco columnas por tema, huecos declarados en cada bloque,
+totales que cuadran y **todo tema marcado «Nuevo» recogido en el §3**, que es la
+lista de lo que hay que añadir a esta fase. Sin ese comando en verde, la fase 5
+no está cerrada.
+
 **Puerta de la fase 5**: §0.4, más `circuitos-libro` 60/60, los presupuestos de
-F5.2d y las sondas de F5.4. Publica.
+F5.2d, las sondas de F5.4 y `temario-check` en verde. Publica.
 
 ---
 

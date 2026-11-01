@@ -5847,7 +5847,7 @@
       "tipo": "control",
       "etiqueta": "select",
       "texto": "LED con resistenciaDivisor de tensiónDos",
-      "sonda": "t-sim-buttons",
+      "sonda": "t-sim",
       "espera": "",
       "estado": "cubierto"
     },
@@ -5866,7 +5866,7 @@
       "clave": "data:data-type=vsource",
       "tipo": "control",
       "etiqueta": "button",
-      "texto": "Pila / fuenteTensión continua",
+      "texto": "+ − Pila / fuenteTensión continua",
       "sonda": "t-buttons",
       "espera": "",
       "estado": "cubierto"
@@ -5876,7 +5876,7 @@
       "clave": "data:data-type=isource",
       "tipo": "control",
       "etiqueta": "button",
-      "texto": "Fuente de corrienteCorriente fija",
+      "texto": "+ − Fuente de corrienteCorriente fija",
       "sonda": "t-buttons",
       "espera": "",
       "estado": "cubierto"
@@ -7327,7 +7327,7 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Añadir",
-      "sonda": "t-buttons-digital2",
+      "sonda": "t-dht",
       "espera": "",
       "estado": "cubierto"
     },
@@ -8536,7 +8536,7 @@
       "clave": "data:data-type=vsource",
       "tipo": "control",
       "etiqueta": "button",
-      "texto": "Fuente de tensión CCTensión fija",
+      "texto": "+ − Fuente de tensión CCTensión fija",
       "sonda": "t-ui-vivo",
       "espera": "",
       "estado": "cubierto"
@@ -8546,7 +8546,7 @@
       "clave": "data:data-type=isource",
       "tipo": "control",
       "etiqueta": "button",
-      "texto": "Fuente de corriente CCCorriente fija",
+      "texto": "+ − Fuente de corriente CCCorriente fija",
       "sonda": "t-ui-vivo",
       "espera": "",
       "estado": "cubierto"
@@ -8588,6 +8588,66 @@
       "etiqueta": "button",
       "texto": "Z ImpedanciaZ = R + jX",
       "sonda": "t-ui-vivo",
+      "espera": "",
+      "estado": "cubierto"
+    },
+    {
+      "pagina": "circuitos.html",
+      "clave": "data:data-type=admittance",
+      "tipo": "control",
+      "etiqueta": "button",
+      "texto": "Y AdmitanciaY en siemens: Z = 1 / Y",
+      "sonda": "t-circuitos",
+      "espera": "",
+      "estado": "cubierto"
+    },
+    {
+      "pagina": "circuitos.html",
+      "clave": "data:data-type=vcvs",
+      "tipo": "control",
+      "etiqueta": "button",
+      "texto": "E Tensión controlada por tensiónE: v = μ",
+      "sonda": "t-circuitos",
+      "espera": "",
+      "estado": "cubierto"
+    },
+    {
+      "pagina": "circuitos.html",
+      "clave": "data:data-type=vccs",
+      "tipo": "control",
+      "etiqueta": "button",
+      "texto": "G Corriente controlada por tensiónG: i =",
+      "sonda": "t-circuitos",
+      "espera": "",
+      "estado": "cubierto"
+    },
+    {
+      "pagina": "circuitos.html",
+      "clave": "data:data-type=ccvs",
+      "tipo": "control",
+      "etiqueta": "button",
+      "texto": "H Tensión controlada por corrienteH: v =",
+      "sonda": "t-circuitos",
+      "espera": "",
+      "estado": "cubierto"
+    },
+    {
+      "pagina": "circuitos.html",
+      "clave": "data:data-type=cccs",
+      "tipo": "control",
+      "etiqueta": "button",
+      "texto": "F Corriente controlada por corrienteF: i",
+      "sonda": "t-circuitos",
+      "espera": "",
+      "estado": "cubierto"
+    },
+    {
+      "pagina": "circuitos.html",
+      "clave": "data:data-type=opamp",
+      "tipo": "control",
+      "etiqueta": "button",
+      "texto": "+ − Amplificador operacionalIdeal: v(+) ",
+      "sonda": "t-circuitos",
       "espera": "",
       "estado": "cubierto"
     },
