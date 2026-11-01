@@ -6,6 +6,10 @@ Fecha: **29 de octubre de 2026** · Versión **1.0.0-beta.5** · copia de trabaj
 
 > **30 oct**: el plan es ahora el **plan definitivo de verificación** (`planes/PLAN.md`, fases F0–F9, que WorkBuddy ejecuta solo). Los números de tarea antiguos que cita este documento (`PLAN 0.1`, `2.3`, `D-9`…) son del plan archivado en `docs/historia/PLAN-hasta-2026-10-30.md`; su equivalencia está en el registro del plan nuevo.
 
+> **1 nov · V4.01: cada botón del simulador, con la herramienta delante.** `cover-ui --strict` → **1 036 elementos** en once páginas, **0 visibles sin
+> sonda** y **0 deshabilitados sin motivo**; del simulador, **76**. Los pulsa `t-sim-buttons` (480 s, recarga por botón) más `t-sim`, `t-sim-store`, `t-scope` y
+> `t-analog`. El manifiesto sale de la **evidencia** del grabador, no de escribirlo a mano. **Con esto V4 queda cerrada por tareas**: falta su puerta.
+>
 > **1 nov · V4.12: las cuatro vistas, con diez circuitos y a 375.** `tools/t-sim.cjs` (nuevo, 400 s en la tabla), **9 comprobaciones**. Los ocho ejemplos que
 > carga la app más dos montados con la paleta: en cada uno el 2D dibuja **las mismas** piezas que el esquemático, el 3D tiene lienzo y la traza su pantalla; las
 > tres pestañas cambian de vista y no hay un error de consola. A 375 también. **Dos tropiezos, los dos míos**: sembrar el `localStorage` a mano no llega a la
