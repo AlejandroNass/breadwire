@@ -834,7 +834,7 @@ trifásica ni de cuadripolos.
 
 | # | Tarea | Cómo | Hecho cuando | Prueba |
 | --- | --- | --- | --- | --- |
-| **V5.01** | **El motor MNA complejo** | Una incógnita por nodo y una por fuente de tensión; LU con pivoteo; residuo < 1e-10 | Cada ejemplo con su residuo | `mna.test.js` |
+| **V5.01** | ~~El motor MNA complejo~~ | **Hecho el 1 nov**: `tests/mna.test.js`, **3 comprobaciones**. **Una incógnita por nodo y una por fuente de tensión**: se cuentan en los **8 ejemplos** —`(nodos vivos − tierra) + fuentes + diodos`— y cuadran los ocho. **LU con pivoteo**: `gauss()` resuelve un 3×3 con un **cero en la diagonal** (sin cambio de filas dividiría entre cero) y el residuo queda por debajo de 1e-12; probado al revés, quitando el pivoteo, la prueba se cae. **Residuo < 1e-10**: en cada ejemplo se mide la **ley de corrientes de Kirchhoff nodo a nodo** con las corrientes que el motor ya devuelve —`A·x − b` en las filas de nodo *es* esa suma—, y sale **4,5e-17 … 5,0e-12** (el peor, el RC cargándose). **No se tocó `solver.js`**: la prueba usa lo que ya devuelve (`v`, `el`, `unknowns`, `liveCount`) y `gauss`, que ya estaba exportada | Cada ejemplo con su residuo | `mna.test.js` |
 | **V5.02** | Dispersa | CSR por encima de 40 incógnitas; reutilizar la factorización en los barridos | 200 nodos < 50 ms | `perf` |
 | **V5.03** | Circuitos imposibles | Nodo flotante, lazo de V, corte de I, matriz singular: mensaje y piezas señaladas | 4 casos | `mna.test.js` |
 | **V5.04** | **Los elementos que faltan** | Y, VCVS, VCCS, CCVS, CCCS, operacional ideal, interruptor, instrumentos, trifásica, cuadripolo | Cada uno con símbolo, patas, unidades, stamp y prueba | `elements.test.js` |

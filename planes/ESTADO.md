@@ -6,6 +6,14 @@ Fecha: **29 de octubre de 2026** · Versión **1.0.0-beta.5** · copia de trabaj
 
 > **30 oct**: el plan es ahora el **plan definitivo de verificación** (`planes/PLAN.md`, fases F0–F9, que WorkBuddy ejecuta solo). Los números de tarea antiguos que cita este documento (`PLAN 0.1`, `2.3`, `D-9`…) son del plan archivado en `docs/historia/PLAN-hasta-2026-10-30.md`; su equivalencia está en el registro del plan nuevo.
 
+> **1 nov · V5.01: el motor MNA, con su residuo medido.** `tests/mna.test.js`, **3 comprobaciones**. **Una incógnita por nodo y
+> una por fuente de tensión** en los **8 ejemplos** —`(nodos vivos − tierra) + fuentes + diodos`— y cuadran los ocho. **LU con
+> pivoteo**: `gauss()` resuelve un 3×3 con un **cero en la diagonal** y el residuo queda por debajo de 1e-12; quitando el
+> pivoteo, la prueba se cae. **Residuo < 1e-10**: KCL nodo a nodo con las corrientes que el motor ya devuelve —`A·x − b` en las
+> filas de nodo *es* esa suma—, de **4,5e-17** a **5,0e-12**. **Sin tocar `solver.js`**: se usa lo que ya devuelve. La suite
+> sube a **122 · 2 418 ok**. Y una trampa de signos: la corriente de la fuente **ya viene con signo** (de la pata 0 a la 1);
+> invertirla «porque es una fuente» la cuenta dos veces y el residuo sale justo el doble.
+>
 > **1 nov · la puerta de V3, medida entera.** Test completo **127/127 · 5 748 ok · 882 s**; `cover-all --strict` **7/7** y
 > salida 0; paquete construido con el ofuscador (**1 380 KB → 2 029 KB** minificados, 204 módulos, ninguno falta) y sus cuatro
 > sondas contra `dist/` **4/4 · 47 ok**. De las 110 sondas, 102 en la tanda y 8 una a una: todas verdes. **Dos que fallaban**:

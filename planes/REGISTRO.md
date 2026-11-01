@@ -624,6 +624,7 @@ Generado el 2026-10-31.
 | `tests/share-url.test.js` | código | pendiente |  |  |
 | `tests/shopping.test.js` | código | pendiente |  |  |
 | `tests/sim-store.test.js` | código | pendiente |  |  |
+| `tests/mna.test.js` | código | hecho | `mna.test.js` | V5.01 · pivoteo y residuo por KCL en los 8 ejemplos (≤ 5,0e-12) |
 | `tests/sim-wires.test.js` | código | pendiente |  |  |
 | `tests/sim.test.js` | código | pendiente |  |  |
 | `tests/sonar.test.js` | código | pendiente |  |  |
