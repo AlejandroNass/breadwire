@@ -598,7 +598,7 @@ corrige el documento. `tests/estado.test.js` vigila que cada prueba citada en
 | Qué | Cuánto | Cómo se mide |
 | --- | --- | --- |
 | Páginas | **12** | `ls *.html` |
-| Suites | **127** · batería completa **127/127 · 5 748 ok · 0 fallos · 882 s** · `--fast` **121/121 · 2 415 ok · 101 s** (1 nov) | `node tools/test.js [--fast]` |
+| Suites | **128** · batería completa **128/128 · 5 753 ok · 0 fallos · 833 s** · `--fast` **122/122 · 2 420 ok · 99 s** (1 nov, después de V5.01–V5.03) | `node tools/test.js [--fast]` |
 | Sondas de navegador | **110 activas**, todas en verde: 102 en la tanda y las 8 restantes una a una (`t-mobile` 16 ok, `t-visual` 18 ok, `t-i18n-scan` 0). Contra `dist/` minificado como en Vercel: **4/4 · 47 ok** | `node tools/run-probes.cjs [--dist dist]` |
 | Integrados del entorno digital | **119** con símbolo propio y **función probada 119 de 119**, con su tabla en `planes/integrados.md`; **90 con el patillaje `sin verificar`** con motivo | `LAB_CHIPS` · `cover-chips` |
 | Piezas de Arduino con modelo | **7 de 7**: servo SG90, HC-SR04, potenciómetro, LDR, DHT11, LCD 16×2 I²C y tira WS2812 | §1.1 |
