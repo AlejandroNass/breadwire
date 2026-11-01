@@ -14,7 +14,7 @@ Generado el 2026-10-31.
 | I-2 Controles | 314 | `cover-ui` (hoy: sólo HTML) |
 | I-3 Piezas | 129 | `cover-parts` |
 | I-4 Plantillas | 4 | `cover-report` |
-| I-5 Suites | 124 | `cover-report` |
+| I-5 Suites | 125 | `cover-report` |
 | I-6 Sondas | 110 | `cover-report` |
 | I-7 Cadenas | — | `cover-strings` (sin escribir) |
 
@@ -628,6 +628,7 @@ Generado el 2026-10-31.
 | `tests/table-to-board.test.js` | código | pendiente |  |  |
 | `tests/templates.test.js` | código | pendiente |  |  |
 | `tests/timing.test.js` | código | hecho | `timing.test.js` | V3.12 · diez ondas contra la teoría, y la ventana mide lo que hay |
+| `tests/truth-blocks.test.js` | código | hecho | `truth-blocks.test.js` | V3.01 (función) · nueve bloques combinacionales con su tabla entera |
 | `tests/truth-table.test.js` | código | pendiente |  |  |
 | `tests/thumb.test.js` | código | pendiente |  |  |
 | `tests/transient.test.js` | código | pendiente |  |  |
@@ -963,6 +964,7 @@ Generado el 2026-10-31.
 | `tests/table-to-board.test.js` | pendiente |  |  |
 | `tests/templates.test.js` | pendiente |  |  |
 | `tests/timing.test.js` | hecho | `timing.test.js` | V3.12 · diez ondas contra la teoría |
+| `tests/truth-blocks.test.js` | hecho | `truth-blocks.test.js` | V3.01 (función) · nueve bloques con su tabla |
 | `tests/truth-table.test.js` | pendiente |  |  |
 | `tests/thumb.test.js` | pendiente |  |  |
 | `tests/transient.test.js` | pendiente |  |  |
@@ -1111,7 +1113,7 @@ no declara un «esperado» (V6.03).
 | `mayoria-3.breadwire.json` | Detector de mayoría de 3 | tabla | 0 | 0 | abre |
 | `bcd-7seg.breadwire.json` | BCD a 7 segmentos | tabla | 0 | 0 | abre |
 | `index.html?ejemplo=led&ir=3d` | LED con resistencia | tabla | 1 | 0 | abre |
-| `index.html?ejemplo=divisor&ir=2d` | Divisor de tensión | tabla | 3 | 1 | **falla**: Transition was aborted because of invalid state. ViewTransition opt-in disabled |
+| `index.html?ejemplo=divisor&ir=2d` | Divisor de tensión | tabla | 3 | 0 | abre |
 | `simulador.html?ejemplo=led` | Corriente en un LED | tabla | 5 | 0 | abre |
 | `simulador.html?ejemplo=divider` | Divisor de tensión con el polímetro | tabla | 5 | 0 | abre |
 | `simulador.html?ejemplo=parallel` | Dos LED en paralelo | tabla | 6 | 0 | abre |
