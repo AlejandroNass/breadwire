@@ -1284,13 +1284,18 @@ Está en **`planes/PLAN.md`**. Ya no hay orden recomendado en dos sitios.
    **8** declaradas sin cuerpo; **7 estimadas** y **1 duda**, contadas y
    escritas. `datasheet.test.js` **46**; batería completa **149/149 · 5 999 ok ·
    0 fallos · 316 s**; `cover-files` **1 053 ficheros, 1 053 en el registro**;
-   inventario I-3 con **152** piezas con las filas 2D y 3D puestas. **Sin
-   verificar**: que el dibujo mida lo que dice la ficha — eso son V8.02 (2D) y
-   V8.03 (3D), que aún no existen.
-3. **Qué lo demuestra.** `node tests/datasheet.test.js` (**46 ok**), con seis
+   inventario I-3 con **152** piezas con las filas 2D y 3D puestas; `cover-all
+   --strict` **7/7, salida 0**; `lint-rules` **0**. **Sin verificar**: que el
+   dibujo mida lo que dice la ficha — eso son V8.02 (2D) y V8.03 (3D), que aún
+   no existen. **Las 113 sondas no se volvieron a correr y es a propósito**: la
+   tarea no tocó ni una línea de `js/`, `css/` ni de las páginas —sólo fichas,
+   pruebas y documentación—, y `cover-all` ya abre las 12 páginas en Chrome y
+   comprueba los 1 152 controles; la puerta de la fase 8 las pedirá enteras.
+3. **Qué lo demuestra.** `node tests/datasheet.test.js` (**46 ok**), con siete
    roturas provocadas una a una (sin bloque, paso de 3 mm, LED sin marca, caja
-   sin esquina, DIP sin filas, color `beige`): cada una da su mensaje y ninguna
-   pasa. `node tools/cover-files.cjs` y `node tools/cover-parts.cjs`.
+   sin esquina, DIP sin filas, color `beige`, ficha sin hoja y sin motivo): cada
+   una da su mensaje y ninguna pasa. `node tools/cover-files.cjs` y
+   `node tools/cover-parts.cjs`.
 4. **Qué se aprendió que no estaba escrito.** Dos, al Anexo H: **el universo de
    piezas no es el que dice el plan** (162 en `cover-parts`, 172 reales, porque
    las 16 fichas de pieza concreta del catálogo no se llaman como su tipo), y
@@ -1302,14 +1307,22 @@ Está en **`planes/PLAN.md`**. Ya no hay orden recomendado en dos sitios.
    símbolo IEEE 315» y `ground` no tiene símbolo en `symbols-ieee.js`; se
    corrigió el texto, no la prueba—.
 5. **La siguiente tarea exacta.** **V8.02**: `tests/model-2d.test.js` y la
-   herramienta `tools/t-model-dims.cjs` de F2.2 —colocar cada pieza sola en una
-   placa (`window.__bw.proto.placeAlone`), medir en pasos la silueta y cada pata
-   del 2D, y compararlas con el `mecanica` que ya está escrito: cuerpo a ±0,2 mm,
-   paso exacto a ±0,05, punta de pata en el centro de su hueco a ±0,1—. La
-   escala está en `js/digital/board.js`: `BOARD.pitch = 15` unidades de dibujo
-   por **2,54 mm** (1 unidad = 0,16933 mm), y el cuerpo del integrado del 3D se
-   dibuja con `H = 16` unidades = **2,71 mm**, cuando la ficha dice 3,3: esa
-   primera medida ya se sabe que va a salir en rojo, y es lo que toca.
+   herramienta `tools/t-model-dims.cjs` de F2.2 —medir en pasos la silueta y
+   cada pata del 2D y compararlas con el `mecanica` que ya está escrito: cuerpo
+   a ±0,2 mm, paso exacto a ±0,05, punta de pata en el centro de su hueco a
+   ±0,1—. **Ojo, que F2.2 pide un gancho que no existe**: `window.__bw.proto.
+   placeAlone(tipo, valor)` es de F0.9 y **no está en el árbol** (comprobado:
+   ni `placeAlone` ni `__bw.proto` aparecen en ningún fichero). Lo que **sí**
+   hay: `window.__bw2d`, `window.__bw3d` y `window.__bwsch` —este último con
+   `box(id)` y `pin(id, i)`, que devuelven la caja lógica y el punto de una pata
+   ya girados—, y el 2D es SVG con `data-chip` y `data-pin`, así que un
+   `getBBox()` da la medida. La escala: `BOARD.pitch = 15` unidades de dibujo
+   por **2,54 mm** (1 unidad = 0,16933 mm), en `js/digital/board.js`. **La
+   primera medida ya se sabe que va a salir en rojo**: el cuerpo del integrado
+   del 3D se dibuja con `H = 16` unidades = **2,71 mm** cuando la ficha dice
+   3,3, y de largo mide `(patas/2 − 1) × 15 + 10,8` = **17,07 mm** contra los
+   **19,3** de la ficha. Eso es lo que toca arreglar, y es lo que la fase 8
+   existe para encontrar.
 
 ---
 
