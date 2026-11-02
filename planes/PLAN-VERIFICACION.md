@@ -986,17 +986,17 @@ componente de verdad, o un parecido?
 | **V8.11** | El 2D del Traductor y el del Simulador son el mismo | **8 de 8 símbolos unificados**: `js/parts/symbols-ieee.js` es el módulo único y **el editor y el simulador lo usan** —no tienen copia— para resistencia, condensador, bobina, diodo, fuente de tensión, fuente de corriente, **LED e interruptor**; `symbology.test.js` (**32**) comprueba que cada uno dibuja el rasgo de la norma (zigzag IEEE 315, dos placas, arcos, triángulo y barra, círculo con + y −, círculo con flecha, triángulo con barra y **dos flechas de luz**, dos bornes con palanca). **Lo que faltaba y cómo se cerró**: el LED y el interruptor son **dependientes del estado**, y el módulo era estático. Ahora el módulo acepta estado: `simbolo(tipo, estado)` devuelve las dos formas del interruptor (`interruptor(cerrado)`), y la tabla guarda la abierta, que es la que dibuja el editor al colocar la pieza. El LED no necesitaba estado en la **forma** —solo el halo, que es del simulador y depende del color y la corriente—, así que su forma es una cadena fija con sus dos flechas. Y la flecha de luz (`lightArrow`) se mudó también al módulo: el editor la usaba tres veces y el LED la necesitaba dentro de la forma canónica. Comprobado a ojo en el Simulador: D1 con sus dos flechas, D2 sin ellas, S1 abierto y S2 cerrado, y los cuatro en la misma escala | 8 símbolos | `symbology.test.js` (32) |
 | **V8.12** | La pieza girada | **Cerrada en los tres sitios**: modelo y placa con `rotate.test.js` (**16**) —girar 90° cambia ancho por alto y conserva el centro, cuatro giros vuelven al punto de partida, espejar dos veces deshace el espejo, y el mismo circuito girado da la misma tabla en las 119 piezas—; el giro de 180° en la placa lo mide además `t-model-dims` (uno de cada cinco integrados se monta girado y la marca y la pata 1 se van al otro extremo); y **los 34 tipos del editor** los mide `tools/t-editor-rotate.cjs` en el DOM, que es donde ocurre el giro: monta **136 piezas** (34 × 4 giros) en una sola carga y exige que 90° cambie ancho por alto, que 180° y 270° cuadren con 0° y 90°, y que la caja **gire con la pieza alrededor de su ancla** sin irse —el vector del ancla al centro, rotado, tiene que dar el mismo—. 34/34, cero errores de consola. Visto en rojo: con `rotate(rot * 45)` en `rendering.js`, los 34 fallan con su medida al lado | 4 giros × 34 | `rotate.test.js` (16) · `t-editor-rotate.cjs` (34) |
 | **V8.13** | Las piezas del traductor miden lo que dice su ficha | **23 de 28 cerradas el 3 nov, y la medida de partida estaba mal**. Lo primero que apareció: `t-model-dims-piezas.cjs` medía el montaje del Traductor con el paso del **tablero digital** (15 unidades) cuando esa vista va a **26** (`js/protoboard/config.js`, `P`); el desvío real era casi el doble del apuntado —la resistencia, **2,93 mm** donde la ficha dice 6,30, no 5,08—. Ahora el paso **se mide en la página** (la distancia entre los agujeros `1a` y `2a`) y no se escribe en la sonda. La causa del desvío era una sola en las 28: el cuerpo se dibujaba con números a mano (`bodyW = 30`, `r = 8`) que nunca se compararon con la ficha. Ahora el dibujo pide la caja a **`CUERPO_PIEZA`** (`js/parts/packages.js`, en milímetros, la misma tabla que ya usaban los 119 integrados), y **`tests/piezas-2d.test.js` (9)** comprueba que la tabla y las fichas dicen lo mismo, que el montaje y el ruteo preguntan a un solo sitio y que sin paso no hay caja (una escala supuesta es una medida falsa). **23 de 28 dan 0,00 mm** —resistencia, LED, condensador, diodo, zener, bobina, fusible, NTC, LDR, fotodiodo, zumbador, motor, potenciómetro, táctil, deslizante, los tres TO-92, el TO-220 y los tres DIP-8—. Quedan **5 declaradas, una a una**, y no por descuido: son módulos enchufados (LCD 80×36, Arduino 68,6×53,4, ACS712, transformador, puente) cuyo cuerpo es mucho mayor que la huella de sus patas y cuya ficha **no dice dónde caen las patas dentro del cuerpo**; sin ese dato, dibujar el cuerpo entero sería dibujar una caja centrada en las patas, que no es la pieza. Las **10 del entorno de Análisis** no se miden así y se dice por qué: allí se dibuja un **símbolo esquemático**, no un cuerpo | 23 de 28 · 5 declaradas | `t-model-dims-piezas.cjs` (28) · `piezas-2d.test.js` (9) |
-| **V8.14** | El montaje reserva el cuerpo de cada pieza | **Abierta y medida el 3 nov, y la abrió V8.13**: al crecer los cuerpos a su tamaño de ficha, el traductor deja piezas que se pisan. Medido en el mismo circuito antes y después: **0 solapes** con los cuerpos pequeños y **1** en un circuito de 7 piezas (2 mm², el 14 % del cuerpo menor) y **9** en uno de 39, el peor con el **80 %** de una pieza dentro de otra. La causa: `structOk` (y el reparto de densidad) mide el **rectángulo de patas**, no el cuerpo dibujado; un condensador de 5 mm ocupa dos filas de agujeros y se coloca como si ocupara una. Se cierra cuando un circuito denso no tenga ni un solape y lo mida una sonda que hoy no existe | 0 solapes | — (pendiente) |
+| **V8.14** | El montaje reserva el cuerpo de cada pieza | **Cerrada el 3 nov, y la abrió V8.13**: al crecer los cuerpos a su tamaño de ficha, el traductor dejó de tapar que juntaba piezas. Medido con la sonda nueva (`t-mount-overlap.cjs`, cinco circuitos de verdad, **117 piezas**): **15 parejas dibujadas una encima de otra**, la peor **113,64 mm², el 79 %** del cuerpo pequeño (el zumbador sobre el motor). Tres causas, y las tres hacían falta: **(1)** el reparto y el validador medían el **rectángulo de patas** (`getBodyFromObj` y el bloque de `structOk`), no el cuerpo; **(2)** una pieza que va al **riel** no se dibuja sobre su pata sino **entre la pata y el riel**, y el motor la creía en la pata (el LED de `led` colgaba hasta la fila `a` y el resistor le pasaba por debajo); **(3)** el **desplazamiento de los rótulos** (`assignOffsets`, ±20 unidades) mueve el cuerpo *después* del reparto, que no lo sabe. Ahora `CUERPO_MM` (23 piezas, los mismos números que `CUERPO_PIEZA`, vigilados por `piezas-2d.test.js`) crece la caja por igual a los dos lados del centro, con su rama para el riel; `structOk` mide con **la misma función** que el reparto; y `assignOffsets` prueba el ciclo en orden y toma el primero que no meta un cuerpo dentro de otro, con vuelta a cero para lo que aún se pise. **Resultado: 0 solapes en 117 piezas.** Lo que costó, medido y no escondido: el golden del traductor cambia en **45 de sus 60 casos** (41 más largos, 4 más cortos, el peor **+122 %** en el circuito de 3 piezas, que ya no puede poner el LED encima del resistor); el ancho compacto de `esquema1` pasa de **8 a 10** columnas; y el caso «batería + resistencia + LED con rieles» pasa de **1 a 2 puentes**. Un dibujo que no se pisa cuesta cable: es el precio, y está en el golden | 0 solapes en 117 piezas | `t-mount-overlap.cjs` (5 circuitos) · `piezas-2d.test.js` (10) · `translator.test.js` (36) · `translator-v10.test.js` (13) · `translator-golden.test.js` (2) |
 
 **Puerta de la fase 8**: 164 fichas con `mecanica` (8 declaradas sin cuerpo);
 **0 desviaciones > 0,2 mm en los 119 integrados** —medidos en el 2D y en el 3D—; **162 capturas** (119 + 43, `t-model-shots` y `t-model-shots-piezas`); **0 modelos
 sin fuente** (`models-source.test.js`). **Lo que la puerta NO cumple todavía**: **23
 de las 28 piezas del traductor ya miden lo que dice su ficha** y quedan **5
 declaradas** por falta del anclaje de sus patas en el cuerpo (**V8.13**); las 10 del
-esquemático no se miden así porque son símbolos, no cuerpos; y crecer los cuerpos
-destapó que **el traductor junta piezas que antes no se tocaban** (**V8.14**, medida:
-9 solapes en un circuito de 39 piezas, el peor al 80 %). La puerta se cierra cuando
-`DECLARADAS` esté vacía y no haya ni un solape.
+esquemático no se miden así porque son símbolos, no cuerpos. El reparto **ya
+reserva el cuerpo dibujado** y ningún montaje pisa una pieza con otra
+(**V8.14**: 0 solapes en 117 piezas de cinco circuitos). La puerta se cierra
+cuando `DECLARADAS` esté vacía.
 
 ---
 
@@ -1228,14 +1228,37 @@ fecha. Un fichero sin firma es una fila en rojo.
     pasada. Y lo mismo en el código: `cuerpoPieza(tipo, paso)` devuelve `null`
     sin paso, en vez de tener uno por defecto.
 26. **Lo que la prueba no carga, no lo prueba nadie.** `translator.js` es un
-    script clásico y las pruebas de nodo lo cargan con `eval` **sin `window`**.
-    Al intentar cerrar V8.14 pasándole la tabla de cuerpos por
-    `window.WIREBOARD_CUERPOS`, el motor cambió en la página —de 7 solapes a 2
-    en un circuito de 39 piezas— y **no cambió nada en las pruebas**: se habría
-    servido un traductor distinto del que se prueba, con las 36 pruebas en
-    verde. Se revirtió. Antes de inyectar algo por `window` en un script
-    clásico, hay que inyectarlo también en el banco de pruebas, o el verde no
-    significa nada.
+    script clásico y las pruebas de nodo lo cargan con `eval` y un tablero
+    simulado: **nunca cargan `main.js`**, así que lo que `main.js` deje en
+    `window` no existe en el banco. Al intentar cerrar V8.14 pasándole la
+    tabla de cuerpos por `window.WIREBOARD_CUERPOS`, el motor cambió en la
+    página —de 7 solapes a 2 en un circuito de 39 piezas— y **no cambió nada
+    en las pruebas**: se habría servido un traductor distinto del que se
+    prueba, con las 36 pruebas en verde. Se revirtió, y la tabla acabó dentro
+    del motor con una prueba que la cruza con la del dibujo. Antes de inyectar
+    algo por `window` en un script clásico, hay que inyectarlo también en el
+    banco de pruebas, o el verde no significa nada.
+27. **Una tabla nueva en medio de otra que se lee por texto la deja muda.**
+    `tools/_tipos-traductor.cjs` saca la tabla del motor recortando el texto
+    entre `COMPONENT_SPECS` y `SOURCE_TYPES`. La tabla de cuerpos de V8.14 se
+    colgó justo en medio: el recorte la incluyó, sus entradas se leyeron como
+    tipos del motor **sin patas**, y el banco de pruebas pasó de **57 piezas a
+    34** sin que nada se pusiera rojo — la sonda midió un circuito que no era
+    y dio «0 solapes» sobre 11 piezas de 57. Ahora la herramienta **rompe** con
+    el nombre de los tipos mudos. Un recorte por texto es frágil: si algo
+    tiene que ir dentro, que lo diga una prueba, no la indiferencia.
+28. **Un validador anidado no ve lo de fuera.** `structOk` —el validador del
+    plan— está dentro de `optimizeAssembly`, y `getBodyFromObj` estaba dentro
+    de `translateCircuit`. Llamarlo desde `structOk` daba «getBodyFromObj is
+    not defined» **sólo por el camino del optimizador**: el reparto normal
+    funcionaba y cuatro pruebas caían. El fichero no tiene ni una indentación,
+    así que la forma de saber quién encierra a quién es contar llaves, no
+    mirar márgenes. Lo que necesiten los dos va al ámbito del fichero.
+29. **Una pieza girada no es una pieza mal medida.** La sonda de V8.13
+    comparaba el ancho dibujado con el largo de la ficha. Al reservar los
+    cuerpos, el reparto colocó el diodo a lo largo (1,85 × 3,80) y la sonda lo
+    declaró fuera de tolerancia: el mismo diodo, medido al revés. Ahora se
+    compara con la ficha en las dos posturas y se dice «ok (girada)».
 
 ## Anexo I · Lo que NO se hace
 

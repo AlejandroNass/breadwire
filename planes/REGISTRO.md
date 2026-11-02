@@ -1029,6 +1029,7 @@ Generado el 2026-11-01.
 | `tools/t-model-dims-piezas.cjs` | código | hecho | `t-model-dims-piezas.cjs` | V8.13 · mide el cuerpo de las 28 piezas del traductor contra su ficha y vigila que la deuda declarada sea exacta |
 | `tools/t-perf-3d.cjs` | código | hecho | `t-perf-3d.cjs` | V8.10 · fotogramas pintados por segundo con 40 integrados, despierto y en reposo |
 | `tools/t-models-all.cjs` | código | pendiente |  |  |
+| `tools/t-mount-overlap.cjs` | código | hecho | `t-mount-overlap.cjs` | V8.14 · cuenta las parejas de piezas dibujadas una encima de otra en cinco circuitos y exige 0 |
 | `tools/t-mount-2d.cjs` | código | pendiente |  |  |
 | `tools/t-mount-3d.cjs` | código | pendiente |  |  |
 | `tools/t-mute-parts.cjs` | código | pendiente |  |  |
@@ -1337,6 +1338,7 @@ Generado el 2026-11-01.
 | `tools/t-model-dims-piezas.cjs` | hecho | 28 | V8.13 · las 28 piezas del traductor están fuera de ±0,2 mm (de −58,7 a +6,3 mm) y están declaradas una a una |
 | `tools/t-perf-3d.cjs` | hecho | 40 | V8.10 · 123 fps con 40 integrados; 50,8 con 160 |
 | `tools/t-models-all.cjs` | pendiente |  |  |
+| `tools/t-mount-overlap.cjs` | hecho | 5 | V8.14 · cinco circuitos (117 piezas): ninguna pieza dibujada encima de otra; 0 solapes de más de 0,3 mm |
 | `tools/t-mount-2d.cjs` | pendiente |  |  |
 | `tools/t-mount-3d.cjs` | pendiente |  |  |
 | `tools/t-mute-parts.cjs` | pendiente |  |  |

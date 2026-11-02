@@ -42,6 +42,17 @@ function tablaDelMotor() {
      se recogen aparte con el corchete abierto y cerrado de por medio. */
   const mcu = /mcu:\s*\{[\s\S]*?pinNames:\s*\[([\s\S]*?)\]/.exec(bloque);
   if (mcu) tipos.mcu.pinNames = (mcu[1].match(/'([^']+)'/g) || []).map(s => s.replace(/'/g, ''));
+  /* Un tipo sin patas es un tipo que la sonda montaría vacío y nadie
+     notaría: la sonda contaría menos piezas y seguiría diciendo «ok». Pasó
+     el 3 nov con la tabla de cuerpos de V8.14, que se coló entre
+     `COMPONENT_SPECS` y `SOURCE_TYPES` y le borró las patas a 23 tipos: el
+     banco bajó de 57 piezas a 34 y la sonda midió un circuito que no era.
+     Mejor romper aquí, con el nombre del tipo y el motivo. */
+  const mudos = Object.keys(tipos).filter(t => !tipos[t].pinNames.length);
+  if (mudos.length) {
+    throw new Error('la tabla del motor sale sin patas en: ' + mudos.join(', ')
+      + ' — ¿hay una tabla nueva entre `COMPONENT_SPECS` y `SOURCE_TYPES`?');
+  }
   return tipos;
 }
 

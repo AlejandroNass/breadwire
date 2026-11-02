@@ -139,6 +139,35 @@ async function run() {
 
   /* ---------- 3 · la conversión a unidades ---------- */
 
+  test('el motor reserva el mismo cuerpo que se dibuja, pieza a pieza', () => {
+    /* V8.14. `translator.js` es un script clásico y no puede importar
+       `js/parts/packages.js`, así que la tabla de cuerpos está **dos veces**:
+       en milímetros, aquí y allí. Lo que impide que se separen es esto. Si
+       alguien cambia la ficha de una pieza y toca una sola tabla, la prueba
+       se pone roja antes de que el reparto reserve una caja que no es.
+       Se lee el texto del motor, que es como se lee su tabla en las sondas
+       (`tools/_tipos-traductor.cjs`): no hay otra forma sin importarlo. */
+    const motor = fs.readFileSync(path.join(ROOT, 'translator.js'), 'utf8');
+    const bloque = /const CUERPO_MM = \{([\s\S]*?)\n\};/.exec(motor);
+    assert.ok(bloque, 'no se encuentra `CUERPO_MM` en translator.js');
+    const enMotor = {};
+    for (const ln of bloque[1].split('\n')) {
+      const m = /^\s*(\w+):\s*\{\s*largo:\s*([\d.]+),\s*ancho:\s*([\d.]+)\s*\}/.exec(ln);
+      if (m) enMotor[m[1]] = { largo: +m[2], ancho: +m[3] };
+    }
+    const dibujadas = Object.keys(CUERPO_PIEZA).filter(t => MODULOS_SIN_ANCLAJE.indexOf(t) < 0).sort();
+    assert.deepEqual(Object.keys(enMotor).sort(), dibujadas,
+      'el motor reserva un juego de piezas distinto del que se dibuja por su cuerpo');
+    const malas = [];
+    for (const tipo of dibujadas) {
+      const a = enMotor[tipo], b = CUERPO_PIEZA[tipo];
+      if (a.largo !== b.largo || a.ancho !== b.ancho) {
+        malas.push(`${tipo}: el motor reserva ${a.largo}×${a.ancho} y se dibuja ${b.largo}×${b.ancho}`);
+      }
+    }
+    assert.deepEqual(malas, []);
+  });
+
   test('un paso son 2,54 mm: la caja en unidades sale de la medida en mm', () => {
     const caja = cuerpoPieza('resistor', P_MONTAJE);
     assert.ok(Math.abs(caja.w - 6.3 * P_MONTAJE / PITCH_MM) < 1e-9);

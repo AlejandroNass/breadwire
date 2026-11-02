@@ -142,7 +142,14 @@ test('batería + resistencia + LED con rieles: montaje correcto', () => {
     nets: { N1: ['BT1.+', 'R1.1'], N2: ['R1.2', 'D1.A'], N3: ['BT1.-', 'D1.K'] }
   }, 17, true);
   assert.strictEqual(r.verify.ok, true, JSON.stringify(r.verify.errors));
-  assert.strictEqual(r.jumpers.length, 1);
+  /* Eran 1 puente hasta V8.14, y era un puente **de mentira**: el LED se
+     colocaba al riel en la columna 5 y su cuerpo (5,8 mm, dibujado entre la
+     pata y el riel) caía encima del resistor, que ocupa la fila `a` de la
+     columna 1 a la 5. Con el cuerpo reservado no cabe ahí y el montaje
+     honesto cuesta un puente más (medido: 0,97 × 2,30 mm de solape antes).
+     El número sigue siendo exacto: si un cambio lo sube a 3, esto se pone
+     rojo. */
+  assert.strictEqual(r.jumpers.length, 2);
 });
 
 test('transistor NPN: 3 tiras distintas y pinout respetado', () => {

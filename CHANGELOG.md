@@ -5,6 +5,41 @@ detallado —qué hace cada entorno, qué está probado, qué falta y qué está
 roto— está en **`planes/ESTADO.md`**; cómo funciona por dentro, en
 `docs/PROYECTO.md`; las reglas para tocar el código, en `AGENTS.md`.
 
+## 3 de noviembre de 2026 · V8.14: ninguna pieza del montaje se dibuja encima de otra
+
+- **0 solapes en 117 piezas.** Al crecer los cuerpos a su medida de ficha
+  (V8.13) se vio lo que el dibujo tapaba: el traductor colocaba piezas
+  pisándose. Medido en cinco circuitos de verdad, **15 parejas** dibujadas una
+  encima de otra, la peor **113,64 mm² —el 79 %** del cuerpo pequeño— con el
+  zumbador sobre el motor. Ahora, **ninguna**.
+- **Eran tres causas y hacían falta las tres.** (1) El reparto y el validador
+  medían el **rectángulo de las patas**: un condensador de 5 mm ocupa dos filas
+  de agujeros y se colocaba como si ocupara una. (2) Una pieza que va al
+  **riel** no se dibuja sobre su pata sino **entre la pata y el riel**; el motor
+  la creía en la pata y el resistor de la fila de abajo le pasaba por debajo.
+  (3) El **desplazamiento de los rótulos** (±20 unidades, para que no se apilen
+  los nombres) mueve el cuerpo *después* del reparto, que no lo sabe.
+- **`CUERPO_MM` en el motor** (23 piezas, en milímetros, los mismos números que
+  `CUERPO_PIEZA`) crece la caja por igual a los dos lados del centro; `structOk`
+  mide con **la misma función** que el reparto —si midieran distinto, uno diría
+  que no a un plan que el otro aprobó—; y `assignOffsets` prueba el ciclo en
+  orden y se queda con el primero que no meta un cuerpo dentro de otro, con
+  vuelta a cero para lo que aún se pise.
+- **`tools/t-mount-overlap.cjs`**, sonda nueva (93 activas): mide el cuerpo que
+  se ve en pantalla, con el paso leído de la placa, y exige **0**. Antes de
+  arreglarlo daba los 15 con el detalle de cada pareja.
+- **Lo que costó, medido y no escondido**: el golden del traductor cambia en
+  **45 de sus 60 casos** —41 más largos, 4 más cortos, el peor **+122 %** en el
+  circuito de tres piezas, que ya no puede poner el LED encima del resistor—;
+  el ancho compacto de `esquema1` pasa de **8 a 10** columnas; y «batería +
+  resistencia + LED con rieles» pasa de **1 a 2 puentes**. Un dibujo que no se
+  pisa cuesta cable.
+- **Tres trampas nuevas al Anexo H**: una tabla nueva en medio de otra que se
+  lee por texto la deja muda (el banco de pruebas pasó de 57 piezas a 34 y la
+  sonda midió un circuito que no era, en verde); un validador anidado no ve lo
+  de fuera (`structOk` vive dentro de `optimizeAssembly`); y una pieza girada no
+  es una pieza mal medida.
+
 ## 3 de noviembre de 2026 · V8.13: las piezas del traductor miden lo que dice su ficha
 
 - **23 de las 28 piezas del traductor ya se dibujan a su medida.** La

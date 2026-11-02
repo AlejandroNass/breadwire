@@ -5,7 +5,46 @@ import { state } from './state.js';
 
 export const OFFSET_CYCLE = [0, -10, 10, -20, 20];
 
+/* ---------- El desplazamiento de los rótulos, sin pisar al vecino ----------
+   El desplazamiento vertical (`_offY`) existe para que no se apilen los
+   rótulos de las piezas de una misma fila. Pero desplaza el **cuerpo**, y el
+   reparto del traductor no lo conoce: deja dos piezas con el sitio justo y
+   este desplazamiento mete una dentro de la otra. Medido en `phaseMeter`
+   (V8.14): cuatro solapes, y los cuatro desaparecían con `_offY = 0`.
+
+   Ahora se prueba el ciclo en orden —primero el que le toca por turno, para
+   no perder la separación de rótulos— y se toma el primero que deja el
+   cuerpo fuera de los demás. Lo que aún se pise se queda en 0, que es la
+   posición que el reparto ya aprobó: ahí no se pisa nada.
+
+   La caja es la del **cuerpo que se dibuja**, no la de `componentBBoxes`:
+   aquélla es la caja de holgura de los cables y en el interruptor mide un
+   tercio del cuerpo, así que decidir con ella dejaba pasar justo los casos
+   que había que evitar. Las medidas salen de `cajaDibujada`, la misma tabla
+   que usa el montaje; aquí sólo se pone el centro entre las patas. */
+function cajaDibujadaDe(c, offY) {
+  const caja = cajaDibujada(c.type, P);
+  if (!caja) return null;                       /* se dibuja por su huella */
+  const hs = Object.keys(c.pins || {}).map(k => c.pins[k]).filter(Boolean);
+  if (hs.length < 2) return null;
+  const xs = hs.map(h => X(h.x)), ys = hs.map(h => Y(h.y));
+  const mx = (Math.min(...xs) + Math.max(...xs)) / 2;
+  const my = (Math.min(...ys) + Math.max(...ys)) / 2 + offY;
+  const vertical = c.orientation === 'vertical-to-rail';
+  const w = vertical ? caja.h : caja.w;
+  const h = vertical ? caja.w : caja.h;
+  return { x1: mx - w / 2, x2: mx + w / 2, y1: my - h / 2, y2: my + h / 2 };
+}
+
 export function assignOffsets(placements) {
+  placements.forEach(pl => { pl._offY = 0; });
+  const cajas = new Map();
+  placements.forEach(pl => {
+    const c = cajaDibujadaDe(pl, 0);
+    if (c) cajas.set(pl.ref, c);
+  });
+  const puestas = [];
+  const pisa = (c, o) => c.x1 < o.x2 && c.x2 > o.x1 && c.y1 < o.y2 && c.y2 > o.y1;
   const seen = {};
   placements.forEach(pl => {
     if (isSourceType(pl.type) || isExternalType(pl.type)) { pl._offY = 0; return; }
@@ -18,8 +57,38 @@ export function assignOffsets(placements) {
     else key = 'misc';
     const n = seen[key] || 0;
     seen[key] = n + 1;
-    pl._offY = OFFSET_CYCLE[n % OFFSET_CYCLE.length];
+    const base = cajas.get(pl.ref);
+    if (!base) { pl._offY = 0; return; }        /* sin cuerpo que mover */
+    let elegido = 0;
+    for (let k = 0; k < OFFSET_CYCLE.length; k++) {
+      const off = OFFSET_CYCLE[(n + k) % OFFSET_CYCLE.length];
+      const caja = { x1: base.x1, x2: base.x2, y1: base.y1 + off, y2: base.y2 + off };
+      if (!puestas.some(o => pisa(caja, o))) { elegido = off; break; }
+    }
+    pl._offY = elegido;
+    puestas.push({ x1: base.x1, x2: base.x2, y1: base.y1 + elegido, y2: base.y2 + elegido });
   });
+  /* Lo que aún se pise, a su sitio. A cero no se pisa nada, así que el que
+     cede es el que se había movido; se repite porque devolver una pieza a
+     cero puede dejarla debajo de otra que también se movió. Termina: cada
+     vuelta deja una pieza menos desplazada, y con todas a cero no hay
+     solapes (es lo que el reparto aprobó). */
+  for (let vuelta = 0; vuelta < 8; vuelta++) {
+    let cambios = false;
+    placements.forEach(a => {
+      if (!a._offY) return;
+      const ca = cajas.get(a.ref); if (!ca) return;
+      const cajaA = { x1: ca.x1, x2: ca.x2, y1: ca.y1 + a._offY, y2: ca.y2 + a._offY };
+      const choca = placements.some(b => {
+        if (b === a) return false;
+        const cb = cajas.get(b.ref); if (!cb) return false;
+        const off = b._offY || 0;
+        return pisa(cajaA, { x1: cb.x1, x2: cb.x2, y1: cb.y1 + off, y2: cb.y2 + off });
+      });
+      if (choca) { a._offY = 0; cambios = true; }
+    });
+    if (!cambios) break;
+  }
 }
 
 export function segClear(x1, y1, x2, y2) {

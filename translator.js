@@ -138,11 +138,62 @@ special: 'dip'
 },
 display: { pinNames: ['VSS', 'VDD', 'V0', 'RS', 'E', 'D4', 'D5', 'D6', 'D7', 'A', 'K'], special: 'dip' }
 };
+
 const SOURCE_TYPES = Object.keys(COMPONENT_SPECS).filter(t => COMPONENT_SPECS[t].source);
 const TRANSISTOR_TYPES = Object.keys(COMPONENT_SPECS).filter(t => COMPONENT_SPECS[t].special === 'transistor');
 const isSourceType = t => SOURCE_TYPES.indexOf(t) >= 0;
 const EXTERNAL_TYPES = ['mcu'];
 const isExternalType = t => EXTERNAL_TYPES.indexOf(t) >= 0;
+
+/* ---------- El cuerpo de la pieza, en milímetros (V8.14) ----------
+   El reparto reservaba el **rectángulo de las patas**, y una pieza puede
+   medir más que sus patas: un electrolítico de 5 mm ocupa dos filas de
+   agujeros y se colocaba como si ocupara una, así que dos piezas que no
+   comparten ni un agujero podían quedar dibujadas una encima de otra. Con
+   los cuerpos de verdad (V8.13) eso dejó de ser invisible: 15 solapes en
+   117 piezas, el peor del 79 % de la pieza pequeña.
+
+   Estos son **los mismos números** que `CUERPO_PIEZA`
+   (`js/parts/packages.js`), que es la tabla con la que se dibuja. Están
+   aquí, y no se leen de allí, porque este fichero es un script clásico sin
+   un solo `import`: un dato que llega «si el módulo se cargó antes» es un
+   dato que a veces no llega, y un motor que a veces reserva y a veces no
+   es peor que uno que siempre reserva lo mismo. Que las dos tablas digan lo
+   mismo lo comprueba `tests/piezas-2d.test.js`, que lee esta de aquí y la
+   compara con la del catálogo: si una cambia y la otra no, rojo.
+
+   Faltan las cinco piezas que se dibujan por su huella —`acs712`,
+   `transformer`, `bridge`, `mcu` y `display`—: su cuerpo es mucho mayor que
+   sus patas y su ficha todavía no dice dónde caen las patas dentro de él
+   (V8.13, `mecanica.anclaje`). Mientras falte ese dato, el motor reserva lo
+   que reserva el dibujo, que es la huella: las dos vistas siguen de acuerdo. */
+const CUERPO_MM = {
+resistor: { largo: 6.3, ancho: 2.3 },
+inductor: { largo: 6.3, ancho: 2.5 },
+fuse: { largo: 6.3, ancho: 2.5 },
+diode: { largo: 3.8, ancho: 1.85 },
+zener: { largo: 3.8, ancho: 1.85 },
+led: { largo: 5.8, ancho: 5.8 },
+photodiode: { largo: 5.8, ancho: 5.8 },
+capacitor: { largo: 5, ancho: 5 },
+capacitor_el: { largo: 5, ancho: 5 },
+thermistor: { largo: 5, ancho: 5 },
+ldr: { largo: 5, ancho: 5 },
+switch: { largo: 8.7, ancho: 3.5 },
+potentiometer: { largo: 9.5, ancho: 9.5 },
+pushbutton: { largo: 6, ancho: 6 },
+buzzer: { largo: 12, ancho: 12 },
+motor: { largo: 15.4, ancho: 15.4 },
+regulator: { largo: 10, ancho: 4.5 },
+npn: { largo: 5.2, ancho: 4.2 },
+pnp: { largo: 5.2, ancho: 4.2 },
+transistor: { largo: 5.2, ancho: 4.2 },
+lm311: { largo: 9.27, ancho: 6.35 },
+lm358: { largo: 9.27, ancho: 6.35 },
+opamp: { largo: 9.27, ancho: 6.35 }
+};
+/* Un paso de la placa, en milímetros: lo que mide un agujero de distancia. */
+const PITCH_MM = 2.54;
 const internalPairsOf = t => {
 const s = COMPONENT_SPECS[t];
 return (s && s.internalPairs) || null;
@@ -372,6 +423,89 @@ const s = (r - DENSITY_MIN) / (DENSITY_MAX - DENSITY_MIN);
 const full = Math.max(compactWidth, boardCols);
 return Math.round(compactWidth + s * (full - compactWidth));
 }
+/* Las cajas de cuerpo viven aquí, en el ámbito del fichero, y no dentro de
+   `translateCircuit`: `structOk` —el validador del plan— está anidado en
+   `optimizeAssembly`, que es otra función, y desde allí no se ve nada de lo
+   que se declara dentro de `translateCircuit`. No es teoría: la primera
+   versión de V8.14 llamaba a `getBodyFromObj` desde `structOk` y el
+   optimizador se caía con «getBodyFromObj is not defined» mientras el
+   reparto normal funcionaba. Lo que necesiten los dos, aquí arriba. */
+
+/* ---------- M11 (CORREGIDA): Colisión 2D Real (Bounding Box) ---------- */
+/* El cuerpo de una pieza, en celdas de 2,54 mm. `null` si se dibuja por su
+   huella (las cinco declaradas en V8.13) o si el tipo no es del montaje. */
+function cuerpoEnCeldas(type) {
+const c = type ? CUERPO_MM[type] : null;
+if (!c) return null;
+return { largo: c.largo / PITCH_MM, ancho: c.ancho / PITCH_MM };
+}
+/* Caja del cuerpo de una pieza: la columna y la fila extremas de sus patas,
+   **crecidas hasta el cuerpo dibujado** (V8.14). La caja de las patas sigue
+   siendo la base —una pieza nunca reserva menos que sus agujeros— y el
+   cuerpo la agranda por igual a los dos lados del centro, que es como se
+   dibuja: centrado en su huella. El eje largo del cuerpo va por el eje en
+   que las patas están más separadas, igual que lo dibuja el montaje.
+   Se recorre en UNA pasada y sin arrays intermedios. La versión anterior
+   creaba dos arrays por llamada (`cols`, `rows`), hacía un `indexOf` por
+   pata y cerraba con `Math.min(...cols)`; esta función se llama una vez por
+   pieza y candidato, y con el perfil en la mano (`node --cpu-prof
+   tests/modules.test.js`) era el 32 % del tiempo de todo el traductor. */
+function getBodyFromObj(obj, type) {
+if (!obj || !obj.pins) return null;
+let minC = Infinity, maxC = -Infinity, minR = Infinity, maxR = -Infinity, any = false;
+let filaTira = null;
+const ver = p => {
+if (!p || p.col === undefined || p.row === undefined) return;
+any = true;
+if (p.col < minC) minC = p.col;
+if (p.col > maxC) maxC = p.col;
+const r = ROW_IX.get(p.row);
+if (r === undefined) return;
+if (r < minR) minR = r;
+if (r > maxR) maxR = r;
+if (filaTira === null) filaTira = p.row;
+};
+if (Array.isArray(obj.pins)) { for (const p of obj.pins) ver(p); }
+else { for (const k in obj.pins) ver(obj.pins[k]); }
+if (!any || minR === Infinity) return null;
+const cel = cuerpoEnCeldas(type || obj.type);
+if (!cel) return { minC, maxC, minR, maxR };
+/* Una pieza que va al riel no se dibuja encima de su pata: va **entre la
+   pata y el riel**, con la pata doblada (el montaje la dibuja con el centro
+   a medio camino). El motor mide en filas de tira y el riel no está en
+   `ALL_ROWS`, así que ese medio camino se cuenta: las filas que quedan
+   hasta el borde de la tira más el hueco del riel. Sin esto, un LED en `c`
+   se cree en `c` mientras el dibujo lo cuelga hasta `a`, y el resistor de
+   `a` le pasa por debajo (medido: 2,23 mm² de solape, V8.14). */
+if (obj.orientation === 'vertical-to-rail' && filaTira) {
+const abajo = ROWS_AE.indexOf(filaTira) >= 0;     /* el riel de 'a'…'e' está más abajo */
+const filas = abajo ? ROWS_AE : ROWS_FJ;
+const idx = filas.indexOf(filaTira);              /* 0 = la fila pegada al riel */
+const centro = minR + (abajo ? -1 : 1) * (idx + 1) / 2;
+const medio = cel.largo / PITCH_MM / 2;
+const wC = cel.ancho / PITCH_MM;
+const cx = (minC + maxC) / 2;
+return {
+minC: Math.min(minC, cx - wC / 2), maxC: Math.max(maxC, cx + wC / 2),
+minR: Math.min(minR, centro - medio), maxR: Math.max(maxR, centro + medio)
+};
+}
+const horizontal = (maxC - minC) >= (maxR - minR);
+const wC = horizontal ? cel.largo : cel.ancho;
+const wR = horizontal ? cel.ancho : cel.largo;
+const cx = (minC + maxC) / 2, cy = (minR + maxR) / 2;
+return {
+minC: Math.min(minC, cx - wC / 2), maxC: Math.max(maxC, cx + wC / 2),
+minR: Math.min(minR, cy - wR / 2), maxR: Math.max(maxR, cy + wR / 2)
+};
+}
+function bodiesCollide(b1, b2) {
+if (!b1 || !b2) return false;
+const colOverlap = (b1.minC <= b2.maxC + BODY_MARGIN) && (b1.maxC >= b2.minC - BODY_MARGIN);
+const rowOverlap = (b1.minR <= b2.maxR) && (b1.maxR >= b2.minR);
+return colOverlap && rowOverlap;
+}
+
 function translateCircuit(netlist, board, options) {
 /* «El montaje más fácil»: búsqueda multi-arranque por encima de este
    mismo algoritmo (ver translateEasiest). Sin la opción, nada cambia. */
@@ -590,37 +724,6 @@ const s = netToStrips.get(net);
 if (s) { s.delete(node); if (s.size === 0) netToStrips.delete(net); }
 }
 }
-/* ---------- M11 (CORREGIDA): Colisión 2D Real (Bounding Box) ---------- */
-/* Caja del cuerpo de una pieza: la columna y la fila extremas de sus patas.
-   Se recorre en UNA pasada y sin arrays intermedios. La versión anterior
-   creaba dos arrays por llamada (`cols`, `rows`), hacía un `indexOf` por
-   pata y cerraba con `Math.min(...cols)`; esta función se llama una vez por
-   pieza y candidato, y con el perfil en la mano (`node --cpu-prof
-   tests/modules.test.js`) era el 32 % del tiempo de todo el traductor. */
-function getBodyFromObj(obj) {
-if (!obj || !obj.pins) return null;
-let minC = Infinity, maxC = -Infinity, minR = Infinity, maxR = -Infinity, any = false;
-const ver = p => {
-if (!p || p.col === undefined || p.row === undefined) return;
-any = true;
-if (p.col < minC) minC = p.col;
-if (p.col > maxC) maxC = p.col;
-const r = ROW_IX.get(p.row);
-if (r === undefined) return;
-if (r < minR) minR = r;
-if (r > maxR) maxR = r;
-};
-if (Array.isArray(obj.pins)) { for (const p of obj.pins) ver(p); }
-else { for (const k in obj.pins) ver(obj.pins[k]); }
-if (!any || minR === Infinity) return null;
-return { minC, maxC, minR, maxR };
-}
-function bodiesCollide(b1, b2) {
-if (!b1 || !b2) return false;
-const colOverlap = (b1.minC <= b2.maxC + BODY_MARGIN) && (b1.maxC >= b2.minC - BODY_MARGIN);
-const rowOverlap = (b1.minR <= b2.maxR) && (b1.maxR >= b2.minR);
-return colOverlap && rowOverlap;
-}
 function collidesWithPlacements(newBody) {
 if (!newBody) return false;
 for (const pl of placements) {
@@ -792,10 +895,10 @@ if (spec.special === 'pushbutton') {
  }
  return out;
 }
-function configFits(config, ctx) {
+function configFits(config, ctx, type) {
 for (const p of config.pins) if (!canPlacePin(p.col, p.row, p.net)) return false;
 if (!pinsShareModule(board, config.pins)) return false;
-const newBody = getBodyFromObj(config);
+const newBody = getBodyFromObj(config, type);
 const bodies = ctx ? ctx.bodies : null;
 if (bodies) {
 for (const b of bodies) if (bodiesCollide(newBody, b)) return false;
@@ -957,7 +1060,7 @@ const ctx = placementContext();
 for (let col = 1; col <= board.cols; col++) {
 const configs = candidatePositions(comp, col);
 for (const cfg of configs) {
-if (!configFits(cfg, ctx)) continue;
+if (!configFits(cfg, ctx, comp.type)) continue;
 const sc = configScore(cfg, ctx);
 const freedom = stripFreedom(cfg);
 if (sc < bestScore || (sc === bestScore && freedom > bestFreedom)) {
@@ -1473,16 +1576,11 @@ mods.add(moduleIndexOfCol(board, p.col));
 if (mods.size > 1) return false;
 }
 }
+/* Las cajas de cuerpo, con la MISMA función que usa el reparto: si el
+   validador midiera a mano y el reparto con otra cuenta, uno de los dos
+   diría que no a un plan que el otro aprobó (V8.14). */
 const bodies = [];
-for (const pl of plan) {
-let minC = Infinity, maxC = -Infinity, minR = Infinity, maxR = -Infinity, any = false;
-for (const pn of Object.keys(pl.pins)) {
-const p = pl.pins[pn]; if (!p) continue;
-const ri = ALL_ROWS.indexOf(p.row); if (ri < 0) continue;
-any = true; minC = Math.min(minC, p.col); maxC = Math.max(maxC, p.col); minR = Math.min(minR, ri); maxR = Math.max(maxR, ri);
-}
-if (any) bodies.push({ minC, maxC, minR, maxR });
-}
+for (const pl of plan) { const b = getBodyFromObj(pl); if (b) bodies.push(b); }
 for (let i = 0; i < bodies.length; i++) for (let j = i + 1; j < bodies.length; j++) {
 const a = bodies[i], b = bodies[j];
 if (a.minC <= b.maxC + BODY_MARGIN && a.maxC >= b.minC - BODY_MARGIN && a.minR <= b.maxR && a.maxR >= b.minR) return false;

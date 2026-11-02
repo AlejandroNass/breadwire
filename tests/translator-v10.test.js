@@ -174,7 +174,11 @@ function bothChecks(nl, board, tr, label) {
   await test('densidad: 10 % es el ancho compacto y 95 % casi llena la placa', () => {
     const lo = widthOf(T(F.esquema1, 30, 1, 1, { balanceDensity: 0.1 }).tr);
     const hi = widthOf(T(F.esquema1, 30, 1, 1, { balanceDensity: 0.95 }).tr);
-    assert.ok(lo <= 8, 'compacto: ' + lo);
+    /* Eran 8 columnas hasta V8.14, con las piezas pisándose: un condensador
+       de 5 mm se colocaba como si ocupara una fila. Con el cuerpo reservado
+       el mismo circuito, en su ajuste más compacto, mide 10. Lo que se
+       comprueba —que el mando separa de verdad— sigue igual: 10 contra 27. */
+    assert.ok(lo <= 10, 'compacto: ' + lo);
     assert.ok(hi >= 27, 'lleno: ' + hi);
   });
 

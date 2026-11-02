@@ -1401,6 +1401,58 @@ Está en **`planes/PLAN.md`**. Ya no hay orden recomendado en dos sitios.
 
 ---
 
+## 6.7 · Parte de fin de sesión (§0.10) — 3 nov (segunda)
+
+1. **Qué tarea se estaba haciendo.** **V8.14**, la que dejó abierta la sesión
+   anterior: el reparto tiene que reservar el **cuerpo dibujado**, no el
+   rectángulo de las patas.
+2. **En qué estado quedó.** `hecho` y con la medida que pedía: **0 solapes en
+   117 piezas** de cinco circuitos (antes, **15**, el peor **113,64 mm² = 79 %**
+   del cuerpo pequeño, el zumbador sobre el motor). Tres causas, las tres
+   cerradas: el reparto y el validador medían patas; una pieza **al riel** se
+   dibuja entre la pata y el riel y el motor la creía sobre la pata; y el
+   **desplazamiento de los rótulos** mueve el cuerpo después del reparto.
+   `CUERPO_MM` vive ahora en `translator.js` (23 piezas, los mismos números que
+   `CUERPO_PIEZA`) y `piezas-2d.test.js` cruza las dos tablas. **Lo que costó,
+   medido**: el golden del traductor cambia en **45 de 60 casos** (41 más
+   largos, 4 más cortos, el peor **+122 %** en el circuito de 3 piezas); el
+   ancho compacto de `esquema1` pasa de **8 a 10** columnas; el caso «batería +
+   resistencia + LED con rieles» pasa de **1 a 2 puentes**. Un dibujo que no se
+   pisa cuesta cable.
+3. **Qué lo demuestra.** Sonda nueva `tools/t-mount-overlap.cjs` (registrada en
+   `run-probes.cjs` y en el registro, **93 activas**): cinco circuitos de verdad
+   —los cuatro de los ejemplos y el banco de los 28 tipos—, el cuerpo medido en
+   pantalla con el paso leído de la placa, y **0** como única respuesta válida.
+   **Visto en rojo antes de arreglarlo**: 15 solapes, con el detalle de cada
+   pareja (`R1 pisa a D1`, `X25 pisa a X29`…). `piezas-2d.test.js` **10** (una
+   comprobación nueva: el motor reserva el mismo cuerpo que se dibuja; probada
+   en rojo cambiando el LED del motor a 5 mm). Suites del motor: `translator`
+   **36**, `translator-v10` **13**, `translator-golden` **2**, `translator-quality`
+   **10**. Batería rápida: **144 suites · 2 684 · 0 fallos**. Sondas del montaje:
+   `t-mount-2d` 25, `t-mount-3d` 29, `t-model-dims` 119, `t-model-dims-piezas`
+   23+5 declaradas, `t-visual` 18, `t-mount-overlap` 5 — **6/6 en verde**. Visto
+   en Chrome a 1280 y a 375.
+4. **Qué se aprendió que no estaba escrito.** Tres, al Anexo H: **una tabla
+   nueva en medio de otra que se lee por texto la deja muda** (el banco pasó de
+   57 piezas a 34 y la sonda midió un circuito que no era, en verde; ahora
+   `_tipos-traductor.cjs` rompe si un tipo sale sin patas); **un validador
+   anidado no ve lo de fuera** (`structOk` vive dentro de `optimizeAssembly`, y
+   llamar desde él a una función de `translateCircuit` fallaba sólo por el
+   camino del optimizador); y **una pieza girada no es una pieza mal medida**
+   (la sonda daba el diodo por roto al colocarse a lo largo).
+5. **La siguiente tarea exacta.** **Cerrar la fase 8 por donde se abrió**:
+   `DECLARADAS` tiene que quedar vacía. Son las **5** piezas de V8.13 —`acs712`,
+   `transformer`, `bridge`, `mcu`, `display`—, y lo que falta es un dato, no
+   código: `mecanica.anclaje` en cada ficha, es decir **dónde caen las patas
+   dentro del cuerpo** (el LCD de 80 × 36 mm tiene las 16 en un borde; el
+   Arduino, cabezales en dos; el ACS712, una bornera a un lado). Con ese dato se
+   dibuja el cuerpo entero con su huella en su sitio, se borra la pieza de
+   `DECLARADAS` y de `DIBUJA_POR_HUELLA`, y la sonda lo exige: si una sigue
+   fuera y no está declarada, rojo; si una ya cabe y sigue declarada, rojo
+   también. Empezar por el **LCD**, que es el que más se ve.
+
+---
+
 ## 7. Registro de cambios
 
 El registro largo (del 26 al 29 oct, con cada cierre y sus trampas) se movió a

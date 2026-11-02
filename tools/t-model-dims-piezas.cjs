@@ -169,13 +169,23 @@ function fichaDe(tipo) {
     if (m.sinCuerpo) { problemas.push(`${tipo}: no se le encuentra el cuerpo (ninguna figura con clase de cuerpo)`); continue; }
     const c = fichaDe(tipo);
     if (!c) { problemas.push(`${tipo}: su ficha no trae cuerpo mecánico`); continue; }
-    const dw = m.w - c.largo_mm, dh = m.h - c.ancho_mm;
+    /* Una pieza puede ir girada: el montaje dibuja el diodo a lo largo o a lo
+       ancho según dónde lo coloque. Se compara la caja con la ficha en las dos
+       posturas y vale la que mejor encaja — girar una pieza no la deforma, y
+       el diodo de 3,80 × 1,85 dibujado 1,85 × 3,80 es el mismo diodo. Lo que
+       no pasa es un cuerpo que no mide lo que dice su ficha en ninguna de las
+       dos. (V8.14: el reparto, al reservar los cuerpos, cambió de postura
+       algunas piezas y esta sonda las dio por rotas.) */
+    const dwA = m.w - c.largo_mm, dhA = m.h - c.ancho_mm;
+    const dwB = m.w - c.ancho_mm, dhB = m.h - c.largo_mm;
+    const gira = Math.abs(dwA) > TOL || Math.abs(dhA) > TOL;
+    const dw = gira ? dwB : dwA, dh = gira ? dhB : dhA;
     const malo = Math.abs(dw) > TOL || Math.abs(dh) > TOL;
     (malo ? fuera : dentro).push(tipo);
     console.log(`${tipo.padEnd(14)} ${(m.w.toFixed(2) + '×' + m.h.toFixed(2)).padStart(14)}`
       + `   ${(c.largo_mm + '×' + c.ancho_mm).padEnd(13)}`
       + ` ${(dw >= 0 ? '+' : '') + dw.toFixed(2)} / ${(dh >= 0 ? '+' : '') + dh.toFixed(2)}`
-      + `  ${malo ? 'FUERA' : 'ok'}`);
+      + `  ${malo ? 'FUERA' : (gira ? 'ok (girada)' : 'ok')}`);
   }
 
   const declaradasDeMas = [...DECLARADAS].filter(t => tipos.includes(t) && dentro.includes(t));
