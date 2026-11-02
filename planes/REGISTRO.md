@@ -891,6 +891,7 @@ Generado el 2026-11-01.
 | `tools/_a11y.cjs` | código | pendiente |  |  |
 | `tools/_golden-cases.cjs` | código | pendiente |  |  |
 | `tools/_pw.cjs` | código | pendiente |  |  |
+| `tools/_tipos-traductor.cjs` | código | hecho | `t-models-all.cjs` | V8.07 · la tabla del motor y el circuito de prueba del traductor, en un solo sitio |
 | `tools/asset-version.cjs` | código | pendiente |  |  |
 | `tools/audit-align.cjs` | código | pendiente |  |  |
 | `tools/audit-catalog.cjs` | código | pendiente |  |  |
@@ -1022,6 +1023,7 @@ Generado el 2026-11-01.
 | `tools/t-mobile.cjs` | código | pendiente |  |  |
 | `tools/t-model-dims.cjs` | código | hecho | `t-model-dims.cjs` | V8.02 y V8.03 · mide el SVG del 2D y el `Box3` del 3D contra la ficha |
 | `tools/t-model-shots.cjs` | código | hecho | `t-model-shots.cjs` | V8.07 · una captura desde arriba de cada integrado, a `shots/piezas/` |
+| `tools/t-model-shots-piezas.cjs` | código | hecho | `t-model-shots-piezas.cjs` | V8.07 · las 43 que faltaban: los 33 tipos del traductor montados y las 10 piezas del esquemático |
 | `tools/t-perf-3d.cjs` | código | hecho | `t-perf-3d.cjs` | V8.10 · fotogramas pintados por segundo con 40 integrados, despierto y en reposo |
 | `tools/t-models-all.cjs` | código | pendiente |  |  |
 | `tools/t-mount-2d.cjs` | código | pendiente |  |  |
@@ -1325,7 +1327,8 @@ Generado el 2026-11-01.
 | `tools/t-misiones.cjs` | pendiente |  |  |
 | `tools/t-mobile.cjs` | pendiente |  |  |
 | `tools/t-model-dims.cjs` | hecho | 119 | V8.02 y V8.03 · mide el SVG del 2D y el `Box3` del 3D contra la ficha: cuerpo, alto, paso y punta de cada pata |
-| `tools/t-model-shots.cjs` | hecho | 119 | V8.07 · captura desde arriba cada integrado; faltan los 33 del traductor y 10 del análisis |
+| `tools/t-model-shots.cjs` | hecho | 119 | V8.07 · captura desde arriba cada integrado del laboratorio |
+| `tools/t-model-shots-piezas.cjs` | hecho | 43 | V8.07 · los 33 tipos del traductor (28 de tres en tres, 5 fuentes de una en una) y las 10 piezas del esquemático |
 | `tools/t-perf-3d.cjs` | hecho | 40 | V8.10 · 123 fps con 40 integrados; 50,8 con 160 |
 | `tools/t-models-all.cjs` | pendiente |  |  |
 | `tools/t-mount-2d.cjs` | pendiente |  |  |

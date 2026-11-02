@@ -122,6 +122,10 @@ const PROBES = [
      seis, con recarga: veinte tandas. */
   { file: 't-model-dims.cjs', timeout: 200 },
   { file: 't-model-shots.cjs', timeout: 300 },
+  /* V8.07: las 43 que faltaban —los 33 tipos del traductor montados en la
+     placa y las 10 piezas del esquemático de Análisis—. Las fuentes van de
+     una en una: quince cargas. */
+  { file: 't-model-shots-piezas.cjs', timeout: 420 },
   { file: 't-perf-3d.cjs', timeout: 200 },
   { file: 't-visual.cjs' },
   /* V1.19: las dos páginas públicas (legales), en tres idiomas y dos anchos:

@@ -1,4 +1,6 @@
-/* Los 33 tipos del traductor, dibujados en 2D y montados en 3D a la vez:
+/* Los tipos del traductor que no son fuente, dibujados en 2D y montados
+   en 3D a la vez (las cinco fuentes van aparte, en
+   `t-model-shots-piezas.cjs`: aquí el circuito lleva una sola pila):
    que ninguno se quede sin cuerpo, sin patas o sin sitio.
 
    Las demás sondas de placa usan un circuito de verdad (el LED, el
@@ -25,71 +27,9 @@
      · ninguna de las dos vistas escribe un error en consola.
 */
 const { chromium } = require('./_pw.cjs');
-const fs = require('node:fs');
+const { TIPOS, NOMBRES, NO_FUENTES, circuito, piezasDe } = require('./_tipos-traductor.cjs');
 
 const BASE = (process.env.BW_URL || 'http://127.0.0.1:3000').replace(/\/+$/, '');
-const FUENTE = fs.readFileSync('translator.js', 'utf8');
-
-/* ---------- La tabla del motor, leída de translator.js ---------- */
-function tablaDelMotor() {
-  const desde = FUENTE.indexOf('const COMPONENT_SPECS = {');
-  const hasta = FUENTE.indexOf('const SOURCE_TYPES');
-  if (desde < 0 || hasta < desde) throw new Error('no se encuentra COMPONENT_SPECS');
-  const bloque = FUENTE.slice(desde, hasta);
-  const tipos = {};
-  let actual = null;
-  bloque.split('\n').forEach(ln => {
-    /* La entrada y sus patas pueden venir en la misma línea
-       (`resistor: { pinNames: ['1', '2'], step: 4 },`), así que se mira
-       primero la entrada y después las patas, sin salir de la línea. */
-    const m = /^(\w+):\s*\{/.exec(ln);
-    if (m) { actual = m[1]; tipos[actual] = { pinNames: [], source: /source:\s*true/.test(ln) }; }
-    if (!actual) return;
-    const p = /pinNames:\s*\[([^\]]*)\]/.exec(ln);
-    if (p) {
-      tipos[actual].pinNames = (p[1].match(/'([^']+)'/g) || []).map(s => s.replace(/'/g, ''));
-    }
-  });
-  /* El Arduino lista sus 37 patas en seis líneas: no caben en una, así que
-     se recogen aparte con el corchete abierto y cerrado de por medio. */
-  const mcu = /mcu:\s*\{[\s\S]*?pinNames:\s*\[([\s\S]*?)\]/.exec(bloque);
-  if (mcu) tipos.mcu.pinNames = (mcu[1].match(/'([^']+)'/g) || []).map(s => s.replace(/'/g, ''));
-  return tipos;
-}
-
-const TIPOS = tablaDelMotor();
-const NOMBRES = Object.keys(TIPOS);
-
-/* ---------- El circuito de prueba ----------
-   `tipos` limita qué se monta. El 3D necesita tandas pequeñas: con las 33
-   piezas a la vez, la escena tarda más de un minuto en resolver choques y
-   cables, y la sonda se queda esperando el `load`. En tandas de ocho, cada
-   carga es rápida y el recorrido sigue siendo completo. */
-function circuito(tipos, conFuente) {
-  const comps = [{ ref: 'V1', type: 'battery', pins: { '+': 'VCC', '-': 'GND' } }];
-  const nets = { VCC: ['V1.+'], GND: ['V1.-'] };
-  let n = 0;
-  for (const tipo of tipos) {
-    if (TIPOS[tipo].source && !conFuente) continue;    /* una sola fuente: V1 */
-    const ref = 'X' + (++n);
-    const pins = {};
-    TIPOS[tipo].pinNames.forEach((pn, i) => {
-      if (i === 0) {
-        const red = 'N' + (++n);
-        pins[pn] = red;
-        nets[red] = [`${ref}.${pn}`, `RL${n}.1`];
-        nets.GND.push(`RL${n}.2`);
-        comps.push({ ref: 'RL' + n, type: 'resistor', pins: { '1': red, '2': 'GND' } });
-      } else {
-        pins[pn] = null;
-      }
-    });
-    comps.push({ ref, type: tipo, pins });
-  }
-  return { components: comps, nets };
-}
-
-const NO_FUENTES = NOMBRES.filter(t => !TIPOS[t].source);
 
 /* ---------- Arranque de una vista con un netlist dado ---------- */
 async function abrir(browser, pagina, netlist) {
@@ -121,7 +61,7 @@ async function abrir(browser, pagina, netlist) {
 
   /* ================= 2D: todo de una vez ================= */
   const nl2d = circuito(NO_FUENTES, false);
-  const esperados2d = nl2d.components.filter(c => c.type !== 'battery' && c.type !== 'resistor');
+  const esperados2d = piezasDe(nl2d);
   console.log(`\n--- 2D: ${esperados2d.length} tipos, ${nl2d.components.length} piezas ---`);
 
   const v2 = await abrir(browser, 'protoboard.html', nl2d);
@@ -176,7 +116,7 @@ async function abrir(browser, pagina, netlist) {
   for (let i = 0; i < NO_FUENTES.length; i += TANDA) {
     const tipos = NO_FUENTES.slice(i, i + TANDA);
     const nl = circuito(tipos, false);
-    const esperados = nl.components.filter(c => c.type !== 'battery' && c.type !== 'resistor');
+    const esperados = piezasDe(nl);
     process.stdout.write(`  3D tanda ${i / TANDA + 1}: ${tipos.join(', ')}…`);
 
     const v3 = await abrir(browser, 'protoboard3d.html', nl);
@@ -254,6 +194,6 @@ async function abrir(browser, pagina, netlist) {
     malos.forEach(m => console.log('  · ' + m));
   }
   const ok = fallos === 0 && malos.length === 0;
-  console.log(`\nresultado: ${ok ? 'los 33 tipos se dibujan en 2D y se montan en 3D' : 'REVISAR'}`);
+  console.log(`\nresultado: ${ok ? `${NO_FUENTES.length} tipos sin fuente se dibujan en 2D y se montan en 3D` : 'REVISAR'}`);
   process.exit(ok ? 0 : 1);
 })().catch(e => { console.error(e); process.exit(1); });
