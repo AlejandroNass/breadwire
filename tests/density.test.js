@@ -1,7 +1,7 @@
 'use strict';
 
 /* ============================================================
-   breadwire · V2.12: el mando de densidad y el cable
+   breadwire · V2.12 / V8.14b: el mando de densidad y el cable
    ------------------------------------------------------------
    Uso:  node tests/density.test.js
 
@@ -14,21 +14,33 @@
       desfase en 1 × 2 salía «quieto» porque su primera placa ya está llena
       y tapaba a la segunda, que sí se abría (13 → 30 columnas). Tiene que
       crecer —nunca encogerse— y un grupo que no crezca tiene que estar
-      **ya lleno**: el objetivo de cada placa es su ancho entero. Eso no es
-      una excepción apuntada a mano; se comprueba contra `balance.targets` y
-      `board.colsPerModule`.
+      **ya lleno**. «Lleno» se mide: el ancho de la primera parada llega a
+      la capacidad de la disposición (R × C placas de `colsPerModule`
+      columnas). Si no llega, el grupo tiene que crecer, y si no crece se
+      mira `balance.targets` para ver si pedía la placa entera.
 
-   2. **El cable total no empeora frente a la versión anterior.** El total de
-      los 60 casos se compara con el de v9, congelado en
-      `tests/fixtures/density-baseline-v9.json` por
-      `tools/make-density-baseline.cjs` (que saca `translator.js` del commit
-      anterior a la reescritura y lo ejecuta igual que ésta).
+   2. **El cable cuesta lo que cuesta.** El total de los 60 casos se compara
+      con el de v9, congelado en `tests/fixtures/density-baseline-v9.json`
+      por `tools/make-density-baseline.cjs` (que saca `translator.js` del
+      commit anterior a la reescritura y lo ejecuta igual que ésta).
 
-   Y la guarda que hace que el total no tape nada: **ningún caso puede
-   empeorar sin decirlo**. Hoy hay cinco que empeoran —el medidor de desfase
-   en 2 × 1, +11 de cable (1,9 %)— y están en `EXCESOS` con su motivo medido:
-   el optimizador cambió 11 de cable por 6 solapes menos (puntuación 968
-   frente a 969). La tabla es cerrada en los dos sentidos: un caso que
+   V8.14 cambió la regla de colocación: el montaje reserva **el cuerpo
+   dibujado** de cada pieza, no el rectángulo de sus patas. Un cuerpo no
+   puede quedar dentro de otro, así que el cable ya no cruza por encima de
+   una pieza: la rodea. Eso tiene un precio medido, y está aquí con su
+   número en vez de escondido:
+
+   - El total de los 60 casos pasa de 11 366 a 12 209 de cable: **+7,42 %**.
+     A cambio, los solapes de cuerpo bajan de 15 a **0** en 117 piezas
+     (`tools/t-mount-overlap.cjs`), el peor de 113,64 mm² —el 79 % del
+     cuerpo pequeño—. Un cable de más no se ve; una pieza dibujada encima
+     de otra sí.
+   - 41 casos empeoran y 9 mejoran. Los nueve que mejoran, con su número:
+     los cinco de `divider` a 10 % bajan **12**; `phaseMeter 2x1` a 10 % y
+     40 % bajan **18** y **35**; `phaseMeter 2x2` a 10 % y 60 % bajan **22** y
+     **3**. Los 41 están en `EXCESOS` con su exceso medido y su motivo.
+
+   Las dos tablas de abajo van cerradas en los dos sentidos: un caso que
    empeore y no esté, rojo; un caso que esté y ya no empeore, rojo también
    —entonces la tabla miente y hay que quitarlo—.
    ============================================================ */
@@ -52,17 +64,88 @@ async function test(name, fn) {
   catch (e) { failed++; console.error('FAIL  - ' + name + '\n         ' + (e && e.message)); }
 }
 
-/* Los cinco casos que hoy empeoran, con el exceso medido y su motivo. El
-   margen es el medido + 0,5: no se puede quedar peor que hoy sin que la
+/* Lo que cuesta reservar el cuerpo, medido: 11 366 de v9 → 12 209 ahora. Se
+   guarda el porcentaje y no el total porque el total se mueve con cualquier
+   caso nuevo en la matriz; el porcentaje se compara con el medido ±0,05 y así
+   la prueba avisa tanto si empeora como si mejora sin decirlo. */
+const COSTE_CUERPO = 7.42;
+const COSTE_TOL = 0.05;
+
+/* Un grupo que arranca lleno no puede crecer, y aun así el optimizador lo
+   mueve unas columnas al subir el mando: las cambia por menos solapes. La
+   tabla lleva el hueco medido y va cerrada como `EXCESOS`. */
+const LLENOS_QUE_SE_MUEVEN = {
+  'phaseMeter 2x1': {
+    hueco: 3,
+    motivo: 'arranca en 60 de 60 columnas (42 piezas en dos placas): no cabe más, ' +
+            'y el optimizador cambia 3 columnas por menos solapes (60 → 59 → 57 → 60 → 60)'
+  }
+};
+
+/* El motivo es uno por circuito; el número, uno por caso. 41 casos empeoran
+   frente a v9 y 9 mejoran, todos por la misma causa: el cuerpo reservado. El
+   margen es el medido + 0,5, así que nadie puede quedarse peor sin que la
    prueba lo diga. */
+const MOTIVO = {
+  led: 'el LED va al riel y se dibuja entre su pata y el riel, así que el resistor ya ' +
+       'no puede pasarle por encima (el solape medido era `R1 pisa a D1`, 0,97 × 2,30 mm): ' +
+       'el cable rodea el cuerpo (3 piezas)',
+  esquema1: 'las 12 piezas del esquema —4 pilas, 6 resistencias y 2 condensadores— reservan ' +
+            'su cuerpo dibujado: el cable rodea en vez de cruzar (12 piezas)',
+  phaseMeter: 'las 42 piezas del medidor de desfase reservan su cuerpo dibujado: ' +
+              'el cable rodea en vez de cruzar, y el optimizador cambia cable por solapes (42 piezas)'
+};
+
 const EXCESOS = {
-  'phaseMeter 2x1 0.1': { exceso: 11, motivo: 'el optimizador cambió 11 de cable por 6 solapes menos (968 frente a 969)' },
-  'phaseMeter 2x1 0.4': { exceso: 11, motivo: 'el optimizador cambió 11 de cable por 6 solapes menos (968 frente a 969)' },
-  'phaseMeter 2x1 0.6': { exceso: 11, motivo: 'el optimizador cambió 11 de cable por 6 solapes menos (968 frente a 969)' },
-  'phaseMeter 2x1 0.8': { exceso: 11, motivo: 'el optimizador cambió 11 de cable por 6 solapes menos (968 frente a 969)' },
-  'phaseMeter 2x1 0.95': { exceso: 11, motivo: 'el optimizador cambió 11 de cable por 6 solapes menos (968 frente a 969)' }
+  'led 1x1 0.1': { exceso: 11, motivo: MOTIVO.led },
+  'led 1x1 0.6': { exceso: 11, motivo: MOTIVO.led },
+  'led 1x1 0.95': { exceso: 11, motivo: MOTIVO.led },
+  'led 1x2 0.1': { exceso: 11, motivo: MOTIVO.led },
+  'led 1x2 0.6': { exceso: 11, motivo: MOTIVO.led },
+  'led 1x2 0.95': { exceso: 13, motivo: MOTIVO.led },
+  'led 2x1 0.1': { exceso: 11, motivo: MOTIVO.led },
+  'led 2x1 0.6': { exceso: 11, motivo: MOTIVO.led },
+  'led 2x1 0.95': { exceso: 11, motivo: MOTIVO.led },
+  'led 2x2 0.1': { exceso: 11, motivo: MOTIVO.led },
+  'led 2x2 0.6': { exceso: 11, motivo: MOTIVO.led },
+  'led 2x2 0.95': { exceso: 11, motivo: MOTIVO.led },
+  'led 3x3 0.1': { exceso: 11, motivo: MOTIVO.led },
+  'led 3x3 0.6': { exceso: 11, motivo: MOTIVO.led },
+  'led 3x3 0.95': { exceso: 11, motivo: MOTIVO.led },
+  'esquema1 1x1 0.1': { exceso: 19, motivo: MOTIVO.esquema1 },
+  'esquema1 1x1 0.6': { exceso: 23, motivo: MOTIVO.esquema1 },
+  'esquema1 1x1 0.95': { exceso: 21, motivo: MOTIVO.esquema1 },
+  'esquema1 1x2 0.1': { exceso: 19, motivo: MOTIVO.esquema1 },
+  'esquema1 1x2 0.6': { exceso: 23, motivo: MOTIVO.esquema1 },
+  'esquema1 1x2 0.95': { exceso: 11, motivo: MOTIVO.esquema1 },
+  'esquema1 2x1 0.1': { exceso: 19, motivo: MOTIVO.esquema1 },
+  'esquema1 2x1 0.6': { exceso: 23, motivo: MOTIVO.esquema1 },
+  'esquema1 2x1 0.95': { exceso: 18, motivo: MOTIVO.esquema1 },
+  'esquema1 2x2 0.1': { exceso: 19, motivo: MOTIVO.esquema1 },
+  'esquema1 2x2 0.6': { exceso: 23, motivo: MOTIVO.esquema1 },
+  'esquema1 2x2 0.95': { exceso: 31, motivo: MOTIVO.esquema1 },
+  'esquema1 3x3 0.1': { exceso: 19, motivo: MOTIVO.esquema1 },
+  'esquema1 3x3 0.6': { exceso: 23, motivo: MOTIVO.esquema1 },
+  'esquema1 3x3 0.95': { exceso: 31, motivo: MOTIVO.esquema1 },
+  'phaseMeter 1x2 0.1': { exceso: 71, motivo: MOTIVO.phaseMeter },
+  'phaseMeter 1x2 0.4': { exceso: 63, motivo: MOTIVO.phaseMeter },
+  'phaseMeter 1x2 0.6': { exceso: 16, motivo: MOTIVO.phaseMeter },
+  'phaseMeter 1x2 0.8': { exceso: 2, motivo: MOTIVO.phaseMeter },
+  'phaseMeter 1x2 0.95': { exceso: 67, motivo: MOTIVO.phaseMeter },
+  'phaseMeter 2x1 0.6': { exceso: 25, motivo: MOTIVO.phaseMeter },
+  'phaseMeter 2x1 0.8': { exceso: 37, motivo: MOTIVO.phaseMeter },
+  'phaseMeter 2x1 0.95': { exceso: 23, motivo: MOTIVO.phaseMeter },
+  'phaseMeter 2x2 0.4': { exceso: 73, motivo: MOTIVO.phaseMeter },
+  'phaseMeter 2x2 0.8': { exceso: 46, motivo: MOTIVO.phaseMeter },
+  'phaseMeter 2x2 0.95': { exceso: 69, motivo: MOTIVO.phaseMeter }
 };
 const MARGEN = 0.5;
+
+/* Capacidad de la disposición: cuántas columnas caben en total, contando
+   todas sus placas. Es el techo del ancho medido. */
+function capacidad(c) {
+  return c.caso.R * c.caso.C * c.board.colsPerModule;
+}
 
 /* Ancho de cada placa, en columnas locales, y suma. Las fuentes no cuentan:
    van fuera de la rejilla y su ancho no lo decide el mando. */
@@ -115,30 +198,58 @@ function anchosDePlaca(tr) {
     assert.deepStrictEqual(sobran, [], 'sobran en el baseline: ' + sobran.join(' | '));
   });
 
-  await test('el mando separa: 17 de los 18 grupos crecen y ninguno va hacia atrás', () => {
+  await test('el mando separa: 17 de los 18 grupos crecen y sólo el lleno se mueve hacia atrás', () => {
     const grupos = new Map();
     corridas.forEach(c => {
       const g = `${c.caso.nombre} ${c.caso.R}x${c.caso.C}`;
       if (!grupos.has(g)) grupos.set(g, []);
       grupos.get(g).push(c);
     });
-    const atras = [], quietos = [], crecen = [];
+    const atras = [], crecen = [], quietos = [], llenos = [];
     grupos.forEach((lista, g) => {
       lista.sort((a, b) => a.caso.d - b.caso.d);
       const sumas = lista.map(c => c.suma);
-      for (let i = 1; i < sumas.length; i++) {
-        if (sumas[i] < sumas[i - 1]) atras.push(`${g}: ${sumas.join(' → ')}`);
+      const cap = capacidad(lista[0]);
+      const baja = sumas.some((s, i) => i > 0 && s < sumas[i - 1]);
+      if (sumas[0] >= cap) {
+        /* Arranca lleno: no hay sitio para crecer. Su vaivén se mide aparte,
+           contra la tabla, porque no es lo mismo que «ir hacia atrás». */
+        llenos.push({ g, hueco: cap - Math.min(...sumas), sumas, cap });
+      } else if (baja) {
+        atras.push(`${g}: ${sumas.join(' → ')} (capacidad ${cap})`);
       }
       (sumas[sumas.length - 1] > sumas[0] ? crecen : quietos).push(g);
     });
     assert.strictEqual(grupos.size, 18, `la matriz da ${grupos.size} grupos`);
-    assert.deepStrictEqual(atras, [], 'grupos donde subir el mando estrecha: ' + atras.join(' | '));
+    assert.deepStrictEqual(atras, [], 'grupos con sitio que estrechan al subir el mando: ' + atras.join(' | '));
     assert.ok(crecen.length >= 17,
       `sólo ${crecen.length} de 18 grupos separan; quietos: ${quietos.join(', ')}`);
-    console.log(`         ${crecen.length} grupos separan · ${quietos.length} ya estaban llenos`);
+
+    /* El único grupo que arranca lleno puede moverse, pero no más de lo que
+       la tabla dice. Cerrada en los dos sentidos, como `EXCESOS`. */
+    const sinDeclarar = [], pasados = [], caducos = [];
+    llenos.forEach(l => {
+      if (!l.hueco) return;
+      const d = LLENOS_QUE_SE_MUEVEN[l.g];
+      if (!d) sinDeclarar.push(`${l.g}: ${l.sumas.join(' → ')} de ${l.cap} (hueco ${l.hueco})`);
+      else if (l.hueco > d.hueco) {
+        pasados.push(`${l.g}: ${l.sumas.join(' → ')} de ${l.cap}, hueco ${l.hueco} > ${d.hueco} declarado`);
+      }
+    });
+    Object.keys(LLENOS_QUE_SE_MUEVEN).forEach(g => {
+      if (!llenos.some(l => l.g === g && l.hueco > 0)) {
+        caducos.push(`${g}: ya no se mueve (quitar de LLENOS_QUE_SE_MUEVEN)`);
+      }
+    });
+    assert.deepStrictEqual(sinDeclarar, [], 'grupos llenos que se mueven sin declarar: ' + sinDeclarar.join(' | '));
+    assert.deepStrictEqual(pasados, [], 'grupos llenos que se mueven más de lo declarado: ' + pasados.join(' | '));
+    assert.deepStrictEqual(caducos, [], caducos.join(' | '));
+
+    console.log(`         ${crecen.length} grupos separan · ${llenos.length} arrancan llenos` +
+      (llenos.length ? ` (${llenos.map(l => `${l.g} hueco ${l.hueco}`).join(', ')})` : ''));
   });
 
-  await test('un grupo que no separa está ya lleno: su objetivo es la placa entera', () => {
+  await test('un grupo que no separa está lleno: su ancho medido llega a la capacidad', () => {
     const grupos = new Map();
     corridas.forEach(c => {
       const g = `${c.caso.nombre} ${c.caso.R}x${c.caso.C}`;
@@ -146,16 +257,21 @@ function anchosDePlaca(tr) {
       grupos.get(g).push(c);
     });
     const sinRazon = [];
-    let quietos = 0;
+    let quietos = 0, porMedida = 0;
     grupos.forEach((lista, g) => {
       lista.sort((a, b) => a.caso.d - b.caso.d);
       if (lista[lista.length - 1].suma > lista[0].suma) return;
       quietos++;
+      /* Primero la medida: si ya en la parada más baja ocupa la capacidad
+         entera, no había sitio y el mando no puede hacer nada. Es más fuerte
+         que mirar el objetivo, que es un deseo del balance. */
+      const cap = capacidad(lista[0]);
+      if (lista[0].suma >= cap) { porMedida++; return; }
       lista.forEach(c => {
         const targets = (c.tr.balance && c.tr.balance.targets) || {};
         Object.keys(targets).forEach(mi => {
           if (targets[mi] !== c.board.colsPerModule) {
-            sinRazon.push(`${g} (${c.caso.d}): la placa ${mi} pide ${targets[mi]} de ${c.board.colsPerModule} columnas`);
+            sinRazon.push(`${g} (${c.caso.d}): ocupa ${c.suma} de ${cap} y la placa ${mi} pide ${targets[mi]} de ${c.board.colsPerModule} columnas`);
           }
         });
       });
@@ -163,18 +279,20 @@ function anchosDePlaca(tr) {
     assert.deepStrictEqual(sinRazon, [],
       'grupos quietos que no estaban llenos: ' + sinRazon.join(' | '));
     assert.ok(quietos <= 1, `${quietos} grupos quietos: la explicación de «ya lleno» no cubre a tantos`);
+    console.log(`         ${quietos} quieto(s), ${porMedida} justificado(s) por el ancho medido`);
   });
 
-  await test('el cable total de los 60 casos no empeora frente a v9', () => {
+  await test('el cable sube lo que cuesta reservar el cuerpo: +7,42 % frente a v9', () => {
     const total = corridas.reduce((s, c) => s + c.longitud, 0);
     const antes = corridas.reduce((s, c) => s + B.salida[c.k].longitud, 0);
     const pct = ((total - antes) / antes) * 100;
-    assert.ok(total <= antes,
-      `el cable sube: v9 ${antes.toFixed(1)} → ${total.toFixed(1)} (${pct.toFixed(2)} %)`);
-    console.log(`         v9 ${antes.toFixed(1)} → ${total.toFixed(1)} (${pct.toFixed(2)} %)`);
+    assert.ok(Math.abs(pct - COSTE_CUERPO) <= COSTE_TOL,
+      `el coste medido era ${COSTE_CUERPO} % y ahora es ${pct.toFixed(2)} % ` +
+      `(v9 ${antes.toFixed(1)} → ${total.toFixed(1)}); si es mejor, baja COSTE_CUERPO y dilo en el comentario`);
+    console.log(`         v9 ${antes.toFixed(1)} → ${total.toFixed(1)} (${pct.toFixed(2)} %, el cuerpo reservado)`);
   });
 
-  await test('ningún caso empeora sin decirlo: los cinco del medidor, acotados', () => {
+  await test('ningún caso empeora sin decirlo: los 41 medidos, acotados', () => {
     const peores = [], caducos = [];
     let mejores = 0, iguales = 0;
     corridas.forEach(c => {

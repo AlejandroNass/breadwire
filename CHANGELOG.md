@@ -34,6 +34,16 @@ roto— está en **`planes/ESTADO.md`**; cómo funciona por dentro, en
   el ancho compacto de `esquema1` pasa de **8 a 10** columnas; y «batería +
   resistencia + LED con rieles» pasa de **1 a 2 puentes**. Un dibujo que no se
   pisa cuesta cable.
+- **El mando de densidad dice ahora la verdad de lo que cuesta** (`V8.14b`).
+  El cable de los 60 casos sube de **11 366 a 12 209 (+7,42 %)** frente a v9:
+  **41 casos empeoran y 9 mejoran**, cada uno con su exceso medido y su motivo
+  en `EXCESOS` (`tests/density.test.js`); el coste global vive en
+  `COSTE_CUERPO = 7.42`, que se pone rojo tanto si sube como si baja sin
+  decirlo. `phaseMeter 2x1` arranca **lleno** (60 de 60 columnas con 42 piezas)
+  y el optimizador lo mueve 3 columnas, declarado aparte. Las cinco guardas de
+  la prueba se vieron **en rojo** una a una. `differential` (delta 27 → 13) y
+  `multiboard` (topes por configuración, 58 puentes, 676 de longitud en 1x1)
+  quedaron verdes con el motor nuevo.
 - **Tres trampas nuevas al Anexo H**: una tabla nueva en medio de otra que se
   lee por texto la deja muda (el banco de pruebas pasó de 57 piezas a 34 y la
   sonda midió un circuito que no era, en verde); un validador anidado no ve lo

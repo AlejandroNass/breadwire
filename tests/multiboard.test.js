@@ -140,8 +140,16 @@ function checkConfig(boardMod, netlist, modules, label) {
          su recorrido puede pasar del camino más corto sin obstáculos: el
          margen es el mismo que vigila modules.test.js (16) más lo que
          aprieta el tráfico al haber varias placas. Antes del arreglo los
-         cables que cruzaban de placa se iban a +39, +56 y +80. */
-      assert.ok(len <= min + 28,
+         cables que cruzaban de placa se iban a +39, +56 y +80.
+         Desde V8.14 los obstáculos son los **cuerpos de verdad** (una pieza
+         de 5 mm tapa dos filas, no una), así que en la placa única —la que
+         va más apretada, 42 piezas en 63 columnas— el peor desvío medido el
+         3 nov es **+44** (cable 30, N15, de 26,7 a 41,9); en 2×1 y 2×2 sigue
+         en **+16**. El tope va por configuración y no uno solo: subirlo a 48
+         para todas taparía una regresión en las de dos placas, que es justo
+         lo que esta prueba vigila. */
+      const CAP = { '1x1': 48, '1x2': 48, '2x1': 28, '2x2': 28 }[label] || 28;
+      assert.ok(len <= min + CAP,
         `${label}: el cable ${i} (${j.net}) da un rodeo de ${len - min} pasos sobre el camino más corto (${a.x},${a.y} → ${b.x},${b.y})`);
       if (len - min > worst) { worst = len - min; worstLabel = `cable ${i} (${j.net}) ${a.x},${a.y}->${b.x},${b.y} min=${min} len=${len}`; }
     }
@@ -175,9 +183,14 @@ async function run() {
      toca nada de lo de antes. */
   /* Cifras del traductor v10 (rieles por placa, árbol mínimo con el riel
      como nodo y cableado elegido entre dos midiendo el ruteo real). Con
-     el v9.5 eran 56 puentes y 716 de longitud. */
-  assert.equal(results['1x1'].jumpers, 55, 'el medidor de desfase rutea 55 puentes en una placa');
-  assert.equal(results['1x1'].routed, 656, 'la longitud ruteada en una placa no cambia (656)');
+     el v9.5 eran 56 puentes y 716 de longitud.
+     El 3 nov, al reservar el traductor el cuerpo de cada pieza (V8.14), la
+     misma placa pide **58 puentes y 676** de longitud: tres cables más y 20
+     de cable, que es lo que cuesta que ninguna pieza se dibuje encima de
+     otra. Se congelan aquí los números de hoy; si vuelven a moverse sin
+     decirlo, esto se pone rojo. */
+  assert.equal(results['1x1'].jumpers, 58, 'el medidor de desfase rutea 58 puentes en una placa');
+  assert.equal(results['1x1'].routed, 676, 'la longitud ruteada en una placa no cambia (676)');
   assert.equal(results['1x1'].crossings, 0, 'con una placa no hay cruces de placa');
 
   /* Con una placa encima el cableado se alarga (hay más superficie y el

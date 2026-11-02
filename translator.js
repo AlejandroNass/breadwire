@@ -316,7 +316,17 @@ byPl.get(np.pl).push(np);
 for (const pins of byPl.values()) if (!pinsShareModule(board, pins)) return false;
 return true;
 }
-/* ---------- M11: Margen de seguridad para encapsulados ---------- */
+/* ---------- M11: Margen de seguridad para encapsulados ----------
+   Una celda entera (2,54 mm) de holgura entre cajas, en columnas. Nació
+   cuando la caja de una pieza eran sus patas y el margen hacía de cuerpo;
+   desde V8.14 la caja **es** el cuerpo dibujado, así que el margen ya no
+   añade nada que no esté medido. Se probó a 0 el 3 nov: el cable total
+   bajaba de +7,42 % a +5,08 % frente a v9 y el mando de densidad volvía a
+   separar en los 18 grupos, **pero el optimizador devolvía un plan peor que
+   el de partida** en dos pruebas (su coste ponderado y el objetivo que
+   miden las pruebas no coinciden, y con más libertad el desacuerdo se ve).
+   Arreglar eso es otro trabajo: aquí se queda en 1, que es lo que había, y
+   la deuda queda escrita. */
 const BODY_MARGIN = 1;
 /* ============================================================
    GEOMETRÍA DE LA PLACA (v10)

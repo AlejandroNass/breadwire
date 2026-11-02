@@ -1428,10 +1428,21 @@ Está en **`planes/PLAN.md`**. Ya no hay orden recomendado en dos sitios.
    comprobación nueva: el motor reserva el mismo cuerpo que se dibuja; probada
    en rojo cambiando el LED del motor a 5 mm). Suites del motor: `translator`
    **36**, `translator-v10` **13**, `translator-golden` **2**, `translator-quality`
-   **10**. Batería rápida: **144 suites · 2 684 · 0 fallos**. Sondas del montaje:
-   `t-mount-2d` 25, `t-mount-3d` 29, `t-model-dims` 119, `t-model-dims-piezas`
-   23+5 declaradas, `t-visual` 18, `t-mount-overlap` 5 — **6/6 en verde**. Visto
-   en Chrome a 1280 y a 375.
+   **10**. Sondas del montaje: `t-mount-2d` 25, `t-mount-3d` 29, `t-model-dims`
+   119, `t-model-dims-piezas` 23+5 declaradas, `t-visual` 18, `t-mount-overlap`
+   5 — **6/6 en verde**. Visto en Chrome a 1280 y a 375.
+   **El precio del cuerpo reservado, con su número** (`density.test.js` reescrito
+   para decir la verdad y no para pasar): el cable de los 60 casos sube de
+   11 366 a 12 209 (**+7,42 %**), **41 casos empeoran y 9 mejoran** —los 41, en
+   `EXCESOS` con su exceso medido y un motivo por circuito—; `phaseMeter 2x1`
+   arranca **lleno** (60 de 60 columnas con 42 piezas) y el optimizador lo mueve
+   3 columnas, declarado en `LLENOS_QUE_SE_MUEVEN`; el coste global está en
+   `COSTE_CUERPO = 7.42`, que avisa igual si empeora o si mejora sin decirlo. Las
+   cinco guardas nuevas se probaron **en rojo** una a una (hueco de menos, coste
+   de menos, quitar un caso que empeora, declarar uno que ya mejora, no
+   reconocer el grupo lleno): **las cinco muerden**. `differential` (delta
+   27 → 13) y `multiboard` (topes por configuración 48/48/28/28, 58 puentes,
+   676 de longitud en 1x1) también quedaron verdes.
 4. **Qué se aprendió que no estaba escrito.** Tres, al Anexo H: **una tabla
    nueva en medio de otra que se lee por texto la deja muda** (el banco pasó de
    57 piezas a 34 y la sonda midió un circuito que no era, en verde; ahora
@@ -1450,6 +1461,24 @@ Está en **`planes/PLAN.md`**. Ya no hay orden recomendado en dos sitios.
    `DECLARADAS` y de `DIBUJA_POR_HUELLA`, y la sonda lo exige: si una sigue
    fuera y no está declarada, rojo; si una ya cabe y sigue declarada, rojo
    también. Empezar por el **LCD**, que es el que más se ve.
+
+> **Nota del 2 nov, 18:10 — el árbol quedó sin commitear y esto es el porqué.**
+> La batería completa se cortó a mitad: **148 de las 150 suites en verde**
+> (falta `modules`, la de 732 s, y `multiboard`, que se corrió aparte y está
+> verde) cuando el entorno de ejecución dejó de arrancar — `SandboxError
+> 0xFFFFF826`, «center 规则快照不可用», ni con el sandbox desactivado. Sin
+> shell no hay `git commit`, ni batería, ni sondas, ni `build-deploy`. Lo que
+> **sí** está verificado de esta sesión, y con qué: `density` **5/5** y sus
+> cinco guardas probadas en rojo; `translator` **36**, `translator-v10` **13**,
+> `differential` **3 313**, `multiboard` verde. Lo que **no**: `modules`, la
+> batería entera de una tirada, las sondas de Chrome y el despliegue. Lo tocado
+> y **sin commitear** es: `tests/density.test.js` (la tabla nueva),
+> `tests/differential.test.js`, `tests/multiboard.test.js`, `translator.js`
+> (sólo el comentario de `BODY_MARGIN`), `CHANGELOG.md`, este parte y la
+> memoria de trabajo. Al volver a tener shell: `git status`, la batería completa
+> y un commit `V8.14b · el mando de densidad con los números del cuerpo
+> reservado`.
+
 
 ---
 

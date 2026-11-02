@@ -239,7 +239,11 @@ function bruteForce(netlist, board) {
    en rojo; si uno de estos deja de ser peor, también (la tabla mentiría). */
 const EXCEPCIONES = new Map([
   [1736917593, { delta: 2, motivo: '4 cables frente a 6; longitud ruteada frente a línea recta' }],
-  [1282698196, { delta: 27, motivo: '4 cables frente a 6; un cable largo ruteado' }]
+  /* Era 27 y el 3 nov, al reservar el traductor el cuerpo de cada pieza
+     (V8.14), este caso se colocó mejor: 13. Se apunta el número de hoy y no
+     se borra la fila, porque sigue siendo peor que el bruto y la tabla tiene
+     que decirlo. */
+  [1282698196, { delta: 13, motivo: '4 cables frente a 6; un cable largo ruteado' }]
 ]);
 const vistas = new Set();
 
