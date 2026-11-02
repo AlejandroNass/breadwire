@@ -1278,54 +1278,57 @@ Está en **`planes/PLAN.md`**. Ya no hay orden recomendado en dos sitios.
 ## 6.5 · Parte de fin de sesión (§0.10)
 
 1. **Qué tarea se estaba haciendo.** **La fase 8 entera, por su orden**, y se
-   cerraron **ocho** filas: V8.02 y V8.03 (el integrado mide lo que dice su
-   ficha, en 2D y en 3D), V8.04 (la placa es una sola rejilla de 2,54 mm),
-   V8.05 (la muesca hacia dentro y el punto de la pata 1), V8.06 (un solo
-   negro), V8.08 y V8.09 (ninguna pieza inventada, ningún modelo prestado) y
-   V8.10 (40 integrados a 123 fps). Se quedan **a medias** V8.07, V8.11 y V8.12.
-2. **En qué estado quedó.** `hecho`: **V8.02–V8.06, V8.08–V8.10**. `a medias`:
-   **V8.07** —119 capturas de 162; faltan las 33 del traductor y las 10 de
-   Análisis, **porque `protoboard.html` no tiene ni un solo `window.__`**: sin
-   gancho no hay sonda—; **V8.11** —6 de 8 símbolos unificados; el **LED** y el
-   **interruptor** se dibujan dos veces y son **dependientes del estado**, y el
-   módulo compartido es estático—; **V8.12** —el giro de los 34 tipos del
-   editor está a medias—.    **Batería completa: 149/149 · 5 999 ok · 0 fallos · 309 s** (`--fast`:
-   143/143 · 2 666 ok · 40 s). Sondas nuevas: `t-model-dims` **119 en 2D y 119
-   en 3D** sin desviación, `t-model-shots` **119 capturas**, `t-perf-3d`
-   **123,3 fps** con
-   40 integrados (9,6 en reposo, presupuesto ≤16). `cover-files` **1 065
-   ficheros, 1 065 en el registro**; `cover-ui --strict` salida **0**;
-   `lint-rules` **0**; `dup-report --check` salida **0**; `t-visual` **18 ok**
-   (dos líneas base del 2D regeneradas porque la placa cambió de verdad).
+   cerraron **doce de las doce filas** que había: V8.02 y V8.03 (el integrado
+   mide lo que dice su ficha, en 2D y en 3D), V8.04 (la placa es una sola
+   rejilla de 2,54 mm), V8.05 (la muesca hacia dentro y el punto de la pata 1),
+   V8.06 (un solo negro), V8.07 (las 162 capturas), V8.08 y V8.09 (ninguna pieza
+   inventada, ningún modelo prestado), V8.10 (40 integrados a 123 fps), V8.11
+   (los 8 símbolos, uno solo) y V8.12 (los 34 tipos girados). Al medir para
+   cerrar la puerta salió **una fila nueva, V8.13**, que es deuda de verdad.
+2. **En qué estado quedó.** `hecho`: **V8.01–V8.12**. **Abierta y medida**:
+   **V8.13** —las **28 piezas** del traductor dibujan un cuerpo que no mide lo
+   que dice su ficha: de **−58,7 mm** (el display) a **+6,3** (los TO-92); la
+   resistencia dibuja 5,08 donde la ficha dice 6,30. La deuda está **declarada
+   pieza a pieza** en `t-model-dims-piezas.cjs`, que falla si la lista deja de
+   ser exacta. **Batería completa: 149/149 · 6 007 ok · 0 fallos · 321 s**
+   (`--fast`: 143/143 · 2 674 ok · 36 s). Sondas nuevas y sus números:
+   `t-model-dims` **119 en 2D y 119 en 3D** sin desviación; `t-model-shots`
+   **119 capturas**; `t-model-shots-piezas` **43** (33 del traductor y 10 del
+   esquemático); `t-editor-rotate` **34/34**; `t-model-dims-piezas` **28 de 28
+   fuera**, todas declaradas; `t-perf-3d` **123,3 fps** con 40 integrados (9,6
+   en reposo). `cover-files` **1 069 ficheros, 1 069 en el registro**;
+   `t-visual` **18 ok**; `dup-report --check` salida **0**.
 3. **Qué lo demuestra.** `tests/model-2d.test.js` **9**, `tests/model-3d.test.js`
    **7**, `tests/board-geometry.test.js` **8**, `tests/models-source.test.js`
-   **6** — cada uno **visto en rojo antes** mutando el código de vuelta (`H = 16`,
-   `alto: 2,71`, `sentido` al revés, `channel: 14`) y leyendo su mensaje.
-   `tools/t-model-dims.cjs` mide las 119 piezas en el SVG real y en la escena
-   real: cuerpo, paso, punta de pata en el centro de su hueco, muesca y punto.
-   El 2D pasó de **16,97 × 9,35 mm** a **19,30 × 6,35**; el 3D, de **2,71 mm**
-   de alto y **17,07** de largo a **3,30 × 19,30**; el canal de la placa, de
-   **2,37 mm** a **7,62**, que es lo que mide el cuerpo entre filas.
-4. **Qué se aprendió que no estaba escrito.** Cuatro, al Anexo H: **un
+   **6**, `tests/symbology.test.js` **32** — cada uno **visto en rojo antes**
+   mutando el código de vuelta (`H = 16`, `alto: 2,71`, `sentido` al revés,
+   `channel: 14`, `rotate(rot * 45)`, la tabla de símbolos sin el LED) y leyendo
+   su mensaje. `tools/t-model-dims.cjs` mide las 119 en el SVG real y en la
+   escena real: cuerpo, paso, punta de pata en su hueco, muesca y punto. El 2D
+   pasó de **16,97 × 9,35 mm** a **19,30 × 6,35**; el 3D, de **2,71 mm** de alto
+   y **17,07** de largo a **3,30 × 19,30**; el canal de la placa, de **2,37 mm**
+   a **7,62**. Y las capturas están: 162 ficheros en `shots/piezas/`, ninguno
+   vacío, cero errores de consola en las 30 cargas.
+4. **Qué se aprendió que no estaba escrito.** Cinco, al Anexo H: **un
    `getBBox()` de un elemento oculto devuelve ceros y pasa por bueno**;
    **`requestAnimationFrame` mide el navegador, no lo que la escena pinta** (daba
-   144 fps con la escena congelada; hay que contar `renderer.render`);
-   **`node -e` con comillas dobles se come las comillas invertidas** y deja la
-   documentación sin los nombres de las funciones; y **una prueba que sólo
-   ejercita la tabla compartida no puede morder al dibujo** —hubo que añadir una
-   comprobación de fuente (`chipBox`, `chipBody3d`, ni `H = 16` ni `P * 0.72`)
-   para que se pusiera roja—.
-5. **La siguiente tarea exacta.** **V8.07 por donde se puede**: el gancho de
-   `protoboard.html`. Abrir `js/protoboard/` y exponer `window.__bwproto` con lo
-   mínimo que la sonda necesita para montar una pieza y medirla —`place(tipo,
-   valor)`, `chips()` y `box(id)`—, igual que ya hacen `__bw2d` y `__bw3d`; en
-   cuanto exista, las 43 capturas que faltan salen con el mismo
-   `tools/t-model-shots.cjs`. Después **V8.11**: el LED y el interruptor piden
-   que `js/parts/symbols-ieee.js` acepte estado (color/encendido,
-   abierto/cerrado) —cambio de diseño, no mudanza—. Y **V8.12**: sonda de DOM
-   que gire los 34 tipos del editor a 90/180/270 y compare la caja girada con la
-   de 0°, porque el giro es un `transform="rotate()"` que se aplica en la
-   página, no una función que se pueda llamar.
+   144 fps con la escena congelada); **`node -e` con comillas dobles se come las
+   comillas invertidas**; **una prueba que sólo ejercita la tabla compartida no
+   puede morder al dibujo**; y **un bloqueo escrito en el plan puede no ser
+   cierto**: V8.07 se quedó a medias «porque `protoboard.html` no tiene asa de
+   sonda» y no hacía falta ninguna —las piezas se buscan por `g[data-comp]`—.
+   Antes de escribir que algo está bloqueado, se prueba por el DOM.
+5. **La siguiente tarea exacta.** **V8.13, empezando por las tres que más se
+   ven**: la resistencia (5,08 → 6,30 de largo), el LED (2,71 → 5,80 de
+   diámetro) y el condensador (3,05 → 5,00). Las tres se dibujan en
+   `js/protoboard/placements.js` con `bodyW`/`bodyH` escritos a mano; el número
+   que hay que poner sale de la ficha (`tests/fixtures/hojas/<pieza>.json`,
+   `mecanica.cuerpo`), dividido por **0,16933 mm** que vale cada unidad de
+   dibujo. Al arreglar cada una **se borra su línea de `DECLARADAS`** en
+   `tools/t-model-dims-piezas.cjs` y la sonda tiene que seguir en verde: eso es
+   lo que impide que la deuda crezca o se olvide. Ojo con las patas: si el
+   cuerpo crece, la pata que entra por el borde largo puede quedarse corta —
+   `leadEdge` ya lo resuelve, pero hay que mirarlo en la captura.
 
 ---
 

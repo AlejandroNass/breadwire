@@ -130,6 +130,9 @@ const PROBES = [
      —el giro es un `transform="rotate()"` que se escribe en el SVG, no una
      función que se pueda llamar desde Node—. */
   { file: 't-editor-rotate.cjs', timeout: 180 },
+  /* V8.13: la deuda de las 28 piezas del traductor, medida contra su ficha
+     y declarada pieza a pieza. Falla si la lista deja de ser exacta. */
+  { file: 't-model-dims-piezas.cjs', timeout: 400 },
   { file: 't-perf-3d.cjs', timeout: 200 },
   { file: 't-visual.cjs' },
   /* V1.19: las dos páginas públicas (legales), en tres idiomas y dos anchos:

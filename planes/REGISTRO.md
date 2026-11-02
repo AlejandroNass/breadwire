@@ -1025,6 +1025,7 @@ Generado el 2026-11-01.
 | `tools/t-model-shots.cjs` | código | hecho | `t-model-shots.cjs` | V8.07 · una captura desde arriba de cada integrado, a `shots/piezas/` |
 | `tools/t-model-shots-piezas.cjs` | código | hecho | `t-model-shots-piezas.cjs` | V8.07 · las 43 que faltaban: los 33 tipos del traductor montados y las 10 piezas del esquemático |
 | `tools/t-editor-rotate.cjs` | código | hecho | `t-editor-rotate.cjs` | V8.12 · los 34 tipos del editor en los cuatro giros, medidos en el DOM |
+| `tools/t-model-dims-piezas.cjs` | código | hecho | `t-model-dims-piezas.cjs` | V8.13 · mide el cuerpo de las 28 piezas del traductor contra su ficha y vigila que la deuda declarada sea exacta |
 | `tools/t-perf-3d.cjs` | código | hecho | `t-perf-3d.cjs` | V8.10 · fotogramas pintados por segundo con 40 integrados, despierto y en reposo |
 | `tools/t-models-all.cjs` | código | pendiente |  |  |
 | `tools/t-mount-2d.cjs` | código | pendiente |  |  |
@@ -1331,6 +1332,7 @@ Generado el 2026-11-01.
 | `tools/t-model-shots.cjs` | hecho | 119 | V8.07 · captura desde arriba cada integrado del laboratorio |
 | `tools/t-model-shots-piezas.cjs` | hecho | 43 | V8.07 · los 33 tipos del traductor (28 de tres en tres, 5 fuentes de una en una) y las 10 piezas del esquemático |
 | `tools/t-editor-rotate.cjs` | hecho | 34 | V8.12 · 136 piezas (34 tipos × 4 giros): 90° cambia ancho por alto, 180° y 270° cuadran, y la caja gira con la pieza sin irse de su ancla |
+| `tools/t-model-dims-piezas.cjs` | hecho | 28 | V8.13 · las 28 piezas del traductor están fuera de ±0,2 mm (de −58,7 a +6,3 mm) y están declaradas una a una |
 | `tools/t-perf-3d.cjs` | hecho | 40 | V8.10 · 123 fps con 40 integrados; 50,8 con 160 |
 | `tools/t-models-all.cjs` | pendiente |  |  |
 | `tools/t-mount-2d.cjs` | pendiente |  |  |
