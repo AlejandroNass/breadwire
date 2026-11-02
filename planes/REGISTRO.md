@@ -438,6 +438,7 @@ Generado el 2026-11-01.
 | `planes/cobertura/t-clase.json` | dato | hecho | `cover-ui.cjs` | V6.11 · los controles de `clase.html` con su evidencia |
 | `planes/cobertura/t-clock.json` | dato | pendiente |  |  |
 | `planes/cobertura/t-model-dims.json` | dato | hecho | `cover-ui.cjs` | V8.02 · la evidencia de la sonda que mide el modelo contra la ficha |
+| `planes/cobertura/t-model-shots.json` | dato | hecho | `cover-ui.cjs` | V8.07 · la evidencia de la sonda que captura cada pieza |
 | `planes/cobertura/t-cuatro-vistas.json` | dato | pendiente |  |  |
 | `planes/cobertura/t-debug.json` | dato | pendiente |  |  |
 | `planes/cobertura/t-dht.json` | dato | pendiente |  |  |
