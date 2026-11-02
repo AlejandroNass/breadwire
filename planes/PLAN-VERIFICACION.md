@@ -983,8 +983,8 @@ componente de verdad, o un parecido?
 | **V8.08** | ~~Sin modelo inventado~~ | **Hecho el 2 nov**: el 3D no decide qué piezas existen —las saca de tres tablas: el catálogo del laboratorio (119), el traductor (33) y el análisis (10)—, y las **162** tienen ficha; ninguna se dibuja con medidas que no estén escritas. Además, toda ficha o tiene cotas o dice por qué no tiene cuerpo (las 8 fuentes ideales): no queda ninguna en blanco. Se vio en rojo quitando una ficha y vaciando otra | 0 | `models-source.test.js` (6) |
 | **V8.09** | ~~Sin modelo prestado~~ | **Hecho el 2 nov**: ninguna geometría se carga de un archivo —ni `.glb`, `.gltf`, `.obj`, `.stl`, `.fbx`, `.dae` ni `.ply`—, no hay ningún cargador de mallas (`GLTFLoader`, `OBJLoader`…), nada del 3D importa de `vendor/`, y los únicos módulos que hablan con three.js son tres y están nombrados. Todo lo que se ve está construido con cajas, cilindros y arcos en el propio árbol. Se vio en rojo con un archivo de prueba que traía las cuatro cosas | 0 | `models-source.test.js` (6) |
 | **V8.10** | ~~Rendimiento 3D~~ | **Medido el 2 nov**: **40 integrados a 123 fps** despiertos (el puntero moviéndose) y **9,6 fps en reposo**, en una **Intel UHD Graphics** por ANGLE/D3D11 — no en software. La medida es de fotogramas **pintados** por segundo, no de `requestAnimationFrame`: el rAF corre a 144 Hz aunque la escena no se repinte, y en reposo no se repinta a propósito (10 fps, para no gastar GPU en el mismo fotograma). La sonda sirve: con 160 piezas baja a **50,8 fps** y lo dice. Para poder medir se le puso a `stats()` un contador `paints` | Medido | `t-perf-3d.cjs` |
-| **V8.11** | El 2D del Traductor y el del Simulador son el mismo | Mismo módulo, mismo dibujo | `symbology.test.js` |  |
-| **V8.12** | La pieza girada | 180° en la placa, 90/180/270 en el plano, sin deformarse | 4 giros × 34 | `model-2d.test.js` |
+| **V8.11** | El 2D del Traductor y el del Simulador son el mismo (a medias) | **6 de 8 símbolos unificados**: `js/parts/symbols-ieee.js` es el módulo único y **el editor y el simulador lo usan** —no tienen copia— para resistencia, condensador, bobina, diodo, fuente de tensión y fuente de corriente; `symbology.test.js` (24) comprueba además que cada uno dibuja el rasgo de la norma (zigzag IEEE 315, dos placas, arcos, triángulo y barra, círculo con + y −, círculo con flecha). **Faltan dos**: el **LED** y el **interruptor** se siguen dibujando dos veces —el editor con dos flechas y coordenadas ±40, el simulador con tres trazos y ±30—. No se pueden mover tal cual porque en el simulador son **dependientes del estado** (el LED cambia de color y se enciende, el interruptor se dibuja abierto o cerrado) y el módulo compartido es estático: hace falta que el módulo acepte estado, y eso es un cambio de diseño, no una mudanza | 8 símbolos | `symbology.test.js` (24) |
+| **V8.12** | La pieza girada (a medias) | **La placa y el catálogo, hechos**: `rotate.test.js` (16) comprueba que girar 90° **cambia ancho por alto y conserva el centro**, que cuatro giros vuelven al punto de partida, que espejar dos veces deshace el espejo, que el modelo y el dibujo usan el mismo orden (espejo y después giro) y que **el mismo circuito girado da la misma tabla** —en las 119 piezas del catálogo, sin perder ni una pata—. El giro de 180° en la placa lo mide además `t-model-dims`: uno de cada cinco integrados se monta girado y la marca y la pata 1 se van al otro extremo y a la otra fila. **Faltan los 34 tipos del editor**: su giro es un `transform="rotate()"` que se aplica en la página (`js/editor/rendering.js`), no una función que se pueda llamar desde Node, así que hace falta una sonda de DOM | 4 giros × 34 | `rotate.test.js` (16) |
 
 **Puerta de la fase 8**: 162 piezas con fixture mecánico; 0 desviaciones > 0,2
 mm; 162 capturas revisadas; 0 modelos sin fuente.
@@ -1174,6 +1174,31 @@ fecha. Un fichero sin firma es una fila en rojo.
     símbolo IEEE 315»; `ground`, `vac`, `iac` e `impedance` no tienen símbolo en
     `js/parts/symbols-ieee.js`. Se corrigió el texto. Lo que va escrito en una
     ficha se lee como un dato, así que o es verdad o no va.
+19. **Un `getBBox()` de un elemento oculto devuelve ceros, y los ceros pasan la
+    prueba.** La pestaña 2D del digital está con `display:none` mientras se mide,
+    así que la muesca salía «0,0 … 0,0» y la comparación «cabe dentro del
+    cuerpo» era cierta por vacío. La medida se saca del atributo `d` del path
+    (`M x y a r r 0 0 s 0 2r`), no del árbol de render.
+20. **`requestAnimationFrame` mide el navegador, no lo que la escena pinta.** Con
+    la escena congelada daba **144 fps**: está contando vsync. Lo que vale es
+    contar los `renderer.render(...)` de verdad (`stats().paints`) y sacar el
+    delta.
+21. **Una prueba que sólo ejercita la tabla compartida no muerde al dibujo.** Si
+    el 2D y el 3D leen la misma tabla, la prueba puede pasar con los dos
+    dibujando mal. Hace falta, además, una comprobación de **fuente**: que el
+    módulo importe la tabla, que exporte su medida, y que no queden las
+    constantes viejas (`H = 16`, `P * 0.72`).
+22. **Un `node -e` entre comillas dobles se come las comillas invertidas.** Un
+    mensaje de commit o una fila de plan escrita así pierde los nombres de las
+    funciones sin avisar (pasó con `stats()`, `paints` y
+    `requestAnimationFrame`). Los textos con comillas invertidas se escriben con
+    la herramienta de edición, y los mensajes de commit van con `-F` desde un
+    fichero.
+23. **Un gancho que el plan da por hecho puede no existir.** F2.2 pedía
+    `window.__bw.proto.placeAlone(tipo, valor)`; en el árbol no hay ni
+    `placeAlone` ni `__bw.proto`. Y `protoboard.html` **no expone ni un solo
+    `window.__`**, así que sus 43 capturas no se pueden hacer: la primera tarea
+    de esa fila es el gancho, no la captura.
 
 ## Anexo I · Lo que NO se hace
 

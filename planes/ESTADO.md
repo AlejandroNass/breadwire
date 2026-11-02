@@ -1277,52 +1277,55 @@ Está en **`planes/PLAN.md`**. Ya no hay orden recomendado en dos sitios.
 
 ## 6.5 · Parte de fin de sesión (§0.10)
 
-1. **Qué tarea se estaba haciendo.** **V8.01, cerrada**: el bloque `mecanica`
-   de las fichas de pieza. La puerta de V6 se había cerrado en la sesión
-   anterior; hoy se entra en V8 por su primera tarea.
-2. **En qué estado quedó.** V8.01 `hecho`. **164 de 172** piezas con cotas y
-   **8** declaradas sin cuerpo; **7 estimadas** y **1 duda**, contadas y
-   escritas. `datasheet.test.js` **46**; batería completa **149/149 · 5 999 ok ·
-   0 fallos · 316 s**; `cover-files` **1 053 ficheros, 1 053 en el registro**;
-   inventario I-3 con **152** piezas con las filas 2D y 3D puestas; `cover-all
-   --strict` **7/7, salida 0**; `lint-rules` **0**. **Sin verificar**: que el
-   dibujo mida lo que dice la ficha — eso son V8.02 (2D) y V8.03 (3D), que aún
-   no existen. **Las 113 sondas no se volvieron a correr y es a propósito**: la
-   tarea no tocó ni una línea de `js/`, `css/` ni de las páginas —sólo fichas,
-   pruebas y documentación—, y `cover-all` ya abre las 12 páginas en Chrome y
-   comprueba los 1 152 controles; la puerta de la fase 8 las pedirá enteras.
-3. **Qué lo demuestra.** `node tests/datasheet.test.js` (**46 ok**), con siete
-   roturas provocadas una a una (sin bloque, paso de 3 mm, LED sin marca, caja
-   sin esquina, DIP sin filas, color `beige`, ficha sin hoja y sin motivo): cada
-   una da su mensaje y ninguna pasa. `node tools/cover-files.cjs` y
-   `node tools/cover-parts.cjs`.
-4. **Qué se aprendió que no estaba escrito.** Dos, al Anexo H: **el universo de
-   piezas no es el que dice el plan** (162 en `cover-parts`, 172 reales, porque
-   las 16 fichas de pieza concreta del catálogo no se llaman como su tipo), y
-   **una ficha no se copia del código**: si el patillaje del fixture sale de
-   `LAB_CHIPS`, la prueba que lo compara consigo misma siempre pasa. Por eso los
-   119 integrados llevan sólo la mecánica y su patillaje se sigue probando con
-   los vectores del chip real. Y una tercera de método: **una nota también es
-   una afirmación** —la primera versión decía que `ground` «se dibuja con el
-   símbolo IEEE 315» y `ground` no tiene símbolo en `symbols-ieee.js`; se
-   corrigió el texto, no la prueba—.
-5. **La siguiente tarea exacta.** **V8.02**: `tests/model-2d.test.js` y la
-   herramienta `tools/t-model-dims.cjs` de F2.2 —medir en pasos la silueta y
-   cada pata del 2D y compararlas con el `mecanica` que ya está escrito: cuerpo
-   a ±0,2 mm, paso exacto a ±0,05, punta de pata en el centro de su hueco a
-   ±0,1—. **Ojo, que F2.2 pide un gancho que no existe**: `window.__bw.proto.
-   placeAlone(tipo, valor)` es de F0.9 y **no está en el árbol** (comprobado:
-   ni `placeAlone` ni `__bw.proto` aparecen en ningún fichero). Lo que **sí**
-   hay: `window.__bw2d`, `window.__bw3d` y `window.__bwsch` —este último con
-   `box(id)` y `pin(id, i)`, que devuelven la caja lógica y el punto de una pata
-   ya girados—, y el 2D es SVG con `data-chip` y `data-pin`, así que un
-   `getBBox()` da la medida. La escala: `BOARD.pitch = 15` unidades de dibujo
-   por **2,54 mm** (1 unidad = 0,16933 mm), en `js/digital/board.js`. **La
-   primera medida ya se sabe que va a salir en rojo**: el cuerpo del integrado
-   del 3D se dibuja con `H = 16` unidades = **2,71 mm** cuando la ficha dice
-   3,3, y de largo mide `(patas/2 − 1) × 15 + 10,8` = **17,07 mm** contra los
-   **19,3** de la ficha. Eso es lo que toca arreglar, y es lo que la fase 8
-   existe para encontrar.
+1. **Qué tarea se estaba haciendo.** **La fase 8 entera, por su orden**, y se
+   cerraron **ocho** filas: V8.02 y V8.03 (el integrado mide lo que dice su
+   ficha, en 2D y en 3D), V8.04 (la placa es una sola rejilla de 2,54 mm),
+   V8.05 (la muesca hacia dentro y el punto de la pata 1), V8.06 (un solo
+   negro), V8.08 y V8.09 (ninguna pieza inventada, ningún modelo prestado) y
+   V8.10 (40 integrados a 123 fps). Se quedan **a medias** V8.07, V8.11 y V8.12.
+2. **En qué estado quedó.** `hecho`: **V8.02–V8.06, V8.08–V8.10**. `a medias`:
+   **V8.07** —119 capturas de 162; faltan las 33 del traductor y las 10 de
+   Análisis, **porque `protoboard.html` no tiene ni un solo `window.__`**: sin
+   gancho no hay sonda—; **V8.11** —6 de 8 símbolos unificados; el **LED** y el
+   **interruptor** se dibujan dos veces y son **dependientes del estado**, y el
+   módulo compartido es estático—; **V8.12** —el giro de los 34 tipos del
+   editor está a medias—.    **Batería completa: 149/149 · 5 999 ok · 0 fallos · 309 s** (`--fast`:
+   143/143 · 2 666 ok · 40 s). Sondas nuevas: `t-model-dims` **119 en 2D y 119
+   en 3D** sin desviación, `t-model-shots` **119 capturas**, `t-perf-3d`
+   **123,3 fps** con
+   40 integrados (9,6 en reposo, presupuesto ≤16). `cover-files` **1 065
+   ficheros, 1 065 en el registro**; `cover-ui --strict` salida **0**;
+   `lint-rules` **0**; `dup-report --check` salida **0**; `t-visual` **18 ok**
+   (dos líneas base del 2D regeneradas porque la placa cambió de verdad).
+3. **Qué lo demuestra.** `tests/model-2d.test.js` **9**, `tests/model-3d.test.js`
+   **7**, `tests/board-geometry.test.js` **8**, `tests/models-source.test.js`
+   **6** — cada uno **visto en rojo antes** mutando el código de vuelta (`H = 16`,
+   `alto: 2,71`, `sentido` al revés, `channel: 14`) y leyendo su mensaje.
+   `tools/t-model-dims.cjs` mide las 119 piezas en el SVG real y en la escena
+   real: cuerpo, paso, punta de pata en el centro de su hueco, muesca y punto.
+   El 2D pasó de **16,97 × 9,35 mm** a **19,30 × 6,35**; el 3D, de **2,71 mm**
+   de alto y **17,07** de largo a **3,30 × 19,30**; el canal de la placa, de
+   **2,37 mm** a **7,62**, que es lo que mide el cuerpo entre filas.
+4. **Qué se aprendió que no estaba escrito.** Cuatro, al Anexo H: **un
+   `getBBox()` de un elemento oculto devuelve ceros y pasa por bueno**;
+   **`requestAnimationFrame` mide el navegador, no lo que la escena pinta** (daba
+   144 fps con la escena congelada; hay que contar `renderer.render`);
+   **`node -e` con comillas dobles se come las comillas invertidas** y deja la
+   documentación sin los nombres de las funciones; y **una prueba que sólo
+   ejercita la tabla compartida no puede morder al dibujo** —hubo que añadir una
+   comprobación de fuente (`chipBox`, `chipBody3d`, ni `H = 16` ni `P * 0.72`)
+   para que se pusiera roja—.
+5. **La siguiente tarea exacta.** **V8.07 por donde se puede**: el gancho de
+   `protoboard.html`. Abrir `js/protoboard/` y exponer `window.__bwproto` con lo
+   mínimo que la sonda necesita para montar una pieza y medirla —`place(tipo,
+   valor)`, `chips()` y `box(id)`—, igual que ya hacen `__bw2d` y `__bw3d`; en
+   cuanto exista, las 43 capturas que faltan salen con el mismo
+   `tools/t-model-shots.cjs`. Después **V8.11**: el LED y el interruptor piden
+   que `js/parts/symbols-ieee.js` acepte estado (color/encendido,
+   abierto/cerrado) —cambio de diseño, no mudanza—. Y **V8.12**: sonda de DOM
+   que gire los 34 tipos del editor a 90/180/270 y compare la caja girada con la
+   de 0°, porque el giro es un `transform="rotate()"` que se aplica en la
+   página, no una función que se pueda llamar.
 
 ---
 
