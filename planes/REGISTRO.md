@@ -804,6 +804,7 @@ Generado el 2026-11-01.
 | `tests/mna.test.js` | código | pendiente |  |  |
 | `tests/model-2d.test.js` | código | hecho | `model-2d.test.js` | V8.02 · el cuerpo de cada integrado contra su ficha, ±0,2 mm |
 | `tests/model-3d.test.js` | código | hecho | `model-3d.test.js` | V8.03 · la caja del 3D contra la ficha, alto incluido, y que el 3D la saque de la tabla |
+| `tests/models-source.test.js` | código | hecho | `models-source.test.js` | V8.08 y V8.09 · toda pieza que el 3D dibuja tiene ficha, y ninguna geometría se carga de fuera |
 | `tests/modules.test.js` | código | pendiente |  |  |
 | `tests/multiboard.test.js` | código | pendiente |  |  |
 | `tests/mute-parts.test.js` | código | pendiente |  |  |
