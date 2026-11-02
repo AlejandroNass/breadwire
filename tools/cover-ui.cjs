@@ -48,7 +48,7 @@ const baseArg = (argv.find(a => a.startsWith('--base=')) || '').split('=')[1] ||
 const PAGINAS = [
   'home.html', 'login.html', 'index.html', 'protoboard.html', 'protoboard3d.html',
   'simulador.html', 'digital.html', 'circuitos.html', 'projects.html',
-  'privacidad.html', 'condiciones.html', 'start.html'
+  'privacidad.html', 'condiciones.html', 'clase.html', 'start.html'
 ];
 
 const SELECTOR = [

@@ -30,7 +30,7 @@ const PAGINAS = process.env.BW_PAGINAS
   : [
     'home.html', 'index.html', 'protoboard.html', 'protoboard3d.html',
     'simulador.html', 'digital.html', 'circuitos.html', 'projects.html',
-    'login.html', 'privacidad.html', 'condiciones.html'
+    'login.html', 'privacidad.html', 'condiciones.html', 'clase.html'
   ];
 
 /* Los cuatro que no salen a la vista: son secretos a propósito y no se

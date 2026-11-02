@@ -1073,6 +1073,16 @@
     },
     {
       "pagina": "home.html",
+      "clave": "txt:a:Paquete de clase",
+      "tipo": "enlace",
+      "etiqueta": "a",
+      "texto": "Paquete de clase",
+      "sonda": "",
+      "espera": "",
+      "estado": "pendiente"
+    },
+    {
+      "pagina": "home.html",
       "clave": "data:data-openAbout=",
       "tipo": "control",
       "etiqueta": "button",
@@ -1207,7 +1217,7 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Todas",
-      "sonda": "t-templates",
+      "sonda": "t-reto",
       "espera": "",
       "estado": "cubierto"
     },
@@ -1237,7 +1247,7 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Avanzado",
-      "sonda": "t-templates",
+      "sonda": "t-reto",
       "espera": "",
       "estado": "cubierto"
     },
@@ -7897,7 +7907,7 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Añadir un Arduino Uno a la placa",
-      "sonda": "t-blocks",
+      "sonda": "t-ask",
       "espera": "",
       "estado": "cubierto"
     },
@@ -10780,6 +10790,736 @@
       "sonda": "",
       "espera": "",
       "estado": "pendiente"
+    },
+    {
+      "pagina": "clase.html",
+      "clave": "txt:a:breadwire",
+      "tipo": "enlace",
+      "etiqueta": "a",
+      "texto": "breadwire",
+      "sonda": "t-clase",
+      "espera": "",
+      "estado": "cubierto"
+    },
+    {
+      "pagina": "clase.html",
+      "clave": "id:themeGear",
+      "tipo": "control",
+      "etiqueta": "button",
+      "texto": "Configuración",
+      "sonda": "t-temas",
+      "espera": "",
+      "estado": "cubierto"
+    },
+    {
+      "pagina": "clase.html",
+      "clave": "txt:button:✕",
+      "tipo": "control",
+      "etiqueta": "button",
+      "texto": "✕",
+      "sonda": "",
+      "espera": "",
+      "estado": "pendiente"
+    },
+    {
+      "pagina": "clase.html",
+      "clave": "txt:button:Tema▾",
+      "tipo": "control",
+      "etiqueta": "button",
+      "texto": "Tema▾",
+      "sonda": "t-temas",
+      "espera": "",
+      "estado": "cubierto"
+    },
+    {
+      "pagina": "clase.html",
+      "clave": "data:data-mode=theme",
+      "tipo": "control",
+      "etiqueta": "button",
+      "texto": "Temas",
+      "sonda": "t-temas",
+      "espera": "",
+      "estado": "cubierto"
+    },
+    {
+      "pagina": "clase.html",
+      "clave": "data:data-mode=custom",
+      "tipo": "control",
+      "etiqueta": "button",
+      "texto": "Color propio",
+      "sonda": "t-temas",
+      "espera": "",
+      "estado": "cubierto"
+    },
+    {
+      "pagina": "clase.html",
+      "clave": "data:data-base=default",
+      "tipo": "control",
+      "etiqueta": "button",
+      "texto": "breadwire",
+      "sonda": "t-temas",
+      "espera": "",
+      "estado": "cubierto"
+    },
+    {
+      "pagina": "clase.html",
+      "clave": "data:data-base=dark",
+      "tipo": "control",
+      "etiqueta": "button",
+      "texto": "Noche azul",
+      "sonda": "t-temas",
+      "espera": "",
+      "estado": "cubierto"
+    },
+    {
+      "pagina": "clase.html",
+      "clave": "data:data-base=midnight",
+      "tipo": "control",
+      "etiqueta": "button",
+      "texto": "Medianoche",
+      "sonda": "t-temas",
+      "espera": "",
+      "estado": "cubierto"
+    },
+    {
+      "pagina": "clase.html",
+      "clave": "data:data-base=neon",
+      "tipo": "control",
+      "etiqueta": "button",
+      "texto": "Neón",
+      "sonda": "t-temas",
+      "espera": "",
+      "estado": "cubierto"
+    },
+    {
+      "pagina": "clase.html",
+      "clave": "data:data-base=pcb",
+      "tipo": "control",
+      "etiqueta": "button",
+      "texto": "Placa",
+      "sonda": "t-temas",
+      "espera": "",
+      "estado": "cubierto"
+    },
+    {
+      "pagina": "clase.html",
+      "clave": "data:data-base=light",
+      "tipo": "control",
+      "etiqueta": "button",
+      "texto": "Papel",
+      "sonda": "t-temas",
+      "espera": "",
+      "estado": "cubierto"
+    },
+    {
+      "pagina": "clase.html",
+      "clave": "data:data-base=sepia",
+      "tipo": "control",
+      "etiqueta": "button",
+      "texto": "Sepia",
+      "sonda": "t-temas",
+      "espera": "",
+      "estado": "cubierto"
+    },
+    {
+      "pagina": "clase.html",
+      "clave": "data:data-base=workbuddy",
+      "tipo": "control",
+      "etiqueta": "button",
+      "texto": "WorkBuddy",
+      "sonda": "",
+      "espera": "",
+      "estado": "pendiente"
+    },
+    {
+      "pagina": "clase.html",
+      "clave": "data:data-base=deepseek",
+      "tipo": "control",
+      "etiqueta": "button",
+      "texto": "DeepSeek",
+      "sonda": "",
+      "espera": "",
+      "estado": "pendiente"
+    },
+    {
+      "pagina": "clase.html",
+      "clave": "data:data-base=ivory",
+      "tipo": "control",
+      "etiqueta": "button",
+      "texto": "Claude",
+      "sonda": "",
+      "espera": "",
+      "estado": "pendiente"
+    },
+    {
+      "pagina": "clase.html",
+      "clave": "data:data-base=japan",
+      "tipo": "control",
+      "etiqueta": "button",
+      "texto": "Japón",
+      "sonda": "",
+      "espera": "",
+      "estado": "pendiente"
+    },
+    {
+      "pagina": "clase.html",
+      "clave": "data:data-appearance=dark",
+      "tipo": "control",
+      "etiqueta": "button",
+      "texto": "Oscuro",
+      "sonda": "t-temas",
+      "espera": "",
+      "estado": "cubierto"
+    },
+    {
+      "pagina": "clase.html",
+      "clave": "data:data-appearance=light",
+      "tipo": "control",
+      "etiqueta": "button",
+      "texto": "Claro",
+      "sonda": "t-temas",
+      "espera": "",
+      "estado": "cubierto"
+    },
+    {
+      "pagina": "clase.html",
+      "clave": "txt:div:Saturación y brillo",
+      "tipo": "control",
+      "etiqueta": "div",
+      "texto": "Saturación y brillo",
+      "sonda": "",
+      "espera": "",
+      "estado": "pendiente"
+    },
+    {
+      "pagina": "clase.html",
+      "clave": "txt:input:187",
+      "tipo": "control",
+      "etiqueta": "input",
+      "texto": "187",
+      "sonda": "",
+      "espera": "",
+      "estado": "pendiente"
+    },
+    {
+      "pagina": "clase.html",
+      "clave": "txt:input:#00E0FF",
+      "tipo": "control",
+      "etiqueta": "input",
+      "texto": "#00E0FF",
+      "sonda": "",
+      "espera": "",
+      "estado": "pendiente"
+    },
+    {
+      "pagina": "clase.html",
+      "clave": "data:data-accent=#FFC83D",
+      "tipo": "control",
+      "etiqueta": "button",
+      "texto": "Acento #FFC83D",
+      "sonda": "t-temas",
+      "espera": "",
+      "estado": "cubierto"
+    },
+    {
+      "pagina": "clase.html",
+      "clave": "data:data-accent=#FF6B35",
+      "tipo": "control",
+      "etiqueta": "button",
+      "texto": "Acento #FF6B35",
+      "sonda": "t-temas",
+      "espera": "",
+      "estado": "cubierto"
+    },
+    {
+      "pagina": "clase.html",
+      "clave": "data:data-accent=#E63946",
+      "tipo": "control",
+      "etiqueta": "button",
+      "texto": "Acento #E63946",
+      "sonda": "t-temas",
+      "espera": "",
+      "estado": "cubierto"
+    },
+    {
+      "pagina": "clase.html",
+      "clave": "data:data-accent=#F72585",
+      "tipo": "control",
+      "etiqueta": "button",
+      "texto": "Acento #F72585",
+      "sonda": "t-temas",
+      "espera": "",
+      "estado": "cubierto"
+    },
+    {
+      "pagina": "clase.html",
+      "clave": "data:data-accent=#7209B7",
+      "tipo": "control",
+      "etiqueta": "button",
+      "texto": "Acento #7209B7",
+      "sonda": "t-temas",
+      "espera": "",
+      "estado": "cubierto"
+    },
+    {
+      "pagina": "clase.html",
+      "clave": "data:data-accent=#4361EE",
+      "tipo": "control",
+      "etiqueta": "button",
+      "texto": "Acento #4361EE",
+      "sonda": "t-temas",
+      "espera": "",
+      "estado": "cubierto"
+    },
+    {
+      "pagina": "clase.html",
+      "clave": "data:data-accent=#4CC9F0",
+      "tipo": "control",
+      "etiqueta": "button",
+      "texto": "Acento #4CC9F0",
+      "sonda": "t-temas",
+      "espera": "",
+      "estado": "cubierto"
+    },
+    {
+      "pagina": "clase.html",
+      "clave": "data:data-accent=#2A9D8F",
+      "tipo": "control",
+      "etiqueta": "button",
+      "texto": "Acento #2A9D8F",
+      "sonda": "t-temas",
+      "espera": "",
+      "estado": "cubierto"
+    },
+    {
+      "pagina": "clase.html",
+      "clave": "data:data-accent=#52B788",
+      "tipo": "control",
+      "etiqueta": "button",
+      "texto": "Acento #52B788",
+      "sonda": "t-temas",
+      "espera": "",
+      "estado": "cubierto"
+    },
+    {
+      "pagina": "clase.html",
+      "clave": "data:data-accent=#94A3B8",
+      "tipo": "control",
+      "etiqueta": "button",
+      "texto": "Acento #94A3B8",
+      "sonda": "t-temas",
+      "espera": "",
+      "estado": "cubierto"
+    },
+    {
+      "pagina": "clase.html",
+      "clave": "data:data-bgmode=solid",
+      "tipo": "control",
+      "etiqueta": "button",
+      "texto": "Sólido",
+      "sonda": "t-temas",
+      "espera": "",
+      "estado": "cubierto"
+    },
+    {
+      "pagina": "clase.html",
+      "clave": "data:data-bgmode=live",
+      "tipo": "control",
+      "etiqueta": "button",
+      "texto": "Interactivo",
+      "sonda": "t-temas",
+      "espera": "",
+      "estado": "cubierto"
+    },
+    {
+      "pagina": "clase.html",
+      "clave": "data:data-bgstyle=tema",
+      "tipo": "control",
+      "etiqueta": "button",
+      "texto": "Del tema",
+      "sonda": "t-temas",
+      "espera": "",
+      "estado": "cubierto"
+    },
+    {
+      "pagina": "clase.html",
+      "clave": "data:data-bgstyle=corriente",
+      "tipo": "control",
+      "etiqueta": "button",
+      "texto": "Corriente",
+      "sonda": "t-temas",
+      "espera": "",
+      "estado": "cubierto"
+    },
+    {
+      "pagina": "clase.html",
+      "clave": "data:data-bgstyle=osciloscopio",
+      "tipo": "control",
+      "etiqueta": "button",
+      "texto": "Señal",
+      "sonda": "t-temas",
+      "espera": "",
+      "estado": "cubierto"
+    },
+    {
+      "pagina": "clase.html",
+      "clave": "data:data-bgstyle=binario",
+      "tipo": "control",
+      "etiqueta": "button",
+      "texto": "Binario",
+      "sonda": "t-temas",
+      "espera": "",
+      "estado": "cubierto"
+    },
+    {
+      "pagina": "clase.html",
+      "clave": "data:data-bgstyle=nodos",
+      "tipo": "control",
+      "etiqueta": "button",
+      "texto": "Nodos",
+      "sonda": "t-temas",
+      "espera": "",
+      "estado": "cubierto"
+    },
+    {
+      "pagina": "clase.html",
+      "clave": "data:data-bgstyle=ondas",
+      "tipo": "control",
+      "etiqueta": "button",
+      "texto": "Ondas",
+      "sonda": "t-temas",
+      "espera": "",
+      "estado": "cubierto"
+    },
+    {
+      "pagina": "clase.html",
+      "clave": "txt:button:Idioma▾",
+      "tipo": "control",
+      "etiqueta": "button",
+      "texto": "Idioma▾",
+      "sonda": "t-temas",
+      "espera": "",
+      "estado": "cubierto"
+    },
+    {
+      "pagina": "clase.html",
+      "clave": "data:data-lang=en",
+      "tipo": "control",
+      "etiqueta": "button",
+      "texto": "English",
+      "sonda": "",
+      "espera": "",
+      "estado": "pendiente"
+    },
+    {
+      "pagina": "clase.html",
+      "clave": "data:data-lang=es",
+      "tipo": "control",
+      "etiqueta": "button",
+      "texto": "Español",
+      "sonda": "",
+      "espera": "",
+      "estado": "pendiente"
+    },
+    {
+      "pagina": "clase.html",
+      "clave": "data:data-lang=ja",
+      "tipo": "control",
+      "etiqueta": "button",
+      "texto": "日本語",
+      "sonda": "",
+      "espera": "",
+      "estado": "pendiente"
+    },
+    {
+      "pagina": "clase.html",
+      "clave": "id:clTitle",
+      "tipo": "control",
+      "etiqueta": "input",
+      "texto": "",
+      "sonda": "t-clase",
+      "espera": "",
+      "estado": "cubierto"
+    },
+    {
+      "pagina": "clase.html",
+      "clave": "id:clTeacher",
+      "tipo": "control",
+      "etiqueta": "input",
+      "texto": "",
+      "sonda": "t-clase",
+      "espera": "",
+      "estado": "cubierto"
+    },
+    {
+      "pagina": "clase.html",
+      "clave": "id:clNotes",
+      "tipo": "control",
+      "etiqueta": "textarea",
+      "texto": "",
+      "sonda": "t-clase",
+      "espera": "",
+      "estado": "cubierto"
+    },
+    {
+      "pagina": "clase.html",
+      "clave": "data:data-id=and-2,data-level=beginner",
+      "tipo": "control",
+      "etiqueta": "button",
+      "texto": "Puerta AND de 2 entradas",
+      "sonda": "t-clase",
+      "espera": "",
+      "estado": "cubierto"
+    },
+    {
+      "pagina": "clase.html",
+      "clave": "data:data-id=and-3,data-level=beginner",
+      "tipo": "control",
+      "etiqueta": "button",
+      "texto": "Puerta AND de 3 entradas",
+      "sonda": "t-clase",
+      "espera": "",
+      "estado": "cubierto"
+    },
+    {
+      "pagina": "clase.html",
+      "clave": "data:data-id=or-2,data-level=beginner",
+      "tipo": "control",
+      "etiqueta": "button",
+      "texto": "Puerta OR de 2 entradas",
+      "sonda": "t-clase",
+      "espera": "",
+      "estado": "cubierto"
+    },
+    {
+      "pagina": "clase.html",
+      "clave": "data:data-id=or-3,data-level=beginner",
+      "tipo": "control",
+      "etiqueta": "button",
+      "texto": "Puerta OR de 3 entradas",
+      "sonda": "t-clase",
+      "espera": "",
+      "estado": "cubierto"
+    },
+    {
+      "pagina": "clase.html",
+      "clave": "data:data-id=nand-2,data-level=beginner",
+      "tipo": "control",
+      "etiqueta": "button",
+      "texto": "Puerta NAND de 2 entradas",
+      "sonda": "t-clase",
+      "espera": "",
+      "estado": "cubierto"
+    },
+    {
+      "pagina": "clase.html",
+      "clave": "data:data-id=nor-2,data-level=beginner",
+      "tipo": "control",
+      "etiqueta": "button",
+      "texto": "Puerta NOR de 2 entradas",
+      "sonda": "t-clase",
+      "espera": "",
+      "estado": "cubierto"
+    },
+    {
+      "pagina": "clase.html",
+      "clave": "data:data-id=xor-2,data-level=beginner",
+      "tipo": "control",
+      "etiqueta": "button",
+      "texto": "Puerta XOR de 2 entradas",
+      "sonda": "t-clase",
+      "espera": "",
+      "estado": "cubierto"
+    },
+    {
+      "pagina": "clase.html",
+      "clave": "data:data-id=mayoria-3,data-level=intermediate",
+      "tipo": "control",
+      "etiqueta": "button",
+      "texto": "Detector de mayoría de 3",
+      "sonda": "t-clase",
+      "espera": "",
+      "estado": "cubierto"
+    },
+    {
+      "pagina": "clase.html",
+      "clave": "data:data-id=xnor-2,data-level=intermediate",
+      "tipo": "control",
+      "etiqueta": "button",
+      "texto": "Puerta XNOR de 2 entradas",
+      "sonda": "t-clase",
+      "espera": "",
+      "estado": "cubierto"
+    },
+    {
+      "pagina": "clase.html",
+      "clave": "data:data-id=decoder-2a4,data-level=intermediate",
+      "tipo": "control",
+      "etiqueta": "button",
+      "texto": "Decodificador de 2 a 4",
+      "sonda": "t-clase",
+      "espera": "",
+      "estado": "cubierto"
+    },
+    {
+      "pagina": "clase.html",
+      "clave": "data:data-id=mux-2a1,data-level=intermediate",
+      "tipo": "control",
+      "etiqueta": "button",
+      "texto": "Multiplexor de 2 a 1",
+      "sonda": "t-clase",
+      "espera": "",
+      "estado": "cubierto"
+    },
+    {
+      "pagina": "clase.html",
+      "clave": "data:data-id=paridad-4,data-level=intermediate",
+      "tipo": "control",
+      "etiqueta": "button",
+      "texto": "Paridad par de 4 bits",
+      "sonda": "t-clase",
+      "espera": "",
+      "estado": "cubierto"
+    },
+    {
+      "pagina": "clase.html",
+      "clave": "data:data-id=semisumador,data-level=intermediate",
+      "tipo": "control",
+      "etiqueta": "button",
+      "texto": "Semisumador de 2 bits",
+      "sonda": "t-clase",
+      "espera": "",
+      "estado": "cubierto"
+    },
+    {
+      "pagina": "clase.html",
+      "clave": "data:data-id=iguales-2bits,data-level=intermediate",
+      "tipo": "control",
+      "etiqueta": "button",
+      "texto": "Comparador de igualdad de 2 bits",
+      "sonda": "t-clase",
+      "espera": "",
+      "estado": "cubierto"
+    },
+    {
+      "pagina": "clase.html",
+      "clave": "data:data-id=bcd-invalido,data-level=advanced",
+      "tipo": "control",
+      "etiqueta": "button",
+      "texto": "Detector de BCD inválido",
+      "sonda": "t-clase",
+      "espera": "",
+      "estado": "cubierto"
+    },
+    {
+      "pagina": "clase.html",
+      "clave": "data:data-id=paridad-3,data-level=advanced",
+      "tipo": "control",
+      "etiqueta": "button",
+      "texto": "Paridad impar de 3 bits",
+      "sonda": "t-clase",
+      "espera": "",
+      "estado": "cubierto"
+    },
+    {
+      "pagina": "clase.html",
+      "clave": "data:data-id=mayoria-5,data-level=advanced",
+      "tipo": "control",
+      "etiqueta": "button",
+      "texto": "Detector de mayoría de 5",
+      "sonda": "t-clase",
+      "espera": "",
+      "estado": "cubierto"
+    },
+    {
+      "pagina": "clase.html",
+      "clave": "data:data-id=sumador-completo,data-level=advanced",
+      "tipo": "control",
+      "etiqueta": "button",
+      "texto": "Sumador completo de 1 bit",
+      "sonda": "t-clase",
+      "espera": "",
+      "estado": "cubierto"
+    },
+    {
+      "pagina": "clase.html",
+      "clave": "data:data-id=comparador-2bits,data-level=advanced",
+      "tipo": "control",
+      "etiqueta": "button",
+      "texto": "Comparador de dos números de 2 bits",
+      "sonda": "t-clase",
+      "espera": "",
+      "estado": "cubierto"
+    },
+    {
+      "pagina": "clase.html",
+      "clave": "data:data-id=bcd-7seg,data-level=advanced",
+      "tipo": "control",
+      "etiqueta": "button",
+      "texto": "BCD a 7 segmentos",
+      "sonda": "t-clase",
+      "espera": "",
+      "estado": "cubierto"
+    },
+    {
+      "pagina": "clase.html",
+      "clave": "id:clBuild",
+      "tipo": "control",
+      "etiqueta": "button",
+      "texto": "Descargar el paquete",
+      "sonda": "t-clase",
+      "espera": "",
+      "estado": "cubierto"
+    },
+    {
+      "pagina": "clase.html",
+      "clave": "id:clFile",
+      "tipo": "control",
+      "etiqueta": "input",
+      "texto": "",
+      "sonda": "t-clase",
+      "espera": "",
+      "estado": "cubierto"
+    },
+    {
+      "pagina": "clase.html",
+      "clave": "id:clName",
+      "tipo": "control",
+      "etiqueta": "input",
+      "texto": "",
+      "sonda": "t-clase",
+      "espera": "",
+      "estado": "cubierto"
+    },
+    {
+      "pagina": "clase.html",
+      "clave": "id:clResult",
+      "tipo": "control",
+      "etiqueta": "button",
+      "texto": "Descargar mi resultado",
+      "sonda": "t-clase",
+      "espera": "",
+      "estado": "cubierto"
+    },
+    {
+      "pagina": "clase.html",
+      "clave": "id:clResults",
+      "tipo": "control",
+      "etiqueta": "input",
+      "texto": "",
+      "sonda": "t-clase",
+      "espera": "",
+      "estado": "cubierto"
+    },
+    {
+      "pagina": "clase.html",
+      "clave": "id:clCsv",
+      "tipo": "control",
+      "etiqueta": "button",
+      "texto": "Descargar el CSV",
+      "sonda": "t-clase",
+      "espera": "",
+      "estado": "cubierto"
     }
   ]
 }

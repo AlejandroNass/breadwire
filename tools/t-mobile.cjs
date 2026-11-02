@@ -44,7 +44,7 @@ const check = (n, c, i) => { if (c) { ok++; console.log('ok  - ' + n); }
 
 const PAGINAS = ['index.html', 'protoboard.html', 'protoboard3d.html', 'digital.html',
   'home.html', 'start.html', 'login.html', 'projects.html', 'privacidad.html',
-  'condiciones.html', 'simulador.html'];
+  'condiciones.html', 'simulador.html', 'clase.html'];
 
 /* Botones que a propósito son más pequeños que un dedo (los de cerrar un
    aviso, la «×»): se declaran aquí y la sonda los informa pero no falla. */

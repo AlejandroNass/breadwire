@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>breadwire · Clase</title>
+<link rel="icon" type="image/svg+xml" href="breadwire-logo.svg">
+<script src="js/gate.js"></script>
+<link rel="stylesheet" href="css/fonts.css">
+<script>
+/* Tema guardado antes del primer pintado: la rejilla hereda el tema y el
+   acento del resto del programa, igual que la portada y la entrada. */
+(function(){function q(e){var v=e&&e.viewTransition;if(v){v.ready.catch(function(){});v.finished.catch(function(){});v.updateCallbackDone&&v.updateCallbackDone.catch(function(){});}}try{addEventListener('pagereveal',q);addEventListener('pageswap',q);}catch(_){}})();
+(function(){try{var A={'default':'#ffc83d',toast:'#00e0ff',dark:'#7dd3fc',midnight:'#a78bfa',neon:'#2ffcb4',pcb:'#e0b04a',light:'#e5484d',sepia:'#b87333',ivory:'#d97757',workbuddy:'#12c29b',deepseek:'#4d6bfe',japan:'#e8452c'};var t=JSON.parse(localStorage.getItem('wireboard.theme.v1')||'null')||{};var custom=t.base==='custom'||t.base==='custom-light';var base=(A[t.base]||custom)?t.base:'default';var accent=custom?(t.accent||'#00e0ff'):A[base];var hex=String(accent).replace('#','');if(hex.length===3)hex=hex[0]+hex[0]+hex[1]+hex[1]+hex[2]+hex[2];var n=parseInt(hex,16);if(isNaN(n))n=0x00e0ff;var d=document.documentElement;d.setAttribute('data-theme',base);d.style.setProperty('--accent',accent);d.style.setProperty('--accent-rgb',((n>>16)&255)+', '+((n>>8)&255)+', '+(n&255));}catch(_){}})();
+</script>
+<script>
+/* Idioma guardado antes del primer pintado (misma regla que las demás
+   páginas): si no es español se oculta la interfaz hasta que el
+   traductor la reescriba. */
+(function(){try{var l=localStorage.getItem('wireboard.lang.v1')||'en';var d=document.documentElement;d.setAttribute('lang',l);if(l!=='es'){d.className=(d.className?d.className+' ':'')+'i18n-pending';setTimeout(function(){d.classList.remove('i18n-pending');},2500);}}catch(_){}})();
+</script>
+<script type="module" src="./js/i18n-boot.js"></script>
+<link rel="stylesheet" href="css/theme.css">
+<link rel="stylesheet" href="css/clase.css">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#14110f">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <script type="module" src="./js/pwa.js"></script>
+</head>
+<body>
+
+<!-- Cabecera: marca + tuerca (la tuerca la construye js/theme.js). -->
+<header class="cl-head">
+  <a class="cl-brand" href="home.html" title="Volver a breadwire">breadwire</a>
+</header>
+
+<main class="cl-wrap">
+
+  <!-- 1 · El paquete: el profesor elige retos y se lo lleva en un archivo.
+       No hay servidor de por medio: el archivo viaja por correo o por la
+       plataforma del colegio. -->
+  <section class="cl-card" id="clCreate" aria-labelledby="clCreateTitle">
+    <h2 id="clCreateTitle">Crear un paquete de clase</h2>
+    <p class="cl-sub">Elige los retos y escribe lo que tienen que hacer. Se descarga un archivo
+      que tus alumnos abren; no hace falta cuenta ni conexión.</p>
+    <label class="cl-field">Título de la clase
+      <input id="clTitle" type="text" maxlength="120" placeholder="3.º B · Electrónica">
+    </label>
+    <label class="cl-field">Profesor
+      <input id="clTeacher" type="text" maxlength="120">
+    </label>
+    <label class="cl-field">Instrucciones
+      <textarea id="clNotes" rows="3" maxlength="4000"></textarea>
+    </label>
+    <fieldset class="cl-pick">
+      <legend>Retos</legend>
+      <div class="cl-chips" id="clPick"></div>
+    </fieldset>
+    <p class="cl-count" id="clCount">Ningún reto elegido</p>
+    <button class="cl-btn accent" id="clBuild" type="button">Descargar el paquete</button>
+    <p class="cl-note" id="clBuildNote" role="status" hidden></p>
+  </section>
+
+  <!-- 2 · El alumno: abre el archivo y ve sus tareas. -->
+  <section class="cl-card" id="clStudent" aria-labelledby="clStudentTitle">
+    <h2 id="clStudentTitle">Abrir un paquete</h2>
+    <p class="cl-sub">Abre el archivo que te ha dado tu profesor. Verás las tareas y podrás
+      entregar lo que lleves hecho.</p>
+    <label class="cl-field">El archivo de la clase
+      <input id="clFile" type="file" accept=".json,application/json">
+    </label>
+    <div class="cl-pack" id="clPack" hidden></div>
+    <label class="cl-field" id="clNameWrap" hidden>Tu nombre
+      <input id="clName" type="text" maxlength="120">
+    </label>
+    <button class="cl-btn" id="clResult" type="button" hidden>Descargar mi resultado</button>
+    <p class="cl-note err" id="clPackErr" role="alert" hidden></p>
+  </section>
+
+  <!-- 3 · El profesor: suelta los resultados y sale la hoja. -->
+  <section class="cl-card" id="clSheet" aria-labelledby="clSheetTitle" hidden>
+    <h2 id="clSheetTitle">La hoja del profesor</h2>
+    <p class="cl-sub">Suelta aquí los resultados que te han entregado. Se corrigen solos y se
+      descargan en un CSV.</p>
+    <label class="cl-field">Los resultados
+      <input id="clResults" type="file" accept=".json,application/json" multiple>
+    </label>
+    <div class="cl-sheet" id="clSheetBody" hidden></div>
+    <button class="cl-btn" id="clCsv" type="button" hidden>Descargar el CSV</button>
+    <p class="cl-note" id="clSheetNote" role="status" hidden></p>
+  </section>
+</main>
+
+<script type="module">
+  import { initTheme } from './js/theme.js';
+  /* Esta página no tiene esquema ni montaje que guiar. El engranaje se
+     construye igual (tema, idioma y el bloque «Tu cuenta»). */
+  initTheme({ help: false });
+  /* Si el módulo falla, la página no se queda en blanco sin decir por qué. */
+  import('./js/clase.js').catch(err => {
+    const b = document.getElementById('clPackErr');
+    if (b) { b.hidden = false; b.textContent = String(err && err.message ? err.message : err); }
+  });
+</script>
+</body>
+</html>

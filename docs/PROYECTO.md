@@ -328,7 +328,7 @@ nunca, así que cualquier trozo de la app que esperase un fotograma se quedaba
 esperando). `BW_STUB_TIMERS=0` recupera el comportamiento mudo.
 
 Los textos se comprueban por los dos lados: `tests/i18n.test.js` mira las claves
-que pide el código y `node tools/t-i18n-scan.cjs` abre las doce páginas en
+que pide el código y `node tools/t-i18n-scan.cjs` abre las trece páginas en
 Chrome y busca en el DOM lo que siga en otro idioma (con `BW_LANG=ja` o `es`).
 Así aparecieron las 42 etiquetas de pieza que no tenían clave, los títulos de los
 integrados del desplegable (se concatenaban sin traducir) y el «Let's build» de
@@ -378,7 +378,7 @@ siempre con tres piezas, que ocho quepan sin solaparse, que el paso no baje de
 cables.
 
 **Accesibilidad y móvil** (§4.37) tienen una sonda cada una.
-`node tools/t-a11y.cjs` (**14**) mide las doce páginas: nombre accesible de cada
+`node tools/t-a11y.cjs` (**14**) mide las trece páginas: nombre accesible de cada
 control —contando los del panel de ajustes, que está cerrado—, barra de estado
 anunciada, contraste AA en `light`/`ivory`/`sepia` (4,5:1 el texto, 3:1 los
 iconos), anillo de foco al tabular de verdad, teclado del menú (el foco entra en
@@ -489,7 +489,7 @@ instale `esbuild` (si fallara, el build publica igual, sin minificar), las
 cabeceras de seguridad por página y la caché.
 
 Cuatro sondas miran el paquete, no las fuentes: `t-dist-lab` (el entorno digital
-de punta a punta), `t-dist-extra`, **`t-dist-pages`** (las doce páginas: HTTP
+de punta a punta), `t-dist-extra`, **`t-dist-pages`** (las trece páginas: HTTP
 200, título y cero errores de consola) y **`t-cache`** (sirve `dist/` con las
 cabeceras de `vercel.json` y cuenta peticiones: la segunda visita no pide ni un
 `css/` ni un `js/`). Se lanzan con `node tools/run-probes.cjs --dist`.
@@ -531,7 +531,7 @@ programa.
 **Esta es la beta publicada: `1.0.0-beta.5`.** Los cuatro entornos hacen lo que
 dicen que hacen y está comprobado función por función
 (`planes/ESTADO.md` §0): **108 suites · 2 012 comprobaciones**, **93 sondas de
-Chrome** (+4 del paquete), **12 páginas sin un error de consola** y **`dist/`
+Chrome** (+4 del paquete), **13 páginas sin un error de consola** y **`dist/`
 regenerado por el build y vigilado por `audit-dist`**. El árbol se queda en
 **14 MB** en git (medido el 29 oct con `git ls-files`) con lo que la aplicación
 necesita y nada más.
@@ -584,7 +584,7 @@ integrado y el MNA con tensiones de verdad.
 ```
 node tools/audit-integrity.cjs    # import, símbolos, referencias y rutas
 node tools/audit-catalog.cjs      # las 119 piezas, los 58 menús, los dos diccionarios
-node tools/audit-pages.cjs        # las 12 páginas en Chrome, consola limpia
+node tools/audit-pages.cjs        # las 13 páginas en Chrome, consola limpia
 node tools/test.js                # 107 suites (--fast deja fuera las tres lentas)
 node tools/run-probes.cjs         # 92 sondas de Chrome (usa -v para ver todo)
 node tools/build-deploy.js --keep # regenera dist/
@@ -612,7 +612,7 @@ integrado y el MNA con tensiones de verdad.
 ```
 node tools/audit-integrity.cjs    # import, símbolos, referencias y rutas
 node tools/audit-catalog.cjs      # las 119 piezas, los 58 menús, los dos diccionarios
-node tools/audit-pages.cjs        # las 12 páginas en Chrome, consola limpia
+node tools/audit-pages.cjs        # las 13 páginas en Chrome, consola limpia
 node tools/test.js                # 107 suites (--fast deja fuera las tres lentas)
 node tools/run-probes.cjs         # 92 sondas de Chrome (usa -v para ver todo)
 node tools/build-deploy.js --keep # regenera dist/

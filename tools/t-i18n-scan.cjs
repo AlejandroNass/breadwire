@@ -31,7 +31,7 @@ const LANG = process.env.BW_LANG || 'en';
 
 const PAGES = ['home.html', 'index.html', 'protoboard.html', 'protoboard3d.html',
   'simulador.html', 'digital.html', 'login.html', 'projects.html',
-  'privacidad.html', 'condiciones.html', 'start.html'];
+  'privacidad.html', 'condiciones.html', 'clase.html', 'start.html'];
 
 /* Para las lenguas que no son inglés se mantiene la lista de palabras: al
    traducir al español lo que se busca es inglés, y ahí no hay clave que

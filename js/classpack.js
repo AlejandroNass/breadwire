@@ -14,6 +14,9 @@
 
 export const CLASSPACK_FORMAT = 1;
 export const CLASSPACK_EXT = '.breadwire-class.json';
+/* Lo que entrega el alumno lleva otra extensión: así el profesor no confunde
+   un resultado con un paquete al recogerlos. */
+export const CLASSPACK_RESULT_EXT = '.breadwire-result.json';
 
 /* Un id para la clase: es lo que evita que dos clases con el mismo título se
    mezclen al corregir. `crypto.randomUUID()` no está en todas partes (ni en
@@ -91,4 +94,36 @@ export function readResults(pack, results) {
   }
   const totals = pack.challenges.map((_, k) => rows.filter(r => r.passed[k]).length);
   return { columns: pack.challenges, rows, totals };
+}
+
+/* La hoja en CSV, que es lo que se entrega en la plataforma del colegio.
+   El separador es `;` y no `,` porque es lo que espera Excel en español: con
+   comas, el profesor abre el archivo y ve la clase entera en una columna.
+   Los campos con comillas, punto y coma o salto de línea van entre comillas y
+   sus comillas se duplican, que es lo que dice el RFC 4180. Las cabeceras
+   llegan ya traducidas (`labels`), porque esto no sabe de idiomas. */
+export function toCsv(pack, sheet, labels = {}) {
+  const L = {
+    student: labels.student || 'Alumno',
+    yes: labels.yes || 'Sí',
+    no: labels.no || 'No',
+    total: labels.total || 'Total',
+    hits: labels.hits || 'Aciertos'
+  };
+  const cols = (sheet && sheet.columns) || [];
+  const rows = (sheet && sheet.rows) || [];
+  const celda = v => {
+    const s = String(v === null || v === undefined ? '' : v);
+    return /[";\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  };
+  const linea = cs => cs.map(celda).join(';');
+  const out = [linea([L.student, ...cols, L.hits])];
+  for (const r of rows) {
+    const marcas = cols.map((_, k) => (r.passed && r.passed[k] ? L.yes : L.no));
+    const n = (r.passed || []).filter(Boolean).length;
+    out.push(linea([r.student, ...marcas, n + '/' + cols.length]));
+  }
+  const totales = cols.map((_, k) => ((sheet.totals && sheet.totals[k]) || 0) + '/' + rows.length);
+  out.push(linea([L.total, ...totales, '']));
+  return out.join('\r\n') + '\r\n';
 }

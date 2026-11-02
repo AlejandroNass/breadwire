@@ -30,6 +30,7 @@ const PAGINAS = [
   ['login.html',       'la entrada',                                  'body'],
   ['privacidad.html',  'privacidad',                                  'body'],
   ['condiciones.html', 'condiciones',                                 'body'],
+  ['clase.html',       'el paquete de clase',                         'body'],
   ['start.html',       'el arranque',                                 'body'],
 ];
 

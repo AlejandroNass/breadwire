@@ -22,7 +22,7 @@ const check = (n, c, i) => { if (c) { ok++; console.log('ok  - ' + n); }
 
 const PAGINAS = ['index.html', 'protoboard.html', 'protoboard3d.html', 'digital.html',
   'home.html', 'start.html', 'login.html', 'projects.html', 'privacidad.html',
-  'condiciones.html', 'simulador.html'];
+  'condiciones.html', 'simulador.html', 'clase.html'];
 
 /* Ayudas que se inyectan en la página. Van como cadena porque Playwright
  * serializa la función y estas tienen que existir dentro del documento. */

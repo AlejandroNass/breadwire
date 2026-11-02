@@ -168,6 +168,7 @@ const PROBES = [
   { file: 't-versions.cjs' },
   { file: 't-wokwi.cjs' },
   { file: 't-lessons.cjs' },
+  { file: 't-clase.cjs' },
   { file: 't-ficha.cjs' },
   { file: 't-brillo.cjs' },
   { file: 't-atajos.cjs' },

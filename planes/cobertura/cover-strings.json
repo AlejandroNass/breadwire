@@ -1,8 +1,9 @@
 {
  "sonda": "cover-strings",
- "fecha": "2026-11-01",
+ "fecha": "2026-11-02",
  "claves": [
   "circuitos.html|id:themeGear",
+  "clase.html|id:themeGear",
   "condiciones.html|id:themeGear",
   "digital.html|id:themeGear",
   "home.html|id:themeGear",

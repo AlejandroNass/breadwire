@@ -6,6 +6,9 @@ Fecha: **29 de octubre de 2026** · Versión **1.0.0-beta.5** · copia de trabaj
 
 > **30 oct**: el plan es ahora el **plan definitivo de verificación** (`planes/PLAN.md`, fases F0–F9, que WorkBuddy ejecuta solo). Los números de tarea antiguos que cita este documento (`PLAN 0.1`, `2.3`, `D-9`…) son del plan archivado en `docs/historia/PLAN-hasta-2026-10-30.md`; su equivalencia está en el registro del plan nuevo.
 
+> **2 nov · V6.11 cerrada: el paquete de clase sale de la app y vuelve a entrar.** `clase.html` —la **decimotercera** página— tiene las tres pantallas de F6.6 y ninguna habla con un servidor: el profesor elige retos y descarga `*.breadwire-class.json`; el alumno lo abre, ve sus tareas con su enlace y descarga `*.breadwire-result.json`; el profesor suelta los resultados y se lleva la hoja en CSV. **`classpack.test.js` 17** —dos nuevas: la ida y vuelta por el texto (paquete → resultado → hoja → CSV) y el CSV defendiéndose de un nombre con `;`, comillas y salto de línea— y **sonda `t-clase` 19** en Chrome, que hace el viaje **por los archivos** (descarga real, `setInputFiles`, otra descarga) y no por funciones. **Se verificó que muerde**: con la coma en vez del punto y coma en `toCsv`, la suite da **15/2** y la sonda **18/1** con la línea exacta («Alumno,and-2,…»). La sonda cubre las **veinte** fichas (marcar y desmarcar) y la marca de la cabecera, que es el único camino de salida.
+> De paso, tres cosas que la página destapó y quedaron arregladas: los títulos de los retos salían **siempre en español** —son datos en tres idiomas y ahora se elige el de la interfaz: `t-i18n-scan` pasa de **4 a 0** en `clase.html`—, el `placeholder` del título no tenía clave (en y ja, ya la tiene) y las fichas y los botones medían **30 y 39 px** de alto, por debajo de los 44 del dedo (`t-mobile` **16/0**). `cover-ui --strict`: **0 controles visibles sin sonda** en 13 páginas, 1 152 elementos, con las 73 filas de `clase.html` respaldadas por `t-clase` y `t-temas` (**60**). **`js/classpack.js` deja de ser huérfano** —lo carga la página nueva—: la tabla de `planes/huerfanos.json` baja de 8 a 7 y §2 de este documento de 1 034 a 976 líneas. `cover-files` cazó los **cinco ficheros nuevos sin fila** en el registro: ya están. Y la página entra en `audit-pages` (**13/13**), `t-a11y` (**16**), `t-anchos`, `t-i18n-scan` y `cover-strings`.
+>
 > **1 nov · V4 CERRADA: la puerta se midió con la máquina en reposo y bajó de 2 000 ms.** El fallo de `perf.test.js` era de la máquina cargada, no del
 > traductor: con el equipo solo, el caso de **100 piezas** pasa de **2 289–2 310 ms** a **1 361 ms** (tope 2 000) y el de **20 piezas** de **268** a **150** (tope
 > 300). El resto de la puerta, medido hoy: test completo **134/134 · 5 799 ok · 0 fallos**, **111/111 sondas** (1 707 comprobaciones; la única roja de la tanda,
@@ -938,7 +941,7 @@ corrige el documento. `tests/estado.test.js` vigila que cada prueba citada en
 | Piezas con ficha técnica | **16** | `js/parts/catalog.json` |
 | Reglas del ERC | **18**: las 16 del netlist + `I_OVER` y `P_OVER` con lo que mide el solver | `js/design/erc.js` |
 | Claves de idioma | **2 575** en inglés y en japonés | `audit-catalog` |
-| Código que ninguna página carga | **1 070 líneas** en 8 módulos (§2) | `wc -l` |
+| Código que ninguna página carga | **976 líneas** en 7 módulos (§2) | `wc -l` |
 | Disco | `C:` con **2,7 GB libres** · `D:` con 91 GB. Las sondas se pasan con `TEMP=D:	mp` para que el perfil de Chrome no vaya a `C:` (AGENTS §7) | `df -h` |
 
 ### Tres cosas que hay que saber antes de nada
@@ -1076,22 +1079,23 @@ no está en esta tabla.
 
 ## 2. Bases: código escrito que todavía no usa nadie
 
-**Esto es lo más importante que hay que saber antes de seguir.** Hay ocho
-módulos escritos que **ninguna página carga**. Siete de ellos sí los ejecuta una
+**Esto es lo más importante que hay que saber antes de seguir.** Hay **siete**
+módulos escritos que **ninguna página carga**. Seis de ellos sí los ejecuta una
 prueba —`js/digital/translate.js` en `analyze.test.js`, `js/digital/sim.js` en
-`digital.test.js`, `js/classpack.js` en `classpack.test.js` (28 oct),
-`js/pcb/board.js` en `pcb-board.test.js`, las islas `netlist` y `schematic` en
-`digital-netlist`/`digital-schematic.test.js` y `js/auth/community.js` en
-`community.test.js` (29 oct)—, así que al menos se sabe que no revientan. Al
-que queda —`js/digital/arduino/upload.js`— no lo toca nadie: pide un puerto
-serie de verdad y no se puede probar sin hardware. No están «medio hechos»: están escritos y sin conectar. La tentación
-es contarlos como avance; en realidad son deuda.
+`digital.test.js`, `js/pcb/board.js` en `pcb-board.test.js`, las islas
+`netlist` y `schematic` en `digital-netlist`/`digital-schematic.test.js` y
+`js/auth/community.js` en `community.test.js` (29 oct)—, así que al menos se
+sabe que no revientan. Al que queda —`js/digital/arduino/upload.js`— no lo toca
+nadie: pide un puerto serie de verdad y no se puede probar sin hardware. No
+están «medio hechos»: están escritos y sin conectar. La tentación es contarlos
+como avance; en realidad son deuda.
 
 Se comprobó con `grep` sobre `*.html`: cero referencias desde las páginas.
+**`js/classpack.js` ya no está en esta lista**: desde el 2 nov lo carga
+`clase.html` (V6.11), con sus tres pantallas y su sonda.
 
 | Módulo | Líneas | Qué dice hacer | Qué le falta |
 | --- | --- | --- | --- |
-| `js/classpack.js` | 94 | Paquete de clase (retos + instrucciones), resultado del alumno y hoja del profesor. **El paquete lleva `id`** y la hoja empareja por él; un resultado viejo cae al título y sale con `legacy: true` | Las tres pantallas (PLAN 2.2). **Ya tiene prueba**: `classpack.test.js` **15** |
 | `js/pcb/board.js` | 138 | Huellas THT, colocación en rejilla, ratsnest (árbol mínimo por red), cruces = puentes, vista SVG | Enrutador, reglas de diseño, Gerber/KiCad y pantalla. **Ya tiene prueba**: `pcb-board.test.js` 12 |
 | `js/auth/community.js` | 75 | Denuncias, clases, tareas y entregas contra Supabase | El SQL **no está aplicado** (§4) y no hay pantallas. **Ya tiene prueba**: `community.test.js` 8 |
 | `js/digital/arduino/upload.js` | 50 | Detección de Web Serial y apertura del puerto | **No se conecta a propósito**: para flashear hace falta un compilador nativo (`arduino-cli` o `avr-gcc` en WebAssembly) y el de breadwire produce JavaScript, no código máquina. Conectarlo hoy sería un botón que no puede hacer su trabajo. Mientras tanto, el `.ino` se descarga y lo sube cada uno (§1.1, 06 · N-09) |
@@ -1100,10 +1104,11 @@ Se comprobó con `grep` sobre `*.html`: cero referencias desde las páginas.
 | `js/digital/sim.js` | 73 | Simulación del entorno digital | Nada lo importa: isla |
 | `js/digital/schematic.js` | 260 | Dibujo del esquemático digital | Nada lo importa: isla. **Ya tiene prueba**: `digital-schematic.test.js` 7 |
 
-**1 034 líneas en total** (713 de las cuatro islas + 321 de las cuatro bases).
+**976 líneas en total** (713 de las cuatro islas + 263 de las tres bases).
 `js/versions.js`, `js/design/wokwi.js`, `js/lessons.js`, `js/parts/catalog.js`,
 `js/parts/ne555.js` y —el 28 oct— **`js/sim/ne555-model.js`** ya no están aquí: se
-conectaron con su cara y su prueba (§1).
+conectaron con su cara y su prueba (§1). Y —el 2 nov— **`js/classpack.js`**:
+`clase.html` lo carga con `js/clase.js`.
 
 Las cuatro islas de `js/digital/` son de una versión anterior del entorno
 digital: la que hoy se usa es `js/digital/app.js` con `lab/`. **Borrar las
@@ -1142,9 +1147,10 @@ Hechos, no tareas: la tarea que arregla cada uno está en `PLAN.md`.
 | **La interfaz sale en inglés por defecto** | `DEFAULT_LANG = 'en'`: un alumno con el navegador limpio ve «Welcome to breadwire» | D-11 |
 | **`0002` sin aplicar** | `classes`, `class_members` y `reports` dan 404 `PGRST205` | D-1 |
 | **`keepalive.yml` sin secretos** | El workflow diario existe pero no hace nada; el plan gratuito de Supabase se pausa | D-15 |
-| **1 070 líneas que nadie carga** (§2) | Viajan en el paquete publicado | D-9 · 3.2 |
+| **976 líneas que nadie carga** (§2) | Siete módulos escritos y sin conectar | D-9 · 3.2 |
 | **El reparto de ficheros no se cumplía** | `COORDINACION.md` daba `js/digital/` a la interfaz y la verificación commiteaba allí (N-07, N-08) | reescrito el 29 oct |
 | **Un sketch escrito sobre el montaje de fábrica no se guarda** | Escribir en el IDE y recargar devuelve el parpadeo: `saveLab()` sólo guarda si el montaje es del usuario (`labCustom`), y teclear un sketch no lo marca. Medido en V6.10 al preparar su prueba | hallazgo de V6.10 · sin tarea |
+| **La 13ª página no está en todas las sondas transversales** | `clase.html` ya entra en `audit-pages`, `t-a11y`, `t-anchos`, `t-i18n-scan`, `cover-strings`, `t-mobile`, `t-temas` y `cover-ui`; **no** en `audit-focus`, `audit-contrast`, `audit-style`, `audit-align`, `t-gear`, `t-keys`, `t-icons`, `t-print`, `t-perf`, `t-auditoria`, `t-ui-vivo`, `t-public`, `t-pwa` ni las de `dist/`. Mientras falten, la puerta no ve esa página | hallazgo de V6.11 · sin tarea |
 
 ---
 

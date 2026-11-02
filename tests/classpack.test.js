@@ -168,6 +168,40 @@ async function test(name, fn) {
     assert.deepStrictEqual(sheet.rows.map(x => x.student), ['Nora'], 'un paquete sin id debería caer al título');
   });
 
+  /* V6.11 · el paquete sale de la app y vuelve a entrar. La vuelta se hace
+     por donde viaja de verdad: texto JSON, que es lo que se descarga y lo
+     que se abre. Y acaba en el CSV de la hoja, que es lo que se entrega. */
+  await test('ida y vuelta por el texto: paquete → resultado → hoja → CSV', () => {
+    const pack = buildClassPack({ title: 'Electrónica 4ºA', teacher: 'Marta', notes: 'Dos semanas', challenges: ['and-2', 'or-2', 'xor-2'] }, 0);
+    const texto = JSON.stringify(pack, null, 2);
+    const leido = parseClassPack(texto, ['and-2', 'or-2', 'xor-2']);
+    assert.strictEqual(leido.ok, true, 'el paquete escrito no se puede volver a leer');
+    assert.deepStrictEqual(leido.pack.challenges, ['and-2', 'or-2', 'xor-2'], 'los retos no vuelven en su orden');
+    assert.strictEqual(leido.pack.id, pack.id, 'el id del paquete se pierde por el camino');
+
+    const deHugo = studentResult(leido.pack, 'Hugo', ['and-2', 'xor-2'], 0);
+    const deNora = studentResult(leido.pack, 'Nora', ['and-2'], 0);
+    const hoja = readResults(leido.pack, [JSON.parse(JSON.stringify(deHugo)), JSON.parse(JSON.stringify(deNora))]);
+    assert.deepStrictEqual(hoja.rows.map(r => r.student), ['Hugo', 'Nora']);
+    assert.deepStrictEqual(hoja.totals, [2, 0, 1], 'los totales por reto no cuadran');
+
+    const csv = CP.toCsv(leido.pack, hoja, { student: 'Alumno', yes: 'Sí', no: 'No', total: 'Total', hits: 'Aciertos' });
+    const filas = csv.trim().split('\r\n');
+    assert.deepStrictEqual(filas[0].split(';'), ['Alumno', 'and-2', 'or-2', 'xor-2', 'Aciertos'], 'la cabecera del CSV no es la de la clase');
+    assert.deepStrictEqual(filas[1].split(';'), ['Hugo', 'Sí', 'No', 'Sí', '2/3'], 'la fila de Hugo no cuadra');
+    assert.deepStrictEqual(filas[2].split(';'), ['Nora', 'Sí', 'No', 'No', '1/3'], 'la fila de Nora no cuadra');
+    assert.deepStrictEqual(filas[3].split(';'), ['Total', '2/2', '0/2', '1/2', ''], 'la fila de totales no cuadra');
+  });
+
+  await test('el CSV se defiende de un nombre con punto y coma o comillas', () => {
+    const pack = buildClassPack({ title: 'C', challenges: ['and-2'] }, 0);
+    const hoja = { columns: ['and-2'], rows: [{ student: 'Pérez; "Pepe"\n2º', passed: [true] }], totals: [1] };
+    const csv = CP.toCsv(pack, hoja);
+    const filas = csv.trim().split('\r\n');
+    assert.strictEqual(filas.length, 3, 'un nombre con salto de línea tiene que seguir siendo una sola fila');
+    assert.ok(filas[1].startsWith('"Pérez; ""Pepe""\n2º";'), 'el campo no va entre comillas o no dobla las comillas: ' + JSON.stringify(filas[1]));
+  });
+
   console.log('');
   console.log(`Resultado: ${passed} ok, ${failed} fallidos`);
   if (failed) process.exitCode = 1;

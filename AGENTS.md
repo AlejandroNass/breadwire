@@ -67,7 +67,7 @@ además incluye un simulador analógico y un entorno de electrónica digital.
    ahí se puede escribir la prueba que falta y corregir un fallo demostrado con
    ella, pero no añadir pantalla. No se edita la zona del otro: si una prueba
    falla por la interfaz, se avisa, no se arregla por cuenta propia.
-9. **La puerta va antes que la página.** Las ocho páginas de la aplicación
+9. **La puerta va antes que la página.** Las nueve páginas de la aplicación
    llevan `<script src="js/gate.js"></script>` en el `<head>`: si alguien abre
    una de ellas sin haber pasado por `login.html`, vuelve a la puerta. Es un
    **script clásico y bloqueante** a propósito — como módulo sería diferido y
@@ -120,7 +120,7 @@ css/home.css           portada
 js/i18n.js             diccionarios ES→EN + t(), initI18n(), setLang()
 js/i18n-ja.js          diccionario japonés (la clave es la frase española)
 js/i18n-boot.js        arranque temprano del idioma (evita el parpadeo)
-js/gate.js             la puerta: script clásico en el <head> de las 8 páginas de la app
+js/gate.js             la puerta: script clásico en el <head> de las 9 páginas de la app
 js/theme.js            temas + tuerca (#themeGear dentro de div.hdr-settings)
 js/shell.js            capa común: initShell() → initI18n() + tuerca si falta
 js/lock.js             bloqueo «Fijar» del circuito (compartido)
@@ -269,7 +269,7 @@ blanco. Las cuatro salen con 1 si algo falla.
 ```bash
 node tools/audit-integrity.cjs   # imports/exports, HTML y rutas · 0 fallos
 node tools/audit-catalog.cjs     # 119 piezas colocadas y simuladas, 58 menús, 2575 claves
-node tools/audit-pages.cjs       # las 12 páginas: consola limpia y ningún 404
+node tools/audit-pages.cjs       # las 13 páginas: consola limpia y ningún 404
 node tools/audit-dist.cjs        # dist/ contra el árbol: páginas, ?v=, minificado, grafo
 ```
 
@@ -479,7 +479,7 @@ se mantienen al día.
   `tests/logic-proof.test.js` (QM exhaustivo hasta 4 variables contra fuerza
   bruta, cadena tabla → placa → patas y pinouts contra el datasheet).
 
-- 12 páginas sirviendo 200 por HTTP, **0 errores de consola** en Chrome real.
+- 13 páginas sirviendo 200 por HTTP, **0 errores de consola** en Chrome real.
 - Las cifras al día están en `planes/ESTADO.md` §0 (29 oct: completa 108 · 2 012 ok; `--fast` 105 · 2 002 ok).
 - **93 sondas** de Chrome en la tabla (más 4 de `dist/`); el lanzador pone el servidor y la URL de cada una, y
   la sonda que lo necesita pide su propio tope con `timeout` en la tabla (la

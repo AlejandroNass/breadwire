@@ -31,7 +31,7 @@ const check = (n, c, i) => {
 
 const PAGINAS = ['home.html', 'login.html', 'index.html', 'protoboard.html', 'protoboard3d.html',
   'simulador.html', 'digital.html', 'circuitos.html', 'projects.html',
-  'privacidad.html', 'condiciones.html'];
+  'privacidad.html', 'condiciones.html', 'clase.html'];
 
 /* 640×400 es una ventana de 1280×800 con el zoom al 200 %. */
 const ANCHOS = [

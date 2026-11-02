@@ -38,9 +38,11 @@ Generado el 2026-11-01.
 | `api/bot.js` | código | pendiente |  |  |
 | `breadwire-logo.svg` | dato | pendiente |  |  |
 | `circuitos.html` | código | pendiente |  |  |
+| `clase.html` | código | hecho | `t-clase.cjs` | V6.11 · las tres pantallas del paquete de clase, con la puerta en el `<head>` |
 | `condiciones.html` | código | pendiente |  |  |
 | `css/bot.css` | código | pendiente |  |  |
 | `css/circuitos.css` | código | pendiente |  |  |
+| `css/clase.css` | código | hecho | `t-clase.cjs` | V6.11 · tarjetas, fichas de reto y tabla de la hoja |
 | `css/design.css` | código | pendiente |  |  |
 | `css/digital.css` | código | pendiente |  |  |
 | `css/editor.css` | código | pendiente |  |  |
@@ -210,6 +212,7 @@ Generado el 2026-11-01.
 | `js/bot/validate.js` | código | pendiente |  |  |
 | `js/challenge-bar.js` | código | pendiente |  |  |
 | `js/challenge.js` | código | pendiente |  |  |
+| `js/clase.js` | código | hecho | `classpack.test.js` · `t-clase.cjs` | V6.11 · pinta las tres pantallas y descarga los archivos; la lógica sigue en `classpack.js` |
 | `js/circuitos/analysis.js` | código | pendiente |  |  |
 | `js/circuitos/app.js` | código | pendiente |  |  |
 | `js/circuitos/calc.js` | código | pendiente |  |  |
@@ -225,7 +228,7 @@ Generado el 2026-11-01.
 | `js/circuitos/superposicion.js` | código | pendiente |  |  |
 | `js/circuitos/teoremas.js` | código | pendiente |  |  |
 | `js/circuitos/trifasica.js` | código | pendiente |  |  |
-| `js/classpack.js` | código | pendiente |  |  |
+| `js/classpack.js` | código | hecho | `classpack.test.js` · `t-clase.cjs` | V6.11 · ya no es huérfano: lo carga `clase.html` a través de `js/clase.js`; 17 comprobaciones |
 | `js/design/bom.js` | código | pendiente |  |  |
 | `js/design/diagnose.js` | código | pendiente |  |  |
 | `js/design/erc.js` | código | pendiente |  |  |
@@ -430,6 +433,7 @@ Generado el 2026-11-01.
 | `planes/cobertura/t-challenge.json` | dato | pendiente |  |  |
 | `planes/cobertura/t-chips.json` | dato | pendiente |  |  |
 | `planes/cobertura/t-circuitos.json` | dato | pendiente |  |  |
+| `planes/cobertura/t-clase.json` | dato | hecho | `cover-ui.cjs` | V6.11 · los controles de `clase.html` con su evidencia |
 | `planes/cobertura/t-clock.json` | dato | pendiente |  |  |
 | `planes/cobertura/t-cuatro-vistas.json` | dato | pendiente |  |  |
 | `planes/cobertura/t-debug.json` | dato | pendiente |  |  |
@@ -804,6 +808,7 @@ Generado el 2026-11-01.
 | `tools/t-challenge.cjs` | código | pendiente |  |  |
 | `tools/t-chips.cjs` | código | pendiente |  |  |
 | `tools/t-circuitos.cjs` | código | pendiente |  |  |
+| `tools/t-clase.cjs` | código | hecho | `t-clase.cjs` | V6.11 · 17 comprobaciones, de la descarga del paquete al CSV de la hoja |
 | `tools/t-clock.cjs` | código | pendiente |  |  |
 | `tools/t-csp.cjs` | código | pendiente |  |  |
 | `tools/t-cuatro-vistas.cjs` | código | pendiente |  |  |
@@ -1103,6 +1108,7 @@ Generado el 2026-11-01.
 | `tools/t-challenge.cjs` | pendiente |  |  |
 | `tools/t-chips.cjs` | pendiente |  |  |
 | `tools/t-circuitos.cjs` | pendiente |  |  |
+| `tools/t-clase.cjs` | hecho | 17 | V6.11 · ida y vuelta del paquete y de la hoja, en Chrome y por los archivos |
 | `tools/t-clock.cjs` | pendiente |  |  |
 | `tools/t-csp.cjs` | pendiente |  |  |
 | `tools/t-cuatro-vistas.cjs` | pendiente |  |  |
@@ -1231,10 +1237,10 @@ no declara un «esperado» (V6.03).
 | `circuitos.html?ejemplo=rc` | Filtro RC en su frecuencia de corte | tabla | 4 | 0 | abre |
 | `circuitos.html?ejemplo=fp` | Corrección del factor de potencia | tabla | 4 | 0 | abre |
 | `circuitos.html?ejemplo=dosfuentes` | Dos fuentes de alterna desfasadas | tabla | 6 | 0 | abre |
-| `digital.html?ejemplo=blink` | Parpadeo del LED de la placa | tabla | 27 | 0 | abre |
-| `digital.html?ejemplo=boton` | Pulsador que enciende un LED | tabla | 27 | 0 | abre |
-| `digital.html?ejemplo=semaforo` | Semáforo de tres luces | tabla | 27 | 0 | abre |
-| `digital.html?ejemplo=contador` | Contador binario de 4 bits | tabla | 27 | 0 | abre |
+| `digital.html?ejemplo=blink` | Parpadeo del LED de la placa | tabla | 30 | 0 | abre |
+| `digital.html?ejemplo=boton` | Pulsador que enciende un LED | tabla | 30 | 0 | abre |
+| `digital.html?ejemplo=semaforo` | Semáforo de tres luces | tabla | 30 | 0 | abre |
+| `digital.html?ejemplo=contador` | Contador binario de 4 bits | tabla | 30 | 0 | abre |
 | `circuitos.html?ejemplo=trifasica` | Estrella trifásica equilibrada | tabla | 5 | 0 | abre |
 | `circuitos.html?ejemplo=acoplamiento` | Dos bobinas acopladas en serie | tabla | 4 | 0 | abre |
 | `circuitos.html?ejemplo=escalera` | Escalera de tres resistencias | tabla | 5 | 0 | abre |
@@ -1527,6 +1533,7 @@ no leyendo el HTML: la mitad los crea el JavaScript.
 | home.html | `txt:a:Plantillas` | Plantillas | sí | **pendiente** |
 | home.html | `txt:a:Retos` | Retos | sí | **pendiente** |
 | home.html | `txt:a:Para colegios y docentes` | Para colegios y docentes | sí | **pendiente** |
+| home.html | `txt:a:Paquete de clase` | Paquete de clase | sí | **pendiente** |
 | home.html | `data:data-openAbout=` | Qué es | sí | t-ui-vivo |
 | home.html | `txt:a:Entrar` | Entrar | sí | **pendiente** |
 | home.html | `id:btnMenuClose` | ✕ | no | **pendiente** |
@@ -1540,50 +1547,50 @@ no leyendo el HTML: la mitad los crea el JavaScript.
 | home.html | `data:data-mode=templates` | Plantillas | no | t-challenge |
 | home.html | `data:data-mode=challenges` | Retos | no | t-challenge |
 | home.html | `data:data-env=all` | Todos | no | t-templates |
-| home.html | `data:data-level=all` | Todas | no | t-templates |
+| home.html | `data:data-level=all` | Todas | no | t-reto |
 | home.html | `data:data-level=beginner` | Principiante | no | **pendiente** |
 | home.html | `data:data-level=intermediate` | Intermedio | no | **pendiente** |
-| home.html | `data:data-level=advanced` | Avanzado | no | t-templates |
-| home.html | `data:data-open=0` | Abrir | no | **pendiente** |
-| home.html | `data:data-open=1` | Abrir | no | **pendiente** |
-| home.html | `data:data-open=2` | Abrir | no | **pendiente** |
+| home.html | `data:data-level=advanced` | Avanzado | no | t-reto |
+| home.html | `data:data-open=0` | Abrir | no | t-templates |
+| home.html | `data:data-open=1` | Abrir | no | t-templates |
+| home.html | `data:data-open=2` | Abrir | no | t-templates |
 | home.html | `data:data-open=3` | Abrir | no | t-templates |
-| home.html | `data:data-open=4` | Abrir | no | **pendiente** |
-| home.html | `data:data-open=5` | Abrir | no | **pendiente** |
-| home.html | `data:data-open=6` | Abrir | no | **pendiente** |
-| home.html | `data:data-open=7` | Abrir | no | **pendiente** |
-| home.html | `data:data-open=8` | Abrir | no | **pendiente** |
-| home.html | `data:data-open=9` | Abrir | no | **pendiente** |
-| home.html | `data:data-open=10` | Abrir | no | **pendiente** |
-| home.html | `data:data-open=11` | Abrir | no | **pendiente** |
-| home.html | `data:data-open=12` | Abrir | no | **pendiente** |
-| home.html | `data:data-open=13` | Abrir | no | **pendiente** |
-| home.html | `data:data-open=14` | Abrir | no | **pendiente** |
-| home.html | `data:data-open=15` | Abrir | no | **pendiente** |
-| home.html | `data:data-open=16` | Abrir | no | **pendiente** |
-| home.html | `data:data-open=17` | Abrir | no | **pendiente** |
+| home.html | `data:data-open=4` | Abrir | no | t-templates |
+| home.html | `data:data-open=5` | Abrir | no | t-templates |
+| home.html | `data:data-open=6` | Abrir | no | t-templates |
+| home.html | `data:data-open=7` | Abrir | no | t-templates |
+| home.html | `data:data-open=8` | Abrir | no | t-templates |
+| home.html | `data:data-open=9` | Abrir | no | t-templates |
+| home.html | `data:data-open=10` | Abrir | no | t-templates |
+| home.html | `data:data-open=11` | Abrir | no | t-templates |
+| home.html | `data:data-open=12` | Abrir | no | t-templates |
+| home.html | `data:data-open=13` | Abrir | no | t-templates |
+| home.html | `data:data-open=14` | Abrir | no | t-templates |
+| home.html | `data:data-open=15` | Abrir | no | t-templates |
+| home.html | `data:data-open=16` | Abrir | no | t-templates |
+| home.html | `data:data-open=17` | Abrir | no | t-templates |
 | home.html | `data:data-open=18` | Abrir | no | t-templates |
-| home.html | `data:data-open=19` | Abrir | no | **pendiente** |
-| home.html | `data:data-open=20` | Abrir | no | **pendiente** |
-| home.html | `data:data-open=21` | Abrir | no | **pendiente** |
-| home.html | `data:data-open=22` | Abrir | no | **pendiente** |
-| home.html | `data:data-open=23` | Abrir | no | **pendiente** |
-| home.html | `data:data-open=24` | Abrir | no | **pendiente** |
-| home.html | `data:data-open=25` | Abrir | no | **pendiente** |
-| home.html | `data:data-open=26` | Abrir | no | **pendiente** |
-| home.html | `data:data-open=27` | Abrir | no | **pendiente** |
-| home.html | `data:data-open=28` | Abrir | no | **pendiente** |
-| home.html | `data:data-open=29` | Abrir | no | **pendiente** |
-| home.html | `data:data-open=30` | Abrir | no | **pendiente** |
-| home.html | `data:data-open=31` | Abrir | no | **pendiente** |
-| home.html | `data:data-open=32` | Abrir | no | **pendiente** |
-| home.html | `data:data-open=33` | Abrir | no | **pendiente** |
-| home.html | `data:data-open=34` | Abrir | no | **pendiente** |
-| home.html | `data:data-open=35` | Abrir | no | **pendiente** |
-| home.html | `data:data-open=36` | Abrir | no | **pendiente** |
-| home.html | `data:data-open=37` | Abrir | no | **pendiente** |
-| home.html | `data:data-open=38` | Abrir | no | **pendiente** |
-| home.html | `data:data-open=39` | Abrir | no | **pendiente** |
+| home.html | `data:data-open=19` | Abrir | no | t-templates |
+| home.html | `data:data-open=20` | Abrir | no | t-templates |
+| home.html | `data:data-open=21` | Abrir | no | t-templates |
+| home.html | `data:data-open=22` | Abrir | no | t-templates |
+| home.html | `data:data-open=23` | Abrir | no | t-templates |
+| home.html | `data:data-open=24` | Abrir | no | t-templates |
+| home.html | `data:data-open=25` | Abrir | no | t-templates |
+| home.html | `data:data-open=26` | Abrir | no | t-templates |
+| home.html | `data:data-open=27` | Abrir | no | t-templates |
+| home.html | `data:data-open=28` | Abrir | no | t-templates |
+| home.html | `data:data-open=29` | Abrir | no | t-templates |
+| home.html | `data:data-open=30` | Abrir | no | t-templates |
+| home.html | `data:data-open=31` | Abrir | no | t-templates |
+| home.html | `data:data-open=32` | Abrir | no | t-templates |
+| home.html | `data:data-open=33` | Abrir | no | t-templates |
+| home.html | `data:data-open=34` | Abrir | no | t-templates |
+| home.html | `data:data-open=35` | Abrir | no | t-templates |
+| home.html | `data:data-open=36` | Abrir | no | t-templates |
+| home.html | `data:data-open=37` | Abrir | no | t-templates |
+| home.html | `data:data-open=38` | Abrir | no | t-templates |
+| home.html | `data:data-open=39` | Abrir | no | t-templates |
 | home.html | `data:data-close=` | ✕ | no | **pendiente** |
 | home.html | `txt:a:juan.vargas43@uptc.edu.co` | juan.vargas43@uptc.edu.co | no | **pendiente** |
 | home.html | `txt:a:nestor.menjuren@uptc.edu.co` | nestor.menjuren@uptc.edu.co | no | **pendiente** |
@@ -2209,7 +2216,7 @@ no leyendo el HTML: la mitad los crea el JavaScript.
 | digital.html | `id:zoomOut` |  | no | t-buttons-digital |
 | digital.html | `id:zoomFit` |  | no | t-buttons-digital |
 | digital.html | `id:zoomArea` |  | no | t-buttons-digital |
-| digital.html | `data:data-ide=add` | Añadir un Arduino Uno a la placa | no | t-blocks |
+| digital.html | `data:data-ide=add` | Añadir un Arduino Uno a la placa | no | t-ask |
 | digital.html | `data:data-ide=vcode` | Texto | no | t-blocks |
 | digital.html | `data:data-ide=vblocks` | Bloques | no | t-blocks |
 | digital.html | `data:data-ide=ino` | Descargar .ino | no | t-arduino |
@@ -2498,6 +2505,79 @@ no leyendo el HTML: la mitad los crea el JavaScript.
 | condiciones.html | `data:data-lang=ja` | 日本語 | no | **pendiente** |
 | condiciones.html | `txt:a:Privacidad` | Privacidad | sí | **pendiente** |
 | condiciones.html | `txt:a:Volver a breadwire` | Volver a breadwire | sí | **pendiente** |
+| clase.html | `txt:a:breadwire` | breadwire | sí | t-clase |
+| clase.html | `id:themeGear` | Configuración | sí | t-temas |
+| clase.html | `txt:button:✕` | ✕ | no | **pendiente** |
+| clase.html | `txt:button:Tema▾` | Tema▾ | no | t-temas |
+| clase.html | `data:data-mode=theme` | Temas | no | t-temas |
+| clase.html | `data:data-mode=custom` | Color propio | no | t-temas |
+| clase.html | `data:data-base=default` | breadwire | no | t-temas |
+| clase.html | `data:data-base=dark` | Noche azul | no | t-temas |
+| clase.html | `data:data-base=midnight` | Medianoche | no | t-temas |
+| clase.html | `data:data-base=neon` | Neón | no | t-temas |
+| clase.html | `data:data-base=pcb` | Placa | no | t-temas |
+| clase.html | `data:data-base=light` | Papel | no | t-temas |
+| clase.html | `data:data-base=sepia` | Sepia | no | t-temas |
+| clase.html | `data:data-base=workbuddy` | WorkBuddy | no | **pendiente** |
+| clase.html | `data:data-base=deepseek` | DeepSeek | no | **pendiente** |
+| clase.html | `data:data-base=ivory` | Claude | no | **pendiente** |
+| clase.html | `data:data-base=japan` | Japón | no | **pendiente** |
+| clase.html | `data:data-appearance=dark` | Oscuro | no | t-temas |
+| clase.html | `data:data-appearance=light` | Claro | no | t-temas |
+| clase.html | `txt:div:Saturación y brillo` | Saturación y brillo | no | **pendiente** |
+| clase.html | `txt:input:187` | 187 | no | **pendiente** |
+| clase.html | `txt:input:#00E0FF` | #00E0FF | no | **pendiente** |
+| clase.html | `data:data-accent=#FFC83D` | Acento #FFC83D | no | t-temas |
+| clase.html | `data:data-accent=#FF6B35` | Acento #FF6B35 | no | t-temas |
+| clase.html | `data:data-accent=#E63946` | Acento #E63946 | no | t-temas |
+| clase.html | `data:data-accent=#F72585` | Acento #F72585 | no | t-temas |
+| clase.html | `data:data-accent=#7209B7` | Acento #7209B7 | no | t-temas |
+| clase.html | `data:data-accent=#4361EE` | Acento #4361EE | no | t-temas |
+| clase.html | `data:data-accent=#4CC9F0` | Acento #4CC9F0 | no | t-temas |
+| clase.html | `data:data-accent=#2A9D8F` | Acento #2A9D8F | no | t-temas |
+| clase.html | `data:data-accent=#52B788` | Acento #52B788 | no | t-temas |
+| clase.html | `data:data-accent=#94A3B8` | Acento #94A3B8 | no | t-temas |
+| clase.html | `data:data-bgmode=solid` | Sólido | no | t-temas |
+| clase.html | `data:data-bgmode=live` | Interactivo | no | t-temas |
+| clase.html | `data:data-bgstyle=tema` | Del tema | no | t-temas |
+| clase.html | `data:data-bgstyle=corriente` | Corriente | no | t-temas |
+| clase.html | `data:data-bgstyle=osciloscopio` | Señal | no | t-temas |
+| clase.html | `data:data-bgstyle=binario` | Binario | no | t-temas |
+| clase.html | `data:data-bgstyle=nodos` | Nodos | no | t-temas |
+| clase.html | `data:data-bgstyle=ondas` | Ondas | no | t-temas |
+| clase.html | `txt:button:Idioma▾` | Idioma▾ | no | t-temas |
+| clase.html | `data:data-lang=en` | English | no | **pendiente** |
+| clase.html | `data:data-lang=es` | Español | no | **pendiente** |
+| clase.html | `data:data-lang=ja` | 日本語 | no | **pendiente** |
+| clase.html | `id:clTitle` |  | sí | t-clase |
+| clase.html | `id:clTeacher` |  | sí | t-clase |
+| clase.html | `id:clNotes` |  | sí | t-clase |
+| clase.html | `data:data-id=and-2,data-level=beginner` | Puerta AND de 2 entradas | sí | t-clase |
+| clase.html | `data:data-id=and-3,data-level=beginner` | Puerta AND de 3 entradas | sí | t-clase |
+| clase.html | `data:data-id=or-2,data-level=beginner` | Puerta OR de 2 entradas | sí | t-clase |
+| clase.html | `data:data-id=or-3,data-level=beginner` | Puerta OR de 3 entradas | sí | t-clase |
+| clase.html | `data:data-id=nand-2,data-level=beginner` | Puerta NAND de 2 entradas | sí | t-clase |
+| clase.html | `data:data-id=nor-2,data-level=beginner` | Puerta NOR de 2 entradas | sí | t-clase |
+| clase.html | `data:data-id=xor-2,data-level=beginner` | Puerta XOR de 2 entradas | sí | t-clase |
+| clase.html | `data:data-id=mayoria-3,data-level=intermediate` | Detector de mayoría de 3 | sí | t-clase |
+| clase.html | `data:data-id=xnor-2,data-level=intermediate` | Puerta XNOR de 2 entradas | sí | t-clase |
+| clase.html | `data:data-id=decoder-2a4,data-level=intermediate` | Decodificador de 2 a 4 | sí | t-clase |
+| clase.html | `data:data-id=mux-2a1,data-level=intermediate` | Multiplexor de 2 a 1 | sí | t-clase |
+| clase.html | `data:data-id=paridad-4,data-level=intermediate` | Paridad par de 4 bits | sí | t-clase |
+| clase.html | `data:data-id=semisumador,data-level=intermediate` | Semisumador de 2 bits | sí | t-clase |
+| clase.html | `data:data-id=iguales-2bits,data-level=intermediate` | Comparador de igualdad de 2 bits | sí | t-clase |
+| clase.html | `data:data-id=bcd-invalido,data-level=advanced` | Detector de BCD inválido | sí | t-clase |
+| clase.html | `data:data-id=paridad-3,data-level=advanced` | Paridad impar de 3 bits | sí | t-clase |
+| clase.html | `data:data-id=mayoria-5,data-level=advanced` | Detector de mayoría de 5 | sí | t-clase |
+| clase.html | `data:data-id=sumador-completo,data-level=advanced` | Sumador completo de 1 bit | sí | t-clase |
+| clase.html | `data:data-id=comparador-2bits,data-level=advanced` | Comparador de dos números de 2 bits | sí | t-clase |
+| clase.html | `data:data-id=bcd-7seg,data-level=advanced` | BCD a 7 segmentos | sí | t-clase |
+| clase.html | `id:clBuild` | Descargar el paquete | sí | t-clase |
+| clase.html | `id:clFile` |  | sí | t-clase |
+| clase.html | `id:clName` |  | sí | t-clase |
+| clase.html | `id:clResult` | Descargar mi resultado | sí | t-clase |
+| clase.html | `id:clResults` |  | no | t-clase |
+| clase.html | `id:clCsv` | Descargar el CSV | no | t-clase |
 
 ## I-7 · Cadenas (del DOM real, en español)
 
@@ -2553,7 +2633,7 @@ Cada fila es una cadena que se ve; las columnas dicen qué le falta.
 | home.html | Diseña, simula y monta circuitos en el navegador. | sí | sí | sí | sí |
 | home.html | Cuatro entornos en una sola web para el esquema, la lógica digital, la simulación y el análisis en alterna. | sí | sí | sí | sí |
 | home.html | Probar con un ejemplo | sí | sí | sí | sí |
-| home.html | Z = R + jX | sí | sí | **no** | sí |
+| home.html | V = I·R | **no** | **no** | — | sí |
 | home.html | AI | **no** | **no** | — | sí |
 | home.html | Traductor | sí | sí | sí | sí |
 | home.html | Digital | sí | sí | **no** | sí |
@@ -2705,13 +2785,20 @@ Cada fila es una cadena que se ve; las columnas dicen qué le falta.
 | home.html | 1.0.0-beta.5. Es una beta: puede tener errores. | sí | sí | sí | sí |
 | home.html | Aprender y enseñar | sí | sí | sí | sí |
 | home.html | Empieza con algo que ya funciona. | sí | sí | sí | sí |
-| home.html | Una lección guiada, 22 plantillas ordenadas por nivel y 10 retos que se corrigen solos. | sí | sí | sí | sí |
+| home.html | Lecciones guiadas, 40 plantillas ordenadas por nivel y 20 retos que se corrigen solos. | **no** | **no** | — | sí |
 | home.html | Empieza aquí | sí | sí | sí | sí |
-| home.html | Lección guiada | sí | sí | sí | sí |
+| home.html | Lecciones guiadas | sí | sí | sí | sí |
 | home.html | Un circuito, varios entornos y un paso a paso. Se guarda por dónde vas. | sí | sí | sí | sí |
 | home.html | La ley de Ohm, de la teoría a la placa | sí | sí | sí | sí |
 | home.html | 3 pasos · 25 min | **no** | **no** | — | sí |
 | home.html | Sin empezar | sí | sí | sí | sí |
+| home.html | Del esquema a la protoboard | sí | sí | sí | sí |
+| home.html | 3 pasos · 20 min | **no** | **no** | — | sí |
+| home.html | El condensador: carga, descarga y filtro | **no** | **no** | — | sí |
+| home.html | El Arduino: del sketch al pin | **no** | **no** | — | sí |
+| home.html | 3 pasos · 30 min | **no** | **no** | — | sí |
+| home.html | Corriente alterna: fasores y desfase | **no** | **no** | — | sí |
+| home.html | 3 pasos · 35 min | **no** | **no** | — | sí |
 | home.html | 01 · Calcula | sí | sí | sí | sí |
 | home.html | V = I·R en cada resistencia del divisor. | sí | sí | sí | sí |
 | home.html | 02 · Mide | sí | sí | sí | sí |
@@ -2737,7 +2824,7 @@ Cada fila es una cadena que se ve; las columnas dicen qué le falta.
 | home.html | Los entornos que ya hayas abierto siguen funcionando sin internet, y se puede instalar como aplicación. | sí | sí | sí | sí |
 | home.html | Analítica sin cookies | sí | sí | sí | sí |
 | home.html | La analítica es opcional, no usa cookies y nunca envía datos personales. | sí | sí | sí | sí |
-| home.html | Ver la lección guiada | sí | sí | sí | sí |
+| home.html | Ver las lecciones guiadas | sí | sí | sí | sí |
 | home.html | Escribir para un centro | sí | sí | sí | sí |
 | home.html | Privacidad | sí | sí | sí | sí |
 | home.html | Condiciones de uso | sí | sí | sí | sí |
@@ -2754,7 +2841,7 @@ Cada fila es una cadena que se ve; las columnas dicen qué le falta.
 | home.html | breadwire está en beta: si algo falla, cuéntanoslo. | sí | sí | sí | sí |
 | home.html | Ver un circuito montado en 3D | sí | sí | sí | sí |
 | home.html | Electrónica, del esquema a la protoboard. | sí | sí | sí | sí |
-| home.html | Lecciones guiadas | sí | sí | sí | sí |
+| home.html | Paquete de clase | sí | sí | sí | sí |
 | home.html | Legal | sí | sí | **no** | sí |
 | home.html | © 2026 breadwire · versión beta | sí | sí | sí | sí |
 | home.html | Elige un entorno | sí | sí | sí | sí |
@@ -2771,54 +2858,143 @@ Cada fila es una cadena que se ve; las columnas dicen qué le falta.
 | home.html | 5 min | **no** | **no** | — | sí |
 | home.html | LED con resistencia | sí | sí | sí | sí |
 | home.html | El primer circuito: pila, resistencia y LED, montado en la protoboard 3D con su guía. | sí | sí | sí | sí |
+| home.html | Que un LED necesita una resistencia que limite la corriente. | **no** | **no** | — | sí |
+| home.html | Pieza clave | sí | sí | sí | sí |
+| home.html | Resistencia | sí | sí | sí | sí |
+| home.html | Corriente en un LED | sí | sí | sí | sí |
+| home.html | Mide la corriente y la tensión del LED y mira cómo corre la corriente por los cables. | sí | sí | sí | sí |
+| home.html | Que la corriente de un LED sale de (V − Vf) / R. | **no** | **no** | — | sí |
+| home.html | LED | sí | sí | **no** | sí |
+| home.html | Divisor de tensión con el polímetro | sí | sí | sí | sí |
+| home.html | Dos resistencias iguales y la mitad de la tensión en el punto medio. | sí | sí | sí | sí |
+| home.html | Que un divisor se mide sin cargarlo: el polímetro tiene impedancia. | **no** | **no** | — | sí |
+| home.html | Polímetro | sí | sí | sí | sí |
+| home.html | Circuitos | sí | sí | sí | sí |
+| home.html | Divisor de tensión en CC | sí | sí | sí | sí |
+| home.html | Tensiones de nodo, corrientes y potencias de cada pieza, con el balance. | sí | sí | sí | sí |
+| home.html | Que un divisor en continua es la misma cuenta que en alterna. | **no** | **no** | — | sí |
 | home.html | 10 min | **no** | **no** | — | sí |
 | home.html | Divisor de tensión | sí | sí | sí | sí |
 | home.html | Dos resistencias en serie y la tensión del medio, cableadas en la protoboard 2D. | sí | sí | sí | sí |
+| home.html | Que dos resistencias reparten la tensión en proporción a su valor. | **no** | **no** | — | sí |
+| home.html | Parpadeo del LED de la placa | **no** | **no** | — | sí |
+| home.html | El «hola mundo» del Arduino: D13 enciende y apaga, un segundo cada vez. | **no** | **no** | — | sí |
+| home.html | Que un pin se pone alto y bajo con delay. | **no** | **no** | — | sí |
+| home.html | Arduino Uno | sí | sí | **no** | sí |
 | home.html | Puerta AND de 2 entradas | sí | sí | sí | sí |
 | home.html | La más corta: una 7408, dos interruptores y un LED. | sí | sí | sí | sí |
+| home.html | Que una AND sólo da 1 con las dos entradas altas. | **no** | **no** | — | sí |
+| home.html | Puerta NAND de 2 entradas | **no** | **no** | — | sí |
+| home.html | La AND negada: sólo da 0 con las dos entradas en 1. | **no** | **no** | — | sí |
+| home.html | Que la NAND sola ya sabe construir cualquier función lógica. | **no** | **no** | — | sí |
+| home.html | Puerta NOR de 2 entradas | **no** | **no** | — | sí |
+| home.html | La OR negada: sólo da 1 con las dos entradas en 0. | **no** | **no** | — | sí |
+| home.html | Que la NOR es la OR al revés y también es universal. | **no** | **no** | — | sí |
+| home.html | Puerta OR de 2 entradas | **no** | **no** | — | sí |
+| home.html | Salida 1 si alguna entrada está en 1. | **no** | **no** | — | sí |
+| home.html | Que basta una entrada alta para que la salida esté alta. | **no** | **no** | — | sí |
+| home.html | Diodo en directa | sí | sí | sí | sí |
+| home.html | La caída de unos 0,7 V del diodo y la corriente que deja pasar. | sí | sí | sí | sí |
+| home.html | Que un diodo conduce en un sentido y no en el otro. | **no** | **no** | — | sí |
+| home.html | Diodo | sí | sí | sí | sí |
+| home.html | Dos LED en paralelo | sí | sí | sí | sí |
+| home.html | Cada LED con su resistencia: la corriente se reparte entre las dos ramas. | sí | sí | sí | sí |
+| home.html | Que dos LED en paralelo se reparten la corriente. | **no** | **no** | — | sí |
+| home.html | Divisor de corriente | sí | sí | sí | sí |
+| home.html | Una fuente de corriente y dos resistencias en paralelo: cómo se reparte. | sí | sí | sí | sí |
+| home.html | Que la corriente se reparte al revés que la resistencia. | **no** | **no** | — | sí |
+| home.html | Fuente de corriente | sí | sí | sí | sí |
+| home.html | Dos mallas, dos fuentes | sí | sí | sí | sí |
+| home.html | Corrientes de malla y tensiones de nodo en continua, con el balance de potencias. | sí | sí | sí | sí |
+| home.html | Que dos mallas se resuelven con dos ecuaciones. | **no** | **no** | — | sí |
+| home.html | Fuente de tensión | sí | sí | sí | sí |
+| home.html | Equivalente de Thévenin | sí | sí | sí | sí |
+| home.html | Vth y Rth vistos desde la carga, y la resistencia de máxima potencia. | sí | sí | sí | sí |
+| home.html | Que cualquier red de dos terminales es una fuente y una resistencia. | **no** | **no** | — | sí |
+| home.html | Escalera de tres resistencias | **no** | **no** | — | sí |
+| home.html | 12 V con 1k, 1k y 2k: el último nudo queda en 4,8 V. | **no** | **no** | — | sí |
+| home.html | Que una escalera de resistencias se resuelve de atrás hacia delante. | **no** | **no** | — | sí |
+| home.html | 15 min | **no** | **no** | — | sí |
+| home.html | Pulsador que enciende un LED | **no** | **no** | — | sí |
+| home.html | Una entrada digital leída con INPUT_PULLUP y una salida que la copia. | **no** | **no** | — | sí |
+| home.html | Que una entrada se lee con pull-up y hay que esperar al flanco. | **no** | **no** | — | sí |
 | home.html | 20 min | **no** | **no** | — | sí |
+| home.html | Semáforo de tres luces | **no** | **no** | — | sí |
+| home.html | Tres salidas y una máquina de estados con tiempos: rojo, ámbar, verde. | **no** | **no** | — | sí |
+| home.html | Que una máquina de estados con tiempos ordena tres salidas. | **no** | **no** | — | sí |
 | home.html | Semisumador de 2 bits | sí | sí | sí | sí |
 | home.html | Suma y acarreo: media 7486 y media 7408 en el mismo integrado. | sí | sí | sí | sí |
+| home.html | Que sumar dos bits es un XOR para la suma y un AND para el acarreo. | **no** | **no** | — | sí |
+| home.html | Puerta XNOR de 2 entradas | **no** | **no** | — | sí |
+| home.html | Da 1 cuando las entradas son iguales: un comparador de 1 bit. | **no** | **no** | — | sí |
+| home.html | Que la XNOR compara: da 1 cuando las entradas son iguales. | **no** | **no** | — | sí |
+| home.html | Puerta XOR de 2 entradas | **no** | **no** | — | sí |
+| home.html | Da 1 cuando las entradas son distintas: la base del semisumador. | **no** | **no** | — | sí |
+| home.html | Que la XOR detecta cuándo las dos entradas no coinciden. | **no** | **no** | — | sí |
+| home.html | Carga de un condensador | sí | sí | sí | sí |
+| home.html | La curva de carga RC en el osciloscopio y la constante de tiempo. | sí | sí | sí | sí |
+| home.html | Que un condensador no se carga de golpe: hay constante de tiempo. | **no** | **no** | — | sí |
+| home.html | Condensador | sí | sí | sí | sí |
+| home.html | Filtro RC paso bajo | sí | sí | sí | sí |
+| home.html | La señal del generador antes y después del filtro, en los dos canales del osciloscopio. | sí | sí | sí | sí |
+| home.html | Que un RC deja pasar lo lento y frena lo rápido. | **no** | **no** | — | sí |
+| home.html | Serie y paralelo | sí | sí | sí | sí |
+| home.html | Cómo se reparten la tensión y la corriente; compruébalo con el polímetro. | sí | sí | sí | sí |
+| home.html | Que serie y paralelo cambian la resistencia que ve la fuente. | **no** | **no** | — | sí |
+| home.html | Filtro RC en su frecuencia de corte | sí | sí | sí | sí |
+| home.html | La salida vale 0,707 de la entrada y va 45° atrasada; con el diagrama de Bode. | sí | sí | sí | sí |
+| home.html | Que en el corte la salida vale 0,707 y va 45° atrasada. | **no** | **no** | — | sí |
+| home.html | Máxima transferencia de potencia | **no** | **no** | — | sí |
+| home.html | 12 V con 2k internos y carga de 2k: 18 mW en la carga. | **no** | **no** | — | sí |
+| home.html | Que la carga se lleva el máximo cuando iguala a la resistencia interna. | **no** | **no** | — | sí |
+| home.html | RLC serie con fasores | sí | sí | sí | sí |
+| home.html | Impedancia, desfase entre tensión y corriente y triángulo de potencias a 60 Hz. | sí | sí | sí | sí |
+| home.html | Que en alterna la impedancia tiene módulo y fase. | **no** | **no** | — | sí |
+| home.html | Bobina | sí | sí | sí | sí |
+| home.html | Puente de Wheatstone equilibrado | **no** | **no** | — | sí |
+| home.html | 1k/2k en los dos brazos: los nudos medios quedan a la misma tensión. | **no** | **no** | — | sí |
+| home.html | Que un puente equilibrado no da diferencia entre sus nudos. | **no** | **no** | — | sí |
+| home.html | Superposición con dos fuentes | **no** | **no** | — | sí |
+| home.html | 10 V y 5 V por 1k cada una sobre una carga de 1k: el nudo da 5 V. | **no** | **no** | — | sí |
+| home.html | Que con dos fuentes se puede resolver una cada vez y sumar. | **no** | **no** | — | sí |
+| home.html | 25 min | **no** | **no** | — | sí |
+| home.html | Decodificador de 2 a 4 | **no** | **no** | — | sí |
+| home.html | Una salida encendida por cada combinación de las dos entradas. | **no** | **no** | — | sí |
+| home.html | Que dos bits eligen una de cuatro salidas. | **no** | **no** | — | sí |
+| home.html | Multiplexor de 2 a 1 | **no** | **no** | — | sí |
+| home.html | Un selector elige cuál de las dos entradas pasa a la salida. | **no** | **no** | — | sí |
+| home.html | Que un selector deja pasar una de dos señales. | **no** | **no** | — | sí |
 | home.html | 30 min | **no** | **no** | — | sí |
+| home.html | Contador binario de 4 bits | sí | sí | sí | sí |
+| home.html | Cuenta de 0 a 15 en cuatro LED, un paso por segundo. | **no** | **no** | — | sí |
+| home.html | Que un contador es una variable que se enseña en binario. | **no** | **no** | — | sí |
 | home.html | Detector de mayoría de 3 | sí | sí | sí | sí |
 | home.html | Vale 1 cuando al menos dos entradas están a 1. Un 7408 y un 7432. | sí | sí | sí | sí |
+| home.html | Que una decisión por mayoría se escribe como suma de productos. | **no** | **no** | — | sí |
+| home.html | Sumador completo de 1 bit | **no** | **no** | — | sí |
+| home.html | Tres entradas (A, B y acarreo) y dos salidas: suma y acarreo. | **no** | **no** | — | sí |
+| home.html | Que sumar con acarreo encadena sumadores de un bit. | **no** | **no** | — | sí |
+| home.html | Rectificador de media onda | sí | sí | sí | sí |
+| home.html | Del generador de funciones a la señal rectificada, con los dos canales del osciloscopio. | sí | sí | sí | sí |
+| home.html | Que un diodo convierte alterna en continua a media onda. | **no** | **no** | — | sí |
+| home.html | Corrección del factor de potencia | sí | sí | sí | sí |
+| home.html | Un motor de fp 0,8 y el condensador que lo acerca a 1. | sí | sí | sí | sí |
+| home.html | Que un condensador en paralelo sube el factor de potencia. | **no** | **no** | — | sí |
+| home.html | Dos bobinas acopladas en serie | **no** | **no** | — | sí |
+| home.html | k = 0,5 con 100 y 400 mH: M = 100 mH y la fuente ve 0,7 H. | **no** | **no** | — | sí |
+| home.html | Que dos bobinas acopladas suman 2M a la inductancia. | **no** | **no** | — | sí |
+| home.html | Dos fuentes de alterna desfasadas | sí | sí | sí | sí |
+| home.html | Análisis nodal con fasores cuando las fuentes no están en fase. | sí | sí | sí | sí |
+| home.html | Que dos fuentes desfasadas se suman como fasores. | **no** | **no** | — | sí |
+| home.html | Fuente de tensión alterna | sí | sí | sí | sí |
+| home.html | Estrella trifásica equilibrada | **no** | **no** | — | sí |
+| home.html | 220 V de fase y 100 Ω por fase: 2,2 A por fase y 1 452 W en total. | **no** | **no** | — | sí |
+| home.html | Que en estrella equilibrada la línea vale √3 veces la fase. | **no** | **no** | — | sí |
+| home.html | Fuente trifásica | sí | sí | sí | sí |
 | home.html | 60 min | **no** | **no** | — | sí |
 | home.html | BCD a 7 segmentos | sí | sí | sí | sí |
 | home.html | De 0 a 9 en siete salidas (a…g); de 10 a 15, apagado. | sí | sí | sí | sí |
-| home.html | Corriente en un LED | sí | sí | sí | sí |
-| home.html | Mide la corriente y la tensión del LED y mira cómo corre la corriente por los cables. | sí | sí | sí | sí |
-| home.html | Divisor de tensión con el polímetro | sí | sí | sí | sí |
-| home.html | Dos resistencias iguales y la mitad de la tensión en el punto medio. | sí | sí | sí | sí |
-| home.html | Dos LED en paralelo | sí | sí | sí | sí |
-| home.html | Cada LED con su resistencia: la corriente se reparte entre las dos ramas. | sí | sí | sí | sí |
-| home.html | Diodo en directa | sí | sí | sí | sí |
-| home.html | La caída de unos 0,7 V del diodo y la corriente que deja pasar. | sí | sí | sí | sí |
-| home.html | 15 min | **no** | **no** | — | sí |
-| home.html | Serie y paralelo | sí | sí | sí | sí |
-| home.html | Cómo se reparten la tensión y la corriente; compruébalo con el polímetro. | sí | sí | sí | sí |
-| home.html | Carga de un condensador | sí | sí | sí | sí |
-| home.html | La curva de carga RC en el osciloscopio y la constante de tiempo. | sí | sí | sí | sí |
-| home.html | Filtro RC paso bajo | sí | sí | sí | sí |
-| home.html | La señal del generador antes y después del filtro, en los dos canales del osciloscopio. | sí | sí | sí | sí |
-| home.html | Rectificador de media onda | sí | sí | sí | sí |
-| home.html | Del generador de funciones a la señal rectificada, con los dos canales del osciloscopio. | sí | sí | sí | sí |
-| home.html | Circuitos | sí | sí | sí | sí |
-| home.html | Dos mallas, dos fuentes | sí | sí | sí | sí |
-| home.html | Corrientes de malla y tensiones de nodo en continua, con el balance de potencias. | sí | sí | sí | sí |
-| home.html | Equivalente de Thévenin | sí | sí | sí | sí |
-| home.html | Vth y Rth vistos desde la carga, y la resistencia de máxima potencia. | sí | sí | sí | sí |
-| home.html | Divisor de tensión en CC | sí | sí | sí | sí |
-| home.html | Tensiones de nodo, corrientes y potencias de cada pieza, con el balance. | sí | sí | sí | sí |
-| home.html | Divisor de corriente | sí | sí | sí | sí |
-| home.html | Una fuente de corriente y dos resistencias en paralelo: cómo se reparte. | sí | sí | sí | sí |
-| home.html | RLC serie con fasores | sí | sí | sí | sí |
-| home.html | Impedancia, desfase entre tensión y corriente y triángulo de potencias a 60 Hz. | sí | sí | sí | sí |
-| home.html | Filtro RC en su frecuencia de corte | sí | sí | sí | sí |
-| home.html | La salida vale 0,707 de la entrada y va 45° atrasada; con el diagrama de Bode. | sí | sí | sí | sí |
-| home.html | Corrección del factor de potencia | sí | sí | sí | sí |
-| home.html | Un motor de fp 0,8 y el condensador que lo acerca a 1. | sí | sí | sí | sí |
-| home.html | Dos fuentes de alterna desfasadas | sí | sí | sí | sí |
-| home.html | Análisis nodal con fasores cuando las fuentes no están en fase. | sí | sí | sí | sí |
+| home.html | Que un número se convierte en siete segmentos con una tabla de verdad. | **no** | **no** | — | sí |
 | home.html | ¿Qué es breadwire? | sí | sí | sí | sí |
 | home.html | breadwire es un banco de trabajo de electrónica que funciona en el navegador. Reúne cuatro entornos: el Traductor de esquemático, Electrónica digital, el Simulador de circuitos y Análisis de circuitos. | sí | sí | sí | sí |
 | home.html | Es una versión beta, en desarrollo activo: puede tener errores. | sí | sí | sí | sí |
@@ -4298,6 +4474,12 @@ Cada fila es una cadena que se ve; las columnas dicen qué le falta.
 | circuitos.html | CA · Filtro RC a su frecuencia de corte | sí | sí | sí | sí |
 | circuitos.html | CA · Corrección del factor de potencia | sí | sí | sí | sí |
 | circuitos.html | CA · Dos fuentes de alterna desfasadas | sí | sí | sí | sí |
+| circuitos.html | CA · Estrella trifásica equilibrada | **no** | **no** | — | sí |
+| circuitos.html | CA · Dos bobinas acopladas en serie | **no** | **no** | — | sí |
+| circuitos.html | CC · Escalera de tres resistencias | **no** | **no** | — | sí |
+| circuitos.html | CC · Superposición con dos fuentes | **no** | **no** | — | sí |
+| circuitos.html | CC · Máxima transferencia de potencia | **no** | **no** | — | sí |
+| circuitos.html | CC · Puente de Wheatstone equilibrado | **no** | **no** | — | sí |
 | circuitos.html | Insertar | sí | sí | sí | sí |
 | circuitos.html | Fuentes de alterna | sí | sí | sí | sí |
 | circuitos.html | Fuente de tensión CA | sí | sí | sí | sí |
@@ -4802,3 +4984,114 @@ Cada fila es una cadena que se ve; las columnas dicen qué le falta.
 | condiciones.html | #94A3B8 | **no** | **no** | — | sí |
 | condiciones.html | Acento #94A3B8 | sí | sí | sí | sí |
 | condiciones.html | Estilo del fondo | sí | sí | sí | sí |
+| clase.html | Configuración | sí | sí | sí | sí |
+| clase.html | Tema | sí | sí | sí | sí |
+| clase.html | Temas | sí | sí | sí | sí |
+| clase.html | Color propio | sí | sí | sí | sí |
+| clase.html | Noche azul | sí | sí | sí | sí |
+| clase.html | Medianoche | sí | sí | sí | sí |
+| clase.html | Neón | sí | sí | sí | sí |
+| clase.html | Placa | sí | sí | sí | sí |
+| clase.html | Papel | sí | sí | sí | sí |
+| clase.html | Sepia | sí | sí | **no** | sí |
+| clase.html | Cada tema trae su color. Para elegir el tuyo, «Color propio». | sí | sí | sí | sí |
+| clase.html | Temas secretos | sí | sí | sí | sí |
+| clase.html | WorkBuddy | **no** | **no** | — | sí |
+| clase.html | DeepSeek | **no** | **no** | — | sí |
+| clase.html | Claude | **no** | **no** | — | sí |
+| clase.html | Japón | sí | sí | sí | sí |
+| clase.html | Fondo | sí | sí | sí | sí |
+| clase.html | Oscuro | sí | sí | sí | sí |
+| clase.html | Claro | sí | sí | sí | sí |
+| clase.html | Color | sí | sí | **no** | sí |
+| clase.html | Un fondo neutro con el color que elijas. Al elegir un tema, se usa el del tema. | sí | sí | sí | sí |
+| clase.html | Animación del fondo | sí | sí | sí | sí |
+| clase.html | Sólido | sí | sí | sí | sí |
+| clase.html | Interactivo | sí | sí | sí | sí |
+| clase.html | Del tema | sí | sí | sí | sí |
+| clase.html | Corriente | sí | sí | sí | sí |
+| clase.html | Señal | sí | sí | sí | sí |
+| clase.html | Binario | sí | sí | sí | sí |
+| clase.html | Nodos | sí | sí | sí | sí |
+| clase.html | Ondas | sí | sí | sí | sí |
+| clase.html | Idioma | sí | sí | sí | sí |
+| clase.html | English | **no** | **no** | — | sí |
+| clase.html | Español | **no** | **no** | — | sí |
+| clase.html | 日本語 | **no** | **no** | — | sí |
+| clase.html | Crear un paquete de clase | sí | sí | sí | sí |
+| clase.html | Elige los retos y escribe lo que tienen que hacer. Se descarga un archivo que tus alumnos abren; no hace falta cuenta ni conexión. | sí | sí | sí | sí |
+| clase.html | Título de la clase | sí | sí | sí | sí |
+| clase.html | Profesor | sí | sí | sí | sí |
+| clase.html | Instrucciones | sí | sí | sí | sí |
+| clase.html | Retos | sí | sí | sí | sí |
+| clase.html | Puerta AND de 2 entradas | sí | sí | sí | sí |
+| clase.html | Puerta AND de 3 entradas | **no** | **no** | — | sí |
+| clase.html | Puerta OR de 2 entradas | **no** | **no** | — | sí |
+| clase.html | Puerta OR de 3 entradas | **no** | **no** | — | sí |
+| clase.html | Puerta NAND de 2 entradas | **no** | **no** | — | sí |
+| clase.html | Puerta NOR de 2 entradas | **no** | **no** | — | sí |
+| clase.html | Puerta XOR de 2 entradas | **no** | **no** | — | sí |
+| clase.html | Detector de mayoría de 3 | sí | sí | sí | sí |
+| clase.html | Puerta XNOR de 2 entradas | **no** | **no** | — | sí |
+| clase.html | Decodificador de 2 a 4 | **no** | **no** | — | sí |
+| clase.html | Multiplexor de 2 a 1 | **no** | **no** | — | sí |
+| clase.html | Paridad par de 4 bits | **no** | **no** | — | sí |
+| clase.html | Semisumador de 2 bits | sí | sí | sí | sí |
+| clase.html | Comparador de igualdad de 2 bits | **no** | **no** | — | sí |
+| clase.html | Detector de BCD inválido | **no** | **no** | — | sí |
+| clase.html | Paridad impar de 3 bits | **no** | **no** | — | sí |
+| clase.html | Detector de mayoría de 5 | **no** | **no** | — | sí |
+| clase.html | Sumador completo de 1 bit | **no** | **no** | — | sí |
+| clase.html | Comparador de dos números de 2 bits | **no** | **no** | — | sí |
+| clase.html | BCD a 7 segmentos | sí | sí | sí | sí |
+| clase.html | Ningún reto elegido | sí | sí | sí | sí |
+| clase.html | Descargar el paquete | sí | sí | sí | sí |
+| clase.html | Abrir un paquete | sí | sí | sí | sí |
+| clase.html | Abre el archivo que te ha dado tu profesor. Verás las tareas y podrás entregar lo que lleves hecho. | sí | sí | sí | sí |
+| clase.html | El archivo de la clase | sí | sí | sí | sí |
+| clase.html | Tu nombre | sí | sí | sí | sí |
+| clase.html | Descargar mi resultado | sí | sí | sí | sí |
+| clase.html | La hoja del profesor | sí | sí | sí | sí |
+| clase.html | Suelta aquí los resultados que te han entregado. Se corrigen solos y se descargan en un CSV. | sí | sí | sí | sí |
+| clase.html | Los resultados | sí | sí | sí | sí |
+| clase.html | Descargar el CSV | sí | sí | sí | sí |
+| clase.html | Volver a breadwire | sí | sí | sí | sí |
+| clase.html | Cerrar | sí | sí | sí | sí |
+| clase.html | Cómo elegir | sí | sí | sí | sí |
+| clase.html | Azul plano y amarillo | sí | sí | sí | sí |
+| clase.html | Noche profunda y azul hielo | sí | sí | sí | sí |
+| clase.html | Negro total y violeta | sí | sí | sí | sí |
+| clase.html | Alto contraste, verde eléctrico | sí | sí | sí | sí |
+| clase.html | Máscara verde y cobre dorado | sí | sí | sí | sí |
+| clase.html | Papel blanco y tinta roja | sí | sí | sí | sí |
+| clase.html | Papel viejo y cobre | sí | sí | sí | sí |
+| clase.html | Blanco limpio y verde menta | sí | sí | sí | sí |
+| clase.html | Azul ballena sobre blanco | sí | sí | sí | sí |
+| clase.html | Marfil y arcilla, con serifa | sí | sí | sí | sí |
+| clase.html | Tinta sumi, bermellón y sakura | sí | sí | sí | sí |
+| clase.html | Saturación y brillo | sí | sí | sí | sí |
+| clase.html | Tono | sí | sí | sí | sí |
+| clase.html | Código de color | sí | sí | sí | sí |
+| clase.html | Colores rápidos | sí | sí | sí | sí |
+| clase.html | #FFC83D | **no** | **no** | — | sí |
+| clase.html | Acento #FFC83D | sí | sí | sí | sí |
+| clase.html | #FF6B35 | **no** | **no** | — | sí |
+| clase.html | Acento #FF6B35 | sí | sí | sí | sí |
+| clase.html | #E63946 | **no** | **no** | — | sí |
+| clase.html | Acento #E63946 | sí | sí | sí | sí |
+| clase.html | #F72585 | **no** | **no** | — | sí |
+| clase.html | Acento #F72585 | sí | sí | sí | sí |
+| clase.html | #7209B7 | **no** | **no** | — | sí |
+| clase.html | Acento #7209B7 | sí | sí | sí | sí |
+| clase.html | #4361EE | **no** | **no** | — | sí |
+| clase.html | Acento #4361EE | sí | sí | sí | sí |
+| clase.html | #4CC9F0 | **no** | **no** | — | sí |
+| clase.html | Acento #4CC9F0 | sí | sí | sí | sí |
+| clase.html | #2A9D8F | **no** | **no** | — | sí |
+| clase.html | Acento #2A9D8F | sí | sí | sí | sí |
+| clase.html | #52B788 | **no** | **no** | — | sí |
+| clase.html | Acento #52B788 | sí | sí | sí | sí |
+| clase.html | #94A3B8 | **no** | **no** | — | sí |
+| clase.html | Acento #94A3B8 | sí | sí | sí | sí |
+| clase.html | Estilo del fondo | sí | sí | sí | sí |
+| clase.html | 3.º B · Electrónica | sí | sí | sí | sí |

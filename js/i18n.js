@@ -3261,6 +3261,87 @@ export const DICT = {
     /* --- V1.20 · la página 404 (404.html) --- */
     'No encontramos esa página': 'We could not find that page',
     'Puede que el enlace esté mal escrito o que la página se haya movido.': 'The link may be misspelled, or the page may have moved.',
+  /* --- clase.html · el paquete de clase (V6.11) --- */
+    'Crear un paquete de clase':
+      'Create a class pack',
+    'Elige los retos y escribe lo que tienen que hacer. Se descarga un archivo que tus alumnos abren; no hace falta cuenta ni conexión.':
+      'Pick the challenges and write what your students have to do. It downloads a file they open; no account or connection needed.',
+    'Título de la clase':
+      'Class title',
+    '3.º B · Electrónica':
+      '3rd B · Electronics',
+    'Profesor':
+      'Teacher',
+    'Instrucciones':
+      'Instructions',
+    'Descargar el paquete':
+      'Download the pack',
+    'Abrir un paquete':
+      'Open a pack',
+    'Abre el archivo que te ha dado tu profesor. Verás las tareas y podrás entregar lo que lleves hecho.':
+      'Open the file your teacher gave you. You will see the tasks and can hand in what you have done.',
+    'El archivo de la clase':
+      'The class file',
+    'Tu nombre':
+      'Your name',
+    'Descargar mi resultado':
+      'Download my result',
+    'La hoja del profesor':
+      'The teacher sheet',
+    'Suelta aquí los resultados que te han entregado. Se corrigen solos y se descargan en un CSV.':
+      'Drop the results you have been given here. They are marked automatically and downloaded as a CSV.',
+    'Los resultados':
+      'The results',
+    'Descargar el CSV':
+      'Download the CSV',
+    '{n} de {m} retos elegidos':
+      '{n} of {m} challenges chosen',
+    'Ningún reto elegido':
+      'No challenges chosen',
+    'Elige al menos un reto.':
+      'Choose at least one challenge.',
+    'El paquete se ha descargado: {name}.':
+      'The pack has been downloaded: {name}.',
+    'hecho':
+      'done',
+    '{id} (no está en esta versión)':
+      '{id} (not in this version)',
+    'Profesor: {name}':
+      'Teacher: {name}',
+    '{n} de los retos del paquete no están en esta versión de breadwire.':
+      '{n} of the pack challenges are not in this version of breadwire.',
+    'El archivo no es un JSON válido.':
+      'The file is not valid JSON.',
+    'Ese archivo no es un paquete de clase.':
+      'That file is not a class pack.',
+    'El paquete es de otra versión de breadwire.':
+      'The pack is from another version of breadwire.',
+    'El paquete no tiene retos.':
+      'The pack has no challenges.',
+    'Escribe tu nombre para entregar.':
+      'Write your name to hand in.',
+    'Tu resultado se ha descargado: {name}.':
+      'Your result has been downloaded: {name}.',
+    'No hay resultados que se puedan leer.':
+      'There are no results that can be read.',
+    'Alumno':
+      'Student',
+    'Aciertos':
+      'Correct',
+    'Sí':
+      'Yes',
+    'No':
+      'No',
+    'Total':
+      'Total',
+    'sin nombre':
+      'no name',
+    'Resultados de {n} alumnos.':
+      'Results from {n} students.',
+    'La hoja se ha descargado: {name}.':
+      'The sheet has been downloaded: {name}.',
+    'Paquete de clase':
+      'Class pack',
   },
   es: {},
   /* El japonés vive en su propio módulo: es el diccionario más largo y

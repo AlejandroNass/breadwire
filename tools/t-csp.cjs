@@ -36,7 +36,7 @@ const BASE = (process.env.BW_URL || 'http://127.0.0.1:3000').replace(/\/+$/, '')
 
 const PAGES = ['start.html', 'home.html', 'index.html', 'protoboard.html',
   'protoboard3d.html', 'simulador.html', 'digital.html', 'login.html',
-  'projects.html', 'privacidad.html', 'condiciones.html'];
+  'projects.html', 'privacidad.html', 'condiciones.html', 'clase.html'];
 
 let ok = 0;
 let fallos = 0;
