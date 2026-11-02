@@ -369,6 +369,126 @@
         "estado": "sin verificar",
         "motivo": "El sketch es propio de breadwire (no copiado de los ejemplos de Arduino); la placa y sus patas están en docs/FUENTES.md, pero el circuito de cada sketch no se cita de un libro y no se inventa una cita."
       }
+    },
+    {
+      "env": "circuitos",
+      "href": "circuitos.html?ejemplo=trifasica",
+      "title": {
+        "es": "Estrella trifásica equilibrada",
+        "en": "Balanced three-phase star",
+        "ja": "平衡三相スター結線"
+      },
+      "level": "advanced",
+      "minutes": 25,
+      "note": {
+        "es": "220 V de fase y 100 Ω por fase: 2,2 A por fase y 1 452 W en total.",
+        "en": "220 V per phase and 100 Ω per phase: 2.2 A per phase and 1452 W in total.",
+        "ja": "相電圧 220 V・各相 100 Ω。相電流 2.2 A、全電力 1452 W。"
+      },
+      "source": {
+        "estado": "sin verificar",
+        "motivo": "El montaje es propio y la cuenta está hecha a mano (220 V de fase, 100 Ω por fase; M = k·√(L1·L2) y L = L1+L2+2M); no se copia un enunciado de libro ni se inventa una cita."
+      }
+    },
+    {
+      "env": "circuitos",
+      "href": "circuitos.html?ejemplo=acoplamiento",
+      "title": {
+        "es": "Dos bobinas acopladas en serie",
+        "en": "Two coupled coils in series",
+        "ja": "直列の結合インダクタ"
+      },
+      "level": "advanced",
+      "minutes": 20,
+      "note": {
+        "es": "k = 0,5 con 100 y 400 mH: M = 100 mH y la fuente ve 0,7 H.",
+        "en": "k = 0.5 with 100 and 400 mH: M = 100 mH and the source sees 0.7 H.",
+        "ja": "k = 0.5、100 と 400 mH。M = 100 mH、電源からは 0.7 H。"
+      },
+      "source": {
+        "estado": "sin verificar",
+        "motivo": "El montaje es propio y la cuenta está hecha a mano (220 V de fase, 100 Ω por fase; M = k·√(L1·L2) y L = L1+L2+2M); no se copia un enunciado de libro ni se inventa una cita."
+      }
+    },
+    {
+      "env": "circuitos",
+      "href": "circuitos.html?ejemplo=escalera",
+      "title": {
+        "es": "Escalera de tres resistencias",
+        "en": "Three-resistor ladder",
+        "ja": "3 抵抗のはしご回路"
+      },
+      "level": "beginner",
+      "minutes": 10,
+      "note": {
+        "es": "12 V con 1k, 1k y 2k: el último nudo queda en 4,8 V.",
+        "en": "12 V with 1k, 1k and 2k: the last node sits at 4.8 V.",
+        "ja": "12 V・1k・1k・2k。最後の節点は 4.8 V。"
+      },
+      "source": {
+        "estado": "sin verificar",
+        "motivo": "El montaje es propio y la cuenta está hecha a mano (escalera 4,8 V; superposición 5 V; máxima 18 mW; puente en 0 V); no se copia un enunciado ni se inventa una cita."
+      }
+    },
+    {
+      "env": "circuitos",
+      "href": "circuitos.html?ejemplo=superposicion",
+      "title": {
+        "es": "Superposición con dos fuentes",
+        "en": "Superposition with two sources",
+        "ja": "2 電源の重ね合わせ"
+      },
+      "level": "intermediate",
+      "minutes": 20,
+      "note": {
+        "es": "10 V y 5 V por 1k cada una sobre una carga de 1k: el nudo da 5 V.",
+        "en": "10 V and 5 V through 1k each onto a 1k load: the node gives 5 V.",
+        "ja": "10 V と 5 V を各 1k で 1k 負荷へ。節点は 5 V。"
+      },
+      "source": {
+        "estado": "sin verificar",
+        "motivo": "El montaje es propio y la cuenta está hecha a mano (escalera 4,8 V; superposición 5 V; máxima 18 mW; puente en 0 V); no se copia un enunciado ni se inventa una cita."
+      }
+    },
+    {
+      "env": "circuitos",
+      "href": "circuitos.html?ejemplo=maxima",
+      "title": {
+        "es": "Máxima transferencia de potencia",
+        "en": "Maximum power transfer",
+        "ja": "最大電力供給"
+      },
+      "level": "intermediate",
+      "minutes": 15,
+      "note": {
+        "es": "12 V con 2k internos y carga de 2k: 18 mW en la carga.",
+        "en": "12 V with 2k internal and a 2k load: 18 mW in the load.",
+        "ja": "12 V・内部 2k・負荷 2k。負荷は 18 mW。"
+      },
+      "source": {
+        "estado": "sin verificar",
+        "motivo": "El montaje es propio y la cuenta está hecha a mano (escalera 4,8 V; superposición 5 V; máxima 18 mW; puente en 0 V); no se copia un enunciado ni se inventa una cita."
+      }
+    },
+    {
+      "env": "circuitos",
+      "href": "circuitos.html?ejemplo=wheatstone",
+      "title": {
+        "es": "Puente de Wheatstone equilibrado",
+        "en": "Balanced Wheatstone bridge",
+        "ja": "平衡ホイートストンブリッジ"
+      },
+      "level": "intermediate",
+      "minutes": 20,
+      "note": {
+        "es": "1k/2k en los dos brazos: los nudos medios quedan a la misma tensión.",
+        "en": "1k/2k on both arms: the middle nodes end at the same voltage.",
+        "ja": "両腕とも 1k/2k。中間の節点は同じ電圧。"
+      },
+      "source": {
+        "estado": "sin verificar",
+        "motivo": "El montaje es propio y la cuenta está hecha a mano (escalera 4,8 V; superposición 5 V; máxima 18 mW; puente en 0 V); no se copia un enunciado ni se inventa una cita."
+      }
     }
   ]
 }

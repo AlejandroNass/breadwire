@@ -23,6 +23,16 @@ roto— está en **`planes/ESTADO.md`**; cómo funciona por dentro, en
   devuelve la vista guardada—. La sonda `t-arduino` sube a **31**: abre la URL,
   comprueba la pestaña, el sketch y que no queden errores. `cover-templates`
   **34/34** y la portada dice **34** sola.
+- **V6.02 · las 40 plantillas, y la cuenta del plan cuadra.** Seis ejemplos
+  nuevos de Análisis cierran el reparto: **trifásica** (estrella equilibrada,
+  220 V de fase, 2,2 A por fase y 1 452 W), **acoplamiento** (k = 0,5 con 100 y
+  400 mH: M = 100 mH y la fuente ve 0,7 H), **escalera** (4,8 V), **superposición**
+  (5 V), **máxima transferencia** (18 mW) y **puente de Wheatstone** (los dos
+  nudos medios a 6 V). Cada uno comprobado contra el motor antes de entrar, con
+  la cuenta hecha a mano. El reparto queda: **8 de Circuitos 1 · 6 de Circuitos 2
+  · 12 digitales · 4 de Arduino · 8 de Simulador · 2 del Traductor = 40**.
+  `cover-templates` **40/40** abren y dibujan, la portada dice **40** sola y el
+  selector enseña **40** tarjetas.
 - **V6.01 · las cuatro plantillas declaran su fuente.** `templates.test.js` gana
   la comprobación que §1.5 pide: cada plantilla del índice lleva `source`, con
   `verificado` (y entonces la referencia tiene que existir en

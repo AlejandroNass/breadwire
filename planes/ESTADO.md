@@ -20,6 +20,12 @@ Fecha: **29 de octubre de 2026** · Versión **1.0.0-beta.5** · copia de trabaj
 > equipo —52 % de CPU y un juego usando 10 GB—, exactamente el mismo diagnóstico que en V4, y por eso la regla es volver a medir y no bajar el listón.
 > `cover-all --strict` sigue en **7/7** (878 ficheros · 1 060 controles · 22 plantillas).
 >
+> **1 nov · V6.02 CERRADA: 40 plantillas.** Seis ejemplos nuevos de Análisis —**trifásica** (220 V de fase, 2,2 A, 1 452 W), **acoplamiento**
+> (k = 0,5, M = 100 mH, 0,7 H a la fuente), **escalera** (4,8 V), **superposición** (5 V), **máxima transferencia** (18 mW) y **Wheatstone**
+> (6 V en los dos nudos medios)—, cada uno comprobado contra el motor con la cuenta a mano antes de entrar. Reparto: **8 C1 · 6 C2 · 12 digitales ·
+> 4 Arduino · 8 Simulador · 2 Traductor = 40**. `cover-templates` **40/40**, la portada dice **40** sola, el selector enseña **40** tarjetas y
+> `t-circuitos` **35** y `t-templates` **18** siguen en verde.
+>
 > **1 nov · V6.02, segunda tanda: 34 de 40 y el IDE con `?ejemplo=`.** Cuatro plantillas de Arduino (blink, pulsador, semáforo, contador) que abren
 > `digital.html?ejemplo=<sketch>`: el IDE lee el parámetro, pone placa si no hay, carga el sketch por el camino de su desplegable y abre su pestaña **al
 > terminar el arranque** (pulsarla antes no sirve: el arranque repone la vista guardada). `t-arduino` **31** —abre la URL, mira pestaña, sketch y consola—,
