@@ -121,7 +121,48 @@ function check(name, cond, extra = '') {
     !!vuelta && /Paso 2 de 3/.test(vuelta.prog) && /Continuar/.test(vuelta.boton),
     vuelta ? vuelta.prog + ' · ' + vuelta.boton : 'sin tarjeta');
 
-  /* ---------- 5 · la consola ---------- */
+  /* ---------- 5 · las cinco lecciones (V6.09) ---------- */
+  const cinco = await page.evaluate(() => [...document.querySelectorAll('#lessonsList .bw-les-card')].map(c => ({
+    titulo: (c.querySelector('.bw-les-title') || {}).textContent || '',
+    meta: (c.querySelector('.bw-les-meta') || {}).textContent || '',
+    href: (c.querySelector('.bw-les-go') || {}).getAttribute ? c.querySelector('.bw-les-go').getAttribute('href') : ''
+  })));
+  check('la portada enseña las cinco lecciones', cinco.length === 5, cinco.map(c => c.titulo));
+  /* La primera tarjeta puede estar en el paso 2 (la prueba de arriba dejó
+     el progreso ahí): lo que se exige es que cada enlace lleve SU lección y
+     un paso, no que todas empiecen por el 1. */
+  check('cada una con sus pasos y su enlace a la lección',
+    cinco.length === 5 && cinco.every(c => /\d+ pasos/.test(c.meta) && /leccion=[a-z-]+/.test(c.href) && /paso=\d+/.test(c.href)),
+    cinco.map(c => c.meta + ' · ' + c.href));
+  check('y no se repite ninguna', new Set(cinco.map(c => c.titulo)).size === cinco.length, cinco.map(c => c.titulo));
+
+  /* Una que no es la primera: la del Arduino. Abre el IDE con su sketch
+     cargado y la barra de la lección en el paso 1. */
+  const arduino = await page.evaluate(() => {
+    const c = [...document.querySelectorAll('#lessonsList .bw-les-card')]
+      .find(x => /Arduino/i.test((x.querySelector('.bw-les-title') || {}).textContent || ''));
+    if (!c) return false;
+    c.querySelector('.bw-les-go').click();
+    return true;
+  });
+  check('se puede empezar la lección del Arduino', arduino === true);
+  await page.waitForURL(/digital\.html/, { timeout: 10000 }).catch(() => null);
+  await page.waitForTimeout(1600);
+  const arduinoPaso = await page.evaluate(() => {
+    const bar = document.querySelector('.bw-les-bar');
+    const ta = document.querySelector('#view-ide .ide-ta');
+    return {
+      url: location.pathname,
+      cuenta: (bar && (bar.querySelector('.bw-les-count') || {}).textContent) || '',
+      texto: (bar && (bar.querySelector('.bw-les-text') || {}).textContent) || '',
+      sketch: ta ? ta.value.length : 0
+    };
+  });
+  check('la lección del Arduino abre el IDE con su sketch',
+    /digital\.html$/.test(arduinoPaso.url) && arduinoPaso.sketch > 20, arduinoPaso);
+  check('y la barra va por el paso 1 de 3', /Paso 1 de 3/.test(arduinoPaso.cuenta) && arduinoPaso.texto.length > 20, arduinoPaso);
+
+  /* ---------- 6 · la consola ---------- */
   check('sin errores en la consola', errs.length === 0, errs.slice(0, 3).join(' | '));
 
   await browser.close();

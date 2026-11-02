@@ -86,6 +86,106 @@ async function run() {
     assert.ok(ohm.steps.length >= 3);
   });
 
+  /* ---------- V6.09 · cinco lecciones ---------- */
+  /* La fase 6 pide cinco lecciones, y una lección que manda a un ejemplo
+     que no existe no es una lección: es un enlace roto que se descubre a
+     mitad. Aquí se comprueba contra los ejemplos de verdad de cada
+     entorno —el módulo que los pinta, no una lista copiada— y que los
+     tres idiomas están. */
+  const crudo = JSON.parse(fs.readFileSync(path.join(ROOT, 'ejemplos/lecciones/index.json'), 'utf8'));
+
+  await test('hay cinco lecciones con id único', async () => {
+    const items = await L.loadLessons(async () => crudo);
+    assert.equal(items.length, 5, 'hay ' + items.length + ' lecciones válidas de ' + (crudo.items || []).length);
+    assert.equal(new Set(items.map(l => l.id)).size, items.length, 'ids repetidos');
+  });
+
+  await test('cada lección con nivel, minutos y al menos dos pasos', async () => {
+    const items = await L.loadLessons(async () => crudo);
+    for (const l of items) {
+      assert.ok(['beginner', 'intermediate', 'advanced'].includes(l.level), l.id + ': nivel ' + l.level);
+      assert.ok(Number(l.minutes) > 0, l.id + ': sin minutos');
+      assert.ok(l.steps.length >= 2, l.id + ': ' + l.steps.length + ' paso(s)');
+    }
+    const niveles = new Set(items.map(l => l.level));
+    assert.equal(niveles.size, 3, 'faltan niveles: ' + [...niveles].join(', '));
+  });
+
+  await test('título y texto de cada paso en los tres idiomas', async () => {
+    const items = await L.loadLessons(async () => crudo);
+    for (const l of items) {
+      for (const lang of ['es', 'en', 'ja']) {
+        assert.ok(l.title[lang], l.id + ': title.' + lang);
+      }
+      for (const [i, s] of l.steps.entries()) {
+        for (const lang of ['es', 'en', 'ja']) {
+          assert.ok(s.text[lang], l.id + ' paso ' + (i + 1) + ': text.' + lang);
+        }
+      }
+    }
+  });
+
+  await test('cada paso abre un ejemplo que existe en su entorno', async () => {
+    const items = await L.loadLessons(async () => crudo);
+    const circ = (await at('js/circuitos/examples.js')).EXAMPLES.map(e => e.id);
+    const sim = (await at('js/sim/examples.js')).EXAMPLES.map(e => e.id);
+    const dig = (await at('js/digital/arduino/examples.js')).SKETCHES.map(e => e.id);
+    /* El traductor no tiene registro de ids: los que entiende están en el
+       mapa de `js/editor/main.js`. Se leen de ahí, que es la única verdad
+       —si alguien añade `?ejemplo=medidor` a una lección sin engancharlo,
+       esto lo dice. */
+    const fuente = fs.readFileSync(path.join(ROOT, 'js/editor/main.js'), 'utf8');
+    const mapa = fuente.match(/const cargar = \{([\s\S]*?)\}\[/);
+    assert.ok(mapa, 'no se encuentra el mapa de ejemplos del traductor en main.js');
+    const trad = [...mapa[1].matchAll(/(\w+):\s*\w+/g)].map(m => m[1]);
+    assert.ok(trad.length >= 2, 'el mapa del traductor tiene ' + trad.length + ' ejemplos');
+
+    const donde = { circuitos: circ, simulador: sim, digital: dig, traductor: trad };
+    for (const l of items) {
+      for (const [i, s] of l.steps.entries()) {
+        const m = String(s.href).match(/\?ejemplo=([^&#]+)/);
+        assert.ok(m, l.id + ' paso ' + (i + 1) + ': el href no lleva ejemplo (' + s.href + ')');
+        const id = decodeURIComponent(m[1]);
+        assert.ok(donde[s.env].includes(id),
+          l.id + ' paso ' + (i + 1) + ': «' + id + '» no está entre los ejemplos de ' + s.env +
+          ' (' + donde[s.env].join(', ') + ')');
+      }
+    }
+  });
+
+  await test('cada paso apunta a una página que está en el disco', async () => {
+    const items = await L.loadLessons(async () => crudo);
+    for (const l of items) {
+      for (const [i, s] of l.steps.entries()) {
+        const pagina = String(s.href).split(/[?#]/)[0];
+        assert.ok(fs.existsSync(path.join(ROOT, pagina)), l.id + ' paso ' + (i + 1) + ': no existe ' + pagina);
+      }
+    }
+  });
+
+  await test('el entorno del paso y su página son el mismo', async () => {
+    const items = await L.loadLessons(async () => crudo);
+    const PAGINA = { traductor: 'index.html', digital: 'digital.html', simulador: 'simulador.html', circuitos: 'circuitos.html' };
+    for (const l of items) {
+      for (const [i, s] of l.steps.entries()) {
+        const pagina = String(s.href).split(/[?#]/)[0];
+        assert.equal(pagina, PAGINA[s.env], l.id + ' paso ' + (i + 1) + ': dice ' + s.env + ' y abre ' + pagina);
+      }
+    }
+  });
+
+  await test('el progreso de cada lección se guarda por separado', async () => {
+    const items = await L.loadLessons(async () => crudo);
+    const storage = fakeStore();
+    for (const l of items) {
+      L.setLessonStep(l, l.steps.length, { storage });
+      assert.equal(L.lessonDone(l, { storage }), true, l.id + ' no se marca hecha');
+    }
+    /* Todas hechas a la vez y cada una con su paso: no se pisan. */
+    const guardado = JSON.parse(storage.getItem(L.PROGRESS_KEY));
+    assert.equal(Object.keys(guardado).length, items.length, 'se guardan ' + Object.keys(guardado).length + ' de ' + items.length);
+  });
+
   /* ---------- progreso ---------- */
   await test('sin almacén el paso es 0 y no revienta', () => {
     assert.equal(L.lessonStep('demo', { storage: null }), 0);

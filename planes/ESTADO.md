@@ -20,6 +20,15 @@ Fecha: **29 de octubre de 2026** · Versión **1.0.0-beta.5** · copia de trabaj
 > equipo —52 % de CPU y un juego usando 10 GB—, exactamente el mismo diagnóstico que en V4, y por eso la regla es volver a medir y no bajar el listón.
 > `cover-all --strict` sigue en **7/7** (878 ficheros · 1 060 controles · 22 plantillas).
 >
+> **1 nov · V6.09: cinco lecciones, cada una con su progreso.** De una a cinco: «Del esquema a la protoboard», «El condensador: carga, descarga y filtro»,
+> «El Arduino: del sketch al pin» y «Corriente alterna: fasores y desfase», todas de tres pasos que cruzan entornos y abren un ejemplo de verdad.
+> `lessons.test.js` sube a **19**: cinco con id único, los tres niveles, título y texto de cada paso en los tres idiomas, **cada paso apunta a un ejemplo que
+> existe en su entorno** —los ids se leen de los módulos que los pintan, y los del traductor del mapa de `js/editor/main.js`, que es donde están—, la página
+> existe, el entorno del paso es el de esa página y el progreso de las cinco se guarda por separado sin pisarse. `t-lessons` sube a **20** y además empieza la
+> del Arduino: abre el IDE con el sketch cargado y la barra en el paso 1 de 3. Y la portada dejó de decir «Una lección guiada»: ahora «Lecciones guiadas», con
+> la frase **sin cifra de lecciones** (una cifra escrita a mano es justo lo que quitó V6.00) y las cinco tarjetas en rejilla —dos columnas en escritorio, una en
+> el móvil—, mirado en Chrome a 1 280 y 375.
+>
 > **1 nov · V6.07 y V6.08: 20 retos, cada uno con una solución que el motor acepta.** Diez retos nuevos —AND y OR de 3, NOR, XNOR, paridad par de 4,
 > comparador de igualdad de 2 bits, sumador completo, mayoría de 5, comparador de dos números de 2 bits y BCD a 7 segmentos (7 salidas, el tope de la
 > app)—, ordenados de 5 a 45 minutos y repartidos **7 de principiante · 7 de intermedio · 6 de avanzado**. `challenge.test.js` sube a **15**: cada nivel

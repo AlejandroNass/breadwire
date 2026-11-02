@@ -1,8 +1,10 @@
 {
  "sonda": "t-lessons",
- "fecha": "2026-11-01",
+ "fecha": "2026-11-02",
  "claves": [
   "circuitos.html|txt:a:Siguiente",
+  "digital.html|id:ideExample",
+  "digital.html|id:tabIde",
   "home.html|txt:a:Empezar"
  ]
 }

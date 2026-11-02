@@ -86,7 +86,7 @@ Generado el 2026-11-01.
 | `ejemplos/sumador-completo.breadwire.json` | dato | pendiente |  |  |
 | `ejemplos/decodificador-2-4.breadwire.json` | dato | pendiente |  |  |
 | `ejemplos/mux-2-1.breadwire.json` | dato | pendiente |  |  |
-| `ejemplos/lecciones/index.json` | dato | pendiente |  |  |
+| `ejemplos/lecciones/index.json` | dato | hecho | `lessons.test.js` · `t-lessons.cjs` | V6.09 · cinco lecciones de tres pasos |
 | `ejemplos/mayoria-3.breadwire.json` | dato | pendiente |  |  |
 | `ejemplos/retos/index.json` | dato | hecho | `challenge.test.js` · `t-reto.cjs` | V6.07 · 20 retos, 7 · 7 · 6 por nivel |
 | `ejemplos/semisumador.breadwire.json` | dato | pendiente |  |  |
@@ -629,7 +629,7 @@ Generado el 2026-11-01.
 | `tests/lab.test.js` | código | pendiente |  |  |
 | `tests/lcd.test.js` | código | pendiente |  |  |
 | `tests/leak.test.js` | código | pendiente |  |  |
-| `tests/lessons.test.js` | código | pendiente |  |  |
+| `tests/lessons.test.js` | código | hecho | `lessons.test.js` | V6.09 · 19 comprobaciones |
 | `tests/lib.test.js` | código | pendiente |  |  |
 | `tests/limits.test.js` | código | pendiente |  |  |
 | `tests/links.test.js` | código | pendiente |  |  |
@@ -997,7 +997,7 @@ Generado el 2026-11-01.
 | `tests/lab.test.js` | pendiente |  |  |
 | `tests/lcd.test.js` | pendiente |  |  |
 | `tests/leak.test.js` | pendiente |  |  |
-| `tests/lessons.test.js` | pendiente |  |  |
+| `tests/lessons.test.js` | hecho | 19 | V6.09 · cinco lecciones y sus ejemplos |
 | `tests/lib.test.js` | pendiente |  |  |
 | `tests/limits.test.js` | pendiente |  |  |
 | `tests/links.test.js` | hecho | 5 | V1.20 · estaba escrita y **no se ejecutaba**: registrada el 1 nov (V6.05) |
@@ -1141,7 +1141,7 @@ Generado el 2026-11-01.
 | `tools/t-lab-drives.cjs` | pendiente |  |  |
 | `tools/t-lab-save.cjs` | pendiente |  |  |
 | `tools/t-lcd.cjs` | pendiente |  |  |
-| `tools/t-lessons.cjs` | pendiente |  |  |
+| `tools/t-lessons.cjs` | hecho | 20 | V6.09 · las cinco tarjetas y la del Arduino |
 | `tools/t-lib-wiring.cjs` | pendiente |  |  |
 | `tools/t-menu-all.cjs` | pendiente |  |  |
 | `tools/t-menu-parity.cjs` | pendiente |  |  |

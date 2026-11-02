@@ -7,6 +7,16 @@ roto— está en **`planes/ESTADO.md`**; cómo funciona por dentro, en
 
 ## 1 de noviembre de 2026 · V6: el contenido, y las cifras que no se escriben a mano
 
+- **V6.09 · cinco lecciones guiadas, con su progreso.** De una a cinco: «Del
+  esquema a la protoboard», «El condensador: carga, descarga y filtro», «El
+  Arduino: del sketch al pin» y «Corriente alterna: fasores y desfase», de tres
+  pasos cada una, cruzando entornos. `lessons.test.js` sube a **19**: cada paso
+  apunta a **un ejemplo que existe en su entorno** —los ids se leen de los
+  módulos que los pintan—, en tres idiomas, con su página y su entorno
+  cuadrando, y el progreso de las cinco se guarda por separado. `t-lessons`
+  sube a **20** y empieza la del Arduino: abre el IDE con su sketch. La portada
+  ya no dice «Una lección guiada» y las cinco tarjetas van en rejilla (dos
+  columnas en escritorio, una en el móvil).
 - **V6.07 y V6.08 · 20 retos, y cada uno con una solución que el motor
   acepta.** Diez retos nuevos —AND y OR de 3, NOR, XNOR, paridad par de 4,
   comparador de igualdad de 2 bits, sumador completo, mayoría de 5, comparador

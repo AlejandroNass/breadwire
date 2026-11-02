@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "about": "Lecciones guiadas (plan 06 · N-13) — BASE. Cada lección es una secuencia de pasos; cada paso abre un entorno con un ejemplo y dice qué observar o qué medir. js/lessons.js las carga y valida; falta la interfaz que las muestre paso a paso (ver planes/ESTADO.md).",
+  "about": "Lecciones guiadas (plan 06 · N-13). Cinco lecciones, cada una con sus pasos: cada paso abre un entorno con un ejemplo y dice qué observar o qué medir. js/lessons.js las carga y valida; js/lessons-ui.js pinta la tarjeta de la portada y la barra «paso n de m» dentro del entorno.",
   "items": [
     {
       "id": "ley-de-ohm",
@@ -24,6 +24,110 @@
           "env": "traductor",
           "href": "index.html?ejemplo=divisor&ir=2d",
           "text": { "es": "Por último, mira cómo se monta en la protoboard y sigue la guía para hacerlo de verdad.", "en": "Finally, see how it is built on the breadboard and follow the guide to build it for real.", "ja": "最後にブレッドボードでの組み方を見て、ガイドに沿って実際に組み立てましょう。" },
+          "check": { "kind": "observe" }
+        }
+      ]
+    },
+    {
+      "id": "del-esquema-a-la-placa",
+      "level": "beginner",
+      "minutes": 20,
+      "title": { "es": "Del esquema a la protoboard", "en": "From the schematic to the breadboard", "ja": "回路図からブレッドボードへ" },
+      "steps": [
+        {
+          "env": "traductor",
+          "href": "index.html?ejemplo=led&ir=3d",
+          "text": { "es": "El LED con su resistencia, montado en 3D: gira la placa y mira de dónde sale cada pata.", "en": "The LED with its resistor, built in 3D: turn the board and see where each leg goes.", "ja": "LED と抵抗を 3D で組み立てます。ボードを回して、それぞれの足がどこへ行くか見てください。" },
+          "check": { "kind": "observe" }
+        },
+        {
+          "env": "traductor",
+          "href": "index.html?ejemplo=divisor&ir=2d",
+          "text": { "es": "El divisor en 2D: los cables por encima de la placa, que es como se ve un montaje de verdad desde arriba.", "en": "The divider in 2D: the wires on top of the board, which is how a real build looks from above.", "ja": "2D の分圧回路：実際の基板を上から見たように、配線がボードの上を通ります。" },
+          "check": { "kind": "observe" }
+        },
+        {
+          "env": "simulador",
+          "href": "simulador.html?ejemplo=led",
+          "text": { "es": "Y ahora la corriente que pasa por ese LED, para ver si la resistencia está bien elegida.", "en": "And now the current through that LED, to see whether the resistor is the right value.", "ja": "次にその LED に流れる電流を見て、抵抗の値が適切か確かめましょう。" },
+          "check": { "kind": "observe" }
+        }
+      ]
+    },
+    {
+      "id": "el-condensador",
+      "level": "intermediate",
+      "minutes": 25,
+      "title": { "es": "El condensador: carga, descarga y filtro", "en": "The capacitor: charging, discharging and filtering", "ja": "コンデンサ：充電・放電・フィルタ" },
+      "steps": [
+        {
+          "env": "simulador",
+          "href": "simulador.html?ejemplo=rcCharge",
+          "text": { "es": "La carga del condensador: la tensión de la pila no cambia y la del condensador sube poco a poco hasta igualarla.", "en": "Charging the capacitor: the battery voltage stays put while the capacitor voltage climbs until it matches.", "ja": "コンデンサの充電：電池の電圧は変わらず、コンデンサの電圧が少しずつ上がって同じになります。" },
+          "check": { "kind": "observe" }
+        },
+        {
+          "env": "simulador",
+          "href": "simulador.html?ejemplo=lowPass",
+          "text": { "es": "El mismo condensador con una señal que sube y baja: deja pasar lo lento y frena lo rápido.", "en": "The same capacitor with a signal that goes up and down: it lets the slow part through and holds back the fast one.", "ja": "同じコンデンサに上下する信号を入れます。ゆっくりした変化は通り、速い変化は抑えられます。" },
+          "check": { "kind": "observe" }
+        },
+        {
+          "env": "circuitos",
+          "href": "circuitos.html?ejemplo=rc",
+          "text": { "es": "Y el mismo filtro resuelto con fasores, en su frecuencia de corte: mira el desfase entre la entrada y la tensión del condensador.", "en": "And the same filter solved with phasors, at its cut-off frequency: look at the phase shift between the input and the capacitor voltage.", "ja": "同じフィルタを遮断周波数でフェーザを使って解きます。入力とコンデンサ電圧の位相差を見てください。" },
+          "check": { "kind": "observe" }
+        }
+      ]
+    },
+    {
+      "id": "el-arduino",
+      "level": "intermediate",
+      "minutes": 30,
+      "title": { "es": "El Arduino: del sketch al pin", "en": "The Arduino: from sketch to pin", "ja": "Arduino：スケッチからピンへ" },
+      "steps": [
+        {
+          "env": "digital",
+          "href": "digital.html?ejemplo=blink",
+          "text": { "es": "El sketch más corto: enciende y apaga el LED de la placa una y otra vez. Mira el código y dale a ejecutar.", "en": "The shortest sketch: it turns the board LED on and off, over and over. Read the code and run it.", "ja": "いちばん短いスケッチ：ボードの LED を何度も点滅させます。コードを読んで実行してみましょう。" },
+          "check": { "kind": "observe" }
+        },
+        {
+          "env": "digital",
+          "href": "digital.html?ejemplo=boton",
+          "text": { "es": "Leer una entrada: el pulsador cambia lo que hace el sketch.", "en": "Reading an input: the push button changes what the sketch does.", "ja": "入力の読み取り：押しボタンでスケッチの動作が変わります。" },
+          "check": { "kind": "observe" }
+        },
+        {
+          "env": "digital",
+          "href": "digital.html?ejemplo=semaforo",
+          "text": { "es": "Tres salidas con sus tiempos: el semáforo, que enciende cada luz cuando toca.", "en": "Three outputs with their timings: the traffic light, which turns each lamp on when its turn comes.", "ja": "3 つの出力とその時間：順番に点灯する信号機です。" },
+          "check": { "kind": "observe" }
+        }
+      ]
+    },
+    {
+      "id": "corriente-alterna",
+      "level": "advanced",
+      "minutes": 35,
+      "title": { "es": "Corriente alterna: fasores y desfase", "en": "AC: phasors and phase shift", "ja": "交流：フェーザと位相" },
+      "steps": [
+        {
+          "env": "circuitos",
+          "href": "circuitos.html?ejemplo=rlc",
+          "text": { "es": "RLC serie a 60 Hz: mira el módulo de la corriente y su ángulo, que ya no van en fase con la tensión.", "en": "Series RLC at 60 Hz: look at the magnitude of the current and its angle, which is no longer in phase with the voltage.", "ja": "60 Hz の直列 RLC：電流の大きさと角度を見てください。電圧とはもう同位相ではありません。" },
+          "check": { "kind": "observe" }
+        },
+        {
+          "env": "circuitos",
+          "href": "circuitos.html?ejemplo=dosfuentes",
+          "text": { "es": "Dos fuentes desfasadas en el mismo circuito: la tensión de un nudo ya no es la suma de las dos amplitudes.", "en": "Two sources out of phase in the same circuit: a node voltage is no longer the sum of the two amplitudes.", "ja": "同じ回路に位相のずれた 2 つの電源：節点電圧はもはや 2 つの振幅の和ではありません。" },
+          "check": { "kind": "observe" }
+        },
+        {
+          "env": "circuitos",
+          "href": "circuitos.html?ejemplo=fp",
+          "text": { "es": "Un motor con su condensador de corrección: cambia el valor del condensador y mira cómo cambia el ángulo de la corriente.", "en": "A motor with its correction capacitor: change the capacitor value and watch the current angle change.", "ja": "モーターと力率改善用のコンデンサ：コンデンサの値を変えて、電流の角度がどう変わるか見てください。" },
           "check": { "kind": "observe" }
         }
       ]

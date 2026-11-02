@@ -1579,7 +1579,11 @@ a.lnd-secnav-brand{gap:8px;max-width:0;padding:0;margin:0 0 0 -12px;overflow:hid
 .lnd-tpls-chips button:hover{background:color-mix(in srgb,var(--text) 6%,transparent)}
 .lnd-tile-foot{margin-top:auto;padding-top:24px}
 /* La tarjeta de la lección (la pinta js/lessons-ui.js). */
-.bw-les-list{display:flex;flex-direction:column;gap:12px;width:100%;margin-top:20px}
+/* Las lecciones (V6.09): con una sola, una columna era lo correcto; con
+   cinco, cinco tarjetas en fila india hacen una página larguísima. Rejilla
+   que se abre sola: dos columnas en el ancho de la tarjeta y una en el
+   móvil. */
+.bw-les-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:16px 20px;width:100%;margin-top:20px}
 .bw-les-list[hidden]{display:none}
 .bw-les-card{display:flex;flex-direction:column;gap:4px;padding:16px 0 0;border-top:1px solid var(--border)}
 .bw-les-card.done .bw-les-prog{color:var(--ok)}
