@@ -53,6 +53,24 @@ async function run() {
     }
   });
 
+  test('cada plantilla declara su fuente, o dice que no la tiene', () => {
+    /* §1.5: nada se afirma sin fuente, y lo que no la tiene se marca. Aquí
+       se exige la declaración, no una cita inventada: `verificado` tiene que
+       apoyarse en una fila de `docs/FUENTES.md` (se comprueba que exista la
+       pieza o el documento), y `sin verificar` tiene que explicar por qué. */
+    const fuentes = fs.readFileSync(path.join(ROOT, 'docs', 'FUENTES.md'), 'utf8');
+    for (const it of index.items) {
+      const s = it.source;
+      assert.ok(s && typeof s === 'object', 'sin `source` en ' + it.file);
+      assert.ok(['verificado', 'sin verificar'].includes(s.estado), 'estado raro en ' + it.file + ': ' + s.estado);
+      if (s.estado === 'verificado') {
+        assert.ok(s.ref && fuentes.includes(s.ref), 'la fuente de ' + it.file + ' no está en docs/FUENTES.md: ' + s.ref);
+      } else {
+        assert.ok(typeof s.motivo === 'string' && s.motivo.length >= 20, 'el motivo de ' + it.file + ' no explica nada');
+      }
+    }
+  });
+
   test('cada fichero es un proyecto que breadwire sabe abrir', () => {
     for (const it of index.items) {
       const p = P.migrateProject(read(it.file));

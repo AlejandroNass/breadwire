@@ -20,6 +20,12 @@ Fecha: **29 de octubre de 2026** · Versión **1.0.0-beta.5** · copia de trabaj
 > equipo —52 % de CPU y un juego usando 10 GB—, exactamente el mismo diagnóstico que en V4, y por eso la regla es volver a medir y no bajar el listón.
 > `cover-all --strict` sigue en **7/7** (878 ficheros · 1 060 controles · 22 plantillas).
 >
+> **1 nov · V6.01: las cuatro plantillas, auditadas y con su fuente declarada.** `templates.test.js` sube a **11**: cada entrada del índice lleva
+> `source` —`verificado` sólo si la referencia existe en `docs/FUENTES.md`, y `sin verificar` con un motivo escrito—. Las cuatro digitales quedan
+> **`sin verificar` con motivo** (§1.5): su función es una definición de lógica y no hay extractor de PDF para citar página, ni hoja del 7447 en
+> `docs/FUENTES.md`. Abren y simulan: `cover-templates` **22/22** y las tablas de verdad de la suite. **Sin verificar por ahora**: que cada plantilla
+> digital llegue del esquemático generado a la placa — lo cubre el camino general del laboratorio, no una prueba por plantilla; lo cierra **V6.04**.
+>
 > **1 nov · V6.00: la portada ya no escribe las cifras, las cuenta.** La frase de «Aprender y enseñar» decía «22 plantillas y 10 retos» con los dos números
 > escritos en el HTML; el día que se añada una plantilla, la portada seguiría diciendo 22. Ahora lleva **huecos `{n}` y `{m}`** y los rellena
 > **`js/home-counts.js`** con el **mismo filtro** que el selector (22 = 4 de `index.json` + 18 de `entornos.json`; 10 retos). `tests/portada-cifras.test.js`,

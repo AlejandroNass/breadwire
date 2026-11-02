@@ -19,7 +19,11 @@
       "tags": [
         "digital",
         "combinacional"
-      ]
+      ],
+      "source": {
+        "estado": "sin verificar",
+        "motivo": "La función es la definición de una puerta AND. En `libros/` está la categoría 30 (lógica), pero en este equipo no hay extractor de PDF para citar capítulo y página, y no se inventa una cita."
+      }
     },
     {
       "file": "semisumador.breadwire.json",
@@ -39,7 +43,11 @@
       "tags": [
         "digital",
         "combinacional"
-      ]
+      ],
+      "source": {
+        "estado": "sin verificar",
+        "motivo": "Suma y acarreo son la definición de semisumador (XOR y AND). El libro de lógica está en `libros/`, pero sin extractor de PDF no se puede citar página; se deja escrito en vez de inventarlo."
+      }
     },
     {
       "file": "mayoria-3.breadwire.json",
@@ -59,7 +67,11 @@
       "tags": [
         "digital",
         "combinacional"
-      ]
+      ],
+      "source": {
+        "estado": "sin verificar",
+        "motivo": "La mayoría de tres es una definición de lógica combinacional. No hay hoja del fabricante en `docs/FUENTES.md` para las piezas que la montan y no se cita un libro sin poder abrirlo."
+      }
     },
     {
       "file": "bcd-7seg.breadwire.json",
@@ -79,7 +91,11 @@
       "tags": [
         "digital",
         "combinacional"
-      ]
+      ],
+      "source": {
+        "estado": "sin verificar",
+        "motivo": "El decodificador BCD a 7 segmentos (7447/7448) todavía no tiene fila en `docs/FUENTES.md`, así que no hay hoja del fabricante que citar y no se inventa una."
+      }
     }
   ]
 }

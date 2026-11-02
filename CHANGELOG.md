@@ -7,6 +7,15 @@ roto— está en **`planes/ESTADO.md`**; cómo funciona por dentro, en
 
 ## 1 de noviembre de 2026 · V6: el contenido, y las cifras que no se escriben a mano
 
+- **V6.01 · las cuatro plantillas declaran su fuente.** `templates.test.js` gana
+  la comprobación que §1.5 pide: cada plantilla del índice lleva `source`, con
+  `verificado` (y entonces la referencia tiene que existir en
+  `docs/FUENTES.md`) o `sin verificar` con un motivo escrito. Las cuatro
+  digitales quedan **`sin verificar` con motivo**: su función es una definición
+  de lógica y en este equipo no hay extractor de PDF para citar capítulo y
+  página, ni hoja del 7447 en `docs/FUENTES.md`; se dice en vez de inventar una
+  cita. Abren y simulan ya probado (`cover-templates` 22/22, `templates.test.js`
+  **11**), y el selector sigue en verde (`t-templates` **18**).
 - **V6.00 · la portada dice la verdad.** La frase «Una lección guiada, 22
   plantillas ordenadas por nivel y 10 retos» tenía las dos cifras escritas en el
   HTML: el día que se añada una plantilla, la portada seguiría diciendo 22 y no
