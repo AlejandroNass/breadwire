@@ -23,6 +23,17 @@ roto— está en **`planes/ESTADO.md`**; cómo funciona por dentro, en
   devuelve la vista guardada—. La sonda `t-arduino` sube a **31**: abre la URL,
   comprueba la pestaña, el sketch y que no queden errores. `cover-templates`
   **34/34** y la portada dice **34** sola.
+- **V6.04 · las 40 plantillas con su prueba.** `tests/plantillas-40.test.js`,
+  **41 comprobaciones**: las 12 digitales con su tabla calculada desde la
+  definición; las 14 de Análisis montadas y resueltas contra el motor con la
+  cuenta a mano al lado (divisor 4 V, mallas 2,286 V, Thévenin 1,946 V, RLC
+  10,476 A, trifásica 220 V, acoplamiento 37,9 mA, escalera 4,8 V, superposición
+  5 V, máxima 6 V, Wheatstone 6 V…); las 8 del Simulador resueltas sin avisos
+  (LED 7,408 V, divisor 4,5 V, diodo 0,740 V…); los 4 sketches de Arduino
+  compilados; y las 2 del Traductor enganchadas a la URL. Las tres del Simulador
+  que son de onda se comprueban **como montaje, y se dice**: la forma de onda la
+  pinta el osciloscopio. Se comprobó que la prueba muerde: cambiando 4,8 por 4,9
+  en la escalera, falla.
 - **V6.03 · las 40 fichas.** Cada plantilla de las dos listas dice ahora
   **qué se aprende** (en los tres idiomas) y **qué pieza es la clave**, y la
   tarjeta lo enseña bajo la nota: «▸ Que un LED necesita una resistencia que

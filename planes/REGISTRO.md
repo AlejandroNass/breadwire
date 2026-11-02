@@ -10,11 +10,11 @@ Generado el 2026-11-01.
 
 | Inventario | Unidades | Implementado por |
 | --- | --- | --- |
-| I-1 Ficheros | 888 | `cover-report` + `cover-files` |
+| I-1 Ficheros | 889 | `cover-report` + `cover-files` |
 | I-2 Controles | 329 | `cover-ui` (hoy: sólo HTML) |
 | I-3 Piezas | 129 | `cover-parts` |
 | I-4 Plantillas | 4 | `cover-report` |
-| I-5 Suites | 146 | `cover-report` |
+| I-5 Suites | 147 | `cover-report` |
 | I-6 Sondas | 117 | `cover-report` |
 | I-7 Cadenas | — | `cover-strings` (sin escribir) |
 
@@ -649,6 +649,7 @@ Generado el 2026-11-01.
 | `tests/pcb-board.test.js` | código | pendiente |  |  |
 | `tests/perf.test.js` | código | pendiente |  |  |
 | `tests/plotter.test.js` | código | pendiente |  |  |
+| `tests/plantillas-40.test.js` | código | pendiente |  |  |
 | `tests/portada-cifras.test.js` | código | pendiente |  |  |
 | `tests/potencia.test.js` | código | pendiente |  |  |
 | `tests/project-format.test.js` | código | pendiente |  |  |

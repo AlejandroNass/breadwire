@@ -20,6 +20,12 @@ Fecha: **29 de octubre de 2026** · Versión **1.0.0-beta.5** · copia de trabaj
 > equipo —52 % de CPU y un juego usando 10 GB—, exactamente el mismo diagnóstico que en V4, y por eso la regla es volver a medir y no bajar el listón.
 > `cover-all --strict` sigue en **7/7** (878 ficheros · 1 060 controles · 22 plantillas).
 >
+> **1 nov · V6.04: las 40 con su prueba.** `tests/plantillas-40.test.js`, **41 comprobaciones**: 12 digitales contra su función calculada, 14 de
+> Análisis montadas y resueltas con la cuenta a mano (4 V, 2,286 V, 1,946 V, 10,476 A, 220 V, 37,9 mA, 4,8 V, 5 V, 6 V, 6 V…), 8 del Simulador sin
+> avisos, 4 sketches de Arduino compilados y 2 del Traductor enganchadas a la URL. **Sin verificar, y escrito**: las tres del Simulador que son de
+> onda se comprueban como montaje, no como forma de onda (eso es del osciloscopio). Se verificó que la prueba muerde: con 4,9 en vez de 4,8 falla.
+> `cover-templates` **40/40**.
+>
 > **1 nov · V6.03: las 40 fichas.** Cada plantilla declara **qué se aprende** (es/en/ja) y **qué pieza es la clave**, y la tarjeta lo enseña
 > («▸ Que un LED necesita una resistencia…» · «Pieza clave Resistencia»). La pieza se valida contra los catálogos —un `74xx` tiene que existir en el
 > laboratorio, un nombre de pieza tiene que estar en la paleta—, así que una ficha con una pieza inventada **falla**. `templates.test.js` **20**,

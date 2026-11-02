@@ -89,6 +89,7 @@ const SUITES = [
   { file: 'strips.test.js' },
   { file: 'templates.test.js' },
   { file: 'portada-cifras.test.js' },
+  { file: 'plantillas-40.test.js' },
   { file: 'share-url.test.js' },
   { file: 'shopping.test.js' },
   { file: 'challenge.test.js' },
