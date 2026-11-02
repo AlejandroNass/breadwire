@@ -1,6 +1,6 @@
 {
  "sonda": "t-templates",
- "fecha": "2026-11-01",
+ "fecha": "2026-11-02",
  "claves": [
   "home.html|data:data-env=all",
   "home.html|data:data-env=circuitos",
@@ -11,7 +11,7 @@
   "home.html|data:data-level=all",
   "home.html|data:data-mode=templates",
   "home.html|data:data-open=18",
-  "home.html|data:data-open=3",
+  "home.html|data:data-open=26",
   "home.html|id:btnPlay",
   "home.html|id:btnTemplates",
   "home.html|id:btnTemplatesMain"

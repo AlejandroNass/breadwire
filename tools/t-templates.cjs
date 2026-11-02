@@ -94,6 +94,20 @@ function check(name, cond, info) {
   check('cada una con su nivel', cards.niveles.length === total && cards.niveles.every(Boolean), cards.niveles);
   check('y su tiempo estimado', cards.minutos.length === total && cards.minutos.every(m => /\d/.test(m)), cards.minutos);
 
+  /* El orden que se pinta (V6.05): de más fácil a más difícil, sin saltos.
+     Se miran las tarjetas de verdad, en el orden del DOM: la lista iba
+     10, 20, 30, 60 y volvía a 10 porque se agrupaba por entorno. */
+  const NIVEL = { 'Principiante': 0, 'Intermedio': 1, 'Avanzado': 2 };
+  const orden = cards.niveles.map((n, i) => ({ n, r: NIVEL[n], m: parseInt(cards.minutos[i], 10) }));
+  const baja = orden.find((x, i) => i > 0 &&
+    (x.r < orden[i - 1].r || (x.r === orden[i - 1].r && x.m < orden[i - 1].m)));
+  check('la lista va de menos a más sin bajar de nivel ni de tiempo', !baja,
+    baja ? { posicion: orden.indexOf(baja), antes: orden[orden.indexOf(baja) - 1], ahora: baja } : orden.length);
+  check('empieza por la más corta y acaba por la más larga',
+    orden[0] && orden[0].m === Math.min(...orden.map(x => x.m)) &&
+    orden[orden.length - 1].m === Math.max(...orden.map(x => x.m)),
+    { primera: orden[0], ultima: orden[orden.length - 1] });
+
   /* La ficha (V6.03): qué se aprende y qué pieza es la clave, en todas. */
   check('cada tarjeta dice qué se aprende', cards.aprendes.length === total && cards.aprendes.every(x => x.length > 15),
     { hay: cards.aprendes.length, total });

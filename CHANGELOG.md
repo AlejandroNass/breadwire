@@ -7,6 +7,21 @@ roto— está en **`planes/ESTADO.md`**; cómo funciona por dentro, en
 
 ## 1 de noviembre de 2026 · V6: el contenido, y las cifras que no se escriben a mano
 
+- **V6.05 · la dificultad está ordenada.** La portada prometía «plantillas
+  ordenadas por nivel» y el selector las agrupaba **por entorno** y, dentro de
+  cada grupo, en el orden del fichero: la lista iba 10, 20, 30, **60** minutos y
+  volvía a 10. Ahora `elegir()` ordena por **nivel, luego tiempo**, y sólo
+  después por entorno y título (`js/home-counts.js`). `tests/dificultad.test.js`,
+  **9 comprobaciones**: la lista nunca baja —ni de nivel ni de minutos—, no falta
+  ningún escalón (si hay avanzadas, hay intermedias antes), cada nivel tiene más
+  de una plantilla (un escalón, no un pico), los tiempos medios suben con el
+  nivel, los minutos son enteros de 5 a 180, **barajar los índices da exactamente
+  la misma lista** y la primera es de 5 minutos y la última es la más larga. La
+  sonda `t-templates` sube a **22** mirando las tarjetas del DOM en orden, y se
+  miró en Chrome a 1 280 y 375: 40 tarjetas, de «LED con resistencia» (5 min) a
+  «BCD a 7 segmentos» (60 min). De paso: `tests/links.test.js` estaba escrita
+  desde V1.20 y **no estaba registrada** en `tools/test.js`, así que el test
+  completo no la ejecutaba; se registró (5 ok).
 - **V6.02 · ocho plantillas digitales más (12 de 40).** OR, NAND, NOR, XOR,
   XNOR, sumador completo, decodificador de 2 a 4 y multiplexor de 2 a 1: ocho
   tablas de verdad con su función definida y comprobada **contra la definición,

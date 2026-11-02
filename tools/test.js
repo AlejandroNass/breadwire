@@ -90,6 +90,7 @@ const SUITES = [
   { file: 'templates.test.js' },
   { file: 'portada-cifras.test.js' },
   { file: 'plantillas-40.test.js' },
+  { file: 'dificultad.test.js' },
   { file: 'share-url.test.js' },
   { file: 'shopping.test.js' },
   { file: 'challenge.test.js' },
@@ -126,6 +127,9 @@ const SUITES = [
   { file: 'versions.test.js' },
   { file: 'wokwi.test.js' },
   { file: 'lessons.test.js' },
+  /* Estaba en el árbol desde V1.20 y nunca se ejecutaba: escrita, verde y
+     fuera del test completo. Se registró al pasar por aquí (V6.05). */
+  { file: 'links.test.js' },
   { file: 'catalog.test.js' },
   { file: 'classpack.test.js' },
   { file: 'pcb-board.test.js' },

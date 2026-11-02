@@ -17,10 +17,30 @@
 
 export const LEVELS = ['beginner', 'intermediate', 'advanced'];
 
-/* Orden de los entornos, el mismo que en la portada. */
+/* Orden de los entornos, el mismo que en la portada. No manda en la
+   lista: sólo desempata (V6.05). */
 const ORDER = { traductor: 0, digital: 1, simulador: 2, circuitos: 3 };
 
 const envOf = it => it.env || (it.kind === 'analog' ? 'traductor' : 'digital');
+
+/* Los minutos, como número. Un índice sin `minutes` no puede colarse al
+   principio de la lista: se va al final de su nivel. */
+const mins = it => (Number.isFinite(Number(it.minutes)) ? Number(it.minutes) : Infinity);
+const rank = it => LEVELS.indexOf(it.level);
+const titulo = it => (typeof it.title === 'string' ? it.title : (it.title && (it.title.es || it.title.en)) || '');
+
+/* El orden que se pinta (V6.05): de más fácil a más difícil. Manda el
+   nivel, luego el tiempo y sólo después el entorno y el título. Antes
+   mandaba el entorno, y dentro de cada entorno el orden del fichero, así
+   que la lista iba 10, 20, 30, 60 minutos y volvía a 10: la portada
+   prometía «ordenadas por nivel» y no lo estaba. El desempate por título
+   hace que barajar los índices dé exactamente la misma lista. */
+function dificultad(a, b) {
+  return rank(a) - rank(b) ||
+    mins(a) - mins(b) ||
+    ORDER[envOf(a)] - ORDER[envOf(b)] ||
+    titulo(a).localeCompare(titulo(b), 'es');
+}
 
 /* Las plantillas que el selector enseña de verdad: las de `index.json`
    son proyectos (llevan `file`), las de `entornos.json` abren su entorno
@@ -33,7 +53,7 @@ export function elegir(index, entornos) {
     ...items(entornos).filter(it => it && it.href && it.title &&
       ORDER[it.env] !== undefined && /^(index|digital|simulador|circuitos)\.html\?/.test(it.href))
   ].filter(it => LEVELS.indexOf(it.level) !== -1)
-    .sort((a, b) => ORDER[envOf(a)] - ORDER[envOf(b)]);
+    .sort(dificultad);
 }
 
 /* Las dos cifras de la frase. `retos` cuenta lo mismo que la pestaña de

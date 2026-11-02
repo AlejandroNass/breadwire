@@ -20,6 +20,17 @@ Fecha: **29 de octubre de 2026** · Versión **1.0.0-beta.5** · copia de trabaj
 > equipo —52 % de CPU y un juego usando 10 GB—, exactamente el mismo diagnóstico que en V4, y por eso la regla es volver a medir y no bajar el listón.
 > `cover-all --strict` sigue en **7/7** (878 ficheros · 1 060 controles · 22 plantillas).
 >
+> **1 nov · V6.05: la dificultad, ordenada de verdad.** La portada prometía «plantillas ordenadas por nivel» y `elegir()` las agrupaba **por
+> entorno** y, dentro de cada grupo, en el orden en que están escritas en el fichero: la lista iba 10, 20, 30, **60** minutos y volvía a 10. Ahora manda
+> el **nivel**, después el **tiempo** y sólo luego el entorno y el título. `tests/dificultad.test.js`, **9 comprobaciones** —nunca baja, no falta
+> ningún escalón, cada nivel es un escalón y no un pico, los tiempos medios suben, los minutos son enteros de 5 a 180, **barajar los índices da la misma
+> lista**, la primera es de 5 min y la última es la más larga—; la prueba muerde (con el comparador viejo, 4 de 9 en rojo). La sonda `t-templates` sube
+> a **22** mirando el orden de las tarjetas en el DOM, y mirado en Chrome a **1 280 y 375**: 40 tarjetas de «LED con resistencia» (5 min) a «BCD a 7
+> segmentos» (60 min). **De paso, un hallazgo**: `tests/links.test.js` estaba escrita desde V1.20 y **no estaba registrada** en `tools/test.js`, así que
+> el test completo nunca la ejecutó; registrada y verde (5 ok). El test completo pasa a **149 suites**. Lo que **no** se tocó: el salto de 25 a 60 minutos
+> dentro de las avanzadas. El BCD son 70 casillas y es la plantilla más larga a propósito; retocar su tiempo para que la escalera salga más suave habría
+> sido inventar el dato, y lo que la tarea pide es que no falte ningún escalón, no que todos midan lo mismo.
+>
 > **1 nov · V6.04: las 40 con su prueba.** `tests/plantillas-40.test.js`, **41 comprobaciones**: 12 digitales contra su función calculada, 14 de
 > Análisis montadas y resueltas con la cuenta a mano (4 V, 2,286 V, 1,946 V, 10,476 A, 220 V, 37,9 mA, 4,8 V, 5 V, 6 V, 6 V…), 8 del Simulador sin
 > avisos, 4 sketches de Arduino compilados y 2 del Traductor enganchadas a la URL. **Sin verificar, y escrito**: las tres del Simulador que son de

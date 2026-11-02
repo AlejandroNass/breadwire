@@ -874,12 +874,12 @@ pantalla de entrada**, y se arregla en esta fase.
 
 | # | Tarea | Cómo | Hecho cuando |
 | --- | --- | --- | --- |
-| **V6.00** | **La portada dice la verdad** | O hay 22 plantillas de verdad, o el texto cambia. Se elige lo primero: el número se queda y se llena | El número de la portada = el de `ejemplos/index.json`, comprobado por una prueba |
-| **V6.01** | Auditar las 4 que hay | Cada una abre, simula, se traduce y tiene cita | 4/4 |
-| **V6.02** | **Subir a 40** | 8 de Circuitos 1, 6 de Circuitos 2 (con acoplamiento y trifásica), 12 de digital (4 hay), 4 de Arduino, 4 de Simulador, 2 de Análisis | 40 en `ejemplos/index.json` |
-| **V6.03** | Cada plantilla con ficha | Título, nivel, tiempo, qué se aprende, qué pieza es la clave | 40 fichas |
-| **V6.04** | Cada plantilla con su prueba | Se abre, se simula, da el resultado esperado | 40 pruebas |
-| **V6.05** | Dificultad ordenada | De más fácil a más difícil, sin saltos | Revisión |
+| **V6.00** | ~~La portada dice la verdad~~ | **Hecho el 1 nov**: la frase lleva huecos `{n}` y `{m}` y los cuenta `js/home-counts.js` con el mismo filtro que el selector (`portada-cifras.test.js`, 9) | El número de la portada = el de `ejemplos/index.json`, comprobado por una prueba |
+| **V6.01** | ~~Auditar las 4 que hay~~ | **Hecho el 1 nov**: las cuatro abren y simulan; las cuatro quedan `sin verificar` con motivo escrito, porque no hay hoja del 7447 en `docs/FUENTES.md` (§1.5) | 4/4 |
+| **V6.02** | ~~Subir a 40~~ | **Hecho el 1 nov**: 8 C1 · 6 C2 · 12 digitales · 4 Arduino · 8 Simulador · 2 Traductor = 40; el IDE entiende `?ejemplo=` | 40 en `ejemplos/index.json` |
+| **V6.03** | ~~Cada plantilla con ficha~~ | **Hecho el 1 nov**: las 40 con qué se aprende (es/en/ja) y pieza clave, validada contra los catálogos | 40 fichas |
+| **V6.04** | ~~Cada plantilla con su prueba~~ | **Hecho el 1 nov**: `plantillas-40.test.js`, **41 comprobaciones** contra el motor y la cuenta a mano | 40 pruebas |
+| **V6.05** | ~~Dificultad ordenada~~ | **Hecho el 1 nov**: manda el nivel y luego el tiempo; `dificultad.test.js` (9) y `t-templates` (22) miran el orden del DOM, y se miró a 1 280 y 375 | Revisión |
 | **V6.06** | Ninguna plantilla rota | 0 con error de carga | `t-templates` |
 
 ### 9.2 · Los retos y las lecciones

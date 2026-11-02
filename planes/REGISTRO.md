@@ -10,11 +10,11 @@ Generado el 2026-11-01.
 
 | Inventario | Unidades | Implementado por |
 | --- | --- | --- |
-| I-1 Ficheros | 889 | `cover-report` + `cover-files` |
+| I-1 Ficheros | 890 | `cover-report` + `cover-files` |
 | I-2 Controles | 329 | `cover-ui` (hoy: sólo HTML) |
 | I-3 Piezas | 129 | `cover-parts` |
 | I-4 Plantillas | 4 | `cover-report` |
-| I-5 Suites | 147 | `cover-report` |
+| I-5 Suites | 149 | `cover-report` |
 | I-6 Sondas | 117 | `cover-report` |
 | I-7 Cadenas | — | `cover-strings` (sin escribir) |
 
@@ -313,7 +313,7 @@ Generado el 2026-11-01.
 | `js/gate.js` | código | pendiente |  |  |
 | `js/help.js` | código | pendiente |  |  |
 | `js/home-bg.js` | código | pendiente |  |  |
-| `js/home-counts.js` | código | pendiente |  |  |
+| `js/home-counts.js` | código | hecho | `portada-cifras.test.js` · `dificultad.test.js` | V6.00 y V6.05 · cuenta y ordena las plantillas |
 | `js/home-hero.js` | código | pendiente |  |  |
 | `js/i18n-boot.js` | código | pendiente |  |  |
 | `js/i18n-ja.js` | código | pendiente |  |  |
@@ -378,7 +378,7 @@ Generado el 2026-11-01.
 | `js/sim/transient.js` | código | pendiente |  |  |
 | `js/sim/view2d.js` | código | pendiente |  |  |
 | `js/sim/view3d.js` | código | pendiente |  |  |
-| `js/templates.js` | código | pendiente |  |  |
+| `js/templates.js` | código | hecho | `templates.test.js` · `t-templates.cjs` | pinta la lista en el orden de `home-counts.js` (V6.05) |
 | `js/theme-shots.js` | código | pendiente |  |  |
 | `js/theme.js` | código | pendiente |  |  |
 | `js/three-look.js` | código | pendiente |  |  |
@@ -577,6 +577,7 @@ Generado el 2026-11-01.
 | `tests/dht.test.js` | código | pendiente |  |  |
 | `tests/diagnose.test.js` | código | pendiente |  |  |
 | `tests/differential.test.js` | código | pendiente |  |  |
+| `tests/dificultad.test.js` | código | hecho | `dificultad.test.js` | V6.05 · la lista va de menos a más, sin saltos |
 | `tests/digital-history.test.js` | código | pendiente |  |  |
 | `tests/digital-netlist.test.js` | código | pendiente |  |  |
 | `tests/digital-schematic.test.js` | código | pendiente |  |  |
@@ -649,8 +650,8 @@ Generado el 2026-11-01.
 | `tests/pcb-board.test.js` | código | pendiente |  |  |
 | `tests/perf.test.js` | código | pendiente |  |  |
 | `tests/plotter.test.js` | código | pendiente |  |  |
-| `tests/plantillas-40.test.js` | código | pendiente |  |  |
-| `tests/portada-cifras.test.js` | código | pendiente |  |  |
+| `tests/plantillas-40.test.js` | código | hecho | `plantillas-40.test.js` | V6.04 · 41 comprobaciones, una por plantilla |
+| `tests/portada-cifras.test.js` | código | hecho | `portada-cifras.test.js` | V6.00 · la frase de la portada cuenta, no escribe |
 | `tests/potencia.test.js` | código | pendiente |  |  |
 | `tests/project-format.test.js` | código | pendiente |  |  |
 | `tests/project-model.test.js` | código | pendiente |  |  |
@@ -965,6 +966,7 @@ Generado el 2026-11-01.
 | `tests/dht.test.js` | pendiente |  |  |
 | `tests/diagnose.test.js` | pendiente |  |  |
 | `tests/differential.test.js` | pendiente |  |  |
+| `tests/dificultad.test.js` | hecho | 9 | V6.05 · orden por nivel y tiempo, sin escalones que falten |
 | `tests/digital-history.test.js` | pendiente |  |  |
 | `tests/digital-netlist.test.js` | pendiente |  |  |
 | `tests/digital-schematic.test.js` | pendiente |  |  |
@@ -996,7 +998,7 @@ Generado el 2026-11-01.
 | `tests/lessons.test.js` | pendiente |  |  |
 | `tests/lib.test.js` | pendiente |  |  |
 | `tests/limits.test.js` | pendiente |  |  |
-| `tests/links.test.js` | pendiente |  |  |
+| `tests/links.test.js` | hecho | 5 | V1.20 · estaba escrita y **no se ejecutaba**: registrada el 1 nov (V6.05) |
 | `tests/logic-proof.test.js` | pendiente |  |  |
 | `tests/mcu-placas.test.js` | pendiente |  |  |
 | `tests/menu-tree.test.js` | pendiente |  |  |
@@ -1014,7 +1016,9 @@ Generado el 2026-11-01.
 | `tests/parity.test.js` | pendiente |  |  |
 | `tests/pcb-board.test.js` | pendiente |  |  |
 | `tests/perf.test.js` | pendiente |  |  |
+| `tests/plantillas-40.test.js` | hecho | 41 | V6.04 · una comprobación por plantilla |
 | `tests/plotter.test.js` | pendiente |  |  |
+| `tests/portada-cifras.test.js` | hecho | 9 | V6.00 · cifras contadas, no escritas |
 | `tests/potencia.test.js` | pendiente |  |  |
 | `tests/project-format.test.js` | pendiente |  |  |
 | `tests/project-model.test.js` | pendiente |  |  |
