@@ -20,6 +20,11 @@ Fecha: **29 de octubre de 2026** · Versión **1.0.0-beta.5** · copia de trabaj
 > equipo —52 % de CPU y un juego usando 10 GB—, exactamente el mismo diagnóstico que en V4, y por eso la regla es volver a medir y no bajar el listón.
 > `cover-all --strict` sigue en **7/7** (878 ficheros · 1 060 controles · 22 plantillas).
 >
+> **1 nov · V6.02, primera mitad: 30 plantillas de 40.** Ocho tablas de verdad nuevas —OR, NAND, NOR, XOR, XNOR, sumador completo, decodificador de 2 a 4 y
+> multiplexor de 2 a 1—, cada una comprobada **contra su definición** y no contra su propio fichero (`templates.test.js` **19**). `cover-templates` **30/30**
+> abren y dibujan, `t-templates` **18** ok, y la portada ya dice **30** sola: es lo que compró V6.00. **Faltan diez**: traductor (6), trifásica y
+> acoplamiento en Análisis (2) y Arduino (4) — este último pide que `digital.html` entienda `?ejemplo=`, que hoy no entiende.
+>
 > **1 nov · V6.01: las cuatro plantillas, auditadas y con su fuente declarada.** `templates.test.js` sube a **11**: cada entrada del índice lleva
 > `source` —`verificado` sólo si la referencia existe en `docs/FUENTES.md`, y `sin verificar` con un motivo escrito—. Las cuatro digitales quedan
 > **`sin verificar` con motivo** (§1.5): su función es una definición de lógica y no hay extractor de PDF para citar página, ni hoja del 7447 en
