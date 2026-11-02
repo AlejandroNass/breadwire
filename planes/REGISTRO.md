@@ -330,6 +330,7 @@ Generado el 2026-11-01.
 | `js/parts/catalog.js` | código | pendiente |  |  |
 | `js/parts/catalog.json` | dato | pendiente |  |  |
 | `js/parts/ne555.js` | código | pendiente |  |  |
+| `js/parts/packages.js` | código | hecho | `model-2d.test.js` | V8.02 · la tabla de cotas de los encapsulados, en mm, que usan el 2D y el 3D |
 | `js/parts/symbols-ieee.js` | código | pendiente |  |  |
 | `js/pcb/board.js` | código | pendiente |  |  |
 | `js/project-events.js` | código | pendiente |  |  |
@@ -798,6 +799,8 @@ Generado el 2026-11-01.
 | `tests/menu-tree.test.js` | código | pendiente |  |  |
 | `tests/metrics.test.js` | código | pendiente |  |  |
 | `tests/mna.test.js` | código | pendiente |  |  |
+| `tests/model-2d.test.js` | código | hecho | `model-2d.test.js` | V8.02 · el cuerpo de cada integrado contra su ficha, ±0,2 mm |
+| `tests/model-3d.test.js` | código | hecho | `model-3d.test.js` | V8.03 · la caja del 3D contra la ficha, alto incluido, y que el 3D la saque de la tabla |
 | `tests/modules.test.js` | código | pendiente |  |  |
 | `tests/multiboard.test.js` | código | pendiente |  |  |
 | `tests/mute-parts.test.js` | código | pendiente |  |  |
@@ -1011,6 +1014,7 @@ Generado el 2026-11-01.
 | `tools/t-migrate.cjs` | código | pendiente |  |  |
 | `tools/t-misiones.cjs` | código | pendiente |  |  |
 | `tools/t-mobile.cjs` | código | pendiente |  |  |
+| `tools/t-model-dims.cjs` | código | hecho | `t-model-dims.cjs` | V8.02 y V8.03 · mide el SVG del 2D y el `Box3` del 3D contra la ficha |
 | `tools/t-models-all.cjs` | código | pendiente |  |  |
 | `tools/t-mount-2d.cjs` | código | pendiente |  |  |
 | `tools/t-mount-3d.cjs` | código | pendiente |  |  |
@@ -1311,6 +1315,7 @@ Generado el 2026-11-01.
 | `tools/t-migrate.cjs` | pendiente |  |  |
 | `tools/t-misiones.cjs` | pendiente |  |  |
 | `tools/t-mobile.cjs` | pendiente |  |  |
+| `tools/t-model-dims.cjs` | hecho | 119 | V8.02 y V8.03 · mide el SVG del 2D y el `Box3` del 3D contra la ficha: cuerpo, alto, paso y punta de cada pata |
 | `tools/t-models-all.cjs` | pendiente |  |  |
 | `tools/t-mount-2d.cjs` | pendiente |  |  |
 | `tools/t-mount-3d.cjs` | pendiente |  |  |

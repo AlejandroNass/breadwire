@@ -117,6 +117,10 @@ const PROBES = [
   { file: 't-buttons-digital2.cjs', timeout: 600, env: { BW_PRESUPUESTO: '240' } },
   { file: 't-gear.cjs', timeout: 1200 },
   { file: 't-models-all.cjs', timeout: 480 },
+  /* V8.02: mide el SVG del 2D —cuerpo, paso y punta de cada pata— contra la
+     ficha mecánica de la pieza, en los 119 integrados. Los mide de seis en
+     seis, con recarga: veinte tandas. */
+  { file: 't-model-dims.cjs', timeout: 200 },
   { file: 't-visual.cjs' },
   /* V1.19: las dos páginas públicas (legales), en tres idiomas y dos anchos:
      sin un solo error de consola ni petición fallida, y legibles. */

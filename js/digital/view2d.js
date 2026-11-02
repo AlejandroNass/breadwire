@@ -20,6 +20,7 @@ import {
 } from './board.js';
 import { chipPinout } from './gates.js';
 import { chipDef, PIECES_TOP } from './lab/engine.js';
+import { chipBox } from '../parts/packages.js';
 
 const P = BOARD.pitch;
 const STRIP_L = 86;      /* ancho de la tira de interruptores */
@@ -105,6 +106,16 @@ function escAttr(s) {
 }
 
 /* ---------- integrado ---------- */
+/* La caja del integrado, en unidades de dibujo, a partir de las cotas del
+   encapsulado. Vive aquí y no dentro de `drawChip` para que se pueda medir
+   sin pintar: `tests/model-2d.test.js` la compara con la ficha mecánica de
+   cada pieza. Un encapsulado desconocido cae en la caja de un DIP de 0,3
+   con su número de patas, que es lo que había antes de tener la tabla. */
+export function chipBody2d(def) {
+  const caja = chipBox(def, P);
+  return { w: caja.w, h: caja.d, pkg: caja.pkg };
+}
+
 /* `pinNet` dice de qué red es cada pata y `highlight`, cuál está
    señalada. Con eso cada pata enseña su nivel: un punto encendido si
    está a 1, apagado si está a 0, y un anillo en las de la red elegida.
@@ -125,21 +136,27 @@ function drawChip(chip, values, netColors, selected, pinNet, highlight, netState
   const f = holeXY(c0, 'f', band);
   const e2 = holeXY(c1, 'e', band);
 
-  const inset = P * 0.34;
-  const x = e.x - inset;
-  const y = e.y - inset;
-  const w = (e2.x - e.x) + inset * 2;
-  const h = (f.y - e.y) + inset * 2;
+  /* El cuerpo es el del encapsulado, no el hueco entre filas: 19,3 × 6,35
+     en un DIP-14. Va centrado en la tira de patas y las patas salen de sus
+     lados largos hasta el agujero. Antes el cuerpo se estiraba de la fila e
+     a la f —9,35 mm de ancho, 3 de más— y se quedaba corto de largo (16,97
+     contra 19,3): lo mide `tests/model-2d.test.js` contra la ficha. */
+  const caja = chipBody2d(def);
+  const w = caja.w;
+  const h = caja.h;
+  const x = (e.x + e2.x) / 2 - w / 2;
+  const y = (e.y + f.y) / 2 - h / 2;
 
-  /* Patas: del cuerpo al agujero. */
+  /* Patas: del lado largo del cuerpo al agujero. En un DIP de verdad las
+     patas van dobladas hacia fuera, así que desde arriba se ven como un
+     rabo corto que sale del cuerpo y llega al agujero. */
+  const medioY = (e.y + f.y) / 2;
   let legs = '';
   for (let pin = 1; pin <= def.pins; pin++) {
     const hpos = pinHole(chip, pin);
     const p = holeXY(hpos.col, hpos.row, hpos.band || 0);
-    const left = pin <= half;
-    const bx = left ? x : x + w;
-    const by = p.y;
-    legs += `<line class="d2-leg" x1="${bx}" y1="${by}" x2="${p.x}" y2="${by}"/>`;
+    const by = p.y < medioY ? y : y + h;
+    legs += `<line class="d2-leg" x1="${p.x}" y1="${by}" x2="${p.x}" y2="${p.y}"/>`;
   }
 
   /* Nivel de cada pata: el punto que dice si está a 1. Un punto rojo es

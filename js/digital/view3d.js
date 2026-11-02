@@ -34,8 +34,17 @@ import { BOARD, boardSize, bandOffset, holeXY, railXY, pinHole, netPalette,
   DISPLAY, displayXY, displayPinXY, SEG_LINES, stripBottom,
   UNO, unoPinXY, mcuPiece, mcuBottom } from './board.js';
 import { chipDef } from './lab/engine.js';
+import { chipBox, PITCH_MM } from '../parts/packages.js';
 
 const P = BOARD.pitch;
+
+/* La caja del integrado en el 3D, en unidades de escena, con las cotas del
+   encapsulado. Igual que `chipBody2d` en el 2D y con la misma tabla: una
+   sola verdad para las dos vistas. Se exporta para poder medirla sin
+   montar la escena (`tests/model-3d.test.js`). */
+export function chipBody3d(def) {
+  return chipBox(def, P);
+}
 
 const C = {
   board: 0xe9e3d5,
@@ -887,15 +896,21 @@ export function createView3d(canvas, opts = {}) {
       const e0 = holeXY(chip.col, 'e', band);
       const e1 = holeXY(chip.col + half - 1, 'e', band);
       const f = holeXY(chip.col, 'f', band);
-      const w = (e1.x - e0.x) + P * 0.72;
-      const d = (f.y - e0.y) + P * 0.72;
       const cx = (e0.x + e1.x) / 2;
       const cz = (e0.y + f.y) / 2;
+      /* La caja es la del encapsulado, en milímetros, con la misma tabla que
+         usa el 2D (`js/parts/packages.js`): 19,3 × 6,35 × 3,3 en un DIP-14.
+         Antes se estiraba de fila a fila —9,35 mm de fondo, 3 de más— y el
+         alto eran 16 unidades que el comentario llamaba «unos 3 mm» y eran
+         2,71. Lo mide `tests/model-3d.test.js` contra la ficha. */
+      const caja = chipBody3d(def);
+      const w = caja.w;
+      const d = caja.d;
 
-      /* El cuerpo tiene el alto de un DIP de verdad: 16 unidades son unos
-         3 mm con la separación de 2,54 mm de la placa. Antes medía 9 y el
-         integrado parecía una pegatina. */
-      const H = 16;
+      /* El alto sale de la ficha, como el resto de la caja: 3,3 mm de
+         plástico en un DIP, que con el paso de 2,54 son 19,5 unidades. Antes
+         eran 16 fijas —2,71 mm— y el comentario decía «unos 3 mm». */
+      const H = caja.h;
       /* Dos niveles de detalle: de cerca, el cuerpo con las aristas
          redondeadas del plástico moldeado; de lejos, una caja (las
          aristas ya no se distinguen y sobran triángulos). Las dos mallas llevan el id para que el rayo
@@ -2374,8 +2389,13 @@ export function createView3d(canvas, opts = {}) {
     const e0 = holeXY(col, 'e', band);
     const e1 = holeXY(col + half - 1, 'e', band);
     const f = holeXY(col, 'f', band);
-    const w = (e1.x - e0.x) + P * 0.72;
-    const d = (f.y - e0.y) + P * 0.72;
+    /* La huella es la del cuerpo, no la del zócalo: si la guía midiera de
+       fila a fila (9,35 mm de fondo) prometería una pieza más ancha que la
+       que luego se monta (6,35), y el hueco que deja libre no sería el que
+       ocupa. Misma tabla que el cuerpo y que el 2D. */
+    const caja = chipBody3d(def);
+    const w = caja.w;
+    const d = caja.d;
     if (!ghost) {
       ghost = new THREE.Mesh(
         new THREE.BoxGeometry(1, 1, 1),
@@ -3389,6 +3409,24 @@ export function createView3d(canvas, opts = {}) {
       return {
         x: r.left + ((v.x + 1) / 2) * r.width,
         y: r.top + ((1 - v.y) / 2) * r.height
+      };
+    },
+    /* Lo que mide el cuerpo de un integrado en la escena, en milímetros,
+       medido sobre la malla de verdad (`Box3`) y no sobre la tabla. Es la
+       prueba de que el 3D pinta la caja que dice la ficha y no otra cosa:
+       el 2D se mide por el DOM, y el 3D es WebGL y no tiene DOM que
+       preguntar, así que las sondas preguntan aquí. Devuelve `null` si esa
+       pieza no está en la escena. */
+    chipSizeMm(id) {
+      let lod = null;
+      root.traverse(o => { if (!lod && o.isLOD && o.userData.chipId === id) lod = o; });
+      if (!lod) return null;
+      const b = new THREE.Box3().setFromObject(lod);
+      const k = PITCH_MM / P;              /* unidades de escena → mm */
+      return {
+        largo: (b.max.x - b.min.x) * k,
+        ancho: (b.max.z - b.min.z) * k,
+        alto: (b.max.y - b.min.y) * k
       };
     },
     /* Proyección del punto medio de un cable a píxeles de página, y su
