@@ -1227,6 +1227,15 @@ fecha. Un fichero sin firma es una fila en rojo.
     en la página** (dos agujeros contiguos) y la sonda lo imprime en cada
     pasada. Y lo mismo en el código: `cuerpoPieza(tipo, paso)` devuelve `null`
     sin paso, en vez de tener uno por defecto.
+26. **Lo que la prueba no carga, no lo prueba nadie.** `translator.js` es un
+    script clásico y las pruebas de nodo lo cargan con `eval` **sin `window`**.
+    Al intentar cerrar V8.14 pasándole la tabla de cuerpos por
+    `window.WIREBOARD_CUERPOS`, el motor cambió en la página —de 7 solapes a 2
+    en un circuito de 39 piezas— y **no cambió nada en las pruebas**: se habría
+    servido un traductor distinto del que se prueba, con las 36 pruebas en
+    verde. Se revirtió. Antes de inyectar algo por `window` en un script
+    clásico, hay que inyectarlo también en el banco de pruebas, o el verde no
+    significa nada.
 
 ## Anexo I · Lo que NO se hace
 

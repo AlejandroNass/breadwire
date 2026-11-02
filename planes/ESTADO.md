@@ -1386,6 +1386,18 @@ Está en **`planes/PLAN.md`**. Ya no hay orden recomendado en dos sitios.
    ancho de `CUERPO_PIEZA` —la tabla ya está, en milímetros— pasado a filas y
    columnas de 2,54 mm, y una sonda que cuente solapes sobre circuitos de
    verdad; hoy no existe. La primera medida que tiene que dar: **0**.
+   **Se probó y se revirtió, y por qué** (para no repetir el camino): se pasó la
+   tabla al motor por `window.WIREBOARD_CUERPOS` desde `js/protoboard/main.js`
+   y se amplió la caja en `getBodyFromObj` y en `structOk`. Medido: el circuito
+   de 39 piezas bajó de **7 solapes (el peor, 100 %) a 2 (el peor, 8 %)** y los
+   dos pequeños no se movieron. **Se revirtió porque las pruebas de nodo cargan
+   `translator.js` sin `window`**, así que el motor se probaría por un camino y
+   se serviría por otro —justo la trampa que este plan persigue—. Para hacerlo
+   bien hay que meter la tabla en el motor (o en el banco de pruebas) de forma
+   que **lo que se prueba sea lo que se sirve**, y volver a medir; los tres
+   sitios que mueven piezas después de colocarlas —`verticalBalance`,
+   `shiftCluster` del reparto y el reintento de `pending`— también tienen que
+   consultarla.
 
 ---
 
