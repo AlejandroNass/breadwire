@@ -121,6 +121,7 @@ const PROBES = [
      ficha mecánica de la pieza, en los 119 integrados. Los mide de seis en
      seis, con recarga: veinte tandas. */
   { file: 't-model-dims.cjs', timeout: 200 },
+  { file: 't-model-shots.cjs', timeout: 300 },
   { file: 't-visual.cjs' },
   /* V1.19: las dos páginas públicas (legales), en tres idiomas y dos anchos:
      sin un solo error de consola ni petición fallida, y legibles. */

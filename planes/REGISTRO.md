@@ -1018,6 +1018,7 @@ Generado el 2026-11-01.
 | `tools/t-misiones.cjs` | código | pendiente |  |  |
 | `tools/t-mobile.cjs` | código | pendiente |  |  |
 | `tools/t-model-dims.cjs` | código | hecho | `t-model-dims.cjs` | V8.02 y V8.03 · mide el SVG del 2D y el `Box3` del 3D contra la ficha |
+| `tools/t-model-shots.cjs` | código | hecho | `t-model-shots.cjs` | V8.07 · una captura desde arriba de cada integrado, a `shots/piezas/` |
 | `tools/t-models-all.cjs` | código | pendiente |  |  |
 | `tools/t-mount-2d.cjs` | código | pendiente |  |  |
 | `tools/t-mount-3d.cjs` | código | pendiente |  |  |
@@ -1320,6 +1321,7 @@ Generado el 2026-11-01.
 | `tools/t-misiones.cjs` | pendiente |  |  |
 | `tools/t-mobile.cjs` | pendiente |  |  |
 | `tools/t-model-dims.cjs` | hecho | 119 | V8.02 y V8.03 · mide el SVG del 2D y el `Box3` del 3D contra la ficha: cuerpo, alto, paso y punta de cada pata |
+| `tools/t-model-shots.cjs` | hecho | 119 | V8.07 · captura desde arriba cada integrado; faltan los 33 del traductor y 10 del análisis |
 | `tools/t-models-all.cjs` | pendiente |  |  |
 | `tools/t-mount-2d.cjs` | pendiente |  |  |
 | `tools/t-mount-3d.cjs` | pendiente |  |  |
