@@ -1,0 +1,42 @@
+{
+  "app": "breadwire",
+  "format": 1,
+  "kind": "digital",
+  "title": "Multiplexor de 2 a 1",
+  "savedAt": "2026-11-01T00:00:00.000Z",
+  "digital": {
+    "table": {
+      "v": 1,
+      "nVars": 3,
+      "nOuts": 1,
+      "impl": "sop",
+      "exprs": [],
+      "cells": [
+        [
+          0
+        ],
+        [
+          0
+        ],
+        [
+          1
+        ],
+        [
+          1
+        ],
+        [
+          0
+        ],
+        [
+          1
+        ],
+        [
+          0
+        ],
+        [
+          1
+        ]
+      ]
+    }
+  }
+}

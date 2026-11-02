@@ -1,0 +1,42 @@
+{
+  "app": "breadwire",
+  "format": 1,
+  "kind": "digital",
+  "title": "Decodificador de 2 a 4",
+  "savedAt": "2026-11-01T00:00:00.000Z",
+  "digital": {
+    "table": {
+      "v": 1,
+      "nVars": 2,
+      "nOuts": 4,
+      "impl": "sop",
+      "exprs": [],
+      "cells": [
+        [
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          1
+        ]
+      ]
+    }
+  }
+}

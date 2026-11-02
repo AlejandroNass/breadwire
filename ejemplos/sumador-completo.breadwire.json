@@ -1,0 +1,50 @@
+{
+  "app": "breadwire",
+  "format": 1,
+  "kind": "digital",
+  "title": "Sumador completo de 1 bit",
+  "savedAt": "2026-11-01T00:00:00.000Z",
+  "digital": {
+    "table": {
+      "v": 1,
+      "nVars": 3,
+      "nOuts": 2,
+      "impl": "sop",
+      "exprs": [],
+      "cells": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          1
+        ]
+      ]
+    }
+  }
+}

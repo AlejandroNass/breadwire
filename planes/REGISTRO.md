@@ -10,7 +10,7 @@ Generado el 2026-11-01.
 
 | Inventario | Unidades | Implementado por |
 | --- | --- | --- |
-| I-1 Ficheros | 880 | `cover-report` + `cover-files` |
+| I-1 Ficheros | 888 | `cover-report` + `cover-files` |
 | I-2 Controles | 329 | `cover-ui` (hoy: sólo HTML) |
 | I-3 Piezas | 129 | `cover-parts` |
 | I-4 Plantillas | 4 | `cover-report` |
@@ -78,6 +78,14 @@ Generado el 2026-11-01.
 | `ejemplos/bcd-7seg.breadwire.json` | dato | pendiente |  |  |
 | `ejemplos/entornos.json` | dato | pendiente |  |  |
 | `ejemplos/index.json` | dato | pendiente |  |  |
+| `ejemplos/or-2.breadwire.json` | dato | pendiente |  |  |
+| `ejemplos/nand-2.breadwire.json` | dato | pendiente |  |  |
+| `ejemplos/nor-2.breadwire.json` | dato | pendiente |  |  |
+| `ejemplos/xor-2.breadwire.json` | dato | pendiente |  |  |
+| `ejemplos/xnor-2.breadwire.json` | dato | pendiente |  |  |
+| `ejemplos/sumador-completo.breadwire.json` | dato | pendiente |  |  |
+| `ejemplos/decodificador-2-4.breadwire.json` | dato | pendiente |  |  |
+| `ejemplos/mux-2-1.breadwire.json` | dato | pendiente |  |  |
 | `ejemplos/lecciones/index.json` | dato | pendiente |  |  |
 | `ejemplos/mayoria-3.breadwire.json` | dato | pendiente |  |  |
 | `ejemplos/retos/index.json` | dato | pendiente |  |  |
@@ -1189,6 +1197,14 @@ no declara un «esperado» (V6.03).
 | `semisumador.breadwire.json` | Semisumador de 2 bits | tabla | 0 | 0 | abre |
 | `mayoria-3.breadwire.json` | Detector de mayoría de 3 | tabla | 0 | 0 | abre |
 | `bcd-7seg.breadwire.json` | BCD a 7 segmentos | tabla | 0 | 0 | abre |
+| `or-2.breadwire.json` | Puerta OR de 2 entradas | tabla | 0 | 0 | abre |
+| `nand-2.breadwire.json` | Puerta NAND de 2 entradas | tabla | 0 | 0 | abre |
+| `nor-2.breadwire.json` | Puerta NOR de 2 entradas | tabla | 0 | 0 | abre |
+| `xor-2.breadwire.json` | Puerta XOR de 2 entradas | tabla | 0 | 0 | abre |
+| `xnor-2.breadwire.json` | Puerta XNOR de 2 entradas | tabla | 0 | 0 | abre |
+| `sumador-completo.breadwire.json` | Sumador completo de 1 bit | tabla | 0 | 0 | abre |
+| `decodificador-2-4.breadwire.json` | Decodificador de 2 a 4 | tabla | 0 | 0 | abre |
+| `mux-2-1.breadwire.json` | Multiplexor de 2 a 1 | tabla | 0 | 0 | abre |
 | `index.html?ejemplo=led&ir=3d` | LED con resistencia | tabla | 1 | 0 | abre |
 | `index.html?ejemplo=divisor&ir=2d` | Divisor de tensión | tabla | 3 | 0 | abre |
 | `simulador.html?ejemplo=led` | Corriente en un LED | tabla | 5 | 0 | abre |

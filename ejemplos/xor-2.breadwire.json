@@ -1,0 +1,30 @@
+{
+  "app": "breadwire",
+  "format": 1,
+  "kind": "digital",
+  "title": "Puerta XOR de 2 entradas",
+  "savedAt": "2026-11-01T00:00:00.000Z",
+  "digital": {
+    "table": {
+      "v": 1,
+      "nVars": 2,
+      "nOuts": 1,
+      "impl": "sop",
+      "exprs": [],
+      "cells": [
+        [
+          0
+        ],
+        [
+          1
+        ],
+        [
+          1
+        ],
+        [
+          0
+        ]
+      ]
+    }
+  }
+}

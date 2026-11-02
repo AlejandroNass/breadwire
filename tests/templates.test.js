@@ -162,6 +162,33 @@ async function run() {
     }
   });
 
+  /* Las ocho que entraron con V6.02: la tabla tiene que implementar la
+     función que la tarjeta promete, calculada aquí desde su definición —no
+     copiada de la tabla, que sería comprobar el fichero contra sí mismo—. */
+  const funciones = [
+    ['or-2.breadwire.json', 2, 1, (a, b) => [a | b]],
+    ['nand-2.breadwire.json', 2, 1, (a, b) => [1 - (a & b)]],
+    ['nor-2.breadwire.json', 2, 1, (a, b) => [(a | b) ? 0 : 1]],
+    ['xor-2.breadwire.json', 2, 1, (a, b) => [a ^ b]],
+    ['xnor-2.breadwire.json', 2, 1, (a, b) => [(a ^ b) ? 0 : 1]],
+    ['mux-2-1.breadwire.json', 3, 1, (s, a, b) => [s ? b : a]],
+    ['sumador-completo.breadwire.json', 3, 2, (a, b, c) => { const s = a + b + c; return [s & 1, s >> 1]; }],
+    ['decodificador-2-4.breadwire.json', 2, 4, (a, b) => [0, 1, 2, 3].map(k => (k === a * 2 + b ? 1 : 0))]
+  ];
+  for (const [file, nv, no, fn] of funciones) {
+    test(file + ': su tabla implementa la función que promete', () => {
+      const t = read(file).digital.table;
+      assert.equal(t.nVars, nv, 'variables de ' + file);
+      assert.equal(t.nOuts, no, 'salidas de ' + file);
+      assert.equal(t.cells.length, 1 << nv, 'filas de ' + file);
+      t.cells.forEach((row, i) => {
+        const args = bits(i, nv);
+        assert.deepEqual(row.slice(0, no), fn(...args),
+          file + ', fila ' + args.join('') + ': ' + row.join('') + ' en vez de ' + fn(...args).join(''));
+      });
+    });
+  }
+
   console.log('');
   console.log(`Resultado: ${passed} ok, ${failed} fallidos`);
   if (failed) process.exitCode = 1;

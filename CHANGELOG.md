@@ -7,6 +7,14 @@ roto— está en **`planes/ESTADO.md`**; cómo funciona por dentro, en
 
 ## 1 de noviembre de 2026 · V6: el contenido, y las cifras que no se escriben a mano
 
+- **V6.02 · ocho plantillas digitales más (12 de 40).** OR, NAND, NOR, XOR,
+  XNOR, sumador completo, decodificador de 2 a 4 y multiplexor de 2 a 1: ocho
+  tablas de verdad con su función definida y comprobada **contra la definición,
+  no contra el fichero** (`templates.test.js`, **19**). Las ocho abren y dibujan
+  (`cover-templates` **30/30**) y el selector las enseña (`t-templates` **18**).
+  La portada dice **30** sola, que es exactamente para lo que se hizo V6.00.
+  Quedan diez para las 40: traductor, dos de Circuitos 2 (trifásica y
+  acoplamiento) y Arduino.
 - **V6.01 · las cuatro plantillas declaran su fuente.** `templates.test.js` gana
   la comprobación que §1.5 pide: cada plantilla del índice lleva `source`, con
   `verificado` (y entonces la referencia tiene que existir en

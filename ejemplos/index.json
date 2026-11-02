@@ -96,6 +96,198 @@
         "estado": "sin verificar",
         "motivo": "El decodificador BCD a 7 segmentos (7447/7448) todavía no tiene fila en `docs/FUENTES.md`, así que no hay hoja del fabricante que citar y no se inventa una."
       }
+    },
+    {
+      "file": "or-2.breadwire.json",
+      "title": {
+        "es": "Puerta OR de 2 entradas",
+        "en": "2-input OR gate",
+        "ja": "2 入力 OR ゲート"
+      },
+      "kind": "digital",
+      "level": "beginner",
+      "minutes": 10,
+      "note": {
+        "es": "Salida 1 si alguna entrada está en 1.",
+        "en": "Output 1 if either input is 1.",
+        "ja": "どちらかの入力が 1 なら出力 1。"
+      },
+      "tags": [
+        "digital",
+        "combinacional"
+      ],
+      "source": {
+        "estado": "sin verificar",
+        "motivo": "La función es una definición de lógica digital; en `libros/` está la categoría 30, pero sin extractor de PDF no se cita capítulo y página, y no se inventa una."
+      }
+    },
+    {
+      "file": "nand-2.breadwire.json",
+      "title": {
+        "es": "Puerta NAND de 2 entradas",
+        "en": "2-input NAND gate",
+        "ja": "2 入力 NAND ゲート"
+      },
+      "kind": "digital",
+      "level": "beginner",
+      "minutes": 10,
+      "note": {
+        "es": "La AND negada: sólo da 0 con las dos entradas en 1.",
+        "en": "The negated AND: 0 only when both inputs are 1.",
+        "ja": "AND の否定。両方 1 のときだけ 0。"
+      },
+      "tags": [
+        "digital",
+        "combinacional"
+      ],
+      "source": {
+        "estado": "sin verificar",
+        "motivo": "La función es una definición de lógica digital; en `libros/` está la categoría 30, pero sin extractor de PDF no se cita capítulo y página, y no se inventa una."
+      }
+    },
+    {
+      "file": "nor-2.breadwire.json",
+      "title": {
+        "es": "Puerta NOR de 2 entradas",
+        "en": "2-input NOR gate",
+        "ja": "2 入力 NOR ゲート"
+      },
+      "kind": "digital",
+      "level": "beginner",
+      "minutes": 10,
+      "note": {
+        "es": "La OR negada: sólo da 1 con las dos entradas en 0.",
+        "en": "The negated OR: 1 only when both inputs are 0.",
+        "ja": "OR の否定。両方 0 のときだけ 1。"
+      },
+      "tags": [
+        "digital",
+        "combinacional"
+      ],
+      "source": {
+        "estado": "sin verificar",
+        "motivo": "La función es una definición de lógica digital; en `libros/` está la categoría 30, pero sin extractor de PDF no se cita capítulo y página, y no se inventa una."
+      }
+    },
+    {
+      "file": "xor-2.breadwire.json",
+      "title": {
+        "es": "Puerta XOR de 2 entradas",
+        "en": "2-input XOR gate",
+        "ja": "2 入力 XOR ゲート"
+      },
+      "kind": "digital",
+      "level": "intermediate",
+      "minutes": 15,
+      "note": {
+        "es": "Da 1 cuando las entradas son distintas: la base del semisumador.",
+        "en": "Gives 1 when the inputs differ: the base of the half adder.",
+        "ja": "入力が異なるとき 1。半加算器の土台。"
+      },
+      "tags": [
+        "digital",
+        "combinacional"
+      ],
+      "source": {
+        "estado": "sin verificar",
+        "motivo": "La función es una definición de lógica digital; en `libros/` está la categoría 30, pero sin extractor de PDF no se cita capítulo y página, y no se inventa una."
+      }
+    },
+    {
+      "file": "xnor-2.breadwire.json",
+      "title": {
+        "es": "Puerta XNOR de 2 entradas",
+        "en": "2-input XNOR gate",
+        "ja": "2 入力 XNOR ゲート"
+      },
+      "kind": "digital",
+      "level": "intermediate",
+      "minutes": 15,
+      "note": {
+        "es": "Da 1 cuando las entradas son iguales: un comparador de 1 bit.",
+        "en": "Gives 1 when the inputs match: a 1-bit comparator.",
+        "ja": "入力が等しいとき 1。1 ビット比較器。"
+      },
+      "tags": [
+        "digital",
+        "combinacional"
+      ],
+      "source": {
+        "estado": "sin verificar",
+        "motivo": "La función es una definición de lógica digital; en `libros/` está la categoría 30, pero sin extractor de PDF no se cita capítulo y página, y no se inventa una."
+      }
+    },
+    {
+      "file": "sumador-completo.breadwire.json",
+      "title": {
+        "es": "Sumador completo de 1 bit",
+        "en": "1-bit full adder",
+        "ja": "1 ビット全加算器"
+      },
+      "kind": "digital",
+      "level": "intermediate",
+      "minutes": 30,
+      "note": {
+        "es": "Tres entradas (A, B y acarreo) y dos salidas: suma y acarreo.",
+        "en": "Three inputs (A, B and carry in) and two outputs: sum and carry out.",
+        "ja": "入力 3 つ（A・B・桁上げ）と出力 2 つ（和・桁上げ）。"
+      },
+      "tags": [
+        "digital",
+        "aritmetica"
+      ],
+      "source": {
+        "estado": "sin verificar",
+        "motivo": "La función es una definición de lógica digital; en `libros/` está la categoría 30, pero sin extractor de PDF no se cita capítulo y página, y no se inventa una."
+      }
+    },
+    {
+      "file": "decodificador-2-4.breadwire.json",
+      "title": {
+        "es": "Decodificador de 2 a 4",
+        "en": "2-to-4 decoder",
+        "ja": "2 → 4 デコーダ"
+      },
+      "kind": "digital",
+      "level": "intermediate",
+      "minutes": 25,
+      "note": {
+        "es": "Una salida encendida por cada combinación de las dos entradas.",
+        "en": "One output on for each combination of the two inputs.",
+        "ja": "2 入力の組み合わせごとに 1 つの出力が点く。"
+      },
+      "tags": [
+        "digital",
+        "combinacional"
+      ],
+      "source": {
+        "estado": "sin verificar",
+        "motivo": "La función es una definición de lógica digital; en `libros/` está la categoría 30, pero sin extractor de PDF no se cita capítulo y página, y no se inventa una."
+      }
+    },
+    {
+      "file": "mux-2-1.breadwire.json",
+      "title": {
+        "es": "Multiplexor de 2 a 1",
+        "en": "2-to-1 multiplexer",
+        "ja": "2 → 1 マルチプレクサ"
+      },
+      "kind": "digital",
+      "level": "intermediate",
+      "minutes": 25,
+      "note": {
+        "es": "Un selector elige cuál de las dos entradas pasa a la salida.",
+        "en": "A selector picks which of the two inputs reaches the output.",
+        "ja": "セレクタが 2 つの入力のどちらを出力に通すか選ぶ。"
+      },
+      "tags": [
+        "digital",
+        "combinacional"
+      ],
+      "source": {
+        "estado": "sin verificar",
+        "motivo": "La función es una definición de lógica digital; en `libros/` está la categoría 30, pero sin extractor de PDF no se cita capítulo y página, y no se inventa una."
+      }
     }
   ]
 }
