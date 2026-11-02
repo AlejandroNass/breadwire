@@ -1441,8 +1441,8 @@ está verificada cuando las seis columnas están en «sí»; mientras tanto,
 | `vsource_ac` | traductor | **no** | **no** | **no** | **no** | **no** | sí |
 | `isource_ac` | traductor | **no** | **no** | **no** | **no** | **no** | sí |
 | `resistor` | traductor | **no** | **no** | sí | sí | sí | sí |
-| `switch` | traductor | **no** | **no** | **no** | sí | sí | sí |
-| `led` | traductor | sí | **no** | **no** | sí | sí | sí |
+| `switch` | traductor | **no** | **no** | sí | sí | sí | sí |
+| `led` | traductor | sí | **no** | sí | sí | sí | sí |
 | `diode` | traductor | **no** | **no** | sí | sí | sí | sí |
 | `potentiometer` | traductor | **no** | **no** | **no** | sí | sí | sí |
 | `capacitor` | traductor | **no** | **no** | sí | sí | sí | sí |
@@ -1595,7 +1595,7 @@ está verificada cuando las seis columnas están en «sí»; mientras tanto,
 | `isource` | análisis | **no** | **no** | sí | **no** | **no** | sí |
 | `vac` | análisis | **no** | **no** | **no** | **no** | **no** | sí |
 | `iac` | análisis | **no** | **no** | **no** | **no** | **no** | sí |
-| `switch` | análisis | **no** | **no** | **no** | sí | sí | sí |
+| `switch` | análisis | **no** | **no** | sí | sí | sí | sí |
 | `ground` | análisis | **no** | **no** | **no** | **no** | **no** | sí |
 
 ## I-2 · Controles (del DOM real)
