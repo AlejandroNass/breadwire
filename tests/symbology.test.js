@@ -128,22 +128,48 @@ async function run() {
     const srcSim = fs.readFileSync(path.join(ROOT, 'js', 'sim', 'symbols.js'), 'utf8');
 
     const comunes = Object.keys(SIMBOLOS);
-    test('el módulo de símbolos trae los seis comunes', () => {
+    test('el módulo de símbolos trae los ocho comunes', () => {
       assert.deepEqual(comunes.sort(),
-        ['capacitor', 'diode', 'inductor', 'isource', 'resistor', 'vsource']);
+        ['capacitor', 'diode', 'inductor', 'isource', 'led', 'resistor', 'switch', 'vsource']);
     });
 
-    /* Los dos entornos tienen que **apuntar al módulo**, no a su propia copia. */
+    /* Los dos entornos tienen que **apuntar al módulo**, no a su propia copia.
+       El interruptor es el único que no se puede pedir como cadena fija: su
+       forma depende del estado, así que el simulador lo pide con
+       `simbolo('switch', { cerrado })`. */
     for (const tipo of comunes) {
       test(tipo + ': el editor toma el símbolo del módulo', () => {
         assert.ok(new RegExp('svg: SIMBOLOS\\.' + tipo + '\\b').test(srcEditor),
           'el editor no usa SIMBOLOS.' + tipo);
       });
       test(tipo + ': el simulador toma el símbolo del módulo', () => {
-        assert.ok(new RegExp('\\$\\{SIMBOLOS\\.' + tipo + '\\}').test(srcSim),
-          'el simulador no usa SIMBOLOS.' + tipo);
+        assert.ok(new RegExp('\\$\\{SIMBOLOS\\.' + tipo + '\\}').test(srcSim)
+          || new RegExp("simbolo\\(\\s*'" + tipo + "'").test(srcSim),
+          'el simulador no usa el símbolo del módulo para ' + tipo);
       });
     }
+
+    /* El estado: abierto y cerrado son dos formas del mismo símbolo, y las
+       dos salen del módulo. Un interruptor que se dibuja siempre igual deja
+       de decir si el circuito está cerrado. */
+    test('el interruptor cambia de forma con el estado, y las dos salen del módulo', () => {
+      const abierto = modulo.simbolo('switch', { cerrado: false });
+      const cerrado = modulo.simbolo('switch', { cerrado: true });
+      assert.ok(abierto && cerrado, 'simbolo() no devuelve el interruptor');
+      assert.notEqual(abierto, cerrado, 'abierto y cerrado se dibujan igual');
+      assert.equal(abierto, SIMBOLOS.switch, 'SIMBOLOS.switch no es la forma abierta');
+      assert.ok(/L6 -14/.test(abierto), 'la palanca abierta no está inclinada');
+      assert.ok(!/L6 -14/.test(cerrado), 'el cerrado sigue con la palanca inclinada');
+      assert.ok(/H8/.test(cerrado), 'el cerrado no une los dos bornes');
+    });
+
+    /* Y que la luz del LED sea la misma en los dos entornos: las dos flechas
+       viven en el módulo, no en el editor. */
+    test('el LED lleva sus dos flechas de luz en el módulo', () => {
+      const flechas = (SIMBOLOS.led.match(/<polygon/g) || []).length;
+      assert.equal(flechas, 2, 'el LED del módulo dibuja ' + flechas + ' flechas');
+      assert.ok(!/lightArrow\(2, -15/.test(srcEditor), 'el editor todavía dibuja sus propias flechas para el LED');
+    });
 
     /* Y cada uno tiene que dibujar lo que lo identifica en la norma. */
     const RASGOS = {
@@ -152,7 +178,9 @@ async function run() {
       diode: { que: 'triángulo y barra', re: /L[^"]*Z/ },
       inductor: { que: 'arcos', re: /A[\d. ]/ },
       vsource: { que: 'círculo y los signos + y −', re: /<circle[\s\S]*\+[\s\S]*−/ },
-      isource: { que: 'círculo y la flecha de la corriente', re: /<circle[\s\S]*polygon/ }
+      isource: { que: 'círculo y la flecha de la corriente', re: /<circle[\s\S]*polygon/ },
+      led: { que: 'triángulo, barra y las dos flechas de luz', re: /Z[\s\S]*<polygon[\s\S]*<polygon/ },
+      switch: { que: 'los dos bornes y la palanca', re: /circle[\s\S]*circle[\s\S]*<path/ }
     };
     for (const [tipo, regla] of Object.entries(RASGOS)) {
       test(tipo + ': dibuja ' + regla.que, () => {

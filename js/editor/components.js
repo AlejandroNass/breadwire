@@ -60,28 +60,11 @@ export function mcuSymbolSVG() {
     ${s}`;
 }
 
-/* Flecha de luz: emisión del LED e incidencia en fotodiodo y LDR.
-   Antes cada símbolo dibujaba su propia punta con dos rayitas en ángulo
-   («M5 -25H10V-20»), que a tamaño de esquema se leía como un borrón. Aquí
-   se calcula una punta triangular RELLENA a partir del eje de la flecha,
-   así las tres salen con la misma forma, el mismo grosor de asta y el
-   mismo ángulo — y el LED deja de ser el único con el triángulo hueco.
-   `x2,y2` es la PUNTA. */
-function lightArrow(x1, y1, x2, y2, size = 6.6, half = 3.2) {
-  const dx = x2 - x1, dy = y2 - y1;
-  const len = Math.hypot(dx, dy) || 1;
-  const ux = dx / len, uy = dy / len;
-  const bx = x2 - ux * size, by = y2 - uy * size;     /* base de la punta */
-  const f = n => Number(n.toFixed(1));
-  const shaft = `<path class="body" d="M${x1} ${y1}L${f(bx + ux)} ${f(by + uy)}"/>`;
-  const head = `<polygon points="${x2},${y2} ${f(bx - uy * half)},${f(by + ux * half)} `
-    + `${f(bx + uy * half)},${f(by - ux * half)}" fill="#e6edf3" stroke="none"/>`;
-  return shaft + head;
-}
-
-/* Los seis símbolos que comparte con el simulador viven en un solo
-   módulo (plan V2.03): una forma, dos escalas. */
-import { SIMBOLOS } from '../parts/symbols-ieee.js';
+/* Los ocho símbolos que comparte con el simulador viven en un solo
+   módulo (plan V2.03, V8.11): una forma, dos escalas. La flecha de luz
+   —la del LED, el LDR y el termistor— también, que si no hay tres
+   dibujos de la misma flecha. */
+import { SIMBOLOS, lightArrow } from '../parts/symbols-ieee.js';
 
 export const DEFS = {
   battery: {
@@ -162,11 +145,7 @@ export const DEFS = {
   led: {
     name: 'LED', prefix: 'D',
     pins: [{ n: 'A', x: -2, y: 0 }, { n: 'K', x: 2, y: 0 }],
-    svg: `<path class="body" d="M-40 0H-10M10 0H40"/>
-          <path class="body" d="M-10 -12V12L10 0Z" fill="#e6edf3"/>
-          <path class="body thick" d="M10 -12V12"/>
-          ${lightArrow(2, -15, 12, -25)}
-          ${lightArrow(10, -13, 20, -23)}`
+    svg: SIMBOLOS.led
   },
   resistor: {
     name: 'Resistencia', prefix: 'R',
@@ -200,10 +179,9 @@ export const DEFS = {
   switch: {
     name: 'Interruptor', prefix: 'INT',
     pins: [{ n: '1', x: -2, y: 0 }, { n: '2', x: 2, y: 0 }],
-    svg: `<path class="body" d="M-40 0H-8M8 0H40"/>
-          <circle cx="-8" cy="0" r="2.6" fill="#e6edf3" stroke="none"/>
-          <circle cx="8" cy="0" r="2.6" fill="#e6edf3" stroke="none"/>
-          <path class="body" d="M-8 -1L6 -14"/>`
+    /* Se coloca abierto, que es como está un interruptor que acaba de
+       aparecer en el plano; el estado lo pinta el Simulador. */
+    svg: SIMBOLOS.switch
   },
   /* NPN fijo (TO-92, E-B-C)
      Pines en coordenadas enteras para que el snap de toGrid() funcione.

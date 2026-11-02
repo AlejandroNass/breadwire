@@ -126,6 +126,10 @@ const PROBES = [
      placa y las 10 piezas del esquemático de Análisis—. Las fuentes van de
      una en una: quince cargas. */
   { file: 't-model-shots-piezas.cjs', timeout: 420 },
+  /* V8.12: los 34 tipos del editor con los cuatro giros, medidos en el DOM
+     —el giro es un `transform="rotate()"` que se escribe en el SVG, no una
+     función que se pueda llamar desde Node—. */
+  { file: 't-editor-rotate.cjs', timeout: 180 },
   { file: 't-perf-3d.cjs', timeout: 200 },
   { file: 't-visual.cjs' },
   /* V1.19: las dos páginas públicas (legales), en tres idiomas y dos anchos:

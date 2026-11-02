@@ -18,7 +18,7 @@ export const PIN_R = 7;
 /* Los símbolos que comparte con el editor viven en un solo módulo
    (plan V2.03). Aquí se envuelven en `scale(0.75)`: el editor dibuja de −40 a
    40 y esta vista de −30 a 30, así que hay una forma y dos escalas. */
-import { SIMBOLOS } from '../parts/symbols-ieee.js';
+import { SIMBOLOS, simbolo } from '../parts/symbols-ieee.js';
 
 export const SYM = {
   resistor: {
@@ -47,6 +47,10 @@ export const SYM = {
     body: () => `<g transform="scale(0.75)">${SIMBOLOS.diode}</g>`
   },
 
+  /* El LED y el interruptor comparten forma con el editor desde V8.11. El
+     LED añade lo que es **estado y no forma**: el halo, que se enciende con
+     el color de la pieza y la corriente que la atraviesa. El interruptor no
+     añade nada: su forma ya depende del estado, y eso lo resuelve el módulo. */
   led: {
     pins: [[-30, 0], [30, 0]],
     box: { x: -18, y: -16, w: 40, h: 32 },
@@ -54,23 +58,14 @@ export const SYM = {
       const c = LED_COLORS[comp.color] || LED_COLORS.red;
       return `
       <circle class="led-glow" cx="0" cy="0" r="24" fill="${c.rgb}" opacity="0"/>
-      <path class="lead" d="M-30 0h22M10 0h20"/>
-      <path class="body-fill" d="M-8-11 10 0-8 11z"/>
-      <path class="body-line" d="M10-11v22"/>
-      <path class="sym-mark thin" d="M2-14 8-20M-3-12 3-18M8-20h-4M8-20v4"/>`;
+      <g transform="scale(0.75)">${SIMBOLOS.led}</g>`;
     }
   },
 
   switch: {
     pins: [[-30, 0], [30, 0]],
     box: { x: -22, y: -16, w: 44, h: 26 },
-    body: (comp) => `
-      <path class="lead" d="M-30 0h12M18 0h12"/>
-      <circle class="pin-dot" cx="-18" cy="0" r="3"/>
-      <circle class="pin-dot" cx="18" cy="0" r="3"/>
-      ${comp.closed
-        ? '<path class="body-line" d="M-15 0h30"/>'
-        : '<path class="body-line" d="M-15 0 14-13"/>'}`
+    body: (comp) => `<g transform="scale(0.75)">${simbolo('switch', { cerrado: comp.closed })}</g>`
   },
 
   ground: {
