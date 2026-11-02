@@ -73,6 +73,9 @@ const leerFicha = id => {
      (un DIP-14 ocupa 7 columnas y el cuerpo 19,3 mm). */
   const TANDA = 6;
   const medidas = [];
+  /* De qué lado cae la pata 1 de cada integrado, medido en el 2D y usado
+     luego para juzgar la muesca del 3D: son dos medidas independientes. */
+  const pin1Lado = new Map();
   const problemas = [];
   let declaradas = 0;
 
@@ -80,7 +83,10 @@ const leerFicha = id => {
     const tanda = ids.slice(desde, desde + TANDA);
     const comps = tanda.map((id, k) => ({
       id: 'U' + (desde + k + 1), kind: 'chip', type: id,
-      col: 3 + (k % 3) * 14, band: Math.floor(k / 3) * 2, manual: true, state: null
+      col: 3 + (k % 3) * 14, band: Math.floor(k / 3) * 2, manual: true, state: null,
+      /* Uno de cada cinco, girado 180°: la marca de orientación tiene que
+         acompañarlo en las dos vistas. */
+      rot: (desde + k) % 5 === 4 ? 180 : 0
     }));
     await page.evaluate(d => localStorage.setItem('wireboard.digital.lab.v1', JSON.stringify(d)),
       { v: 1, comps, wires: [], counters: { U: ids.length }, seq: comps.length });
@@ -108,6 +114,22 @@ const leerFicha = id => {
         }));
         const nums = [...g.querySelectorAll('.d2-pnum')].length;
         const muesca = !!g.querySelector('.d2-notch');
+        /* Dónde ha quedado la marca de orientación. La muesca se mide sobre
+           su propio `d` y no con `getBBox`: el SVG del 2D puede estar
+           oculto —se mide igual— y un elemento oculto devuelve una caja de
+           ceros, que pasaría por buena. El `d` es `M x y a r r 0 0 s 0 2r`:
+           el arranque dice el canto y `s` hacia dónde entra el arco. */
+        const nm = g.querySelector('.d2-notch');
+        const pt = g.querySelector('.d2-dot');
+        let recorte = null, punto = null;
+        const dd = nm && (nm.getAttribute('d') || '').match(/^M\s*(-?[\d.]+)\s+(-?[\d.]+)\s+a\s*([\d.]+)\s+([\d.]+)\s+0\s+0\s+([01])\s+0\s+([\d.]+)$/);
+        if (dd) {
+          const nx = +dd[1], r = +dd[3], sentido = +dd[5];
+          recorte = sentido === 1
+            ? { x: nx, w: r }
+            : { x: nx - r, w: r };
+        }
+        if (pt) punto = { x: +pt.getAttribute('cx'), y: +pt.getAttribute('cy') };
         /* Las piezas viven en una capa trasladada (`translate(86 12)`) y los
            agujeros están en la raíz del SVG: sin sumar la traslación, cada
            pata sale 86 unidades a la izquierda de su agujero. */
@@ -126,7 +148,7 @@ const leerFicha = id => {
             y: +h.getAttribute('y') + (+h.getAttribute('height')) / 2
           });
         }
-        return { caja, patas, rabos, nums, muesca, huecos, dx, dy };
+        return { caja, patas, rabos, nums, muesca, recorte, punto, huecos, dx, dy };
       }, comp);
 
       if (!m) { problemas.push(`${id}: no se dibuja`); continue; }
@@ -139,8 +161,10 @@ const leerFicha = id => {
       const patas = m.patas.length;
       const mitad = patas / 2;
 
-      /* Paso entre patas contiguas de la misma fila. */
-      const paso = patas > 2 ? (m.patas[1].x - m.patas[0].x) / U : PITCH_MM;
+      /* Paso entre patas contiguas de la misma fila. Se toma en valor
+         absoluto: con el integrado girado 180°, la pata 1 cae al otro
+         extremo y la resta sale negativa, que no es una medida de nada. */
+      const paso = patas > 2 ? Math.abs(m.patas[1].x - m.patas[0].x) / U : PITCH_MM;
       /* La punta de cada pata, en el centro de un agujero de la placa. Se
          busca el agujero más cercano y se mide la distancia: 0,1 pasos son
          1,5 unidades de dibujo. */
@@ -185,6 +209,29 @@ const leerFicha = id => {
         return Math.sqrt(min) > TOL_PATA * PASO_UNIDADES; /* no llega al agujero */
       });
       if (rabosMalos.length) problemas.push(`${id}: ${rabosMalos.length} pata(s) cuyo rabo no va del canto al agujero`);
+
+      /* V8.05 · La marca de orientación. La muesca tiene que ser un recorte
+         DENTRO del cuerpo y en el extremo del pin 1; el punto, en su
+         esquina. Antes la muesca se dibujaba con el arco al revés y salía
+         5 unidades por fuera: un saliente que no marca nada. */
+      const pin1 = m.patas[0];
+      /* De qué lado cae la pata 1 en el dibujo: es la referencia contra la
+         que se mide la marca en las dos vistas. */
+      pin1Lado.set(comp, pin1.x < m.caja.x + m.caja.w / 2 ? 'izquierda' : 'derecha');
+      if (!m.recorte) {
+        problemas.push(`${id}: sin muesca`);
+      } else {
+        const fuera = m.recorte.x < m.caja.x - 0.5 || m.recorte.x + m.recorte.w > m.caja.x + m.caja.w + 0.5;
+        if (fuera) problemas.push(`${id}: la muesca se sale del cuerpo (${m.recorte.x.toFixed(1)} … ${(m.recorte.x + m.recorte.w).toFixed(1)} contra ${m.caja.x.toFixed(1)} … ${(m.caja.x + m.caja.w).toFixed(1)})`);
+        const centroMuesca = m.recorte.x + m.recorte.w / 2;
+        if (Math.abs(centroMuesca - pin1.x) > PASO_UNIDADES * 1.2) {
+          problemas.push(`${id}: la muesca está en ${centroMuesca.toFixed(1)} y la pata 1 en ${pin1.x.toFixed(1)}`);
+        }
+      }
+      if (!m.punto) problemas.push(`${id}: sin punto de la pata 1`);
+      else if (Math.hypot(m.punto.x - pin1.x, m.punto.y - pin1.y) > PASO_UNIDADES * 1.2) {
+        problemas.push(`${id}: el punto está lejos de la pata 1 (${Math.hypot(m.punto.x - pin1.x, m.punto.y - pin1.y).toFixed(1)} unidades)`);
+      }
       /* El cuerpo tiene que cubrir su tira de patas: si no, las patas salen
          de la nada. */
       const tira = (mitad - 1) * PITCH_MM;
@@ -205,7 +252,10 @@ const leerFicha = id => {
     const tanda = ids.slice(desde, desde + TANDA);
     const comps = tanda.map((id, k) => ({
       id: 'U' + (desde + k + 1), kind: 'chip', type: id,
-      col: 3 + (k % 3) * 14, band: Math.floor(k / 3) * 2, manual: true, state: null
+      col: 3 + (k % 3) * 14, band: Math.floor(k / 3) * 2, manual: true, state: null,
+      /* Uno de cada cinco, girado 180°: la marca de orientación tiene que
+         acompañarlo en las dos vistas. */
+      rot: (desde + k) % 5 === 4 ? 180 : 0
     }));
     await page.evaluate(d => localStorage.setItem('wireboard.digital.lab.v1', JSON.stringify(d)),
       { v: 1, comps, wires: [], counters: { U: ids.length }, seq: comps.length });
@@ -220,10 +270,23 @@ const leerFicha = id => {
       const id = tanda[k];
       const comp = 'U' + (desde + k + 1);
       const caja = await page.evaluate(c => (window.__bw3d ? window.__bw3d.chipSizeMm(c) : null), comp);
+      /* Y de qué lado está la muesca en la cara impresa del 3D: se lee el
+         color del píxel donde está pintada. */
+      const caras = await page.evaluate(c => (window.__bw3d ? window.__bw3d.chipFaceNotch(c) : null), comp);
       const ficha = leerFicha(id);
       const mech = ficha && ficha.mecanica;
       if (!mech) continue;
       if (!caja) { problemas3d.push(`${id}: no está en la escena del 3D`); continue; }
+
+      if (caras) {
+        const esperado = pin1Lado.get(comp) || (caras.girado ? 'derecha' : 'izquierda');
+        if (caras.lado !== esperado) {
+          problemas3d.push(`${id}: la muesca del 3D está a la ${caras.lado} y la pata 1 a la ${esperado} `
+            + `(muesca ${caras.muesca} · otro extremo ${caras.otro} · girado ${caras.girado})`);
+        }
+      } else {
+        problemas3d.push(`${id}: el 3D no dice dónde tiene la muesca`);
+      }
 
       medidas3d.push({ id, ...caja, mech });
       const declarada = NO_ENTRA_EN_LA_PLACA[id];

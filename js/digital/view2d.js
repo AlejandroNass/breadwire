@@ -116,6 +116,37 @@ export function chipBody2d(def) {
   return { w: caja.w, h: caja.d, pkg: caja.pkg };
 }
 
+/* La marca de orientación del integrado: la muesca y el punto del pin 1.
+   Se calcula aquí y no dentro de `drawChip` para poder medirla sin pintar
+   (`tests/model-2d.test.js`), y para que el 2D y el 3D digan lo mismo.
+   `flip` es el integrado girado 180°: entonces el pin 1 pasa al otro
+   extremo y a la otra fila, y la marca lo acompaña. */
+export function chipMark2d(caja, flip) {
+  const { x, y, w, h } = caja;
+  const medio = y + h / 2;
+  const r = Math.min(7, h * 0.19);
+  /* La muesca es un recorte en el canto del pin 1, no un bulto pegado por
+     fuera: el arco entra hacia dentro del cuerpo. Antes se dibujaba con el
+     sentido contrario y salía 5 unidades por fuera del plástico, que es un
+     saliente y no una muesca. */
+  const nx = flip ? x + w : x;
+  const sentido = flip ? 0 : 1;      /* hacia dentro, en los dos extremos */
+  const d = `M${nx} ${medio - r} a${r} ${r} 0 0 ${sentido} 0 ${r * 2}`;
+  /* Lo que ocupa la muesca, **deducido del sentido del arco** y no puesto a
+     mano: con `sentido` 1 el arco entra hacia la derecha y con 0 hacia la
+     izquierda. Así, si alguien cambia el sentido, esto lo delata en vez de
+     seguir diciendo que está dentro. */
+  const dentro = sentido === 1 ? { x0: nx, x1: nx + r } : { x0: nx - r, x1: nx };
+  /* El punto, en la esquina del pin 1: es la otra mitad de la marca que
+     dice la ficha (`muesca-y-punto`), y en el 3D ya estaba. */
+  const punto = {
+    x: flip ? x + w - 6 : x + 6,
+    y: flip ? y + h - 6 : y + 6,
+    r: 2.2
+  };
+  return { d, dentro, punto, medio, r };
+}
+
 /* `pinNet` dice de qué red es cada pata y `highlight`, cuál está
    señalada. Con eso cada pata enseña su nivel: un punto encendido si
    está a 1, apagado si está a 0, y un anillo en las de la red elegida.
@@ -202,11 +233,11 @@ function drawChip(chip, values, netColors, selected, pinNet, highlight, netState
       `text-anchor="middle">${pi.n}</text>`;
   }
 
-  /* Muesca del lado del pin 1. Girar el integrado 180° la lleva al otro
-     extremo; es lo único que cambia, porque las patas no se mueven de
-     su agujero. */
-  const notchX = flip ? x + w - 2 : x + 2;
-  const notch = `<path class="d2-notch" d="M${notchX} ${y + h / 2 - 7} a7 7 0 0 ${flip ? 1 : 0} 0 14"/>`;
+  /* Muesca del lado del pin 1 y punto en su esquina: la marca de
+     orientación, que gira con el integrado. */
+  const marca = chipMark2d({ x, y, w, h }, flip);
+  const notch = `<path class="d2-notch" d="${marca.d}"/>`;
+  const dot = `<circle class="d2-dot" cx="${marca.punto.x}" cy="${marca.punto.y}" r="${marca.punto.r}"/>`;
 
   const label = `<text class="d2-chipname" x="${x + w / 2}" y="${y + h / 2 - 4}" text-anchor="middle">${def.name}</text>`;
   const ref = `<text class="d2-chipref" x="${x + w / 2}" y="${y + h / 2 + 11}" text-anchor="middle">${chip.id}</text>`;
@@ -214,6 +245,7 @@ function drawChip(chip, values, netColors, selected, pinNet, highlight, netState
   return `<g class="d2-chip${selected ? ' sel' : ''}${chip.extra ? ' extra' : ''}" data-chip="${chip.id}">
     <rect class="d2-body" x="${x}" y="${y}" width="${w}" height="${h}" rx="4"/>
     ${notch}
+    ${dot}
     ${legs}
     ${levels}
     ${nums}

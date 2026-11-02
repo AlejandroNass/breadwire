@@ -3429,6 +3429,38 @@ export function createView3d(canvas, opts = {}) {
         alto: (b.max.y - b.min.y) * k
       };
     },
+    /* Dónde está la muesca en la cara impresa del integrado. No es una
+       malla —está pintada en la textura—, así que no se puede medir con un
+       `Box3`: se lee el color del píxel donde tendría que estar la muesca y
+       el del mismo punto del otro extremo. La muesca es más oscura que el
+       plástico, así que la comparación dice de qué lado está.
+       Ojo con el giro: la textura siempre se pinta con la muesca a la
+       izquierda, y es el plano el que gira media vuelta, así que de cara al
+       montaje la muesca aparece al otro lado. `lado` es ya el lado que se ve
+       en la escena, no el de la textura. */
+    chipFaceNotch(id) {
+      const chip = lastBoard && lastBoard.chips.find(c => c.id === id);
+      if (!chip) return null;
+      const def = chip.def || chipDef(chip.chip);
+      const caja = chipBody3d(def);
+      const cv = chipFaceCanvas(def, id, caja.w, caja.d);
+      const ctx = cv.getContext('2d');
+      const px = cv.width / caja.w;              /* píxeles por unidad */
+      const r = caja.d * 0.2;                    /* el radio de la muesca */
+      const punto = (xu, yu) => {
+        const d = ctx.getImageData(Math.round(xu * px), Math.round(yu * px), 1, 1).data;
+        return d[0];                             /* el gris del plástico */
+      };
+      const girado = (chip.rot || 0) === 180;
+      const oscuraIzquierda = punto(0.5 + r * 0.55, caja.d / 2)
+        < punto(caja.w - 0.5 - r * 0.55, caja.d / 2);
+      return {
+        muesca: punto(0.5 + r * 0.55, caja.d / 2),
+        otro: punto(caja.w - 0.5 - r * 0.55, caja.d / 2),
+        girado,
+        lado: (oscuraIzquierda !== girado) ? 'izquierda' : 'derecha'
+      };
+    },
     /* Proyección del punto medio de un cable a píxeles de página, y su
        red. Para que una sonda pueda poner el ratón encima de un cable
        concreto sin adivinar píxeles. */

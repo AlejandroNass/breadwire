@@ -33,7 +33,7 @@ function test(name, fn) {
 }
 
 async function run() {
-  const { chipBody2d } = await at('js/digital/view2d.js');
+  const { chipBody2d, chipMark2d } = await at('js/digital/view2d.js');
   const { BOARD } = await at('js/digital/board.js');
   const { PITCH_MM, packageOf, NO_ENTRA_EN_LA_PLACA } = await at('js/parts/packages.js');
   const { LAB_CHIPS } = await at('js/digital/lab/catalog.js');
@@ -108,6 +108,54 @@ async function run() {
 
   test('las excepciones declaradas son las que son', () => {
     assert.deepEqual(Object.keys(NO_ENTRA_EN_LA_PLACA), ['74181']);
+  });
+
+  /* ---------- V8.05 · la marca de orientación ---------- */
+  /* El pin 1 tiene que poder encontrarse mirando el dibujo. La ficha de cada
+     integrado dice `muesca-y-punto` y `lado: pata-1`; aquí se comprueba que
+     la marca que se pinta es esa: un recorte en el canto del pin 1 —no un
+     bulto pegado por fuera— y el punto en su esquina. */
+
+  const cajaPrueba = { x: 100, y: 200, w: 114, h: 37.5 };
+
+  test('la muesca es un recorte dentro del cuerpo, no un saliente fuera', () => {
+    for (const flip of [false, true]) {
+      const m = chipMark2d(cajaPrueba, flip);
+      assert.ok(m.dentro.x0 >= cajaPrueba.x - 1e-9 && m.dentro.x1 <= cajaPrueba.x + cajaPrueba.w + 1e-9,
+        `${flip ? 'girado' : 'normal'}: la muesca se sale del cuerpo (${m.dentro.x0} … ${m.dentro.x1})`);
+    }
+  });
+
+  test('la muesca está en el extremo del pin 1, y al girar se va al otro', () => {
+    const normal = chipMark2d(cajaPrueba, false);
+    const girado = chipMark2d(cajaPrueba, true);
+    assert.ok(Math.abs(normal.dentro.x0 - cajaPrueba.x) < 1e-9, 'sin girar, la muesca toca el canto izquierdo');
+    assert.ok(Math.abs(girado.dentro.x1 - (cajaPrueba.x + cajaPrueba.w)) < 1e-9, 'girado, toca el canto derecho');
+  });
+
+  test('el punto cae en la esquina del pin 1, que cambia con el giro', () => {
+    /* Sin girar, el pin 1 está arriba a la izquierda; girado, abajo a la
+       derecha. Si el punto se quedara quieto, señalaría una pata que no es. */
+    const normal = chipMark2d(cajaPrueba, false);
+    const girado = chipMark2d(cajaPrueba, true);
+    assert.ok(normal.punto.x < cajaPrueba.x + cajaPrueba.w / 2, 'sin girar, el punto va a la izquierda');
+    assert.ok(normal.punto.y < cajaPrueba.y + cajaPrueba.h / 2, 'sin girar, el punto va arriba');
+    assert.ok(girado.punto.x > cajaPrueba.x + cajaPrueba.w / 2, 'girado, el punto va a la derecha');
+    assert.ok(girado.punto.y > cajaPrueba.y + cajaPrueba.h / 2, 'girado, el punto va abajo');
+  });
+
+  test('la marca que se pinta es la que dice la ficha de cada integrado', () => {
+    /* 124 fichas dicen `muesca-y-punto` con el lado en la pata 1. Ninguna
+       puede decir otra cosa sin que el dibujo deje de ser el suyo. */
+    const otras = [];
+    for (const id of Object.keys(LAB_CHIPS).sort()) {
+      const m = leer(id).mecanica;
+      if (!m || !m.polaridad) continue;
+      if (m.polaridad.tipo === 'muesca-y-punto' && m.polaridad.lado !== 'pata-1') {
+        otras.push(`${id}: ${m.polaridad.tipo} en ${m.polaridad.lado}`);
+      }
+    }
+    assert.deepEqual(otras, []);
   });
 
   console.log(`        ${n} integrado(s) medidos · ${excepciones} declarado(s) fuera de la placa · ` +
