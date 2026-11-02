@@ -23,7 +23,13 @@
       "source": {
         "estado": "sin verificar",
         "motivo": "La función es la definición de una puerta AND. En `libros/` está la categoría 30 (lógica), pero en este equipo no hay extractor de PDF para citar capítulo y página, y no se inventa una cita."
-      }
+      },
+      "learn": {
+        "es": "Que una AND sólo da 1 con las dos entradas altas.",
+        "en": "That an AND gives 1 only when both inputs are high.",
+        "ja": "AND は両方の入力が 1 のときだけ 1 になる。"
+      },
+      "key": "7408"
     },
     {
       "file": "semisumador.breadwire.json",
@@ -47,7 +53,13 @@
       "source": {
         "estado": "sin verificar",
         "motivo": "Suma y acarreo son la definición de semisumador (XOR y AND). El libro de lógica está en `libros/`, pero sin extractor de PDF no se puede citar página; se deja escrito en vez de inventarlo."
-      }
+      },
+      "learn": {
+        "es": "Que sumar dos bits es un XOR para la suma y un AND para el acarreo.",
+        "en": "That adding two bits is an XOR for the sum and an AND for the carry.",
+        "ja": "2 ビットの加算は、和が XOR、桁上げが AND。"
+      },
+      "key": "7486"
     },
     {
       "file": "mayoria-3.breadwire.json",
@@ -71,7 +83,13 @@
       "source": {
         "estado": "sin verificar",
         "motivo": "La mayoría de tres es una definición de lógica combinacional. No hay hoja del fabricante en `docs/FUENTES.md` para las piezas que la montan y no se cita un libro sin poder abrirlo."
-      }
+      },
+      "learn": {
+        "es": "Que una decisión por mayoría se escribe como suma de productos.",
+        "en": "That a majority decision is written as a sum of products.",
+        "ja": "多数決は積和形で書ける。"
+      },
+      "key": "7408"
     },
     {
       "file": "bcd-7seg.breadwire.json",
@@ -95,7 +113,13 @@
       "source": {
         "estado": "sin verificar",
         "motivo": "El decodificador BCD a 7 segmentos (7447/7448) todavía no tiene fila en `docs/FUENTES.md`, así que no hay hoja del fabricante que citar y no se inventa una."
-      }
+      },
+      "learn": {
+        "es": "Que un número se convierte en siete segmentos con una tabla de verdad.",
+        "en": "That a number becomes seven segments through a truth table.",
+        "ja": "数は真理値表で 7 セグメントになる。"
+      },
+      "key": "7447"
     },
     {
       "file": "or-2.breadwire.json",
@@ -119,7 +143,13 @@
       "source": {
         "estado": "sin verificar",
         "motivo": "La función es una definición de lógica digital; en `libros/` está la categoría 30, pero sin extractor de PDF no se cita capítulo y página, y no se inventa una."
-      }
+      },
+      "learn": {
+        "es": "Que basta una entrada alta para que la salida esté alta.",
+        "en": "That one high input is enough for the output to be high.",
+        "ja": "入力が 1 つでも 1 なら出力は 1。"
+      },
+      "key": "7432"
     },
     {
       "file": "nand-2.breadwire.json",
@@ -143,7 +173,13 @@
       "source": {
         "estado": "sin verificar",
         "motivo": "La función es una definición de lógica digital; en `libros/` está la categoría 30, pero sin extractor de PDF no se cita capítulo y página, y no se inventa una."
-      }
+      },
+      "learn": {
+        "es": "Que la NAND sola ya sabe construir cualquier función lógica.",
+        "en": "That NAND alone can build any logic function.",
+        "ja": "NAND だけでどんな論理関数も作れる。"
+      },
+      "key": "7400"
     },
     {
       "file": "nor-2.breadwire.json",
@@ -167,7 +203,13 @@
       "source": {
         "estado": "sin verificar",
         "motivo": "La función es una definición de lógica digital; en `libros/` está la categoría 30, pero sin extractor de PDF no se cita capítulo y página, y no se inventa una."
-      }
+      },
+      "learn": {
+        "es": "Que la NOR es la OR al revés y también es universal.",
+        "en": "That NOR is OR inverted and also universal.",
+        "ja": "NOR は OR の否定で、こちらも万能。"
+      },
+      "key": "7402"
     },
     {
       "file": "xor-2.breadwire.json",
@@ -191,7 +233,13 @@
       "source": {
         "estado": "sin verificar",
         "motivo": "La función es una definición de lógica digital; en `libros/` está la categoría 30, pero sin extractor de PDF no se cita capítulo y página, y no se inventa una."
-      }
+      },
+      "learn": {
+        "es": "Que la XOR detecta cuándo las dos entradas no coinciden.",
+        "en": "That XOR detects when the two inputs differ.",
+        "ja": "XOR は 2 つの入力が異なるときを検出する。"
+      },
+      "key": "7486"
     },
     {
       "file": "xnor-2.breadwire.json",
@@ -215,7 +263,13 @@
       "source": {
         "estado": "sin verificar",
         "motivo": "La función es una definición de lógica digital; en `libros/` está la categoría 30, pero sin extractor de PDF no se cita capítulo y página, y no se inventa una."
-      }
+      },
+      "learn": {
+        "es": "Que la XNOR compara: da 1 cuando las entradas son iguales.",
+        "en": "That XNOR compares: it gives 1 when the inputs match.",
+        "ja": "XNOR は比較。入力が等しいとき 1。"
+      },
+      "key": "7486"
     },
     {
       "file": "sumador-completo.breadwire.json",
@@ -239,7 +293,13 @@
       "source": {
         "estado": "sin verificar",
         "motivo": "La función es una definición de lógica digital; en `libros/` está la categoría 30, pero sin extractor de PDF no se cita capítulo y página, y no se inventa una."
-      }
+      },
+      "learn": {
+        "es": "Que sumar con acarreo encadena sumadores de un bit.",
+        "en": "That adding with carry chains one-bit adders together.",
+        "ja": "桁上げつき加算は 1 ビット加算器をつなぐ。"
+      },
+      "key": "7483A"
     },
     {
       "file": "decodificador-2-4.breadwire.json",
@@ -263,7 +323,13 @@
       "source": {
         "estado": "sin verificar",
         "motivo": "La función es una definición de lógica digital; en `libros/` está la categoría 30, pero sin extractor de PDF no se cita capítulo y página, y no se inventa una."
-      }
+      },
+      "learn": {
+        "es": "Que dos bits eligen una de cuatro salidas.",
+        "en": "That two bits select one of four outputs.",
+        "ja": "2 ビットで 4 つの出力から 1 つを選ぶ。"
+      },
+      "key": "74139"
     },
     {
       "file": "mux-2-1.breadwire.json",
@@ -287,7 +353,13 @@
       "source": {
         "estado": "sin verificar",
         "motivo": "La función es una definición de lógica digital; en `libros/` está la categoría 30, pero sin extractor de PDF no se cita capítulo y página, y no se inventa una."
-      }
+      },
+      "learn": {
+        "es": "Que un selector deja pasar una de dos señales.",
+        "en": "That a selector lets one of two signals through.",
+        "ja": "セレクタは 2 つの信号の一方を通す。"
+      },
+      "key": "74157"
     }
   ]
 }

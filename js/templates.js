@@ -89,6 +89,10 @@ function card(it, i) {
     '</div>' +
     '<h3 class="tpl-title">' + say(it.title) + '</h3>' +
     '<p class="tpl-note">' + say(it.note) + '</p>' +
+    /* La ficha (V6.03): qué se aprende y qué pieza manda en el montaje.
+       Las dos son contenido del índice, en tres idiomas, como el título. */
+    (it.learn ? '<p class="tpl-learn">' + say(it.learn) + '</p>' : '') +
+    (it.key ? '<p class="tpl-key"><span>' + t('Pieza clave') + '</span> ' + t(it.key) + '</p>' : '') +
     '<button class="tpl-open" type="button" data-open="' + i + '">' +
       t('Abrir') + '</button>' +
   '</article>';

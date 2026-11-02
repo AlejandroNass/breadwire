@@ -105,6 +105,35 @@ async function run() {
     }
   });
 
+  /* V6.03 · la ficha. Una tarjeta que sólo dice el título y el nivel no
+     explica qué se aprende ni qué pieza manda en el montaje. Se exige en las
+     DOS listas (los proyectos de `index.json` y los ejemplos de entorno de
+     `entornos.json`), y la pieza clave se comprueba contra los catálogos: un
+     `74xx` tiene que existir en el laboratorio digital, y un nombre de pieza
+     tiene que ser el que usa la paleta. */
+  test('cada plantilla tiene ficha: qué se aprende y qué pieza es la clave', () => {
+    const entornos = read('entornos.json');
+    const lab = fs.readFileSync(path.join(ROOT, 'js', 'digital', 'lab', 'catalog.js'), 'utf8');
+    const paletas = ['js/sim/model.js', 'js/circuitos/app.js', 'js/digital/app.js']
+      .map(f => fs.readFileSync(path.join(ROOT, f), 'utf8')).join('\n');
+    const todas = [...index.items, ...entornos.items];
+    assert.ok(todas.length >= 40, 'fichas: ' + todas.length);
+    for (const it of todas) {
+      const nombre = it.file || it.href;
+      assert.ok(it.learn && typeof it.learn === 'object', 'sin `learn` en ' + nombre);
+      for (const lang of ['es', 'en', 'ja']) {
+        assert.ok(typeof it.learn[lang] === 'string' && it.learn[lang].trim().length >= 8,
+          'la ficha de ' + nombre + ' no dice qué se aprende en ' + lang);
+      }
+      assert.ok(typeof it.key === 'string' && it.key.trim(), 'sin pieza clave en ' + nombre);
+      if (/^74/.test(it.key)) {
+        assert.ok(lab.includes("'" + it.key + "'"), 'la pieza ' + it.key + ' de ' + nombre + ' no está en el catálogo');
+      } else {
+        assert.ok(paletas.includes(it.key), 'la pieza «' + it.key + '» de ' + nombre + ' no la nombra ninguna paleta');
+      }
+    }
+  });
+
   /* ---------- que cada tabla haga lo que promete ---------- */
   test('and-2: la salida es A AND B', () => {
     const t = read('and-2.breadwire.json').digital.table;

@@ -16,7 +16,13 @@
         "es": "El primer circuito: pila, resistencia y LED, montado en la protoboard 3D con su guía.",
         "en": "The first circuit: battery, resistor and LED, assembled on the 3D breadboard with its guide.",
         "ja": "最初の回路。電池・抵抗・LEDを3Dブレッドボードにガイドつきで組み立てます。"
-      }
+      },
+      "learn": {
+        "es": "Que un LED necesita una resistencia que limite la corriente.",
+        "en": "That an LED needs a resistor to limit the current.",
+        "ja": "LED には電流を制限する抵抗が必要。"
+      },
+      "key": "Resistencia"
     },
     {
       "env": "traductor",
@@ -32,7 +38,13 @@
         "es": "Dos resistencias en serie y la tensión del medio, cableadas en la protoboard 2D.",
         "en": "Two resistors in series and the voltage between them, wired on the 2D breadboard.",
         "ja": "直列の抵抗2本と中点の電圧を2Dブレッドボードで配線します。"
-      }
+      },
+      "learn": {
+        "es": "Que dos resistencias reparten la tensión en proporción a su valor.",
+        "en": "That two resistors split the voltage in proportion to their value.",
+        "ja": "2 つの抵抗は値の比で電圧を分ける。"
+      },
+      "key": "Resistencia"
     },
     {
       "env": "simulador",
@@ -48,7 +60,13 @@
         "es": "Mide la corriente y la tensión del LED y mira cómo corre la corriente por los cables.",
         "en": "Measure the LED's current and voltage and watch the current run through the wires.",
         "ja": "LEDの電流と電圧を測り、配線を流れる電流を見ます。"
-      }
+      },
+      "learn": {
+        "es": "Que la corriente de un LED sale de (V − Vf) / R.",
+        "en": "That an LED current comes from (V − Vf) / R.",
+        "ja": "LED の電流は (V − Vf) / R。"
+      },
+      "key": "LED"
     },
     {
       "env": "simulador",
@@ -64,7 +82,13 @@
         "es": "Dos resistencias iguales y la mitad de la tensión en el punto medio.",
         "en": "Two equal resistors and half the voltage at the midpoint.",
         "ja": "同じ抵抗2本で、中点の電圧が半分になります。"
-      }
+      },
+      "learn": {
+        "es": "Que un divisor se mide sin cargarlo: el polímetro tiene impedancia.",
+        "en": "That a divider is measured without loading it: the meter has impedance.",
+        "ja": "分圧を測るときは計器の内部抵抗を考える。"
+      },
+      "key": "Polímetro"
     },
     {
       "env": "simulador",
@@ -80,7 +104,13 @@
         "es": "Cada LED con su resistencia: la corriente se reparte entre las dos ramas.",
         "en": "Each LED with its resistor: the current splits between the two branches.",
         "ja": "それぞれ抵抗つきのLED。電流が2つの枝に分かれます。"
-      }
+      },
+      "learn": {
+        "es": "Que dos LED en paralelo se reparten la corriente.",
+        "en": "That two LEDs in parallel share the current.",
+        "ja": "並列の 2 つの LED は電流を分け合う。"
+      },
+      "key": "LED"
     },
     {
       "env": "simulador",
@@ -96,7 +126,13 @@
         "es": "La caída de unos 0,7 V del diodo y la corriente que deja pasar.",
         "en": "The diode's roughly 0.7 V drop and the current it lets through.",
         "ja": "ダイオードの約0.7 Vの電圧降下と流れる電流。"
-      }
+      },
+      "learn": {
+        "es": "Que un diodo conduce en un sentido y no en el otro.",
+        "en": "That a diode conducts one way and not the other.",
+        "ja": "ダイオードは一方向にしか導通しない。"
+      },
+      "key": "Diodo"
     },
     {
       "env": "simulador",
@@ -112,7 +148,13 @@
         "es": "Cómo se reparten la tensión y la corriente; compruébalo con el polímetro.",
         "en": "How voltage and current split up; check it with the multimeter.",
         "ja": "電圧と電流の分かれ方をマルチメーターで確かめます。"
-      }
+      },
+      "learn": {
+        "es": "Que serie y paralelo cambian la resistencia que ve la fuente.",
+        "en": "That series and parallel change the resistance the source sees.",
+        "ja": "直列と並列で電源から見た抵抗が変わる。"
+      },
+      "key": "Resistencia"
     },
     {
       "env": "simulador",
@@ -128,7 +170,13 @@
         "es": "La curva de carga RC en el osciloscopio y la constante de tiempo.",
         "en": "The RC charging curve on the oscilloscope and the time constant.",
         "ja": "オシロスコープで見るRC充電カーブと時定数。"
-      }
+      },
+      "learn": {
+        "es": "Que un condensador no se carga de golpe: hay constante de tiempo.",
+        "en": "That a capacitor does not charge at once: there is a time constant.",
+        "ja": "コンデンサは一気に充電されない。時定数がある。"
+      },
+      "key": "Condensador"
     },
     {
       "env": "simulador",
@@ -144,7 +192,13 @@
         "es": "La señal del generador antes y después del filtro, en los dos canales del osciloscopio.",
         "en": "The generator signal before and after the filter, on both oscilloscope channels.",
         "ja": "フィルタ前後の信号をオシロスコープの2チャンネルで比べます。"
-      }
+      },
+      "learn": {
+        "es": "Que un RC deja pasar lo lento y frena lo rápido.",
+        "en": "That an RC lets slow changes through and slows fast ones.",
+        "ja": "RC はゆっくりした変化を通し、速い変化を抑える。"
+      },
+      "key": "Condensador"
     },
     {
       "env": "simulador",
@@ -160,7 +214,13 @@
         "es": "Del generador de funciones a la señal rectificada, con los dos canales del osciloscopio.",
         "en": "From the function generator to the rectified signal, on both oscilloscope channels.",
         "ja": "ファンクションジェネレーターから整流後の信号まで、オシロスコープの2チャンネルで。"
-      }
+      },
+      "learn": {
+        "es": "Que un diodo convierte alterna en continua a media onda.",
+        "en": "That a diode turns AC into half-wave DC.",
+        "ja": "ダイオードは交流を半波整流して直流にする。"
+      },
+      "key": "Diodo"
     },
     {
       "env": "circuitos",
@@ -176,7 +236,13 @@
         "es": "Corrientes de malla y tensiones de nodo en continua, con el balance de potencias.",
         "en": "Mesh currents and node voltages in DC, with the power balance.",
         "ja": "直流での網目電流と節点電圧、電力の収支つき。"
-      }
+      },
+      "learn": {
+        "es": "Que dos mallas se resuelven con dos ecuaciones.",
+        "en": "That two meshes are solved with two equations.",
+        "ja": "2 つの網目は 2 つの式で解ける。"
+      },
+      "key": "Fuente de tensión"
     },
     {
       "env": "circuitos",
@@ -192,7 +258,13 @@
         "es": "Vth y Rth vistos desde la carga, y la resistencia de máxima potencia.",
         "en": "Vth and Rth seen from the load, and the resistance for maximum power.",
         "ja": "負荷から見たVthとRth、最大電力となる抵抗。"
-      }
+      },
+      "learn": {
+        "es": "Que cualquier red de dos terminales es una fuente y una resistencia.",
+        "en": "That any two-terminal network is a source and a resistor.",
+        "ja": "2 端子の回路は電源と抵抗ひとつに等価。"
+      },
+      "key": "Resistencia"
     },
     {
       "env": "circuitos",
@@ -208,7 +280,13 @@
         "es": "Tensiones de nodo, corrientes y potencias de cada pieza, con el balance.",
         "en": "Node voltages, currents and the power of each part, with the balance.",
         "ja": "節点電圧、各部品の電流と電力、収支つき。"
-      }
+      },
+      "learn": {
+        "es": "Que un divisor en continua es la misma cuenta que en alterna.",
+        "en": "That a DC divider is the same calculation as in AC.",
+        "ja": "直流の分圧も交流と同じ計算。"
+      },
+      "key": "Resistencia"
     },
     {
       "env": "circuitos",
@@ -224,7 +302,13 @@
         "es": "Una fuente de corriente y dos resistencias en paralelo: cómo se reparte.",
         "en": "A current source and two parallel resistors: how the current splits.",
         "ja": "電流源と並列抵抗2本で、電流の分かれ方を見ます。"
-      }
+      },
+      "learn": {
+        "es": "Que la corriente se reparte al revés que la resistencia.",
+        "en": "That current splits in inverse proportion to resistance.",
+        "ja": "電流は抵抗に反比例して分かれる。"
+      },
+      "key": "Fuente de corriente"
     },
     {
       "env": "circuitos",
@@ -240,7 +324,13 @@
         "es": "Impedancia, desfase entre tensión y corriente y triángulo de potencias a 60 Hz.",
         "en": "Impedance, voltage–current phase shift and power triangle at 60 Hz.",
         "ja": "60 Hzでのインピーダンス、電圧と電流の位相差、電力三角形。"
-      }
+      },
+      "learn": {
+        "es": "Que en alterna la impedancia tiene módulo y fase.",
+        "en": "That in AC the impedance has magnitude and phase.",
+        "ja": "交流ではインピーダンスに大きさと位相がある。"
+      },
+      "key": "Bobina"
     },
     {
       "env": "circuitos",
@@ -256,7 +346,13 @@
         "es": "La salida vale 0,707 de la entrada y va 45° atrasada; con el diagrama de Bode.",
         "en": "The output is 0.707 of the input and lags 45°; with the Bode plot.",
         "ja": "出力は入力の0.707倍で45°遅れます。ボード線図つき。"
-      }
+      },
+      "learn": {
+        "es": "Que en el corte la salida vale 0,707 y va 45° atrasada.",
+        "en": "That at the cutoff the output is 0.707 and lags 45°.",
+        "ja": "遮断周波数では出力は 0.707 倍で 45° 遅れる。"
+      },
+      "key": "Condensador"
     },
     {
       "env": "circuitos",
@@ -272,7 +368,13 @@
         "es": "Un motor de fp 0,8 y el condensador que lo acerca a 1.",
         "en": "A 0.8 pf motor and the capacitor that brings it close to 1.",
         "ja": "力率0.8のモーターと、それを1に近づけるコンデンサ。"
-      }
+      },
+      "learn": {
+        "es": "Que un condensador en paralelo sube el factor de potencia.",
+        "en": "That a parallel capacitor raises the power factor.",
+        "ja": "並列コンデンサで力率が上がる。"
+      },
+      "key": "Condensador"
     },
     {
       "env": "circuitos",
@@ -288,7 +390,13 @@
         "es": "Análisis nodal con fasores cuando las fuentes no están en fase.",
         "en": "Nodal analysis with phasors when the sources are out of phase.",
         "ja": "電源の位相がずれているときのフェーザによる節点解析。"
-      }
+      },
+      "learn": {
+        "es": "Que dos fuentes desfasadas se suman como fasores.",
+        "en": "That two out-of-phase sources add as phasors.",
+        "ja": "位相のずれた 2 電源はフェーザで足す。"
+      },
+      "key": "Fuente de tensión alterna"
     },
     {
       "env": "digital",
@@ -308,7 +416,13 @@
       "source": {
         "estado": "sin verificar",
         "motivo": "El sketch es propio de breadwire (no copiado de los ejemplos de Arduino); la placa y sus patas están en docs/FUENTES.md, pero el circuito de cada sketch no se cita de un libro y no se inventa una cita."
-      }
+      },
+      "learn": {
+        "es": "Que un pin se pone alto y bajo con delay.",
+        "en": "That a pin goes high and low with delay.",
+        "ja": "ピンは delay で HIGH と LOW を繰り返す。"
+      },
+      "key": "Arduino Uno"
     },
     {
       "env": "digital",
@@ -328,7 +442,13 @@
       "source": {
         "estado": "sin verificar",
         "motivo": "El sketch es propio de breadwire (no copiado de los ejemplos de Arduino); la placa y sus patas están en docs/FUENTES.md, pero el circuito de cada sketch no se cita de un libro y no se inventa una cita."
-      }
+      },
+      "learn": {
+        "es": "Que una entrada se lee con pull-up y hay que esperar al flanco.",
+        "en": "That an input is read with a pull-up and you must wait for the edge.",
+        "ja": "入力はプルアップで読み、エッジを待つ。"
+      },
+      "key": "Arduino Uno"
     },
     {
       "env": "digital",
@@ -348,7 +468,13 @@
       "source": {
         "estado": "sin verificar",
         "motivo": "El sketch es propio de breadwire (no copiado de los ejemplos de Arduino); la placa y sus patas están en docs/FUENTES.md, pero el circuito de cada sketch no se cita de un libro y no se inventa una cita."
-      }
+      },
+      "learn": {
+        "es": "Que una máquina de estados con tiempos ordena tres salidas.",
+        "en": "That a timed state machine orders three outputs.",
+        "ja": "時間つき状態機械が 3 つの出力を順に動かす。"
+      },
+      "key": "Arduino Uno"
     },
     {
       "env": "digital",
@@ -368,7 +494,13 @@
       "source": {
         "estado": "sin verificar",
         "motivo": "El sketch es propio de breadwire (no copiado de los ejemplos de Arduino); la placa y sus patas están en docs/FUENTES.md, pero el circuito de cada sketch no se cita de un libro y no se inventa una cita."
-      }
+      },
+      "learn": {
+        "es": "Que un contador es una variable que se enseña en binario.",
+        "en": "That a counter is a variable shown in binary.",
+        "ja": "カウンタは 2 進で表示する変数。"
+      },
+      "key": "Arduino Uno"
     },
     {
       "env": "circuitos",
@@ -388,7 +520,13 @@
       "source": {
         "estado": "sin verificar",
         "motivo": "El montaje es propio y la cuenta está hecha a mano (220 V de fase, 100 Ω por fase; M = k·√(L1·L2) y L = L1+L2+2M); no se copia un enunciado de libro ni se inventa una cita."
-      }
+      },
+      "learn": {
+        "es": "Que en estrella equilibrada la línea vale √3 veces la fase.",
+        "en": "That in a balanced star the line is √3 times the phase.",
+        "ja": "平衡スターでは線間は相の √3 倍。"
+      },
+      "key": "Fuente trifásica"
     },
     {
       "env": "circuitos",
@@ -408,7 +546,13 @@
       "source": {
         "estado": "sin verificar",
         "motivo": "El montaje es propio y la cuenta está hecha a mano (220 V de fase, 100 Ω por fase; M = k·√(L1·L2) y L = L1+L2+2M); no se copia un enunciado de libro ni se inventa una cita."
-      }
+      },
+      "learn": {
+        "es": "Que dos bobinas acopladas suman 2M a la inductancia.",
+        "en": "That two coupled coils add 2M to the inductance.",
+        "ja": "結合した 2 つのコイルはインダクタンスに 2M を加える。"
+      },
+      "key": "Bobina"
     },
     {
       "env": "circuitos",
@@ -428,7 +572,13 @@
       "source": {
         "estado": "sin verificar",
         "motivo": "El montaje es propio y la cuenta está hecha a mano (escalera 4,8 V; superposición 5 V; máxima 18 mW; puente en 0 V); no se copia un enunciado ni se inventa una cita."
-      }
+      },
+      "learn": {
+        "es": "Que una escalera de resistencias se resuelve de atrás hacia delante.",
+        "en": "That a resistor ladder is solved from the far end backwards.",
+        "ja": "はしご回路は奥から順に解く。"
+      },
+      "key": "Resistencia"
     },
     {
       "env": "circuitos",
@@ -448,7 +598,13 @@
       "source": {
         "estado": "sin verificar",
         "motivo": "El montaje es propio y la cuenta está hecha a mano (escalera 4,8 V; superposición 5 V; máxima 18 mW; puente en 0 V); no se copia un enunciado ni se inventa una cita."
-      }
+      },
+      "learn": {
+        "es": "Que con dos fuentes se puede resolver una cada vez y sumar.",
+        "en": "That with two sources you can solve one at a time and add.",
+        "ja": "2 電源は 1 つずつ解いて足せる。"
+      },
+      "key": "Fuente de tensión"
     },
     {
       "env": "circuitos",
@@ -468,7 +624,13 @@
       "source": {
         "estado": "sin verificar",
         "motivo": "El montaje es propio y la cuenta está hecha a mano (escalera 4,8 V; superposición 5 V; máxima 18 mW; puente en 0 V); no se copia un enunciado ni se inventa una cita."
-      }
+      },
+      "learn": {
+        "es": "Que la carga se lleva el máximo cuando iguala a la resistencia interna.",
+        "en": "That the load takes the most when it equals the internal resistance.",
+        "ja": "負荷が内部抵抗と等しいとき電力は最大。"
+      },
+      "key": "Resistencia"
     },
     {
       "env": "circuitos",
@@ -488,7 +650,13 @@
       "source": {
         "estado": "sin verificar",
         "motivo": "El montaje es propio y la cuenta está hecha a mano (escalera 4,8 V; superposición 5 V; máxima 18 mW; puente en 0 V); no se copia un enunciado ni se inventa una cita."
-      }
+      },
+      "learn": {
+        "es": "Que un puente equilibrado no da diferencia entre sus nudos.",
+        "en": "That a balanced bridge shows no difference between its nodes.",
+        "ja": "平衡したブリッジは節点間に差が出ない。"
+      },
+      "key": "Resistencia"
     }
   ]
 }

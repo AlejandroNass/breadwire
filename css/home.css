@@ -507,6 +507,10 @@ body::before{
 .tpl-min{margin-left:auto;font-family:var(--mono);font-size:10px;color:var(--text-mute)}
 .tpl-title{margin:0;font-size:14px;font-weight:600;line-height:1.3}
 .tpl-note{margin:0;font-size:12px;color:var(--text-dim);line-height:1.5;flex:1}
+.tpl-learn{margin:0;font-size:12px;color:var(--text-dim);line-height:1.5}
+.tpl-learn::before{content:'▸ ';color:var(--accent)}
+.tpl-key{margin:0;font:11px var(--mono);color:var(--text-mute)}
+.tpl-key span{color:var(--text-dim)}
 .tpl-open{
   font:inherit;font-size:12px;color:var(--accent-ink);cursor:pointer;
   background:rgba(var(--accent-rgb),.14);border:1px solid var(--accent);

@@ -147,6 +147,8 @@ export const JA = {
     'テキストからブロックへは変換できません。Blockly は構造を推測できません。',
   'Plantillas':
     'テンプレート',
+  'Pieza clave':
+    '主要部品',
   'Proyectos listos por nivel, de un clic':
     'レベル別の完成プロジェクト。ワンクリックで開けます',
   'Filtrar por nivel':

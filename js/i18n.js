@@ -185,6 +185,8 @@ export const DICT = {
       'Text to blocks is not supported: Blockly cannot guess the structure.',
     'Plantillas':
       'Templates',
+    'Pieza clave':
+      'Key part',
     'Proyectos listos por nivel, de un clic':
       'Ready-made projects by level, one click away',
     'Filtrar por nivel':

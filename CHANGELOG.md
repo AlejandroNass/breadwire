@@ -23,6 +23,15 @@ roto— está en **`planes/ESTADO.md`**; cómo funciona por dentro, en
   devuelve la vista guardada—. La sonda `t-arduino` sube a **31**: abre la URL,
   comprueba la pestaña, el sketch y que no queden errores. `cover-templates`
   **34/34** y la portada dice **34** sola.
+- **V6.03 · las 40 fichas.** Cada plantilla de las dos listas dice ahora
+  **qué se aprende** (en los tres idiomas) y **qué pieza es la clave**, y la
+  tarjeta lo enseña bajo la nota: «▸ Que un LED necesita una resistencia que
+  limite la corriente» · «Pieza clave Resistencia». La pieza se comprueba
+  contra los catálogos: un `74xx` tiene que existir en el laboratorio digital y
+  un nombre de pieza tiene que ser el que usa la paleta — nada de fichas con
+  piezas inventadas—. `templates.test.js` **20**, `t-templates` **20** (dos
+  comprobaciones nuevas: que las 40 tarjetas digan qué se aprende y cuál es la
+  pieza), mirado en Chrome a 1 280 y 375 en español y en inglés.
 - **V6.02 · las 40 plantillas, y la cuenta del plan cuadra.** Seis ejemplos
   nuevos de Análisis cierran el reparto: **trifásica** (estrella equilibrada,
   220 V de fase, 2,2 A por fase y 1 452 W), **acoplamiento** (k = 0,5 con 100 y

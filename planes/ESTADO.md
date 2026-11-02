@@ -20,6 +20,11 @@ Fecha: **29 de octubre de 2026** · Versión **1.0.0-beta.5** · copia de trabaj
 > equipo —52 % de CPU y un juego usando 10 GB—, exactamente el mismo diagnóstico que en V4, y por eso la regla es volver a medir y no bajar el listón.
 > `cover-all --strict` sigue en **7/7** (878 ficheros · 1 060 controles · 22 plantillas).
 >
+> **1 nov · V6.03: las 40 fichas.** Cada plantilla declara **qué se aprende** (es/en/ja) y **qué pieza es la clave**, y la tarjeta lo enseña
+> («▸ Que un LED necesita una resistencia…» · «Pieza clave Resistencia»). La pieza se valida contra los catálogos —un `74xx` tiene que existir en el
+> laboratorio, un nombre de pieza tiene que estar en la paleta—, así que una ficha con una pieza inventada **falla**. `templates.test.js` **20**,
+> `t-templates` **20**, mirado en Chrome a 1 280 y 375 en los dos idiomas.
+>
 > **1 nov · V6.02 CERRADA: 40 plantillas.** Seis ejemplos nuevos de Análisis —**trifásica** (220 V de fase, 2,2 A, 1 452 W), **acoplamiento**
 > (k = 0,5, M = 100 mH, 0,7 H a la fuente), **escalera** (4,8 V), **superposición** (5 V), **máxima transferencia** (18 mW) y **Wheatstone**
 > (6 V en los dos nudos medios)—, cada uno comprobado contra el motor con la cuenta a mano antes de entrar. Reparto: **8 C1 · 6 C2 · 12 digitales ·

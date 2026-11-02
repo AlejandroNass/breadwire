@@ -71,7 +71,9 @@ function check(name, cond, info) {
       n: document.querySelectorAll('.tpl-card').length,
       titulos: [...document.querySelectorAll('.tpl-title')].map(h => h.textContent.trim()),
       niveles: [...document.querySelectorAll('.tpl-lv')].map(s => s.textContent.trim()),
-      minutos: [...document.querySelectorAll('.tpl-min')].map(s => s.textContent.trim())
+      minutos: [...document.querySelectorAll('.tpl-min')].map(s => s.textContent.trim()),
+      aprendes: [...document.querySelectorAll('.tpl-learn')].map(s => s.textContent.trim()),
+      claves: [...document.querySelectorAll('.tpl-key')].map(s => s.textContent.trim())
     };
   });
   /* Lo que debería haber: lo que dicen los dos ficheros de plantillas. */
@@ -91,6 +93,12 @@ function check(name, cond, info) {
     ['traductor', 'digital', 'simulador', 'circuitos'].map(e => e + ':' + porEntorno(e)));
   check('cada una con su nivel', cards.niveles.length === total && cards.niveles.every(Boolean), cards.niveles);
   check('y su tiempo estimado', cards.minutos.length === total && cards.minutos.every(m => /\d/.test(m)), cards.minutos);
+
+  /* La ficha (V6.03): qué se aprende y qué pieza es la clave, en todas. */
+  check('cada tarjeta dice qué se aprende', cards.aprendes.length === total && cards.aprendes.every(x => x.length > 15),
+    { hay: cards.aprendes.length, total });
+  check('y cuál es la pieza clave', cards.claves.length === total && cards.claves.every(x => x.length > 5),
+    { hay: cards.claves.length, total });
 
   /* Filtro por nivel: sólo quedan las avanzadas (BCD entre ellas). */
   await page.click('#tplFilter [data-level="advanced"]');

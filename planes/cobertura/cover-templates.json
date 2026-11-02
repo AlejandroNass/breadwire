@@ -1,7 +1,9 @@
 {
  "sonda": "cover-templates",
- "fecha": "2026-11-01",
+ "fecha": "2026-11-02",
  "claves": [
+  "digital.html|id:ideExample",
+  "digital.html|id:tabIde",
   "digital.html|id:tabSch"
  ]
 }

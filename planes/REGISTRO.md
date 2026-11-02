@@ -1223,6 +1223,16 @@ no declara un «esperado» (V6.03).
 | `circuitos.html?ejemplo=rc` | Filtro RC en su frecuencia de corte | tabla | 4 | 0 | abre |
 | `circuitos.html?ejemplo=fp` | Corrección del factor de potencia | tabla | 4 | 0 | abre |
 | `circuitos.html?ejemplo=dosfuentes` | Dos fuentes de alterna desfasadas | tabla | 6 | 0 | abre |
+| `digital.html?ejemplo=blink` | Parpadeo del LED de la placa | tabla | 27 | 0 | abre |
+| `digital.html?ejemplo=boton` | Pulsador que enciende un LED | tabla | 27 | 0 | abre |
+| `digital.html?ejemplo=semaforo` | Semáforo de tres luces | tabla | 27 | 0 | abre |
+| `digital.html?ejemplo=contador` | Contador binario de 4 bits | tabla | 27 | 0 | abre |
+| `circuitos.html?ejemplo=trifasica` | Estrella trifásica equilibrada | tabla | 5 | 0 | abre |
+| `circuitos.html?ejemplo=acoplamiento` | Dos bobinas acopladas en serie | tabla | 4 | 0 | abre |
+| `circuitos.html?ejemplo=escalera` | Escalera de tres resistencias | tabla | 5 | 0 | abre |
+| `circuitos.html?ejemplo=superposicion` | Superposición con dos fuentes | tabla | 6 | 0 | abre |
+| `circuitos.html?ejemplo=maxima` | Máxima transferencia de potencia | tabla | 4 | 0 | abre |
+| `circuitos.html?ejemplo=wheatstone` | Puente de Wheatstone equilibrado | tabla | 6 | 0 | abre |
 
 ## I-3 · Piezas (la ficha de 6 filas)
 
