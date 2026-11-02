@@ -1298,6 +1298,15 @@ Está en **`planes/PLAN.md`**. Ya no hay orden recomendado en dos sitios.
    fuera**, todas declaradas; `t-perf-3d` **123,3 fps** con 40 integrados (9,6
    en reposo). `cover-files` **1 069 ficheros, 1 069 en el registro**;
    `t-visual` **18 ok**; `dup-report --check` salida **0**.
+   **La puerta, pasada entera**: `test.js` 149/149 · `run-probes` **117/119** y
+   los dos rojos eran de hoy y se arreglaron (ver punto 4); `cover-all
+   --strict` **7/7, salida 0**; `cover-ui --strict` **0 controles sin sonda,
+   salida 0** (con un aviso que ya estaba: 73 filas de `t-ui-vivo` cuya
+   evidencia no respalda lo que el registro dice); `lint-rules` **0**;
+   `build-deploy --keep` con **219 archivos en el grafo, ninguno falta**, y la
+   URL publicada **comprobada de verdad** —`t-versions` contra
+   `breadwire-beta.vercel.app`, 9 ok y sin errores de consola, que es mirar la
+   página y no el código 200—.
 3. **Qué lo demuestra.** `tests/model-2d.test.js` **9**, `tests/model-3d.test.js`
    **7**, `tests/board-geometry.test.js` **8**, `tests/models-source.test.js`
    **6**, `tests/symbology.test.js` **32** — cada uno **visto en rojo antes**
@@ -1317,7 +1326,14 @@ Está en **`planes/PLAN.md`**. Ya no hay orden recomendado en dos sitios.
    puede morder al dibujo**; y **un bloqueo escrito en el plan puede no ser
    cierto**: V8.07 se quedó a medias «porque `protoboard.html` no tiene asa de
    sonda» y no hacía falta ninguna —las piezas se buscan por `g[data-comp]`—.
-   Antes de escribir que algo está bloqueado, se prueba por el DOM.
+   Antes de escribir que algo está bloqueado, se prueba por el DOM. Y dos más,
+   de las dos sondas que se pusieron rojas al pasar la puerta: **una premisa
+   puede caducar sin que nadie la toque** (`t-mount-2d` daba por visible el
+   cable 0 y, con los cuerpos más grandes, le pasa por encima otro cable: se
+   comprobó contra el árbol de antes de V8.02 y allí estaba verde, así que el
+   rojo era de hoy) y **una espera fija es una carrera** (`t-misiones` dormía
+   350 ms y leía una vez; ahora pregunta cada 50 ms con el tope de 0,9 s que da
+   el producto).
 5. **La siguiente tarea exacta.** **V8.13, empezando por las tres que más se
    ven**: la resistencia (5,08 → 6,30 de largo), el LED (2,71 → 5,80 de
    diámetro) y el condensador (3,05 → 5,00). Las tres se dibujan en
