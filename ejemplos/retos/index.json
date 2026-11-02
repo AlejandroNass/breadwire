@@ -23,6 +23,27 @@
       ]
     },
     {
+      "id": "and-3",
+      "level": "beginner",
+      "minutes": 5,
+      "title": { "es": "Puerta AND de 3 entradas", "en": "3-input AND gate", "ja": "3 入力 AND ゲート" },
+      "statement": {
+        "es": "Enciende la salida sólo cuando A, B y C estén a 1. Completa la tabla.",
+        "en": "Turn the output on only when A, B and C are all 1. Complete the table.",
+        "ja": "A・B・C がすべて 1 のときだけ出力を 1 にします。真理値表を完成させてください。"
+      },
+      "check": {
+        "type": "table",
+        "nVars": 3,
+        "nOuts": 1,
+        "cells": [[0], [0], [0], [0], [0], [0], [0], [1]]
+      },
+      "hints": [
+        { "es": "Con una sola entrada a 0, la salida ya es 0.", "en": "A single input at 0 is enough to keep the output at 0.", "ja": "1 つでも 0 があれば出力は 0 です。" },
+        { "es": "Sólo la última fila, con las tres a 1, enciende.", "en": "Only the last row, with all three at 1, turns it on.", "ja": "3 つとも 1 の最後の行だけが 1 になります。" }
+      ]
+    },
+    {
       "id": "or-2",
       "level": "beginner",
       "minutes": 5,
@@ -44,24 +65,24 @@
       ]
     },
     {
-      "id": "xor-2",
+      "id": "or-3",
       "level": "beginner",
-      "minutes": 8,
-      "title": { "es": "Puerta XOR de 2 entradas", "en": "2-input XOR gate", "ja": "2 入力 XOR ゲート" },
+      "minutes": 5,
+      "title": { "es": "Puerta OR de 3 entradas", "en": "3-input OR gate", "ja": "3 入力 OR ゲート" },
       "statement": {
-        "es": "La salida vale 1 cuando las entradas son distintas.",
-        "en": "The output is 1 when the inputs differ.",
-        "ja": "入力が異なるとき出力を 1 にします。"
+        "es": "Enciende la salida si alguna de las tres entradas está a 1. Completa la tabla.",
+        "en": "Turn the output on if any of the three inputs is 1. Complete the table.",
+        "ja": "3 つの入力のどれかが 1 なら出力を 1 にします。真理値表を完成させてください。"
       },
       "check": {
         "type": "table",
-        "nVars": 2,
+        "nVars": 3,
         "nOuts": 1,
-        "cells": [[0], [1], [1], [0]]
+        "cells": [[0], [1], [1], [1], [1], [1], [1], [1]]
       },
       "hints": [
-        { "es": "Las filas 01 y 10 son las distintas.", "en": "Rows 01 and 10 are the different ones.", "ja": "異なるのは 01 と 10 の行です。" },
-        { "es": "Es la suma módulo 2: 1 + 1 = 0.", "en": "It is addition modulo 2: 1 + 1 = 0.", "ja": "2 を法とする和です:1 + 1 = 0。" }
+        { "es": "Sólo se apaga cuando las tres están a 0.", "en": "It only goes off when all three are 0.", "ja": "3 つとも 0 のときだけ消えます。" },
+        { "es": "Es la suma lógica: 1 + 1 + 1 sigue siendo 1.", "en": "It is logical addition: 1 + 1 + 1 is still 1.", "ja": "論理和です:1 + 1 + 1 でも 1 のままです。" }
       ]
     },
     {
@@ -86,6 +107,48 @@
       ]
     },
     {
+      "id": "nor-2",
+      "level": "beginner",
+      "minutes": 8,
+      "title": { "es": "Puerta NOR de 2 entradas", "en": "2-input NOR gate", "ja": "2 入力 NOR ゲート" },
+      "statement": {
+        "es": "La salida es 1 sólo cuando A y B están las dos a 0. Completa la tabla.",
+        "en": "The output is 1 only when both A and B are 0. Complete the table.",
+        "ja": "A と B が両方 0 のときだけ出力が 1 になります。真理値表を完成させてください。"
+      },
+      "check": {
+        "type": "table",
+        "nVars": 2,
+        "nOuts": 1,
+        "cells": [[1], [0], [0], [0]]
+      },
+      "hints": [
+        { "es": "Es una OR con la salida negada.", "en": "It is an OR with the output inverted.", "ja": "OR の出力を反転したものです。" },
+        { "es": "Sólo la primera fila enciende.", "en": "Only the first row turns it on.", "ja": "最初の行だけが 1 になります。" }
+      ]
+    },
+    {
+      "id": "xor-2",
+      "level": "beginner",
+      "minutes": 8,
+      "title": { "es": "Puerta XOR de 2 entradas", "en": "2-input XOR gate", "ja": "2 入力 XOR ゲート" },
+      "statement": {
+        "es": "La salida vale 1 cuando las entradas son distintas.",
+        "en": "The output is 1 when the inputs differ.",
+        "ja": "入力が異なるとき出力を 1 にします。"
+      },
+      "check": {
+        "type": "table",
+        "nVars": 2,
+        "nOuts": 1,
+        "cells": [[0], [1], [1], [0]]
+      },
+      "hints": [
+        { "es": "Las filas 01 y 10 son las distintas.", "en": "Rows 01 and 10 are the different ones.", "ja": "異なるのは 01 と 10 の行です。" },
+        { "es": "Es la suma módulo 2: 1 + 1 = 0.", "en": "It is addition modulo 2: 1 + 1 = 0.", "ja": "2 を法とする和です:1 + 1 = 0。" }
+      ]
+    },
+    {
       "id": "mayoria-3",
       "level": "intermediate",
       "minutes": 15,
@@ -107,24 +170,24 @@
       ]
     },
     {
-      "id": "semisumador",
+      "id": "xnor-2",
       "level": "intermediate",
-      "minutes": 20,
-      "title": { "es": "Semisumador de 2 bits", "en": "2-bit half adder", "ja": "2 ビット半加算器" },
+      "minutes": 15,
+      "title": { "es": "Puerta XNOR de 2 entradas", "en": "2-input XNOR gate", "ja": "2 入力 XNOR ゲート" },
       "statement": {
-        "es": "Dos salidas: S es la suma sin acarreo y C el acarreo. A y B son los bits que se suman.",
-        "en": "Two outputs: S is the sum without carry and C is the carry. A and B are the bits being added.",
-        "ja": "出力は 2 つ。S は繰り上げなしの和、C は繰り上げです。A と B が足すビットです。"
+        "es": "La salida es 1 cuando las dos entradas son iguales. Completa la tabla.",
+        "en": "The output is 1 when both inputs are equal. Complete the table.",
+        "ja": "2 つの入力が等しいとき出力が 1 になります。真理値表を完成させてください。"
       },
       "check": {
         "type": "table",
         "nVars": 2,
-        "nOuts": 2,
-        "cells": [[0, 0], [1, 0], [1, 0], [0, 1]]
+        "nOuts": 1,
+        "cells": [[1], [0], [0], [1]]
       },
       "hints": [
-        { "es": "S es XOR y C es AND.", "en": "S is XOR and C is AND.", "ja": "S は XOR、C は AND です。" },
-        { "es": "En 11, S = 0 y C = 1.", "en": "For 11, S = 0 and C = 1.", "ja": "11 では S = 0、C = 1 です。" }
+        { "es": "Es una XOR con la salida negada.", "en": "It is an XOR with the output inverted.", "ja": "XOR の出力を反転したものです。" },
+        { "es": "Las dos a 0 y las dos a 1 encienden.", "en": "Both at 0 and both at 1 turn it on.", "ja": "両方 0 と両方 1 のときに 1 になります。" }
       ]
     },
     {
@@ -170,24 +233,66 @@
       ]
     },
     {
-      "id": "paridad-3",
-      "level": "advanced",
-      "minutes": 25,
-      "title": { "es": "Paridad impar de 3 bits", "en": "3-bit odd parity", "ja": "3 ビット奇数パリティ" },
+      "id": "paridad-4",
+      "level": "intermediate",
+      "minutes": 20,
+      "title": { "es": "Paridad par de 4 bits", "en": "Even parity of 4 bits", "ja": "4 ビット偶数パリティ" },
       "statement": {
-        "es": "La salida vale 1 cuando el número de unos es impar.",
-        "en": "The output is 1 when the number of ones is odd.",
-        "ja": "1 の数が奇数のとき出力を 1 にします。"
+        "es": "Salida 1 cuando el número de entradas a 1 es par, contando el caso de ninguna. Completa la tabla.",
+        "en": "Output 1 when the number of inputs at 1 is even, counting the case of none. Complete the table.",
+        "ja": "1 の個数が偶数 (0 個も含む) のとき出力 1 にします。真理値表を完成させてください。"
       },
       "check": {
         "type": "table",
-        "nVars": 3,
+        "nVars": 4,
         "nOuts": 1,
-        "cells": [[0], [1], [1], [0], [1], [0], [0], [1]]
+        "cells": [[1], [0], [0], [1], [0], [1], [1], [0], [0], [1], [1], [0], [1], [0], [0], [1]]
       },
       "hints": [
-        { "es": "Cuenta los unos: 1 es impar y 2 es par.", "en": "Count the ones: 1 is odd and 2 is even.", "ja": "1 の数を数えます。1 個は奇数、2 個は偶数です。" },
-        { "es": "000 tiene cero unos (0); 111 tiene tres (1).", "en": "000 has zero ones (0); 111 has three (1).", "ja": "000 は 0 個なので 0、111 は 3 個なので 1 です。" }
+        { "es": "La primera fila, con las cuatro a 0, ya enciende.", "en": "The first row, with all four at 0, already turns it on.", "ja": "4 つとも 0 の最初の行も 1 です。" },
+        { "es": "Cuenta los unos: 0, 2 o 4 dan 1; 1 o 3 dan 0.", "en": "Count the ones: 0, 2 or 4 give 1; 1 or 3 give 0.", "ja": "1 の個数が 0・2・4 なら 1、1・3 なら 0 です。" }
+      ]
+    },
+    {
+      "id": "semisumador",
+      "level": "intermediate",
+      "minutes": 20,
+      "title": { "es": "Semisumador de 2 bits", "en": "2-bit half adder", "ja": "2 ビット半加算器" },
+      "statement": {
+        "es": "Dos salidas: S es la suma sin acarreo y C el acarreo. A y B son los bits que se suman.",
+        "en": "Two outputs: S is the sum without carry and C is the carry. A and B are the bits being added.",
+        "ja": "出力は 2 つ。S は繰り上げなしの和、C は繰り上げです。A と B が足すビットです。"
+      },
+      "check": {
+        "type": "table",
+        "nVars": 2,
+        "nOuts": 2,
+        "cells": [[0, 0], [1, 0], [1, 0], [0, 1]]
+      },
+      "hints": [
+        { "es": "S es XOR y C es AND.", "en": "S is XOR and C is AND.", "ja": "S は XOR、C は AND です。" },
+        { "es": "En 11, S = 0 y C = 1.", "en": "For 11, S = 0 and C = 1.", "ja": "11 では S = 0、C = 1 です。" }
+      ]
+    },
+    {
+      "id": "iguales-2bits",
+      "level": "intermediate",
+      "minutes": 25,
+      "title": { "es": "Comparador de igualdad de 2 bits", "en": "2-bit equality comparator", "ja": "2 ビット一致比較器" },
+      "statement": {
+        "es": "Salida 1 cuando el número AB es igual al número CD, con A y C como bits más significativos. Completa la tabla.",
+        "en": "Output 1 when the number AB equals the number CD, with A and C as the most significant bits. Complete the table.",
+        "ja": "A・C を最上位ビットとする数 AB と CD が等しいとき出力 1 にします。真理値表を完成させてください。"
+      },
+      "check": {
+        "type": "table",
+        "nVars": 4,
+        "nOuts": 1,
+        "cells": [[1], [0], [0], [0], [0], [1], [0], [0], [0], [0], [1], [0], [0], [0], [0], [1]]
+      },
+      "hints": [
+        { "es": "AB = CD quiere decir A = C y B = D.", "en": "AB = CD means A = C and B = D.", "ja": "AB = CD は A = C かつ B = D ということです。" },
+        { "es": "Sólo cuatro filas encienden.", "en": "Only four rows turn it on.", "ja": "1 になるのは 4 行だけです。" }
       ]
     },
     {
@@ -209,6 +314,130 @@
       "hints": [
         { "es": "De 0 a 9 la salida es 0.", "en": "From 0 to 9 the output is 0.", "ja": "0〜9 では出力は 0 です。" },
         { "es": "Los códigos 1010 a 1111 son inválidos.", "en": "Codes 1010 to 1111 are invalid.", "ja": "1010〜1111 のコードは不正です。" }
+      ]
+    },
+    {
+      "id": "paridad-3",
+      "level": "advanced",
+      "minutes": 25,
+      "title": { "es": "Paridad impar de 3 bits", "en": "3-bit odd parity", "ja": "3 ビット奇数パリティ" },
+      "statement": {
+        "es": "La salida vale 1 cuando el número de unos es impar.",
+        "en": "The output is 1 when the number of ones is odd.",
+        "ja": "1 の数が奇数のとき出力を 1 にします。"
+      },
+      "check": {
+        "type": "table",
+        "nVars": 3,
+        "nOuts": 1,
+        "cells": [[0], [1], [1], [0], [1], [0], [0], [1]]
+      },
+      "hints": [
+        { "es": "Cuenta los unos: 1 es impar y 2 es par.", "en": "Count the ones: 1 is odd and 2 is even.", "ja": "1 の数を数えます。1 個は奇数、2 個は偶数です。" },
+        { "es": "000 tiene cero unos (0); 111 tiene tres (1).", "en": "000 has zero ones (0); 111 has three (1).", "ja": "000 は 0 個なので 0、111 は 3 個なので 1 です。" }
+      ]
+    },
+    {
+      "id": "mayoria-5",
+      "level": "advanced",
+      "minutes": 30,
+      "title": { "es": "Detector de mayoría de 5", "en": "5-input majority detector", "ja": "5 入力多数決検出器" },
+      "statement": {
+        "es": "Salida 1 cuando hay tres o más entradas a 1. Completa la tabla.",
+        "en": "Output 1 when three or more inputs are 1. Complete the table.",
+        "ja": "3 つ以上の入力が 1 のとき出力 1 にします。真理値表を完成させてください。"
+      },
+      "check": {
+        "type": "table",
+        "nVars": 5,
+        "nOuts": 1,
+        "cells": [
+          [0], [0], [0], [0],
+          [0], [0], [0], [1],
+          [0], [0], [0], [1],
+          [0], [1], [1], [1],
+          [0], [0], [0], [1],
+          [0], [1], [1], [1],
+          [0], [1], [1], [1],
+          [1], [1], [1], [1]
+        ]
+      },
+      "hints": [
+        { "es": "Con 0, 1 o 2 unos todavía no llega.", "en": "With 0, 1 or 2 ones it is not enough yet.", "ja": "1 の個数が 0・1・2 ではまだ足りません。" },
+        { "es": "De tres en adelante, siempre 1: la mitad de las filas.", "en": "From three onwards, always 1: half of the rows.", "ja": "3 個以上なら常に 1。全体の半分の行です。" }
+      ]
+    },
+    {
+      "id": "sumador-completo",
+      "level": "advanced",
+      "minutes": 30,
+      "title": { "es": "Sumador completo de 1 bit", "en": "1-bit full adder", "ja": "1 ビット全加算器" },
+      "statement": {
+        "es": "Suma A, B y el acarreo de entrada. La primera salida es el bit de suma y la segunda el acarreo. Completa la tabla.",
+        "en": "Add A, B and the carry in. The first output is the sum bit and the second the carry. Complete the table.",
+        "ja": "A・B・桁上げ入力 を足します。1 列目が和、2 列目が桁上げです。真理値表を完成させてください。"
+      },
+      "check": {
+        "type": "table",
+        "nVars": 3,
+        "nOuts": 2,
+        "cells": [[0, 0], [1, 0], [1, 0], [0, 1], [1, 0], [0, 1], [0, 1], [1, 1]]
+      },
+      "hints": [
+        { "es": "La suma es A ⊕ B ⊕ Cin.", "en": "The sum is A ⊕ B ⊕ Cin.", "ja": "和は A ⊕ B ⊕ Cin です。" },
+        { "es": "El acarreo se enciende cuando al menos dos de las tres entradas están a 1.", "en": "The carry turns on when at least two of the three inputs are 1.", "ja": "3 つのうち 2 つ以上が 1 のとき桁上げが 1 になります。" }
+      ]
+    },
+    {
+      "id": "comparador-2bits",
+      "level": "advanced",
+      "minutes": 35,
+      "title": { "es": "Comparador de dos números de 2 bits", "en": "Two 2-bit number comparator", "ja": "2 ビット数どうしの比較器" },
+      "statement": {
+        "es": "Compara AB con CD. La primera salida enciende si AB es mayor, la segunda si son iguales y la tercera si AB es menor. Completa la tabla.",
+        "en": "Compare AB with CD. The first output turns on if AB is greater, the second if they are equal and the third if AB is smaller. Complete the table.",
+        "ja": "AB と CD を比べます。1 列目は AB が大きいとき、2 列目は等しいとき、3 列目は小さいときに 1 です。真理値表を完成させてください。"
+      },
+      "check": {
+        "type": "table",
+        "nVars": 4,
+        "nOuts": 3,
+        "cells": [
+          [0, 1, 0], [0, 0, 1], [0, 0, 1], [0, 0, 1],
+          [1, 0, 0], [0, 1, 0], [0, 0, 1], [0, 0, 1],
+          [1, 0, 0], [1, 0, 0], [0, 1, 0], [0, 0, 1],
+          [1, 0, 0], [1, 0, 0], [1, 0, 0], [0, 1, 0]
+        ]
+      },
+      "hints": [
+        { "es": "En cada fila se enciende una sola de las tres salidas.", "en": "In every row exactly one of the three outputs turns on.", "ja": "どの行でも 3 つの出力のうち 1 つだけが 1 になります。" },
+        { "es": "Mira primero A contra C; sólo si son iguales decide B contra D.", "en": "Look at A against C first; only if they are equal does B against D decide.", "ja": "まず A と C を比べ、等しいときだけ B と D で決まります。" }
+      ]
+    },
+    {
+      "id": "bcd-7seg",
+      "level": "advanced",
+      "minutes": 45,
+      "title": { "es": "BCD a 7 segmentos", "en": "BCD to 7 segments", "ja": "BCD から 7 セグメントへ" },
+      "statement": {
+        "es": "Enciende los segmentos del dígito BCD que entra, en el orden a, b, c, d, e, f, g. De 10 a 15 no se enciende ninguno. Completa la tabla.",
+        "en": "Light the segments of the incoming BCD digit, in the order a, b, c, d, e, f, g. From 10 to 15 none lights up. Complete the table.",
+        "ja": "入力された BCD の数字のセグメントを a・b・c・d・e・f・g の順に点灯させます。10〜15 ではどれも点灯しません。真理値表を完成させてください。"
+      },
+      "check": {
+        "type": "table",
+        "nVars": 4,
+        "nOuts": 7,
+        "cells": [
+          [1, 1, 1, 1, 1, 1, 0], [0, 1, 1, 0, 0, 0, 0], [1, 1, 0, 1, 1, 0, 1], [1, 1, 1, 1, 0, 0, 1],
+          [0, 1, 1, 0, 0, 1, 1], [1, 0, 1, 1, 0, 1, 1], [1, 0, 1, 1, 1, 1, 1], [1, 1, 1, 0, 0, 0, 0],
+          [1, 1, 1, 1, 1, 1, 1], [1, 1, 1, 1, 0, 1, 1], [0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0],
+          [0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0]
+        ]
+      },
+      "hints": [
+        { "es": "El 0 enciende seis segmentos: todos menos el central.", "en": "0 lights six segments: all but the middle one.", "ja": "0 は中央以外の 6 セグメントを点灯します。" },
+        { "es": "El 1 es sólo b y c; el 8, los siete.", "en": "1 is only b and c; 8 is all seven.", "ja": "1 は b と c だけ、8 は 7 つすべてです。" }
       ]
     }
   ]

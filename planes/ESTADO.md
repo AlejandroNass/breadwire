@@ -20,6 +20,18 @@ Fecha: **29 de octubre de 2026** · Versión **1.0.0-beta.5** · copia de trabaj
 > equipo —52 % de CPU y un juego usando 10 GB—, exactamente el mismo diagnóstico que en V4, y por eso la regla es volver a medir y no bajar el listón.
 > `cover-all --strict` sigue en **7/7** (878 ficheros · 1 060 controles · 22 plantillas).
 >
+> **1 nov · V6.07 y V6.08: 20 retos, cada uno con una solución que el motor acepta.** Diez retos nuevos —AND y OR de 3, NOR, XNOR, paridad par de 4,
+> comparador de igualdad de 2 bits, sumador completo, mayoría de 5, comparador de dos números de 2 bits y BCD a 7 segmentos (7 salidas, el tope de la
+> app)—, ordenados de 5 a 45 minutos y repartidos **7 de principiante · 7 de intermedio · 6 de avanzado**. `challenge.test.js` sube a **15**: cada nivel
+> con al menos cuatro; cada tabla contra su definición fila a fila; **la solución de los 20 pasa con 1.0 y dos respuestas malas por reto fallan con la
+> celda señalada** (40 tablas malas); y el motor saca la expresión mínima de cada salida —en suma de productos **y** en producto de sumas—, la expresión
+> vuelve a llenar la columna y sale la misma tabla, con los términos cubriendo los unos justos y ningún cero. La portada dice **20** sola (lo que compró
+> V6.00). Y se corrige de verdad en el navegador: sonda nueva **`t-reto`** (**14 ok**, 11 s) que empieza un reto desde el selector, rellena la tabla
+> pulsando las casillas, pulsa «Comprobar» y ve «¡Correcto!» con el acierto apuntado; con otro sin rellenar, el fallo con su pista. **Se verificó que
+> muerde**: una celda puesta a `x` tumba cuatro comprobaciones, el viaje por el motor entre ellas. Trampa repetida de las sondas: al empezar el segundo
+> reto la app pregunta antes de pisar la tabla guardada y la tarjeta no navega; se borran las claves de Digitales antes de pulsar, que es el alumno que
+> llega sin nada.
+>
 > **1 nov · V6.06: ninguna plantilla rota, y una trampa del propio comprobador.** `t-templates` abre ahora **las 40** por el camino del alumno —las de
 > `entornos.json` entrando por su URL, las de `index.json` pulsando su tarjeta en el selector— y exige cero errores de consola y que llegue el contenido de
 > verdad (el desplegable con su id, la tabla con sus variables y salidas, el IDE con el sketch, el esquema con piezas): **23 ok en 87 s**. **La primera

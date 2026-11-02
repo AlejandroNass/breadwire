@@ -10,12 +10,12 @@ Generado el 2026-11-01.
 
 | Inventario | Unidades | Implementado por |
 | --- | --- | --- |
-| I-1 Ficheros | 890 | `cover-report` + `cover-files` |
+| I-1 Ficheros | 892 | `cover-report` + `cover-files` |
 | I-2 Controles | 329 | `cover-ui` (hoy: sólo HTML) |
 | I-3 Piezas | 129 | `cover-parts` |
 | I-4 Plantillas | 4 | `cover-report` |
 | I-5 Suites | 149 | `cover-report` |
-| I-6 Sondas | 117 | `cover-report` |
+| I-6 Sondas | 118 | `cover-report` |
 | I-7 Cadenas | — | `cover-strings` (sin escribir) |
 
 ## I-1 · Ficheros
@@ -88,7 +88,7 @@ Generado el 2026-11-01.
 | `ejemplos/mux-2-1.breadwire.json` | dato | pendiente |  |  |
 | `ejemplos/lecciones/index.json` | dato | pendiente |  |  |
 | `ejemplos/mayoria-3.breadwire.json` | dato | pendiente |  |  |
-| `ejemplos/retos/index.json` | dato | pendiente |  |  |
+| `ejemplos/retos/index.json` | dato | hecho | `challenge.test.js` · `t-reto.cjs` | V6.07 · 20 retos, 7 · 7 · 6 por nivel |
 | `ejemplos/semisumador.breadwire.json` | dato | pendiente |  |  |
 | `esquema1.json` | dato | pendiente |  |  |
 | `formato/proyecto.schema.json` | dato | pendiente |  |  |
@@ -480,6 +480,7 @@ Generado el 2026-11-01.
 | `planes/cobertura/t-placa.json` | dato | pendiente |  |  |
 | `planes/cobertura/t-projects.json` | dato | pendiente |  |  |
 | `planes/cobertura/t-rails-freeze.json` | dato | pendiente |  |  |
+| `planes/cobertura/t-reto.json` | dato | hecho | `t-reto.cjs` | evidencia de los controles que pulsa `t-reto` |
 | `planes/cobertura/t-rotate.json` | dato | pendiente |  |  |
 | `planes/cobertura/t-sch-edit.json` | dato | pendiente |  |  |
 | `planes/cobertura/t-scope.json` | dato | pendiente |  |  |
@@ -556,7 +557,7 @@ Generado el 2026-11-01.
 | `tests/catalog-all.test.js` | código | pendiente |  |  |
 | `tests/catalog-chips.test.js` | código | pendiente |  |  |
 | `tests/catalog.test.js` | código | pendiente |  |  |
-| `tests/challenge.test.js` | código | pendiente |  |  |
+| `tests/challenge.test.js` | código | hecho | `challenge.test.js` | V6.07 y V6.08 · 15 comprobaciones |
 | `tests/chip-595.test.js` | código | pendiente |  |  |
 | `tests/chip-symbols.test.js` | código | pendiente |  |  |
 | `tests/circuitos-acoplamiento.test.js` | código | pendiente |  |  |
@@ -865,6 +866,7 @@ Generado el 2026-11-01.
 | `tools/t-puerta-rota.cjs` | código | pendiente |  |  |
 | `tools/t-pwa.cjs` | código | pendiente |  |  |
 | `tools/t-rails-freeze.cjs` | código | pendiente |  |  |
+| `tools/t-reto.cjs` | código | hecho | `t-reto.cjs` | V6.07 · corrige un reto en el navegador, de verdad |
 | `tools/t-rotate.cjs` | código | pendiente |  |  |
 | `tools/t-sch-edit.cjs` | código | pendiente |  |  |
 | `tools/t-scope.cjs` | código | pendiente |  |  |
@@ -945,7 +947,7 @@ Generado el 2026-11-01.
 | `tests/catalog-all.test.js` | pendiente |  |  |
 | `tests/catalog-chips.test.js` | pendiente |  |  |
 | `tests/catalog.test.js` | pendiente |  |  |
-| `tests/challenge.test.js` | pendiente |  |  |
+| `tests/challenge.test.js` | hecho | 15 | V6.07/V6.08 · 20 retos y el motor |
 | `tests/chip-595.test.js` | pendiente |  |  |
 | `tests/chip-symbols.test.js` | pendiente |  |  |
 | `tests/circuitos-acoplamiento.test.js` | pendiente |  |  |
@@ -1163,6 +1165,7 @@ Generado el 2026-11-01.
 | `tools/t-puerta-rota.cjs` | pendiente |  |  |
 | `tools/t-pwa.cjs` | pendiente |  |  |
 | `tools/t-rails-freeze.cjs` | pendiente |  |  |
+| `tools/t-reto.cjs` | hecho | 14 | V6.07 · empieza, rellena, comprueba y aprueba |
 | `tools/t-rotate.cjs` | pendiente |  |  |
 | `tools/t-sch-edit.cjs` | pendiente |  |  |
 | `tools/t-scope.cjs` | pendiente |  |  |

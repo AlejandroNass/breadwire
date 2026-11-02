@@ -92,6 +92,12 @@ async function run() {
     assert.ok(c.plantillas >= 40, 'sólo hay ' + c.plantillas + ' plantillas');
   });
 
+  /* Y el otro listón de la fase (V6.07): 20 retos. */
+  test('hay al menos los 20 retos que pide la fase 6', () => {
+    const c = H.contar({ index: read('index.json'), entornos: read('entornos.json'), retos: read('retos/index.json') });
+    assert.ok(c.retos >= 20, 'sólo hay ' + c.retos + ' retos');
+  });
+
   test('contar() no cuenta lo que el selector no enseña', () => {
     const c = H.contar({
       index: { items: [{ file: 'x.json', title: { es: 'x' }, level: 'beginner' }, { title: { es: 'sin fichero' }, level: 'beginner' }] },

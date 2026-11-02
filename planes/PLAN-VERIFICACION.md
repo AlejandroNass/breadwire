@@ -886,8 +886,8 @@ pantalla de entrada**, y se arregla en esta fase.
 
 | # | Tarea | Hecho cuando |
 | --- | --- | --- |
-| **V6.07** | 10 retos → 20, con corrección automática | 20/20 se corrigen solos |
-| **V6.08** | Cada reto tiene una solución que el motor acepta | 20/20 |
+| **V6.07** | ~~10 retos → 20, con corrección automática~~ | **Hecho el 1 nov**: 20 retos (7 · 7 · 6), la solución de los 20 pasa con 1.0 y 40 tablas malas fallan con su celda; sonda `t-reto` (14 ok) corrige de verdad en el navegador | 20/20 se corrigen solos |
+| **V6.08** | ~~Cada reto tiene una solución que el motor acepta~~ | **Hecho el 1 nov**: expresión mínima de cada salida en SOP y en POS, y la expresión vuelve a dar la misma tabla; los términos cubren los unos justos | 20/20 |
 | **V6.09** | Lecciones: de 1 a 5, con progreso guardado | 5/5 |
 | **V6.10** | Ninguna lección promete algo que la app no hace | Revisión |
 | **V6.11** | El paquete de clase exporta e importa | Ida y vuelta |

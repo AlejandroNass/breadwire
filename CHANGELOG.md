@@ -7,6 +7,18 @@ roto— está en **`planes/ESTADO.md`**; cómo funciona por dentro, en
 
 ## 1 de noviembre de 2026 · V6: el contenido, y las cifras que no se escriben a mano
 
+- **V6.07 y V6.08 · 20 retos, y cada uno con una solución que el motor
+  acepta.** Diez retos nuevos —AND y OR de 3, NOR, XNOR, paridad par de 4,
+  comparador de igualdad de 2 bits, sumador completo, mayoría de 5, comparador
+  de dos números de 2 bits y BCD a 7 segmentos con sus siete salidas—, de 5 a 45
+  minutos y repartidos 7 · 7 · 6 por nivel. `challenge.test.js` sube a **15**:
+  la solución de los 20 pasa con 1.0, dos respuestas malas por reto fallan con
+  la celda señalada, y el motor saca la expresión mínima de cada salida —en suma
+  de productos y en producto de sumas— y la expresión vuelve a dar la misma
+  tabla. La portada dice **20** sola. Sonda nueva **`t-reto`** (**14 ok**):
+  empieza un reto desde el selector, rellena la tabla pulsando las casillas,
+  pulsa «Comprobar» y ve «¡Correcto!»; con otro sin rellenar, el fallo con su
+  pista. Probado al revés: una celda puesta a `x` tumba cuatro comprobaciones.
 - **V6.06 · ninguna plantilla rota.** `t-templates` abre **las 40** por el
   camino del alumno —las de `entornos.json` por su URL, las de `index.json`
   pulsando su tarjeta— y exige cero errores de consola y que llegue el

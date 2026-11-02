@@ -1,0 +1,17 @@
+{
+ "sonda": "t-reto",
+ "fecha": "2026-11-02",
+ "claves": [
+  "digital.html|data:data-act=check",
+  "digital.html|data:data-row=0,data-out=0",
+  "digital.html|data:data-row=3,data-out=0",
+  "home.html|data:data-level=advanced",
+  "home.html|data:data-level=all",
+  "home.html|data:data-mode=challenges",
+  "home.html|data:data-mode=templates",
+  "home.html|data:data-start=1",
+  "home.html|data:data-start=8",
+  "home.html|id:btnTemplates",
+  "home.html|id:btnTemplatesMain"
+ ]
+}

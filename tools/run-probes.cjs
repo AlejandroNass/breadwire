@@ -75,6 +75,7 @@ const PROBES = [
      con la máquina sola, y en la puerta van varias tandas de Chrome
      detrás. Con el tope de 240 s se quedaba sin margen. */
   { file: 't-templates.cjs', timeout: 360 },
+  { file: 't-reto.cjs' },
   { file: 't-gate.cjs' },
   { file: 't-puerta-rota.cjs' },
   { file: 't-home.cjs' },

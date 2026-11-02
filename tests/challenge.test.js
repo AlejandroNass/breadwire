@@ -18,6 +18,8 @@ const { pathToFileURL } = require('node:url');
 const ROOT = path.resolve(__dirname, '..');
 const CH = pathToFileURL(path.join(ROOT, 'js', 'challenge.js')).href;
 const PM = pathToFileURL(path.join(ROOT, 'js', 'project-model.js')).href;
+const TAB = pathToFileURL(path.join(ROOT, 'js', 'digital', 'table.js')).href;
+const QM = pathToFileURL(path.join(ROOT, 'js', 'digital', 'qm.js')).href;
 
 let passed = 0;
 let failed = 0;
@@ -41,13 +43,26 @@ function projectWithTable(table) {
 async function run() {
   const C = await import(CH);
   const P = await import(PM);
+  const T = await import(TAB);
+  const Q = await import(QM);
   const data = JSON.parse(fs.readFileSync(path.join(ROOT, 'ejemplos', 'retos', 'index.json'), 'utf8'));
 
-  test('el banco trae al menos 10 retos con id único', () => {
+  test('el banco trae al menos 20 retos con id único', () => {
     assert.ok(Array.isArray(data.items));
-    assert.ok(data.items.length >= 10, 'hay ' + data.items.length);
+    assert.ok(data.items.length >= 20, 'hay ' + data.items.length);
     const ids = data.items.map(x => x.id);
     assert.equal(new Set(ids).size, ids.length, 'ids repetidos');
+  });
+
+  /* La fase 6 pide 20 retos y que se puedan corregir solos. Un banco con
+     19 avanzados y uno de principiante no es un banco: se exige que cada
+     nivel tenga al menos cuatro, que es lo que hace que el filtro del
+     selector sirva de algo. */
+  test('cada nivel tiene al menos cuatro retos', () => {
+    for (const lv of ['beginner', 'intermediate', 'advanced']) {
+      const n = data.items.filter(x => x.level === lv).length;
+      assert.ok(n >= 4, lv + ' tiene ' + n + ' retos');
+    }
   });
 
   test('todos los retos son válidos y están en tres idiomas', () => {
@@ -101,7 +116,32 @@ async function run() {
     'decoder-2a4': ([a, b]) => [0, 1, 2, 3].map(k => (a * 2 + b) === k ? 1 : 0),
     'mux-2a1': ([s, a, b]) => [s ? b : a],
     'paridad-3': ([a, b, c]) => [(a + b + c) % 2],
-    'bcd-invalido': ([a, b, c, d]) => [(a * 8 + b * 4 + c * 2 + d) >= 10 ? 1 : 0]
+    'bcd-invalido': ([a, b, c, d]) => [(a * 8 + b * 4 + c * 2 + d) >= 10 ? 1 : 0],
+    /* Los diez de V6.07. */
+    'and-3': ([a, b, c]) => [a & b & c],
+    'or-3': ([a, b, c]) => [a | b | c],
+    'nor-2': ([a, b]) => [(a | b) ^ 1],
+    'xnor-2': ([a, b]) => [(a ^ b) ^ 1],
+    'paridad-4': ([a, b, c, d]) => [(a + b + c + d) % 2 === 0 ? 1 : 0],
+    'iguales-2bits': ([a, b, c, d]) => [(a === c && b === d) ? 1 : 0],
+    'sumador-completo': ([a, b, c]) => [a ^ b ^ c, (a + b + c) >= 2 ? 1 : 0],
+    'mayoria-5': ([a, b, c, d, e]) => [(a + b + c + d + e) >= 3 ? 1 : 0],
+    'comparador-2bits': ([a, b, c, d]) => {
+      const x = a * 2 + b;
+      const y = c * 2 + d;
+      return [x > y ? 1 : 0, x === y ? 1 : 0, x < y ? 1 : 0];
+    },
+    /* Segmentos a·b·c·d·e·f·g, activos a 1, para los dígitos 0 a 9. De 10 a
+       15 no se enciende ninguno. La tabla está escrita aquí a mano, del
+       dibujo del display, no copiada del fichero. */
+    'bcd-7seg': ([a, b, c, d]) => {
+      const SEG = [
+        '1111110', '0110000', '1101101', '1111001', '0110011',
+        '1011011', '1011111', '1110000', '1111111', '1111011'
+      ];
+      const n = a * 8 + b * 4 + c * 2 + d;
+      return (n <= 9 ? SEG[n] : '0000000').split('').map(Number);
+    }
   };
 
   test('la tabla de cada reto coincide con su definición, fila a fila', () => {
@@ -114,6 +154,63 @@ async function run() {
         for (let j = 0; j < nVars; j++) bits.push((i >> (nVars - 1 - j)) & 1);
         assert.deepEqual(cells[i], def(bits),
           ch.id + ' fila ' + i + ' (' + bits.join('') + '): guardada ' + cells[i] + ', definición ' + def(bits));
+      }
+    }
+  });
+
+  /* ---------- V6.08 · el motor acepta la solución ----------
+     Que la tabla esté bien escrita no basta: tiene que ser una función
+     que el motor de Digitales sepa construir. Se pide la expresión mínima
+     de cada salida —en suma de productos y en producto de sumas— y se
+     vuelve a llenar la columna desde esa expresión: tiene que salir la
+     misma tabla. Si el motor no la aceptara, esto falla. */
+  test('el motor saca la expresión de cada salida y la expresión devuelve la tabla', () => {
+    for (const ch of data.items) {
+      const { nVars, nOuts, cells } = ch.check;
+      for (let o = 0; o < nOuts; o++) {
+        for (const fmt of ['sop', 'pos']) {
+          const res = T.expressionOf(cells, o, nVars, fmt);
+          assert.ok(res && typeof res.expression === 'string' && res.expression.length,
+            ch.id + ' salida ' + o + ': el motor no da expresión (' + fmt + ')');
+          const col = Array.from({ length: 1 << nVars }, () => [0]);
+          T.fillFromExpression(col, 0, nVars, res.expression);
+          for (let r = 0; r < cells.length; r++) {
+            assert.equal(col[r][0], cells[r][o],
+              ch.id + ' salida ' + o + ' fila ' + r + ' (' + fmt + '): «' + res.expression + '» da ' + col[r][0] + ' y la solución ' + cells[r][o]);
+          }
+        }
+      }
+    }
+  });
+
+  test('los términos minimizados cubren los unos justos y ningún cero', () => {
+    for (const ch of data.items) {
+      const { nVars, nOuts, cells } = ch.check;
+      for (let o = 0; o < nOuts; o++) {
+        const res = T.expressionOf(cells, o, nVars, 'sop');
+        const unos = cells.map((row, r) => (row[o] === 1 ? r : -1)).filter(r => r >= 0);
+        if (res.allZeros) {
+          assert.equal(unos.length, 0, ch.id + ' salida ' + o + ': el motor dice constante 0 y hay unos');
+          continue;
+        }
+        if (res.allOnes) {
+          assert.equal(unos.length, cells.length, ch.id + ' salida ' + o + ': el motor dice constante 1 y hay ceros');
+          continue;
+        }
+        const cubre = new Set();
+        for (const term of res.terms) {
+          const pat = Q.impPattern(term, nVars);
+          for (let r = 0; r < cells.length; r++) {
+            let casa = true;
+            for (let j = 0; j < nVars; j++) {
+              if (pat[j] === 'x') continue;
+              if (((r >> (nVars - 1 - j)) & 1) !== pat[j]) { casa = false; break; }
+            }
+            if (casa) cubre.add(r);
+          }
+        }
+        assert.equal([...cubre].sort((a, b) => a - b).join(','), unos.join(','),
+          ch.id + ' salida ' + o + ': los términos «' + res.expression + '» no cubren exactamente los unos');
       }
     }
   });
