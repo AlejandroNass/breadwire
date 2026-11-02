@@ -1,6 +1,20 @@
-export function resistorBodySVG(cx, cy, horizontal, bandSpec) {
-  const len = 30, thick = 11;
+import { cuerpoPieza } from '../parts/packages.js';
+import { P } from './config.js';
+
+/* El cuerpo de la resistencia, con la caja que le toca por ficha.
+   `caja` viene en unidades de dibujo (`cuerpoPieza('resistor', P)`); si no
+   llega se pide aquí, para que una llamada suelta —las pruebas la hacen—
+   no dibuje una resistencia de un tamaño que no es el suyo. */
+export function resistorBodySVG(cx, cy, horizontal, bandSpec, caja) {
+  const cajaPieza = caja || cuerpoPieza('resistor', P);
+  const len = cajaPieza.w, thick = cajaPieza.h;
   const r = thick / 2;
+  /* Las bandas, en proporción al cuerpo: en una resistencia de verdad van
+     agrupadas en un extremo y la de tolerancia, separada, en el otro. Con
+     las posiciones escritas a mano para 30 unidades, en cuanto el cuerpo
+     creció se quedaban amontonadas a la izquierda. */
+  const banda = len * 0.075;
+  const enLargo = [0.15, 0.28, 0.41, 0.82].map(f => len * f);
   let s = '';
   const RB = window.WIREBOARD_RES || null;
   /* Colores por defecto (resistencia sin bandas definidas) */
@@ -17,19 +31,17 @@ export function resistorBodySVG(cx, cy, horizontal, bandSpec) {
   if (horizontal) {
     const x1 = cx - len / 2, y1 = cy - thick / 2;
     s += `<rect class="res-body" x="${x1}" y="${y1}" width="${len}" height="${thick}" rx="${r}"/>`;
-    const bandXs = [x1 + 7, x1 + 12, x1 + 17, x1 + 24];
     colors.forEach((col, i) => {
       if (!col) return;
-      s += `<rect x="${bandXs[i] - 1.25}" y="${y1 + 0.5}" width="2.5" height="${thick - 1}" fill="${col}"/>`;
+      s += `<rect x="${x1 + enLargo[i] - banda / 2}" y="${y1 + 0.5}" width="${banda}" height="${thick - 1}" fill="${col}"/>`;
     });
     s += `<rect x="${x1 + r}" y="${y1 + 1.5}" width="${len - thick}" height="1.6" fill="rgba(255,255,255,.4)" rx="0.8"/>`;
   } else {
     const x1 = cx - thick / 2, y1 = cy - len / 2;
     s += `<rect class="res-body" x="${x1}" y="${y1}" width="${thick}" height="${len}" rx="${r}"/>`;
-    const bandYs = [y1 + 7, y1 + 12, y1 + 17, y1 + 24];
     colors.forEach((col, i) => {
       if (!col) return;
-      s += `<rect x="${x1 + 0.5}" y="${bandYs[i] - 1.25}" width="${thick - 1}" height="2.5" fill="${col}"/>`;
+      s += `<rect x="${x1 + 0.5}" y="${y1 + enLargo[i] - banda / 2}" width="${thick - 1}" height="${banda}" fill="${col}"/>`;
     });
     s += `<rect x="${x1 + 1.5}" y="${y1 + r}" width="1.6" height="${len - thick}" fill="rgba(255,255,255,.4)" rx="0.8"/>`;
   }
@@ -42,13 +54,17 @@ export function transistorBodySVG(c) {
   const cx = c._bodyCX;
   const pinY = c._pinY;
   const gap = 8;
+  /* El alto sale de la ficha (`c._bodyH`), no de un número escrito aquí:
+     TO-92 mide 4,2 mm y TO-220 4,5, y el dibujo los ponía a 22 y 32
+     unidades —2,15 y 3,12 mm— sin compararlos con nada. */
+  const bodyH = c._bodyH || (pkg === 'TO-220' ? 32 : 22);
 
   let s = '';
   if (pkg === 'TO-220') {
-    const bodyW = c._bodyW, bodyH = 32;
+    const bodyW = c._bodyW;
     const bodyTop = dir === -1 ? pinY - gap - bodyH : pinY + gap;
     const bodyBot = bodyTop + bodyH;
-    const tabH = 12, tabW = bodyW * 0.42;
+    const tabH = bodyH * 0.45, tabW = bodyW * 0.42;
     const tabTop = dir === -1 ? bodyTop - tabH : bodyBot;
     const tabBot = tabTop + tabH;
     c._bodyTop = bodyTop; c._bodyBot = bodyBot;
@@ -60,7 +76,7 @@ export function transistorBodySVG(c) {
     s += `<rect class="to220-shine" x="${cx - bodyW / 2 + 4}" y="${bodyTop + 5}" width="1.8" height="${bodyH - 10}" rx="0.9"/>`;
     s += `<text class="to220-ref" x="${cx}" y="${bodyTop + bodyH / 2 + 3}" text-anchor="middle">${c.ref}</text>`;
   } else {
-    const bodyW = c._bodyW, bodyH = 22;
+    const bodyW = c._bodyW;
     const bodyTop = dir === -1 ? pinY - gap - bodyH : pinY + gap;
     const bodyBot = bodyTop + bodyH;
     c._bodyTop = bodyTop; c._bodyBot = bodyBot;

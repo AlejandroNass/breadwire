@@ -176,6 +176,7 @@ const SUITES = [
   { file: 'logic-proof.test.js' },
   { file: 'datasheet.test.js' },
   { file: 'symbology.test.js' },
+  { file: 'piezas-2d.test.js' },
   { file: 'design.test.js' },
   { file: 'design-i18n.test.js' },
   { file: 'transient.test.js' },

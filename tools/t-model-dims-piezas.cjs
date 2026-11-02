@@ -4,10 +4,17 @@
    La puerta de la fase 8 pide **162 piezas con 0 desviaciones > 0,2 mm**.
    `t-model-dims.cjs` mide los **119 integrados** en el 2D y en el 3D y no
    encuentra ninguna. Las piezas sueltas del traductor —resistencia, LED,
-   condensador…— se quedaron sin medir, y medidas están **fuera de
-   tolerancia las 28**: su cuerpo se dibuja con números escritos a mano
+   condensador…— se quedaron sin medir, y medidas estaban **fuera de
+   tolerancia las 28**: su cuerpo se dibujaba con números escritos a mano
    (`bodyW = 30` unidades) que nunca se compararon con el `mecanica` de su
-   ficha. Una resistencia de ¼ W mide 6,3 mm y se dibuja con 5,08.
+   ficha. Una resistencia de ¼ W mide 6,30 mm y se dibujaba con 2,93.
+
+   Hoy **23 de las 28 ya miden lo que dice su ficha**: el dibujo pide la
+   caja a `js/parts/packages.js` (`CUERPO_PIEZA`, en milímetros) en vez de
+   llevarla escrita, y `tests/piezas-2d.test.js` comprueba que esa tabla y
+   las fichas dicen lo mismo. Quedan **cinco**, todas por la misma razón y
+   declaradas una a una abajo: son módulos y su ficha no dice dónde caen
+   las patas dentro del cuerpo.
 
    Esta sonda es la lista de esa deuda, y **no puede crecer ni encogerse a
    escondidas**:
@@ -19,8 +26,15 @@
    Qué se mide: el cuerpo, no el grupo entero. Del `g[data-comp]` se toma
    la figura de mayor área de las que llevan `body`, `board`, `base` o
    `pcb` en la clase, que es el cuerpo en las 28 (las patas, los puntos de
-   red y los rótulos se quedan fuera). La escala es la de la placa:
-   `BOARD.pitch = 15` unidades de dibujo por 2,54 mm.
+   red y los rótulos se quedan fuera).
+
+   **La escala no se escribe aquí: se mide.** El montaje del Traductor va a
+   `P = 26` unidades por paso (`js/protoboard/config.js`) y el tablero del
+   entorno digital a `BOARD.pitch = 15`: son dos vistas con dos escalas, y
+   la primera versión de esta sonda midió la del montaje con el 15 del
+   tablero, con lo que daba por buenas piezas que no lo estaban y desvíos
+   más pequeños de lo que son. Ahora el paso se lee de la propia página
+   —la distancia entre los agujeros `1a` y `2a`— y con eso se pasa a mm.
 
    Las 10 piezas del entorno de Análisis **no se miden aquí y se dice por
    qué**: en su vista se dibuja un **símbolo esquemático**, no un cuerpo;
@@ -42,15 +56,25 @@ const RAIZ = path.join(__dirname, '..');
 const BASE = (process.env.BW_URL || 'http://127.0.0.1:3000').replace(/\/+$/, '');
 const HOJAS = path.join(RAIZ, 'tests', 'fixtures', 'hojas');
 
-/* 2,54 mm por cada 15 unidades de dibujo (`BOARD.pitch` en
-   `js/digital/board.js`). */
-const U = 2.54 / 15;
+/* 2,54 mm es lo que mide un paso de la placa; cuántas unidades de dibujo
+   vale ese paso **se mide en la página**, no se escribe aquí (ver arriba). */
+const MM_PASO = 2.54;
 const TOL = 0.2;
 
 /* La deuda, con nombre y apellido. Cada línea es una pieza cuyo cuerpo no
    mide lo que dice su ficha; la sonda comprueba que la lista es **exacta**.
-   Al arreglar una, se borra de aquí y la sonda lo exige. */
-const DECLARADAS = new Set(NO_FUENTES);
+   Al arreglar una, se borra de aquí y la sonda lo exige.
+
+   Quedan **cinco**, y las cinco por la misma razón: son módulos enchufados
+   y su cuerpo de verdad es mucho mayor que la huella de sus patas, pero su
+   ficha no dice **dónde** caen las patas dentro de ese cuerpo. El LCD de
+   80 × 36 mm tiene las 16 patas en un borde; el Arduino, cabezales en dos;
+   el ACS712, una bornera a un lado. Sin ese dato, dibujar el cuerpo entero
+   sería dibujar una caja de 80 mm centrada en las patas, que no es la
+   pieza. Falta añadir a la ficha el anclaje (`mecanica.anclaje`) y dibujar
+   a partir de él; mientras falte, la pieza se dibuja por su huella y aquí
+   se dice. */
+const DECLARADAS = new Set(['acs712', 'transformer', 'bridge', 'mcu', 'display']);
 
 const pedidas = process.argv.slice(2).filter(a => !a.startsWith('--'));
 
@@ -66,6 +90,8 @@ function fichaDe(tipo) {
   const browser = await chromium.launch({ channel: 'chrome' });
   const medidas = {};
   const errs = [];
+  const problemasEscala = [];
+  let pasoVisto = 0;
 
   /* Cuatro por carga: la traducción es lo caro y aquí no se mide nada de
      ella, sólo el dibujo. */
@@ -87,22 +113,40 @@ function fichaDe(tipo) {
     await page.goto(BASE + '/protoboard.html', { waitUntil: 'load', timeout: 150000 });
     await page.waitForTimeout(1200);
 
-    const res = await page.evaluate(refs => refs.map(r => {
-      const g = document.querySelector(`g[data-comp="${r}"]`);
-      if (!g) return { r, no: true };
-      let best = null;
-      g.querySelectorAll('rect,circle,ellipse,polygon,path').forEach(el => {
-        const cls = el.getAttribute('class') || '';
-        if (!/body|board|base|pcb/.test(cls)) return;
-        let bb;
-        try { bb = el.getBBox(); } catch (_) { return; }
-        const a = bb.width * bb.height;
-        if (!best || a > best.a) best = { a, cls, w: bb.width, h: bb.height };
-      });
-      return { r, best };
-    }), piezas.map(c => c.ref));
+    const res = await page.evaluate(refs => {
+      /* El paso, medido en la propia placa: dos agujeros de columnas
+         contiguas de la misma fila. */
+      const h1 = document.querySelector('rect.hole[data-id="1a"]');
+      const h2 = document.querySelector('rect.hole[data-id="2a"]');
+      const paso = h1 && h2 ? Math.abs(+h2.getAttribute('x') - +h1.getAttribute('x')) : 0;
 
-    res.forEach((x, i) => {
+      const piezasMedidas = refs.map(r => {
+        const g = document.querySelector(`g[data-comp="${r}"]`);
+        if (!g) return { r, no: true };
+        let best = null;
+        g.querySelectorAll('rect,circle,ellipse,polygon,path').forEach(el => {
+          const cls = el.getAttribute('class') || '';
+          if (!/body|board|base|pcb/.test(cls)) return;
+          let bb;
+          try { bb = el.getBBox(); } catch (_) { return; }
+          const a = bb.width * bb.height;
+          if (!best || a > best.a) best = { a, cls, w: bb.width, h: bb.height };
+        });
+        return { r, best };
+      });
+      return { paso, piezas: piezasMedidas };
+    }, piezas.map(c => c.ref));
+
+    if (!res.paso) {
+      problemasEscala.push('no se pudo medir el paso de la placa (agujeros 1a y 2a)');
+    } else if (!pasoVisto) {
+      pasoVisto = res.paso;
+    } else if (res.paso !== pasoVisto) {
+      problemasEscala.push(`el paso cambia entre cargas: ${pasoVisto} y ${res.paso}`);
+    }
+    const U = MM_PASO / (res.paso || pasoVisto || 1);
+
+    res.piezas.forEach((x, i) => {
       const tipo = piezas[i].type;
       if (x.no) { medidas[tipo] = { falta: true }; return; }
       if (!x.best) { medidas[tipo] = { sinCuerpo: true }; return; }
@@ -113,9 +157,11 @@ function fichaDe(tipo) {
   await browser.close();
 
   /* ---------- el parte ---------- */
-  const problemas = [];
+  const problemas = problemasEscala.slice();
   const fuera = [];
   const dentro = [];
+  console.log(`paso medido en la placa: ${pasoVisto} unidades = ${MM_PASO} mm `
+    + `(1 unidad = ${(MM_PASO / (pasoVisto || 1)).toFixed(5)} mm)`);
   console.log('pieza          cuerpo dibujado   ficha          desvío (mm)');
   for (const tipo of tipos) {
     const m = medidas[tipo];

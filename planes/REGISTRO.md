@@ -819,6 +819,7 @@ Generado el 2026-11-01.
 | `tests/parity.test.js` | código | pendiente |  |  |
 | `tests/pcb-board.test.js` | código | pendiente |  |  |
 | `tests/perf.test.js` | código | pendiente |  |  |
+| `tests/piezas-2d.test.js` | código | hecho | `piezas-2d.test.js` | V8.13 · la tabla de cuerpos contra las 28 fichas, ±0,2 mm |
 | `tests/plotter.test.js` | código | pendiente |  |  |
 | `tests/plantillas-40.test.js` | código | hecho | `plantillas-40.test.js` | V6.04 · 41 comprobaciones, una por plantilla |
 | `tests/portada-cifras.test.js` | código | hecho | `portada-cifras.test.js` | V6.00 · la frase de la portada cuenta, no escribe |
@@ -1196,6 +1197,7 @@ Generado el 2026-11-01.
 | `tests/parity.test.js` | pendiente |  |  |
 | `tests/pcb-board.test.js` | pendiente |  |  |
 | `tests/perf.test.js` | pendiente |  |  |
+| `tests/piezas-2d.test.js` | hecho | 9 | V8.13 · tabla de cuerpos = ficha, y el dibujo la pide |
 | `tests/plantillas-40.test.js` | hecho | 41 | V6.04 · una comprobación por plantilla |
 | `tests/plotter.test.js` | pendiente |  |  |
 | `tests/portada-cifras.test.js` | hecho | 9 | V6.00 · cifras contadas, no escritas |

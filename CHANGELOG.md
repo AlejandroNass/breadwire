@@ -5,6 +5,34 @@ detallado —qué hace cada entorno, qué está probado, qué falta y qué está
 roto— está en **`planes/ESTADO.md`**; cómo funciona por dentro, en
 `docs/PROYECTO.md`; las reglas para tocar el código, en `AGENTS.md`.
 
+## 3 de noviembre de 2026 · V8.13: las piezas del traductor miden lo que dice su ficha
+
+- **23 de las 28 piezas del traductor ya se dibujan a su medida.** La
+  resistencia axial de ¼ W medía **2,93 mm** donde su ficha dice 6,30; el LED,
+  **1,56** donde dice 5,80; el condensador, **1,76** donde dice 5,00; el motor,
+  **5,76** donde dice 15,4. El cuerpo se dibujaba con números escritos a mano
+  (`bodyW = 30`, `r = 8`) que nunca se compararon con nada. Ahora el dibujo pide
+  la caja a **`CUERPO_PIEZA`** (`js/parts/packages.js`), la misma tabla en
+  milímetros que ya usaban los 119 integrados, y el ruteo de cables pregunta por
+  la misma caja para no pasar por dentro de una pieza.
+- **La sonda que medía esto medía mal.** `t-model-dims-piezas.cjs` usaba el paso
+  del **tablero digital** (15 unidades por paso) en el **montaje del Traductor**,
+  que va a **26**: los desvíos publicados eran la mitad de los reales. Ahora el
+  paso se mide en la propia página, entre dos agujeros contiguos, y se imprime en
+  cada pasada.
+- **`tests/piezas-2d.test.js` (9)**, nueva: la tabla contra las 28 fichas
+  (±0,2 mm), el nombre del encapsulado, que el montaje y el ruteo pregunten a un
+  solo sitio, que sin paso no haya caja y que la resistencia dibujada sin decir
+  su caja sea también la de la ficha.
+- **Quedan 5 declaradas, una a una**: LCD 16×2, Arduino, ACS712, transformador y
+  puente. Son módulos cuyo cuerpo es mucho mayor que la huella de sus patas y su
+  ficha no dice dónde caen las patas dentro de él; dibujar el cuerpo entero
+  sería dibujar una caja centrada en las patas, que no es la pieza.
+- **Y un efecto que se mide y se apunta**: al crecer los cuerpos hasta su medida
+  verdadera, el traductor deja piezas que se pisan (**1** solape en un circuito
+  de 7 piezas, **9** en uno de 39; con los cuerpos pequeños, **0**). Es
+  **V8.14**: el reparto mide el rectángulo de patas, no el cuerpo.
+
 ## 2 de noviembre de 2026 · V8.01: cada pieza tiene sus cotas, y el universo era 172
 
 - **V8.01 · la ficha mecánica de las 172 piezas.** El bloque `mecanica` de

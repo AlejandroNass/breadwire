@@ -55,6 +55,84 @@ export function chipBox(def, unidadesPorPaso) {
   return { w: pkg.largo * u, d: pkg.ancho * u, h: pkg.alto * u, u, pkg };
 }
 
+/* Las piezas sueltas del Traductor, por su cápsula y en milímetros.
+   ------------------------------------------------------------
+   Mismo papel que `PACKAGES` para los integrados: la ficha de la pieza
+   (`tests/fixtures/hojas/<pieza>.json`, `mecanica.cuerpo`) es lo que dice
+   el fabricante y esta tabla es la copia que el dibujo puede leer —las
+   fichas viven en `tests/` y el producto no las carga—.
+
+   Estaba escrito a mano en cada dibujo: el cuerpo de la resistencia eran
+   «30 × 11» unidades sin decir de dónde salían, y medido contra su ficha
+   daba 2,93 mm donde la hoja dice 6,30. Lo mismo en las 28 piezas del
+   Traductor (V8.13). Aquí el número es el de la hoja, y
+   `tests/piezas-2d.test.js` comprueba que las dos tablas dicen lo mismo:
+   si una ficha cambia y esto no, la prueba falla.
+
+   `largo` va en el sentido de las patas y `ancho` en el otro. */
+export const CUERPO_PIEZA = {
+  resistor:      { encapsulado: 'Axial ¼ W (DIN 0207)', largo: 6.3,  ancho: 2.3 },
+  inductor:      { encapsulado: 'Axial ¼ W (misma cápsula que la resistencia)', largo: 6.3, ancho: 2.5 },
+  fuse:          { encapsulado: 'Axial de vidrio (cápsula ¼ W)', largo: 6.3, ancho: 2.5 },
+  diode:         { encapsulado: 'DO-35',            largo: 3.8,  ancho: 1.85 },
+  zener:         { encapsulado: 'DO-35',            largo: 3.8,  ancho: 1.85 },
+  led:           { encapsulado: 'T-1¾ (5 mm)',      largo: 5.8,  ancho: 5.8 },
+  photodiode:    { encapsulado: 'T-1¾ (5 mm)',      largo: 5.8,  ancho: 5.8 },
+  capacitor:     { encapsulado: 'Disco cerámico de 5 mm', largo: 5, ancho: 5 },
+  capacitor_el:  { encapsulado: 'Radial 5 × 11 mm', largo: 5,    ancho: 5 },
+  thermistor:    { encapsulado: 'Disco NTC de 5 mm', largo: 5,   ancho: 5 },
+  ldr:           { encapsulado: 'LDR de 5 mm',      largo: 5,    ancho: 5 },
+  switch:        { encapsulado: 'Deslizante de dos terminales', largo: 8.7, ancho: 3.5 },
+  potentiometer: { encapsulado: 'Trimmer 3296W',    largo: 9.5,  ancho: 9.5 },
+  pushbutton:    { encapsulado: 'Táctil de 6 × 6 mm', largo: 6,  ancho: 6 },
+  buzzer:        { encapsulado: 'Zumbador piezo de 12 mm', largo: 12, ancho: 12 },
+  motor:         { encapsulado: 'Motor de continua 130', largo: 15.4, ancho: 15.4 },
+  regulator:     { encapsulado: 'TO-220',           largo: 10,   ancho: 4.5 },
+  npn:           { encapsulado: 'TO-92',            largo: 5.2,  ancho: 4.2 },
+  pnp:           { encapsulado: 'TO-92',            largo: 5.2,  ancho: 4.2 },
+  transistor:    { encapsulado: 'TO-92',            largo: 5.2,  ancho: 4.2 },
+  lm311:         { encapsulado: 'DIP-8 · 0,3 in',   largo: PACKAGES['DIP-8'].largo, ancho: PACKAGES['DIP-8'].ancho },
+  lm358:         { encapsulado: 'DIP-8 · 0,3 in',   largo: PACKAGES['DIP-8'].largo, ancho: PACKAGES['DIP-8'].ancho },
+  opamp:         { encapsulado: 'DIP-8 · 0,3 in',   largo: PACKAGES['DIP-8'].largo, ancho: PACKAGES['DIP-8'].ancho },
+  bridge:        { encapsulado: 'Puente KBP',       largo: 14.5, ancho: 3.5 },
+  transformer:   { encapsulado: 'Transformador de PCB', largo: 25, ancho: 21 },
+  acs712:        { encapsulado: 'Módulo ACS712 (placa de breakout)', largo: 30, ancho: 15 },
+  mcu:           { encapsulado: 'Arduino Uno R3',   largo: 68.6, ancho: 53.4 },
+  display:       { encapsulado: 'LCD 16×2 (HD44780)', largo: 80, ancho: 36 }
+};
+
+/* La caja de una pieza suelta en unidades de dibujo, para la vista que la
+   pinta: `unidadesPorPaso` es lo que mide un paso de 2,54 mm en esa vista
+   (26 en el montaje del Traductor). Devuelve el largo y el ancho en
+   unidades, y la medida en mm de la que salen, para poder decir de dónde. */
+export function cuerpoPieza(tipo, unidadesPorPaso) {
+  const c = CUERPO_PIEZA[tipo];
+  /* Sin el paso no hay caja: no se pone uno por defecto porque una escala
+     supuesta es justo el error que esto viene a cerrar (la sonda medía el
+     montaje del Traductor con el paso del tablero digital). */
+  if (!c || !(unidadesPorPaso > 0)) return null;
+  const u = unidadesPorPaso / PITCH_MM;
+  return { w: c.largo * u, h: c.ancho * u, mm: c, u };
+}
+
+/* Las cinco piezas que se dibujan por la **huella** de sus patas y no por su
+   cuerpo, y por qué: son módulos enchufados y su cuerpo de verdad es mucho
+   mayor que la huella (el LCD mide 80 × 36 mm y la placa entera 171 × 52).
+   Su ficha no dice **dónde** caen las patas dentro del cuerpo —las 16 del
+   LCD, en un borde; los cabezales del Arduino, en dos; la bornera del
+   ACS712, a un lado—, así que dibujar el cuerpo entero sería dibujar una
+   caja centrada en las patas, que no es la pieza. Están declaradas una a una
+   en la deuda de V8.13 y la sonda las nombra. */
+export const DIBUJA_POR_HUELLA = ['acs712', 'bridge', 'display', 'mcu', 'transformer'];
+
+/* La caja que el dibujo debe pintar para una pieza: la de su ficha, o
+   `null` si esa pieza se dibuja por su huella (ver arriba). Un solo sitio
+   decide, para que el montaje y los cables no tengan dos opiniones. */
+export function cajaDibujada(tipo, unidadesPorPaso) {
+  if (DIBUJA_POR_HUELLA.indexOf(tipo) >= 0) return null;
+  return cuerpoPieza(tipo, unidadesPorPaso);
+}
+
 /* Las piezas cuya ficha no puede cumplirse en esta placa, con el motivo.
    Se nombran una a una: una lista vacía sería una promesa, y esta no lo
    es mientras el 74181 se sirva en 0,6 in. */

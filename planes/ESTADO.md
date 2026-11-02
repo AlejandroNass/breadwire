@@ -1348,6 +1348,47 @@ Está en **`planes/PLAN.md`**. Ya no hay orden recomendado en dos sitios.
 
 ---
 
+## 6.6 · Parte de fin de sesión (§0.10) — 3 nov
+
+1. **Qué tarea se estaba haciendo.** **V8.13**, las piezas del traductor contra
+   su ficha. Se empezó por lo que mandaba el parte anterior —resistencia, LED y
+   condensador— y se siguió hasta **23 de las 28**.
+2. **En qué estado quedó.** `hecho`: **23 piezas** dibujan un cuerpo que mide lo
+   que dice su ficha (**0,00 mm** de desvío en las 23). **Declaradas**: **5**
+   módulos (LCD, Arduino, ACS712, transformador, puente), y no por descuido: su
+   cuerpo es mucho mayor que su huella y su ficha no dice dónde caen las patas
+   dentro de él. **Abierta y medida: V8.14**, que abrió esta tarea al crecer los
+   cuerpos (ver punto 3). **La medida de partida estaba mal y se corrigió**: la
+   sonda medía el montaje con el paso del tablero digital (**15**) cuando esa
+   vista va a **26**; el desvío de la resistencia era **−3,37 mm**, no −1,22.
+3. **Qué lo demuestra.** `tests/piezas-2d.test.js` (**9**, nueva y registrada en
+   `test.js`): la tabla `CUERPO_PIEZA` contra las 28 fichas ±0,2 mm, el
+   encapsulado con el mismo nombre que la ficha, que el montaje y el ruteo
+   pregunten a un solo sitio (`cajaDibujada`), que sin paso no haya caja, y que
+   `resistorBodySVG` llamado sin caja dibuje la resistencia de la ficha. En
+   Chrome, `t-model-dims-piezas` mide el SVG real: **23 dentro de ±0,2 mm y 5
+   declaradas**, con el paso impreso en cada pasada. **Visto en rojo**: con
+   `DECLARADAS` sin borrar las 23, la sonda falla diciendo «ya caben y siguen
+   declaradas»; y al revés, con una pieza sin arreglar fuera de la lista, falla
+   con su desvío al lado. Batería completa y sondas: ver la puerta abajo.
+4. **Qué se aprendió que no estaba escrito.** Dos, al Anexo H: **cada vista
+   tiene su escala** (15 en el tablero digital, 26 en el montaje; una escala
+   escrita en la sonda es una medida supuesta) y **crecer un dibujo hasta su
+   medida verdadera destapa los defectos del que lo coloca**: con los cuerpos
+   pequeños no había solapes; con los cuerpos de verdad, **1** en un circuito de
+   7 piezas y **9** en uno de 39 (el peor, el 80 % de una pieza dentro de otra).
+   Medido en el árbol de antes y en el de ahora, no supuesto. Eso es **V8.14**.
+5. **La siguiente tarea exacta.** **V8.14, empezando por el reparto**: `structOk`
+   en `translator.js` comprueba solapes con el **rectángulo de patas**
+   (`minR..maxR` de las patas) y no con el cuerpo dibujado; un condensador de
+   5 mm ocupa **dos** filas de agujeros y se coloca como si ocupara una. Lo que
+   falta es que el reparto (y el `BODY_MARGIN` de las columnas) use el alto y el
+   ancho de `CUERPO_PIEZA` —la tabla ya está, en milímetros— pasado a filas y
+   columnas de 2,54 mm, y una sonda que cuente solapes sobre circuitos de
+   verdad; hoy no existe. La primera medida que tiene que dar: **0**.
+
+---
+
 ## 7. Registro de cambios
 
 El registro largo (del 26 al 29 oct, con cada cierre y sus trampas) se movió a

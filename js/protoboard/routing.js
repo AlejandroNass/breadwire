@@ -1,3 +1,4 @@
+import { cajaDibujada } from '../parts/packages.js';
 import { DIP_TYPES, P, ROWS_BOTTOM_HALF, TRANS_TYPES, WIRE_CLEARANCE, isExternalType, isSourceType } from './config.js';
 import { X, Y } from './geometry.js';
 import { state } from './state.js';
@@ -97,8 +98,12 @@ export function componentBBoxes(placements) {
       const ys = pinHoles.map(h => Y(h.y));
       const mx = (Math.min(...xs) + Math.max(...xs)) / 2;
       const my = (Math.min(...ys) + Math.max(...ys)) / 2;
-      const bodyW = c.type === 'resistor' ? 30 : 20;
-      const bodyH = 11;
+      /* La caja es la del cuerpo que se dibuja, no una copia aparte: si el
+         dibujo crece y esto no, los cables pasan por dentro de la pieza. */
+      const caja = cajaDibujada(c.type, P);
+      const vertical = c.orientation === 'vertical-to-rail';
+      const bodyW = caja ? (vertical ? caja.h : caja.w) : 20;
+      const bodyH = caja ? (vertical ? caja.w : caja.h) : 11;
       const cy = my + offY;
       push({ x1: mx - bodyW / 2 - 2, x2: mx + bodyW / 2 + 2, y1: cy - bodyH / 2 - 2, y2: cy + bodyH / 2 + 2 });
     } else if (c.type === 'switch') {
@@ -113,15 +118,16 @@ export function componentBBoxes(placements) {
       const mx = (Math.min(...xs) + Math.max(...xs)) / 2;
       const my = (Math.min(...ys) + Math.max(...ys)) / 2;
       const cy = my + offY;
-      const sizes = { capacitor: [20, 20], capacitor_el: [20, 16], inductor: [28, 13], ldr: [20, 20], buzzer: [22, 22], motor: [36, 20] };
-      const s = sizes[c.type] || [26, 13];
+      const caja = cajaDibujada(c.type, P);
+      const sizes = { capacitor_el: [20, 16], inductor: [28, 13], buzzer: [22, 22], motor: [36, 20] };
+      const s = caja ? [caja.w, caja.h] : (sizes[c.type] || [26, 13]);
       push({ x1: mx - s[0] / 2 - 2, x2: mx + s[0] / 2 + 2, y1: cy - s[1] / 2 - 2, y2: cy + s[1] / 2 + 2 });
     } else if (c.type === 'led') {
       const x1 = X(pinHoles[0].x), y1 = Y(pinHoles[0].y);
       const x2 = X(pinHoles[1].x), y2 = Y(pinHoles[1].y);
       const mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
       const cy = my + offY;
-      const r = 8;
+      const r = cajaDibujada('led', P).w / 2;
       push({ x1: mx - r - 2, x2: mx + r + 2, y1: cy - r - 2, y2: cy + r + 2 });
     } else if (c.type === 'diode' || c.type === 'zener') {
       const hA = c.pins['A'] || pinHoles[0], hK = c.pins['K'] || pinHoles[1];

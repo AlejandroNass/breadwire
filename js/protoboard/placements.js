@@ -1,4 +1,5 @@
 import { resistorBodySVG, transistorBodySVG } from './component-shapes.js';
+import { cajaDibujada } from '../parts/packages.js';
 import { DIP_TYPES, IC_NAMES, P, ROWS_BOTTOM_HALF, TRANS_TYPES, isExternalType, isSourceType } from './config.js';
 import { X, Y } from './geometry.js';
 import { bentPin } from './routing.js';
@@ -79,6 +80,9 @@ export function renderPlacements(placements, colors, boxes) {
       const bodyCY = my + offY;
       const colA = colors[h1.net] || '#8fa3b8';
       const colB = colors[h2.net] || '#8fa3b8';
+      /* La caja, de la ficha: 6,30 × 2,30 mm (axial ¼ W). Antes eran 30 y 11
+         unidades escritas a mano, que en esta vista son 2,93 × 1,07 mm. */
+      const caja = cajaDibujada('resistor', P);
       let resLabel = c.ref;
       if (window.WIREBOARD_RES && c.bands) {
         const ohms = window.WIREBOARD_RES.valueOf(c.bands);
@@ -87,18 +91,18 @@ export function renderPlacements(placements, colors, boxes) {
       }
 
       if (c.orientation === 'vertical-to-rail') {
-        const bodyW = 11, bodyH = 30;
+        const bodyW = caja.h, bodyH = caja.w;
         const by1 = bodyCY - bodyH / 2, by2 = bodyCY + bodyH / 2;
         s += bentPin(x1, y1, mx, leadEdge(y1, y2, by1, by2));
         s += bentPin(x2, y2, mx, leadEdge(y2, y1, by1, by2));
-        s += resistorBodySVG(mx, bodyCY, false, c.bands);
+        s += resistorBodySVG(mx, bodyCY, false, c.bands, caja);
         s += `<text class="comp-lbl" x="${mx + bodyW / 2 + 6}" y="${my + 3}">${resLabel}</text>`;
       } else {
-        const bodyW = 30, bodyH = 11;
+        const bodyW = caja.w, bodyH = caja.h;
         const bx1 = mx - bodyW / 2, bx2 = mx + bodyW / 2;
         s += bentPin(x1, y1, leadEdge(x1, x2, bx1, bx2), bodyCY);
         s += bentPin(x2, y2, leadEdge(x2, x1, bx1, bx2), bodyCY);
-        s += resistorBodySVG(mx, bodyCY, true, c.bands);
+        s += resistorBodySVG(mx, bodyCY, true, c.bands, caja);
         s += `<text class="comp-lbl" x="${mx}" y="${bodyCY - bodyH / 2 - 3}" text-anchor="middle">${resLabel}</text>`;
       }
       s += `<circle class="jumper-dot" cx="${x1}" cy="${y1}" r="4" fill="${colA}"/>`;
@@ -119,9 +123,11 @@ export function renderPlacements(placements, colors, boxes) {
       const isKRail = !!hK.rail;
       const isKDown  = yK > yA;
       const isKRight = xK > xA;
+      /* DO-35: 3,80 × 1,85 mm. */
+      const caja = cajaDibujada(isZener ? 'zener' : 'diode', P);
 
       if (isVertical) {
-        const bodyW = 16, bodyH = 30;
+        const bodyW = caja.h, bodyH = caja.w;
         const bodyCX = (xA + xK) / 2;
         const MIN_LEAD = 1.5 * P;
         const GAP = 6;
@@ -161,7 +167,7 @@ export function renderPlacements(placements, colors, boxes) {
         s += `<text class="comp-lbl" x="${bodyCX + bodyW/2 + 5}" y="${bodyCY + 3}">${c.ref}</text>`;
 
       } else {
-        const bodyW = 30, bodyH = 16;
+        const bodyW = caja.w, bodyH = caja.h;
         const bodyCX = (xA + xK) / 2;
         const bodyCY = (yA + yK) / 2 + offY;
         const bx1 = bodyCX - bodyW/2;
@@ -191,7 +197,9 @@ export function renderPlacements(placements, colors, boxes) {
       const bodyCY = my + offY;
       const colA = colors[h1.net] || '#8fa3b8';
       const colB = colors[h2.net] || '#8fa3b8';
-      const r = 8;
+      /* T-1¾ de 5 mm: el ala mide 5,8 y es lo que se ve desde arriba. Antes
+         eran 8 unidades de radio (1,56 mm), un LED de juguete. */
+      const r = cajaDibujada('led', P).w / 2;
       const ledStyle = ledBodyStyle(c.color);
 
       if (c.orientation === 'vertical-to-rail') {
@@ -215,7 +223,9 @@ export function renderPlacements(placements, colors, boxes) {
       const xB = X(hB.x), yB = Y(hB.y);
       const cy = (yA + yB) / 2 + offY;
       const cx = (xA + xB) / 2;
-      const bodyW = 20, bodyH = 12;
+      /* Trimmer 3296W: 9,5 × 9,5 mm. */
+      const caja = cajaDibujada('potentiometer', P);
+      const bodyW = caja.w, bodyH = caja.h;
       const bx1 = cx - bodyW / 2, bx2 = cx + bodyW / 2;
       const colA = colors[hA.net] || '#8fa3b8';
       const colW = colors[hW.net] || '#8fa3b8';
@@ -243,8 +253,10 @@ export function renderPlacements(placements, colors, boxes) {
       const x2b = X(h2b.x), y2b = Y(h2b.y);
       const cx = (x1a + x2a + x1b + x2b) / 4;
       const cy = (y1a + y1b + y2a + y2b) / 4 + offY;
-      const bodyW = Math.abs(x2a - x1a) - 8;
-      const bodyH = Math.abs(y1b - y1a) - 8;
+      /* Táctil de 6 × 6 mm. */
+      const cajaPB = cajaDibujada('pushbutton', P);
+      const bodyW = cajaPB.w;
+      const bodyH = cajaPB.h;
       const bx1 = cx - bodyW / 2, bx2 = cx + bodyW / 2;
       const by1 = cy - bodyH / 2, by2 = cy + bodyH / 2;
       const col1a = colors[h1a.net] || '#8fa3b8';
@@ -271,14 +283,16 @@ export function renderPlacements(placements, colors, boxes) {
       const colA = colors[h1.net] || '#8fa3b8';
       const colB = colors[h2.net] || '#8fa3b8';
 
-      const BW = 26, BH = 16;
+      /* Deslizante de dos terminales: 8,7 × 3,5 mm. */
+      const cajaSW = cajaDibujada('switch', P);
+      const BW = cajaSW.w, BH = cajaSW.h;
       s += bentPin(x1, y1, leadEdge(x1, x2, mx - BW/2, mx + BW/2), my);
       s += bentPin(x2, y2, leadEdge(x2, x1, mx - BW/2, mx + BW/2), my);
       s += `<rect class="sw-base2" x="${mx - BW/2}" y="${my - BH/2}" width="${BW}" height="${BH}" rx="3"/>`;
-      const rw = 16, rh = 9;
+      const rw = BW * 0.62, rh = BH * 0.56;
       s += `<rect class="sw-rocker" x="${mx - rw/2}" y="${my - rh/2}" width="${rw}" height="${rh}" rx="1.5"/>`;
-      s += `<text class="sw-mark" x="${mx - 4}" y="${my + 2}" text-anchor="middle">I</text>`;
-      s += `<text class="sw-mark" x="${mx + 4}" y="${my + 2}" text-anchor="middle">O</text>`;
+      s += `<text class="sw-mark" x="${mx - rw * 0.22}" y="${my + 2}" text-anchor="middle">I</text>`;
+      s += `<text class="sw-mark" x="${mx + rw * 0.22}" y="${my + 2}" text-anchor="middle">O</text>`;
       s += `<text class="comp-lbl" x="${mx}" y="${my - BH/2 - 3}" text-anchor="middle">${c.ref}</text>`;
       s += `<circle class="jumper-dot" cx="${x1}" cy="${y1}" r="4" fill="${colA}"/>`;
       s += `<circle class="jumper-dot" cx="${x2}" cy="${y2}" r="4" fill="${colB}"/>`;
@@ -290,13 +304,16 @@ export function renderPlacements(placements, colors, boxes) {
       const bodyCY = my + offY;
       const colA = colors[h1.net] || '#8fa3b8';
       const colB = colors[h2.net] || '#8fa3b8';
-      s += bentPin(x1, y1, leadEdge(x1, x2, mx - 10, mx + 10), bodyCY);
-      s += bentPin(x2, y2, leadEdge(x2, x1, mx - 10, mx + 10), bodyCY);
-      s += `<rect class="cap-el-body" x="${mx - 10}" y="${bodyCY - 5}" width="20" height="10" rx="5"/>`;
-      s += `<rect x="${mx - 10}" y="${bodyCY - 5}" width="4" height="10" fill="#c8ccd4"/>`;
-      s += `<rect x="${mx + 6}" y="${bodyCY - 5}" width="4" height="10" fill="#c8ccd4"/>`;
-      s += `<line x1="${mx - 6}" y1="${bodyCY}" x2="${mx + 6}" y2="${bodyCY}" stroke="#8a9099" stroke-width="1"/>`;
-      s += `<text class="comp-lbl" x="${mx}" y="${bodyCY - 8}" text-anchor="middle">${c.ref}</text>`;
+      /* Fusible axial, misma cápsula que la resistencia: 6,3 × 2,5 mm. */
+      const cajaF = cajaDibujada('fuse', P);
+      const hw = cajaF.w / 2, hh = cajaF.h / 2;
+      s += bentPin(x1, y1, leadEdge(x1, x2, mx - hw, mx + hw), bodyCY);
+      s += bentPin(x2, y2, leadEdge(x2, x1, mx - hw, mx + hw), bodyCY);
+      s += `<rect class="cap-el-body" x="${mx - hw}" y="${bodyCY - hh}" width="${cajaF.w}" height="${cajaF.h}" rx="${hh}"/>`;
+      s += `<rect x="${mx - hw}" y="${bodyCY - hh}" width="${cajaF.w * 0.2}" height="${cajaF.h}" fill="#c8ccd4"/>`;
+      s += `<rect x="${mx + hw - cajaF.w * 0.2}" y="${bodyCY - hh}" width="${cajaF.w * 0.2}" height="${cajaF.h}" fill="#c8ccd4"/>`;
+      s += `<line x1="${mx - hw * 0.6}" y1="${bodyCY}" x2="${mx + hw * 0.6}" y2="${bodyCY}" stroke="#8a9099" stroke-width="1"/>`;
+      s += `<text class="comp-lbl" x="${mx}" y="${bodyCY - hh - 3}" text-anchor="middle">${c.ref}</text>`;
       s += `<circle class="jumper-dot" cx="${x1}" cy="${y1}" r="4" fill="${colA}"/>`;
       s += `<circle class="jumper-dot" cx="${x2}" cy="${y2}" r="4" fill="${colB}"/>`;
 
@@ -307,11 +324,13 @@ export function renderPlacements(placements, colors, boxes) {
       const bodyCY = my + offY;
       const colA = colors[h1.net] || '#8fa3b8';
       const colB = colors[h2.net] || '#8fa3b8';
-      s += bentPin(x1, y1, leadEdge(x1, x2, mx - 5, mx + 5), bodyCY);
-      s += bentPin(x2, y2, leadEdge(x2, x1, mx - 5, mx + 5), bodyCY);
-      s += `<circle class="ldr-body" cx="${mx}" cy="${bodyCY}" r="7"/>`;
-      s += `<path d="M${mx - 7} ${bodyCY - 7}L${mx + 7} ${bodyCY + 7}" stroke="#c0392b" stroke-width="2" stroke-linecap="round"/>`;
-      s += `<text class="comp-lbl" x="${mx}" y="${bodyCY - 10}" text-anchor="middle">${c.ref}</text>`;
+      /* Disco NTC de 5 mm. */
+      const rT = cajaDibujada('thermistor', P).w / 2;
+      s += bentPin(x1, y1, leadEdge(x1, x2, mx - rT, mx + rT), bodyCY);
+      s += bentPin(x2, y2, leadEdge(x2, x1, mx - rT, mx + rT), bodyCY);
+      s += `<circle class="ldr-body" cx="${mx}" cy="${bodyCY}" r="${rT}"/>`;
+      s += `<path d="M${mx - rT} ${bodyCY - rT}L${mx + rT} ${bodyCY + rT}" stroke="#c0392b" stroke-width="2" stroke-linecap="round"/>`;
+      s += `<text class="comp-lbl" x="${mx}" y="${bodyCY - rT - 3}" text-anchor="middle">${c.ref}</text>`;
       s += `<circle class="jumper-dot" cx="${x1}" cy="${y1}" r="4" fill="${colA}"/>`;
       s += `<circle class="jumper-dot" cx="${x2}" cy="${y2}" r="4" fill="${colB}"/>`;
 
@@ -322,13 +341,15 @@ export function renderPlacements(placements, colors, boxes) {
       const bodyCY = my + offY;
       const colA = colors[hA.net] || '#8fa3b8';
       const colK = colors[hK.net] || '#8fa3b8';
-      s += bentPin(xA, yA, leadEdge(xA, xK, mx - 6, mx + 6), bodyCY);
-      s += bentPin(xK, yK, leadEdge(xK, xA, mx - 6, mx + 6), bodyCY);
-      s += `<circle class="diode-body" cx="${mx}" cy="${bodyCY}" r="7"/>`;
-      s += `<rect x="${mx}" y="${bodyCY - 5}" width="2" height="10" fill="#e8e8e8"/>`;
-      s += `<line x1="${mx - 12}" y1="${bodyCY - 10}" x2="${mx - 4}" y2="${bodyCY - 3}" stroke="#ffd000" stroke-width="1.5"/>`;
-      s += `<line x1="${mx - 12}" y1="${bodyCY + 10}" x2="${mx - 4}" y2="${bodyCY + 3}" stroke="#ffd000" stroke-width="1.5"/>`;
-      s += `<text class="comp-lbl" x="${mx}" y="${bodyCY - 11}" text-anchor="middle">${c.ref}</text>`;
+      /* Fotodiodo en cápsula T-1¾: 5,8 mm. */
+      const rF = cajaDibujada('photodiode', P).w / 2;
+      s += bentPin(xA, yA, leadEdge(xA, xK, mx - rF, mx + rF), bodyCY);
+      s += bentPin(xK, yK, leadEdge(xK, xA, mx - rF, mx + rF), bodyCY);
+      s += `<circle class="diode-body" cx="${mx}" cy="${bodyCY}" r="${rF}"/>`;
+      s += `<rect x="${mx}" y="${bodyCY - rF * 0.72}" width="${rF * 0.14}" height="${rF * 1.44}" fill="#e8e8e8"/>`;
+      s += `<line x1="${mx - rF * 1.7}" y1="${bodyCY - rF * 1.45}" x2="${mx - rF * 0.57}" y2="${bodyCY - rF * 0.43}" stroke="#ffd000" stroke-width="1.5"/>`;
+      s += `<line x1="${mx - rF * 1.7}" y1="${bodyCY + rF * 1.45}" x2="${mx - rF * 0.57}" y2="${bodyCY + rF * 0.43}" stroke="#ffd000" stroke-width="1.5"/>`;
+      s += `<text class="comp-lbl" x="${mx}" y="${bodyCY - rF - 4}" text-anchor="middle">${c.ref}</text>`;
       s += `<circle class="jumper-dot" cx="${xA}" cy="${yA}" r="4" fill="${colA}"/>`;
       s += `<circle class="jumper-dot" cx="${xK}" cy="${yK}" r="4" fill="${colK}"/>`;
 
@@ -339,11 +360,13 @@ export function renderPlacements(placements, colors, boxes) {
       const bodyCY = my + offY;
       const colA = colors[h1.net] || '#8fa3b8';
       const colB = colors[h2.net] || '#8fa3b8';
-      s += bentPin(x1, y1, leadEdge(x1, x2, mx - 6, mx + 6), bodyCY);
-      s += bentPin(x2, y2, leadEdge(x2, x1, mx - 6, mx + 6), bodyCY);
-      s += `<circle class="cap-body" cx="${mx}" cy="${bodyCY}" r="9"/>`;
-      s += `<circle cx="${mx}" cy="${bodyCY}" r="4" fill="none" stroke="rgba(255,255,255,.3)" stroke-width="1"/>`;
-      s += `<text class="comp-lbl" x="${mx}" y="${bodyCY - 12}" text-anchor="middle">${c.ref}</text>`;
+      /* Disco cerámico de 5 mm de diámetro (la ficha da 5 × 5 × 3). */
+      const r = cajaDibujada('capacitor', P).w / 2;
+      s += bentPin(x1, y1, leadEdge(x1, x2, mx - r, mx + r), bodyCY);
+      s += bentPin(x2, y2, leadEdge(x2, x1, mx - r, mx + r), bodyCY);
+      s += `<circle class="cap-body" cx="${mx}" cy="${bodyCY}" r="${r}"/>`;
+      s += `<circle cx="${mx}" cy="${bodyCY}" r="${r * 0.44}" fill="none" stroke="rgba(255,255,255,.3)" stroke-width="1"/>`;
+      s += `<text class="comp-lbl" x="${mx}" y="${bodyCY - r - 3}" text-anchor="middle">${c.ref}</text>`;
       s += `<circle class="jumper-dot" cx="${x1}" cy="${y1}" r="4" fill="${colA}"/>`;
       s += `<circle class="jumper-dot" cx="${x2}" cy="${y2}" r="4" fill="${colB}"/>`;
 
@@ -354,16 +377,17 @@ export function renderPlacements(placements, colors, boxes) {
       const bodyCY = my + offY;
       const colP = colors[hP.net] || '#8fa3b8';
       const colN = colors[hN.net] || '#8fa3b8';
-      const bodyW = 20, bodyH = 15;
-      const bx1 = mx - bodyW / 2, bx2 = mx + bodyW / 2;
-      const stripeX = xN >= xP ? bx2 - 4 : bx1 + 1.5;
-      const signX = xP <= xN ? bx1 + 3 : bx2 - 7;
-      s += bentPin(xP, yP, leadEdge(xP, xN, mx - 7, mx + 7), bodyCY);
-      s += bentPin(xN, yN, leadEdge(xN, xP, mx - 7, mx + 7), bodyCY);
-      s += `<rect class="cap-el-body" x="${bx1}" y="${bodyCY - bodyH / 2}" width="${bodyW}" height="${bodyH}" rx="4"/>`;
-      s += `<rect class="cap-el-stripe" x="${stripeX}" y="${bodyCY - bodyH / 2 + 1}" width="2.5" height="${bodyH - 2}"/>`;
-      s += `<text class="cap-el-sign" x="${signX}" y="${bodyCY - 3}">+</text>`;
-      s += `<text class="comp-lbl" x="${mx}" y="${bodyCY - bodyH / 2 - 4}" text-anchor="middle">${c.ref}</text>`;
+      /* Radial de 5 mm: de frente es un disco, así que se dibuja redondo y
+         con su banda de polaridad, no como una caja. */
+      const rE = cajaDibujada('capacitor_el', P).w / 2;
+      const stripeX = xN >= xP ? mx + rE - rE * 0.3 : mx - rE;
+      const signX = xP <= xN ? mx - rE + rE * 0.18 : mx + rE * 0.3;
+      s += bentPin(xP, yP, leadEdge(xP, xN, mx - rE, mx + rE), bodyCY);
+      s += bentPin(xN, yN, leadEdge(xN, xP, mx - rE, mx + rE), bodyCY);
+      s += `<circle class="cap-el-body" cx="${mx}" cy="${bodyCY}" r="${rE}"/>`;
+      s += `<rect class="cap-el-stripe" x="${stripeX}" y="${bodyCY - rE * 0.72}" width="${rE * 0.3}" height="${rE * 1.44}"/>`;
+      s += `<text class="cap-el-sign" x="${signX}" y="${bodyCY + rE * 0.3}">+</text>`;
+      s += `<text class="comp-lbl" x="${mx}" y="${bodyCY - rE - 4}" text-anchor="middle">${c.ref}</text>`;
       s += `<circle class="jumper-dot" cx="${xP}" cy="${yP}" r="4" fill="${colP}"/>`;
       s += `<circle class="jumper-dot" cx="${xN}" cy="${yN}" r="4" fill="${colN}"/>`;
 
@@ -374,12 +398,15 @@ export function renderPlacements(placements, colors, boxes) {
       const bodyCY = my + offY;
       const colA = colors[h1.net] || '#8fa3b8';
       const colB = colors[h2.net] || '#8fa3b8';
-      const bodyW = 26, bodyH = 12;
+      /* Axial ¼ W: 6,3 × 2,5 mm. */
+      const cajaL = cajaDibujada('inductor', P);
+      const bodyW = cajaL.w, bodyH = cajaL.h;
       const bx1 = mx - bodyW / 2, bx2 = mx + bodyW / 2;
       s += bentPin(x1, y1, leadEdge(x1, x2, bx1, bx2), bodyCY);
       s += bentPin(x2, y2, leadEdge(x2, x1, bx1, bx2), bodyCY);
       s += `<rect class="ind-body" x="${bx1}" y="${bodyCY - bodyH / 2}" width="${bodyW}" height="${bodyH}" rx="${bodyH / 2}"/>`;
-      [bx1 + 6, bx1 + 11, bx1 + 16].forEach(bx => {
+      [0.22, 0.4, 0.58].forEach(f => {
+        const bx = bx1 + bodyW * f;
         s += `<rect x="${bx - 1}" y="${bodyCY - bodyH / 2 + 0.5}" width="2" height="${bodyH - 1}" fill="#3a5a2e"/>`;
       });
       s += `<rect x="${bx1 + 2}" y="${bodyCY - bodyH / 2 + 1.5}" width="1.4" height="${bodyH - 3}" fill="rgba(255,255,255,.35)" rx="0.7"/>`;
@@ -394,11 +421,13 @@ export function renderPlacements(placements, colors, boxes) {
       const bodyCY = my + offY;
       const colA = colors[h1.net] || '#8fa3b8';
       const colB = colors[h2.net] || '#8fa3b8';
-      s += bentPin(x1, y1, leadEdge(x1, x2, mx - 8, mx + 8), bodyCY);
-      s += bentPin(x2, y2, leadEdge(x2, x1, mx - 8, mx + 8), bodyCY);
-      s += `<circle class="ldr-body" cx="${mx}" cy="${bodyCY}" r="10"/>`;
-      s += `<path class="ldr-zig" d="M${mx - 6},${bodyCY} L${mx - 3},${bodyCY - 4} L${mx},${bodyCY + 4} L${mx + 3},${bodyCY - 4} L${mx + 6},${bodyCY}"/>`;
-      s += `<text class="comp-lbl" x="${mx}" y="${bodyCY - 13}" text-anchor="middle">${c.ref}</text>`;
+      /* LDR de 5 mm. */
+      const rL = cajaDibujada('ldr', P).w / 2;
+      s += bentPin(x1, y1, leadEdge(x1, x2, mx - rL, mx + rL), bodyCY);
+      s += bentPin(x2, y2, leadEdge(x2, x1, mx - rL, mx + rL), bodyCY);
+      s += `<circle class="ldr-body" cx="${mx}" cy="${bodyCY}" r="${rL}"/>`;
+      s += `<path class="ldr-zig" d="M${mx - rL * 0.6},${bodyCY} L${mx - rL * 0.3},${bodyCY - rL * 0.4} L${mx},${bodyCY + rL * 0.4} L${mx + rL * 0.3},${bodyCY - rL * 0.4} L${mx + rL * 0.6},${bodyCY}"/>`;
+      s += `<text class="comp-lbl" x="${mx}" y="${bodyCY - rL - 4}" text-anchor="middle">${c.ref}</text>`;
       s += `<circle class="jumper-dot" cx="${x1}" cy="${y1}" r="4" fill="${colA}"/>`;
       s += `<circle class="jumper-dot" cx="${x2}" cy="${y2}" r="4" fill="${colB}"/>`;
 
@@ -409,12 +438,14 @@ export function renderPlacements(placements, colors, boxes) {
       const bodyCY = my + offY;
       const colA = colors[h1.net] || '#8fa3b8';
       const colB = colors[h2.net] || '#8fa3b8';
-      s += bentPin(x1, y1, leadEdge(x1, x2, mx - 9, mx + 9), bodyCY);
-      s += bentPin(x2, y2, leadEdge(x2, x1, mx - 9, mx + 9), bodyCY);
-      s += `<circle class="buzzer-body" cx="${mx}" cy="${bodyCY}" r="11"/>`;
-      s += `<circle class="buzzer-hole" cx="${mx}" cy="${bodyCY}" r="4"/>`;
+      /* Zumbador piezo de 12 mm de diámetro. */
+      const rB = cajaDibujada('buzzer', P).w / 2;
+      s += bentPin(x1, y1, leadEdge(x1, x2, mx - rB, mx + rB), bodyCY);
+      s += bentPin(x2, y2, leadEdge(x2, x1, mx - rB, mx + rB), bodyCY);
+      s += `<circle class="buzzer-body" cx="${mx}" cy="${bodyCY}" r="${rB}"/>`;
+      s += `<circle class="buzzer-hole" cx="${mx}" cy="${bodyCY}" r="${rB * 0.36}"/>`;
       s += `<circle cx="${mx}" cy="${bodyCY}" r="1.5" fill="#000"/>`;
-      s += `<text class="comp-lbl" x="${mx}" y="${bodyCY - 14}" text-anchor="middle">${c.ref}</text>`;
+      s += `<text class="comp-lbl" x="${mx}" y="${bodyCY - rB - 4}" text-anchor="middle">${c.ref}</text>`;
       s += `<circle class="jumper-dot" cx="${x1}" cy="${y1}" r="4" fill="${colA}"/>`;
       s += `<circle class="jumper-dot" cx="${x2}" cy="${y2}" r="4" fill="${colB}"/>`;
 
@@ -425,15 +456,17 @@ export function renderPlacements(placements, colors, boxes) {
       const bodyCY = my + offY;
       const colP = colors[hP.net] || '#8fa3b8';
       const colN = colors[hN.net] || '#8fa3b8';
-      const bodyW = 34, bodyH = 18;
+      /* Motor 130: 15,4 × 15,4 mm de frente. */
+      const cajaM = cajaDibujada('motor', P);
+      const bodyW = cajaM.w, bodyH = cajaM.h;
       const bx1 = mx - bodyW / 2, bx2 = mx + bodyW / 2;
       s += bentPin(xP, yP, leadEdge(xP, xN, bx1, bx2), bodyCY);
       s += bentPin(xN, yN, leadEdge(xN, xP, bx1, bx2), bodyCY);
       s += `<rect class="motor-body" x="${bx1}" y="${bodyCY - bodyH / 2}" width="${bodyW}" height="${bodyH}" rx="4"/>`;
-      s += `<rect class="motor-cap" x="${mx - 2}" y="${bodyCY - bodyH / 2 - 4}" width="4" height="4" rx="1"/>`;
-      s += `<line class="motor-shaft" x1="${bx2}" y1="${bodyCY}" x2="${bx2 + 9}" y2="${bodyCY}"/>`;
-      s += `<circle cx="${bx1 + 3}" cy="${bodyCY - bodyH / 2}" r="1.2" fill="#3a3f47"/>`;
-      s += `<circle cx="${bx1 + 3}" cy="${bodyCY + bodyH / 2}" r="1.2" fill="#3a3f47"/>`;
+      s += `<rect class="motor-cap" x="${mx - bodyW * 0.06}" y="${bodyCY - bodyH / 2 - bodyH * 0.1}" width="${bodyW * 0.12}" height="${bodyH * 0.1}" rx="1"/>`;
+      s += `<line class="motor-shaft" x1="${bx2}" y1="${bodyCY}" x2="${bx2 + bodyW * 0.16}" y2="${bodyCY}"/>`;
+      s += `<circle cx="${bx1 + bodyW * 0.06}" cy="${bodyCY - bodyH / 2}" r="1.6" fill="#3a3f47"/>`;
+      s += `<circle cx="${bx1 + bodyW * 0.06}" cy="${bodyCY + bodyH / 2}" r="1.6" fill="#3a3f47"/>`;
       s += `<text class="motor-lbl" x="${mx}" y="${bodyCY + 3}" text-anchor="middle">M</text>`;
       s += `<text class="comp-lbl" x="${mx}" y="${bodyCY - bodyH / 2 - 8}" text-anchor="middle">${c.ref}</text>`;
       s += `<circle class="jumper-dot" cx="${xP}" cy="${yP}" r="4" fill="${colP}"/>`;
@@ -452,12 +485,15 @@ export function renderPlacements(placements, colors, boxes) {
       const cx = (pinCols[0] + pinCols[2]) / 2;
 
       const pkg = c.package || 'TO-92';
-      const bodyW = Math.max(Math.abs(pinCols[2] - pinCols[0]) + 16, 50);
+      /* TO-92 (5,2 × 4,2) o TO-220 (10 × 4,5), de la ficha. */
+      const cajaT = cajaDibujada(c.type, P);
+      const bodyW = cajaT.w;
 
       c._bodyDir = dir;
       c._bodyCX = cx;
       c._pinY = pinY;
       c._bodyW = bodyW;
+      c._bodyH = cajaT.h;
 
       const bodyY = dir === -1 ? pinY - 8 : pinY + 8;
       const attachXs = [cx - 9, cx, cx + 9];
@@ -485,8 +521,16 @@ export function renderPlacements(placements, colors, boxes) {
       const minX = Math.min(...xs), maxX = Math.max(...xs);
       const minY = Math.min(...ys), maxY = Math.max(...ys);
       const cx = (minX + maxX) / 2, cy = (minY + maxY) / 2;
-      const bodyW = Math.max(maxX - minX - 4, 14);
-      const bodyH = Math.max(maxY - minY - 4, 10);
+      /* Los tres DIP-8 de verdad miden lo que dice su ficha (9,27 × 6,35) y
+         se dibujan centrados en su rectángulo de patas, que es como está un
+         DIP en la placa. Los cinco módulos (puente, transformador, ACS712,
+         Arduino y LCD) siguen con la huella de sus patas: su cuerpo de
+         verdad es mucho mayor que la placa y dónde caen las patas dentro de
+         él es un dato que su ficha todavía no trae —está declarado en la
+         deuda de V8.13—. */
+      const cajaD = cajaDibujada(c.type, P);
+      const bodyW = cajaD ? cajaD.w : Math.max(maxX - minX - 4, 14);
+      const bodyH = cajaD ? cajaD.h : Math.max(maxY - minY - 4, 10);
       const bx1 = cx - bodyW / 2, bx2 = cx + bodyW / 2;
       const by1 = cy - bodyH / 2, by2 = cy + bodyH / 2;
       const topPins = entries.filter(([n, h]) => Y(h.y) < cy);
