@@ -1,6 +1,6 @@
 {
  "sonda": "t-lib-wiring",
- "fecha": "2026-11-01",
+ "fecha": "2026-11-02",
  "claves": [
   "digital.html|data:data-lib=clock,data-dragKind=lib,data-dragId=clock,data-search=clock reloj clock",
   "digital.html|data:data-lib=const,data-dragKind=lib,data-dragId=const,data-search=constant constante const",

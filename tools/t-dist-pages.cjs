@@ -40,7 +40,7 @@ const TIPOS = {
 const PAGINAS = [
   'home.html', 'index.html', 'protoboard.html', 'protoboard3d.html',
   'simulador.html', 'digital.html', 'circuitos.html', 'projects.html',
-  'login.html', 'privacidad.html', 'condiciones.html', 'start.html'
+  'login.html', 'privacidad.html', 'condiciones.html', 'clase.html', 'start.html'
 ];
 
 let ok = 0;

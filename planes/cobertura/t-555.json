@@ -1,6 +1,6 @@
 {
  "sonda": "t-555",
- "fecha": "2026-11-01",
+ "fecha": "2026-11-02",
  "claves": [
   "simulador.html|data:data-field=r2,data-scale=1000",
   "simulador.html|data:data-type=ground",

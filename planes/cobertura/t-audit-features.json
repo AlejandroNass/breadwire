@@ -1,6 +1,6 @@
 {
  "sonda": "t-audit-features",
- "fecha": "2026-11-01",
+ "fecha": "2026-11-02",
  "claves": [
   "digital.html|data:data-lib=oscilloscope,data-dragKind=lib,data-dragId=oscilloscope,data-search=digital oscilloscope osciloscopio digital oscilloscope",
   "digital.html|id:btnAddLedBank",
@@ -19,7 +19,7 @@
   "digital.html|id:btnUndo",
   "digital.html|id:btnZoom2d",
   "digital.html|id:btnZoom3d",
-  "digital.html|id:bwAskmvy27iu9",
+  "digital.html|id:bwAskmvzi4r0w",
   "digital.html|id:svgBoard2d",
   "digital.html|id:tab2d",
   "digital.html|id:tab3d",

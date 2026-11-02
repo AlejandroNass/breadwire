@@ -1,6 +1,6 @@
 {
  "sonda": "t-buttons-digital2",
- "fecha": "2026-11-01",
+ "fecha": "2026-11-02",
  "claves": [
   "digital.html|data:data-add=btn,data-dragKind=part,data-dragId=btn",
   "digital.html|data:data-add=clk,data-dragKind=part,data-dragId=clk",
@@ -35,6 +35,7 @@
   "digital.html|id:btnBoardPng",
   "digital.html|id:btnBoardSvg",
   "digital.html|id:btnDel2d",
+  "digital.html|id:btnDel3",
   "digital.html|id:btnDup2d",
   "digital.html|id:btnGuide2d",
   "digital.html|id:btnLabDrives",
@@ -43,7 +44,9 @@
   "digital.html|id:btnOpenFile",
   "digital.html|id:btnResetLab",
   "digital.html|id:btnRot2d",
+  "digital.html|id:btnRot3",
   "digital.html|id:btnRun",
+  "digital.html|id:btnRun3",
   "digital.html|id:btnSaveFile",
   "digital.html|id:btnStep",
   "digital.html|id:btnStep3",
