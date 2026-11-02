@@ -49,6 +49,34 @@ const ok = (c, m) => { n++; console.log((c ? 'ok  - ' : 'FALLO - ') + m); if (!c
     ok(!!pide, th + ': el nombre del subcircuito se pide en la página');
     if (pide) { await pide.fill('SUMA1'); await p.keyboard.press('Enter'); await p.waitForTimeout(500); }
     ok(await p.evaluate(() => Object.keys(JSON.parse(localStorage.getItem('wireboard.digital.subs.v1') || '{}')).includes('SUMA1') || !!document.querySelector('[data-sub="SUMA1"], option[value="SUMA1"]') || document.body.innerText.includes('SUMA1')), th + ': el subcircuito queda guardado con ese nombre');
+    /* 6) Llegar con `?ejemplo=` teniendo un sketch propio escrito (V6.10):
+       el de la URL manda sobre el ejemplo montado, pero no sobre el trabajo
+       de nadie sin avisar. */
+    const MIO = '// Mi sketch\nvoid setup() {}\nvoid loop() {}\n';
+    await p.goto(BASE + '/digital.html'); await p.waitForTimeout(1600);
+    await p.evaluate(() => { const t = document.querySelector('[data-view="ide"]'); if (t) t.click(); });
+    await p.waitForTimeout(400);
+    /* Un montaje del usuario (el de fábrica no se guarda) con un sketch
+       propio dentro del Arduino, en el mismo sitio donde lo deja el editor
+       —`comps[i].code`—: es el estado de un proyecto guardado con trabajo
+       dentro, que es el caso en el que no se puede pisar sin preguntar. */
+    await p.evaluate(() => document.querySelector('[data-ide="add"]').click());
+    await p.waitForTimeout(900);
+    await p.evaluate(txt => {
+      const k = 'wireboard.digital.lab.v1';
+      const d = JSON.parse(localStorage.getItem(k) || 'null');
+      const m = d && d.comps && d.comps.find(c => c.kind === 'mcu');
+      if (!m) return;
+      m.code = txt;
+      localStorage.setItem(k, JSON.stringify(d));
+    }, MIO);
+    await p.goto(BASE + '/digital.html?ejemplo=boton'); await p.waitForTimeout(1900);
+    ok(await p.$('dialog.bw-ask[open]') !== null, th + ': con un sketch propio, el ejemplo de la URL pregunta antes de pisarlo');
+    await p.click('dialog.bw-ask [value="cancel"]'); await p.waitForTimeout(600);
+    ok(await p.evaluate(() => ((document.querySelector('#view-ide .ide-ta') || {}).value || '')) === MIO, th + ': «Cancelar» deja el sketch propio como estaba');
+    await p.goto(BASE + '/digital.html?ejemplo=boton'); await p.waitForTimeout(1900);
+    await p.click('dialog.bw-ask [value="ok"]'); await p.waitForTimeout(900);
+    ok(/Pulsador/.test(await p.evaluate(() => ((document.querySelector('#view-ide .ide-ta') || {}).value || ''))), th + ': «Reemplazar» pone el sketch del ejemplo');
     ok(native === 0, th + ': ningún confirm()/prompt() del navegador (' + native + ')');
     ok(errs.length === 0, th + ': sin errores (' + errs.join(' | ').slice(0, 160) + ')');
     await ctx.close();

@@ -2166,6 +2166,8 @@ export const JA = {
   'No se pudo guardar el proyecto.': 'プロジェクトを保存できませんでした。',
   'Se reemplazará el proyecto que tienes abierto. ¿Continuar?':
     '開いているプロジェクトは置き換えられます。続けますか？',
+  'Se reemplazará el sketch que tienes escrito. ¿Continuar?':
+    '書いているスケッチは置き換えられます。続けますか？',
 
   /* --- plan 09 · IF-01 · portada --- */
   'Dibuja un esquema. breadwire te dice dónde va cada cable.': '回路図を描くだけ。breadwire がすべての配線の行き先を教えます。',

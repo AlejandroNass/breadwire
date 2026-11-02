@@ -162,6 +162,65 @@ function check(name, cond, extra = '') {
     /digital\.html$/.test(arduinoPaso.url) && arduinoPaso.sketch > 20, arduinoPaso);
   check('y la barra va por el paso 1 de 3', /Paso 1 de 3/.test(arduinoPaso.cuenta) && arduinoPaso.texto.length > 20, arduinoPaso);
 
+  /* ---------- 5b · cada paso abre SU ejemplo (V6.10) ----------
+     Una lección no puede prometer lo que la app no hace: si el paso dice
+     «el pulsador cambia lo que hace el sketch», el editor tiene que
+     enseñar ese sketch y no otro. Se comprueba contra los ficheros —la
+     lista de lecciones y los sketches—, no contra lo que la página dice
+     de sí misma. Cada paso va en un contexto nuevo, que es como llega un
+     alumno: sin nada guardado que se cruce. */
+  const fs = require('fs');
+  const path = require('path');
+  const { pathToFileURL } = require('url');
+  const raiz = path.join(__dirname, '..');
+  const { SKETCHES } = await import(pathToFileURL(path.join(raiz, 'js/digital/arduino/examples.js')).href);
+  const lecciones = JSON.parse(fs.readFileSync(path.join(raiz, 'ejemplos/lecciones/index.json'), 'utf8'));
+  const pasos = lecciones.items.flatMap(l => (l.steps || []).map(s => ({ leccion: l.id, ...s })));
+  const abrirPaso = async (href, leer) => {
+    const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+    try {
+      await ctx.addInitScript(() => {
+        try {
+          localStorage.setItem('wireboard.lang.v1', 'es');
+          localStorage.setItem('wireboard.tutorial.v1', '1');
+        } catch (_) { /* sin sitio: da igual, se mira la página */ }
+      });
+      const pg = await ctx.newPage();
+      await pg.goto(BASE + '/' + href, { waitUntil: 'load' });
+      await pg.waitForTimeout(1500);
+      return await pg.evaluate(leer);
+    } finally { await ctx.close().catch(() => {}); }
+  };
+  /* El digital: el editor tiene que llevar el código DEL sketch pedido. */
+  const digitales = pasos.filter(p => p.env === 'digital');
+  const vistos = [];
+  for (const p of digitales) {
+    const id = new URLSearchParams(p.href.split('?')[1] || '').get('ejemplo');
+    const ex = SKETCHES.find(s => s.id === id);
+    const got = await abrirPaso(p.href, () => {
+      const ta = document.querySelector('#view-ide .ide-ta');
+      return { primera: ta ? ta.value.split('\n')[0].trim() : '', largo: ta ? ta.value.length : 0 };
+    });
+    vistos.push(id);
+    check(`el paso «${id}» de «${p.leccion}» abre ese sketch, no otro`,
+      !!ex && got.primera === ex.code.split('\n')[0].trim(),
+      `${id} · ${String(got.primera).slice(0, 46)} · ${got.largo} car.`);
+  }
+  check('los tres pasos del Arduino son tres sketches distintos',
+    vistos.length >= 2 && new Set(vistos).size === vistos.length, vistos);
+  /* Los otros dos entornos con `?ejemplo=`: el desplegable del ejemplo se
+     queda en el que se pidió (el traductor ya lo cubre `t-templates`, que
+     es donde se prueba el paso a 2D y 3D). */
+  for (const p of pasos.filter(x => /^(circuitos|simulador)\.html/.test(x.href))) {
+    const id = new URLSearchParams(p.href.split('?')[1] || '').get('ejemplo');
+    const got = await abrirPaso(p.href, () => {
+      const sel = document.getElementById('exampleSel');
+      return { ejemplo: sel ? sel.value : '(sin desplegable)' };
+    });
+    check(`el paso «${id}» de «${p.leccion}» abre ese ejemplo`,
+      got.ejemplo === id, `${p.env} · ${got.ejemplo}`);
+  }
+
   /* ---------- 6 · la consola ---------- */
   check('sin errores en la consola', errs.length === 0, errs.slice(0, 3).join(' | '));
 

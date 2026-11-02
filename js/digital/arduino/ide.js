@@ -30,6 +30,9 @@ import { BOARDS, BOARD_IDS, getBoard } from './boards.js';
 import { sketchFile, inoName, boardOf } from './ino.js';
 import { MCU_IO_PINS } from '../board.js';
 import { t } from '../../i18n.js';
+/* Reemplazar el sketch que alguien tiene escrito se pregunta, como en los
+   otros entornos: llegar con `?ejemplo=` no es motivo para tirarlo. */
+import { askConfirm } from '../../ask.js';
 
 const KW_TYPES = /^(void|bool|boolean|char|byte|int|short|long|unsigned|signed|float|double|word|String|const|static|volatile|uint8_t|int8_t|uint16_t|int16_t|uint32_t|int32_t|size_t|enum)$/;
 const KW_CTRL = /^(if|else|for|while|do|switch|case|default|break|continue|return|sizeof|true|false)$/;
@@ -808,15 +811,27 @@ export function createIde(env) {
     if (res && corriendo) upload();
     else env.setStatus(t('Placa cambiada a {name}.', { name: b.name }));
   });
-  exSel.addEventListener('change', () => {
-    const ex = SKETCHES.find(s => s.id === exSel.value);
-    exSel.value = '';
-    const c = comp();
-    if (!ex || !c) return;
+  /* Cargar un ejemplo en el editor. Es una función y no un trozo del
+     `change` porque hay dos caminos que tienen que hacer exactamente lo
+     mismo: elegirlo en el desplegable y llegar con `?ejemplo=` en la URL.
+     Y no mira si hay placa: el código se puede leer aunque no haya nada
+     que lo ejecute —eso es lo que hacía que las plantillas de Arduino
+     abrieran siempre el parpadeo—. */
+  function aplicarEjemplo(id) {
+    const ex = SKETCHES.find(s => s.id === id);
+    if (!ex) return false;
     ta.value = ex.code;
     ta.dispatchEvent(new Event('input'));
     clearLog();
     log(esc(t('Ejemplo cargado: {name}. Lee la cabecera para ver cómo se cablea y pulsa Subir.', { name: t(ex.name) })), 'dim');
+    return true;
+  }
+
+  exSel.addEventListener('change', () => {
+    const id = exSel.value;
+    exSel.value = '';
+    if (!comp()) return;
+    aplicarEjemplo(id);
   });
   speedSel.addEventListener('change', () => {
     speedIx = Number(speedSel.value) || 0;
@@ -853,21 +868,37 @@ export function createIde(env) {
   syncBoards();
   loadCode();
 
-  /* `digital.html?ejemplo=blink` (V6.02): la portada enlaza a un sketch ya
-     cargado. Si no hay placa se añade una, y el sketch se carga por el mismo
-     camino que el desplegable —su `change`—, que es el que ya sabe dejar el
-     editor y el registro como están cuando se elige un ejemplo a mano. */
+  /* `digital.html?ejemplo=blink` (V6.02): la portada y las lecciones enlazan a
+     un sketch ya cargado. Si no hay placa se añade una, y el sketch se pone
+     por el mismo camino que el desplegable —`aplicarEjemplo()`—, que es el
+     que sabe dejar el editor y el registro como están cuando se elige uno a
+     mano. */
   (function desdeLaUrl() {
     let pedido = null;
     try { pedido = new URLSearchParams(location.search).get('ejemplo'); } catch (_) { return; }
     if (!pedido || !SKETCHES.some(s => s.id === pedido)) return;
-    if (!comp()) { const c = env.addUno(DEFAULT_SKETCH); if (c) select(c.id); }
-    exSel.value = pedido;
-    exSel.dispatchEvent(new Event('change'));
-    /* La pestaña se pulsa cuando la página ha terminado de arrancar: este
-       módulo se monta a mitad del arranque y, si se pulsa antes, el propio
-       arranque vuelve a poner la vista que tenía guardada. */
-    const abrirIde = () => {
+    /* El sketch se pone cuando la página ha terminado de arrancar, y no
+       aquí mismo: este módulo se monta ANTES de que el arranque monte su
+       ejemplo, y montarlo rehace el laboratorio entero —con su placa y su
+       parpadeo—, así que lo que se escribiera aquí se perdía. Pasaba con
+       `?ejemplo=boton` y `?ejemplo=semaforo`, que abrían el parpadeo
+       mientras la lección prometía otro sketch (V6.10). La pestaña se
+       pulsa en el mismo momento, por lo mismo: el arranque devuelve la
+       vista que tenía guardada. */
+    const abrirIde = async () => {
+      if (!comp()) { const c = env.addUno(DEFAULT_SKETCH); if (c) select(c.id); }
+      /* Lo que hay en el editor es del usuario y no es el parpadeo de
+         fábrica: se pregunta, como en los otros entornos. Lo que trae la
+         URL manda sobre el ejemplo montado, pero no sobre el trabajo de
+         alguien sin avisar. */
+      const actual = (ta.value || '').trim();
+      const propio = actual && actual !== DEFAULT_SKETCH.trim();
+      if (propio && !(await askConfirm(t('Se reemplazará el sketch que tienes escrito. ¿Continuar?')))) {
+        const tab0 = document.querySelector('[data-view="ide"]');
+        if (tab0) tab0.click();
+        return;
+      }
+      aplicarEjemplo(pedido);
       const tab = document.querySelector('[data-view="ide"]');
       if (tab) tab.click();
     };

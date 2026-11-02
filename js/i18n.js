@@ -1108,6 +1108,8 @@ export const DICT = {
     'No se pudo guardar el proyecto.': 'The project could not be saved.',
     'Se reemplazará el proyecto que tienes abierto. ¿Continuar?':
       'The project you have open will be replaced. Continue?',
+    'Se reemplazará el sketch que tienes escrito. ¿Continuar?':
+      'The sketch you have written will be replaced. Continue?',
     'Entra para guardar tus circuitos en tu cuenta y abrirlos en cualquier equipo.':
       'Sign in to keep your circuits in your account and open them on any device.',
     'Entrar en breadwire': 'Sign in to breadwire',

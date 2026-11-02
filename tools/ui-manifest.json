@@ -923,10 +923,10 @@
     },
     {
       "pagina": "home.html",
-      "clave": "txt:a:Ver la lección guiada",
+      "clave": "txt:a:Ver las lecciones guiadas",
       "tipo": "enlace",
       "etiqueta": "a",
-      "texto": "Ver la lección guiada",
+      "texto": "Ver las lecciones guiadas",
       "sonda": "",
       "espera": "",
       "estado": "pendiente"
@@ -1247,9 +1247,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Abrir",
-      "sonda": "",
+      "sonda": "t-templates",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "home.html",
@@ -1257,9 +1257,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Abrir",
-      "sonda": "",
+      "sonda": "t-templates",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "home.html",
@@ -1267,9 +1267,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Abrir",
-      "sonda": "",
+      "sonda": "t-templates",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "home.html",
@@ -1287,9 +1287,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Abrir",
-      "sonda": "",
+      "sonda": "t-templates",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "home.html",
@@ -1297,9 +1297,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Abrir",
-      "sonda": "",
+      "sonda": "t-templates",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "home.html",
@@ -1307,9 +1307,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Abrir",
-      "sonda": "",
+      "sonda": "t-templates",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "home.html",
@@ -1317,9 +1317,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Abrir",
-      "sonda": "",
+      "sonda": "t-templates",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "home.html",
@@ -1327,9 +1327,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Abrir",
-      "sonda": "",
+      "sonda": "t-templates",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "home.html",
@@ -1337,9 +1337,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Abrir",
-      "sonda": "",
+      "sonda": "t-templates",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "home.html",
@@ -1347,9 +1347,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Abrir",
-      "sonda": "",
+      "sonda": "t-templates",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "home.html",
@@ -1357,9 +1357,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Abrir",
-      "sonda": "",
+      "sonda": "t-templates",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "home.html",
@@ -1367,9 +1367,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Abrir",
-      "sonda": "",
+      "sonda": "t-templates",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "home.html",
@@ -1377,9 +1377,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Abrir",
-      "sonda": "",
+      "sonda": "t-templates",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "home.html",
@@ -1387,9 +1387,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Abrir",
-      "sonda": "",
+      "sonda": "t-templates",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "home.html",
@@ -1397,9 +1397,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Abrir",
-      "sonda": "",
+      "sonda": "t-templates",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "home.html",
@@ -1407,9 +1407,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Abrir",
-      "sonda": "",
+      "sonda": "t-templates",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "home.html",
@@ -1417,9 +1417,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Abrir",
-      "sonda": "",
+      "sonda": "t-templates",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "home.html",
@@ -1437,9 +1437,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Abrir",
-      "sonda": "",
+      "sonda": "t-templates",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "home.html",
@@ -1447,9 +1447,9 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Abrir",
-      "sonda": "",
+      "sonda": "t-templates",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
     },
     {
       "pagina": "home.html",
@@ -1457,9 +1457,189 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Abrir",
-      "sonda": "",
+      "sonda": "t-templates",
       "espera": "",
-      "estado": "pendiente"
+      "estado": "cubierto"
+    },
+    {
+      "pagina": "home.html",
+      "clave": "data:data-open=22",
+      "tipo": "control",
+      "etiqueta": "button",
+      "texto": "Abrir",
+      "sonda": "t-templates",
+      "espera": "",
+      "estado": "cubierto"
+    },
+    {
+      "pagina": "home.html",
+      "clave": "data:data-open=23",
+      "tipo": "control",
+      "etiqueta": "button",
+      "texto": "Abrir",
+      "sonda": "t-templates",
+      "espera": "",
+      "estado": "cubierto"
+    },
+    {
+      "pagina": "home.html",
+      "clave": "data:data-open=24",
+      "tipo": "control",
+      "etiqueta": "button",
+      "texto": "Abrir",
+      "sonda": "t-templates",
+      "espera": "",
+      "estado": "cubierto"
+    },
+    {
+      "pagina": "home.html",
+      "clave": "data:data-open=25",
+      "tipo": "control",
+      "etiqueta": "button",
+      "texto": "Abrir",
+      "sonda": "t-templates",
+      "espera": "",
+      "estado": "cubierto"
+    },
+    {
+      "pagina": "home.html",
+      "clave": "data:data-open=26",
+      "tipo": "control",
+      "etiqueta": "button",
+      "texto": "Abrir",
+      "sonda": "t-templates",
+      "espera": "",
+      "estado": "cubierto"
+    },
+    {
+      "pagina": "home.html",
+      "clave": "data:data-open=27",
+      "tipo": "control",
+      "etiqueta": "button",
+      "texto": "Abrir",
+      "sonda": "t-templates",
+      "espera": "",
+      "estado": "cubierto"
+    },
+    {
+      "pagina": "home.html",
+      "clave": "data:data-open=28",
+      "tipo": "control",
+      "etiqueta": "button",
+      "texto": "Abrir",
+      "sonda": "t-templates",
+      "espera": "",
+      "estado": "cubierto"
+    },
+    {
+      "pagina": "home.html",
+      "clave": "data:data-open=29",
+      "tipo": "control",
+      "etiqueta": "button",
+      "texto": "Abrir",
+      "sonda": "t-templates",
+      "espera": "",
+      "estado": "cubierto"
+    },
+    {
+      "pagina": "home.html",
+      "clave": "data:data-open=30",
+      "tipo": "control",
+      "etiqueta": "button",
+      "texto": "Abrir",
+      "sonda": "t-templates",
+      "espera": "",
+      "estado": "cubierto"
+    },
+    {
+      "pagina": "home.html",
+      "clave": "data:data-open=31",
+      "tipo": "control",
+      "etiqueta": "button",
+      "texto": "Abrir",
+      "sonda": "t-templates",
+      "espera": "",
+      "estado": "cubierto"
+    },
+    {
+      "pagina": "home.html",
+      "clave": "data:data-open=32",
+      "tipo": "control",
+      "etiqueta": "button",
+      "texto": "Abrir",
+      "sonda": "t-templates",
+      "espera": "",
+      "estado": "cubierto"
+    },
+    {
+      "pagina": "home.html",
+      "clave": "data:data-open=33",
+      "tipo": "control",
+      "etiqueta": "button",
+      "texto": "Abrir",
+      "sonda": "t-templates",
+      "espera": "",
+      "estado": "cubierto"
+    },
+    {
+      "pagina": "home.html",
+      "clave": "data:data-open=34",
+      "tipo": "control",
+      "etiqueta": "button",
+      "texto": "Abrir",
+      "sonda": "t-templates",
+      "espera": "",
+      "estado": "cubierto"
+    },
+    {
+      "pagina": "home.html",
+      "clave": "data:data-open=35",
+      "tipo": "control",
+      "etiqueta": "button",
+      "texto": "Abrir",
+      "sonda": "t-templates",
+      "espera": "",
+      "estado": "cubierto"
+    },
+    {
+      "pagina": "home.html",
+      "clave": "data:data-open=36",
+      "tipo": "control",
+      "etiqueta": "button",
+      "texto": "Abrir",
+      "sonda": "t-templates",
+      "espera": "",
+      "estado": "cubierto"
+    },
+    {
+      "pagina": "home.html",
+      "clave": "data:data-open=37",
+      "tipo": "control",
+      "etiqueta": "button",
+      "texto": "Abrir",
+      "sonda": "t-templates",
+      "espera": "",
+      "estado": "cubierto"
+    },
+    {
+      "pagina": "home.html",
+      "clave": "data:data-open=38",
+      "tipo": "control",
+      "etiqueta": "button",
+      "texto": "Abrir",
+      "sonda": "t-templates",
+      "espera": "",
+      "estado": "cubierto"
+    },
+    {
+      "pagina": "home.html",
+      "clave": "data:data-open=39",
+      "tipo": "control",
+      "etiqueta": "button",
+      "texto": "Abrir",
+      "sonda": "t-templates",
+      "espera": "",
+      "estado": "cubierto"
     },
     {
       "pagina": "home.html",

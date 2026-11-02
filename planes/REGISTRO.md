@@ -11,7 +11,7 @@ Generado el 2026-11-01.
 | Inventario | Unidades | Implementado por |
 | --- | --- | --- |
 | I-1 Ficheros | 892 | `cover-report` + `cover-files` |
-| I-2 Controles | 329 | `cover-ui` (hoy: sólo HTML) |
+| I-2 Controles | 997 | `cover-ui` (0 sin sonda · 765 con sonda declarada y respaldada) |
 | I-3 Piezas | 129 | `cover-parts` |
 | I-4 Plantillas | 4 | `cover-report` |
 | I-5 Suites | 149 | `cover-report` |
@@ -245,7 +245,7 @@ Generado el 2026-11-01.
 | `js/digital/arduino/boards.js` | código | pendiente |  |  |
 | `js/digital/arduino/compiler.js` | código | pendiente |  |  |
 | `js/digital/arduino/examples.js` | código | pendiente |  |  |
-| `js/digital/arduino/ide.js` | código | pendiente |  |  |
+| `js/digital/arduino/ide.js` | código | hecho | `t-lessons.cjs` · `t-ask.cjs` | V6.10 · el ejemplo de la URL llega al editor, y no pisa un sketch ajeno sin preguntar |
 | `js/digital/arduino/ino.js` | código | pendiente |  |  |
 | `js/digital/arduino/plotter.js` | código | pendiente |  |  |
 | `js/digital/arduino/runtime.js` | código | pendiente |  |  |
@@ -784,7 +784,7 @@ Generado el 2026-11-01.
 | `tools/t-analog.cjs` | código | pendiente |  |  |
 | `tools/t-anchos.cjs` | código | pendiente |  |  |
 | `tools/t-arduino.cjs` | código | pendiente |  |  |
-| `tools/t-ask.cjs` | código | pendiente |  |  |
+| `tools/t-ask.cjs` | código | hecho | `t-ask.cjs` | V6.10 · también pregunta antes de pisar un sketch |
 | `tools/t-atajos.cjs` | código | pendiente |  |  |
 | `tools/t-audit-features.cjs` | código | pendiente |  |  |
 | `tools/t-auditoria.cjs` | código | pendiente |  |  |
@@ -842,7 +842,7 @@ Generado el 2026-11-01.
 | `tools/t-lab-drives.cjs` | código | pendiente |  |  |
 | `tools/t-lab-save.cjs` | código | pendiente |  |  |
 | `tools/t-lcd.cjs` | código | pendiente |  |  |
-| `tools/t-lessons.cjs` | código | pendiente |  |  |
+| `tools/t-lessons.cjs` | código | hecho | `t-lessons.cjs` | V6.10 · cada paso abre el ejemplo que promete |
 | `tools/t-lib-wiring.cjs` | código | pendiente |  |  |
 | `tools/t-menu-all.cjs` | código | pendiente |  |  |
 | `tools/t-menu-parity.cjs` | código | pendiente |  |  |
@@ -880,7 +880,7 @@ Generado el 2026-11-01.
 | `tools/t-splitter.cjs` | código | pendiente |  |  |
 | `tools/t-sync.cjs` | código | pendiente |  |  |
 | `tools/t-temas.cjs` | código | pendiente |  |  |
-| `tools/t-templates.cjs` | código | hecho | `t-templates.cjs` | V6.06 · abre las 40 y mira el contenido, no el 200 |
+| `tools/t-templates.cjs` | código | hecho | `t-templates.cjs` | V6.06 · abre las 40 y mira el contenido, no el 200; V6.10 · las 40 por su tarjeta |
 | `tools/t-traductor-botones.cjs` | código | pendiente |  |  |
 | `tools/t-translator-v10.cjs` | código | pendiente |  |  |
 | `tools/t-tres-pasos.cjs` | código | pendiente |  |  |
@@ -1083,7 +1083,7 @@ Generado el 2026-11-01.
 | `tools/t-analog.cjs` | pendiente |  |  |
 | `tools/t-anchos.cjs` | pendiente |  |  |
 | `tools/t-arduino.cjs` | pendiente |  |  |
-| `tools/t-ask.cjs` | pendiente |  |  |
+| `tools/t-ask.cjs` | hecho | 24 | V6.10 · dos temas, y el sketch propio |
 | `tools/t-atajos.cjs` | pendiente |  |  |
 | `tools/t-audit-features.cjs` | pendiente |  |  |
 | `tools/t-auditoria.cjs` | pendiente |  |  |
@@ -1141,7 +1141,7 @@ Generado el 2026-11-01.
 | `tools/t-lab-drives.cjs` | pendiente |  |  |
 | `tools/t-lab-save.cjs` | pendiente |  |  |
 | `tools/t-lcd.cjs` | pendiente |  |  |
-| `tools/t-lessons.cjs` | hecho | 20 | V6.09 · las cinco tarjetas y la del Arduino |
+| `tools/t-lessons.cjs` | hecho | 33 | V6.10 · además, cada paso abre su ejemplo |
 | `tools/t-lib-wiring.cjs` | pendiente |  |  |
 | `tools/t-menu-all.cjs` | pendiente |  |  |
 | `tools/t-menu-parity.cjs` | pendiente |  |  |
@@ -1179,7 +1179,7 @@ Generado el 2026-11-01.
 | `tools/t-splitter.cjs` | pendiente |  |  |
 | `tools/t-sync.cjs` | pendiente |  |  |
 | `tools/t-temas.cjs` | pendiente |  |  |
-| `tools/t-templates.cjs` | hecho | 23 | V6.06 · las 40 plantillas, abiertas por el camino del alumno |
+| `tools/t-templates.cjs` | hecho | 23 | V6.10 · las 40 pulsando su tarjeta |
 | `tools/t-traductor-botones.cjs` | pendiente |  |  |
 | `tools/t-translator-v10.cjs` | pendiente |  |  |
 | `tools/t-tres-pasos.cjs` | pendiente |  |  |
@@ -1512,7 +1512,7 @@ no leyendo el HTML: la mitad los crea el JavaScript.
 | home.html | `data:data-env=circuitos` | Análisis | sí | t-templates |
 | home.html | `id:btnTemplatesMain` | Ver las plantillas | sí | t-challenge |
 | home.html | `id:btnChallengesMain` | Ver los retos | sí | t-ui-vivo |
-| home.html | `txt:a:Ver la lección guiada` | Ver la lección guiada | sí | **pendiente** |
+| home.html | `txt:a:Ver las lecciones guiadas` | Ver las lecciones guiadas | sí | **pendiente** |
 | home.html | `id:btnSchoolContact` | Escribir para un centro | sí | t-ui-vivo |
 | home.html | `txt:a:Privacidad` | Privacidad | sí | **pendiente** |
 | home.html | `txt:a:Condiciones de uso` | Condiciones de uso | sí | **pendiente** |
@@ -1566,6 +1566,24 @@ no leyendo el HTML: la mitad los crea el JavaScript.
 | home.html | `data:data-open=19` | Abrir | no | **pendiente** |
 | home.html | `data:data-open=20` | Abrir | no | **pendiente** |
 | home.html | `data:data-open=21` | Abrir | no | **pendiente** |
+| home.html | `data:data-open=22` | Abrir | no | **pendiente** |
+| home.html | `data:data-open=23` | Abrir | no | **pendiente** |
+| home.html | `data:data-open=24` | Abrir | no | **pendiente** |
+| home.html | `data:data-open=25` | Abrir | no | **pendiente** |
+| home.html | `data:data-open=26` | Abrir | no | **pendiente** |
+| home.html | `data:data-open=27` | Abrir | no | **pendiente** |
+| home.html | `data:data-open=28` | Abrir | no | **pendiente** |
+| home.html | `data:data-open=29` | Abrir | no | **pendiente** |
+| home.html | `data:data-open=30` | Abrir | no | **pendiente** |
+| home.html | `data:data-open=31` | Abrir | no | **pendiente** |
+| home.html | `data:data-open=32` | Abrir | no | **pendiente** |
+| home.html | `data:data-open=33` | Abrir | no | **pendiente** |
+| home.html | `data:data-open=34` | Abrir | no | **pendiente** |
+| home.html | `data:data-open=35` | Abrir | no | **pendiente** |
+| home.html | `data:data-open=36` | Abrir | no | **pendiente** |
+| home.html | `data:data-open=37` | Abrir | no | **pendiente** |
+| home.html | `data:data-open=38` | Abrir | no | **pendiente** |
+| home.html | `data:data-open=39` | Abrir | no | **pendiente** |
 | home.html | `data:data-close=` | ✕ | no | **pendiente** |
 | home.html | `txt:a:juan.vargas43@uptc.edu.co` | juan.vargas43@uptc.edu.co | no | **pendiente** |
 | home.html | `txt:a:nestor.menjuren@uptc.edu.co` | nestor.menjuren@uptc.edu.co | no | **pendiente** |

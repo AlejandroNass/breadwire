@@ -231,9 +231,26 @@ function check(name, cond, info) {
     let llego = false;
     let visto = null;
     try {
+      /* Todas por el mismo camino que el alumno: la portada, el selector y
+         su tarjeta. Antes las de `entornos.json` entraban por su URL, y así
+         la tarjeta de 28 de las 40 no la pulsaba nadie —el manifiesto de
+         I-2 lo cazó: `data-open=3` decía tener sonda y su evidencia no la
+         tenía—. Pulsar la tarjeta prueba además que lleva donde dice. */
+      await pg.goto(BASE + '/home.html', { waitUntil: 'load' });
+      await pg.waitForTimeout(600);
+      await pg.click('#btnTemplatesMain');
+      await pg.waitForTimeout(400);
+      const pulsado = await pg.evaluate(tit => {
+        const card = [...document.querySelectorAll('.tpl-card')]
+          .find(c => ((c.querySelector('.tpl-title') || {}).textContent || '').trim() === tit);
+        if (!card) return false;
+        card.querySelector('.tpl-open').click();
+        return true;
+      }, t.titulo);
+      if (!pulsado) { rotas.push({ plantilla: t.titulo, motivo: 'no está su tarjeta' }); continue; }
+      await pg.waitForURL(u => !/home\.html$/.test(u.pathname), { timeout: 8000 }).catch(() => null);
+      await pg.waitForTimeout(900);
       if (t.href) {
-        await pg.goto(BASE + '/' + t.href, { waitUntil: 'load' });
-        await pg.waitForTimeout(900);
         const pedido = new URLSearchParams(t.href.slice(t.href.indexOf('?') + 1)).get('ejemplo');
         visto = await pg.evaluate(() => {
           const sel = document.getElementById('exampleSel');
@@ -251,20 +268,6 @@ function check(name, cond, info) {
         else if (/^digital\.html/.test(t.href)) llego = visto.vista === 'ide' && visto.codigo > 20;
         else llego = visto.piezas > 0;
       } else {
-        await pg.goto(BASE + '/home.html', { waitUntil: 'load' });
-        await pg.waitForTimeout(600);
-        await pg.click('#btnTemplatesMain');
-        await pg.waitForTimeout(400);
-        const pulsado = await pg.evaluate(tit => {
-          const card = [...document.querySelectorAll('.tpl-card')]
-            .find(c => ((c.querySelector('.tpl-title') || {}).textContent || '').trim() === tit);
-          if (!card) return false;
-          card.querySelector('.tpl-open').click();
-          return true;
-        }, t.titulo);
-        if (!pulsado) { rotas.push({ plantilla: t.titulo, motivo: 'no está su tarjeta' }); continue; }
-        await pg.waitForURL(/digital\.html/, { timeout: 8000 }).catch(() => null);
-        await pg.waitForTimeout(900);
         const tabla = await pg.evaluate(async f => {
           const p = await (await fetch('ejemplos/' + f, { cache: 'no-cache' })).json();
           const raw = localStorage.getItem('wireboard.digital.table.v1');

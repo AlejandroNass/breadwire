@@ -889,7 +889,7 @@ pantalla de entrada**, y se arregla en esta fase.
 | **V6.07** | ~~10 retos → 20, con corrección automática~~ | **Hecho el 1 nov**: 20 retos (7 · 7 · 6), la solución de los 20 pasa con 1.0 y 40 tablas malas fallan con su celda; sonda `t-reto` (14 ok) corrige de verdad en el navegador | 20/20 se corrigen solos |
 | **V6.08** | ~~Cada reto tiene una solución que el motor acepta~~ | **Hecho el 1 nov**: expresión mínima de cada salida en SOP y en POS, y la expresión vuelve a dar la misma tabla; los términos cubren los unos justos | 20/20 |
 | **V6.09** | ~~Lecciones: de 1 a 5, con progreso guardado~~ | **Hecho el 1 nov**: cinco lecciones de tres pasos que cruzan entornos, cada paso con un ejemplo que existe (`lessons.test.js` 19) y `t-lessons` 20 empezando la del Arduino | 5/5 |
-| **V6.10** | Ninguna lección promete algo que la app no hace | Revisión |
+| **V6.10** | ~~Ninguna lección promete algo que la app no hace~~ | **Hecho el 1 nov**: los 15 pasos de las 5 lecciones abren el ejemplo que prometen —los tres del Arduino, su sketch, comparado con el fichero— (`t-lessons` 33); `?ejemplo=` se aplicaba antes de que el arranque montara su ejemplo y se perdía, y ahora pregunta antes de pisar un sketch ajeno (`t-ask` 24) | 15/15 pasos |
 | **V6.11** | El paquete de clase exporta e importa | Ida y vuelta |
 
 **Puerta de la fase 6**: 40 plantillas, 20 retos y 5 lecciones, todas con prueba

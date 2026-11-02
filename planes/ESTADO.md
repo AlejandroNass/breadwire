@@ -20,6 +20,19 @@ Fecha: **29 de octubre de 2026** · Versión **1.0.0-beta.5** · copia de trabaj
 > equipo —52 % de CPU y un juego usando 10 GB—, exactamente el mismo diagnóstico que en V4, y por eso la regla es volver a medir y no bajar el listón.
 > `cover-all --strict` sigue en **7/7** (878 ficheros · 1 060 controles · 22 plantillas).
 >
+> **1 nov · V6.10: cada paso de una lección abre el ejemplo que promete.** La lección del Arduino prometía tres sketches —parpadeo, pulsador y
+> semáforo— y los tres abrían el parpadeo. La causa no era el enlace: `digital.html?ejemplo=…` se aplicaba **antes** de que el arranque montara su
+> ejemplo, y montarlo rehace el laboratorio entero, así que el sketch pedido se perdía por el camino (medido: `ta.value` con 307 caracteres del
+> pulsador y, 400 ms después, 291 del parpadeo). Ahora se aplica cuando la página ha terminado de arrancar, en el mismo momento en que se pulsa la
+> pestaña, y con una guarda: si lo que hay en el editor es de alguien y no el parpadeo de fábrica, **pregunta antes de pisarlo** —el diálogo de la
+> página, como en los otros entornos—. `t-lessons` sube de 20 a **33**: los tres pasos del Arduino abren su sketch (se compara la primera línea con
+> la del fichero de sketches, no con lo que la página dice de sí misma), los tres son distintos entre sí y los doce pasos de los otros entornos abren
+> su ejemplo con el desplegable en el id pedido. **Se verificó que muerde**: antes del arreglo, `boton` y `semaforo` daban rojo con «// Parpadeo…».
+> `t-ask` sube de 21 a **24** y añade el caso del sketch propio en los dos temas. Y de paso, la auditoría de `cover-ui` cazó una fila del manifiesto
+> que mentía (`home.html|data-open=3` decía tener sonda y su evidencia no la tenía): las 28 plantillas de `entornos.json` se abrían por su URL, sin
+> pulsar su tarjeta. Ahora `t-templates` abre **las 40 pulsando su tarjeta** (23 ok, 86 s) y las 40 filas quedan respaldadas: `cover-ui --auditar`
+> **«Todas las filas tienen su respaldo»**, 765 controles con sonda, `--strict` en 0 sin sonda. Mirado en Chrome a 1 280 y 375.
+>
 > **1 nov · V6.09: cinco lecciones, cada una con su progreso.** De una a cinco: «Del esquema a la protoboard», «El condensador: carga, descarga y filtro»,
 > «El Arduino: del sketch al pin» y «Corriente alterna: fasores y desfase», todas de tres pasos que cruzan entornos y abren un ejemplo de verdad.
 > `lessons.test.js` sube a **19**: cinco con id único, los tres niveles, título y texto de cada paso en los tres idiomas, **cada paso apunta a un ejemplo que
@@ -1131,6 +1144,7 @@ Hechos, no tareas: la tarea que arregla cada uno está en `PLAN.md`.
 | **`keepalive.yml` sin secretos** | El workflow diario existe pero no hace nada; el plan gratuito de Supabase se pausa | D-15 |
 | **1 070 líneas que nadie carga** (§2) | Viajan en el paquete publicado | D-9 · 3.2 |
 | **El reparto de ficheros no se cumplía** | `COORDINACION.md` daba `js/digital/` a la interfaz y la verificación commiteaba allí (N-07, N-08) | reescrito el 29 oct |
+| **Un sketch escrito sobre el montaje de fábrica no se guarda** | Escribir en el IDE y recargar devuelve el parpadeo: `saveLab()` sólo guarda si el montaje es del usuario (`labCustom`), y teclear un sketch no lo marca. Medido en V6.10 al preparar su prueba | hallazgo de V6.10 · sin tarea |
 
 ---
 

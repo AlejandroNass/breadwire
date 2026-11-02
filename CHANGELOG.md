@@ -7,6 +7,16 @@ roto— está en **`planes/ESTADO.md`**; cómo funciona por dentro, en
 
 ## 1 de noviembre de 2026 · V6: el contenido, y las cifras que no se escriben a mano
 
+- **V6.10 · cada paso de una lección abre el ejemplo que promete.** La lección
+  del Arduino prometía tres sketches y los tres abrían el parpadeo: el
+  `?ejemplo=` se aplicaba antes de que el arranque montara su ejemplo, y
+  montarlo rehace el laboratorio entero. Ahora se aplica con la página ya
+  arrancada, y si lo que hay en el editor es de alguien, **pregunta antes de
+  pisarlo**. `t-lessons` **33** (los tres pasos del Arduino abren su sketch y
+  los doce de los otros entornos su ejemplo) y `t-ask` **24** con el caso del
+  sketch propio. De paso, las 40 plantillas se abren **pulsando su tarjeta**
+  —28 entraban por su URL y su fila del manifiesto mentía— y `cover-ui
+  --auditar` queda sin una sola fila sin respaldo.
 - **V6.09 · cinco lecciones guiadas, con su progreso.** De una a cinco: «Del
   esquema a la protoboard», «El condensador: carga, descarga y filtro», «El
   Arduino: del sketch al pin» y «Corriente alterna: fasores y desfase», de tres

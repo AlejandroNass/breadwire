@@ -1,11 +1,15 @@
 {
  "sonda": "t-ask",
- "fecha": "2026-11-01",
+ "fecha": "2026-11-02",
  "claves": [
+  "digital.html|data:data-ide=add",
   "digital.html|id:btnSubSave",
-  "digital.html|id:bwAskmvy2dil5",
-  "digital.html|id:bwAskmvy2drfa",
+  "digital.html|id:bwAskmvym5887",
+  "digital.html|id:bwAskmvym5o0k",
+  "digital.html|id:tabIde",
   "digital.html|id:tabSch",
+  "digital.html|txt:button:Cancelar",
+  "digital.html|txt:button:Reemplazar",
   "simulador.html|txt:button:Cancelar",
   "simulador.html|txt:button:Reemplazar"
  ]
