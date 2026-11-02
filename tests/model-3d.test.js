@@ -34,6 +34,7 @@ async function run() {
   const { chipBox, PITCH_MM, packageOf, NO_ENTRA_EN_LA_PLACA } = await at('js/parts/packages.js');
   const { BOARD } = await at('js/digital/board.js');
   const { LAB_CHIPS } = await at('js/digital/lab/catalog.js');
+  const { CHIP_BODY } = await at('js/parts/appearance.js');
 
   const u = BOARD.pitch / PITCH_MM;
   const leer = id => JSON.parse(fs.readFileSync(path.join(HOJAS, id + '.json'), 'utf8'));
@@ -112,6 +113,34 @@ async function run() {
        estirado de fila a fila (9,35 mm). Ninguno de los dos puede volver. */
     assert.doesNotMatch(src, /\bH\s*=\s*16\b/, 'el alto del integrado no se escribe a mano');
     assert.doesNotMatch(src, /P\s*\*\s*0\.72/, 'la huella del integrado no se estira de fila a fila');
+  });
+
+  /* ---------- V8.06 · el color del plástico ---------- */
+  test('el color que se pinta es el que dice la ficha de cada integrado', () => {
+    /* Estaba en tres sitios y en tres tonos: `#1a1a1a` en las paletas,
+       `#211f1c` en la hoja de estilos y `#1b1b1b` en la textura de la cara
+       del 3D. La ficha dice uno. Ahora las dos vistas leen de
+       `js/parts/appearance.js`, y esto comprueba que ese color es el de la
+       ficha, no el que le apetezca a la paleta. */
+    const malos = [];
+    for (const id of Object.keys(LAB_CHIPS).sort()) {
+      const m = leer(id).mecanica;
+      if (!m || !m.color || !m.color.cuerpo) continue;
+      if (m.color.cuerpo.toLowerCase() !== CHIP_BODY.toLowerCase()) {
+        malos.push(`${id}: la ficha dice ${m.color.cuerpo} y se pinta ${CHIP_BODY}`);
+      }
+    }
+    assert.deepEqual(malos, []);
+  });
+
+  test('ni la hoja de estilos ni la escena se inventan otro negro', () => {
+    /* Los tres negros que había, y que no vuelvan por la puerta de atrás. */
+    const css = fs.readFileSync(path.join(ROOT, 'css', 'digital.css'), 'utf8');
+    assert.doesNotMatch(css, /\.d2-body\{[^}]*fill:/, 'el relleno del cuerpo no se pone en el CSS');
+    const v3 = fs.readFileSync(path.join(ROOT, 'js', 'digital', 'view3d.js'), 'utf8');
+    assert.doesNotMatch(v3, /#1b1b1b/, 'la textura de la cara usa el color de la tabla');
+    const v2 = fs.readFileSync(path.join(ROOT, 'js', 'digital', 'view2d.js'), 'utf8');
+    assert.doesNotMatch(v2, /chip:\s*'#/, 'la paleta del 2D lee el color de la tabla');
   });
 
   console.log(`        ${n} integrado(s) medidos en las tres cotas · ${excepciones} fuera de la placa · ±${TOL_MM} mm`);

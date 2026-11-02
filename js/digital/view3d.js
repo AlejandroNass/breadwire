@@ -35,6 +35,7 @@ import { BOARD, boardSize, bandOffset, holeXY, railXY, pinHole, netPalette,
   UNO, unoPinXY, mcuPiece, mcuBottom } from './board.js';
 import { chipDef } from './lab/engine.js';
 import { chipBox, PITCH_MM } from '../parts/packages.js';
+import { CHIP_BODY, CHIP_INK, CHIP_INK_DIM, hexToInt } from '../parts/appearance.js';
 
 const P = BOARD.pitch;
 
@@ -50,7 +51,7 @@ const C = {
   board: 0xe9e3d5,
   boardEdge: 0xcfc6b2,
   hole: 0x3b3630,
-  chip: 0x1a1a1a,
+  chip: hexToInt(CHIP_BODY),
   pin: 0xc9d4dd,
   plus: 0xd94b4b,
   minus: 0x3f6fd1,
@@ -75,8 +76,8 @@ const MONO = '"JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, m
    integrado). Son los mismos grises que usa el 2D en su serigrafía. */
 const INK = '#6f665a';
 const INK_SOFT = '#8b8175';
-const INK_CHIP = '#cfc9bd';
-const INK_CHIP_DIM = '#948d84';
+const INK_CHIP = CHIP_INK;
+const INK_CHIP_DIM = CHIP_INK_DIM;
 
 function roundRect(ctx, x, y, w, h, r) {
   if (typeof ctx.roundRect === 'function') {
@@ -123,7 +124,7 @@ function chipFaceCanvas(def, ref, w, d) {
   const { cv, ctx } = makeCanvas(w, d, PX_CHIP);
 
   /* Plástico. */
-  ctx.fillStyle = '#1b1b1b';
+  ctx.fillStyle = CHIP_BODY;
   roundRect(ctx, 0.5, 0.5, w - 1, d - 1, Math.min(3.4, d * 0.14));
   ctx.fill();
   ctx.strokeStyle = 'rgba(255,255,255,.09)';

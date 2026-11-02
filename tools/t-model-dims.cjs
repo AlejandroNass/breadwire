@@ -104,6 +104,9 @@ const leerFicha = id => {
           x: +b.getAttribute('x'), y: +b.getAttribute('y'),
           w: +b.getAttribute('width'), h: +b.getAttribute('height')
         };
+        /* El color con el que ha quedado pintado el cuerpo, tal y como lo
+           resuelve el navegador: es lo que se ve, no lo que dice el código. */
+        const relleno = getComputedStyle(b).fill;
         const patas = [...g.querySelectorAll('.d2-pin[data-pin]')].map(c => ({
           n: +c.dataset.pin, x: +c.getAttribute('cx'), y: +c.getAttribute('cy')
         })).sort((a, b) => a.n - b.n);
@@ -148,7 +151,7 @@ const leerFicha = id => {
             y: +h.getAttribute('y') + (+h.getAttribute('height')) / 2
           });
         }
-        return { caja, patas, rabos, nums, muesca, recorte, punto, huecos, dx, dy };
+        return { caja, relleno, patas, rabos, nums, muesca, recorte, punto, huecos, dx, dy };
       }, comp);
 
       if (!m) { problemas.push(`${id}: no se dibuja`); continue; }
@@ -231,6 +234,18 @@ const leerFicha = id => {
       if (!m.punto) problemas.push(`${id}: sin punto de la pata 1`);
       else if (Math.hypot(m.punto.x - pin1.x, m.punto.y - pin1.y) > PASO_UNIDADES * 1.2) {
         problemas.push(`${id}: el punto está lejos de la pata 1 (${Math.hypot(m.punto.x - pin1.x, m.punto.y - pin1.y).toFixed(1)} unidades)`);
+      }
+
+      /* V8.06 · El color del plástico. Se compara el relleno que resuelve el
+         navegador con el que dice la ficha: el mismo integrado se pintaba de
+         tres negros distintos según la vista. */
+      if (mech.color && mech.color.cuerpo) {
+        const hex = (m.relleno.match(/(\d+),\s*(\d+),\s*(\d+)/) || [])
+          .slice(1).map(n => (+n).toString(16).padStart(2, '0'));
+        const pintado = hex.length === 3 ? '#' + hex.join('') : m.relleno;
+        if (pintado.toLowerCase() !== mech.color.cuerpo.toLowerCase()) {
+          problemas.push(`${id}: el cuerpo se pinta ${pintado} y la ficha dice ${mech.color.cuerpo}`);
+        }
       }
       /* El cuerpo tiene que cubrir su tira de patas: si no, las patas salen
          de la nada. */

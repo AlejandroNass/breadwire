@@ -21,6 +21,7 @@ import {
 import { chipPinout } from './gates.js';
 import { chipDef, PIECES_TOP } from './lab/engine.js';
 import { chipBox } from '../parts/packages.js';
+import { CHIP_BODY, CHIP_EDGE, CHIP_INK } from '../parts/appearance.js';
 
 const P = BOARD.pitch;
 const STRIP_L = 86;      /* ancho de la tira de interruptores */
@@ -36,9 +37,9 @@ const COL = {
   holeRim: '#b3a893',
   railPlus: '#d94b4b',
   railMinus: '#3f6fd1',
-  chip: '#1a1a1a',
-  chipEdge: '#000',
-  chipText: '#e9eef2',
+  chip: CHIP_BODY,
+  chipEdge: CHIP_EDGE,
+  chipText: CHIP_INK,
   pin: '#c9d4dd',
   ink: '#2a2622'
 };
@@ -243,7 +244,7 @@ function drawChip(chip, values, netColors, selected, pinNet, highlight, netState
   const ref = `<text class="d2-chipref" x="${x + w / 2}" y="${y + h / 2 + 11}" text-anchor="middle">${chip.id}</text>`;
 
   return `<g class="d2-chip${selected ? ' sel' : ''}${chip.extra ? ' extra' : ''}" data-chip="${chip.id}">
-    <rect class="d2-body" x="${x}" y="${y}" width="${w}" height="${h}" rx="4"/>
+    <rect class="d2-body" x="${x}" y="${y}" width="${w}" height="${h}" rx="4" fill="${COL.chip}" stroke="${COL.chipEdge}"/>
     ${notch}
     ${dot}
     ${legs}

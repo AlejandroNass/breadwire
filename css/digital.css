@@ -553,7 +553,7 @@ html[lang="ja"] .pal-grid{grid-template-columns:minmax(0,1fr)}
 .d2-colnum,.d2-rowname{font:500 11px var(--mono);fill:#7d8b9a}
 
 /* Integrado: cuerpo negro, muesca del pin 1, patas y numeración. */
-.d2-body{fill:#211f1c;stroke:#0d0c0b;stroke-width:1.4}
+.d2-body{stroke-width:1.4}
 .d2-notch{fill:none;stroke:#4a4640;stroke-width:1.6}
 .d2-dot{fill:#4a4640}
 .d2-leg{stroke:#b9b2a4;stroke-width:2.4;stroke-linecap:round}

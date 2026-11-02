@@ -328,6 +328,7 @@ Generado el 2026-11-01.
 | `js/metrics.js` | código | pendiente |  |  |
 | `js/missions.js` | código | pendiente |  |  |
 | `js/parts/catalog.js` | código | pendiente |  |  |
+| `js/parts/appearance.js` | código | hecho | `model-3d.test.js` | V8.06 · el color del plástico, uno solo para el 2D y el 3D, y el que dice la ficha |
 | `js/parts/catalog.json` | dato | pendiente |  |  |
 | `js/parts/ne555.js` | código | pendiente |  |  |
 | `js/parts/packages.js` | código | hecho | `model-2d.test.js` | V8.02 · la tabla de cotas de los encapsulados, en mm, que usan el 2D y el 3D |
