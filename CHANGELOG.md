@@ -7,6 +7,16 @@ roto— está en **`planes/ESTADO.md`**; cómo funciona por dentro, en
 
 ## 1 de noviembre de 2026 · V6: el contenido, y las cifras que no se escriben a mano
 
+- **V6.06 · ninguna plantilla rota.** `t-templates` abre **las 40** por el
+  camino del alumno —las de `entornos.json` por su URL, las de `index.json`
+  pulsando su tarjeta— y exige cero errores de consola y que llegue el
+  contenido: el desplegable con su id, la tabla con sus variables y salidas, el
+  IDE con el sketch o el esquema con piezas. **23 ok**, 87 s. **La primera
+  versión dio siete del Simulador por rotas y no lo estaban**: abría las 40 en
+  la misma pestaña y la app guarda su circuito al salir, así que la siguiente
+  encontraba trabajo guardado y preguntaba antes de pisarlo. Ahora cada una va
+  en un **contexto nuevo**, que es el alumno que llega sin nada. Probado al
+  revés: con `?ejemplo=wheatston` falla y nombra la plantilla.
 - **V6.05 · la dificultad está ordenada.** La portada prometía «plantillas
   ordenadas por nivel» y el selector las agrupaba **por entorno** y, dentro de
   cada grupo, en el orden del fichero: la lista iba 10, 20, 30, **60** minutos y

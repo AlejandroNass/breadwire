@@ -197,6 +197,99 @@ function check(name, cond, info) {
   }));
   check('abre el RLC serie resuelto en CA', /circuitos\.html$/.test(ca.url) && ca.ejemplo === 'rlc' && /CA/.test(ca.estado), ca);
 
+  /* ---------- V6.06 · ninguna plantilla rota ----------
+     Las 40, abiertas por el camino del alumno: las de `entornos.json`
+     entrando por su URL y las de `index.json` pulsando su tarjeta en el
+     selector. No basta con que la página conteste: se exige **cero**
+     errores de consola y que el contenido pedido llegue de verdad —el
+     desplegable con el id, la tabla con sus variables y salidas, el IDE
+     con el sketch o el esquema con piezas—.
+
+     Cada una se abre en un **contexto nuevo**, que es el alumno que
+     llega sin nada guardado. Con una sola pestaña no vale: la app guarda
+     su circuito al salir, así que al abrir la siguiente encuentra trabajo
+     guardado y pregunta antes de pisarlo —con la pregunta en pantalla no
+     carga nada y la plantilla parece rota sin estarlo—. Eso se vio aquí:
+     siete de las ocho del Simulador «fallaban» con el ejemplo anterior en
+     el desplegable. */
+  const todas = await page.evaluate(async () => {
+    const leer = async f => ((await (await fetch('ejemplos/' + f, { cache: 'no-cache' })).json()).items || []);
+    const proyectos = (await leer('index.json')).map(it => ({ file: it.file, titulo: (it.title && it.title.es) || it.file }));
+    const enlaces = (await leer('entornos.json')).map(it => ({ href: it.href, titulo: (it.title && it.title.es) || it.href }));
+    return proyectos.concat(enlaces);
+  });
+  const rotas = [];
+  for (const t of todas) {
+    const ctx = await browser.newContext();
+    const pg = await ctx.newPage();
+    const suyos = [];
+    pg.on('pageerror', e => { if (!esRuidoDeNavegacion(e)) suyos.push(String(e.message).slice(0, 80)); });
+    pg.on('console', m => { if (m.type() === 'error' && !esRuidoDeNavegacion(m.text())) suyos.push(m.text().slice(0, 80)); });
+    await ctx.addInitScript(() => {
+      try { localStorage.setItem('wireboard.lang.v1', 'es'); localStorage.setItem('wireboard.tutorial.v1', '1'); } catch (_) { /* nada */ }
+    });
+    let llego = false;
+    let visto = null;
+    try {
+      if (t.href) {
+        await pg.goto(BASE + '/' + t.href, { waitUntil: 'load' });
+        await pg.waitForTimeout(900);
+        const pedido = new URLSearchParams(t.href.slice(t.href.indexOf('?') + 1)).get('ejemplo');
+        visto = await pg.evaluate(() => {
+          const sel = document.getElementById('exampleSel');
+          const cuerpo = document.getElementById('digBody');
+          const ta = document.querySelector('#view-ide .ide-ta');
+          return {
+            url: location.pathname,
+            ejemplo: sel ? sel.value : '',
+            vista: cuerpo ? cuerpo.getAttribute('data-view') : '',
+            codigo: ta ? ta.value.length : 0,
+            piezas: document.querySelectorAll('.comp, g[data-comp], canvas').length
+          };
+        });
+        if (/^(circuitos|simulador)\.html/.test(t.href)) llego = visto.ejemplo === pedido;
+        else if (/^digital\.html/.test(t.href)) llego = visto.vista === 'ide' && visto.codigo > 20;
+        else llego = visto.piezas > 0;
+      } else {
+        await pg.goto(BASE + '/home.html', { waitUntil: 'load' });
+        await pg.waitForTimeout(600);
+        await pg.click('#btnTemplatesMain');
+        await pg.waitForTimeout(400);
+        const pulsado = await pg.evaluate(tit => {
+          const card = [...document.querySelectorAll('.tpl-card')]
+            .find(c => ((c.querySelector('.tpl-title') || {}).textContent || '').trim() === tit);
+          if (!card) return false;
+          card.querySelector('.tpl-open').click();
+          return true;
+        }, t.titulo);
+        if (!pulsado) { rotas.push({ plantilla: t.titulo, motivo: 'no está su tarjeta' }); continue; }
+        await pg.waitForURL(/digital\.html/, { timeout: 8000 }).catch(() => null);
+        await pg.waitForTimeout(900);
+        const tabla = await pg.evaluate(async f => {
+          const p = await (await fetch('ejemplos/' + f, { cache: 'no-cache' })).json();
+          const raw = localStorage.getItem('wireboard.digital.table.v1');
+          const tb = raw ? JSON.parse(raw) : null;
+          return {
+            fichero: p.digital && p.digital.table ? { nVars: p.digital.table.nVars, nOuts: p.digital.table.nOuts, filas: (p.digital.table.cells || []).length } : null,
+            puesto: tb ? { nVars: tb.nVars, nOuts: tb.nOuts, filas: (tb.cells || []).length } : null
+          };
+        }, t.file);
+        visto = tabla.puesto;
+        llego = !!tabla.fichero && !!tabla.puesto &&
+          tabla.puesto.nVars === tabla.fichero.nVars &&
+          tabla.puesto.nOuts === tabla.fichero.nOuts &&
+          tabla.puesto.filas === tabla.fichero.filas;
+      }
+    } catch (e) { visto = String(e.message).split('\n')[0].slice(0, 70); }
+    finally { await ctx.close().catch(() => {}); }
+    if (!llego || suyos.length) {
+      rotas.push({ plantilla: t.titulo, motivo: suyos.length ? 'error de consola: ' + suyos[0] : 'no llega el contenido', visto });
+    }
+    errs.push(...suyos);
+  }
+  check(`las ${todas.length} plantillas abren sin un solo error de carga`, todas.length === 40 && rotas.length === 0,
+    { rotas: rotas.slice(0, 6), total: todas.length });
+
   check('0 errores de consola', errs.length === 0, errs.slice(0, 3));
 
   await browser.close();

@@ -20,6 +20,15 @@ Fecha: **29 de octubre de 2026** · Versión **1.0.0-beta.5** · copia de trabaj
 > equipo —52 % de CPU y un juego usando 10 GB—, exactamente el mismo diagnóstico que en V4, y por eso la regla es volver a medir y no bajar el listón.
 > `cover-all --strict` sigue en **7/7** (878 ficheros · 1 060 controles · 22 plantillas).
 >
+> **1 nov · V6.06: ninguna plantilla rota, y una trampa del propio comprobador.** `t-templates` abre ahora **las 40** por el camino del alumno —las de
+> `entornos.json` entrando por su URL, las de `index.json` pulsando su tarjeta en el selector— y exige cero errores de consola y que llegue el contenido de
+> verdad (el desplegable con su id, la tabla con sus variables y salidas, el IDE con el sketch, el esquema con piezas): **23 ok en 87 s**. **La primera
+> versión dio siete del Simulador por rotas y no lo estaban**: abría las 40 en la misma pestaña y la app guarda su circuito al salir, así que la siguiente
+> encontraba trabajo guardado y preguntaba antes de pisarlo —con la pregunta en pantalla no carga nada y el desplegable se queda con el ejemplo anterior—.
+> Se arregla abriendo cada una en **contexto nuevo**, que es además el caso que importa: el alumno que abre una plantilla no tiene nada guardado. Se verificó
+> que muerde: con `?ejemplo=wheatston` en el índice, la sonda nombra «Puente de Wheatstone equilibrado» y falla. `cover-templates` **40/40**. El tope de la
+> sonda sube a **360 s** (87 medidos, y en la puerta van varias tandas de Chrome detrás).
+>
 > **1 nov · V6.05: la dificultad, ordenada de verdad.** La portada prometía «plantillas ordenadas por nivel» y `elegir()` las agrupaba **por
 > entorno** y, dentro de cada grupo, en el orden en que están escritas en el fichero: la lista iba 10, 20, 30, **60** minutos y volvía a 10. Ahora manda
 > el **nivel**, después el **tiempo** y sólo luego el entorno y el título. `tests/dificultad.test.js`, **9 comprobaciones** —nunca baja, no falta

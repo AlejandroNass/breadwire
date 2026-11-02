@@ -880,7 +880,7 @@ pantalla de entrada**, y se arregla en esta fase.
 | **V6.03** | ~~Cada plantilla con ficha~~ | **Hecho el 1 nov**: las 40 con qué se aprende (es/en/ja) y pieza clave, validada contra los catálogos | 40 fichas |
 | **V6.04** | ~~Cada plantilla con su prueba~~ | **Hecho el 1 nov**: `plantillas-40.test.js`, **41 comprobaciones** contra el motor y la cuenta a mano | 40 pruebas |
 | **V6.05** | ~~Dificultad ordenada~~ | **Hecho el 1 nov**: manda el nivel y luego el tiempo; `dificultad.test.js` (9) y `t-templates` (22) miran el orden del DOM, y se miró a 1 280 y 375 | Revisión |
-| **V6.06** | Ninguna plantilla rota | 0 con error de carga | `t-templates` |
+| **V6.06** | ~~Ninguna plantilla rota~~ | **Hecho el 1 nov**: `t-templates` abre **las 40** por el camino del alumno (URL o tarjeta), cada una en contexto nuevo, y exige cero errores y que llegue el contenido: **23 ok** | `t-templates` |
 
 ### 9.2 · Los retos y las lecciones
 

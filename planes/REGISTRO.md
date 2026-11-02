@@ -878,7 +878,7 @@ Generado el 2026-11-01.
 | `tools/t-splitter.cjs` | código | pendiente |  |  |
 | `tools/t-sync.cjs` | código | pendiente |  |  |
 | `tools/t-temas.cjs` | código | pendiente |  |  |
-| `tools/t-templates.cjs` | código | pendiente |  |  |
+| `tools/t-templates.cjs` | código | hecho | `t-templates.cjs` | V6.06 · abre las 40 y mira el contenido, no el 200 |
 | `tools/t-traductor-botones.cjs` | código | pendiente |  |  |
 | `tools/t-translator-v10.cjs` | código | pendiente |  |  |
 | `tools/t-tres-pasos.cjs` | código | pendiente |  |  |
@@ -1176,7 +1176,7 @@ Generado el 2026-11-01.
 | `tools/t-splitter.cjs` | pendiente |  |  |
 | `tools/t-sync.cjs` | pendiente |  |  |
 | `tools/t-temas.cjs` | pendiente |  |  |
-| `tools/t-templates.cjs` | pendiente |  |  |
+| `tools/t-templates.cjs` | hecho | 23 | V6.06 · las 40 plantillas, abiertas por el camino del alumno |
 | `tools/t-traductor-botones.cjs` | pendiente |  |  |
 | `tools/t-translator-v10.cjs` | pendiente |  |  |
 | `tools/t-tres-pasos.cjs` | pendiente |  |  |

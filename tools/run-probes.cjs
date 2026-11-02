@@ -71,7 +71,10 @@ const PROBES = [
   { file: 't-wire-via.cjs' },
   { file: 't-scope.cjs' },
   { file: 't-gizmo.cjs' },
-  { file: 't-templates.cjs' },
+  /* Abre las 40 plantillas, cada una en su contexto (V6.06): 87 s medidos
+     con la máquina sola, y en la puerta van varias tandas de Chrome
+     detrás. Con el tope de 240 s se quedaba sin margen. */
+  { file: 't-templates.cjs', timeout: 360 },
   { file: 't-gate.cjs' },
   { file: 't-puerta-rota.cjs' },
   { file: 't-home.cjs' },
