@@ -60,14 +60,36 @@ async function run() {
   });
 
   /* --- las cifras salen de los índices --------------------------- */
-  test('contar() cuenta las 22 plantillas de los dos índices', () => {
+  /* La cuenta esperada se hace AQUÍ, a mano y por otro camino: si el módulo
+     y la prueba compartieran la fórmula, la prueba diría «cuadra» siempre.
+     Y no se fija un número: el día que haya 41 plantillas, esto tiene que
+     seguir verde sin tocarlo —para eso se hizo V6.00—. */
+  const ESPERA = (() => {
+    const idx = read('index.json');
+    const ent = read('entornos.json');
+    const ret = read('retos/index.json');
+    const niveles = ['beginner', 'intermediate', 'advanced'];
+    const delIndice = idx.items.filter(it => it && it.file && it.title && niveles.includes(it.level)).length;
+    const delEntorno = ent.items.filter(it => it && it.title && niveles.includes(it.level) &&
+      /^(index|digital|simulador|circuitos)\.html\?/.test(it.href || '')).length;
+    const retos = ret.items.filter(it => it && niveles.includes(it.level)).length;
+    return { plantillas: delIndice + delEntorno, retos };
+  })();
+
+  test('contar() cuadra con la cuenta hecha a mano de los dos índices', () => {
     const c = H.contar({ index: read('index.json'), entornos: read('entornos.json'), retos: read('retos/index.json') });
-    assert.equal(c.plantillas, 22, 'plantillas contadas: ' + c.plantillas);
+    assert.equal(c.plantillas, ESPERA.plantillas, 'plantillas contadas: ' + c.plantillas + ' de ' + ESPERA.plantillas);
   });
 
-  test('contar() cuenta los 10 retos del índice', () => {
+  test('contar() cuadra con los retos del índice', () => {
     const c = H.contar({ index: read('index.json'), entornos: read('entornos.json'), retos: read('retos/index.json') });
-    assert.equal(c.retos, 10, 'retos contados: ' + c.retos);
+    assert.equal(c.retos, ESPERA.retos, 'retos contados: ' + c.retos + ' de ' + ESPERA.retos);
+  });
+
+  /* El listón de la fase (V6.02): si alguien borra plantillas, se entera. */
+  test('hay al menos las 40 plantillas que pide la fase 6', () => {
+    const c = H.contar({ index: read('index.json'), entornos: read('entornos.json'), retos: read('retos/index.json') });
+    assert.ok(c.plantillas >= 40, 'sólo hay ' + c.plantillas + ' plantillas');
   });
 
   test('contar() no cuenta lo que el selector no enseña', () => {
