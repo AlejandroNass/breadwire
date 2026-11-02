@@ -42,7 +42,7 @@ const TEMAS = ['default', 'ivory', 'light', 'sepia', 'deepseek', 'workbuddy',
 
 const PAGINAS = ['home.html', 'login.html', 'index.html', 'protoboard.html', 'protoboard3d.html',
   'simulador.html', 'digital.html', 'circuitos.html', 'projects.html',
-  'privacidad.html', 'condiciones.html'];
+  'privacidad.html', 'condiciones.html', 'clase.html'];
 
 function vivo(url) {
   return new Promise(resolve => {

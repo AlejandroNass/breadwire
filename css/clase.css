@@ -81,8 +81,12 @@ body {
   box-sizing: border-box;
 }
 
-.cl-field input:focus-visible,
-.cl-field textarea:focus-visible {
+/* `html input[type=text]:focus` (theme.css) apaga el `outline` y deja sólo un
+   halo que además entra con transición: la sonda de foco lo lee como «sin
+   anillo». Aquí se repone el anillo con la misma especificidad y este fichero
+   va después, así que gana. */
+html .cl-field input:focus-visible,
+html .cl-field textarea:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 1px;
 }
@@ -129,7 +133,10 @@ body {
 .cl-chip[aria-pressed="true"] {
   background: var(--accent);
   border-color: var(--accent);
-  color: var(--accent-ink);
+  /* Texto encima del relleno de acento: `--accent-ink` vale el propio acento
+     en los temas claros y dejaba el rótulo amarillo sobre amarillo. La casa
+     usa `--on-accent` para esto (shell.css, editor.css, home.css). */
+  color: var(--on-accent, #0b1a33);
   font-weight: 600;
 }
 
@@ -159,7 +166,10 @@ body {
 .cl-btn.accent {
   background: var(--accent);
   border-color: var(--accent);
-  color: var(--accent-ink);
+  /* Texto encima del relleno de acento: `--accent-ink` vale el propio acento
+     en los temas claros y dejaba el rótulo amarillo sobre amarillo. La casa
+     usa `--on-accent` para esto (shell.css, editor.css, home.css). */
+  color: var(--on-accent, #0b1a33);
 }
 
 .cl-btn:hover {

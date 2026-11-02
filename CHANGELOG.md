@@ -5,6 +5,38 @@ detallado —qué hace cada entorno, qué está probado, qué falta y qué está
 roto— está en **`planes/ESTADO.md`**; cómo funciona por dentro, en
 `docs/PROYECTO.md`; las reglas para tocar el código, en `AGENTS.md`.
 
+## 2 de noviembre de 2026 · V6.11: el paquete de clase, y la página que destapó tres fallos
+
+- **V6.11 · el paquete de clase exporta e importa.** `clase.html` —la
+  decimotercera página— tiene las tres pantallas de F6.6 y ninguna habla con un
+  servidor: el profesor elige retos y descarga `*.breadwire-class.json`; el
+  alumno lo abre, ve sus tareas con su enlace y descarga
+  `*.breadwire-result.json`; el profesor suelta los resultados y se lleva la
+  hoja en CSV. `classpack.test.js` sube a **17** —la ida y vuelta por el texto y
+  el CSV defendiéndose de un nombre con `;`, comillas y salto de línea— y la
+  sonda **`t-clase`** hace el viaje **por los archivos** en Chrome: **19 ok**,
+  descarga real, `setInputFiles`, otra descarga. Se comprobó que muerde: con la
+  coma en vez del punto y coma, la suite da 15/2 y la sonda 18/1.
+- **Cinco fallos que la página nueva destapó**: los títulos de los retos salían
+  **siempre en español** (son datos en tres idiomas; ahora se elige el de la
+  interfaz y `t-i18n-scan` pasa de 4 a **0** en esa página), el `placeholder`
+  del título no tenía clave (en y ja, ya la tiene), las fichas y los botones
+  medían **30 y 39 px** de alto, por debajo de los 44 del dedo (`t-mobile`
+  **16/0**), el botón de descarga escribía **amarillo sobre amarillo**
+  (`--accent-ink` vale el propio acento en los temas claros; ahora usa
+  `--on-accent`, como el resto de la casa) y los tres campos de texto no tenían
+  anillo de foco, porque `html input[type=text]:focus` apaga el `outline` y
+  deja un halo que entra con transición (`audit-focus` **0 problemas**). Los dos
+  últimos los cazan `audit-contrast` y `audit-focus`, que **no miraban esta
+  página** y ahora sí: se comprobó que muerden (el botón daba **1:1** de
+  contraste).
+- **La página entra en las sondas que miran todas**: `audit-pages` **13/13**,
+  `t-a11y` **16**, `t-anchos`, `t-i18n-scan`, `cover-strings`, `t-mobile`,
+  `t-temas` **60**, `audit-contrast` y `audit-focus`. `cover-ui --strict` da
+  **0 controles visibles sin sonda** en 13 páginas (1 152 elementos), con las 73
+  filas de `clase.html` respaldadas por su evidencia. `js/classpack.js` **deja
+  de ser huérfano** y la tabla baja de 8 a 7 módulos.
+
 ## 1 de noviembre de 2026 · V6: el contenido, y las cifras que no se escriben a mano
 
 - **V6.10 · cada paso de una lección abre el ejemplo que promete.** La lección

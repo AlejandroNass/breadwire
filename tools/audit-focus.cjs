@@ -40,7 +40,7 @@ const soloUna = (argv.find(a => a.startsWith('--page=')) || '').split('=')[1] ||
 
 const PAGINAS = ['home.html', 'login.html', 'index.html', 'protoboard.html', 'protoboard3d.html',
   'simulador.html', 'digital.html', 'circuitos.html', 'projects.html',
-  'privacidad.html', 'condiciones.html'];
+  'privacidad.html', 'condiciones.html', 'clase.html'];
 
 const SELECTOR = [
   'button', 'a[href]', 'input', 'select', 'textarea',
