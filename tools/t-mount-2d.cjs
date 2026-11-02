@@ -215,14 +215,32 @@ async function centre(page, sel) {
     tras3d && tras3d.rubber === true, tras3d);
   await page.screenshot({ path: path.join(SHOT, 'bw-mount-3d-goma.png') });
 
-  /* --- 3D: pasar por un cable enciende su red --- */
-  const cable3 = await page.evaluate(() => window.__bw3d.wireScreen(0));
-  check('el 3D sabe proyectar el punto medio de un cable', cable3 && cable3.net, cable3);
-  await page.mouse.move(cable3.x, cable3.y, { steps: 5 });
-  await page.waitForTimeout(300);
-  const red3d = await page.evaluate(() => window.__bw3d.hoverInfo());
+  /* --- 3D: pasar por un cable enciende su red ---
+     Se prueba el primero cuyo punto medio **no tenga otro cable encima**.
+     Antes se probaba sólo el cable 0 y bastaba; desde que el integrado mide
+     lo que dice su ficha (V8.02/V8.03) los cuerpos son más grandes y el
+     trazado cambió, y al punto medio del cable 0 le pasó por encima un cable
+     de VCC. Eso es correcto —el puntero coge el de arriba, igual que en el
+     2D—, así que lo que se busca es un cable que se pueda señalar, no bajar
+     la exigencia: si ninguno de los veinte primeros se deja señalar, falla. */
+  const nCables = await page.evaluate(() => {
+    let i = 0;
+    while (window.__bw3d.wireScreen(i)) i++;
+    return i;
+  });
+  check('el 3D sabe proyectar el punto medio de un cable', nCables > 0, { cables: nCables });
+  let cable3 = null, red3d = null, tapados = 0;
+  for (let i = 0; i < Math.min(nCables, 20) && !cable3; i++) {
+    const c = await page.evaluate(k => window.__bw3d.wireScreen(k), i);
+    if (!c) break;
+    await page.mouse.move(c.x, c.y, { steps: 4 });
+    await page.waitForTimeout(150);
+    const info = await page.evaluate(() => window.__bw3d.hoverInfo());
+    if (info && info.net === c.net) { cable3 = c; red3d = info; }
+    else tapados++;
+  }
   check('en el 3D pasar por un cable enciende su red',
-    red3d && red3d.net === cable3.net, red3d);
+    !!(cable3 && red3d && red3d.net === cable3.net), { cable3, red3d, tapados });
 
   /* --- 3D: las cuatro vistas --- */
   const vistas = await page.evaluate(() => {

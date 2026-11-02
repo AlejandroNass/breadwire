@@ -112,9 +112,16 @@ const pines = page => page.evaluate(() => [...document.querySelectorAll('#svg ci
   await page.waitForTimeout(300);
   await page.mouse.click(pos[2].x, pos[2].y);
   /* Se mira en cuanto el modelo lo sabe: el globo se va solo 0,9 s después
-     de completarse, así que esperar más aquí es una carrera perdida. */
-  await page.waitForTimeout(350);
-  const g3 = await globo(page);
+     de completarse, así que esperar más aquí es una carrera perdida. Por eso
+     no se duerme un rato fijo y se mira una vez —con la máquina cargada el
+     paso se marcaba a los 400 ms y la sonda leía a los 350—: se pregunta
+     cada 50 ms, con el mismo tope de 0,9 s que da el producto. */
+  let g3 = null;
+  for (let i = 0; i < 16; i++) {
+    await page.waitForTimeout(50);
+    g3 = await globo(page);
+    if (g3 && g3.pasos[2] && g3.pasos[2].ok) break;
+  }
   check('unirlos marca el tercero', g3 && g3.pasos[2].ok, JSON.stringify(g3 && g3.pasos[2]));
 
   /* ---------- 3 · se va solo, y no vuelve ---------- */
