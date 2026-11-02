@@ -31,10 +31,20 @@ export const BOARD = {
   pitch: 15,          /* separación entre agujeros, en unidades de dibujo */
   cols: 63,
   rows: ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j'],
-  channel: 14,        /* hueco del canal entre e y f */
+  /* Hueco del canal, que se suma al paso entre `e` y `f`: los dos bloques
+     de cinco filas quedan a TRES pasos, 7,62 mm. No es un número de
+     gusto: un DIP de 0,3 in tiene sus filas de patas a 7,62 mm y se monta
+     a caballo del canal, con una fila en `e` y otra en `f`. Con el canal a
+     14 unidades (dos pasos escasos, 4,91 mm) el cuerpo del integrado
+     —6,35 mm— era más ancho que sus propias filas de patas y tapaba los
+     agujeros. Lo mide `tests/board-geometry.test.js`. */
+  channel: 30,
   marginX: 34,
   marginY: 26,
-  railGap: 12         /* separación entre el par de rieles y la matriz */
+  /* Los rieles también están en la rejilla: una placa tiene UNA rejilla de
+     2,54 mm, no dos. Con 12 unidades los rieles caían a 1,70 pasos de la
+     fila `a` y a 1,19 entre ellos, que no es ninguna medida de nada. */
+  railGap: 15         /* un paso entre riel y riel, y entre riel y matriz */
 };
 
 function rowIndex(row) {

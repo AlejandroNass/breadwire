@@ -101,6 +101,11 @@ const leerFicha = id => {
         const patas = [...g.querySelectorAll('.d2-pin[data-pin]')].map(c => ({
           n: +c.dataset.pin, x: +c.getAttribute('cx'), y: +c.getAttribute('cy')
         })).sort((a, b) => a.n - b.n);
+        /* Los rabos de las patas, que son otra cosa que el punto sensible:
+           uno sale del canto del cuerpo y tiene que llegar al agujero. */
+        const rabos = [...g.querySelectorAll('.d2-leg')].map(l => ({
+          x: +l.getAttribute('x1'), y1: +l.getAttribute('y1'), y2: +l.getAttribute('y2')
+        }));
         const nums = [...g.querySelectorAll('.d2-pnum')].length;
         const muesca = !!g.querySelector('.d2-notch');
         /* Las piezas viven en una capa trasladada (`translate(86 12)`) y los
@@ -121,7 +126,7 @@ const leerFicha = id => {
             y: +h.getAttribute('y') + (+h.getAttribute('height')) / 2
           });
         }
-        return { caja, patas, nums, muesca, huecos, dx, dy };
+        return { caja, patas, rabos, nums, muesca, huecos, dx, dy };
       }, comp);
 
       if (!m) { problemas.push(`${id}: no se dibuja`); continue; }
@@ -160,6 +165,26 @@ const leerFicha = id => {
       if (lejos.length) problemas.push(`${id}: ${lejos.length} pata(s) fuera del centro de su agujero`);
       if (m.nums !== patas) problemas.push(`${id}: ${m.nums} números de pata para ${patas} patas`);
       if (!m.muesca) problemas.push(`${id}: sin muesca de la pata 1`);
+      /* El rabo de cada pata: arranca en el canto del cuerpo y termina en el
+         agujero. Es lo que separa «el integrado está montado» de «el
+         integrado está dibujado encima de la placa»: un rabo que se queda
+         corto no toca nada, y uno que arranca por dentro del cuerpo está
+         dibujado debajo del plástico. */
+      if (m.rabos.length !== patas) {
+        problemas.push(`${id}: ${m.rabos.length} rabo(s) para ${patas} patas`);
+      }
+      const cantoArriba = m.caja.y, cantoAbajo = m.caja.y + m.caja.h;
+      const rabosMalos = m.rabos.filter(r => {
+        const enCanto = Math.min(Math.abs(r.y1 - cantoArriba), Math.abs(r.y1 - cantoAbajo));
+        if (enCanto > 0.5) return true;                 /* no sale del canto */
+        let min = Infinity;
+        for (const h of m.huecos) {
+          const d2 = (h.x - (r.x + m.dx)) ** 2 + (h.y - (r.y2 + m.dy)) ** 2;
+          if (d2 < min) min = d2;
+        }
+        return Math.sqrt(min) > TOL_PATA * PASO_UNIDADES; /* no llega al agujero */
+      });
+      if (rabosMalos.length) problemas.push(`${id}: ${rabosMalos.length} pata(s) cuyo rabo no va del canto al agujero`);
       /* El cuerpo tiene que cubrir su tira de patas: si no, las patas salen
          de la nada. */
       const tira = (mitad - 1) * PITCH_MM;

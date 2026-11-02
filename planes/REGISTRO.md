@@ -547,6 +547,7 @@ Generado el 2026-11-01.
 | `tests/bench-phase-meter.js` | código | pendiente |  |  |
 | `tests/bench-polarity.js` | código | pendiente |  |  |
 | `tests/blocks.test.js` | código | pendiente |  |  |
+| `tests/board-geometry.test.js` | código | hecho | `board-geometry.test.js` | V8.04 · la placa es una sola rejilla de 2,54 mm: paso, `e`→`f` a 7,62, rieles y canal |
 | `tests/board-layout.test.js` | código | pendiente |  |  |
 | `tests/board-views.test.js` | código | pendiente |  |  |
 | `tests/bode.test.js` | código | pendiente |  |  |
@@ -1098,6 +1099,7 @@ Generado el 2026-11-01.
 | `tests/asset-version.test.js` | pendiente |  |  |
 | `tests/auth-session.test.js` | pendiente |  |  |
 | `tests/blocks.test.js` | pendiente |  |  |
+| `tests/board-geometry.test.js` | hecho | 8 | V8.04 · paso 2,54 · `e`→`f` 7,62 · rieles en la misma rejilla |
 | `tests/board-layout.test.js` | pendiente |  |  |
 | `tests/board-views.test.js` | pendiente |  |  |
 | `tests/bode.test.js` | pendiente |  |  |
