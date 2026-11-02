@@ -3155,6 +3155,11 @@ export function createView3d(canvas, opts = {}) {
   }
 
   let lastPaint = 0;
+  /* Fotogramas pintados desde que se creó la vista. Lo lee : es la
+     única forma de saber a qué ritmo se pinta de verdad, porque el
+     navegador llama a  a su ritmo aunque la escena
+     no se repinte (en reposo se pinta a 10 fps a propósito). */
+  let paints = 0;
   let fastUntil = 0;
   const wake = (ms = 1200) => { fastUntil = Math.max(fastUntil, performance.now() + ms); };
   for (const ev of ['pointerdown', 'pointermove', 'wheel', 'pointerup']) canvas.addEventListener(ev, () => wake(), { passive: true });
@@ -3202,6 +3207,7 @@ export function createView3d(canvas, opts = {}) {
     if (!busy && now - lastPaint < 100) return;
     lastPaint = now;
     renderer.render(scene, camera);
+    paints++;                      /* contador de fotogramas pintados */
     if (showAxis) drawAxis();
   }
 
@@ -3247,6 +3253,7 @@ export function createView3d(canvas, opts = {}) {
         /* Tiradores del gizmo: 0 sin pieza elegida, 5 con ella (mástil y
            cono de cada flecha, más el anillo). Lo usan las sondas. */
         gizmo: gizmoMeshes.length,
+        paints,
         shadow: renderer.shadowMap.enabled
       };
       root.traverse(o => {
