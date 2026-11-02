@@ -1149,7 +1149,13 @@ fecha. Un fichero sin firma es una fila en rojo.
     transición: una página que pinte sus campos con esa regla se queda sin
     anillo de foco (`audit-focus` lo dice). Se repone con la misma
     especificidad en el CSS de la página, que va después.
-14. **`node tools/cover-report.cjs` regenera el registro desde cero** y borra
+14. **La cobertura cuenta ficheros de git, no del paquete.** Una página nueva
+    puede pasar los siete inventarios y **no viajar en `dist/`**: `FILES` de
+    `tools/build-deploy.js` es una lista escrita a mano y el build dice «listo»
+    igual. Pasó con `clase.html` el 2 nov. Ahora el build aborta si hay una
+    `.html` en la raíz fuera de `FILES`, y la URL se comprueba con la sonda de
+    verdad (`BW_URL=… node tools/t-clase.cjs`), no con códigos 200.
+15. **`node tools/cover-report.cjs` regenera el registro desde cero** y borra
     lo que escriben `cover-ui`, `cover-strings`, `cover-templates` y
     `cover-parts`. Lo que se corre es `cover-all`, que las vuelve a escribir.
 

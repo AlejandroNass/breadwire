@@ -6,6 +6,8 @@ Fecha: **29 de octubre de 2026** · Versión **1.0.0-beta.5** · copia de trabaj
 
 > **30 oct**: el plan es ahora el **plan definitivo de verificación** (`planes/PLAN.md`, fases F0–F9, que WorkBuddy ejecuta solo). Los números de tarea antiguos que cita este documento (`PLAN 0.1`, `2.3`, `D-9`…) son del plan archivado en `docs/historia/PLAN-hasta-2026-10-30.md`; su equivalencia está en el registro del plan nuevo.
 
+> **2 nov · PUERTA DE V6 CERRADA, y el paquete no llevaba la página nueva.** Las seis, en orden: test **149/149 · 5 996 ok · 0 fallos · 342 s**; sondas **113/113 · 1 799 ok · 3 855 s**; `cover-all --strict` **7/7, salida 0**; `cover-ui --strict` **0 controles sin sonda**; `lint-rules` **0 hallazgos**; `build-deploy --keep` con **217 archivos alcanzados, ninguno falta**. Y al abrir la URL publicada saltó lo que ninguna puerta miraba: **`clase.html` no viajaba al paquete** —`FILES` es una lista escrita a mano y la página nueva no entró—, así que el build decía «dist/ listo» y el enlace del pie de la portada habría dado 404 en producción. Ahora entra, y el build **aborta** si hay una `.html` en la raíz que no viaje en `FILES` (la cobertura cuenta ficheros de git, no del paquete: por eso no lo vio). `t-dist-pages` abre también la página (**26**). **Publicado y comprobado desde fuera**: las **13 páginas responden 200** y `t-clase` corre **entera contra `breadwire-beta.vercel.app`: 19 ok** —descarga el paquete, lo abre, entrega, corrige y saca el CSV en el sitio de verdad—. Con esto **V6 queda cerrada con su puerta**; la siguiente fase es V8.
+>
 > **2 nov · V6.11 cerrada: el paquete de clase sale de la app y vuelve a entrar.** `clase.html` —la **decimotercera** página— tiene las tres pantallas de F6.6 y ninguna habla con un servidor: el profesor elige retos y descarga `*.breadwire-class.json`; el alumno lo abre, ve sus tareas con su enlace y descarga `*.breadwire-result.json`; el profesor suelta los resultados y se lleva la hoja en CSV. **`classpack.test.js` 17** —dos nuevas: la ida y vuelta por el texto (paquete → resultado → hoja → CSV) y el CSV defendiéndose de un nombre con `;`, comillas y salto de línea— y **sonda `t-clase` 19** en Chrome, que hace el viaje **por los archivos** (descarga real, `setInputFiles`, otra descarga) y no por funciones. **Se verificó que muerde**: con la coma en vez del punto y coma en `toCsv`, la suite da **15/2** y la sonda **18/1** con la línea exacta («Alumno,and-2,…»). La sonda cubre las **veinte** fichas (marcar y desmarcar) y la marca de la cabecera, que es el único camino de salida.
 > De paso, cinco cosas que la página destapó y quedaron arregladas: los títulos de los retos salían **siempre en español** —son datos en tres idiomas y ahora se elige el de la interfaz: `t-i18n-scan` pasa de **4 a 0** en `clase.html`—, el `placeholder` del título no tenía clave (en y ja, ya la tiene), las fichas y los botones medían **30 y 39 px** de alto, por debajo de los 44 del dedo (`t-mobile` **16/0**), el botón de descarga escribía **amarillo sobre amarillo** (`--accent-ink` vale el propio acento en los temas claros; ahora usa `--on-accent`, como `shell.css`, `editor.css` y `home.css`) y los tres campos de texto **no tenían anillo de foco** (`html input[type=text]:focus` apaga el `outline` y deja un halo que entra con transición). Los dos últimos los cazan `audit-contrast` y `audit-focus`, que no miraban esta página y ahora sí; **se comprobó que muerden**: con el color viejo, `audit-contrast --tema=default` da **1:1** en `#clBuild`, y `audit-focus` marcaba los tres campos. Ahora: contraste **0 por debajo de AA en 14 temas** y foco **0 problemas** en 13 páginas. `cover-ui --strict`: **0 controles visibles sin sonda** en 13 páginas, 1 152 elementos, con las 73 filas de `clase.html` respaldadas por `t-clase` y `t-temas` (**60**). **`js/classpack.js` deja de ser huérfano** —lo carga la página nueva—: la tabla de `planes/huerfanos.json` baja de 8 a 7 y §2 de este documento de 1 034 a 976 líneas. `cover-files` cazó los **cinco ficheros nuevos sin fila** en el registro: ya están. Y la página entra en `audit-pages` (**13/13**), `t-a11y` (**16**), `t-anchos`, `t-i18n-scan` y `cover-strings`. Test completo: **149/149 · 5 996 ok · 0 fallos · 336 s**.
 >
@@ -931,7 +933,7 @@ corrige el documento. `tests/estado.test.js` vigila que cada prueba citada en
 | --- | --- | --- |
 | Páginas | **13** (la 13.ª, `clase.html`, del 2 nov) | `ls *.html` |
 | Suites | **149** · batería completa **149/149 · 5 996 ok · 0 fallos · 336 s** (2 nov) | `node tools/test.js [--fast]` |
-| Sondas de navegador | **111 activas** (la nueva es `t-clase`, 2 nov; el resto se midió el 1 nov): 102 en la tanda y 8 una a una (`t-mobile` 16 ok, `t-visual` 18 ok con `home` en rojo —§4—, `t-i18n-scan` 0). Contra `dist/` minificado como en Vercel: **4/4 · 47 ok** | `node tools/run-probes.cjs [--dist dist]` |
+| Sondas de navegador | **113 activas**, todas en verde: **113/113 · 1 799 ok · 3 855 s** (2 nov) · contra `dist/`: **4/4 · 49 ok** | `node tools/run-probes.cjs [--dist dist]` |
 | Integrados del entorno digital | **119** con símbolo propio y **función probada 119 de 119**, con su tabla en `planes/integrados.md`; **90 con el patillaje `sin verificar`** con motivo | `LAB_CHIPS` · `cover-chips` |
 | Piezas de Arduino con modelo | **7 de 7**: servo SG90, HC-SR04, potenciómetro, LDR, DHT11, LCD 16×2 I²C y tira WS2812 | §1.1 |
 | Placas | **3** (Uno, ESP32, Pico), dibujadas como son | `boards.js`, `board.js` |
@@ -1271,37 +1273,35 @@ Está en **`planes/PLAN.md`**. Ya no hay orden recomendado en dos sitios.
 
 ## 6.5 · Parte de fin de sesión (§0.10)
 
-1. **Qué tarea se estaba haciendo.** **V6.11, cerrada**: el paquete de clase
-   exporta e importa, con `clase.html` y su sonda. Con ella **la fase V6 está
-   terminada por tareas** (las doce de §9 de `PLAN-VERIFICACION.md`). Lo que
-   queda de V6 es **su puerta**, y después V8, V7 y V9.
-2. **En qué estado quedó.** V6.11 `hecho`. Test completo **149/149 · 5 996 ok ·
-   0 fallos · 336 s**; `cover-all --strict` **7/7 y salida 0** (897 ficheros,
-   1 152 controles, 0 visibles sin sonda); `cover-ui --strict` **0 sin sonda**;
-   contraste **0 por debajo de AA en 14 temas**; foco **0 problemas en 13
-   páginas**; `audit-pages` **13/13**; `t-clase` **19**; `t-a11y` **16**;
-   `t-temas` **60**; `t-mobile` **16**. **Sin verificar**: las sondas enteras y
-   la URL publicada — no se corrieron en esta sesión.
-3. **Qué lo demuestra.** `tests/classpack.test.js` **17** (ida y vuelta por el
-   texto y el CSV con `;`, comillas y salto de línea) y `tools/t-clase.cjs`
-   **19**, que hace el viaje por los archivos en Chrome. Las dos se vieron
-   **rojas** con la coma en vez del punto y coma: 15/2 y 18/1.
-4. **Qué se aprendió que no estaba escrito.** Tres trampas nuevas, al Anexo H:
-   `--accent-ink` vale el propio acento en los temas claros (para texto encima
-   del relleno va `--on-accent`); `html input[type=text]:focus` apaga el
-   `outline`, así que una página que herede ese estilo se queda sin anillo de
-   foco; y `tools/_pw.cjs` graba la evidencia con el nombre del script, de modo
-   que un script suelto deja un `planes/cobertura/<nombre>.json` que la puerta
-   I-1 caza. Y una cuarta, de método: **mirar la captura a ojo encontró dos
-   fallos que ninguna suite veía** — el botón amarillo sobre amarillo y el foco
-   perdido —, porque `clase.html` no estaba en `audit-contrast` ni en
-   `audit-focus`.
-5. **La siguiente tarea exacta.** **La puerta de la fase V6**: `node
-   tools/run-probes.cjs` (las 111), `node tools/build-deploy.js --keep`, subir
-   `master` y **abrir la URL publicada de verdad** (las 13 páginas, 200, y
-   `clase.html` sirviendo su `js/clase.js`). Después, **V8.01** (el fixture
-   mecánico de la primera pieza). Lo que sigue faltando y no es de esta fase:
-   las **11 sondas transversales** que aún no conocen `clase.html` (§4).
+1. **Qué tarea se estaba haciendo.** **La puerta de V6**, y con ella la fase:
+   **V6 queda cerrada**. La última tarea de contenido (V6.11) se cerró en la
+   sesión anterior; hoy se pasaron las seis puertas y se publicó. Lo siguiente
+   por el orden del plan es **V8** (los modelos 2D y 3D contra la hoja).
+2. **En qué estado quedó.** V6 `hecho`, con puerta. Test **149/149 · 5 996 ok ·
+   0 fallos · 342 s**; sondas **113/113 · 1 799 ok · 3 855 s**; `cover-all
+   --strict` **7/7 · salida 0**; `cover-ui --strict` **0 sin sonda**;
+   `lint-rules` **0**; paquete **217 archivos, ninguno falta**; publicado y
+   **comprobado desde fuera** (13 páginas 200 y `t-clase` 19 ok contra la URL).
+   **Sin verificar**: nada de esta fase. **Abierto y dicho**: las 11 sondas
+   transversales que aún no conocen `clase.html` (§4) y las **162 piezas sin
+   las seis filas**, que es justo lo que empieza V8.
+3. **Qué lo demuestra.** `tools/run-probes.cjs` (113/113), `tools/cover-all.cjs
+   --strict` (7/7), `tools/build-deploy.js --keep` (217/217),
+   `BW_URL=https://breadwire-beta.vercel.app node tools/t-clase.cjs` (**19 ok en
+   producción**) y `node tools/run-probes.cjs --dist dist` (**4/4 · 49**).
+4. **Qué se aprendió que no estaba escrito.** **La puerta de cobertura cuenta
+   ficheros de git, no del paquete**: una página nueva puede pasar los siete
+   inventarios y no viajar en `dist/`, con el build diciendo «listo». Lo cierra
+   una guardia en `build-deploy.js` que aborta si hay una `.html` en la raíz
+   fuera de `FILES`. Va al Anexo H. Y una de método: **las seis puertas no
+   incluyen abrir la URL con una sonda de verdad**; hasta hoy la comprobación
+   era mirar códigos 200, que no distingue una página publicada de una página
+   rota. La sonda con `BW_URL` sí.
+5. **La siguiente tarea exacta.** **V8.01**: el fixture mecánico de la primera
+   pieza (`tests/fixtures/hojas/<pieza>.json`, bloque `mecanica` del Anexo J de
+   `PLAN-VERIFICACION.md`) y la herramienta `tools/t-model-dims.cjs` de F2.2,
+   que mide lo dibujado contra ese fixture. Hay **16 fixtures** y hacen falta
+   **34 + 119**.
 
 ---
 
