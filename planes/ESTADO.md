@@ -1461,23 +1461,45 @@ Está en **`planes/PLAN.md`**. Ya no hay orden recomendado en dos sitios.
    `DECLARADAS` y de `DIBUJA_POR_HUELLA`, y la sonda lo exige: si una sigue
    fuera y no está declarada, rojo; si una ya cabe y sigue declarada, rojo
    también. Empezar por el **LCD**, que es el que más se ve.
+   **Lo que se midió el 2 nov para no volver a empezar a ciegas** (no se tocó
+   código; es el estado del problema, con sus números):
+   · Las cinco fichas tienen `pines: []` y sólo una nota cualitativa («las 16
+     patas a 2,54 mm por el borde de arriba»). El dato que falta no es el
+     tamaño del cuerpo —está— sino **el desplazamiento del centro del cuerpo
+     respecto del centro de la huella**: hoy `getBodyFromObj` crece la caja
+     **simétricamente** alrededor de las patas (`cx ± wC/2`), y para un módulo
+     eso es falso por definición. El anclaje tiene que ser eso: un vector en mm
+     (0 mm de ancho, −18 mm de alto en el LCD si la fila va en el borde).
+   · **El cuerpo del LCD no cabe en un módulo**: 80 mm / 2,54 = **31,5
+     columnas** contra las **30** de una placa de 1 × 1. Se dibujaría colgando
+     ~2 mm por lado, que es lo que hace un LCD de verdad sobre una protoboard,
+     y **`configFits` lo permite** porque sólo comprueba que las *patas* caigan
+     en agujeros válidos (`canPlacePin`) y que los cuerpos no se pisen; no
+     acota el cuerpo a la placa. Eso hace la tarea viable, pero cambia el
+     reparto de cualquier circuito con LCD en 1 × 1.
+   · El LCD **no tiene rama de dibujo** en `js/protoboard/placements.js`: cae
+     en el `else` de los DIP y hoy se pinta como una caja negra de 14 × 10
+     unidades. Cerrar V8.13 para el LCD pide una rama propia (verde, con
+     ventana) y clases CSS nuevas —hoy no hay ninguna `lcd-*`—, así que es
+     dibujo nuevo, no un número.
+   · Orden de trabajo, para que quepa en una sesión: (1) `mecanica.anclaje` con
+     `origen: "estimado"` y su nota en la ficha; (2) `cuerpoEnCeldas` devuelve
+     también el anclaje y `getBodyFromObj` crece asimétrico; (3)
+     `cajaDibujada` lo pasa al dibujo; (4) rama del LCD en `placements.js`;
+     (5) quitar de `DECLARADAS` y de `DIBUJA_POR_HUELLA` —`piezas-2d.test.js`
+     cruza las dos listas y se pone rojo si no coinciden—; (6) sonda
+     `t-model-dims-piezas` y batería.
 
-> **Nota del 2 nov, 18:10 — el árbol quedó sin commitear y esto es el porqué.**
-> La batería completa se cortó a mitad: **148 de las 150 suites en verde**
-> (falta `modules`, la de 732 s, y `multiboard`, que se corrió aparte y está
-> verde) cuando el entorno de ejecución dejó de arrancar — `SandboxError
-> 0xFFFFF826`, «center 规则快照不可用», ni con el sandbox desactivado. Sin
-> shell no hay `git commit`, ni batería, ni sondas, ni `build-deploy`. Lo que
-> **sí** está verificado de esta sesión, y con qué: `density` **5/5** y sus
-> cinco guardas probadas en rojo; `translator` **36**, `translator-v10` **13**,
-> `differential` **3 313**, `multiboard` verde. Lo que **no**: `modules`, la
-> batería entera de una tirada, las sondas de Chrome y el despliegue. Lo tocado
-> y **sin commitear** es: `tests/density.test.js` (la tabla nueva),
-> `tests/differential.test.js`, `tests/multiboard.test.js`, `translator.js`
-> (sólo el comentario de `BODY_MARGIN`), `CHANGELOG.md`, este parte y la
-> memoria de trabajo. Al volver a tener shell: `git status`, la batería completa
-> y un commit `V8.14b · el mando de densidad con los números del cuerpo
-> reservado`.
+> **Nota del 2 nov — el corte de sandbox y cómo se cerró.** La primera batería
+> completa de V8.14b se cortó en la suite 148 de 150 (las 148 en verde) cuando
+> el entorno dejó de arrancar (`SandboxError 0xFFFFF826`, «center 规则快照不可
+> 用»): sin shell no hay `git`, ni batería, ni sondas. Se resolvió a las 18:20 y
+> el cierre es el que manda: **batería completa 150/150 suites · 6 017
+> comprobaciones · 0 fallos · 309 s**, y el commit **`ac88b26`**
+> «V8.14b · el mando de densidad, con los números que da el cuerpo reservado»
+> con los siete ficheros (las tres suites, el comentario de `BODY_MARGIN`, este
+> parte, `PLAN-VERIFICACION.md` §11.2 y `CHANGELOG.md`). Nada quedó sin
+> commitear.
 
 
 ---
