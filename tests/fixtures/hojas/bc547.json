@@ -17,5 +17,30 @@
       "tipo": "pasiva"
     }
   ],
-  "nota": "TO-92: C-B-E vistos por la cara plana. Ojo: al revés que el 2N2222."
+  "nota": "TO-92: C-B-E vistos por la cara plana. Ojo: al revés que el 2N2222.",
+  "mecanica": {
+    "encapsulado": "TO-92",
+    "origen": "hoja",
+    "cuerpo": {
+      "forma": "caja",
+      "largo_mm": 5.2,
+      "ancho_mm": 4.2,
+      "alto_mm": 5.3
+    },
+    "paso_mm": 1.27,
+    "conexion": "pata",
+    "pata": {
+      "diametro_mm": 0.5,
+      "largo_mm": 3.5
+    },
+    "esquina_mm": 0.6,
+    "polaridad": {
+      "tipo": "cara-plana",
+      "lado": "pata-1"
+    },
+    "color": {
+      "cuerpo": "#1a1a1a"
+    },
+    "nota": "La cara plana lleva la referencia y mira a la pata 1 (colector)."
+  }
 }

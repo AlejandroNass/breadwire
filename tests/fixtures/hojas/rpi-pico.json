@@ -4,5 +4,31 @@
   "fuente": "https://datasheets.raspberrypi.com/pico/pico-datasheet.pdf",
   "sinHoja": null,
   "pines": [],
-  "nota": "Dos tiras de 20; la app no lo modela pata a pata."
+  "nota": "Dos tiras de 20; la app no lo modela pata a pata.",
+  "mecanica": {
+    "encapsulado": "Raspberry Pi Pico",
+    "origen": "hoja",
+    "cuerpo": {
+      "forma": "caja",
+      "largo_mm": 51,
+      "ancho_mm": 21,
+      "alto_mm": 3.9
+    },
+    "paso_mm": 2.54,
+    "conexion": "pata",
+    "pata": {
+      "diametro_mm": 0.5,
+      "largo_mm": 2
+    },
+    "esquina_mm": 0.5,
+    "polaridad": {
+      "tipo": "serigrafia",
+      "lado": "pata-1"
+    },
+    "color": {
+      "cuerpo": "#7a1f3d",
+      "usb": "#c8ccd0"
+    },
+    "nota": "40 patas a 2,54 mm, 20 por lado, con las filas a 17,78 mm."
+  }
 }

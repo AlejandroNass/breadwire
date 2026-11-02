@@ -1,0 +1,34 @@
+{
+  "pieza": "fuse",
+  "tipo": "pieza",
+  "fuente": null,
+  "pines": [],
+  "nota": "El patillaje lo lleva `COMPONENT_SPECS` de `translator.js`; esta ficha es la mecánica.",
+  "mecanica": {
+    "encapsulado": "Axial de vidrio (cápsula ¼ W)",
+    "origen": "anexo-g",
+    "cuerpo": {
+      "forma": "cilindro",
+      "largo_mm": 6.3,
+      "ancho_mm": 2.5,
+      "alto_mm": 2.5
+    },
+    "paso_mm": 7.62,
+    "conexion": "pata",
+    "pata": {
+      "diametro_mm": 0.55,
+      "largo_mm": 25
+    },
+    "esquina_mm": null,
+    "polaridad": {
+      "tipo": "ninguna",
+      "lado": "ninguno"
+    },
+    "color": {
+      "cuerpo": "#cfe3ea",
+      "casquillo": "#b8bcc2"
+    },
+    "nota": "Cápsula axial del Anexo G, doblada a 7,62 mm. Sin polaridad."
+  },
+  "sinHoja": "Pieza genérica del Traductor: no hay un fabricante único. Las cotas son las orientativas del Anexo G para este tipo de encapsulado."
+}

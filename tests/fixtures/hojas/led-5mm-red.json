@@ -13,5 +13,32 @@
       "tipo": "pasiva"
     }
   ],
-  "nota": "Dos patas: ánodo y cátodo. La pata larga es el ánodo."
+  "nota": "Dos patas: ánodo y cátodo. La pata larga es el ánodo.",
+  "mecanica": {
+    "encapsulado": "T-1¾ (5 mm)",
+    "origen": "hoja",
+    "cuerpo": {
+      "forma": "cilindro",
+      "largo_mm": 5.8,
+      "ancho_mm": 5.8,
+      "alto_mm": 8.6
+    },
+    "paso_mm": 2.54,
+    "conexion": "pata",
+    "pata": {
+      "diametro_mm": 0.5,
+      "largo_mm": 25
+    },
+    "esquina_mm": null,
+    "polaridad": {
+      "tipo": "pata-larga-y-plano",
+      "lado": "catodo"
+    },
+    "color": {
+      "cuerpo": "#d0021b",
+      "encendido": "#ff3b30",
+      "apagado": "#7a1414"
+    },
+    "nota": "Kingbright WP7113ID: cuerpo rojo difuso de 5 mm, ala de 5,8. La pata larga es el ánodo y el plano del ala está del lado del cátodo."
+  }
 }

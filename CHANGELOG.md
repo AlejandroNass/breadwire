@@ -5,6 +5,33 @@ detallado —qué hace cada entorno, qué está probado, qué falta y qué está
 roto— está en **`planes/ESTADO.md`**; cómo funciona por dentro, en
 `docs/PROYECTO.md`; las reglas para tocar el código, en `AGENTS.md`.
 
+## 2 de noviembre de 2026 · V8.01: cada pieza tiene sus cotas, y el universo era 172
+
+- **V8.01 · la ficha mecánica de las 172 piezas.** El bloque `mecanica` de
+  `tests/fixtures/hojas/<pieza>.json` guarda en milímetros el cuerpo (largo,
+  ancho y alto), el paso, las patas, el radio de esquina, la marca de orientación
+  y el color, **con su origen dicho**: `hoja` (12 piezas, las que citan su
+  fabricante), `anexo-g` (26, las cotas orientativas que el plan autoriza para
+  empezar), `norma` (119, JEDEC MS-001 para los integrados) o `estimado` (7).
+  **164 con cotas · 8 declaradas sin cuerpo** (las fuentes ideales no tienen
+  patas que medir, y la ficha lo dice en vez de quedarse en blanco).
+- **`datasheet.test.js` sube a 46** y comprueba lo que hace medible un dibujo:
+  que el bloque esté, que las cotas sean plausibles (0 < cota ≤ 300 mm), que el
+  paso sea múltiplo de 2,54 o uno de los pocos que no lo son (1,27 · 2,0 · 2,5 ·
+  4,5), que un DIP declare su separación de filas, que una caja tenga radio de
+  esquina y un cilindro no, que una pieza con marca no diga «ninguno» y que el
+  color sea hexadecimal. **Se vio morder seis veces**, una por regla, con su
+  mensaje exacto.
+- **El universo real son 172 piezas, no 162.** `cover-parts` cuenta 162 y el
+  plan decía «34 + 119», pero las 16 fichas de pieza concreta del catálogo
+  (`led-5mm-red`, `res-1-4w`, `1n4007`…) no se llaman como su tipo (`led`,
+  `resistor`, `diode`) y suman filas propias.
+- **Lo que queda abierto y se dice**: **7 estimadas** (zumbador, LDR, motor,
+  ACS712, transformador, puente y el interruptor genérico: no hay hoja en el
+  árbol) y **1 duda** (el 74181 de 24 patas, que puede ser DIP de 0,6 in). Las
+  dos cosas van escritas en la ficha y las cuenta la prueba. Medir el dibujo
+  contra estas cotas es V8.02 (2D) y V8.03 (3D).
+
 ## 2 de noviembre de 2026 · V6.11: el paquete de clase, y la página que destapó tres fallos
 
 - **V6.11 · el paquete de clase exporta e importa.** `clase.html` —la

@@ -1,0 +1,33 @@
+{
+  "pieza": "buzzer",
+  "tipo": "pieza",
+  "fuente": null,
+  "pines": [],
+  "nota": "El patillaje lo lleva `COMPONENT_SPECS` de `translator.js`; esta ficha es la mecánica.",
+  "mecanica": {
+    "encapsulado": "Zumbador piezo de 12 mm",
+    "origen": "estimado",
+    "cuerpo": {
+      "forma": "cilindro",
+      "largo_mm": 12,
+      "ancho_mm": 12,
+      "alto_mm": 9.5
+    },
+    "paso_mm": 7.62,
+    "conexion": "pata",
+    "pata": {
+      "diametro_mm": 0.5,
+      "largo_mm": 3
+    },
+    "esquina_mm": null,
+    "polaridad": {
+      "tipo": "positivo",
+      "lado": "positivo"
+    },
+    "color": {
+      "cuerpo": "#1a1a1a"
+    },
+    "nota": "Cota de un zumbador piezo corriente de 12 mm con dos patas a 7,62 mm. Cerrar con la hoja del que se monte (V9.02)."
+  },
+  "sinHoja": "No hay hoja en el árbol para este tipo: las cotas de la ficha están estimadas y su nota dice de dónde salen. Cerrar con la hoja de la pieza de referencia (V9.02)."
+}

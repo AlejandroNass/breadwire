@@ -4,5 +4,31 @@
   "fuente": "https://docs.arduino.cc/resources/datasheets/A000066-datasheet.pdf",
   "sinHoja": null,
   "pines": [],
-  "nota": "Las dos tiras de cabecera; el patillaje lo lleva la app en el tipo mcu."
+  "nota": "Las dos tiras de cabecera; el patillaje lo lleva la app en el tipo mcu.",
+  "mecanica": {
+    "encapsulado": "Arduino Uno R3",
+    "origen": "hoja",
+    "cuerpo": {
+      "forma": "caja",
+      "largo_mm": 68.6,
+      "ancho_mm": 53.4,
+      "alto_mm": 15
+    },
+    "paso_mm": 2.54,
+    "conexion": "pata",
+    "pata": {
+      "diametro_mm": 0.64,
+      "largo_mm": 8
+    },
+    "esquina_mm": 2,
+    "polaridad": {
+      "tipo": "serigrafia",
+      "lado": "pata-1"
+    },
+    "color": {
+      "cuerpo": "#0f7391",
+      "usb": "#c8ccd0"
+    },
+    "nota": "Los cabezales a 2,54 mm, con el hueco de 0,16 in entre D7 y D8."
+  }
 }

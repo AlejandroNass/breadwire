@@ -973,7 +973,7 @@ componente de verdad, o un parecido?
 
 | # | Tarea | Cómo | Hecho cuando | Prueba |
 | --- | --- | --- | --- | --- |
-| **V8.01** | Fixture mecánico por pieza | `tests/fixtures/hojas/<pieza>.json` → bloque `mecanica`: largo, ancho, alto, diámetro de pata, separación (pitch), radio de esquina, marca de orientación, color | 34 + 119 filas | `datasheet.test.js` |
+| **V8.01** | ~~Fixture mecánico por pieza~~ | **Hecho el 2 nov**: bloque `mecanica` en las **172** fichas de `tests/fixtures/hojas/` —cuerpo, paso, patas, esquina, marca y color, con su `origen` dicho (`hoja`, `anexo-g`, `norma` o `estimado`)—; **164** con cotas y **8** declaradas sin cuerpo (fuentes ideales). El universo real es **172** piezas distintas, no 162: `cover-parts` cuenta 162 (Traductor + digital + análisis) y hay **16** fichas de pieza concreta del catálogo que no se llaman como su tipo (`led-5mm-red` ≠ `led`). Quedan **7 estimadas** y **1 duda** (el 74181 de 24 patas), dichas en la ficha | 34 + 119 filas | `datasheet.test.js` (46) |
 | **V8.02** | El 2D contra el fixture | La silueta y las patas, medidas en mm, comparadas con el fixture | ±0,2 mm | `model-2d.test.js` |
 | **V8.03** | El 3D contra el fixture | Caja envolvente, patas en su sitio, altura, orientación | ±0,2 mm | `model-3d.test.js` |
 | **V8.04** | La protoboard | Paso de 2,54 mm, filas, canales, medidas reales | ±0,05 mm | `model-3d.test.js` |
@@ -1158,6 +1158,22 @@ fecha. Un fichero sin firma es una fila en rojo.
 15. **`node tools/cover-report.cjs` regenera el registro desde cero** y borra
     lo que escriben `cover-ui`, `cover-strings`, `cover-templates` y
     `cover-parts`. Lo que se corre es `cover-all`, que las vuelve a escribir.
+16. **El universo de piezas no es el número que dice el plan.** `cover-parts`
+    cuenta **162** (33 del Traductor + 119 integrados + 10 de análisis, con seis
+    repetidas), y el plan escribe «34 + 119». Pero las **16** fichas de pieza
+    concreta del catálogo (`led-5mm-red`, `res-1-4w`, `1n4007`…) **no** se
+    llaman como su tipo (`led`, `resistor`, `diode`) y suman filas propias: el
+    universo real es **172**. Cualquier tarea que diga «162» hay que contarla
+    con la máquina antes de creérsela.
+17. **Una ficha no se copia del código que va a comprobar.** Si el `pines` del
+    fixture sale de `LAB_CHIPS`, la prueba compara el código consigo mismo y
+    pasa siempre. Los 119 integrados llevan sólo la `mecanica`; su patillaje se
+    sigue probando con los vectores del chip real (`minipro-vectors.json`).
+18. **Una nota también es una afirmación, y también se equivoca.** La primera
+    versión del `sinCuerpo` de las fuentes ideales decía que se dibujan «con el
+    símbolo IEEE 315»; `ground`, `vac`, `iac` e `impedance` no tienen símbolo en
+    `js/parts/symbols-ieee.js`. Se corrigió el texto. Lo que va escrito en una
+    ficha se lee como un dato, así que o es verdad o no va.
 
 ## Anexo I · Lo que NO se hace
 

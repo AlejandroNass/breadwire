@@ -1,0 +1,37 @@
+{
+  "pieza": "74181",
+  "tipo": "integrado",
+  "fuente": null,
+  "sinHoja": "La hoja eléctrica de cada integrado está pendiente (V9.02, docs/FUENTES.md). La mecánica sale del dibujo del encapsulado.",
+  "encapsulado": "DIP-24",
+  "mecanica": {
+    "encapsulado": "DIP-24 · 0,6 in",
+    "origen": "norma",
+    "documento": "JEDEC MS-001 · dibujo de encapsulado DIP",
+    "cuerpo": {
+      "forma": "caja",
+      "largo_mm": 31.75,
+      "ancho_mm": 15.24,
+      "alto_mm": 3.3
+    },
+    "paso_mm": 2.54,
+    "filas_mm": 15.24,
+    "conexion": "pata",
+    "pata": {
+      "diametro_mm": 0.51,
+      "largo_mm": 3.3
+    },
+    "esquina_mm": 0.25,
+    "polaridad": {
+      "tipo": "muesca-y-punto",
+      "lado": "pata-1"
+    },
+    "color": {
+      "cuerpo": "#1a1a1a",
+      "rotulo": "#cfc9bd"
+    },
+    "duda": "el 74181 se sirve en DIP-24; falta su hoja para confirmar si es de 0,6 in (15,24 mm) o de 0,3. Aquí va el de 0,6, que es el que parece en los dibujos de TI.",
+    "nota": "La muesca y el punto marcan la pata 1. La mecánica es la del encapsulado, que es la misma en todos los fabricantes; la hoja eléctrica de cada referencia está pendiente (V9.02)."
+  },
+  "nota": "El patillaje y la función no se copian aquí: los prueba `datasheet.test.js` con los vectores del chip real. Esta ficha es la mecánica."
+}

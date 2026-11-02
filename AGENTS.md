@@ -428,6 +428,17 @@ enlaza `css/theme.css` y `css/shell.css`, añade `js/i18n-boot.js` y
 - **`.gitignore` deja fuera lo que pesa y no es código.** `dist/`, `backup/`,
   `shots/`, `bench/`, `medidor-desfase/`, `tmp-*` y `.workbuddy-ai/` no se
   versionan: un `git add -A` sin mirar se lleva gigas por delante.
+- **Una pieza nueva entra con su ficha mecánica.** `tests/fixtures/hojas/<pieza>.json`
+  con el bloque `mecanica` en milímetros (cuerpo, paso, patas, esquina, marca y
+  color) y su `origen` dicho: `hoja`, `anexo-g`, `norma` o `estimado`.
+  `tests/datasheet.test.js` exige que todas las piezas del universo tengan ficha
+  y que las cotas sean plausibles. **El `pines` del fixture no se copia del
+  código** que lo va a comprobar: para los integrados, el patillaje se prueba con
+  los vectores del chip real, y la ficha es sólo la mecánica.
+- **El universo de piezas es 172, no 162.** `cover-parts` cuenta 162 (Traductor +
+  digital + análisis, con repetidas) y hay 16 fichas de pieza concreta del
+  catálogo (`led-5mm-red` ≠ `led`) que suman filas propias. Cuenta antes de
+  escribir la cifra.
 - **`home.html` carga `i18n-boot.js` dos veces** (heredado). Es idempotente, pero
   no lo imites.
 - **Las respuestas de mentira del asistente van sobre el netlist que manda el

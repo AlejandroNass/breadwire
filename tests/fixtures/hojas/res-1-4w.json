@@ -13,5 +13,31 @@
       "tipo": "pasiva"
     }
   ],
-  "nota": "Sin polaridad: da igual cómo se monte."
+  "nota": "Sin polaridad: da igual cómo se monte.",
+  "mecanica": {
+    "encapsulado": "Axial ¼ W (DIN 0207)",
+    "origen": "anexo-g",
+    "cuerpo": {
+      "forma": "cilindro",
+      "largo_mm": 6.3,
+      "ancho_mm": 2.3,
+      "alto_mm": 2.3
+    },
+    "paso_mm": 10.16,
+    "conexion": "pata",
+    "pata": {
+      "diametro_mm": 0.55,
+      "largo_mm": 25
+    },
+    "esquina_mm": null,
+    "polaridad": {
+      "tipo": "ninguna",
+      "lado": "ninguno"
+    },
+    "color": {
+      "cuerpo": "#cbb89a",
+      "banda": "#8b5a2b"
+    },
+    "nota": "Pieza genérica: las cotas son las del Anexo G para una ¼ W axial, doblada a 10,16 mm."
+  }
 }

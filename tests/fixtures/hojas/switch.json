@@ -1,0 +1,34 @@
+{
+  "pieza": "switch",
+  "tipo": "pieza",
+  "fuente": null,
+  "pines": [],
+  "nota": "El patillaje lo lleva `COMPONENT_SPECS` de `translator.js`; esta ficha es la mecánica.",
+  "mecanica": {
+    "encapsulado": "Deslizante de dos terminales",
+    "origen": "estimado",
+    "cuerpo": {
+      "forma": "caja",
+      "largo_mm": 8.7,
+      "ancho_mm": 3.5,
+      "alto_mm": 3.5
+    },
+    "paso_mm": 7.62,
+    "conexion": "pata",
+    "pata": {
+      "diametro_mm": 0.5,
+      "largo_mm": 3
+    },
+    "esquina_mm": 0.4,
+    "polaridad": {
+      "tipo": "ninguna",
+      "lado": "ninguno"
+    },
+    "color": {
+      "cuerpo": "#3a3a3a",
+      "palanca": "#9aa3ab"
+    },
+    "nota": "Cota de un deslizante corriente de dos terminales; el interruptor genérico no tiene una hoja única. Cerrar con la hoja del que se monte (V9.02)."
+  },
+  "sinHoja": "No hay hoja en el árbol para este tipo: las cotas de la ficha están estimadas y su nota dice de dónde salen. Cerrar con la hoja de la pieza de referencia (V9.02)."
+}

@@ -176,7 +176,8 @@ function escribirRegistro(fichas) {
     console.log(`Piezas: ${fichas.length} en los tres catálogos · ${completas.length} con las 6 filas`);
     for (const [e, n] of porEntorno) console.log(`  ${String(n.completas).padStart(4)}/${String(n.total).padEnd(4)} ${e}`);
     console.log(`  sin hoja del fabricante: ${fichas.filter(f => !f.filas.hoja).length}`);
-    console.log(`  sin fixture de hoja:     ${fichas.filter(f => !f.filas.patillaje).length}`);
+    console.log(`  sin patillaje en la ficha: ${fichas.filter(f => !f.filas.patillaje).length}`);
+    console.log(`  con bloque mecánico:     ${fichas.filter(f => f.filas.dosD).length} (las filas 2D y 3D se llenan con él; medirlo es V8.02 y V8.03)`);
     console.log(`  sin símbolo IEEE:        ${fichas.filter(f => !f.filas.simbolo).length}`);
     console.log(`  sin prueba que la monte: ${fichas.filter(f => !f.filas.prueba).length}`);
   }

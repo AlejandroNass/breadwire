@@ -1,0 +1,36 @@
+{
+  "pieza": "74266",
+  "tipo": "integrado",
+  "fuente": null,
+  "sinHoja": "La hoja eléctrica de cada integrado está pendiente (V9.02, docs/FUENTES.md). La mecánica sale del dibujo del encapsulado.",
+  "encapsulado": "DIP-14",
+  "mecanica": {
+    "encapsulado": "DIP-14 · 0,3 in",
+    "origen": "norma",
+    "documento": "JEDEC MS-001 · dibujo de encapsulado DIP",
+    "cuerpo": {
+      "forma": "caja",
+      "largo_mm": 19.3,
+      "ancho_mm": 6.35,
+      "alto_mm": 3.3
+    },
+    "paso_mm": 2.54,
+    "filas_mm": 7.62,
+    "conexion": "pata",
+    "pata": {
+      "diametro_mm": 0.51,
+      "largo_mm": 3.3
+    },
+    "esquina_mm": 0.25,
+    "polaridad": {
+      "tipo": "muesca-y-punto",
+      "lado": "pata-1"
+    },
+    "color": {
+      "cuerpo": "#1a1a1a",
+      "rotulo": "#cfc9bd"
+    },
+    "nota": "La muesca y el punto marcan la pata 1. La mecánica es la del encapsulado, que es la misma en todos los fabricantes; la hoja eléctrica de cada referencia está pendiente (V9.02)."
+  },
+  "nota": "El patillaje y la función no se copian aquí: los prueba `datasheet.test.js` con los vectores del chip real. Esta ficha es la mecánica."
+}

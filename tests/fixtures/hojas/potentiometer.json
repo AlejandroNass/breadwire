@@ -1,0 +1,34 @@
+{
+  "pieza": "potentiometer",
+  "tipo": "pieza",
+  "fuente": null,
+  "pines": [],
+  "nota": "El patillaje lo lleva `COMPONENT_SPECS` de `translator.js`; esta ficha es la mecánica.",
+  "mecanica": {
+    "encapsulado": "Trimmer 3296W",
+    "origen": "anexo-g",
+    "cuerpo": {
+      "forma": "caja",
+      "largo_mm": 9.5,
+      "ancho_mm": 9.5,
+      "alto_mm": 4.8
+    },
+    "paso_mm": 2.54,
+    "conexion": "pata",
+    "pata": {
+      "diametro_mm": 0.5,
+      "largo_mm": 3.5
+    },
+    "esquina_mm": 0.4,
+    "polaridad": {
+      "tipo": "pata-1",
+      "lado": "pata-1"
+    },
+    "color": {
+      "cuerpo": "#2f6fd0",
+      "tornillo": "#c8ccd0"
+    },
+    "nota": "Las tres patas en línea a 2,54 mm; el cursor es la del centro."
+  },
+  "sinHoja": "Pieza genérica del Traductor: no hay un fabricante único. Las cotas son las orientativas del Anexo G para este tipo de encapsulado."
+}

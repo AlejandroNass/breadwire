@@ -17,5 +17,30 @@
       "tipo": "pasiva"
     }
   ],
-  "nota": "TO-92: en el encapsulado, E-B-C vistos por la cara plana."
+  "nota": "TO-92: en el encapsulado, E-B-C vistos por la cara plana.",
+  "mecanica": {
+    "encapsulado": "TO-92",
+    "origen": "hoja",
+    "cuerpo": {
+      "forma": "caja",
+      "largo_mm": 5.2,
+      "ancho_mm": 4.2,
+      "alto_mm": 5.3
+    },
+    "paso_mm": 1.27,
+    "conexion": "pata",
+    "pata": {
+      "diametro_mm": 0.5,
+      "largo_mm": 3.5
+    },
+    "esquina_mm": 0.6,
+    "polaridad": {
+      "tipo": "cara-plana",
+      "lado": "pata-1"
+    },
+    "color": {
+      "cuerpo": "#1a1a1a"
+    },
+    "nota": "El 2N2222 se sirve también en TO-18 metálico; la ficha es la del TO-92, que es el que se monta."
+  }
 }

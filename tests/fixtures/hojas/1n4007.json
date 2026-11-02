@@ -13,5 +13,31 @@
       "tipo": "pasiva"
     }
   ],
-  "nota": "Rectificador; la banda marca el cátodo."
+  "nota": "Rectificador; la banda marca el cátodo.",
+  "mecanica": {
+    "encapsulado": "DO-41",
+    "origen": "hoja",
+    "cuerpo": {
+      "forma": "cilindro",
+      "largo_mm": 5.2,
+      "ancho_mm": 2.7,
+      "alto_mm": 2.7
+    },
+    "paso_mm": 10.16,
+    "conexion": "pata",
+    "pata": {
+      "diametro_mm": 0.85,
+      "largo_mm": 25
+    },
+    "esquina_mm": null,
+    "polaridad": {
+      "tipo": "banda",
+      "lado": "catodo"
+    },
+    "color": {
+      "cuerpo": "#1a1a1a",
+      "banda": "#b8bcc2"
+    },
+    "nota": "Cuerpo negro con la banda gris del cátodo; doblado a 10,16 mm para la placa."
+  }
 }

@@ -1,0 +1,34 @@
+{
+  "pieza": "display",
+  "tipo": "pieza",
+  "fuente": null,
+  "pines": [],
+  "nota": "El patillaje lo lleva `COMPONENT_SPECS` de `translator.js`; esta ficha es la mecánica.",
+  "mecanica": {
+    "encapsulado": "LCD 16×2 (HD44780)",
+    "origen": "anexo-g",
+    "cuerpo": {
+      "forma": "caja",
+      "largo_mm": 80,
+      "ancho_mm": 36,
+      "alto_mm": 12
+    },
+    "paso_mm": 2.54,
+    "conexion": "pata",
+    "pata": {
+      "diametro_mm": 0.64,
+      "largo_mm": 3.5
+    },
+    "esquina_mm": 1,
+    "polaridad": {
+      "tipo": "pata-1",
+      "lado": "pata-1"
+    },
+    "color": {
+      "cuerpo": "#1f6f3f",
+      "ventana": "#9fd8a8"
+    },
+    "nota": "Las 16 patas a 2,54 mm por el borde de arriba; la pata 1 es VSS y va marcada."
+  },
+  "sinHoja": "Pieza genérica del Traductor: no hay un fabricante único. Las cotas son las orientativas del Anexo G para este tipo de encapsulado."
+}

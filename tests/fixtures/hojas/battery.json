@@ -1,0 +1,31 @@
+{
+  "pieza": "battery",
+  "tipo": "pieza",
+  "fuente": null,
+  "pines": [],
+  "nota": "El patillaje lo lleva `COMPONENT_SPECS` de `translator.js`; esta ficha es la mecánica.",
+  "mecanica": {
+    "encapsulado": "Pila 9 V (6LR61)",
+    "origen": "anexo-g",
+    "cuerpo": {
+      "forma": "caja",
+      "largo_mm": 26.5,
+      "ancho_mm": 17.5,
+      "alto_mm": 48.5
+    },
+    "paso_mm": null,
+    "conexion": "broche",
+    "pata": null,
+    "esquina_mm": 1,
+    "polaridad": {
+      "tipo": "broche",
+      "lado": "positivo"
+    },
+    "color": {
+      "cuerpo": "#1b1b1b",
+      "rotulo": "#c8c8c8"
+    },
+    "nota": "Se conecta con el broche de dos terminales, no con patas de placa."
+  },
+  "sinHoja": "Pieza genérica del Traductor: no hay un fabricante único. Las cotas son las orientativas del Anexo G para este tipo de encapsulado."
+}

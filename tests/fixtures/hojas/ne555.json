@@ -37,5 +37,32 @@
       "tipo": "alimentacion"
     }
   ],
-  "nota": "DIP-8, numeradas de 1 a 8 en sentido antihorario desde la muesca."
+  "nota": "DIP-8, numeradas de 1 a 8 en sentido antihorario desde la muesca.",
+  "mecanica": {
+    "encapsulado": "DIP-8 · 0,3 in",
+    "origen": "hoja",
+    "cuerpo": {
+      "forma": "caja",
+      "largo_mm": 9.27,
+      "ancho_mm": 6.35,
+      "alto_mm": 3.3
+    },
+    "paso_mm": 2.54,
+    "filas_mm": 7.62,
+    "conexion": "pata",
+    "pata": {
+      "diametro_mm": 0.51,
+      "largo_mm": 3.3
+    },
+    "esquina_mm": 0.25,
+    "polaridad": {
+      "tipo": "muesca-y-punto",
+      "lado": "pata-1"
+    },
+    "color": {
+      "cuerpo": "#1a1a1a",
+      "rotulo": "#cfc9bd"
+    },
+    "nota": "DIP-8: la muesca marca la pata 1 y las filas cruzan el canal."
+  }
 }

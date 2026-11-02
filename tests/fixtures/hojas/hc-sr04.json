@@ -21,5 +21,31 @@
       "tipo": "alimentacion"
     }
   ],
-  "nota": "Cuatro patas: alimentación, disparo, eco y masa."
+  "nota": "Cuatro patas: alimentación, disparo, eco y masa.",
+  "mecanica": {
+    "encapsulado": "Módulo HC-SR04",
+    "origen": "anexo-g",
+    "cuerpo": {
+      "forma": "caja",
+      "largo_mm": 45,
+      "ancho_mm": 20,
+      "alto_mm": 15
+    },
+    "paso_mm": 2.54,
+    "conexion": "pata",
+    "pata": {
+      "diametro_mm": 0.64,
+      "largo_mm": 3
+    },
+    "esquina_mm": 0.5,
+    "polaridad": {
+      "tipo": "rotulo",
+      "lado": "pata-1"
+    },
+    "color": {
+      "cuerpo": "#1f5fa8",
+      "transductores": "#c8ccd0"
+    },
+    "nota": "Cuatro patas a 2,54 mm: VCC, Trig, Echo y GND, en ese orden desde la pata 1."
+  }
 }

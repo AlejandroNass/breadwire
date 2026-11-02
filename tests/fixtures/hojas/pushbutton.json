@@ -1,0 +1,35 @@
+{
+  "pieza": "pushbutton",
+  "tipo": "pieza",
+  "fuente": null,
+  "pines": [],
+  "nota": "El patillaje lo lleva `COMPONENT_SPECS` de `translator.js`; esta ficha es la mecánica.",
+  "mecanica": {
+    "encapsulado": "Táctil de 6 × 6 mm",
+    "origen": "anexo-g",
+    "cuerpo": {
+      "forma": "caja",
+      "largo_mm": 6,
+      "ancho_mm": 6,
+      "alto_mm": 5
+    },
+    "paso_mm": 4.5,
+    "filas_mm": 6.5,
+    "conexion": "pata",
+    "pata": {
+      "diametro_mm": 0.5,
+      "largo_mm": 3.5
+    },
+    "esquina_mm": 0.6,
+    "polaridad": {
+      "tipo": "ninguna",
+      "lado": "ninguno"
+    },
+    "color": {
+      "cuerpo": "#2b3a4a",
+      "pulsador": "#1a1a1a"
+    },
+    "nota": "Las cuatro patas caen en un rectángulo de 6,5 × 4,5 mm, que no es múltiplo de 2,54: por eso cruza el canal de la placa."
+  },
+  "sinHoja": "Pieza genérica del Traductor: no hay un fabricante único. Las cotas son las orientativas del Anexo G para este tipo de encapsulado."
+}

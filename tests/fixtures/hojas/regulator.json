@@ -1,0 +1,34 @@
+{
+  "pieza": "regulator",
+  "tipo": "pieza",
+  "fuente": null,
+  "pines": [],
+  "nota": "El patillaje lo lleva `COMPONENT_SPECS` de `translator.js`; esta ficha es la mecánica.",
+  "mecanica": {
+    "encapsulado": "TO-220",
+    "origen": "anexo-g",
+    "cuerpo": {
+      "forma": "caja",
+      "largo_mm": 10,
+      "ancho_mm": 4.5,
+      "alto_mm": 9.9
+    },
+    "paso_mm": 2.54,
+    "conexion": "pata",
+    "pata": {
+      "diametro_mm": 0.5,
+      "largo_mm": 3.5
+    },
+    "esquina_mm": 0.3,
+    "polaridad": {
+      "tipo": "aleta",
+      "lado": "pata-1"
+    },
+    "color": {
+      "cuerpo": "#1a1a1a",
+      "aleta": "#c8ccd0"
+    },
+    "nota": "La aleta metálica va detrás; la pata 1 es la de la izquierda mirando la cara impresa."
+  },
+  "sinHoja": "Pieza genérica del Traductor: no hay un fabricante único. Las cotas son las orientativas del Anexo G para este tipo de encapsulado."
+}

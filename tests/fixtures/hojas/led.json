@@ -1,0 +1,35 @@
+{
+  "pieza": "led",
+  "tipo": "pieza",
+  "fuente": null,
+  "pines": [],
+  "nota": "El patillaje lo lleva `COMPONENT_SPECS` de `translator.js`; esta ficha es la mecánica.",
+  "mecanica": {
+    "encapsulado": "T-1¾ (5 mm)",
+    "origen": "anexo-g",
+    "cuerpo": {
+      "forma": "cilindro",
+      "largo_mm": 5.8,
+      "ancho_mm": 5.8,
+      "alto_mm": 8.6
+    },
+    "paso_mm": 2.54,
+    "conexion": "pata",
+    "pata": {
+      "diametro_mm": 0.5,
+      "largo_mm": 25
+    },
+    "esquina_mm": null,
+    "polaridad": {
+      "tipo": "pata-larga-y-plano",
+      "lado": "catodo"
+    },
+    "color": {
+      "cuerpo": "#d0021b",
+      "encendido": "#ff3b30",
+      "apagado": "#7a1414"
+    },
+    "nota": "El ala mide 5,8 mm y el cuerpo 5; la cota del cuerpo es la del ala, que es la que se ve. El color depende del que se monte: aquí el rojo, que es el que dibuja la app."
+  },
+  "sinHoja": "Pieza genérica del Traductor: no hay un fabricante único. Las cotas son las orientativas del Anexo G para este tipo de encapsulado."
+}

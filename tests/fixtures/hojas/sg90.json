@@ -17,5 +17,29 @@
       "tipo": "entrada"
     }
   ],
-  "nota": "Tres hilos: masa, alimentación y señal."
+  "nota": "Tres hilos: masa, alimentación y señal.",
+  "mecanica": {
+    "encapsulado": "Servo SG90",
+    "origen": "anexo-g",
+    "cuerpo": {
+      "forma": "caja",
+      "largo_mm": 22,
+      "ancho_mm": 12,
+      "alto_mm": 29
+    },
+    "paso_mm": null,
+    "conexion": "cable",
+    "pata": null,
+    "esquina_mm": 1,
+    "polaridad": {
+      "tipo": "cable-de-colores",
+      "lado": "ninguno"
+    },
+    "color": {
+      "cuerpo": "#2b6cb0",
+      "eje": "#e8e8e8",
+      "hilos": "#6b4a2a"
+    },
+    "nota": "Se conecta por tres hilos (marrón GND, rojo V+, naranja señal), no por patas. La cota no cuenta el eje."
+  }
 }

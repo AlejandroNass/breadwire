@@ -1,0 +1,33 @@
+{
+  "pieza": "bridge",
+  "tipo": "pieza",
+  "fuente": null,
+  "pines": [],
+  "nota": "El patillaje lo lleva `COMPONENT_SPECS` de `translator.js`; esta ficha es la mecánica.",
+  "mecanica": {
+    "encapsulado": "Puente KBP",
+    "origen": "estimado",
+    "cuerpo": {
+      "forma": "caja",
+      "largo_mm": 14.5,
+      "ancho_mm": 3.5,
+      "alto_mm": 10
+    },
+    "paso_mm": 2.54,
+    "conexion": "pata",
+    "pata": {
+      "diametro_mm": 0.8,
+      "largo_mm": 3.5
+    },
+    "esquina_mm": 0.3,
+    "polaridad": {
+      "tipo": "pata-1",
+      "lado": "pata-1"
+    },
+    "color": {
+      "cuerpo": "#1a1a1a"
+    },
+    "nota": "Cota del KBP de cuatro patas en línea a 2,54 mm; el `+` va marcado en la cara. Cerrar con la hoja del que se monte (V9.02)."
+  },
+  "sinHoja": "No hay hoja en el árbol para este tipo: las cotas de la ficha están estimadas y su nota dice de dónde salen. Cerrar con la hoja de la pieza de referencia (V9.02)."
+}

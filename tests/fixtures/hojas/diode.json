@@ -1,0 +1,34 @@
+{
+  "pieza": "diode",
+  "tipo": "pieza",
+  "fuente": null,
+  "pines": [],
+  "nota": "El patillaje lo lleva `COMPONENT_SPECS` de `translator.js`; esta ficha es la mecánica.",
+  "mecanica": {
+    "encapsulado": "DO-35",
+    "origen": "anexo-g",
+    "cuerpo": {
+      "forma": "cilindro",
+      "largo_mm": 3.8,
+      "ancho_mm": 1.85,
+      "alto_mm": 1.85
+    },
+    "paso_mm": 7.62,
+    "conexion": "pata",
+    "pata": {
+      "diametro_mm": 0.5,
+      "largo_mm": 25
+    },
+    "esquina_mm": null,
+    "polaridad": {
+      "tipo": "banda",
+      "lado": "catodo"
+    },
+    "color": {
+      "cuerpo": "#d9a05b",
+      "banda": "#1a1a1a"
+    },
+    "nota": "Cápsula de vidrio con la banda del cátodo."
+  },
+  "sinHoja": "Pieza genérica del Traductor: no hay un fabricante único. Las cotas son las orientativas del Anexo G para este tipo de encapsulado."
+}

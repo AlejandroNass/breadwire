@@ -383,15 +383,143 @@ async function run() {
       });
     }
 
-    test('no hay fichas de piezas que ya no están en el catálogo', () => {
-      const enDisco = fs.readdirSync(dirHojas).filter(f => f.endsWith('.json')).map(f => f.replace(/\.json$/, ''));
-      const huerfanas = enDisco.filter(id => !catalogo.items.some(p => p.id === id));
+    /* ---------- 5 · la mecánica de cada pieza (V8.01) ----------
+       `mecanica` es el bloque que hace **medible** el dibujo: las cotas de
+       la hoja en milímetros, con su origen dicho. Sin él, el 2D y el 3D no
+       tienen contra qué compararse (V8.02 y V8.03), y una pieza que sólo
+       «se parece» no está verificada.
+
+       Aquí no se mide el dibujo: eso es `model-2d` y `model-3d`. Aquí se
+       comprueba que la ficha esté, que sus cotas sean plausibles y que diga
+       lo que hace falta para dibujar la pieza: cómo se pincha en la placa,
+       de qué lado va su marca y de qué color es. */
+
+    const LADOS = ['catodo', 'anodo', 'pata-1', 'positivo', 'negativo', 'ninguno'];
+    const ORIGENES = ['hoja', 'anexo-g', 'norma', 'estimado'];
+    /* Piezas con marca que no pueden decir «ninguno». Los DIP entran por su
+       encapsulado; aquí van las demás. */
+    const CON_MARCA = ['led-5mm-red', 'led', 'diode', 'zener', 'photodiode',
+      '1n4148', '1n4007', 'capacitor_el', 'lm7805', 'regulator',
+      '2n2222', 'bc547', 'npn', 'pnp', 'transistor',
+      'pot-10k', 'potentiometer', 'acs712', 'dht11'];
+    /* El universo de piezas: las que el alumno puede poner en un montaje, en
+       los cuatro entornos. `cover-parts` las saca de los mismos catálogos. */
+    const DE_ANALISIS = ['resistor', 'inductor', 'capacitor', 'impedance',
+      'vsource', 'isource', 'vac', 'iac', 'switch', 'ground'];
+
+    const fichas = fs.readdirSync(dirHojas).filter(f => f.endsWith('.json')).sort();
+    const conMecanica = [], sinCuerpo = [], estimadas = [], dudas = [], problemas = [];
+
+    for (const f of fichas) {
+      const id = f.replace(/\.json$/, '');
+      const hoja = JSON.parse(fs.readFileSync(path.join(dirHojas, f), 'utf8'));
+      if (hoja.pieza !== id) {
+        problemas.push(`${id}: la ficha dice llamarse «${hoja.pieza}»`);
+      }
+      /* La primera fila de la ficha es la hoja: o se cita, o se dice por qué
+         no hay. Una pieza sin hoja y sin motivo es una pieza sin papel. */
+      if (!hoja.fuente && !hoja.sinHoja && !hoja.sinCuerpo) {
+        problemas.push(`${id}: sin hoja citada y sin decir por qué («sinHoja»)`);
+      }
+      const m = hoja.mecanica;
+      if (!m) {
+        /* Una fuente ideal no tiene cuerpo: su 2D es el símbolo IEEE y no
+           hay 3D. Pero tiene que decirlo, no quedarse en blanco. */
+        if (!hoja.sinCuerpo) problemas.push(`${id}: sin «mecanica» y sin decir por qué («sinCuerpo»)`);
+        else sinCuerpo.push(id);
+        continue;
+      }
+      conMecanica.push(id);
+      const fallo = t => problemas.push(id + ': ' + t);
+
+      if (!ORIGENES.includes(m.origen)) fallo(`origen «${m.origen}» fuera de ${ORIGENES.join(' / ')}`);
+      if (m.origen === 'estimado' && !m.nota) fallo('origen «estimado» sin la nota que lo dice');
+      if (m.origen === 'estimado') estimadas.push(id);
+      if (m.duda) dudas.push(id + ': ' + m.duda);
+      if (!m.encapsulado) fallo('sin encapsulado');
+      /* El encapsulado se dice dos veces —en la ficha y en la mecánica— porque
+         el formato del Anexo J lo pide arriba y la mecánica necesita el ancho.
+         Si se separan, una de las dos miente. */
+      if (hoja.encapsulado && !String(m.encapsulado).startsWith(hoja.encapsulado)) {
+        fallo(`la mecánica dice «${m.encapsulado}» y la ficha «${hoja.encapsulado}»`);
+      }
+
+      const c = m.cuerpo || {};
+      for (const k of ['largo_mm', 'ancho_mm', 'alto_mm']) {
+        if (!(typeof c[k] === 'number' && c[k] > 0 && c[k] <= 300)) {
+          fallo(`cuerpo.${k} no es una cota en mm (${c[k]})`);
+        }
+      }
+      if (c.forma === 'caja') {
+        if (c.largo_mm < c.ancho_mm) fallo('la caja es más ancha que larga: ¿largo y ancho cambiados?');
+        if (!(typeof m.esquina_mm === 'number' && m.esquina_mm >= 0)) fallo('una caja necesita radio de esquina');
+      } else if (m.esquina_mm !== null) {
+        fallo('sólo la caja tiene esquina: el resto va con null');
+      }
+
+      /* Cómo se pincha: o va a la placa (paso de la placa, con sus patas) o se
+         conecta de otra forma (cable, broche) y entonces no hay paso. Las dos
+         cosas a la vez es un dato que se contradice. */
+      const con = m.conexion;
+      if (!['pata', 'cable', 'broche'].includes(con)) fallo(`conexión «${con}» desconocida`);
+      if ((m.paso_mm === null) !== (con !== 'pata')) {
+        fallo('sin paso pero va a la placa, o con paso pero sin patas');
+      }
+      if (m.paso_mm !== null) {
+        const pasos = m.paso_mm / 2.54;
+        const dePlaca = m.paso_mm >= 2.54 && Math.abs(pasos - Math.round(pasos)) < 0.004;
+        /* Los pasos que no son múltiplos de 2,54 existen, pero son pocos y
+           se nombran: si sale otro, o es un error o hay que añadirlo aquí. */
+        if (!dePlaca && ![1.27, 2.0, 2.5, 4.5].includes(m.paso_mm)) {
+          fallo(`paso ${m.paso_mm} mm: no es múltiplo de 2,54 ni un paso propio conocido`);
+        }
+      }
+      if (con === 'pata' && !(m.pata && m.pata.diametro_mm > 0 && m.pata.largo_mm > 0)) {
+        fallo('la pata no tiene diámetro y largo');
+      }
+      if (con !== 'pata' && m.pata !== null) fallo('sin patas de placa, «pata» va con null');
+      if (/^DIP/.test(m.encapsulado)) {
+        if (m.paso_mm !== 2.54) fallo('un DIP va a 2,54 mm de paso');
+        if (!(m.filas_mm > 0)) fallo('un DIP necesita la separación entre filas');
+      }
+
+      const pol = m.polaridad || {};
+      if (!LADOS.includes(pol.lado)) fallo(`polaridad «${pol.lado}» desconocida`);
+      if (CON_MARCA.includes(id) && pol.lado === 'ninguno') fallo('esta pieza tiene marca y dice que no');
+      if (!/^#[0-9a-f]{6}$/.test((m.color || {}).cuerpo || '')) fallo('sin color de cuerpo en hexadecimal');
+    }
+
+    test('cada ficha trae la mecánica de su pieza, y es plausible', () => {
+      assert.deepEqual(problemas, []);
+    });
+
+    test('las piezas con hoja del catálogo traen su bloque mecánico', () => {
+      const faltan = catalogo.items.map(p => p.id).filter(id => !conMecanica.includes(id));
+      assert.deepEqual(faltan, [], 'sin bloque «mecanica»');
+    });
+
+    const universo = [...new Set([
+      ...catalogo.items.map(p => p.id),
+      ...Object.keys(specs),
+      ...Object.keys(LAB_CHIPS),
+      ...DE_ANALISIS
+    ])].sort();
+    test('no falta ninguna pieza del universo: todas tienen ficha', () => {
+      const sinFicha = universo.filter(id => !fichas.includes(id + '.json'));
+      assert.deepEqual(sinFicha, [], 'piezas del catálogo, del Traductor, del digital o de análisis sin ficha');
+    });
+
+    test('no hay fichas de piezas que ya no están en ningún catálogo', () => {
+      const huerfanas = fichas.map(f => f.replace(/\.json$/, '')).filter(id => !universo.includes(id));
       assert.deepEqual(huerfanas, []);
     });
 
     console.log('        ' + comparadas + ' pieza(s) comparadas contra su hoja · ' +
       sinModelo.length + ' sin modelo pata a pata: ' + (sinModelo.join(', ') || 'ninguna'));
     for (const d of desorden) console.log('        nota · mismo juego de patas, otro orden: ' + d);
+    console.log(`        mecánica: ${conMecanica.length}/${universo.length} del universo · ` +
+      `${sinCuerpo.length} sin cuerpo (fuente ideal) · ${estimadas.length} estimadas`);
+    for (const d of dudas) console.log('        duda · ' + d);
   }
 
   console.log(`\nResultado: ${passed} ok, ${failed} fallidos${skipped ? `, ${skipped} saltada(s)` : ''}`);

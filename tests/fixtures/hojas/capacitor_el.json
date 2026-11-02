@@ -1,0 +1,34 @@
+{
+  "pieza": "capacitor_el",
+  "tipo": "pieza",
+  "fuente": null,
+  "pines": [],
+  "nota": "El patillaje lo lleva `COMPONENT_SPECS` de `translator.js`; esta ficha es la mecánica.",
+  "mecanica": {
+    "encapsulado": "Radial 5 × 11 mm",
+    "origen": "anexo-g",
+    "cuerpo": {
+      "forma": "cilindro",
+      "largo_mm": 5,
+      "ancho_mm": 5,
+      "alto_mm": 11
+    },
+    "paso_mm": 2.54,
+    "conexion": "pata",
+    "pata": {
+      "diametro_mm": 0.5,
+      "largo_mm": 25
+    },
+    "esquina_mm": null,
+    "polaridad": {
+      "tipo": "franja-y-pata-larga",
+      "lado": "negativo"
+    },
+    "color": {
+      "cuerpo": "#1f3b73",
+      "franja": "#d8d8d8"
+    },
+    "nota": "La franja del cuerpo y la pata corta son el negativo."
+  },
+  "sinHoja": "Pieza genérica del Traductor: no hay un fabricante único. Las cotas son las orientativas del Anexo G para este tipo de encapsulado."
+}

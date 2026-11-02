@@ -598,22 +598,178 @@ Generado el 2026-11-01.
 | `tests/fasores.test.js` | código | pendiente |  |  |
 | `tests/fixtures/banco-problemas.json` | dato | pendiente |  |  |
 | `tests/fixtures/density-baseline-v9.json` | dato | pendiente |  |  |
-| `tests/fixtures/hojas/1n4007.json` | dato | pendiente |  |  |
-| `tests/fixtures/hojas/1n4148.json` | dato | pendiente |  |  |
-| `tests/fixtures/hojas/2n2222.json` | dato | pendiente |  |  |
-| `tests/fixtures/hojas/74hc08.json` | dato | pendiente |  |  |
-| `tests/fixtures/hojas/arduino-uno.json` | dato | pendiente |  |  |
-| `tests/fixtures/hojas/bc547.json` | dato | pendiente |  |  |
-| `tests/fixtures/hojas/dht11.json` | dato | pendiente |  |  |
-| `tests/fixtures/hojas/esp32-devkit.json` | dato | pendiente |  |  |
-| `tests/fixtures/hojas/hc-sr04.json` | dato | pendiente |  |  |
-| `tests/fixtures/hojas/led-5mm-red.json` | dato | pendiente |  |  |
-| `tests/fixtures/hojas/lm7805.json` | dato | pendiente |  |  |
-| `tests/fixtures/hojas/ne555.json` | dato | pendiente |  |  |
-| `tests/fixtures/hojas/pot-10k.json` | dato | pendiente |  |  |
-| `tests/fixtures/hojas/res-1-4w.json` | dato | pendiente |  |  |
-| `tests/fixtures/hojas/rpi-pico.json` | dato | pendiente |  |  |
-| `tests/fixtures/hojas/sg90.json` | dato | pendiente |  |  |
+| `tests/fixtures/hojas/1n4007.json` | dato | hecho | `datasheet.test.js` | V8.01 · cotas de su hoja |
+| `tests/fixtures/hojas/1n4148.json` | dato | hecho | `datasheet.test.js` | V8.01 · cotas de su hoja |
+| `tests/fixtures/hojas/2n2222.json` | dato | hecho | `datasheet.test.js` | V8.01 · cotas de su hoja |
+| `tests/fixtures/hojas/7400.json` | dato | hecho | `datasheet.test.js` | V8.01 · encapsulado DIP (MS-001) |
+| `tests/fixtures/hojas/7402.json` | dato | hecho | `datasheet.test.js` | V8.01 · encapsulado DIP (MS-001) |
+| `tests/fixtures/hojas/7404.json` | dato | hecho | `datasheet.test.js` | V8.01 · encapsulado DIP (MS-001) |
+| `tests/fixtures/hojas/7408.json` | dato | hecho | `datasheet.test.js` | V8.01 · encapsulado DIP (MS-001) |
+| `tests/fixtures/hojas/7410.json` | dato | hecho | `datasheet.test.js` | V8.01 · encapsulado DIP (MS-001) |
+| `tests/fixtures/hojas/74107.json` | dato | hecho | `datasheet.test.js` | V8.01 · encapsulado DIP (MS-001) |
+| `tests/fixtures/hojas/74109.json` | dato | hecho | `datasheet.test.js` | V8.01 · encapsulado DIP (MS-001) |
+| `tests/fixtures/hojas/7411.json` | dato | hecho | `datasheet.test.js` | V8.01 · encapsulado DIP (MS-001) |
+| `tests/fixtures/hojas/74112.json` | dato | hecho | `datasheet.test.js` | V8.01 · encapsulado DIP (MS-001) |
+| `tests/fixtures/hojas/74113.json` | dato | hecho | `datasheet.test.js` | V8.01 · encapsulado DIP (MS-001) |
+| `tests/fixtures/hojas/74114.json` | dato | hecho | `datasheet.test.js` | V8.01 · encapsulado DIP (MS-001) |
+| `tests/fixtures/hojas/74123.json` | dato | hecho | `datasheet.test.js` | V8.01 · encapsulado DIP (MS-001) |
+| `tests/fixtures/hojas/74125.json` | dato | hecho | `datasheet.test.js` | V8.01 · encapsulado DIP (MS-001) |
+| `tests/fixtures/hojas/7413.json` | dato | hecho | `datasheet.test.js` | V8.01 · encapsulado DIP (MS-001) |
+| `tests/fixtures/hojas/74133.json` | dato | hecho | `datasheet.test.js` | V8.01 · encapsulado DIP (MS-001) |
+| `tests/fixtures/hojas/74137.json` | dato | hecho | `datasheet.test.js` | V8.01 · encapsulado DIP (MS-001) |
+| `tests/fixtures/hojas/74138.json` | dato | hecho | `datasheet.test.js` | V8.01 · encapsulado DIP (MS-001) |
+| `tests/fixtures/hojas/74139.json` | dato | hecho | `datasheet.test.js` | V8.01 · encapsulado DIP (MS-001) |
+| `tests/fixtures/hojas/7414.json` | dato | hecho | `datasheet.test.js` | V8.01 · encapsulado DIP (MS-001) |
+| `tests/fixtures/hojas/74147.json` | dato | hecho | `datasheet.test.js` | V8.01 · encapsulado DIP (MS-001) |
+| `tests/fixtures/hojas/74148.json` | dato | hecho | `datasheet.test.js` | V8.01 · encapsulado DIP (MS-001) |
+| `tests/fixtures/hojas/74151.json` | dato | hecho | `datasheet.test.js` | V8.01 · encapsulado DIP (MS-001) |
+| `tests/fixtures/hojas/74153.json` | dato | hecho | `datasheet.test.js` | V8.01 · encapsulado DIP (MS-001) |
+| `tests/fixtures/hojas/74155.json` | dato | hecho | `datasheet.test.js` | V8.01 · encapsulado DIP (MS-001) |
+| `tests/fixtures/hojas/74157.json` | dato | hecho | `datasheet.test.js` | V8.01 · encapsulado DIP (MS-001) |
+| `tests/fixtures/hojas/74158.json` | dato | hecho | `datasheet.test.js` | V8.01 · encapsulado DIP (MS-001) |
+| `tests/fixtures/hojas/74160.json` | dato | hecho | `datasheet.test.js` | V8.01 · encapsulado DIP (MS-001) |
+| `tests/fixtures/hojas/74161.json` | dato | hecho | `datasheet.test.js` | V8.01 · encapsulado DIP (MS-001) |
+| `tests/fixtures/hojas/74162.json` | dato | hecho | `datasheet.test.js` | V8.01 · encapsulado DIP (MS-001) |
+| `tests/fixtures/hojas/74163.json` | dato | hecho | `datasheet.test.js` | V8.01 · encapsulado DIP (MS-001) |
+| `tests/fixtures/hojas/74164.json` | dato | hecho | `datasheet.test.js` | V8.01 · encapsulado DIP (MS-001) |
+| `tests/fixtures/hojas/74165.json` | dato | hecho | `datasheet.test.js` | V8.01 · encapsulado DIP (MS-001) |
+| `tests/fixtures/hojas/74166.json` | dato | hecho | `datasheet.test.js` | V8.01 · encapsulado DIP (MS-001) |
+| `tests/fixtures/hojas/74168.json` | dato | hecho | `datasheet.test.js` | V8.01 · encapsulado DIP (MS-001) |
+| `tests/fixtures/hojas/74169.json` | dato | hecho | `datasheet.test.js` | V8.01 · encapsulado DIP (MS-001) |
+| `tests/fixtures/hojas/74170.json` | dato | hecho | `datasheet.test.js` | V8.01 · encapsulado DIP (MS-001) |
+| `tests/fixtures/hojas/74173.json` | dato | hecho | `datasheet.test.js` | V8.01 · encapsulado DIP (MS-001) |
+| `tests/fixtures/hojas/74174.json` | dato | hecho | `datasheet.test.js` | V8.01 · encapsulado DIP (MS-001) |
+| `tests/fixtures/hojas/74175.json` | dato | hecho | `datasheet.test.js` | V8.01 · encapsulado DIP (MS-001) |
+| `tests/fixtures/hojas/7418.json` | dato | hecho | `datasheet.test.js` | V8.01 · encapsulado DIP (MS-001) |
+| `tests/fixtures/hojas/74181.json` | dato | hecho | `datasheet.test.js` | V8.01 · encapsulado DIP (MS-001) |
+| `tests/fixtures/hojas/74182.json` | dato | hecho | `datasheet.test.js` | V8.01 · encapsulado DIP (MS-001) |
+| `tests/fixtures/hojas/7419.json` | dato | hecho | `datasheet.test.js` | V8.01 · encapsulado DIP (MS-001) |
+| `tests/fixtures/hojas/74190.json` | dato | hecho | `datasheet.test.js` | V8.01 · encapsulado DIP (MS-001) |
+| `tests/fixtures/hojas/74191.json` | dato | hecho | `datasheet.test.js` | V8.01 · encapsulado DIP (MS-001) |
+| `tests/fixtures/hojas/74192.json` | dato | hecho | `datasheet.test.js` | V8.01 · encapsulado DIP (MS-001) |
+| `tests/fixtures/hojas/74193.json` | dato | hecho | `datasheet.test.js` | V8.01 · encapsulado DIP (MS-001) |
+| `tests/fixtures/hojas/74194.json` | dato | hecho | `datasheet.test.js` | V8.01 · encapsulado DIP (MS-001) |
+| `tests/fixtures/hojas/74195.json` | dato | hecho | `datasheet.test.js` | V8.01 · encapsulado DIP (MS-001) |
+| `tests/fixtures/hojas/74196.json` | dato | hecho | `datasheet.test.js` | V8.01 · encapsulado DIP (MS-001) |
+| `tests/fixtures/hojas/74197.json` | dato | hecho | `datasheet.test.js` | V8.01 · encapsulado DIP (MS-001) |
+| `tests/fixtures/hojas/7420.json` | dato | hecho | `datasheet.test.js` | V8.01 · encapsulado DIP (MS-001) |
+| `tests/fixtures/hojas/7421.json` | dato | hecho | `datasheet.test.js` | V8.01 · encapsulado DIP (MS-001) |
+| `tests/fixtures/hojas/7424.json` | dato | hecho | `datasheet.test.js` | V8.01 · encapsulado DIP (MS-001) |
+| `tests/fixtures/hojas/74240.json` | dato | hecho | `datasheet.test.js` | V8.01 · encapsulado DIP (MS-001) |
+| `tests/fixtures/hojas/74241.json` | dato | hecho | `datasheet.test.js` | V8.01 · encapsulado DIP (MS-001) |
+| `tests/fixtures/hojas/74244.json` | dato | hecho | `datasheet.test.js` | V8.01 · encapsulado DIP (MS-001) |
+| `tests/fixtures/hojas/74245.json` | dato | hecho | `datasheet.test.js` | V8.01 · encapsulado DIP (MS-001) |
+| `tests/fixtures/hojas/74247.json` | dato | hecho | `datasheet.test.js` | V8.01 · encapsulado DIP (MS-001) |
+| `tests/fixtures/hojas/74256.json` | dato | hecho | `datasheet.test.js` | V8.01 · encapsulado DIP (MS-001) |
+| `tests/fixtures/hojas/74259.json` | dato | hecho | `datasheet.test.js` | V8.01 · encapsulado DIP (MS-001) |
+| `tests/fixtures/hojas/74260.json` | dato | hecho | `datasheet.test.js` | V8.01 · encapsulado DIP (MS-001) |
+| `tests/fixtures/hojas/74266.json` | dato | hecho | `datasheet.test.js` | V8.01 · encapsulado DIP (MS-001) |
+| `tests/fixtures/hojas/7427.json` | dato | hecho | `datasheet.test.js` | V8.01 · encapsulado DIP (MS-001) |
+| `tests/fixtures/hojas/74273.json` | dato | hecho | `datasheet.test.js` | V8.01 · encapsulado DIP (MS-001) |
+| `tests/fixtures/hojas/74279.json` | dato | hecho | `datasheet.test.js` | V8.01 · encapsulado DIP (MS-001) |
+| `tests/fixtures/hojas/74280.json` | dato | hecho | `datasheet.test.js` | V8.01 · encapsulado DIP (MS-001) |
+| `tests/fixtures/hojas/74283.json` | dato | hecho | `datasheet.test.js` | V8.01 · encapsulado DIP (MS-001) |
+| `tests/fixtures/hojas/74290.json` | dato | hecho | `datasheet.test.js` | V8.01 · encapsulado DIP (MS-001) |
+| `tests/fixtures/hojas/74293.json` | dato | hecho | `datasheet.test.js` | V8.01 · encapsulado DIP (MS-001) |
+| `tests/fixtures/hojas/74298.json` | dato | hecho | `datasheet.test.js` | V8.01 · encapsulado DIP (MS-001) |
+| `tests/fixtures/hojas/74299.json` | dato | hecho | `datasheet.test.js` | V8.01 · encapsulado DIP (MS-001) |
+| `tests/fixtures/hojas/7430.json` | dato | hecho | `datasheet.test.js` | V8.01 · encapsulado DIP (MS-001) |
+| `tests/fixtures/hojas/7432.json` | dato | hecho | `datasheet.test.js` | V8.01 · encapsulado DIP (MS-001) |
+| `tests/fixtures/hojas/7434.json` | dato | hecho | `datasheet.test.js` | V8.01 · encapsulado DIP (MS-001) |
+| `tests/fixtures/hojas/74352.json` | dato | hecho | `datasheet.test.js` | V8.01 · encapsulado DIP (MS-001) |
+| `tests/fixtures/hojas/7436.json` | dato | hecho | `datasheet.test.js` | V8.01 · encapsulado DIP (MS-001) |
+| `tests/fixtures/hojas/74375.json` | dato | hecho | `datasheet.test.js` | V8.01 · encapsulado DIP (MS-001) |
+| `tests/fixtures/hojas/74377.json` | dato | hecho | `datasheet.test.js` | V8.01 · encapsulado DIP (MS-001) |
+| `tests/fixtures/hojas/74378.json` | dato | hecho | `datasheet.test.js` | V8.01 · encapsulado DIP (MS-001) |
+| `tests/fixtures/hojas/74379.json` | dato | hecho | `datasheet.test.js` | V8.01 · encapsulado DIP (MS-001) |
+| `tests/fixtures/hojas/7438.json` | dato | hecho | `datasheet.test.js` | V8.01 · encapsulado DIP (MS-001) |
+| `tests/fixtures/hojas/74381.json` | dato | hecho | `datasheet.test.js` | V8.01 · encapsulado DIP (MS-001) |
+| `tests/fixtures/hojas/74386.json` | dato | hecho | `datasheet.test.js` | V8.01 · encapsulado DIP (MS-001) |
+| `tests/fixtures/hojas/74390.json` | dato | hecho | `datasheet.test.js` | V8.01 · encapsulado DIP (MS-001) |
+| `tests/fixtures/hojas/74393.json` | dato | hecho | `datasheet.test.js` | V8.01 · encapsulado DIP (MS-001) |
+| `tests/fixtures/hojas/74398.json` | dato | hecho | `datasheet.test.js` | V8.01 · encapsulado DIP (MS-001) |
+| `tests/fixtures/hojas/74399.json` | dato | hecho | `datasheet.test.js` | V8.01 · encapsulado DIP (MS-001) |
+| `tests/fixtures/hojas/744060.json` | dato | hecho | `datasheet.test.js` | V8.01 · encapsulado DIP (MS-001) |
+| `tests/fixtures/hojas/7442.json` | dato | hecho | `datasheet.test.js` | V8.01 · encapsulado DIP (MS-001) |
+| `tests/fixtures/hojas/7443.json` | dato | hecho | `datasheet.test.js` | V8.01 · encapsulado DIP (MS-001) |
+| `tests/fixtures/hojas/7444.json` | dato | hecho | `datasheet.test.js` | V8.01 · encapsulado DIP (MS-001) |
+| `tests/fixtures/hojas/7447.json` | dato | hecho | `datasheet.test.js` | V8.01 · encapsulado DIP (MS-001) |
+| `tests/fixtures/hojas/74490.json` | dato | hecho | `datasheet.test.js` | V8.01 · encapsulado DIP (MS-001) |
+| `tests/fixtures/hojas/7451.json` | dato | hecho | `datasheet.test.js` | V8.01 · encapsulado DIP (MS-001) |
+| `tests/fixtures/hojas/7454.json` | dato | hecho | `datasheet.test.js` | V8.01 · encapsulado DIP (MS-001) |
+| `tests/fixtures/hojas/74541.json` | dato | hecho | `datasheet.test.js` | V8.01 · encapsulado DIP (MS-001) |
+| `tests/fixtures/hojas/7455.json` | dato | hecho | `datasheet.test.js` | V8.01 · encapsulado DIP (MS-001) |
+| `tests/fixtures/hojas/7458.json` | dato | hecho | `datasheet.test.js` | V8.01 · encapsulado DIP (MS-001) |
+| `tests/fixtures/hojas/74595.json` | dato | hecho | `datasheet.test.js` | V8.01 · encapsulado DIP (MS-001) |
+| `tests/fixtures/hojas/7464.json` | dato | hecho | `datasheet.test.js` | V8.01 · encapsulado DIP (MS-001) |
+| `tests/fixtures/hojas/74669.json` | dato | hecho | `datasheet.test.js` | V8.01 · encapsulado DIP (MS-001) |
+| `tests/fixtures/hojas/74670.json` | dato | hecho | `datasheet.test.js` | V8.01 · encapsulado DIP (MS-001) |
+| `tests/fixtures/hojas/747266.json` | dato | hecho | `datasheet.test.js` | V8.01 · encapsulado DIP (MS-001) |
+| `tests/fixtures/hojas/7473.json` | dato | hecho | `datasheet.test.js` | V8.01 · encapsulado DIP (MS-001) |
+| `tests/fixtures/hojas/7474.json` | dato | hecho | `datasheet.test.js` | V8.01 · encapsulado DIP (MS-001) |
+| `tests/fixtures/hojas/7475.json` | dato | hecho | `datasheet.test.js` | V8.01 · encapsulado DIP (MS-001) |
+| `tests/fixtures/hojas/7476.json` | dato | hecho | `datasheet.test.js` | V8.01 · encapsulado DIP (MS-001) |
+| `tests/fixtures/hojas/7476A.json` | dato | hecho | `datasheet.test.js` | V8.01 · encapsulado DIP (MS-001) |
+| `tests/fixtures/hojas/7477.json` | dato | hecho | `datasheet.test.js` | V8.01 · encapsulado DIP (MS-001) |
+| `tests/fixtures/hojas/7483A.json` | dato | hecho | `datasheet.test.js` | V8.01 · encapsulado DIP (MS-001) |
+| `tests/fixtures/hojas/7485.json` | dato | hecho | `datasheet.test.js` | V8.01 · encapsulado DIP (MS-001) |
+| `tests/fixtures/hojas/7486.json` | dato | hecho | `datasheet.test.js` | V8.01 · encapsulado DIP (MS-001) |
+| `tests/fixtures/hojas/7487.json` | dato | hecho | `datasheet.test.js` | V8.01 · encapsulado DIP (MS-001) |
+| `tests/fixtures/hojas/7490.json` | dato | hecho | `datasheet.test.js` | V8.01 · encapsulado DIP (MS-001) |
+| `tests/fixtures/hojas/7492.json` | dato | hecho | `datasheet.test.js` | V8.01 · encapsulado DIP (MS-001) |
+| `tests/fixtures/hojas/7493.json` | dato | hecho | `datasheet.test.js` | V8.01 · encapsulado DIP (MS-001) |
+| `tests/fixtures/hojas/7495.json` | dato | hecho | `datasheet.test.js` | V8.01 · encapsulado DIP (MS-001) |
+| `tests/fixtures/hojas/74hc08.json` | dato | hecho | `datasheet.test.js` | V8.01 · cotas de su hoja |
+| `tests/fixtures/hojas/PLA.json` | dato | hecho | `datasheet.test.js` | V8.01 · encapsulado DIP (MS-001) |
+| `tests/fixtures/hojas/acs712.json` | dato | hecho | `datasheet.test.js` | V8.01 · cotas del tipo (Anexo G) |
+| `tests/fixtures/hojas/arduino-uno.json` | dato | hecho | `datasheet.test.js` | V8.01 · cotas de su hoja |
+| `tests/fixtures/hojas/battery.json` | dato | hecho | `datasheet.test.js` | V8.01 · cotas del tipo (Anexo G) |
+| `tests/fixtures/hojas/bc547.json` | dato | hecho | `datasheet.test.js` | V8.01 · cotas de su hoja |
+| `tests/fixtures/hojas/bridge.json` | dato | hecho | `datasheet.test.js` | V8.01 · cotas del tipo (Anexo G) |
+| `tests/fixtures/hojas/buzzer.json` | dato | hecho | `datasheet.test.js` | V8.01 · cotas del tipo (Anexo G) |
+| `tests/fixtures/hojas/capacitor.json` | dato | hecho | `datasheet.test.js` | V8.01 · cotas del tipo (Anexo G) |
+| `tests/fixtures/hojas/capacitor_el.json` | dato | hecho | `datasheet.test.js` | V8.01 · cotas del tipo (Anexo G) |
+| `tests/fixtures/hojas/dht11.json` | dato | hecho | `datasheet.test.js` | V8.01 · cotas de su hoja |
+| `tests/fixtures/hojas/diode.json` | dato | hecho | `datasheet.test.js` | V8.01 · cotas del tipo (Anexo G) |
+| `tests/fixtures/hojas/display.json` | dato | hecho | `datasheet.test.js` | V8.01 · cotas del tipo (Anexo G) |
+| `tests/fixtures/hojas/esp32-devkit.json` | dato | hecho | `datasheet.test.js` | V8.01 · cotas de su hoja |
+| `tests/fixtures/hojas/fuse.json` | dato | hecho | `datasheet.test.js` | V8.01 · cotas del tipo (Anexo G) |
+| `tests/fixtures/hojas/ground.json` | dato | hecho | `datasheet.test.js` | V8.01 · fuente ideal: no tiene cuerpo |
+| `tests/fixtures/hojas/hc-sr04.json` | dato | hecho | `datasheet.test.js` | V8.01 · cotas de su hoja |
+| `tests/fixtures/hojas/iac.json` | dato | hecho | `datasheet.test.js` | V8.01 · fuente ideal: no tiene cuerpo |
+| `tests/fixtures/hojas/impedance.json` | dato | hecho | `datasheet.test.js` | V8.01 · fuente ideal: no tiene cuerpo |
+| `tests/fixtures/hojas/inductor.json` | dato | hecho | `datasheet.test.js` | V8.01 · cotas del tipo (Anexo G) |
+| `tests/fixtures/hojas/isource.json` | dato | hecho | `datasheet.test.js` | V8.01 · cotas del tipo (Anexo G) |
+| `tests/fixtures/hojas/isource_ac.json` | dato | hecho | `datasheet.test.js` | V8.01 · cotas del tipo (Anexo G) |
+| `tests/fixtures/hojas/ldr.json` | dato | hecho | `datasheet.test.js` | V8.01 · cotas del tipo (Anexo G) |
+| `tests/fixtures/hojas/led-5mm-red.json` | dato | hecho | `datasheet.test.js` | V8.01 · cotas de su hoja |
+| `tests/fixtures/hojas/led.json` | dato | hecho | `datasheet.test.js` | V8.01 · cotas del tipo (Anexo G) |
+| `tests/fixtures/hojas/lm311.json` | dato | hecho | `datasheet.test.js` | V8.01 · cotas del tipo (Anexo G) |
+| `tests/fixtures/hojas/lm358.json` | dato | hecho | `datasheet.test.js` | V8.01 · cotas del tipo (Anexo G) |
+| `tests/fixtures/hojas/lm7805.json` | dato | hecho | `datasheet.test.js` | V8.01 · cotas de su hoja |
+| `tests/fixtures/hojas/mcu.json` | dato | hecho | `datasheet.test.js` | V8.01 · cotas del tipo (Anexo G) |
+| `tests/fixtures/hojas/motor.json` | dato | hecho | `datasheet.test.js` | V8.01 · cotas del tipo (Anexo G) |
+| `tests/fixtures/hojas/ne555.json` | dato | hecho | `datasheet.test.js` | V8.01 · cotas de su hoja |
+| `tests/fixtures/hojas/npn.json` | dato | hecho | `datasheet.test.js` | V8.01 · cotas del tipo (Anexo G) |
+| `tests/fixtures/hojas/opamp.json` | dato | hecho | `datasheet.test.js` | V8.01 · cotas del tipo (Anexo G) |
+| `tests/fixtures/hojas/photodiode.json` | dato | hecho | `datasheet.test.js` | V8.01 · cotas del tipo (Anexo G) |
+| `tests/fixtures/hojas/pnp.json` | dato | hecho | `datasheet.test.js` | V8.01 · cotas del tipo (Anexo G) |
+| `tests/fixtures/hojas/pot-10k.json` | dato | hecho | `datasheet.test.js` | V8.01 · cotas de su hoja |
+| `tests/fixtures/hojas/potentiometer.json` | dato | hecho | `datasheet.test.js` | V8.01 · cotas del tipo (Anexo G) |
+| `tests/fixtures/hojas/pushbutton.json` | dato | hecho | `datasheet.test.js` | V8.01 · cotas del tipo (Anexo G) |
+| `tests/fixtures/hojas/regulator.json` | dato | hecho | `datasheet.test.js` | V8.01 · cotas del tipo (Anexo G) |
+| `tests/fixtures/hojas/res-1-4w.json` | dato | hecho | `datasheet.test.js` | V8.01 · cotas de su hoja |
+| `tests/fixtures/hojas/resistor.json` | dato | hecho | `datasheet.test.js` | V8.01 · cotas del tipo (Anexo G) |
+| `tests/fixtures/hojas/rpi-pico.json` | dato | hecho | `datasheet.test.js` | V8.01 · cotas de su hoja |
+| `tests/fixtures/hojas/sg90.json` | dato | hecho | `datasheet.test.js` | V8.01 · cotas de su hoja |
+| `tests/fixtures/hojas/switch.json` | dato | hecho | `datasheet.test.js` | V8.01 · cotas del tipo (Anexo G) |
+| `tests/fixtures/hojas/thermistor.json` | dato | hecho | `datasheet.test.js` | V8.01 · cotas del tipo (Anexo G) |
+| `tests/fixtures/hojas/transformer.json` | dato | hecho | `datasheet.test.js` | V8.01 · cotas del tipo (Anexo G) |
+| `tests/fixtures/hojas/transistor.json` | dato | hecho | `datasheet.test.js` | V8.01 · cotas del tipo (Anexo G) |
+| `tests/fixtures/hojas/vac.json` | dato | hecho | `datasheet.test.js` | V8.01 · fuente ideal: no tiene cuerpo |
+| `tests/fixtures/hojas/vsource.json` | dato | hecho | `datasheet.test.js` | V8.01 · cotas del tipo (Anexo G) |
+| `tests/fixtures/hojas/vsource_ac.json` | dato | hecho | `datasheet.test.js` | V8.01 · cotas del tipo (Anexo G) |
+| `tests/fixtures/hojas/zener.json` | dato | hecho | `datasheet.test.js` | V8.01 · cotas del tipo (Anexo G) |
 | `tests/fixtures/translator-circuits.json` | dato | pendiente |  |  |
 | `tests/fixtures/translator-golden.json` | dato | pendiente |  |  |
 | `tests/flow3d.test.js` | código | pendiente |  |  |
@@ -1256,167 +1412,167 @@ está verificada cuando las seis columnas están en «sí»; mientras tanto,
 
 | Pieza | Entorno | Hoja | Patillaje | Símbolo | 2D | 3D | Prueba |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| `battery` | traductor | **no** | **no** | **no** | **no** | **no** | sí |
+| `battery` | traductor | **no** | **no** | **no** | sí | sí | sí |
 | `vsource` | traductor | **no** | **no** | sí | **no** | **no** | sí |
 | `isource` | traductor | **no** | **no** | sí | **no** | **no** | sí |
 | `vsource_ac` | traductor | **no** | **no** | **no** | **no** | **no** | sí |
 | `isource_ac` | traductor | **no** | **no** | **no** | **no** | **no** | sí |
-| `resistor` | traductor | **no** | **no** | sí | **no** | **no** | sí |
-| `switch` | traductor | **no** | **no** | **no** | **no** | **no** | sí |
-| `led` | traductor | sí | **no** | **no** | **no** | **no** | sí |
-| `diode` | traductor | **no** | **no** | sí | **no** | **no** | sí |
-| `potentiometer` | traductor | **no** | **no** | **no** | **no** | **no** | sí |
-| `capacitor` | traductor | **no** | **no** | sí | **no** | **no** | sí |
-| `capacitor_el` | traductor | **no** | **no** | **no** | **no** | **no** | sí |
-| `inductor` | traductor | **no** | **no** | sí | **no** | **no** | sí |
-| `fuse` | traductor | **no** | **no** | **no** | **no** | **no** | sí |
-| `thermistor` | traductor | **no** | **no** | **no** | **no** | **no** | sí |
-| `photodiode` | traductor | **no** | **no** | **no** | **no** | **no** | sí |
-| `zener` | traductor | **no** | **no** | **no** | **no** | **no** | sí |
-| `buzzer` | traductor | **no** | **no** | **no** | **no** | **no** | sí |
-| `ldr` | traductor | **no** | **no** | **no** | **no** | **no** | sí |
-| `motor` | traductor | **no** | **no** | **no** | **no** | **no** | sí |
-| `regulator` | traductor | **no** | **no** | **no** | **no** | **no** | sí |
-| `pushbutton` | traductor | **no** | **no** | **no** | **no** | **no** | sí |
-| `npn` | traductor | **no** | **no** | **no** | **no** | **no** | sí |
-| `pnp` | traductor | **no** | **no** | **no** | **no** | **no** | sí |
-| `transistor` | traductor | **no** | **no** | **no** | **no** | **no** | sí |
-| `lm311` | traductor | **no** | **no** | **no** | **no** | **no** | sí |
-| `lm358` | traductor | **no** | **no** | **no** | **no** | **no** | sí |
-| `opamp` | traductor | **no** | **no** | **no** | **no** | **no** | sí |
-| `acs712` | traductor | **no** | **no** | **no** | **no** | **no** | sí |
-| `transformer` | traductor | **no** | **no** | **no** | **no** | **no** | sí |
-| `bridge` | traductor | **no** | **no** | **no** | **no** | **no** | sí |
-| `mcu` | traductor | **no** | **no** | **no** | **no** | **no** | sí |
-| `display` | traductor | **no** | **no** | **no** | **no** | **no** | sí |
-| `7400` | digital | **no** | **no** | **no** | **no** | **no** | sí |
-| `7402` | digital | **no** | **no** | **no** | **no** | **no** | sí |
-| `7404` | digital | **no** | **no** | **no** | **no** | **no** | sí |
-| `7408` | digital | **no** | **no** | **no** | **no** | **no** | sí |
-| `7410` | digital | **no** | **no** | **no** | **no** | **no** | sí |
-| `7411` | digital | **no** | **no** | **no** | **no** | **no** | sí |
-| `7413` | digital | **no** | **no** | **no** | **no** | **no** | sí |
-| `7414` | digital | **no** | **no** | **no** | **no** | **no** | sí |
-| `7418` | digital | **no** | **no** | **no** | **no** | **no** | sí |
-| `7419` | digital | **no** | **no** | **no** | **no** | **no** | sí |
-| `7420` | digital | **no** | **no** | **no** | **no** | **no** | sí |
-| `7421` | digital | **no** | **no** | **no** | **no** | **no** | sí |
-| `7424` | digital | **no** | **no** | **no** | **no** | **no** | sí |
-| `7427` | digital | **no** | **no** | **no** | **no** | **no** | sí |
-| `7430` | digital | **no** | **no** | **no** | **no** | **no** | sí |
-| `7432` | digital | **no** | **no** | **no** | **no** | **no** | sí |
-| `7434` | digital | **no** | **no** | **no** | **no** | **no** | sí |
-| `7436` | digital | **no** | **no** | **no** | **no** | **no** | sí |
-| `7438` | digital | **no** | **no** | **no** | **no** | **no** | sí |
-| `7442` | digital | **no** | **no** | **no** | **no** | **no** | sí |
-| `7443` | digital | **no** | **no** | **no** | **no** | **no** | sí |
-| `7444` | digital | **no** | **no** | **no** | **no** | **no** | sí |
-| `7447` | digital | **no** | **no** | **no** | **no** | **no** | sí |
-| `7451` | digital | **no** | **no** | **no** | **no** | **no** | sí |
-| `7454` | digital | **no** | **no** | **no** | **no** | **no** | sí |
-| `7455` | digital | **no** | **no** | **no** | **no** | **no** | sí |
-| `7458` | digital | **no** | **no** | **no** | **no** | **no** | sí |
-| `7464` | digital | **no** | **no** | **no** | **no** | **no** | sí |
-| `7473` | digital | **no** | **no** | **no** | **no** | **no** | sí |
-| `7474` | digital | **no** | **no** | **no** | **no** | **no** | sí |
-| `7475` | digital | **no** | **no** | **no** | **no** | **no** | sí |
-| `7476` | digital | **no** | **no** | **no** | **no** | **no** | sí |
-| `7477` | digital | **no** | **no** | **no** | **no** | **no** | sí |
-| `7485` | digital | **no** | **no** | **no** | **no** | **no** | sí |
-| `7486` | digital | **no** | **no** | **no** | **no** | **no** | sí |
-| `7487` | digital | **no** | **no** | **no** | **no** | **no** | sí |
-| `7490` | digital | **no** | **no** | **no** | **no** | **no** | sí |
-| `7492` | digital | **no** | **no** | **no** | **no** | **no** | sí |
-| `7493` | digital | **no** | **no** | **no** | **no** | **no** | sí |
-| `7495` | digital | **no** | **no** | **no** | **no** | **no** | sí |
-| `74107` | digital | **no** | **no** | **no** | **no** | **no** | sí |
-| `74109` | digital | **no** | **no** | **no** | **no** | **no** | sí |
-| `74112` | digital | **no** | **no** | **no** | **no** | **no** | sí |
-| `74113` | digital | **no** | **no** | **no** | **no** | **no** | sí |
-| `74114` | digital | **no** | **no** | **no** | **no** | **no** | sí |
-| `74123` | digital | **no** | **no** | **no** | **no** | **no** | sí |
-| `74125` | digital | **no** | **no** | **no** | **no** | **no** | sí |
-| `74133` | digital | **no** | **no** | **no** | **no** | **no** | sí |
-| `74137` | digital | **no** | **no** | **no** | **no** | **no** | sí |
-| `74138` | digital | **no** | **no** | **no** | **no** | **no** | sí |
-| `74139` | digital | **no** | **no** | **no** | **no** | **no** | sí |
-| `74147` | digital | **no** | **no** | **no** | **no** | **no** | sí |
-| `74148` | digital | **no** | **no** | **no** | **no** | **no** | sí |
-| `74151` | digital | **no** | **no** | **no** | **no** | **no** | sí |
-| `74153` | digital | **no** | **no** | **no** | **no** | **no** | sí |
-| `74155` | digital | **no** | **no** | **no** | **no** | **no** | sí |
-| `74157` | digital | **no** | **no** | **no** | **no** | **no** | sí |
-| `74158` | digital | **no** | **no** | **no** | **no** | **no** | sí |
-| `74160` | digital | **no** | **no** | **no** | **no** | **no** | sí |
-| `74161` | digital | **no** | **no** | **no** | **no** | **no** | sí |
-| `74162` | digital | **no** | **no** | **no** | **no** | **no** | sí |
-| `74163` | digital | **no** | **no** | **no** | **no** | **no** | sí |
-| `74164` | digital | **no** | **no** | **no** | **no** | **no** | sí |
-| `74165` | digital | **no** | **no** | **no** | **no** | **no** | sí |
-| `74166` | digital | **no** | **no** | **no** | **no** | **no** | sí |
-| `74168` | digital | **no** | **no** | **no** | **no** | **no** | sí |
-| `74169` | digital | **no** | **no** | **no** | **no** | **no** | sí |
-| `74170` | digital | **no** | **no** | **no** | **no** | **no** | sí |
-| `74173` | digital | **no** | **no** | **no** | **no** | **no** | sí |
-| `74174` | digital | **no** | **no** | **no** | **no** | **no** | sí |
-| `74175` | digital | **no** | **no** | **no** | **no** | **no** | sí |
-| `74181` | digital | **no** | **no** | **no** | **no** | **no** | sí |
-| `74182` | digital | **no** | **no** | **no** | **no** | **no** | sí |
-| `74190` | digital | **no** | **no** | **no** | **no** | **no** | sí |
-| `74191` | digital | **no** | **no** | **no** | **no** | **no** | sí |
-| `74192` | digital | **no** | **no** | **no** | **no** | **no** | sí |
-| `74193` | digital | **no** | **no** | **no** | **no** | **no** | sí |
-| `74194` | digital | **no** | **no** | **no** | **no** | **no** | sí |
-| `74195` | digital | **no** | **no** | **no** | **no** | **no** | sí |
-| `74196` | digital | **no** | **no** | **no** | **no** | **no** | sí |
-| `74197` | digital | **no** | **no** | **no** | **no** | **no** | sí |
-| `74240` | digital | **no** | **no** | **no** | **no** | **no** | sí |
-| `74241` | digital | **no** | **no** | **no** | **no** | **no** | sí |
-| `74244` | digital | **no** | **no** | **no** | **no** | **no** | sí |
-| `74245` | digital | **no** | **no** | **no** | **no** | **no** | sí |
-| `74247` | digital | **no** | **no** | **no** | **no** | **no** | sí |
-| `74256` | digital | **no** | **no** | **no** | **no** | **no** | sí |
-| `74259` | digital | **no** | **no** | **no** | **no** | **no** | sí |
-| `74260` | digital | **no** | **no** | **no** | **no** | **no** | sí |
-| `74266` | digital | **no** | **no** | **no** | **no** | **no** | sí |
-| `74273` | digital | **no** | **no** | **no** | **no** | **no** | sí |
-| `74279` | digital | **no** | **no** | **no** | **no** | **no** | sí |
-| `74280` | digital | **no** | **no** | **no** | **no** | **no** | sí |
-| `74283` | digital | **no** | **no** | **no** | **no** | **no** | sí |
-| `74290` | digital | **no** | **no** | **no** | **no** | **no** | sí |
-| `74293` | digital | **no** | **no** | **no** | **no** | **no** | sí |
-| `74298` | digital | **no** | **no** | **no** | **no** | **no** | sí |
-| `74299` | digital | **no** | **no** | **no** | **no** | **no** | sí |
-| `74352` | digital | **no** | **no** | **no** | **no** | **no** | sí |
-| `74375` | digital | **no** | **no** | **no** | **no** | **no** | sí |
-| `74377` | digital | **no** | **no** | **no** | **no** | **no** | sí |
-| `74378` | digital | **no** | **no** | **no** | **no** | **no** | sí |
-| `74379` | digital | **no** | **no** | **no** | **no** | **no** | sí |
-| `74381` | digital | **no** | **no** | **no** | **no** | **no** | sí |
-| `74386` | digital | **no** | **no** | **no** | **no** | **no** | sí |
-| `74390` | digital | **no** | **no** | **no** | **no** | **no** | sí |
-| `74393` | digital | **no** | **no** | **no** | **no** | **no** | sí |
-| `74398` | digital | **no** | **no** | **no** | **no** | **no** | sí |
-| `74399` | digital | **no** | **no** | **no** | **no** | **no** | sí |
-| `74490` | digital | **no** | **no** | **no** | **no** | **no** | sí |
-| `74541` | digital | **no** | **no** | **no** | **no** | **no** | sí |
-| `74595` | digital | **no** | **no** | **no** | **no** | **no** | sí |
-| `74669` | digital | **no** | **no** | **no** | **no** | **no** | sí |
-| `74670` | digital | **no** | **no** | **no** | **no** | **no** | sí |
-| `744060` | digital | **no** | **no** | **no** | **no** | **no** | sí |
-| `747266` | digital | **no** | **no** | **no** | **no** | **no** | sí |
-| `7483A` | digital | **no** | **no** | **no** | **no** | **no** | sí |
-| `7476A` | digital | **no** | **no** | **no** | **no** | **no** | sí |
-| `PLA` | digital | **no** | **no** | sí | **no** | **no** | sí |
-| `resistor` | análisis | **no** | **no** | sí | **no** | **no** | sí |
-| `inductor` | análisis | **no** | **no** | sí | **no** | **no** | sí |
-| `capacitor` | análisis | **no** | **no** | sí | **no** | **no** | sí |
+| `resistor` | traductor | **no** | **no** | sí | sí | sí | sí |
+| `switch` | traductor | **no** | **no** | **no** | sí | sí | sí |
+| `led` | traductor | sí | **no** | **no** | sí | sí | sí |
+| `diode` | traductor | **no** | **no** | sí | sí | sí | sí |
+| `potentiometer` | traductor | **no** | **no** | **no** | sí | sí | sí |
+| `capacitor` | traductor | **no** | **no** | sí | sí | sí | sí |
+| `capacitor_el` | traductor | **no** | **no** | **no** | sí | sí | sí |
+| `inductor` | traductor | **no** | **no** | sí | sí | sí | sí |
+| `fuse` | traductor | **no** | **no** | **no** | sí | sí | sí |
+| `thermistor` | traductor | **no** | **no** | **no** | sí | sí | sí |
+| `photodiode` | traductor | **no** | **no** | **no** | sí | sí | sí |
+| `zener` | traductor | **no** | **no** | **no** | sí | sí | sí |
+| `buzzer` | traductor | **no** | **no** | **no** | sí | sí | sí |
+| `ldr` | traductor | **no** | **no** | **no** | sí | sí | sí |
+| `motor` | traductor | **no** | **no** | **no** | sí | sí | sí |
+| `regulator` | traductor | **no** | **no** | **no** | sí | sí | sí |
+| `pushbutton` | traductor | **no** | **no** | **no** | sí | sí | sí |
+| `npn` | traductor | **no** | **no** | **no** | sí | sí | sí |
+| `pnp` | traductor | **no** | **no** | **no** | sí | sí | sí |
+| `transistor` | traductor | **no** | **no** | **no** | sí | sí | sí |
+| `lm311` | traductor | **no** | **no** | **no** | sí | sí | sí |
+| `lm358` | traductor | **no** | **no** | **no** | sí | sí | sí |
+| `opamp` | traductor | **no** | **no** | **no** | sí | sí | sí |
+| `acs712` | traductor | **no** | **no** | **no** | sí | sí | sí |
+| `transformer` | traductor | **no** | **no** | **no** | sí | sí | sí |
+| `bridge` | traductor | **no** | **no** | **no** | sí | sí | sí |
+| `mcu` | traductor | **no** | **no** | **no** | sí | sí | sí |
+| `display` | traductor | **no** | **no** | **no** | sí | sí | sí |
+| `7400` | digital | **no** | **no** | **no** | sí | sí | sí |
+| `7402` | digital | **no** | **no** | **no** | sí | sí | sí |
+| `7404` | digital | **no** | **no** | **no** | sí | sí | sí |
+| `7408` | digital | **no** | **no** | **no** | sí | sí | sí |
+| `7410` | digital | **no** | **no** | **no** | sí | sí | sí |
+| `7411` | digital | **no** | **no** | **no** | sí | sí | sí |
+| `7413` | digital | **no** | **no** | **no** | sí | sí | sí |
+| `7414` | digital | **no** | **no** | **no** | sí | sí | sí |
+| `7418` | digital | **no** | **no** | **no** | sí | sí | sí |
+| `7419` | digital | **no** | **no** | **no** | sí | sí | sí |
+| `7420` | digital | **no** | **no** | **no** | sí | sí | sí |
+| `7421` | digital | **no** | **no** | **no** | sí | sí | sí |
+| `7424` | digital | **no** | **no** | **no** | sí | sí | sí |
+| `7427` | digital | **no** | **no** | **no** | sí | sí | sí |
+| `7430` | digital | **no** | **no** | **no** | sí | sí | sí |
+| `7432` | digital | **no** | **no** | **no** | sí | sí | sí |
+| `7434` | digital | **no** | **no** | **no** | sí | sí | sí |
+| `7436` | digital | **no** | **no** | **no** | sí | sí | sí |
+| `7438` | digital | **no** | **no** | **no** | sí | sí | sí |
+| `7442` | digital | **no** | **no** | **no** | sí | sí | sí |
+| `7443` | digital | **no** | **no** | **no** | sí | sí | sí |
+| `7444` | digital | **no** | **no** | **no** | sí | sí | sí |
+| `7447` | digital | **no** | **no** | **no** | sí | sí | sí |
+| `7451` | digital | **no** | **no** | **no** | sí | sí | sí |
+| `7454` | digital | **no** | **no** | **no** | sí | sí | sí |
+| `7455` | digital | **no** | **no** | **no** | sí | sí | sí |
+| `7458` | digital | **no** | **no** | **no** | sí | sí | sí |
+| `7464` | digital | **no** | **no** | **no** | sí | sí | sí |
+| `7473` | digital | **no** | **no** | **no** | sí | sí | sí |
+| `7474` | digital | **no** | **no** | **no** | sí | sí | sí |
+| `7475` | digital | **no** | **no** | **no** | sí | sí | sí |
+| `7476` | digital | **no** | **no** | **no** | sí | sí | sí |
+| `7477` | digital | **no** | **no** | **no** | sí | sí | sí |
+| `7485` | digital | **no** | **no** | **no** | sí | sí | sí |
+| `7486` | digital | **no** | **no** | **no** | sí | sí | sí |
+| `7487` | digital | **no** | **no** | **no** | sí | sí | sí |
+| `7490` | digital | **no** | **no** | **no** | sí | sí | sí |
+| `7492` | digital | **no** | **no** | **no** | sí | sí | sí |
+| `7493` | digital | **no** | **no** | **no** | sí | sí | sí |
+| `7495` | digital | **no** | **no** | **no** | sí | sí | sí |
+| `74107` | digital | **no** | **no** | **no** | sí | sí | sí |
+| `74109` | digital | **no** | **no** | **no** | sí | sí | sí |
+| `74112` | digital | **no** | **no** | **no** | sí | sí | sí |
+| `74113` | digital | **no** | **no** | **no** | sí | sí | sí |
+| `74114` | digital | **no** | **no** | **no** | sí | sí | sí |
+| `74123` | digital | **no** | **no** | **no** | sí | sí | sí |
+| `74125` | digital | **no** | **no** | **no** | sí | sí | sí |
+| `74133` | digital | **no** | **no** | **no** | sí | sí | sí |
+| `74137` | digital | **no** | **no** | **no** | sí | sí | sí |
+| `74138` | digital | **no** | **no** | **no** | sí | sí | sí |
+| `74139` | digital | **no** | **no** | **no** | sí | sí | sí |
+| `74147` | digital | **no** | **no** | **no** | sí | sí | sí |
+| `74148` | digital | **no** | **no** | **no** | sí | sí | sí |
+| `74151` | digital | **no** | **no** | **no** | sí | sí | sí |
+| `74153` | digital | **no** | **no** | **no** | sí | sí | sí |
+| `74155` | digital | **no** | **no** | **no** | sí | sí | sí |
+| `74157` | digital | **no** | **no** | **no** | sí | sí | sí |
+| `74158` | digital | **no** | **no** | **no** | sí | sí | sí |
+| `74160` | digital | **no** | **no** | **no** | sí | sí | sí |
+| `74161` | digital | **no** | **no** | **no** | sí | sí | sí |
+| `74162` | digital | **no** | **no** | **no** | sí | sí | sí |
+| `74163` | digital | **no** | **no** | **no** | sí | sí | sí |
+| `74164` | digital | **no** | **no** | **no** | sí | sí | sí |
+| `74165` | digital | **no** | **no** | **no** | sí | sí | sí |
+| `74166` | digital | **no** | **no** | **no** | sí | sí | sí |
+| `74168` | digital | **no** | **no** | **no** | sí | sí | sí |
+| `74169` | digital | **no** | **no** | **no** | sí | sí | sí |
+| `74170` | digital | **no** | **no** | **no** | sí | sí | sí |
+| `74173` | digital | **no** | **no** | **no** | sí | sí | sí |
+| `74174` | digital | **no** | **no** | **no** | sí | sí | sí |
+| `74175` | digital | **no** | **no** | **no** | sí | sí | sí |
+| `74181` | digital | **no** | **no** | **no** | sí | sí | sí |
+| `74182` | digital | **no** | **no** | **no** | sí | sí | sí |
+| `74190` | digital | **no** | **no** | **no** | sí | sí | sí |
+| `74191` | digital | **no** | **no** | **no** | sí | sí | sí |
+| `74192` | digital | **no** | **no** | **no** | sí | sí | sí |
+| `74193` | digital | **no** | **no** | **no** | sí | sí | sí |
+| `74194` | digital | **no** | **no** | **no** | sí | sí | sí |
+| `74195` | digital | **no** | **no** | **no** | sí | sí | sí |
+| `74196` | digital | **no** | **no** | **no** | sí | sí | sí |
+| `74197` | digital | **no** | **no** | **no** | sí | sí | sí |
+| `74240` | digital | **no** | **no** | **no** | sí | sí | sí |
+| `74241` | digital | **no** | **no** | **no** | sí | sí | sí |
+| `74244` | digital | **no** | **no** | **no** | sí | sí | sí |
+| `74245` | digital | **no** | **no** | **no** | sí | sí | sí |
+| `74247` | digital | **no** | **no** | **no** | sí | sí | sí |
+| `74256` | digital | **no** | **no** | **no** | sí | sí | sí |
+| `74259` | digital | **no** | **no** | **no** | sí | sí | sí |
+| `74260` | digital | **no** | **no** | **no** | sí | sí | sí |
+| `74266` | digital | **no** | **no** | **no** | sí | sí | sí |
+| `74273` | digital | **no** | **no** | **no** | sí | sí | sí |
+| `74279` | digital | **no** | **no** | **no** | sí | sí | sí |
+| `74280` | digital | **no** | **no** | **no** | sí | sí | sí |
+| `74283` | digital | **no** | **no** | **no** | sí | sí | sí |
+| `74290` | digital | **no** | **no** | **no** | sí | sí | sí |
+| `74293` | digital | **no** | **no** | **no** | sí | sí | sí |
+| `74298` | digital | **no** | **no** | **no** | sí | sí | sí |
+| `74299` | digital | **no** | **no** | **no** | sí | sí | sí |
+| `74352` | digital | **no** | **no** | **no** | sí | sí | sí |
+| `74375` | digital | **no** | **no** | **no** | sí | sí | sí |
+| `74377` | digital | **no** | **no** | **no** | sí | sí | sí |
+| `74378` | digital | **no** | **no** | **no** | sí | sí | sí |
+| `74379` | digital | **no** | **no** | **no** | sí | sí | sí |
+| `74381` | digital | **no** | **no** | **no** | sí | sí | sí |
+| `74386` | digital | **no** | **no** | **no** | sí | sí | sí |
+| `74390` | digital | **no** | **no** | **no** | sí | sí | sí |
+| `74393` | digital | **no** | **no** | **no** | sí | sí | sí |
+| `74398` | digital | **no** | **no** | **no** | sí | sí | sí |
+| `74399` | digital | **no** | **no** | **no** | sí | sí | sí |
+| `74490` | digital | **no** | **no** | **no** | sí | sí | sí |
+| `74541` | digital | **no** | **no** | **no** | sí | sí | sí |
+| `74595` | digital | **no** | **no** | **no** | sí | sí | sí |
+| `74669` | digital | **no** | **no** | **no** | sí | sí | sí |
+| `74670` | digital | **no** | **no** | **no** | sí | sí | sí |
+| `744060` | digital | **no** | **no** | **no** | sí | sí | sí |
+| `747266` | digital | **no** | **no** | **no** | sí | sí | sí |
+| `7483A` | digital | **no** | **no** | **no** | sí | sí | sí |
+| `7476A` | digital | **no** | **no** | **no** | sí | sí | sí |
+| `PLA` | digital | **no** | **no** | sí | sí | sí | sí |
+| `resistor` | análisis | **no** | **no** | sí | sí | sí | sí |
+| `inductor` | análisis | **no** | **no** | sí | sí | sí | sí |
+| `capacitor` | análisis | **no** | **no** | sí | sí | sí | sí |
 | `impedance` | análisis | **no** | **no** | **no** | **no** | **no** | sí |
 | `vsource` | análisis | **no** | **no** | sí | **no** | **no** | sí |
 | `isource` | análisis | **no** | **no** | sí | **no** | **no** | sí |
 | `vac` | análisis | **no** | **no** | **no** | **no** | **no** | sí |
 | `iac` | análisis | **no** | **no** | **no** | **no** | **no** | sí |
-| `switch` | análisis | **no** | **no** | **no** | **no** | **no** | sí |
+| `switch` | análisis | **no** | **no** | **no** | sí | sí | sí |
 | `ground` | análisis | **no** | **no** | **no** | **no** | **no** | sí |
 
 ## I-2 · Controles (del DOM real)

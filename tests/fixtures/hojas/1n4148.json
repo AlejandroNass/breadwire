@@ -13,5 +13,31 @@
       "tipo": "pasiva"
     }
   ],
-  "nota": "Diodo de señal; la banda del cuerpo marca el cátodo."
+  "nota": "Diodo de señal; la banda del cuerpo marca el cátodo.",
+  "mecanica": {
+    "encapsulado": "DO-35",
+    "origen": "hoja",
+    "cuerpo": {
+      "forma": "cilindro",
+      "largo_mm": 3.8,
+      "ancho_mm": 1.85,
+      "alto_mm": 1.85
+    },
+    "paso_mm": 7.62,
+    "conexion": "pata",
+    "pata": {
+      "diametro_mm": 0.5,
+      "largo_mm": 25
+    },
+    "esquina_mm": null,
+    "polaridad": {
+      "tipo": "banda",
+      "lado": "catodo"
+    },
+    "color": {
+      "cuerpo": "#d9a05b",
+      "banda": "#1a1a1a"
+    },
+    "nota": "Vidrio con la banda del cátodo."
+  }
 }

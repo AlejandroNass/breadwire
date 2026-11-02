@@ -1888,15 +1888,33 @@ concreta (§1.3); apúntalas en su fixture con la página.
   "maximos": { "If_mA": "<…>", "Vr_V": "<…>", "Pd_mW": "<…>" },
   "tipicos": { "Vf_V": "<…>", "If_mA": "<…>" },
   "mecanica": {
-    "encapsulado": "T-1 3/4 (5 mm)",
-    "cuerpo": { "diametro_mm": "<…>", "alto_mm": "<…>", "ala_mm": "<…>" },
+    "encapsulado": "T-1¾ (5 mm)",
+    "origen": "hoja | anexo-g | norma | estimado",
+    "cuerpo": { "forma": "cilindro", "largo_mm": 5.8, "ancho_mm": 5.8, "alto_mm": 8.6 },
     "paso_mm": 2.54,
-    "pata": { "seccion_mm": "<…>", "largo_mm": "<…>" },
-    "polaridad": { "tipo": "plano-y-pata-larga", "lado": "catodo" },
-    "color": { "cuerpo": "<…>" }
+    "conexion": "pata | cable | broche",
+    "pata": { "diametro_mm": 0.5, "largo_mm": 25 },
+    "esquina_mm": null,
+    "polaridad": { "tipo": "pata-larga-y-plano", "lado": "catodo" },
+    "color": { "cuerpo": "#d0021b", "encendido": "#ff3b30", "apagado": "#7a1414" },
+    "nota": "<por qué estas cotas y de dónde salen>"
   }
 }
 ```
+
+Lo que exige `tests/datasheet.test.js` (V8.01, hecho el 2 nov en las 172
+fichas): `cuerpo` es la **caja envolvente** en mm —largo, ancho y alto, siempre
+las tres, con `forma` `caja` o `cilindro`—, porque es lo que se mide luego con
+un `Box3`; `paso_mm` es la separación entre patas contiguas y va con `null`
+cuando la pieza no se pincha (`conexion` `cable` o `broche`); `filas_mm` sólo
+en los DIP (la separación entre las dos filas); `esquina_mm` es un número en las
+cajas y `null` en los cilindros; `lado` de `polaridad` es uno de `catodo`,
+`anodo`, `pata-1`, `positivo`, `negativo` o `ninguno`; y `color.cuerpo` va en
+hexadecimal. **`origen` no es decoración**: `hoja` es la hoja del fabricante,
+`anexo-g` las cotas orientativas del Anexo G, `norma` el dibujo del encapsulado
+(JEDEC MS-001) y `estimado` una cota que todavía no tiene papel — y entonces la
+nota es obligatoria. Hoy: 12 `hoja`, 26 `anexo-g`, 119 `norma` y 7 `estimado`
+(164 con cotas; 8 fuentes ideales declaradas sin cuerpo).
 
 **Integrado** (`tests/fixtures/hojas/74xx/74LS00.json`):
 

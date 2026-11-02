@@ -4,5 +4,31 @@
   "fuente": "https://www.espressif.com/sites/default/files/documentation/esp32-wroom-32_datasheet_en.pdf",
   "sinHoja": null,
   "pines": [],
-  "nota": "Dos tiras de 19; la app no lo modela pata a pata."
+  "nota": "Dos tiras de 19; la app no lo modela pata a pata.",
+  "mecanica": {
+    "encapsulado": "ESP32 DevKitC",
+    "origen": "hoja",
+    "cuerpo": {
+      "forma": "caja",
+      "largo_mm": 48,
+      "ancho_mm": 25.4,
+      "alto_mm": 13
+    },
+    "paso_mm": 2.54,
+    "conexion": "pata",
+    "pata": {
+      "diametro_mm": 0.64,
+      "largo_mm": 6
+    },
+    "esquina_mm": 1,
+    "polaridad": {
+      "tipo": "serigrafia",
+      "lado": "pata-1"
+    },
+    "color": {
+      "cuerpo": "#1a1a1a",
+      "antena": "#b8bcc2"
+    },
+    "nota": "Dos filas de 15 patas a 2,54 mm con las filas a 22,86 mm; la antena queda en un extremo."
+  }
 }
