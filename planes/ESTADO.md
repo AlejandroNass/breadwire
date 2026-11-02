@@ -925,13 +925,13 @@ corrige el documento. `tests/estado.test.js` vigila que cada prueba citada en
 
 ## 0. Resumen
 
-### Cifras medidas el 1 nov (en `D:`)
+### Cifras medidas el 2 nov (en `D:`)
 
 | Qué | Cuánto | Cómo se mide |
 | --- | --- | --- |
-| Páginas | **12** | `ls *.html` |
-| Suites | **128** · batería completa **128/128 · 5 753 ok · 0 fallos · 833 s** · `--fast` **122/122 · 2 420 ok · 99 s** (1 nov, después de V5.01–V5.03) | `node tools/test.js [--fast]` |
-| Sondas de navegador | **110 activas**, todas en verde: 102 en la tanda y las 8 restantes una a una (`t-mobile` 16 ok, `t-visual` 18 ok, `t-i18n-scan` 0). Contra `dist/` minificado como en Vercel: **4/4 · 47 ok** | `node tools/run-probes.cjs [--dist dist]` |
+| Páginas | **13** (la 13.ª, `clase.html`, del 2 nov) | `ls *.html` |
+| Suites | **149** · batería completa **149/149 · 5 996 ok · 0 fallos · 336 s** (2 nov) | `node tools/test.js [--fast]` |
+| Sondas de navegador | **111 activas** (la nueva es `t-clase`, 2 nov; el resto se midió el 1 nov): 102 en la tanda y 8 una a una (`t-mobile` 16 ok, `t-visual` 18 ok con `home` en rojo —§4—, `t-i18n-scan` 0). Contra `dist/` minificado como en Vercel: **4/4 · 47 ok** | `node tools/run-probes.cjs [--dist dist]` |
 | Integrados del entorno digital | **119** con símbolo propio y **función probada 119 de 119**, con su tabla en `planes/integrados.md`; **90 con el patillaje `sin verificar`** con motivo | `LAB_CHIPS` · `cover-chips` |
 | Piezas de Arduino con modelo | **7 de 7**: servo SG90, HC-SR04, potenciómetro, LDR, DHT11, LCD 16×2 I²C y tira WS2812 | §1.1 |
 | Placas | **3** (Uno, ESP32, Pico), dibujadas como son | `boards.js`, `board.js` |
@@ -1271,30 +1271,37 @@ Está en **`planes/PLAN.md`**. Ya no hay orden recomendado en dos sitios.
 
 ## 6.5 · Parte de fin de sesión (§0.10)
 
-1. **Qué tarea se estaba haciendo.** V5.24, cerrada: **la fase V5 está
-   terminada por tareas** (23 de 24 hechas; V5.22 queda `sin verificar` con
-   motivo: no hay ngspice en este equipo). Lo siguiente es **la puerta de la
-   fase**: test completo, sondas, `cover-all --strict`, **build y URL real**,
-   ESTADO y CHANGELOG al día y el registro sin rojos.
-2. **En qué estado quedó.** V5.24 `hecho`; **B-2 registrado** (la barra de
-   estado puede quedar sobre la última pieza de la paleta). V5 va por **23 de
-   24**. **V4 cerrada** con su puerta.
-3. **Qué lo demuestra.** `temario-check` (**168 de 168 con estado**),
-   `cover-ui --auditar` (**727 filas, 0 sin respaldo**), `t-ui-vivo`
-   (**74/74**), `tests/export.test.js` (12), `tests/instrumentos.test.js` (7),
-   `tests/bode.test.js` (17), `tests/fasores.test.js` (8),
-   `tests/explain.test.js` (9), `tests/circuitos-libro.test.js` (**60/60**);
-   `tools/t-circuitos.cjs` (**35**); test completo **145/145**, `cover-all
-   --strict` **7/7 · 878 ficheros · 1 060 controles**.
-4. **Qué se aprendió que no estaba escrito.** `node tools/cover-report.cjs`
-   **regenera el registro desde cero**: borra las secciones que rellenan
-   `cover-ui`, `cover-strings`, `cover-templates` y `cover-parts` (se pasó de
-   1 042 filas de controles a 39). Lo que hay que correr es **`cover-all`**, que
-   las vuelve a escribir todas; `cover-report` solo, no. Va al Anexo H.
-5. **La siguiente tarea exacta.** **La puerta de la fase V5**: correr las
-   sondas enteras, el test completo, `cover-all --strict`, el build y abrir la
-   URL publicada de verdad. Sin eso la fase no está cerrada aunque sus tareas
-   sí.
+1. **Qué tarea se estaba haciendo.** **V6.11, cerrada**: el paquete de clase
+   exporta e importa, con `clase.html` y su sonda. Con ella **la fase V6 está
+   terminada por tareas** (las doce de §9 de `PLAN-VERIFICACION.md`). Lo que
+   queda de V6 es **su puerta**, y después V8, V7 y V9.
+2. **En qué estado quedó.** V6.11 `hecho`. Test completo **149/149 · 5 996 ok ·
+   0 fallos · 336 s**; `cover-all --strict` **7/7 y salida 0** (897 ficheros,
+   1 152 controles, 0 visibles sin sonda); `cover-ui --strict` **0 sin sonda**;
+   contraste **0 por debajo de AA en 14 temas**; foco **0 problemas en 13
+   páginas**; `audit-pages` **13/13**; `t-clase` **19**; `t-a11y` **16**;
+   `t-temas` **60**; `t-mobile` **16**. **Sin verificar**: las sondas enteras y
+   la URL publicada — no se corrieron en esta sesión.
+3. **Qué lo demuestra.** `tests/classpack.test.js` **17** (ida y vuelta por el
+   texto y el CSV con `;`, comillas y salto de línea) y `tools/t-clase.cjs`
+   **19**, que hace el viaje por los archivos en Chrome. Las dos se vieron
+   **rojas** con la coma en vez del punto y coma: 15/2 y 18/1.
+4. **Qué se aprendió que no estaba escrito.** Tres trampas nuevas, al Anexo H:
+   `--accent-ink` vale el propio acento en los temas claros (para texto encima
+   del relleno va `--on-accent`); `html input[type=text]:focus` apaga el
+   `outline`, así que una página que herede ese estilo se queda sin anillo de
+   foco; y `tools/_pw.cjs` graba la evidencia con el nombre del script, de modo
+   que un script suelto deja un `planes/cobertura/<nombre>.json` que la puerta
+   I-1 caza. Y una cuarta, de método: **mirar la captura a ojo encontró dos
+   fallos que ninguna suite veía** — el botón amarillo sobre amarillo y el foco
+   perdido —, porque `clase.html` no estaba en `audit-contrast` ni en
+   `audit-focus`.
+5. **La siguiente tarea exacta.** **La puerta de la fase V6**: `node
+   tools/run-probes.cjs` (las 111), `node tools/build-deploy.js --keep`, subir
+   `master` y **abrir la URL publicada de verdad** (las 13 páginas, 200, y
+   `clase.html` sirviendo su `js/clase.js`). Después, **V8.01** (el fixture
+   mecánico de la primera pieza). Lo que sigue faltando y no es de esta fase:
+   las **11 sondas transversales** que aún no conocen `clase.html` (§4).
 
 ---
 

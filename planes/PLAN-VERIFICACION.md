@@ -1138,6 +1138,20 @@ fecha. Un fichero sin firma es una fila en rojo.
 9. **El sitio publicado compila desde el repositorio.** Lo que no esté
    versionado no existe en producción.
 10. **Una prueba que se borra para pasar deja el fallo vivo.** Se prohíbe.
+11. **`tools/_pw.cjs` graba la evidencia con el nombre del script que lo usa.**
+    Un script suelto de captura deja `planes/cobertura/<nombre>.json` y la
+    puerta I-1 lo caza como fichero versionado sin fila. Los scripts a mano se
+    borran al terminar, o se usa una sonda de verdad.
+12. **`--accent-ink` vale el propio acento en los temas claros.** Para texto
+    **encima** de un relleno de acento se usa `--on-accent`, o el rótulo queda
+    amarillo sobre amarillo (pasó en `clase.html`; lo caza `audit-contrast`).
+13. **`html input[type=text]:focus` apaga el `outline`** y deja un halo con
+    transición: una página que pinte sus campos con esa regla se queda sin
+    anillo de foco (`audit-focus` lo dice). Se repone con la misma
+    especificidad en el CSS de la página, que va después.
+14. **`node tools/cover-report.cjs` regenera el registro desde cero** y borra
+    lo que escriben `cover-ui`, `cover-strings`, `cover-templates` y
+    `cover-parts`. Lo que se corre es `cover-all`, que las vuelve a escribir.
 
 ## Anexo I · Lo que NO se hace
 
