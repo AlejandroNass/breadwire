@@ -853,6 +853,29 @@ export function createIde(env) {
   syncBoards();
   loadCode();
 
+  /* `digital.html?ejemplo=blink` (V6.02): la portada enlaza a un sketch ya
+     cargado. Si no hay placa se añade una, y el sketch se carga por el mismo
+     camino que el desplegable —su `change`—, que es el que ya sabe dejar el
+     editor y el registro como están cuando se elige un ejemplo a mano. */
+  (function desdeLaUrl() {
+    let pedido = null;
+    try { pedido = new URLSearchParams(location.search).get('ejemplo'); } catch (_) { return; }
+    if (!pedido || !SKETCHES.some(s => s.id === pedido)) return;
+    if (!comp()) { const c = env.addUno(DEFAULT_SKETCH); if (c) select(c.id); }
+    exSel.value = pedido;
+    exSel.dispatchEvent(new Event('change'));
+    /* La pestaña se pulsa cuando la página ha terminado de arrancar: este
+       módulo se monta a mitad del arranque y, si se pulsa antes, el propio
+       arranque vuelve a poner la vista que tenía guardada. */
+    const abrirIde = () => {
+      const tab = document.querySelector('[data-view="ide"]');
+      if (tab) tab.click();
+    };
+    if (document.readyState === 'complete') setTimeout(abrirIde, 0);
+    else window.addEventListener('load', () => setTimeout(abrirIde, 0), { once: true });
+    try { history.replaceState(null, '', location.pathname); } catch (_) { /* nada que limpiar */ }
+  })();
+
   return {
     /* La placa ha cambiado (se añadió o se quitó un Arduino). */
     sync() { syncBoards(); if (comp() && ta.value !== (comp().code || '')) loadCode(); else paintState(); },

@@ -31,7 +31,7 @@ export function elegir(index, entornos) {
   return [
     ...items(index).filter(it => it && it.file && it.title),
     ...items(entornos).filter(it => it && it.href && it.title &&
-      ORDER[it.env] !== undefined && /^(index|simulador|circuitos)\.html\?/.test(it.href))
+      ORDER[it.env] !== undefined && /^(index|digital|simulador|circuitos)\.html\?/.test(it.href))
   ].filter(it => LEVELS.indexOf(it.level) !== -1)
     .sort((a, b) => ORDER[envOf(a)] - ORDER[envOf(b)]);
 }

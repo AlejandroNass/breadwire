@@ -215,6 +215,22 @@ async function typeCode(page, code) {
   const tras = await page.evaluate(() => document.querySelector('#view-ide .ide-ta').value);
   check('tras recargar, el Uno trae su sketch', /Escribe 1, 0 o \?/.test(tras));
 
+  /* ---------- 8b · la entrada por URL de una plantilla (V6.02) ---------- */
+  /* `digital.html?ejemplo=blink` es lo que enlazan las cuatro plantillas de
+     Arduino de la portada: tiene que dejar la placa puesta, el sketch del
+     ejemplo cargado y la pestaña del IDE abierta, sin pulsar nada. */
+  const url = await (await browser.newContext()).newPage();
+  const errsUrl = [];
+  url.on('pageerror', e => errsUrl.push(e.message));
+  await url.goto(BASE + '/digital.html?ejemplo=blink', { waitUntil: 'networkidle' });
+  await url.waitForTimeout(900);
+  const vistaUrl = await url.evaluate(() => document.getElementById('digBody').getAttribute('data-view'));
+  const codigoUrl = await url.evaluate(() => document.querySelector('#view-ide .ide-ta').value);
+  check('?ejemplo=blink abre la pestaña del IDE', vistaUrl === 'ide', vistaUrl);
+  check('?ejemplo=blink deja el sketch del ejemplo cargado', /LED_BUILTIN|pinMode\(13/.test(codigoUrl));
+  check('?ejemplo=blink no deja errores', errsUrl.length === 0, errsUrl.slice(0, 2).join(' | '));
+  await url.close();
+
   /* ---------- 9 · sin errores ---------- */
   check('sin errores en la consola', errs.length === 0, errs.slice(0, 3).join(' | '));
 

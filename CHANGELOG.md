@@ -15,6 +15,14 @@ roto— está en **`planes/ESTADO.md`**; cómo funciona por dentro, en
   La portada dice **30** sola, que es exactamente para lo que se hizo V6.00.
   Quedan diez para las 40: traductor, dos de Circuitos 2 (trifásica y
   acoplamiento) y Arduino.
+- **V6.02 · cuatro plantillas de Arduino, y `?ejemplo=` en el IDE.** Blink,
+  pulsador, semáforo y contador de 4 bits entran como plantillas que abren
+  `digital.html?ejemplo=<sketch>`: el IDE lee el parámetro, pone una placa si no
+  hay, carga el sketch por el mismo camino que su desplegable y abre su pestaña
+  —cuando la página ha terminado de arrancar, que si no el propio arranque
+  devuelve la vista guardada—. La sonda `t-arduino` sube a **31**: abre la URL,
+  comprueba la pestaña, el sketch y que no queden errores. `cover-templates`
+  **34/34** y la portada dice **34** sola.
 - **V6.01 · las cuatro plantillas declaran su fuente.** `templates.test.js` gana
   la comprobación que §1.5 pide: cada plantilla del índice lleva `source`, con
   `verificado` (y entonces la referencia tiene que existir en

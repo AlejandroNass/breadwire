@@ -289,6 +289,86 @@
         "en": "Nodal analysis with phasors when the sources are out of phase.",
         "ja": "電源の位相がずれているときのフェーザによる節点解析。"
       }
+    },
+    {
+      "env": "digital",
+      "href": "digital.html?ejemplo=blink",
+      "title": {
+        "es": "Parpadeo del LED de la placa",
+        "en": "Blink: the board LED",
+        "ja": "ボードの LED を点滅"
+      },
+      "level": "beginner",
+      "minutes": 10,
+      "note": {
+        "es": "El «hola mundo» del Arduino: D13 enciende y apaga, un segundo cada vez.",
+        "en": "The Arduino hello world: D13 on and off, one second each.",
+        "ja": "Arduino の「Hello world」。D13 を 1 秒ごとに点滅。"
+      },
+      "source": {
+        "estado": "sin verificar",
+        "motivo": "El sketch es propio de breadwire (no copiado de los ejemplos de Arduino); la placa y sus patas están en docs/FUENTES.md, pero el circuito de cada sketch no se cita de un libro y no se inventa una cita."
+      }
+    },
+    {
+      "env": "digital",
+      "href": "digital.html?ejemplo=boton",
+      "title": {
+        "es": "Pulsador que enciende un LED",
+        "en": "Button turns on an LED",
+        "ja": "ボタンで LED を点灯"
+      },
+      "level": "beginner",
+      "minutes": 15,
+      "note": {
+        "es": "Una entrada digital leída con INPUT_PULLUP y una salida que la copia.",
+        "en": "A digital input read with INPUT_PULLUP and an output that copies it.",
+        "ja": "INPUT_PULLUP で読むデジタル入力と、それをそのまま出す出力。"
+      },
+      "source": {
+        "estado": "sin verificar",
+        "motivo": "El sketch es propio de breadwire (no copiado de los ejemplos de Arduino); la placa y sus patas están en docs/FUENTES.md, pero el circuito de cada sketch no se cita de un libro y no se inventa una cita."
+      }
+    },
+    {
+      "env": "digital",
+      "href": "digital.html?ejemplo=semaforo",
+      "title": {
+        "es": "Semáforo de tres luces",
+        "en": "Three-light traffic signal",
+        "ja": "3 灯式信号機"
+      },
+      "level": "beginner",
+      "minutes": 20,
+      "note": {
+        "es": "Tres salidas y una máquina de estados con tiempos: rojo, ámbar, verde.",
+        "en": "Three outputs and a timed state machine: red, amber, green.",
+        "ja": "出力 3 つと時間で進む状態機械。赤・黄・青。"
+      },
+      "source": {
+        "estado": "sin verificar",
+        "motivo": "El sketch es propio de breadwire (no copiado de los ejemplos de Arduino); la placa y sus patas están en docs/FUENTES.md, pero el circuito de cada sketch no se cita de un libro y no se inventa una cita."
+      }
+    },
+    {
+      "env": "digital",
+      "href": "digital.html?ejemplo=contador",
+      "title": {
+        "es": "Contador binario de 4 bits",
+        "en": "4-bit binary counter",
+        "ja": "4 ビット バイナリカウンタ"
+      },
+      "level": "intermediate",
+      "minutes": 30,
+      "note": {
+        "es": "Cuenta de 0 a 15 en cuatro LED, un paso por segundo.",
+        "en": "Counts 0 to 15 on four LEDs, one step per second.",
+        "ja": "4 つの LED で 0 から 15 まで 1 秒ごとに数える。"
+      },
+      "source": {
+        "estado": "sin verificar",
+        "motivo": "El sketch es propio de breadwire (no copiado de los ejemplos de Arduino); la placa y sus patas están en docs/FUENTES.md, pero el circuito de cada sketch no se cita de un libro y no se inventa una cita."
+      }
     }
   ]
 }
