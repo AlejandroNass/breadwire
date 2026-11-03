@@ -169,6 +169,12 @@ const SUITES = [
   { file: 'potencia.test.js' },
   { file: 'bode.test.js' },
   { file: 'circuitos-libro.test.js' },
+  /* V5.14: el paso que le faltaba al banco —el número sale del LIBRO—, con
+     tres ejemplos resueltos leídos de su página (texto y figura) y montados
+     en el motor. Incluye dos avisos que costaron mirar dos veces: el libro
+     redondea (9,54 V es 9,538462) y sus frecuencias de media potencia son
+     49,01 y 51,01 krad/s, no 49 y 51. */
+  { file: 'libro-ejemplos.test.js' },
   { file: 'explain.test.js' },
   { file: 'fasores.test.js' },
   { file: 'instrumentos.test.js' },
