@@ -59,6 +59,25 @@ function environment() {
   }
   function casa(spec, nodo) {
     const s = spec.trim();
+    /* `:scope > .algo`: hijo DIRECTO del nodo desde el que se busca. Es lo
+       que usa `splitBodyLayers` para saber si un grupo ya tiene capa de
+       cuerpo, y sin entenderlo el doble decía siempre «no» y volvía a
+       envolver un grupo ya envuelto. Aquí la profundidad la resuelve
+       `buscarEn`, que sabe a qué nodo pertenece cada descendiente; este
+       `casa` sólo mira la parte de después del `>`. */
+    const hijo = /^:scope\s*>\s*(.+)$/.exec(s);
+    const t = hijo ? hijo[1].trim() : s;
+    if (hijo) {
+      const directo = t.split(/\s+/)[0];
+      return casaSimple(directo, nodo);
+    }
+    return casaSimple(t, nodo);
+  }
+  function casaSimple(s, nodo) {
+    s = s.trim();
+    /* Un descendiente no directo: se queda con el último tramo, que es lo
+       que el doble sabe identificar. */
+    if (/\s/.test(s.replace(/\[[^\]]*\]/g, ''))) s = s.split(/\s+/).pop();
     /* Selector de atributo: `[data-sc]`, `[data-sc="clear"]`. La app usa
        los dos para enganchar los manejadores de las ventanas. */
     const at = /^\[([\w:-]+)(?:=["']?([^"'\]]*)["']?)?\]$/.exec(s);
@@ -151,6 +170,13 @@ function environment() {
   class Element {
     constructor(id) {
       this._innerHTML = '';
+      /* Los hijos reales del árbol. `innerHTML` describe el marcado
+         declarado (lo que lee `querySelector`); `children` es lo que el
+         módulo ha colgado con `appendChild`, que es lo que mueve
+         `splitBodyLayers`. Son dos vistas distintas, como en el navegador
+         antes de que el parser cueza el marcado. */
+      this._hijos = [];
+      this.parentNode = null;
       /* `innerHTML` con setter: al cambiar el marcado se tira la caché de
          búsquedas, que es lo que haría el navegador al sustituir los
          hijos. */
@@ -188,13 +214,54 @@ function environment() {
     querySelector(sel) { return buscarEn(this, sel); }
     querySelectorAll(sel) { return todosEn(this, sel); }
     closest() { return null; }
-    appendChild() {}
+    /* ---------- árbol de nodos ----------
+       El navegador tiene padre e hijos, y hay código de la app que los
+       MUEVE: `splitBodyLayers` (js/protoboard/dom.js) reestructura cada
+       `[data-comp]` en dos capas moviendo nodos de un grupo a otro. Con
+       `appendChild` vacío y sin `children`, `Array.from(g.children)`
+       reventaba con «undefined is not iterable» en cuanto el doble supo
+       resolver un `querySelector` de verdad — el fallo estaba latente
+       desde siempre y sólo salió al arreglar los selectores. */
+    get children() { return this._hijos.slice(); }
+    get childNodes() { return this._hijos.slice(); }
+    get firstChild() { return this._hijos[0] || null; }
+    get lastChild() { return this._hijos[this._hijos.length - 1] || null; }
+    get firstElementChild() { return this._hijos[0] || null; }
+    appendChild(nodo) {
+      if (!nodo) return nodo;
+      /* `appendChild` MUEVE: si ya tenía padre, primero se desengancha. */
+      if (nodo.parentNode && typeof nodo.parentNode.removeChild === 'function') {
+        nodo.parentNode.removeChild(nodo);
+      }
+      this._hijos.push(nodo);
+      nodo.parentNode = this;
+      marcarSucio(this);
+      return nodo;
+    }
+    insertBefore(nodo, ref) {
+      if (!nodo) return nodo;
+      const i = this._hijos.indexOf(ref);
+      if (i < 0) return this.appendChild(nodo);
+      if (nodo.parentNode && typeof nodo.parentNode.removeChild === 'function') {
+        nodo.parentNode.removeChild(nodo);
+      }
+      this._hijos.splice(i, 0, nodo);
+      nodo.parentNode = this;
+      marcarSucio(this);
+      return nodo;
+    }
+    removeChild(nodo) {
+      const i = this._hijos.indexOf(nodo);
+      if (i >= 0) this._hijos.splice(i, 1);
+      if (nodo) nodo.parentNode = null;
+      marcarSucio(this);
+      return nodo;
+    }
     /* El DOM del navegador tiene `append(...nodos)` además de
        `appendChild`; este doble no lo tenía y cualquier módulo que lo
        usara (js/ask.js) reventaba en las suites lentas, no en las rápidas. */
     append(...nodos) { for (const n of nodos) this.appendChild(n); }
-    removeChild() {}
-    remove() {}
+    remove() { if (this.parentNode) this.parentNode.removeChild(this); }
     click() { this.fire('click'); }
     /* Foco y selección: el navegador los tiene y `js/ask.js` los usa al
        abrir un diálogo. Sin ellos, la suite lenta moría al importar un

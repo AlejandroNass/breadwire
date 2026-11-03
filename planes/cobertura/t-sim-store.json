@@ -1,6 +1,6 @@
 {
  "sonda": "t-sim-store",
- "fecha": "2026-11-02",
+ "fecha": "2026-11-03",
  "claves": [
   "simulador.html|data:data-field=value",
   "simulador.html|data:data-type=resistor",

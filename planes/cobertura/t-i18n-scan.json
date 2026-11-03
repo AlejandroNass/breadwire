@@ -1,6 +1,6 @@
 {
  "sonda": "t-i18n-scan",
- "fecha": "2026-11-02",
+ "fecha": "2026-11-03",
  "claves": [
   "digital.html|data:data-lib=const,data-dragKind=lib,data-dragId=const,data-search=constant constante const",
   "digital.html|data:data-lib=pullresistor,data-dragKind=lib,data-dragId=pullresistor,data-search=pull resistor resistencia de pull pullresistor",

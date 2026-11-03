@@ -1,6 +1,6 @@
 {
  "sonda": "t-lcd",
- "fecha": "2026-11-02",
+ "fecha": "2026-11-03",
  "claves": [
   "digital.html|data:data-add=lcd,data-dragKind=part,data-dragId=lcd",
   "digital.html|data:data-ide=upload",

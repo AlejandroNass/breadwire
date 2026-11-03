@@ -542,6 +542,7 @@ Generado el 2026-11-01.
 | `tests/analyze.test.js` | código | pendiente |  |  |
 | `tests/appearance.test.js` | código | pendiente |  |  |
 | `tests/arduino-compat.test.js` | código | pendiente |  |  |
+| `tests/arduino-compilador.test.js` | código | hecho | `arduino-compilador` | V7.01 · 67 comprobaciones; deja `compiler.js` en 1 613/1 704 (94,7 %) con 0 líneas sin explicar |
 | `tests/arduino-debug.test.js` | código | pendiente |  |  |
 | `tests/arduino-placa.test.js` | código | pendiente |  |  |
 | `tests/arduino-runtime.test.js` | código | pendiente |  |  |
@@ -832,6 +833,7 @@ Generado el 2026-11-01.
 | `tests/rows.test.js` | código | pendiente |  |  |
 | `tests/scope-sim.test.js` | código | pendiente |  |  |
 | `tests/scope.test.js` | código | pendiente |  |  |
+| `tests/scope-window.test.js` | código | hecho | `scope-window` | V7.01 · 43 comprobaciones; la ventana del osciloscopio entera sobre el DOM de mentira |
 | `tests/sequential.test.js` | código | pendiente |  |  |
 | `tests/servo.test.js` | código | pendiente |  |  |
 | `tests/share-url.test.js` | código | pendiente |  |  |
@@ -1672,7 +1674,7 @@ no leyendo el HTML: la mitad los crea el JavaScript.
 | home.html | `id:lndSecGo` | Empezar | no | **pendiente** |
 | home.html | `id:btnPlay` | Empezar | sí | t-buttons |
 | home.html | `id:lndTry` | Probar con un ejemplo | sí | t-home |
-| home.html | `id:lndMascot` | 01 11 ×× −− ~~ !! zzZ ♪♫♪ P = V·I 9.00 1 | sí | t-buttons |
+| home.html | `id:lndMascot` | 01 11 ×× −− ~~ !! zzZ ♪♫♪ V = I·R 9.00 1 | sí | t-buttons |
 | home.html | `id:lndTab-traductor` | Traductor | sí | t-buttons |
 | home.html | `id:lndTab-digital` | Digital | sí | t-buttons |
 | home.html | `id:lndTab-simulador` | Simulador | sí | t-buttons |

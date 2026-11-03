@@ -1,6 +1,6 @@
 {
  "sonda": "t-mute-parts",
- "fecha": "2026-11-02",
+ "fecha": "2026-11-03",
  "claves": [
   "digital.html|data:data-add=in,data-name=A",
   "digital.html|data:data-lib=buzzer,data-dragKind=lib,data-dragId=buzzer,data-search=buzzer zumbador buzzer",
