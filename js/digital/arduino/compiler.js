@@ -1841,7 +1841,14 @@ function paramType(p, gen) {
    unsigned int antes que long. Sufijos U y L. */
 function parseNum(e) {
   const raw = e.v;
-  const suf = (/[uUlLfF]+$/.exec(raw) || [''])[0].toLowerCase();
+  /* El sufijo va **pegado a un número decimal**: `0xFF` acaba en dos `F` que
+     son dígitos, no sufijo de `float`, y buscar `[fF]$` a pelo dejaba el
+     cuerpo en `0x` y el número en `NaN` (`byte v = 0xFF` daba 0, en verde).
+     En hexadecimal y binario el sufijo son las letras de detrás de la cifra;
+     en decimal, `u`/`l`/`f` pegadas al final. */
+  const hexBin = /^0[xX][0-9a-fA-F]*|^0[bB][01]*/.exec(raw);
+  const cola = hexBin ? raw.slice(hexBin[0].length) : raw;
+  const suf = (/^[uUlL]+$/.test(cola) ? cola : (/[uUlL]+$/.exec(raw) || [''])[0]).toLowerCase();
   const body = raw.slice(0, raw.length - suf.length);
   if (e.f) return { v: Math.fround(parseFloat(body)), t: T('float'), f: true };
   let v;

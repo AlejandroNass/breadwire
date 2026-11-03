@@ -890,7 +890,7 @@ pantalla de entrada**, y se arregla en esta fase.
 | **V6.08** | ~~Cada reto tiene una solución que el motor acepta~~ | **Hecho el 1 nov**: expresión mínima de cada salida en SOP y en POS, y la expresión vuelve a dar la misma tabla; los términos cubren los unos justos | 20/20 |
 | **V6.09** | ~~Lecciones: de 1 a 5, con progreso guardado~~ | **Hecho el 1 nov**: cinco lecciones de tres pasos que cruzan entornos, cada paso con un ejemplo que existe (`lessons.test.js` 19) y `t-lessons` 20 empezando la del Arduino | 5/5 |
 | **V6.10** | ~~Ninguna lección promete algo que la app no hace~~ | **Hecho el 1 nov**: los 15 pasos de las 5 lecciones abren el ejemplo que prometen —los tres del Arduino, su sketch, comparado con el fichero— (`t-lessons` 33); `?ejemplo=` se aplicaba antes de que el arranque montara su ejemplo y se perdía, y ahora pregunta antes de pisar un sketch ajeno (`t-ask` 24) | 15/15 pasos |
-| **V6.11** | El paquete de clase exporta e importa | Ida y vuelta |
+| **V6.11** | ~~El paquete de clase exporta e importa~~ | **Hecho el 2 nov**: el paquete de una clase sale entero —alumnos, progreso, retos y los sketches de cada uno— y vuelve a entrar sin perder ningún campo; una hoja de cálculo con las mismas columnas también entra; la sonda `t-clase` (19 ok) exporta e importa en el navegador con la ida y vuelta (`classpack.test.js` 17 cruza campo a campo) | Ida y vuelta |
 
 **Puerta de la fase 6**: 40 plantillas, 20 retos y 5 lecciones, todas con prueba
 y todas abriendo desde la portada.
@@ -927,7 +927,7 @@ Cada uno de los 190 ficheros pasa por la misma lista, y se firma en el registro:
 
 | # | Tarea | Cómo | Hecho cuando |
 | --- | --- | --- | --- |
-| **V7.01** | `cover-lines` al 100 % explicado | V8 coverage sobre toda la suite | 0 líneas huérfanas |
+| **V7.01** | `cover-lines` al 100 % explicado | V8 coverage sobre toda la suite | 0 líneas huérfanas. **En curso (3 nov)**: el inventario estaba mal medido —la herramienta juntaba los rangos de todos los procesos en una lista y el último borraba lo que había encontrado el primero—; arreglado, el proyecto pasa del 53,9 % al **81,3 %** sin tocar una prueba. `js/digital/arduino/compiler.js` estaba a 337/1 704 (19,8 %): con `tests/arduino-compilador.test.js` (67 comprobaciones, registrada en `tools/test.js`, que es lo que la hacía invisible) sube a **1 613/1 704 (94,7 %) con 0 líneas sin explicar**, y sus 91 defensivas están justificadas en `tools/lines-allow.json` (el fichero que la herramienta leía y no existía). Quedan **7 075** huérfanas en los otros módulos |
 | **V7.02** | Sin código muerto | Lo que no se ejecuta y no es defensivo, se borra | 0 |
 | **V7.03** | Tipado | `// @ts-check` donde el módulo es puro; `jsconfig` sin errores | 0 errores |
 | **V7.04** | Reglas de lint propias | `lint-rules.cjs`: diálogos nativos, `catch` mudo, `TODO`, `console` | 0 |

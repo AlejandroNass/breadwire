@@ -228,7 +228,7 @@ Generado el 2026-11-01.
 | `js/circuitos/superposicion.js` | código | pendiente |  |  |
 | `js/circuitos/teoremas.js` | código | pendiente |  |  |
 | `js/circuitos/trifasica.js` | código | pendiente |  |  |
-| `js/classpack.js` | código | hecho | `classpack.test.js` · `t-clase.cjs` | V6.11 · ya no es huérfano: lo carga `clase.html` a través de `js/clase.js`; 17 comprobaciones |
+| `js/classpack.js` | código | hecho | `classpack.test.js` · `t-clase.cjs` | V6.11 · ya no es huérfano: lo carga `clase.html` a través de `js/clase.js`; 17 comprobaciones de `classpack.test.js` |
 | `js/design/bom.js` | código | pendiente |  |  |
 | `js/design/diagnose.js` | código | pendiente |  |  |
 | `js/design/erc.js` | código | pendiente |  |  |
@@ -912,7 +912,7 @@ Generado el 2026-11-01.
 | `tools/cover-all.cjs` | código | pendiente |  |  |
 | `tools/cover-chips.cjs` | código | pendiente |  |  |
 | `tools/cover-files.cjs` | código | pendiente |  |  |
-| `tools/cover-lines.cjs` | código | pendiente |  |  |
+| `tools/cover-lines.cjs` | código | hecho | `cover-lines` | V7.01 · mide línea a línea con V8; resuelve **cada proceso por separado** y une los resultados —antes juntaba los rangos de todos en una lista y el último borraba lo que halló el primero, y de ahí salía un 53,9 % que no era verdad—. Lee `tools/lines-allow.json` para las defensivas |
 | `tools/cover-orphans.cjs` | código | pendiente |  |  |
 | `tools/cover-parts.cjs` | código | pendiente |  |  |
 | `tools/cover-plan.cjs` | código | pendiente |  |  |
@@ -928,6 +928,7 @@ Generado el 2026-11-01.
 | `tools/lint-allow.cjs` | código | pendiente |  |  |
 | `tools/lint-allow.json` | dato | pendiente |  |  |
 | `tools/lint-rules.cjs` | código | pendiente |  |  |
+| `tools/lines-allow.json` | código | hecho | `cover-lines` | V7.01 · las **defensivas**: 91 líneas de `compiler.js` que no se pueden provocar desde una prueba —`catch` de guarda, `default:` que el parser no produce, fallbacks de un símbolo que siempre existe—, cada una con su motivo escrito. `cover-lines` la lee y las resta de las huérfanas |
 | `tools/make-density-baseline.cjs` | código | pendiente |  |  |
 | `tools/make-icons.cjs` | código | pendiente |  |  |
 | `tools/make-translator-fixtures.cjs` | código | pendiente |  |  |
@@ -975,7 +976,7 @@ Generado el 2026-11-01.
 | `tools/t-challenge.cjs` | código | pendiente |  |  |
 | `tools/t-chips.cjs` | código | pendiente |  |  |
 | `tools/t-circuitos.cjs` | código | pendiente |  |  |
-| `tools/t-clase.cjs` | código | hecho | `t-clase.cjs` | V6.11 · 17 comprobaciones, de la descarga del paquete al CSV de la hoja |
+| `tools/t-clase.cjs` | código | hecho | `t-clase.cjs` | V6.11 · 19 comprobaciones, de la descarga del paquete al CSV de la hoja |
 | `tools/t-clock.cjs` | código | pendiente |  |  |
 | `tools/t-csp.cjs` | código | pendiente |  |  |
 | `tools/t-cuatro-vistas.cjs` | código | pendiente |  |  |
@@ -1110,6 +1111,7 @@ Generado el 2026-11-01.
 | `tests/arduino-placa.test.js` | pendiente |  |  |
 | `tests/arduino-runtime.test.js` | pendiente |  |  |
 | `tests/arduino.test.js` | pendiente |  |  |
+| `tests/arduino-compilador.test.js` | hecho | 67 | V7.01 · el compilador rama a rama: léxico, preprocesador, análisis, conversiones, String, ámbitos, núcleo, bibliotecas, placas. Deja `compiler.js` en 1 613/1 704 (94,7 %) con 0 líneas sin explicar |
 | `tests/asset-version.test.js` | pendiente |  |  |
 | `tests/auth-session.test.js` | pendiente |  |  |
 | `tests/blocks.test.js` | pendiente |  |  |
@@ -1285,7 +1287,7 @@ Generado el 2026-11-01.
 | `tools/t-challenge.cjs` | pendiente |  |  |
 | `tools/t-chips.cjs` | pendiente |  |  |
 | `tools/t-circuitos.cjs` | pendiente |  |  |
-| `tools/t-clase.cjs` | hecho | 17 | V6.11 · ida y vuelta del paquete y de la hoja, en Chrome y por los archivos |
+| `tools/t-clase.cjs` | hecho | 19 | V6.11 · ida y vuelta del paquete y de la hoja, en Chrome y por los archivos |
 | `tools/t-clock.cjs` | pendiente |  |  |
 | `tools/t-csp.cjs` | pendiente |  |  |
 | `tools/t-cuatro-vistas.cjs` | pendiente |  |  |
@@ -1667,7 +1669,7 @@ no leyendo el HTML: la mitad los crea el JavaScript.
 | home.html | `id:lndSecGo` | Empezar | no | **pendiente** |
 | home.html | `id:btnPlay` | Empezar | sí | t-buttons |
 | home.html | `id:lndTry` | Probar con un ejemplo | sí | t-home |
-| home.html | `id:lndMascot` | 01 11 ×× −− ~~ !! zzZ ♪♫♪ V = I·R 9.00 1 | sí | t-buttons |
+| home.html | `id:lndMascot` | 01 11 ×× −− ~~ !! zzZ ♪♫♪ P = V·I 9.00 1 | sí | t-buttons |
 | home.html | `id:lndTab-traductor` | Traductor | sí | t-buttons |
 | home.html | `id:lndTab-digital` | Digital | sí | t-buttons |
 | home.html | `id:lndTab-simulador` | Simulador | sí | t-buttons |

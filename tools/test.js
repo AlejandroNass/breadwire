@@ -121,6 +121,10 @@ const SUITES = [
   { file: 'menu-tree.test.js' },
   { file: 'bus.test.js' },
   { file: 'arduino.test.js' },
+  /* V7.01: el compilador del sketch rama a rama. Es la suite que más cubre
+     de `js/digital/arduino/compiler.js` (95 % de sus líneas); sin ella
+     registrada, el inventario de líneas la cuenta como huérfana y miente. */
+  { file: 'arduino-compilador.test.js' },
   { file: 'eeprom.test.js' },
   { file: 'ino.test.js' },
   { file: 'arduino-debug.test.js' },

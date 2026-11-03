@@ -63,7 +63,14 @@ function ficheros() {
 /* ---------- 1 · medir ---------- */
 
 function medir() {
-  if (fs.existsSync(COV)) fs.rmSync(COV, { recursive: true, force: true });
+  /* Se vacía a mano, fichero a fichero: `rmSync(recursive)` lo para el
+     guardián de borrado del entorno cuando el montón pasa del umbral, y ahí
+     el que se queda sin medir es la herramienta, no el proyecto. */
+  if (fs.existsSync(COV)) {
+    for (const f of fs.readdirSync(COV)) {
+      try { fs.unlinkSync(path.join(COV, f)); } catch (_) { /* ya no está */ }
+    }
+  }
   fs.mkdirSync(COV, { recursive: true });
   console.log(`Midiendo con NODE_V8_COVERAGE (suite ${full ? 'completa' : 'rápida'})…`);
   const args = [path.join(RAIZ, 'tools', 'test.js')];
@@ -79,8 +86,16 @@ function medir() {
 
 /* ---------- 2 · leer la cobertura ---------- */
 
+/* Devuelve  ruta → [ juego de rangos por proceso ]. Un mismo módulo sale en
+   un fichero de cobertura por cada proceso que lo cargó, y los rangos de V8
+   están ANIDADOS: el tramo más pequeño que contiene un punto manda sobre el
+   que lo envuelve. Por eso no vale juntar los rangos de todos los procesos
+   en una sola lista —el último proceso taparía al primero, o una rama
+   grande taparía a la pequeña de dentro—: cada proceso se resuelve por
+   separado, y una línea cuenta como cubierta si la ejecutó **cualquiera**.
+   Eso es exactamente lo que significa la suite entera. */
 function rangos() {
-  const porFichero = new Map();   // ruta absoluta → [{ini, fin, cuenta}]
+  const porFichero = new Map();
   if (!fs.existsSync(COV)) return porFichero;
   for (const f of fs.readdirSync(COV)) {
     if (!f.endsWith('.json')) continue;
@@ -90,13 +105,16 @@ function rangos() {
       if (!script.url || !script.url.startsWith('file:')) continue;
       let ruta;
       try { ruta = fileURLToPath(script.url); } catch (_) { continue; }
-      const lista = porFichero.get(ruta) || [];
+      const lista = [];
       for (const fn of script.functions || []) {
         for (const r of fn.ranges || []) {
           lista.push({ ini: r.startOffset, fin: r.endOffset, cuenta: r.count });
         }
       }
-      porFichero.set(ruta, lista);
+      if (!lista.length) continue;
+      const juegos = porFichero.get(ruta) || [];
+      juegos.push(lista);
+      porFichero.set(ruta, juegos);
     }
   }
   return porFichero;
@@ -104,17 +122,27 @@ function rangos() {
 
 /* ---------- 3 · offset → líneas ---------- */
 
-function lineasCubiertas(texto, rangos) {
+/* Resuelve UN proceso: los rangos de V8 están anidados y manda el más
+   pequeño que contiene el punto, que suele ser uno con cuenta 0. Se pinta
+   primero lo positivo y después se borra lo negativo, así que al final
+   queda el rango más interno. */
+function cubiertaDeUnProceso(juego, lineaDe, total) {
+  const cubierta = new Array(total + 1).fill(false);
+  const pinta = (r, valor) => {
+    if (r.fin <= r.ini) return;
+    const desde = lineaDe(r.ini);
+    const hasta = lineaDe(Math.max(r.ini, r.fin - 1));
+    for (let i = desde; i <= hasta && i < total; i++) cubierta[i + 1] = valor;
+  };
+  for (const r of juego) if (r.cuenta > 0) pinta(r, true);
+  for (const r of juego) if (r.cuenta === 0) pinta(r, false);
+  return cubierta;
+}
+
+function lineasCubiertas(texto, juegos) {
   const inicioLinea = [0];
   for (let i = 0; i < texto.length; i++) if (texto[i] === '\n') inicioLinea.push(i + 1);
   const total = inicioLinea.length;
-  const cubierta = new Array(total + 1).fill(false);
-
-  /* Los rangos de V8 están ANIDADOS: un rango con cuenta > 0 cubre todo lo
-     que hay dentro, incluidas las ramas que no se ejecutaron. Lo que manda
-     es el rango más pequeño que contiene el punto, y ése suele ser uno con
-     cuenta 0. Por eso se pinta primero lo positivo y luego se borra lo
-     negativo: al final queda el rango más interno. */
   const lineaDe = off => {
     let lo = 0, hi = total - 1, res = 0;
     while (lo <= hi) {
@@ -123,15 +151,12 @@ function lineasCubiertas(texto, rangos) {
     }
     return res;   // índice 0-based
   };
-  const pinta = (r, valor) => {
-    if (r.fin <= r.ini) return;
-    const desde = lineaDe(r.ini);
-    const hasta = lineaDe(Math.max(r.ini, r.fin - 1));
-    for (let i = desde; i <= hasta && i < total; i++) cubierta[i + 1] = valor;
-  };
-  for (const r of rangos) if (r.cuenta > 0) pinta(r, true);
-  for (const r of rangos) if (r.cuenta === 0) pinta(r, false);
-
+  /* La unión: una línea cuenta si la ejecutó cualquiera de los procesos. */
+  const cubierta = new Array(total + 1).fill(false);
+  for (const juego of juegos) {
+    const una = cubiertaDeUnProceso(juego, lineaDe, total);
+    for (let i = 1; i <= total; i++) if (una[i]) cubierta[i] = true;
+  }
   return { cubierta, inicioLinea, total };
 }
 

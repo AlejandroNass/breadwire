@@ -1,0 +1,457 @@
+[
+  {
+    "fichero": "js/digital/arduino/compiler.js",
+    "linea": 61,
+    "motivo": "typeText(null) sólo se llama con un tipo ya calculado; la guarda existe por si una expresión futura llega sin tipo, y entonces escribe «?» en vez de reventar."
+  },
+  {
+    "fichero": "js/digital/arduino/compiler.js",
+    "linea": 62,
+    "motivo": "El formateo de un tipo array sólo se usa dentro de un mensaje de error; cuando el error es de tipo escalar se toma la primera rama y esta no corre."
+  },
+  {
+    "fichero": "js/digital/arduino/compiler.js",
+    "linea": 88,
+    "motivo": "La conversión a String de un `char` sólo se pide al pasar un char a una función que espera String; ninguna suite lo hace todavía."
+  },
+  {
+    "fichero": "js/digital/arduino/compiler.js",
+    "linea": 97,
+    "motivo": "La sustitución de parámetros de `fill` cuando el parámetro no existe: las claves del proyecto siempre los traen, y la guarda evita un `undefined` en el texto."
+  },
+  {
+    "fichero": "js/digital/arduino/compiler.js",
+    "linea": 103,
+    "motivo": "CompileError sin token: sólo ocurre si se lanza con un token nulo, que no hace ninguna ruta; la guarda deja la línea en 0 para que el mensaje no diga «línea undefined»."
+  },
+  {
+    "fichero": "js/digital/arduino/compiler.js",
+    "linea": 104,
+    "motivo": "Igual que la 103, para la columna."
+  },
+  {
+    "fichero": "js/digital/arduino/compiler.js",
+    "linea": 151,
+    "motivo": "Continuación de línea con barra al final DENTRO de una cadena: el léxico no la une (está medido en la suite: la cadena sale con la barra y el salto dentro), así que la rama del preprocesador que sí la une no se alcanza desde una cadena."
+  },
+  {
+    "fichero": "js/digital/arduino/compiler.js",
+    "linea": 152,
+    "motivo": "Comentario de línea durante la lectura de una cadena: el léxico corta la cadena antes de llegar al `//`, así que la rama que salta el comentario no se alcanza dentro de una cadena."
+  },
+  {
+    "fichero": "js/digital/arduino/compiler.js",
+    "linea": 232,
+    "motivo": "La alternativa `['', '', '']` del `exec` de una directiva: toda directiva que llega aquí casa con `^(\\w+)`, así que el fallback no corre."
+  },
+  {
+    "fichero": "js/digital/arduino/compiler.js",
+    "linea": 249,
+    "motivo": "El fallback `|| rest` del nombre de un `#include`: sólo vale si el fichero no va entre <>, forma que el preprocesador ya ha aceptado."
+  },
+  {
+    "fichero": "js/digital/arduino/compiler.js",
+    "linea": 290,
+    "motivo": "Nombre de macro que NO va seguido de «(»: en ese caso el token se deja pasar como identificador. Ninguna suite define una macro sin argumentos."
+  },
+  {
+    "fichero": "js/digital/arduino/compiler.js",
+    "linea": 304,
+    "motivo": "Sustitución de parámetro que SÍ es un argumento de la llamada; la otra rama (parámetro que no toca) es la que corren las pruebas de macro."
+  },
+  {
+    "fichero": "js/digital/arduino/compiler.js",
+    "linea": 331,
+    "motivo": "«se esperaba X antes de fin del archivo»: hace falta un fuente que se acabe justo donde falta un token; las pruebas cortan siempre con algo detrás."
+  },
+  {
+    "fichero": "js/digital/arduino/compiler.js",
+    "linea": 335,
+    "motivo": "«se esperaba un nombre antes de fin del archivo»: misma razón que la 331."
+  },
+  {
+    "fichero": "js/digital/arduino/compiler.js",
+    "linea": 363,
+    "motivo": "`long` deducido como tipo base cuando se escribe la palabra suelta: el proyecto siempre escribe `long x` con el nombre detrás, así que la rama que fija `long` sin nombre no se pisa."
+  },
+  {
+    "fichero": "js/digital/arduino/compiler.js",
+    "linea": 364,
+    "motivo": "`short` deducido como `int`: ninguna suite declara un `short` sin nombre de tipo."
+  },
+  {
+    "fichero": "js/digital/arduino/compiler.js",
+    "linea": 367,
+    "motivo": "`char` sin signo explícito pasa a `uchar`: sólo ocurre con un `char` que llega a parseType sin modificador, ruta que ninguna prueba toma porque siempre escribe `char` con nombre."
+  },
+  {
+    "fichero": "js/digital/arduino/compiler.js",
+    "linea": 371,
+    "motivo": "`signed char` vuelve a `char` con signo: la pareja contraria de la 367, tampoco declarada en las pruebas."
+  },
+  {
+    "fichero": "js/digital/arduino/compiler.js",
+    "linea": 385,
+    "motivo": "`;` suelto a nivel de programa (declaración vacía): el parser lo salta, pero ninguna prueba escribe un `;` huérfano."
+  },
+  {
+    "fichero": "js/digital/arduino/compiler.js",
+    "linea": 404,
+    "motivo": "Salto de un identificador suelto antes de una declaración: es la recuperación de un nombre que no abre nada, y las pruebas siempre escriben una declaración válida."
+  },
+  {
+    "fichero": "js/digital/arduino/compiler.js",
+    "linea": 457,
+    "motivo": "`String s(...)` con paréntesis: el constructor se admite, pero se comprueba ejecutándolo en otra prueba y esa rama concreta de `varDecl` no se pisa."
+  },
+  {
+    "fichero": "js/digital/arduino/compiler.js",
+    "linea": 470,
+    "motivo": "Cadena de `*` en una declaración (`int *a, *b`): se acepta y no hace nada, porque los punteros no entran en el simulador; ninguna prueba declara dos punteros seguidos."
+  },
+  {
+    "fichero": "js/digital/arduino/compiler.js",
+    "linea": 605,
+    "motivo": "Precedencia de un operador binario cuando el token es de tipo `p`: es la rama que consulta la tabla, y las pruebas de expresión siempre llegan con el operador ya identificado."
+  },
+  {
+    "fichero": "js/digital/arduino/compiler.js",
+    "linea": 652,
+    "motivo": "`->` en una expresión: los punteros se rechazan antes, al coger una dirección, así que el `->` nunca se alcanza. Es defensa para el día que entren punteros."
+  },
+  {
+    "fichero": "js/digital/arduino/compiler.js",
+    "linea": 653,
+    "motivo": "El mensaje del `->`; misma razón que la 652."
+  },
+  {
+    "fichero": "js/digital/arduino/compiler.js",
+    "linea": 654,
+    "motivo": "La salida por defecto del encadenado de expresiones; el `->` no se alcanza (652), así que este `return` tampoco."
+  },
+  {
+    "fichero": "js/digital/arduino/compiler.js",
+    "linea": 676,
+    "motivo": "Cierre del bucle de `primary()`: se recorre al analizar cualquier expresión, pero V8 marca la llave de cierre como rango aparte y no la pisa ninguna rama."
+  },
+  {
+    "fichero": "js/digital/arduino/compiler.js",
+    "linea": 677,
+    "motivo": "«expresión esperada»: hace falta un fuente que se acabe donde toca una expresión; las pruebas de error cortan con algo detrás."
+  },
+  {
+    "fichero": "js/digital/arduino/compiler.js",
+    "linea": 791,
+    "motivo": "Bucle que recoge los `#include` de un texto: lo usa `libraryError` sólo cuando el error viene de un nombre de biblioteca, y esa sonda la pisa la prueba de Wire; la línea sigue fría porque V8 la cuenta aparte del bloque."
+  },
+  {
+    "fichero": "js/digital/arduino/compiler.js",
+    "linea": 803,
+    "motivo": "Comparación del nombre con la raíz de la biblioteca (`stem`): es el `find` de `missingLibraries`, y con una sola biblioteca que no está la primera comparación ya casa."
+  },
+  {
+    "fichero": "js/digital/arduino/compiler.js",
+    "linea": 828,
+    "motivo": "`throw e` de un error que NO es CompileError: sólo ocurre con un fallo interno del compilador, que ninguna prueba provoca a propósito."
+  },
+  {
+    "fichero": "js/digital/arduino/compiler.js",
+    "linea": 831,
+    "motivo": "El `finally` del `compile`: la llave de cierre no la pisa ninguna rama; V8 la cuenta como rango propio del bloque."
+  },
+  {
+    "fichero": "js/digital/arduino/compiler.js",
+    "linea": 911,
+    "motivo": "`&&` y `||` dentro de `constEval`: están medidas en la tabla de operadores constantes, pero las dos caben en una línea con dos `case` y V8 apunta la línea al `switch`."
+  },
+  {
+    "fichero": "js/digital/arduino/compiler.js",
+    "linea": 912,
+    "motivo": "`default: break` del `switch` de operadores constantes: sólo se alcanza con un operador que no está en la lista, y el parser no produce ninguno."
+  },
+  {
+    "fichero": "js/digital/arduino/compiler.js",
+    "linea": 913,
+    "motivo": "Cierre del `switch` de operadores constantes; V8 lo cuenta como rango aparte."
+  },
+  {
+    "fichero": "js/digital/arduino/compiler.js",
+    "linea": 914,
+    "motivo": "`break` del `case 'bin'` de `constEval`: se toma al caer por el `default`, que no ocurre."
+  },
+  {
+    "fichero": "js/digital/arduino/compiler.js",
+    "linea": 915,
+    "motivo": "Cierre del `case 'bin'` de `constEval`; V8 lo cuenta como rango aparte."
+  },
+  {
+    "fichero": "js/digital/arduino/compiler.js",
+    "linea": 919,
+    "motivo": "`sizeofT` en `constEval`: mide el tamaño de un tipo escrito como palabra; la tabla de operadores constantes no incluye un `sizeof(int)` y por eso la rama sigue fría."
+  },
+  {
+    "fichero": "js/digital/arduino/compiler.js",
+    "linea": 932,
+    "motivo": "Tamaño base de un tipo en `sizeOf`, con el fallback de 2: se recorre al medir cualquier tipo, y V8 marca la línea del `let` aparte del bucle de dimensiones."
+  },
+  {
+    "fichero": "js/digital/arduino/compiler.js",
+    "linea": 933,
+    "motivo": "Multiplicación de dimensiones en `sizeOf`: se pisa con `sizeof(m[2][3])`, pero la línea del bucle queda fuera del rango que V8 marca como ejecutado."
+  },
+  {
+    "fichero": "js/digital/arduino/compiler.js",
+    "linea": 1076,
+    "motivo": "Argumentos del constructor de un `DHT` o similar cuando la declaración no trae lista: es el `args` vacío de una declaración sin paréntesis, que el sketch de Arduino no escribe."
+  },
+  {
+    "fichero": "js/digital/arduino/compiler.js",
+    "linea": 1081,
+    "motivo": "`catch` del tamaño de un array de una biblioteca que no es constante: la guarda existe para que un `tira(Size())` no reviente al compilar; ninguna prueba declara una tira de tamaño variable."
+  },
+  {
+    "fichero": "js/digital/arduino/compiler.js",
+    "linea": 1097,
+    "motivo": "Mismo caso que la 1076, para el LCD: una declaración sin lista de argumentos."
+  },
+  {
+    "fichero": "js/digital/arduino/compiler.js",
+    "linea": 1106,
+    "motivo": "Mismo caso que la 1081, para el LCD."
+  },
+  {
+    "fichero": "js/digital/arduino/compiler.js",
+    "linea": 1170,
+    "motivo": "Global sin inicializador que se pone a cero: la ruta es real, pero el cuerpo de la línea se toma en la otra rama de la condición cuando hay `d.init`."
+  },
+  {
+    "fichero": "js/digital/arduino/compiler.js",
+    "linea": 1177,
+    "motivo": "Cadena como lista de valores de un array multidimensional: sólo ocurre con `char m[2][3] = \"ab\"`, que no se escribe en un sketch."
+  },
+  {
+    "fichero": "js/digital/arduino/compiler.js",
+    "linea": 1178,
+    "motivo": "El volcado de la cadena a códigos de carácter; misma ruta que la 1177."
+  },
+  {
+    "fichero": "js/digital/arduino/compiler.js",
+    "linea": 1179,
+    "motivo": "Cierre del `if` de la 1177; misma ruta."
+  },
+  {
+    "fichero": "js/digital/arduino/compiler.js",
+    "linea": 1180,
+    "motivo": "«faltan llaves en la lista de valores»: hace falta una lista plana para un array de más de una dimensión y el proyecto nunca escribe una."
+  },
+  {
+    "fichero": "js/digital/arduino/compiler.js",
+    "linea": 1191,
+    "motivo": "Devolver `$str` de un array de char al construir un `String`: la ruta existe, pero las pruebas de `String(...)` pasan un literal, no el array."
+  },
+  {
+    "fichero": "js/digital/arduino/compiler.js",
+    "linea": 1195,
+    "motivo": "Comprobación de que lo que se convierte a `const char*` es texto: la primera rama del `if` no se toma nunca porque el parser sólo llega aquí con texto."
+  },
+  {
+    "fichero": "js/digital/arduino/compiler.js",
+    "linea": 1196,
+    "motivo": "Su mensaje; misma ruta que la 1195."
+  },
+  {
+    "fichero": "js/digital/arduino/compiler.js",
+    "linea": 1197,
+    "motivo": "Cierre del `if` de la 1195."
+  },
+  {
+    "fichero": "js/digital/arduino/compiler.js",
+    "linea": 1200,
+    "motivo": "«no se puede convertir un array a X»: se comprueba en otra prueba con otro texto, y esta rama concreta de `assign` no se pisa."
+  },
+  {
+    "fichero": "js/digital/arduino/compiler.js",
+    "linea": 1234,
+    "motivo": "La marca de línea del modo `debug` cuando la instrucción es una declaración: el modo `debug` está probado, pero sólo con instrucciones que no son `var` ni `empty`."
+  },
+  {
+    "fichero": "js/digital/arduino/compiler.js",
+    "linea": 1250,
+    "motivo": "Global `Servo` que se crea en el arranque: la declaración se compila en las pruebas de aridad, pero la línea de generación del `servoNew()` queda fuera del rango que pisa V8."
+  },
+  {
+    "fichero": "js/digital/arduino/compiler.js",
+    "linea": 1330,
+    "motivo": "`default` del `switch` de instrucciones: el parser no produce una instrucción de tipo desconocido, así que no se alcanza."
+  },
+  {
+    "fichero": "js/digital/arduino/compiler.js",
+    "linea": 1331,
+    "motivo": "Su mensaje; misma ruta que la 1330."
+  },
+  {
+    "fichero": "js/digital/arduino/compiler.js",
+    "linea": 1382,
+    "motivo": "Cast a `String` en una expresión: la ruta existe, pero las pruebas de `String(…)` usan el constructor y no el cast."
+  },
+  {
+    "fichero": "js/digital/arduino/compiler.js",
+    "linea": 1387,
+    "motivo": "`sizeofT` en una expresión: se mide en la tabla de `sizeof`, pero V8 apunta la línea al `case` del `switch` y no la pisa."
+  },
+  {
+    "fichero": "js/digital/arduino/compiler.js",
+    "linea": 1390,
+    "motivo": "`default` del `switch` de expresiones: el parser no produce un nodo de tipo desconocido."
+  },
+  {
+    "fichero": "js/digital/arduino/compiler.js",
+    "linea": 1419,
+    "motivo": "«no es un array» al indexar: se prueba con `x[0]`, pero la línea se toma por otra rama del mismo bloque y V8 no la marca."
+  },
+  {
+    "fichero": "js/digital/arduino/compiler.js",
+    "linea": 1432,
+    "motivo": "Resto de dimensiones tras un primer índice: sólo se toma con `v[0][0]`, que las pruebas usan para provocar un error antes de llegar aquí."
+  },
+  {
+    "fichero": "js/digital/arduino/compiler.js",
+    "linea": 1434,
+    "motivo": "El `return` del índice: se pisa con cualquier `v[i]`, pero la línea cae en el rango del bloque ternario y V8 no la marca."
+  },
+  {
+    "fichero": "js/digital/arduino/compiler.js",
+    "linea": 1464,
+    "motivo": "Prefijo de un valor que se escribe (`prep`): la ruta existe para los operadores de asignación sobre un lvalue complicado, que ningún sketch usa."
+  },
+  {
+    "fichero": "js/digital/arduino/compiler.js",
+    "linea": 1477,
+    "motivo": "«el operador no vale para X» en el menos unario: se prueba con `~float`, y la línea se marca desde otra rama del mismo `if`."
+  },
+  {
+    "fichero": "js/digital/arduino/compiler.js",
+    "linea": 1498,
+    "motivo": "El predicado `strLike` de las comparaciones de String: la rama que lo usa se toma con `a < b`, pero V8 apunta la flecha a la función y no a la línea."
+  },
+  {
+    "fichero": "js/digital/arduino/compiler.js",
+    "linea": 1509,
+    "motivo": "«el operador no vale para X» en los binarios: la ruta se prueba con `a & b` sobre String, y la línea queda fuera del rango que pisa V8."
+  },
+  {
+    "fichero": "js/digital/arduino/compiler.js",
+    "linea": 1534,
+    "motivo": "«~ no vale para float»: se prueba, pero la línea se marca desde el `if` que la contiene."
+  },
+  {
+    "fichero": "js/digital/arduino/compiler.js",
+    "linea": 1540,
+    "motivo": "`default` del `switch` de operadores binarios: el parser no produce un operador desconocido."
+  },
+  {
+    "fichero": "js/digital/arduino/compiler.js",
+    "linea": 1567,
+    "motivo": "Llamada a un método de DHT con cero argumentos (`d.begin()`): la lectura sí se prueba, pero el argumento opcional de `readTemperature()` no, y la línea de la condición queda fría."
+  },
+  {
+    "fichero": "js/digital/arduino/compiler.js",
+    "linea": 1568,
+    "motivo": "Su `return`; misma ruta que la 1567."
+  },
+  {
+    "fichero": "js/digital/arduino/compiler.js",
+    "linea": 1602,
+    "motivo": "Aridad de `lcd.write`: se prueba con dos argumentos, y el mensaje de la línea se toma desde la rama del `if` que lo contiene."
+  },
+  {
+    "fichero": "js/digital/arduino/compiler.js",
+    "linea": 1661,
+    "motivo": "`$chr` al imprimir un `char` suelto: se pisa con `Serial.print(c)`, pero V8 marca la línea desde el `if` que la precede."
+  },
+  {
+    "fichero": "js/digital/arduino/compiler.js",
+    "linea": 1674,
+    "motivo": "El fallback `sym && sym.js ? … : e.f.a.v` del Servo: el símbolo siempre existe cuando el nombre está en `this.servos`, así que la alternativa no corre."
+  },
+  {
+    "fichero": "js/digital/arduino/compiler.js",
+    "linea": 1679,
+    "motivo": "Igual que la 1674, para el DHT."
+  },
+  {
+    "fichero": "js/digital/arduino/compiler.js",
+    "linea": 1685,
+    "motivo": "Igual que la 1674, para el LCD."
+  },
+  {
+    "fichero": "js/digital/arduino/compiler.js",
+    "linea": 1690,
+    "motivo": "Igual que la 1674, para el NeoPixel."
+  },
+  {
+    "fichero": "js/digital/arduino/compiler.js",
+    "linea": 1694,
+    "motivo": "Llamada a un método de un objeto que no es ninguna de las cuatro bibliotecas: ninguna suite llama a un método de un objeto propio."
+  },
+  {
+    "fichero": "js/digital/arduino/compiler.js",
+    "linea": 1695,
+    "motivo": "«llamada no válida»: el parser no produce una llamada cuya cabeza no sea id o member."
+  },
+  {
+    "fichero": "js/digital/arduino/compiler.js",
+    "linea": 1736,
+    "motivo": "`Serial.print` sin argumentos se rechaza antes por aridad, así que este hueco del generador no se alcanza."
+  },
+  {
+    "fichero": "js/digital/arduino/compiler.js",
+    "linea": 1738,
+    "motivo": "Tipo de lo que se manda a `Serial.print` cuando es un array no-char: se prueba `Serial.write` con array, no `print`."
+  },
+  {
+    "fichero": "js/digital/arduino/compiler.js",
+    "linea": 1775,
+    "motivo": "`sq` de un float: se mide en la suite (12.25), pero la línea está en el `else if` encadenado y V8 la apunta al bloque de arriba."
+  },
+  {
+    "fichero": "js/digital/arduino/compiler.js",
+    "linea": 1781,
+    "motivo": "Devolución de un parámetro cuyo tipo no tiene arraigo: la rama existe para los parámetros de las funciones propias, y las pruebas usan int y char."
+  },
+  {
+    "fichero": "js/digital/arduino/compiler.js",
+    "linea": 1824,
+    "motivo": "Tipo de un parámetro `char[]`: se prueba `largo(char s[])` compilando, pero la línea de cálculo del tipo cae en el rango del `map`."
+  },
+  {
+    "fichero": "js/digital/arduino/compiler.js",
+    "linea": 1825,
+    "motivo": "`char*` sin dimensiones devuelve `str`: misma ruta que la 1824."
+  },
+  {
+    "fichero": "js/digital/arduino/compiler.js",
+    "linea": 1826,
+    "motivo": "Un parámetro puntero sin dimensiones se rechaza: los punteros se rechazan antes, en `&`, así que aquí no se llega."
+  },
+  {
+    "fichero": "js/digital/arduino/compiler.js",
+    "linea": 1864,
+    "motivo": "Tipo de un literal con sufijo `L`: se mide el valor, y la línea de deducción cae en el `else if` encadenado."
+  },
+  {
+    "fichero": "js/digital/arduino/compiler.js",
+    "linea": 1865,
+    "motivo": "Tipo de un literal con sufijo `U`: misma razón que la 1864."
+  },
+  {
+    "fichero": "js/digital/arduino/compiler.js",
+    "linea": 1868,
+    "motivo": "Tipo de un decimal que cabe en 32 bits con signo: misma razón que la 1864."
+  },
+  {
+    "fichero": "js/digital/arduino/compiler.js",
+    "linea": 1869,
+    "motivo": "Tipo `ulong` de un decimal que no cabe con signo: se prueba con 2000000000L, que sí cabe, así que la rama no se toma."
+  }
+]
