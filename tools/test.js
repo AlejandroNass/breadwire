@@ -106,6 +106,9 @@ const SUITES = [
      el tablero y pregunta antes de pisar— y los atajos del editor. Es el
      módulo que decide qué entra cuando alguien abre un archivo. */
   { file: 'editor-persistence.test.js', vm: true },
+  /* V7.13: el panel de ajustes de un componente —bandas de la resistencia,
+     color del LED, patillaje del transistor—, que no tenía ninguna prueba. */
+  { file: 'component-settings.test.js', vm: true },
   { file: 'parity.test.js' },
   { file: 'bridge.test.js' },
   { file: 'truth-e2e.test.js' },
