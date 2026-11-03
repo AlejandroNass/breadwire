@@ -352,6 +352,36 @@ const url = f => pathToFileURL(path.join(__dirname, '..', 'js', 'digital', f)).h
     assert.equal(fuera, null, 'una pata inexistente devolvió una posición');
   });
 
+  /* ------------------------------------------------------------
+     La matriz de puntos: escribe en su memoria y la reinicia
+     ------------------------------------------------------------
+     `next` de la matriz recibe las entradas por índice de pata —D, ROW,
+     CLK, R— y guarda cada fila en `pix` como «fila:columna». Se comprueba
+     que escribe los bits de la fila pedida y que la señal de reset la
+     vacía, que es lo único que puede hacer: no tiene salidas. */
+  await test('la matriz de puntos escribe una fila y el reset la vacía', () => {
+    const comp = { lib: 'matrix', cols: 4, rows: 2, bits: 1 };
+    const ins = (d, row, r) => [d, row, 0, r];      // D, ROW, CLK, R
+
+    assert.equal(L.nextLib(comp, ins(0b1010, 1, 0)), true, 'no aceptó la escritura');
+    const st = L.libState(comp);
+    assert.equal(st.pix['1:0'], 0, 'el bit 0 de la fila 1 salió mal');
+    assert.equal(st.pix['1:1'], 1, 'el bit 1 de la fila 1 salió mal');
+    assert.equal(st.pix['1:2'], 0, 'el bit 2 de la fila 1 salió mal');
+    assert.equal(st.pix['1:3'], 1, 'el bit 3 de la fila 1 salió mal');
+    /* La fila 0 no se toca: sólo se escribió la 1. */
+    assert.equal(st.pix['0:0'], undefined, 'escribió también la fila 0');
+
+    /* Y el reset la deja limpia. */
+    L.nextLib(comp, ins(0, 0, 1));
+    assert.equal(Object.keys(L.libState(comp).pix).length, 0, 'el reset no vació la matriz');
+  });
+
+  await test('la matriz no tiene salidas: eval devuelve una lista vacía', () => {
+    const comp = { lib: 'matrix', cols: 4, rows: 2, bits: 1 };
+    assert.deepEqual([...L.evalLib(comp, [])], [], 'una matriz no puede dar salidas');
+  });
+
   console.log('\nResultado: ' + passed + ' ok, ' + failed + ' fallidos');
   process.exit(failed ? 1 : 0);
 })();
