@@ -935,6 +935,7 @@ Generado el 2026-11-01.
 | `tools/cover-chips.cjs` | código | pendiente |  |  |
 | `tools/cover-files.cjs` | código | pendiente |  |  |
 | `tools/cover-lines.cjs` | código | hecho | `cover-lines` | V7.01 · mide línea a línea con V8; resuelve **cada proceso por separado** y une los resultados —antes juntaba los rangos de todos en una lista y el último borraba lo que halló el primero, y de ahí salía un 53,9 % que no era verdad—. Lee `tools/lines-allow.json` para las defensivas |
+| `tools/cover-chrome.cjs` | código | hecho | `cover-chrome` | V7.04 · corre las sondas con BW_COV=1 y traduce URL a ruta del repositorio; los rangos los resuelve `cover-lines`, que ya sabe hacerlo |
 | `tools/cover-orphans.cjs` | código | pendiente |  |  |
 | `tools/cover-parts.cjs` | código | pendiente |  |  |
 | `tools/cover-plan.cjs` | código | pendiente |  |  |
