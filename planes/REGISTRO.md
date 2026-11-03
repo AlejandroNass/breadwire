@@ -602,6 +602,7 @@ Generado el 2026-11-01.
 | `tests/estado.test.js` | código | pendiente |  |  |
 | `tests/explain.test.js` | código | pendiente |  |  |
 | `tests/export.test.js` | código | pendiente |  |  |
+| `tests/export-project.test.js` | código | hecho | `export-project` | V7.01 · 15 comprobaciones; la mitad pura de `export-project.js` (configuración que viaja y lista de materiales), y sacó que `DEFS[c.type]` se indexaba sin comprobar |
 | `tests/fasores.test.js` | código | pendiente |  |  |
 | `tests/fixtures/banco-problemas.json` | dato | pendiente |  |  |
 | `tests/fixtures/density-baseline-v9.json` | dato | pendiente |  |  |
@@ -1167,6 +1168,7 @@ Generado el 2026-11-01.
 | `tests/estado.test.js` | pendiente |  |  |
 | `tests/explain.test.js` | pendiente |  |  |
 | `tests/export.test.js` | pendiente |  |  |
+| `tests/export-project.test.js` | hecho | 15 | V7.01 · el JSON que vuelve a entrar y la lista de materiales agrupada |
 | `tests/fasores.test.js` | pendiente |  |  |
 | `tests/flow3d.test.js` | pendiente |  |  |
 | `tests/guide.test.js` | pendiente |  |  |

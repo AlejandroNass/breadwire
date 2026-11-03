@@ -14,15 +14,25 @@ export function analyze() {
   const union = (a, b) => { const ra = find(a), rb = find(b); if (ra !== rb) parent.set(ra, rb); };
 
   const pins = [], pinAt = new Map();
-  state.comps.forEach(c => DEFS[c.type].pins.forEach(pd => {
-    const w = worldPin(c, pd);
-    const pn = { ref: c.ref + '.' + pd.n, comp: c, name: pd.n, x: w.x, y: w.y, key: K(w) };
-    pins.push(pn); pinAt.set(pn.key, pn); find(pn.key);
-  }));
+  /* `DEFS[c.type]` puede no existir: un esquema guardado con un tipo que
+     se retiró de la app tiene que poder abrirse, analizarse y exportarse.
+     Antes esto reventaba con «Cannot read properties of undefined» y se
+     llevaba por delante el netlist y la exportación entera. La pieza se
+     ignora en el análisis (no tiene patas que unir) pero sigue en
+     `state.comps` para dibujarse y guardarse. */
+  state.comps.forEach(c => {
+    const def = DEFS[c.type];
+    if (!def) return;
+    (def.pins || []).forEach(pd => {
+      const w = worldPin(c, pd);
+      const pn = { ref: c.ref + '.' + pd.n, comp: c, name: pd.n, x: w.x, y: w.y, key: K(w) };
+      pins.push(pn); pinAt.set(pn.key, pn); find(pn.key);
+    });
+  });
 
   state.comps.forEach(c => {
     const def = DEFS[c.type];
-    if (!def.internalPairs) return;
+    if (!def || !def.internalPairs) return;
     def.internalPairs.forEach(([a, b]) => {
       const pa = def.pins.find(p => p.n === a);
       const pb = def.pins.find(p => p.n === b);
@@ -163,10 +173,14 @@ export function buildNetlist() {
        reclamaría como «componente no colocado en la protoboard», porque
        no están en su tabla `COMPONENT_SPECS` y no sabe dónde ponerlos.
        Se quedan en `state.comps` para dibujarse, guardarse y exportarse. */
-    components: state.comps.filter(c => !DEFS[c.type].decorative).map(c => {
+    components: state.comps.filter(c => {
+      const def = DEFS[c.type];
+      return def && !def.decorative;
+    }).map(c => {
+      const def = DEFS[c.type];
       const entry = {
         ref: c.ref, type: c.type,
-        pins: Object.fromEntries(DEFS[c.type].pins.map(p => [p.n, (state.A.pinNet.get(c.ref + '.' + p.n) || {}).id || null]))
+        pins: Object.fromEntries((def.pins || []).map(p => [p.n, (state.A.pinNet.get(c.ref + '.' + p.n) || {}).id || null]))
       };
       if (c.pinout) entry.pinout = [...c.pinout];
       if (c.subtype) entry.subtype = c.subtype;
