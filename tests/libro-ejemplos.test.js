@@ -288,6 +288,51 @@ const cerca = (a, b, tol) => Math.abs(a - b) <= tol * Math.max(1, Math.abs(b));
     assert.ok(cerca(zr, 2.933, 1e-3) && zi > 0, 'la carga óptima debe ser el conjugado');
   });
 
+  /* ------------------------------------------------------------
+     4.3 · superposición, y el teorema comprobado por partes
+     ------------------------------------------------------------
+     Fuente de 6 V con 8 Ω hasta el nodo, 4 Ω del nodo a tierra y una fuente
+     de 3 A en paralelo con el 4 Ω. El libro da **v1 = 2 V** (sólo la de 6 V),
+     **v2 = 8 V** (sólo la de 3 A) y **v = 10 V**.
+
+     No se comprueba sólo el total: se comprueban **las dos partes** —cada
+     fuente sola, con la otra apagada como manda el teorema— y que suman. Eso
+     es lo que hace que la prueba valga: si el motor acertara el total por
+     casualidad, las dos mitades lo delatarían. */
+  await test('ej. 4.3 · superposición: v1 = 2 V, v2 = 8 V, v = 10 V', () => {
+    /* `con` dice qué fuente se deja viva; la otra se apaga (tensión → corto,
+       corriente → abierto). */
+    const mide = con => {
+      const c = M.newCircuit();
+      const g = gnd(c);
+      const r8 = M.addComp(c, 'resistor', 100, 100, { value: 8 });
+      const r4 = M.addComp(c, 'resistor', 200, 200, { value: 4 });
+      link(c, r8, 1, r4, 0);
+      link(c, r4, 1, g, 0);
+      if (con !== 'corriente') {                    // la de tensión, viva
+        const v = M.addComp(c, 'vsource', 0, 0, { value: 6 });
+        link(c, v, 1, g, 0); link(c, v, 0, r8, 0);
+      } else {                                      // la de tensión, en corto
+        link(c, r8, 0, g, 0);
+      }
+      if (con !== 'tension') {                      // la de corriente, viva
+        const is = M.addComp(c, 'isource', 300, 100, { value: 3 });
+        link(c, is, 0, r4, 0); link(c, is, 1, g, 0);
+      }
+      const res = AN.analyze(c, { mode: 'dc' });
+      return Math.abs(res.v[res.nets.compNodes.get(r4.id)[0]].re);
+    };
+
+    const v1 = mide('tension');
+    const v2 = mide('corriente');
+    const v = mide('ambas');
+    assert.ok(cerca(v1, 2, 1e-9), 'v1: ' + v1);
+    assert.ok(cerca(v2, 8, 1e-9), 'v2: ' + v2);
+    assert.ok(cerca(v, 10, 1e-9), 'v: ' + v);
+    /* Y el teorema: el total es la suma de las partes. */
+    assert.ok(cerca(v1 + v2, v, 1e-9), 'las partes no suman el total');
+  });
+
   console.log('\nResultado: ' + passed + ' ok, ' + failed + ' fallidos');
   process.exit(failed ? 1 : 0);
 })();
