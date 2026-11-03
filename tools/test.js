@@ -106,6 +106,11 @@ const SUITES = [
      indexaban `DEFS[c.type]` sin comprobar que exista: un esquema guardado
      con un tipo retirado reventaba la exportación entera. */
   { file: 'export-project.test.js', vm: true },
+  /* V7.15: la exportación de digitales —el SVG que se lleva sus estilos y su
+     fondo, el PNG, el CSV y la descarga—, que no tocaba ninguna prueba. Un
+     SVG sin estilos se abre en blanco y un fondo delante del dibujo tapa el
+     esquema; las dos cosas se ven aquí. */
+  { file: 'export-files.test.js', vm: true },
   /* V7.02: `js/editor/persistence.js` entero —la importación valida, restaura
      el tablero y pregunta antes de pisar— y los atajos del editor. Es el
      módulo que decide qué entra cuando alguien abre un archivo. */

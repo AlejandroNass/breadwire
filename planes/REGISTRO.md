@@ -258,7 +258,7 @@ Generado el 2026-11-01.
 | `js/digital/build.js` | código | pendiente |  |  |
 | `js/digital/chip-symbols.js` | código | pendiente |  |  |
 | `js/digital/circuit.js` | código | pendiente |  |  |
-| `js/digital/export-files.js` | código | pendiente |  |  |
+| `js/digital/export-files.js` | código | hecho | `export-files` | V7.15 · el SVG se lleva sus estilos y su fondo detrás del dibujo, el PNG, el CSV y la descarga |
 | `js/digital/expr.js` | código | pendiente |  |  |
 | `js/digital/gates.js` | código | pendiente |  |  |
 | `js/digital/guide.js` | código | pendiente |  |  |
@@ -613,6 +613,7 @@ Generado el 2026-11-01.
 | `tests/estado.test.js` | código | pendiente |  |  |
 | `tests/explain.test.js` | código | pendiente |  |  |
 | `tests/export.test.js` | código | pendiente |  |  |
+| `tests/export-files.test.js` | código | hecho | `export-files` | V7.15 · el SVG autónomo, el PNG, el CSV y la descarga |
 | `tests/export-project.test.js` | código | hecho | `export-project` | V7.01 · 15 comprobaciones; la mitad pura de `export-project.js` (configuración que viaja y lista de materiales), y sacó que `DEFS[c.type]` se indexaba sin comprobar |
 | `tests/fasores.test.js` | código | pendiente |  |  |
 | `tests/fixtures/banco-problemas.json` | dato | pendiente |  |  |
@@ -1187,6 +1188,7 @@ Generado el 2026-11-01.
 | `tests/estado.test.js` | pendiente |  |  |
 | `tests/explain.test.js` | pendiente |  |  |
 | `tests/export.test.js` | pendiente |  |  |
+| `tests/export-files.test.js` | hecho | 8 | V7.15 · estructura del SVG (estilo delante, fondo detrás), variables de tema, CSV y descarga |
 | `tests/export-project.test.js` | hecho | 15 | V7.01 · el JSON que vuelve a entrar y la lista de materiales agrupada |
 | `tests/fasores.test.js` | pendiente |  |  |
 | `tests/flow3d.test.js` | pendiente |  |  |

@@ -376,6 +376,21 @@ function environment() {
     get childNodes() { return this._hijos.slice(); }
     get firstChild() { return this._hijos[0] || null; }
     get lastChild() { return this._hijos[this._hijos.length - 1] || null; }
+    /* `nextSibling`/`previousSibling` son de la lista de hermanos y la
+       exportación los usa para colocar el fondo justo detrás del `<style>`.
+       Sin ellos, `insertBefore(rect, undefined)` acaba al final del dibujo y
+       el SVG sale con el rectángulo tapando el esquema. */
+    get nextSibling() {
+      if (!this.parentNode) return null;
+      const h = this.parentNode._hijos;
+      return h[h.indexOf(this) + 1] || null;
+    }
+    get previousSibling() {
+      if (!this.parentNode) return null;
+      const h = this.parentNode._hijos;
+      const i = h.indexOf(this);
+      return i > 0 ? h[i - 1] : null;
+    }
     get firstElementChild() { return this._hijos[0] || null; }
     appendChild(nodo) {
       if (!nodo) return nodo;
@@ -500,6 +515,14 @@ function environment() {
        culpado al producto de un fallo que era del doble. */
     getContext() { return this._contexto2d || contexto2d(this); }
     toDataURL() { return 'data:image/jpeg;base64,' + JPEG_MINIMO; }
+    /* `toBlob` existe en todos los navegadores y es lo que usa la exportación
+       a PNG. El doble no lo tenía, así que esa rama no se podía recorrer y
+       el módulo entero figuraba como no ejecutado. Devuelve un Blob de
+       verdad con el tipo pedido: lo único que se comprueba después es que
+       llegue al enlace de descarga. */
+    toBlob(cb, tipo = 'image/png') {
+      later(() => cb(new Blob(['png-de-mentira'], { type: tipo })));
+    }
     getScreenCTM() { return { inverse(){return this;} }; }
     createSVGPoint() { return { x:0,y:0,matrixTransform(){return {x:this.x,y:this.y};} }; }
   }
@@ -582,6 +605,11 @@ function environment() {
         querySelectorAll: () => [],
         createElement: n => crear(n), createElementNS: (_, n) => crear(n),
         body: CUERPO, documentElement: get('html'),
+        /* Una página sin hojas cargadas tiene la lista vacía, no
+           `undefined`: la exportación la recorre con `Array.from` y lo que
+           no puede pasar es que reviente. La prueba que necesita hojas las
+           pone en esta misma lista. */
+        styleSheets: [],
         _listeners: [],
         addEventListener(type, fn) { doc._listeners.push({ type, fn }); },
         removeEventListener(type, fn) {
@@ -622,8 +650,17 @@ function environment() {
     serializeToString(nodo) {
       const attrs = Object.entries((nodo && nodo.attributes) || {})
         .map(([k, v]) => k + '="' + String(v) + '"').join(' ');
-      const interior = (nodo && nodo.innerHTML) || '';
-      return '<' + ((nodo && nodo.tagName) || 'svg').toLowerCase() + (attrs ? ' ' + attrs : '') + '>' + interior + '</' + ((nodo && nodo.tagName) || 'svg').toLowerCase() + '>';
+      const tag = ((nodo && nodo.tagName) || 'svg').toLowerCase();
+      /* Los hijos se serializan de verdad. Antes sólo se copiaba
+         `innerHTML`, que en este doble está vacío para todo lo que se
+         construye con `appendChild`, así que el texto de un `<style>`
+         dentro del SVG no aparecía y la exportación parecía no llevar sus
+         estilos. El navegador recorre el árbol; esto también. */
+      const hijos = (nodo && nodo._hijos) || [];
+      const interior = hijos.length
+        ? hijos.map(h => this.serializeToString(h)).join('')
+        : ((nodo && nodo.textContent) || (nodo && nodo._innerHTML) || '');
+      return '<' + tag + (attrs ? ' ' + attrs : '') + '>' + interior + '</' + tag + '>';
     }
   };
   sandbox.Image = class {
