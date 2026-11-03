@@ -602,6 +602,81 @@ async function run() {
       head.fire('pointermove', { clientX: 800, clientY: 600 });
       assert.equal(sc.box().x, 100);
     });
+
+    await test('el botón CSV entrega las muestras a quien lo pidió', () => {
+      const csv = [];
+      const sc = S.createScope({ onCsv: texto => csv.push(texto) });
+      sc.open();
+      const b = sc.el().querySelector('[data-sc="csv"]');
+      assert.ok(b, 'no hay botón de CSV');
+      sc.el().fire('click', { target: b });
+      assert.equal(csv.length, 1, 'no avisó del CSV');
+      /* Sin canales ni muestras el texto sale vacío: lo que se comprueba
+         aquí es que el botón AVISA a quien lo pidió, no el contenido —eso lo
+         cubren las pruebas de `csvOf` y de las muestras—. */
+      assert.equal(typeof csv[0], 'string', 'no entregó un texto');
+    });
+
+    await test('sin quien recoja el CSV, el botón no revienta', () => {
+      const sc = S.createScope({});
+      sc.open();
+      const b = sc.el().querySelector('[data-sc="csv"]');
+      sc.el().fire('click', { target: b });
+      assert.ok(true, 'no revienta');
+    });
+
+    await test('arrastrar por la cabecera mueve la ventana y la deja suelta al soltar', () => {
+      const sc = S.createScope({});
+      sc.open();
+      sc.setBox(100, 100, 400, 300);
+      const head = sc.el().querySelector('.dg-sc-head');
+      const root = sc.el();
+      head.fire('pointerdown', { button: 0, clientX: 120, clientY: 130, target: head, pointerId: 1 });
+      assert.equal(root.classList.contains('dragging'), true, 'no se marcó como arrastrando');
+      head.fire('pointermove', { clientX: 320, clientY: 230 });
+      assert.ok(sc.box().x > 100, 'la ventana no se movió');
+      head.fire('pointerup', {});
+      assert.equal(root.classList.contains('dragging'), false, 'siguió marcada como arrastrando tras soltar');
+    });
+
+    await test('un arrastre que no empieza en el botón izquierdo no hace nada', () => {
+      const sc = S.createScope({});
+      sc.open();
+      sc.setBox(100, 100, 400, 300);
+      const head = sc.el().querySelector('.dg-sc-head');
+      head.fire('pointerdown', { button: 2, clientX: 120, clientY: 130, target: head, pointerId: 1 });
+      head.fire('pointermove', { clientX: 500, clientY: 500 });
+      assert.equal(sc.box().x, 100, 'se movió con el botón derecho');
+    });
+
+    await test('estirar por la esquina cambia el tamaño, con su mínimo', () => {
+      const sc = S.createScope({});
+      sc.open();
+      sc.setBox(100, 100, 400, 300);
+      const grip = sc.el().querySelector('.dg-sc-grip');
+      assert.ok(grip, 'no hay esquina para estirar');
+      grip.fire('pointerdown', { button: 0, clientX: 500, clientY: 400, pointerId: 1 });
+      grip.fire('pointermove', { clientX: 600, clientY: 500 });
+      assert.ok(sc.box().w > 400, 'no creció al estirar');
+      /* Y no baja del mínimo, por mucho que se encoja. */
+      grip.fire('pointermove', { clientX: -5000, clientY: -5000 });
+      assert.ok(sc.box().w >= 320, 'se quedó por debajo del ancho mínimo: ' + sc.box().w);
+      assert.ok(sc.box().h >= 180, 'se quedó por debajo del alto mínimo: ' + sc.box().h);
+      grip.fire('pointerup', {});
+    });
+
+    await test('plegar y desplegar cambia el botón y no pierde la ventana', () => {
+      const sc = S.createScope({});
+      sc.open();
+      const b = sc.el().querySelector('[data-sc="fold"]');
+      assert.ok(b, 'no hay botón de plegar');
+      sc.el().fire('click', { target: b });
+      assert.equal(sc.el().classList.contains('folded'), true, 'no se plegó');
+      assert.equal(b.getAttribute('aria-expanded'), 'false');
+      sc.el().fire('click', { target: b });
+      assert.equal(sc.el().classList.contains('folded'), false, 'no se desplegó');
+      assert.equal(b.getAttribute('aria-expanded'), 'true');
+    });
   })();
 
   console.log('');
