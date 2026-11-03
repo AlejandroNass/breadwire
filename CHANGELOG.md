@@ -5,6 +5,34 @@ detallado —qué hace cada entorno, qué está probado, qué falta y qué está
 roto— está en **`planes/ESTADO.md`**; cómo funciona por dentro, en
 `docs/PROYECTO.md`; las reglas para tocar el código, en `AGENTS.md`.
 
+## 3 de noviembre de 2026 · V8.13: las piezas del traductor se dibujan donde dice su ficha
+
+- **27 de las 28 piezas miden lo que dice su hoja** (±0,2 mm) y sólo queda una
+  declarada, el transformador. Lo que faltaba no era el tamaño del cuerpo —está
+  en cada ficha— sino **dónde caen las patas dentro de él**: `mecanica.anclaje`,
+  en mm y con signo. El LCD tiene sus 16 patas en un borde de 36 mm de fondo y
+  su cuerpo cae **entero** a un lado, 18 mm hacia dentro.
+- **El Arduino medía un tercio de lo que mide.** `mcu-rendering.js` lo dibujaba
+  con `BW = 210, BH = 140` unidades escritas a mano: **20,52 × 13,68 mm** contra
+  los **68,6 × 53,4** de su ficha. Ahora pide la caja a `CUERPO_PIEZA` y lo de
+  dentro (cabeceras, ICSP, USB, rótulos) se escala con ella.
+- **Y al ponerle su tamaño se destapó lo que una regla fija tapaba.** La franja
+  de la izquierda era de **250 unidades**, justo el ancho del dibujo viejo; con
+  702 el Arduino se salía **232 por la izquierda** y se recortaba media placa.
+  Ninguna de las 150 suites lo decía, porque la sonda mide el cuerpo y no dónde
+  queda. Ahora la franja, el alto y el centro se **miden** (`mcuBox()`), y una
+  sonda nueva —**`t-canvas.cjs`**— exige que todo lo dibujado quepa en el
+  `viewBox`. Antes del arreglo decía «el Arduino empieza en −135,1 y el lienzo
+  en 0».
+- **Las pilas ya no se apilan sobre el Arduino** (con la placa grande lo pisaban
+  al 100 %): pasan a su propia columna a la izquierda. **117 piezas, 0 solapes**
+  otra vez.
+- **El encuadre puede bajar del 25 %.** `MIN_ZOOM` protege el zoom a mano —para
+  que las lupas no dejen la vista inservible—, pero también limitaba «que se vea
+  todo»: en un móvil de 375 px el montaje de 63 columnas pide un **14 %** y
+  salía cortado.
+- **Etiquetas del Arduino dentro del PCB**, que es donde las tiene la pieza.
+
 ## 3 de noviembre de 2026 · V8.14: ninguna pieza del montaje se dibuja encima de otra
 
 - **0 solapes en 117 piezas.** Al crecer los cuerpos a su medida de ficha

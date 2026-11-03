@@ -1285,66 +1285,40 @@ Está en **`planes/PLAN.md`**. Ya no hay orden recomendado en dos sitios.
    inventada, ningún modelo prestado), V8.10 (40 integrados a 123 fps), V8.11
    (los 8 símbolos, uno solo) y V8.12 (los 34 tipos girados). Al medir para
    cerrar la puerta salió **una fila nueva, V8.13**, que es deuda de verdad.
-2. **En qué estado quedó.** `hecho`: **V8.01–V8.12**. **Abierta y medida**:
-   **V8.13** —las **28 piezas** del traductor dibujan un cuerpo que no mide lo
-   que dice su ficha: de **−58,7 mm** (el display) a **+6,3** (los TO-92); la
-   resistencia dibuja 5,08 donde la ficha dice 6,30. La deuda está **declarada
-   pieza a pieza** en `t-model-dims-piezas.cjs`, que falla si la lista deja de
-   ser exacta. **Batería completa: 149/149 · 6 007 ok · 0 fallos · 321 s**
-   (`--fast`: 143/143 · 2 674 ok · 36 s). Sondas nuevas y sus números:
-   `t-model-dims` **119 en 2D y 119 en 3D** sin desviación; `t-model-shots`
-   **119 capturas**; `t-model-shots-piezas` **43** (33 del traductor y 10 del
-   esquemático); `t-editor-rotate` **34/34**; `t-model-dims-piezas` **28 de 28
-   fuera**, todas declaradas; `t-perf-3d` **123,3 fps** con 40 integrados (9,6
-   en reposo). `cover-files` **1 069 ficheros, 1 069 en el registro**;
-   `t-visual` **18 ok**; `dup-report --check` salida **0**.
-   **La puerta, pasada entera**: `test.js` 149/149 · `run-probes` **117/119** y
-   los dos rojos eran de hoy y se arreglaron (ver punto 4); `cover-all
-   --strict` **7/7, salida 0**; `cover-ui --strict` **0 controles sin sonda,
-   salida 0** (con un aviso que ya estaba: 73 filas de `t-ui-vivo` cuya
-   evidencia no respalda lo que el registro dice); `lint-rules` **0**;
-   `build-deploy --keep` con **219 archivos en el grafo, ninguno falta**, y la
-   URL publicada **comprobada de verdad** —`t-versions` contra
-   `breadwire-beta.vercel.app`, 9 ok y sin errores de consola, que es mirar la
-   página y no el código 200—.
-3. **Qué lo demuestra.** `tests/model-2d.test.js` **9**, `tests/model-3d.test.js`
-   **7**, `tests/board-geometry.test.js` **8**, `tests/models-source.test.js`
-   **6**, `tests/symbology.test.js` **32** — cada uno **visto en rojo antes**
-   mutando el código de vuelta (`H = 16`, `alto: 2,71`, `sentido` al revés,
-   `channel: 14`, `rotate(rot * 45)`, la tabla de símbolos sin el LED) y leyendo
-   su mensaje. `tools/t-model-dims.cjs` mide las 119 en el SVG real y en la
-   escena real: cuerpo, paso, punta de pata en su hueco, muesca y punto. El 2D
-   pasó de **16,97 × 9,35 mm** a **19,30 × 6,35**; el 3D, de **2,71 mm** de alto
-   y **17,07** de largo a **3,30 × 19,30**; el canal de la placa, de **2,37 mm**
-   a **7,62**. Y las capturas están: 162 ficheros en `shots/piezas/`, ninguno
-   vacío, cero errores de consola en las 30 cargas.
-4. **Qué se aprendió que no estaba escrito.** Cinco, al Anexo H: **un
-   `getBBox()` de un elemento oculto devuelve ceros y pasa por bueno**;
-   **`requestAnimationFrame` mide el navegador, no lo que la escena pinta** (daba
-   144 fps con la escena congelada); **`node -e` con comillas dobles se come las
-   comillas invertidas**; **una prueba que sólo ejercita la tabla compartida no
-   puede morder al dibujo**; y **un bloqueo escrito en el plan puede no ser
-   cierto**: V8.07 se quedó a medias «porque `protoboard.html` no tiene asa de
-   sonda» y no hacía falta ninguna —las piezas se buscan por `g[data-comp]`—.
-   Antes de escribir que algo está bloqueado, se prueba por el DOM. Y dos más,
-   de las dos sondas que se pusieron rojas al pasar la puerta: **una premisa
-   puede caducar sin que nadie la toque** (`t-mount-2d` daba por visible el
-   cable 0 y, con los cuerpos más grandes, le pasa por encima otro cable: se
-   comprobó contra el árbol de antes de V8.02 y allí estaba verde, así que el
-   rojo era de hoy) y **una espera fija es una carrera** (`t-misiones` dormía
-   350 ms y leía una vez; ahora pregunta cada 50 ms con el tope de 0,9 s que da
-   el producto).
-5. **La siguiente tarea exacta.** **V8.13, empezando por las tres que más se
-   ven**: la resistencia (5,08 → 6,30 de largo), el LED (2,71 → 5,80 de
-   diámetro) y el condensador (3,05 → 5,00). Las tres se dibujan en
-   `js/protoboard/placements.js` con `bodyW`/`bodyH` escritos a mano; el número
-   que hay que poner sale de la ficha (`tests/fixtures/hojas/<pieza>.json`,
-   `mecanica.cuerpo`), dividido por **0,16933 mm** que vale cada unidad de
-   dibujo. Al arreglar cada una **se borra su línea de `DECLARADAS`** en
-   `tools/t-model-dims-piezas.cjs` y la sonda tiene que seguir en verde: eso es
-   lo que impide que la deuda crezca o se olvide. Ojo con las patas: si el
-   cuerpo crece, la pata que entra por el borde largo puede quedarse corta —
-   `leadEdge` ya lo resuelve, pero hay que mirarlo en la captura.
+2. **En qué estado quedó.** `hecho`: **V8.01–V8.12 y V8.14**, y **V8.13**
+   cerrada el 3 nov (commit `f281f6a`): de las 28 piezas del traductor,
+   **27 miden lo que dice su ficha** (±0,2 mm) y queda **una sola
+   declarada**, el transformador. **Batería completa: 150/150 suites ·
+   6 020 comprobaciones · 0 fallos · 291 s**. Sondas: `t-model-dims` **119 en
+   2D y 119 en 3D**; `t-model-dims-piezas` **27 dentro · 1 declarada**;
+   `t-mount-overlap` **117 piezas · 0 solapes**; `t-canvas` **1** (sonda
+   nueva); `t-editor-rotate` **34/34**; `t-perf-3d` **123,3 fps**.
+   `cover-files` **1 071/1 071**; `cover-all --strict` **7/7**; `cover-ui
+   --strict` **0 controles sin sonda**; `lint-rules` **0**.
+3. **Qué lo demuestra.** `tests/piezas-2d.test.js` **14 ok** — el anclaje de
+   cada ficha es el mismo número que dibuja el montaje, el LCD lleva su
+   cuerpo desplazado de sus patas, el motor reserva donde dibuja y el Arduino
+   saca su caja de `CUERPO_PIEZA`. La guarda nueva se **vio en rojo** con un
+   `sed` (`mcuBox().w + 2·AIRE` → `/ 2`): 13 ok, 1 fallido. `tools/t-canvas.cjs`
+   es la sonda que faltaba: con el Arduino en el circuito, todo lo dibujado
+   cabe en el `viewBox` y el Arduino mide **68,6 mm** de ancho; **antes del
+   arreglo decía «el Arduino empieza en −135,1 y el lienzo en 0»**.
+4. **Qué se aprendió que no estaba escrito.** Tres más, al Anexo H:
+   **una regla fija deja de valer cuando lo que encuadra cambia de tamaño y
+   nada la mide** —`LEFT_SPACE = 250` era justo el ancho del Arduino dibujado
+   sucio (210 unidades); con el de su ficha (702) se recortaba media placa y
+   ninguna de las 150 suites lo dijo, porque `t-model-dims-piezas` mide el
+   cuerpo y no dónde queda—; **`node --check` no ve un `} else if` huérfano
+   que rompe la página** (el parser de Node lo aceptó y Chrome daba
+   `missing ) after argument list`); y **un tope de zoom puesto para el mando
+   a mano encuadra fatal**: `MIN_ZOOM = 0,25` impedía que el encuadre de un
+   móvil de 375 px bajara al 14 % que el montaje necesita.
+5. **La siguiente tarea exacta.** **V8.13 ha cerrado su deuda medible; lo que
+   queda abierto de la fase es V7 y V9.** El transformador sigue en
+   `DECLARADAS` (`tools/t-model-dims-piezas.cjs`) hasta que su ficha diga
+   dónde caen las patas dentro de los 25 × 21 mm: **eso es un dato, no
+   código**, y no se supone. Antes de tocar nada, `node tools/test.js`
+   completo (150/150, cifra de partida) y `git status` limpio.
 
 ---
 
@@ -1500,6 +1474,48 @@ Está en **`planes/PLAN.md`**. Ya no hay orden recomendado en dos sitios.
 > con los siete ficheros (las tres suites, el comentario de `BODY_MARGIN`, este
 > parte, `PLAN-VERIFICACION.md` §11.2 y `CHANGELOG.md`). Nada quedó sin
 > commitear.
+
+---
+
+## 6.8 · Parte de fin de sesión (§0.10) — 3 nov (tercera)
+
+1. **Qué tarea se estaba haciendo.** **V8.13**, la deuda que dejó abierta V8.14:
+   las 5 piezas que seguían en `DECLARADAS` por no saber **dónde caen sus patas
+   dentro del cuerpo**. El dato es `mecanica.anclaje`, en mm y con signo.
+2. **En qué estado quedó.** `hecho`, y con menos deuda de la que se esperaba:
+   de las 5, **salen 4** (`display`, `mcu`, `acs712`, `bridge`) y la sonda queda
+   en **27 dentro de ±0,2 mm · 1 declarada** —el `transformer`, cuya nota no dice
+   el anclaje, y un dato que no está no se supone—. Sonda `t-model-dims-piezas`:
+   `resultado: la deuda es exactamente la declarada`. Batería completa **150/150
+   · 6 020 · 0 fallos · 291 s**. Commit **`f281f6a`**, 22 ficheros.
+3. **Qué lo demuestra, y lo que apareció al medir.** (a) El LCD se dibuja con su
+   cuerpo (80 × 36 mm) **desplazado 18 mm** de su hilera de patas, con rama de
+   dibujo propia y CSS nuevo. (b) El **Arduino medía 20,52 × 13,68 mm**: en
+   `mcu-rendering.js` había `BW = 210, BH = 140` escritos a mano contra los
+   68,6 × 53,4 de su ficha. Al ponerle su caja real apareció lo que la regla fija
+   tapaba: **`LEFT_SPACE = 250` era exactamente el ancho del dibujo viejo**, y con
+   702 unidades el Arduino se salía **232 unidades por la izquierda** —se
+   recortaba media placa—. Arreglado midiendo la franja, el alto y el centro con
+   `mcuBox()`; sonda nueva **`t-canvas.cjs`**, que antes del arreglo decía «el
+   Arduino empieza en −135,1 y el lienzo en 0». (c) El Arduino grande dejó **3
+   solapes** (V1 y BT1 sobre el PCB): las pilas pasan a su propia columna a la
+   izquierda, y `t-mount-overlap` vuelve a **117 piezas · 0 solapes**. (d) El
+   encuadre no bajaba del **25 %** de `MIN_ZOOM` y el montaje de 63 columnas pide
+   un **14 %** en un móvil de 375 px: salía cortado. El tope es del zoom a mano,
+   no del encuadre. (e) Las etiquetas de las patas del Arduino caían fuera del
+   PCB; pasan dentro. Visto en Chrome a 1280 y a 375.
+4. **Qué se aprendió que no estaba escrito.** Tres, al Anexo H: **una regla fija
+   deja de valer cuando lo que encuadra cambia de tamaño y nada la mide** —250
+   unidades tapaban el error de 232; ninguna de las 150 suites lo dijo porque la
+   sonda mide el cuerpo, no dónde queda—; **`node --check` no ve un `} else if`
+   huérfano**: aceptó el fichero y Chrome daba `missing ) after argument list`
+   (un `node --check` en verde no es una página que carga); y **un tope puesto
+   para una cosa limita otra**: `MIN_ZOOM` protege el zoom a mano y arruinaba el
+   encuadre.
+5. **La siguiente tarea exacta.** La fase 8 queda **cerrada salvo el
+   transformador**, que espera un dato de su ficha. Lo que falta del plan es
+   **V7** (190 módulos, línea a línea) y **V9** (docs y 1.0). Antes de empezar,
+   `node tools/test.js` completo y `git status` limpio.
 
 
 ---
