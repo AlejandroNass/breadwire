@@ -177,6 +177,39 @@ const cerca = (a, b, tol) => Math.abs(a - b) <= tol * Math.max(1, Math.abs(b));
     assert.ok(cerca(ang(i) - ang(vc), 90, 1e-6), 'desfase I-V: ' + (ang(i) - ang(vc)));
   });
 
+  /* ------------------------------------------------------------
+     12.2 · un sistema Y-Y balanceado
+     ------------------------------------------------------------
+     Fuente de 110 V por fase (secuencia positiva), línea de 5 − j2 Ω y
+     carga en estrella de 10 + j8 Ω. Por fase: Z = 15 + j6 = 16.155∠21.8°,
+     así que **Ia = 6.81∠−21.8° A** y las otras dos van 120° detrás. La
+     impedancia compleja se monta con el componente `impedance`, que lleva
+     resistencia y reactancia por separado. */
+  await test('ej. 12.2 · Y-Y balanceado: Ia = 6,81∠−21,8° A, y las tres van a 120°', () => {
+    const c = M.newCircuit();
+    const f = M.addComp(c, 'trifasica', 0, 0, { value: 110 });
+    const g = gnd(c);
+    const lineas = [];
+    for (let k = 0; k < 3; k++) {
+      const zl = M.addComp(c, 'impedance', 100, 100 + k * 60, { value: 5, reac: -2 });
+      const zc = M.addComp(c, 'impedance', 200, 100 + k * 60, { value: 10, reac: 8 });
+      link(c, f, k, zl, 0); link(c, zl, 1, zc, 0); link(c, zc, 1, g, 0);
+      lineas.push(zl);
+    }
+    link(c, f, 3, g, 0);
+    const res = AN.analyze(c, { mode: 'ac', freq: 50 });
+    const ang = z => (Math.atan2(z.im, z.re) * 180) / Math.PI;
+    const i = lineas.map(z => res.el.get(z.id).i);
+    assert.ok(cerca(mod(i[0]), 6.81, 1e-2), '|Ia|: ' + mod(i[0]));
+    assert.ok(cerca(ang(i[0]), -21.8, 1e-2), 'ángulo de Ia: ' + ang(i[0]));
+    /* Las tres corrientes valen lo mismo y están a 120°. */
+    for (let k = 1; k < 3; k++) {
+      assert.ok(cerca(mod(i[k]), mod(i[0]), 1e-9), 'la fase ' + k + ' no vale lo mismo');
+    }
+    const d1 = ((ang(i[0]) - ang(i[1])) % 360 + 360) % 360;
+    assert.ok(cerca(d1, 120, 1e-6), 'la separación entre Ia e Ib es ' + d1 + '°, no 120');
+  });
+
   console.log('\nResultado: ' + passed + ' ok, ' + failed + ' fallidos');
   process.exit(failed ? 1 : 0);
 })();
