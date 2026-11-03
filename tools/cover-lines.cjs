@@ -18,6 +18,13 @@
    explicar. Un módulo al 88 % con sus 12 líneas justificadas está
    terminado; uno al 99 % con una huérfana, no.
 
+   EL CRITERIO (decidido el 3 nov, no es un accidente): de una línea manda
+   el rango MÁS PEQUEÑO que la contiene, y se toma su cuenta. Consecuencia
+   buscada: una línea que sólo contiene una rama no tomada cuenta como NO
+   ejecutada, aunque la sentencia que la envuelva sí se ejecutara. Es la
+   lectura conservadora —pide que la rama se tome en algún proceso, no que
+   se pase por encima— y por eso el número que sale nunca es optimista.
+
    Uso:
      node tools/cover-lines.cjs             corre la suite rápida y mide
      node tools/cover-lines.cjs --full      la suite completa

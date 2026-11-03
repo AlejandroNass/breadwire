@@ -32,26 +32,32 @@ const SALIDA = path.join(RAIZ, '.cov-chrome', 'rangos.json');
 
 const argv = process.argv.slice(2);
 const filtros = argv.filter(a => !a.startsWith('--'));
+/* `--solo-fusionar` no corre nada: coge lo que ya haya en `crudo` y rehace
+   `rangos.json`. Sirve para medir mientras la tanda sigue viva y para no
+   repetir 90 minutos de sondas por un cambio en la fusión. */
+const soloFusionar = argv.includes('--solo-fusionar');
 
 /* Se vacía fichero a fichero: `rmSync(recursive)` lo para el guardián de
    borrado del entorno cuando el montón pasa del umbral. */
-if (fs.existsSync(CRUDO)) {
+if (!soloFusionar && fs.existsSync(CRUDO)) {
   for (const f of fs.readdirSync(CRUDO)) {
     try { fs.unlinkSync(path.join(CRUDO, f)); } catch (_) { /* ya no está */ }
   }
 }
 fs.mkdirSync(CRUDO, { recursive: true });
 
-console.log('Midiendo con las sondas (BW_COV=1)…');
-const r = spawnSync(process.execPath, [path.join('tools', 'run-probes.cjs'), ...argv], {
-  cwd: RAIZ,
-  env: { ...process.env, BW_COV: '1', BW_COV_DIR: CRUDO },
-  stdio: 'inherit',
-  timeout: 60 * 60 * 1000
-});
-/* Una sonda en rojo no invalida lo que sí corrió: la cobertura de las demás
-   sigue sirviendo. Se avisa y se sigue. */
-if (r.status !== 0) console.error('Alguna sonda no terminó bien; se fusiona lo que hay.');
+if (!soloFusionar) {
+  console.log('Midiendo con las sondas (BW_COV=1)…');
+  const r = spawnSync(process.execPath, [path.join('tools', 'run-probes.cjs'), ...argv], {
+    cwd: RAIZ,
+    env: { ...process.env, BW_COV: '1', BW_COV_DIR: CRUDO },
+    stdio: 'inherit',
+    timeout: 60 * 60 * 1000
+  });
+  /* Una sonda en rojo no invalida lo que sí corrió: la cobertura de las demás
+     sigue sirviendo. Se avisa y se sigue. */
+  if (r.status !== 0) console.error('Alguna sonda no terminó bien; se fusiona lo que hay.');
+}
 
 /* --- de URL a ruta del repositorio ---------------------------------- */
 function rutaLocal(url) {

@@ -27,13 +27,19 @@ contra la cuenta que hicimos nosotros.
 4. La prueba queda con el libro, el ejemplo y la página; **nunca** con prosa del
    libro.
 
-**Hecho hoy:** 5 casos — 2.1, 4.11, 4.16, 9.9 y 14.7 de Sadiku 5ª — más el
-pinout del 74LS151 contra Floyd.
+**Hecho hoy:** 11 casos — 2.1, 4.3, 4.11, 4.16, 7.2, 9.9, 9.10, 11.3, 11.5,
+12.2 y 14.7 de Sadiku 5ª — más el pinout del 74LS151 y la suma del 74LS283
+contra Floyd.
 
-**Lo que falta:** trifásica (cap. 12), desfase en RLC en serie, y en digitales
-tablas de función de integrados además del 74LS151. Después, **muchos más**:
-el objetivo es que cualquier circuito que el usuario dibuje pueda medirse y
-verificarse, y eso se refuerza con ejercicios resueltos, no con opiniones.
+**Y el banco generado** (`banco-generado.test.js`, V5.15): 3 200 circuitos con
+la respuesta calculada de antemano por la fórmula cerrada y semilla fija, más
+las **131 072 sumas** de 8 bits del 74LS283 en cascada. Los libros dicen qué
+es correcto; esto dice cuántas veces se cumple.
+
+**Lo que falta:** desfase en RLC en serie con carga, más tablas de función de
+integrados además del 74LS151 y del 74LS283, y seguir sumando ejercicios
+resueltos. El objetivo es que cualquier circuito que el usuario dibuje pueda
+medirse y verificarse.
 
 **Puerta.** Cada caso nuevo muerde (se comprueba cambiando un valor) y la
 batería sigue en verde.
@@ -45,7 +51,20 @@ justificada en `tools/lines-allow.json`.
 
 **Estado.** `runtime.js` 175→117, `circuit.js` 177→115, `sim/scope.js` 218→40,
 `help.js` 198→17, `account-data.js` 175→36, `persistence.js` 172→16,
-`plotter.js` 107→5. Quedan decenas de ficheros y 66 sin datos de cobertura.
+`plotter.js` 107→5, `digital/export-files.js` 143→0. Quedan decenas de
+ficheros.
+
+**La medida ya es la del plan.** Desde V7.04 se miden **las dos** coberturas
+—las suites de Node y las sondas de Chrome— y se funden, que es lo que pide
+§3.1. Antes sólo se medía Node, y como la interfaz vive en el navegador,
+figuraba entera como código que nadie ejecuta: el porcentaje medía el
+instrumento. Al contar las sondas el universo crece (entran los ficheros que
+estaban «sin datos») y el porcentaje baja; ese número más bajo es el verdadero.
+
+**Criterio de la línea** (decidido, no es un accidente): de una línea manda el
+rango más pequeño que la contiene y se toma su cuenta, así que una línea que
+sólo lleva una rama no tomada cuenta como no ejecutada. Es la lectura
+conservadora: el número nunca es optimista.
 
 **Puerta.** `cover-lines` sin líneas sin explicar y la batería completa en
 verde.
