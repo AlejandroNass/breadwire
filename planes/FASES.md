@@ -96,6 +96,21 @@ que quedó verificado y ya no hace falta. **Antes no**: son el mapa.
 20 < 300 ms; `density.test.js`), **un** cambio, **volver a medir**. Nunca dos
 cambios a la vez, porque entonces no se sabe cuál movió el número.
 
+**Medido hoy, con la máquina en reposo** (`tests/perf.test.js`, 5 ok):
+
+| piezas | placa | tiempo | tope |
+| --- | --- | --- | --- |
+| 5 | 1 × 1 | 87 ms | — |
+| 20 | 1 × 1 | 131 ms | 300 ms |
+| 40 | 1 × 2 | 276 ms | — |
+| 80 | 2 × 2 | 856 ms | 2 000 ms |
+| 100 | 2 × 2 | 1 188 ms | 2 000 ms |
+
+Hay un **40 % de margen** a 100 piezas. Ese es el número contra el que se
+juzga cualquier cambio de fluidez: si un cambio en el 3D no mueve esto ni
+rompe nada, se queda; si lo empeora, se revierte. **Todavía no se ha tocado
+nada** — primero la medida, como manda la regla de arriba.
+
 **Puerta.** Los umbrales se cumplen **con la máquina en reposo**, y ninguna
 prueba se relaja para que pase.
 
