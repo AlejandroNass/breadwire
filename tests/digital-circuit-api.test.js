@@ -417,6 +417,54 @@ const url = f => pathToFileURL(path.join(__dirname, '..', 'js', 'digital', f)).h
     assert.equal(L.nextLib(comp, []), false, 'avanzó más allá del final');
   });
 
+  /* ------------------------------------------------------------
+     La TTY y la terminal: una escupe lo que le llega, la otra reparte
+     ------------------------------------------------------------
+     La TTY guarda el último dato que le entró y lo pone en su salida; sólo
+     avisa cuando el dato CAMBIA, que es lo que hace de verdad un puerto
+     serie. La terminal va al revés: reparte su texto carácter a carácter.
+     Las dos se reinician con su señal R. */
+  await test('la TTY sólo avisa cuando el dato cambia, y el reset la limpia', () => {
+    const comp = { lib: 'tty', bits: 8 };
+    const ins = (d, r) => [d, 0, r];                // D, CLK, R
+
+    assert.deepEqual([...L.evalLib(comp, ins(0, 0))], [0, 1], 'no arranca en 0');
+    assert.equal(L.nextLib(comp, ins(65, 0)), true, 'no aceptó el primer dato');
+    assert.deepEqual([...L.evalLib(comp, ins(65, 0))], [65, 1], 'no guardó la A');
+    /* El mismo dato otra vez no es un cambio: no avisa. */
+    assert.equal(L.nextLib(comp, ins(65, 0)), false, 'avisó de un dato repetido');
+    assert.equal(L.nextLib(comp, ins(0, 0)), true, 'no aceptó volver a 0');
+    assert.deepEqual([...L.evalLib(comp, ins(0, 0))], [0, 1], 'no guardó el 0');
+
+    assert.equal(L.nextLib(comp, ins(0, 1)), true, 'el reset no hizo nada');
+    assert.deepEqual([...L.evalLib(comp, ins(0, 1))], [0, 1], 'el reset no la dejó limpia');
+  });
+
+  await test('la terminal reparte su texto y se acaba con la señal apagada', () => {
+    const comp = { lib: 'terminal', bits: 8, text: 'AB' };
+    const ins = r => [0, 0, r];                     // D, CLK, R
+
+    assert.deepEqual([...L.evalLib(comp, ins(0))], [65, 1], 'no empieza por la A');
+    assert.equal(L.nextLib(comp, ins(0)), true, 'no avanzó');
+    assert.deepEqual([...L.evalLib(comp, ins(0))], [66, 1], 'el segundo no es la B');
+    assert.equal(L.nextLib(comp, ins(0)), true, 'no avanzó al final');
+    assert.deepEqual([...L.evalLib(comp, ins(0))], [0, 0], 'no se apagó al acabarse');
+    assert.equal(L.nextLib(comp, ins(0)), false, 'avanzó más allá del final');
+    assert.equal(L.nextLib(comp, ins(1)), true, 'el reset no hizo nada');
+    assert.deepEqual([...L.evalLib(comp, ins(0))], [65, 1], 'el reset no volvió al principio');
+  });
+
+  await test('el puerto de E/S deja pasar el dato en los dos sentidos', () => {
+    /* Las dos ramas del ternario de `pins` son iguales —mismo D, misma Q—,
+       así que el sentido sólo cambia la etiqueta. Se prueban las dos para
+       dejar constancia de que el comportamiento es el mismo. */
+    for (const dir of ['entrada', 'salida']) {
+      const comp = { lib: 'portio', bits: 8, dir };
+      assert.deepEqual([...L.evalLib(comp, [42])], [42], dir + ': no dejó pasar el dato');
+      assert.deepEqual([...L.evalLib(comp, [])], [0], dir + ': sin dato debe dar 0');
+    }
+  });
+
   console.log('\nResultado: ' + passed + ' ok, ' + failed + ' fallidos');
   process.exit(failed ? 1 : 0);
 })();
