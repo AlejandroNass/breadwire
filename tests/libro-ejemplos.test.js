@@ -38,6 +38,7 @@ const cerca = (a, b, tol) => Math.abs(a - b) <= tol * Math.max(1, Math.abs(b));
 (async () => {
   const M = await import(pathToFileURL(path.join(__dirname, '..', 'js', 'sim', 'model.js')).href);
   const AN = await import(pathToFileURL(path.join(__dirname, '..', 'js', 'circuitos', 'analysis.js')).href);
+  const TR = await import(pathToFileURL(path.join(__dirname, '..', 'js', 'sim', 'transient.js')).href);
 
   const link = (c, a, ap, b, bp) => M.addWire(c, { comp: a.id, pin: ap }, { comp: b.id, pin: bp });
   const gnd = c => M.addComp(c, 'ground', 0, 500);
@@ -331,6 +332,46 @@ const cerca = (a, b, tol) => Math.abs(a - b) <= tol * Math.max(1, Math.abs(b));
     assert.ok(cerca(v, 10, 1e-9), 'v: ' + v);
     /* Y el teorema: el total es la suma de las partes. */
     assert.ok(cerca(v1 + v2, v, 1e-9), 'las partes no suman el total');
+  });
+
+  /* ------------------------------------------------------------
+     7.2 · el transitorio de primer orden, y una LIMITACIÓN del motor
+     ------------------------------------------------------------
+     El libro carga un condensador de 20 mF a 15 V, abre el interruptor y
+     descarga por 10 Ω, dando **v(t) = 15 e^(−t/0,2) V** y **2,25 J** de
+     energía inicial.
+
+     Lo que el motor NO puede hacer, y hay que decirlo: **no acepta
+     condiciones iniciales**, siempre arranca en reposo, así que la descarga
+     desde 15 V no se puede reproducir tal cual. Lo que sí se comprueba es la
+     misma física con la **τ y la tensión final del libro**: cargando el mismo
+     condensador por la misma resistencia, la curva tiene que dar 63,2 % de
+     15 V en una τ y quedarse en 15 V a las cinco. Si el motor se equivocara
+     en la constante de tiempo, aquí se vería. */
+  await test('ej. 7.2 · RC de primer orden: τ = 0,2 s, 63,2 % en una τ y 15 V a las cinco', () => {
+    const c = M.newCircuit();
+    const g = gnd(c);
+    const v = M.addComp(c, 'vsource', 0, 0, { value: 15 });
+    const r = M.addComp(c, 'resistor', 100, 100, { value: 10 });      // Req del libro
+    const cap = M.addComp(c, 'capacitor', 200, 200, { value: 20e-3 }); // C del libro
+    link(c, v, 1, g, 0); link(c, v, 0, r, 0); link(c, r, 1, cap, 0); link(c, cap, 1, g, 0);
+
+    const res = TR.transient(c, { tEnd: 1.2, points: 4000 });
+    assert.ok(res.ok, 'el transitorio falló: ' + res.error);
+    const y = res.v[res.nets.compNodes.get(cap.id)[0]];
+    const en = t => { let k = 0; while (k < res.t.length && res.t[k] < t) k++; return y[Math.min(k, y.length - 1)]; };
+
+    const tau = 10 * 20e-3;                       // 0,2 s, del libro
+    assert.ok(cerca(tau, 0.2, 1e-12), 'la τ del libro no es 0,2 s');
+    /* En una τ, el 63,2 % de la tensión final. La rejilla de tiempo no cae
+       justo en t = τ, de ahí el 1 % de margen. */
+    assert.ok(cerca(en(tau) / 15, 1 - Math.exp(-1), 1e-2), 'en una τ: ' + en(tau) / 15);
+    /* A las cinco τ está al 99,3 % —que es `1 − e^−5`, no el 100 %—: se
+       compara con la analítica, no con 1, porque exigir 1 sería exigirle a
+       la exponencial que ya hubiera llegado. */
+    assert.ok(cerca(en(5 * tau) / 15, 1 - Math.exp(-5), 1e-2), 'a las cinco τ: ' + en(5 * tau) / 15);
+    /* Y la energía del libro sale de su propia tensión inicial. */
+    assert.ok(cerca(0.5 * 20e-3 * 15 * 15, 2.25, 1e-12), 'la energía del libro no es 2,25 J');
   });
 
   console.log('\nResultado: ' + passed + ' ok, ' + failed + ' fallidos');
