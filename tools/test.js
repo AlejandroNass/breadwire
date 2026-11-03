@@ -144,6 +144,10 @@ const SUITES = [
   { file: 'thumb.test.js' },
   { file: 'import-local.test.js', vm: true },
   { file: 'account-data.test.js', vm: true },
+  /* V7.06: la mitad de «Mis datos» que toca pantalla y nube —traer y subir
+     preferencias, exportar página a página y borrar la cuenta pidiendo el
+     correo—. La de arriba cubre las preferencias puras y el paquete. */
+  { file: 'account-data-ui.test.js', vm: true },
   { file: 'menu-tree.test.js' },
   { file: 'bus.test.js' },
   { file: 'arduino.test.js' },
