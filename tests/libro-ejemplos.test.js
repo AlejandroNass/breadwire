@@ -210,6 +210,42 @@ const cerca = (a, b, tol) => Math.abs(a - b) <= tol * Math.max(1, Math.abs(b));
     assert.ok(cerca(d1, 120, 1e-6), 'la separación entre Ia e Ib es ' + d1 + '°, no 120');
   });
 
+  /* ------------------------------------------------------------
+     11.3 · potencia promedio, y un aviso de CONVENIO
+     ------------------------------------------------------------
+     Fuente de 5∠30° V sobre Z = 4 − j2 Ω. El libro da **I = 1.118∠56.57° A**
+     y **P = 2.5 W**.
+
+     El aviso: Sadiku trabaja con **amplitud de pico** y por eso lleva el ½
+     delante (½·Vm·Im·cos φ). El motor trata el valor de la fuente como
+     **eficaz**, así que da **5 W** para el mismo circuito —el doble—. No es
+     un fallo de ninguno de los dos: es el mismo número medido con otro
+     convenio. Aquí se comprueban las dos cosas: que la corriente coincide
+     (es un cociente, no depende del convenio) y que la potencia del motor es
+     exactamente el doble de la del libro, que es lo que tiene que pasar si
+     el convenio es el que decimos. */
+  await test('ej. 11.3 · 5∠30° V sobre 4 − j2 Ω: I = 1,118∠56,57° A y P = 2,5 W (pico) = 5 W (eficaz)', () => {
+    const c = M.newCircuit();
+    const v = M.addComp(c, 'vac', 0, 0, { value: 5, phase: 30 });
+    const z = M.addComp(c, 'impedance', 0, 100, { value: 4, reac: -2 });
+    const g = gnd(c);
+    link(c, v, 0, z, 0); link(c, z, 1, g, 0); link(c, v, 1, g, 0);
+    const res = AN.analyze(c, { mode: 'ac', freq: 50 });
+    const e = res.el.get(z.id);
+    const ang = x => (Math.atan2(x.im, x.re) * 180) / Math.PI;
+
+    assert.ok(cerca(mod(e.i), 1.118, 1e-3), '|I|: ' + mod(e.i));
+    assert.ok(cerca(ang(e.i), 56.57, 1e-2), 'ángulo de I: ' + ang(e.i));
+
+    /* Potencia: el motor da la eficaz; el libro, la de pico. */
+    const pMotor = Math.abs(e.s.re);
+    assert.ok(cerca(pMotor, 5, 1e-6), 'P del motor: ' + pMotor);
+    assert.ok(cerca(pMotor / 2, 2.5, 1e-6),
+      'la mitad de la potencia del motor debería ser la del libro (2.5 W) y es ' + (pMotor / 2));
+    /* Y la reactancia es capacitiva: la potencia reactiva sale negativa. */
+    assert.ok(e.s.im < 0, 'la reactiva debería ser negativa (capacitiva) y es ' + e.s.im);
+  });
+
   console.log('\nResultado: ' + passed + ' ok, ' + failed + ' fallidos');
   process.exit(failed ? 1 : 0);
 })();
