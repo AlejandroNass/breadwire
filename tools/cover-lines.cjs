@@ -136,14 +136,25 @@ function rangos() {
    queda el rango más interno. */
 function cubiertaDeUnProceso(juego, lineaDe, total) {
   const cubierta = new Array(total + 1).fill(false);
-  const pinta = (r, valor) => {
-    if (r.fin <= r.ini) return;
+  const tamano = new Array(total + 1).fill(null);
+  /* Para cada línea manda el rango MÁS PEQUEÑO que la contiene, y se toma
+     SU cuenta. Antes se pintaba primero lo positivo y después lo negativo,
+     y eso borraba líneas que sí se habían ejecutado: una rama no tomada
+     dentro de una sentencia ejecutada (cuenta 0, más pequeña) tapaba a la
+     sentencia (cuenta > 0, más grande). Medido: el informe pasa de 87,4 % a
+     88,0 % y las líneas sin explicar bajan de 4 858 a 4 644. */
+  for (const r of juego) {
+    if (r.fin <= r.ini) continue;
     const desde = lineaDe(r.ini);
     const hasta = lineaDe(Math.max(r.ini, r.fin - 1));
-    for (let i = desde; i <= hasta && i < total; i++) cubierta[i + 1] = valor;
-  };
-  for (const r of juego) if (r.cuenta > 0) pinta(r, true);
-  for (const r of juego) if (r.cuenta === 0) pinta(r, false);
+    const tam = r.fin - r.ini;
+    for (let i = desde; i <= hasta && i < total; i++) {
+      if (tamano[i + 1] === null || tam < tamano[i + 1]) {
+        tamano[i + 1] = tam;
+        cubierta[i + 1] = r.cuenta > 0;
+      }
+    }
+  }
   return cubierta;
 }
 
