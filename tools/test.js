@@ -61,6 +61,10 @@ const SUITES = [
      tone, shiftOut, interrupciones—, con las reglas del núcleo que un
      Serial.println no enseña. */
   { file: 'arduino-api.test.js' },
+  /* V7.08: el puerto serie del micro —los formatos de `Print.cpp`, que tienen
+     reglas que un sketch normal no enseña: HEX de negativos en complemento a
+     dos, decimales por defecto, nan/inf, char y arrays— y la lectura. */
+  { file: 'arduino-serial.test.js' },
   /* V3.03: flanco, estado, reset y preset de los secuenciales. */
   { file: 'sequential.test.js' },
   /* V3.07: un cable une dos patas y nada más; union-find en 100 circuitos. */
