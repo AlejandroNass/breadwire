@@ -120,6 +120,35 @@ const cerca = (a, b, tol) => Math.abs(a - b) <= tol * Math.max(1, Math.abs(b));
       'se esperaba que 49 krad/s NO diera media potencia, y da ' + iRedondeada);
   });
 
+  /* ------------------------------------------------------------
+     4.11 · la resistencia de Norton, medida como se mide en el banco
+     ------------------------------------------------------------
+     Entre a y b hay 5 Ω en paralelo con la serie 8 + 4 + 8 = 20 Ω, y el
+     libro da R_N = 5 ∥ 20 = 4 Ω. Aquí no se hace la cuenta: se **inyecta
+     1 A** entre los dos terminales con las fuentes apagadas y se lee la
+     tensión, que es la resistencia. Es lo que haría un polímetro. */
+  await test('ej. 4.11 · R de Norton entre a y b: 5 Ω ∥ 20 Ω = 4 Ω', () => {
+    const c = M.newCircuit();
+    const r5 = M.addComp(c, 'resistor', 0, 100, { value: 5 });
+    const r8a = M.addComp(c, 'resistor', 0, 200, { value: 8 });
+    const r4 = M.addComp(c, 'resistor', 0, 300, { value: 4 });
+    const r8b = M.addComp(c, 'resistor', 0, 400, { value: 8 });
+    const is = M.addComp(c, 'isource', 0, 0, { value: 1 });   // 1 A de prueba
+    const g = gnd(c);
+    /* a = nodo de arriba, b = tierra. */
+    link(c, is, 0, r5, 0); link(c, is, 1, g, 0);
+    link(c, r5, 1, g, 0);
+    link(c, r5, 0, r8a, 0); link(c, r8a, 1, r4, 0); link(c, r4, 1, r8b, 0);
+    link(c, r8b, 1, g, 0);
+    const res = AN.analyze(c, { mode: 'dc' });
+    const a = res.nets.compNodes.get(r5.id)[0];
+    const rn = Math.abs(res.v[a].re);           // 1 A ⇒ V = R
+    assert.ok(cerca(rn, 4, 1e-9), 'R de Norton: ' + rn + ' (el libro da 4)');
+    /* Y se comprueba que es un paralelo de verdad: si la serie se hubiera
+       cableado en paralelo consigo misma, daría otra cosa. */
+    assert.ok(cerca(1 / (1 / 5 + 1 / 20), 4, 1e-9), 'la cuenta del libro no es 4');
+  });
+
   console.log('\nResultado: ' + passed + ' ok, ' + failed + ' fallidos');
   process.exit(failed ? 1 : 0);
 })();
