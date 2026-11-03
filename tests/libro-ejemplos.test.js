@@ -149,6 +149,34 @@ const cerca = (a, b, tol) => Math.abs(a - b) <= tol * Math.max(1, Math.abs(b));
     assert.ok(cerca(1 / (1 / 5 + 1 / 20), 4, 1e-9), 'la cuenta del libro no es 4');
   });
 
+  /* ------------------------------------------------------------
+     9.9 · un RC en alterna, con su desfase
+     ------------------------------------------------------------
+     vs = 10 cos 4t, R = 5 Ω en serie con C = 0,1 F, y `v` es la tensión del
+     condensador. El libro da **i = 1.789∠26.57° A** y **v = 4.47∠−63.43° V**,
+     y dice que la corriente se adelanta 90°. Aquí se comprueban los cuatro
+     números y el desfase, que es lo que un fasor tiene que clavar. */
+  await test('ej. 9.9 · RC en alterna: I = 1,789∠26,57° A, V = 4,472∠−63,43° V, 90° de desfase', () => {
+    const c = M.newCircuit();
+    const v = M.addComp(c, 'vac', 0, 0, { value: 10, phase: 0 });
+    const r = M.addComp(c, 'resistor', 0, 100, { value: 5 });
+    const cap = M.addComp(c, 'capacitor', 0, 200, { value: 0.1 });
+    const g = gnd(c);
+    link(c, v, 0, r, 0); link(c, r, 1, cap, 0); link(c, cap, 1, g, 0); link(c, v, 1, g, 0);
+    const ang = z => (Math.atan2(z.im, z.re) * 180) / Math.PI;
+    const res = AN.analyze(c, { mode: 'ac', freq: 4 / (2 * Math.PI) });
+
+    const i = res.el.get(r.id).i;
+    const vc = res.el.get(cap.id).v;
+    assert.ok(cerca(mod(i), 1.789, 1e-3), '|I|: ' + mod(i));
+    assert.ok(cerca(ang(i), 26.57, 1e-3), 'ángulo de I: ' + ang(i));
+    assert.ok(cerca(mod(vc), 4.47, 1e-3), '|V|: ' + mod(vc));
+    assert.ok(cerca(ang(vc), -63.43, 1e-3), 'ángulo de V: ' + ang(vc));
+    /* Lo que el libro subraya: en un condensador la corriente va 90° por
+       delante de la tensión. */
+    assert.ok(cerca(ang(i) - ang(vc), 90, 1e-6), 'desfase I-V: ' + (ang(i) - ang(vc)));
+  });
+
   console.log('\nResultado: ' + passed + ' ok, ' + failed + ' fallidos');
   process.exit(failed ? 1 : 0);
 })();
