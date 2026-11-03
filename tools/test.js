@@ -83,6 +83,10 @@ const SUITES = [
      indexaban `DEFS[c.type]` sin comprobar que exista: un esquema guardado
      con un tipo retirado reventaba la exportación entera. */
   { file: 'export-project.test.js', vm: true },
+  /* V7.02: `js/editor/persistence.js` entero —la importación valida, restaura
+     el tablero y pregunta antes de pisar— y los atajos del editor. Es el
+     módulo que decide qué entra cuando alguien abre un archivo. */
+  { file: 'editor-persistence.test.js', vm: true },
   { file: 'parity.test.js' },
   { file: 'bridge.test.js' },
   { file: 'truth-e2e.test.js' },
