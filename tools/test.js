@@ -175,6 +175,10 @@ const SUITES = [
      redondea (9,54 V es 9,538462) y sus frecuencias de media potencia son
      49,01 y 51,01 krad/s, no 49 y 51. */
   { file: 'libro-ejemplos.test.js' },
+  /* V5.14: la numeración de patas del 74LS151 contra la figura 6.50(a) de
+     Floyd. El catálogo ya se comprueba a sí mismo, pero un pinout cambiado
+     no rompe ninguna prueba de lógica y sí rompe un montaje real. */
+  { file: 'libro-digital.test.js' },
   { file: 'explain.test.js' },
   { file: 'fasores.test.js' },
   { file: 'instrumentos.test.js' },
