@@ -57,6 +57,10 @@ const SUITES = [
   { file: 'arduino-compat.test.js' },
   /* V3.09: el tiempo del micro en veinte sketches, e interrupciones. */
   { file: 'arduino-runtime.test.js' },
+  /* V7.08: la API del micro llamada directamente —analogWrite/analogRead,
+     tone, shiftOut, interrupciones—, con las reglas del núcleo que un
+     Serial.println no enseña. */
+  { file: 'arduino-api.test.js' },
   /* V3.03: flanco, estado, reset y preset de los secuenciales. */
   { file: 'sequential.test.js' },
   /* V3.07: un cable une dos patas y nada más; union-find en 100 circuitos. */
