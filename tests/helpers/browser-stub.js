@@ -103,6 +103,17 @@ function environment() {
       while ((a = ar.exec(m[2] || ''))) {
         attrs[(a[1] || a[3])] = a[2] !== undefined ? a[2] : a[4];
       }
+      /* Atributos SIN valor (`data-help-tour`, `disabled`, `selected`): el
+         navegador los deja con cadena vacía y `querySelector('[data-x]')`
+         casa con ellos. Este doble no los veía, así que un botón escrito
+         así no se encontraba nunca y su manejador no se enganchaba. El
+         `\s` delante y el `(?=\s|$)` detrás evitan tocar los que sí llevan
+         `=`, que ya están recogidos arriba. */
+      const sueltos = /\s([\w:-]+)(?=\s|$)/g;
+      let s;
+      while ((s = sueltos.exec(m[2] || ''))) {
+        if (attrs[s[1]] === undefined) attrs[s[1]] = '';
+      }
       out.push({ tag, attrs });
       /* El contenido de una etiqueta no vacía también se mira: los
          módulos anidan (un `<div>` dentro de otro) y hay que poder
@@ -218,6 +229,27 @@ function environment() {
     s.removeProperty = k => { const v = s[k]; delete s[k]; return v === undefined ? '' : String(v); };
     return s;
   }
+  /* Descripción de un nodo REAL para el comparador de selectores: lo que
+     el navegador mira para casar (`tagName`, clases, atributos y
+     `dataset`). */
+  const descDe = el => {
+    const attrs = { ...(el.attributes || {}), class: el.className || '', id: el.id || '' };
+    for (const [k, v] of Object.entries(el.dataset || {})) attrs['data-' + k] = String(v);
+    return { tag: String(el.tagName || '').toLowerCase(), attrs };
+  };
+  /* Busca en el ÁRBOL de nodos colgados con `appendChild`, no en el
+     marcado. Hacía falta: `document.querySelector('.bw-help-overlay')`
+     tiene que encontrar la ventana que ya está abierta —para no abrir dos—
+     y esa ventana no está en ningún `innerHTML`, está colgada del cuerpo.
+     Antes devolvía un nodo inventado y la ayuda se abría dos veces. */
+  const buscarEnArbol = (nodo, sel) => {
+    for (const h of (nodo && nodo._hijos) || []) {
+      if (h && h.tagName && casa(sel, descDe(h))) return h;
+      const dentro = buscarEnArbol(h, sel);
+      if (dentro) return dentro;
+    }
+    return null;
+  };
   function buscarEn(dueño, sel) {
     if (!dueño || typeof dueño !== 'object') return null;
     let cache = memoriaSelectores.get(dueño);
@@ -291,7 +323,7 @@ function environment() {
        selectores simples (etiqueta, `.clase`, `#id`, y la combinación
        `tag.clase`); lo que no sabe, devuelve `null`, que es lo mismo que
        hacía antes. */
-    querySelector(sel) { return buscarEn(this, sel); }
+    querySelector(sel) { return buscarEnArbol(this, sel) || buscarEn(this, sel); }
     querySelectorAll(sel) { return todosEn(this, sel); }
     /* `closest(sel)` sube desde el propio nodo hasta la raíz y devuelve el
        primero que casa — el propio nodo incluido —, como el navegador.
@@ -532,7 +564,13 @@ function environment() {
        `document`, para que `fireDoc` lo pueda disparar. */
     document: (() => {
       const doc = {
-        getElementById: get, querySelector: s => get(s), querySelectorAll: () => [],
+        /* Primero el árbol de verdad (lo que está colgado con
+           `appendChild`), después el marcado, y sólo si no hay nada se
+           inventa un nodo —que es lo que hace que `getElementById` sirva
+           para una página que trae el elemento escrito en su HTML—. */
+        getElementById: get,
+        querySelector: s => buscarEnArbol(CUERPO, s) || buscarEn(CUERPO, s) || get(s),
+        querySelectorAll: () => [],
         createElement: n => crear(n), createElementNS: (_, n) => crear(n),
         body: CUERPO, documentElement: get('html'),
         _listeners: [],

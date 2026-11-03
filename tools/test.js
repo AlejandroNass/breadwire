@@ -94,6 +94,7 @@ const SUITES = [
   { file: 'lab-to-circuit.test.js' },
   { file: 'lab-to-table.test.js', vm: true },
   { file: 'board-views.test.js' },
+  { file: 'help.test.js', vm: true },
   { file: 'guide.test.js' },
   { file: 'analysis.test.js' },
   { file: 'table-to-board.test.js' },
