@@ -224,6 +224,11 @@ const SUITES = [
      Floyd. El catálogo ya se comprueba a sí mismo, pero un pinout cambiado
      no rompe ninguna prueba de lógica y sí rompe un montaje real. */
   { file: 'libro-digital.test.js' },
+  /* V5.15: el banco generado. Los ejemplos de libro demuestran que acierta
+     en los casos que un autor eligió; esto, que acierta también en los que
+     nadie eligió: 3 200 circuitos con la respuesta calculada de antemano con
+     la fórmula cerrada, y una semilla fija para poder repetir el fallo. */
+  { file: 'banco-generado.test.js' },
   { file: 'explain.test.js' },
   { file: 'fasores.test.js' },
   { file: 'instrumentos.test.js' },

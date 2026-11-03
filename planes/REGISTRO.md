@@ -556,6 +556,7 @@ Generado el 2026-11-01.
 | `tests/arduino.test.js` | código | pendiente |  |  |
 | `tests/asset-version.test.js` | código | pendiente |  |  |
 | `tests/auth-session.test.js` | código | pendiente |  |  |
+| `tests/banco-generado.test.js` | código | hecho | `banco-generado.test.js` | V5.15 · 3 200 circuitos generados con semilla fija, respuesta por fórmula cerrada |
 | `tests/bench-phase-meter.js` | código | pendiente |  |  |
 | `tests/bench-polarity.js` | código | pendiente |  |  |
 | `tests/blocks.test.js` | código | pendiente |  |  |
@@ -586,6 +587,7 @@ Generado el 2026-11-01.
 | `tests/clock.test.js` | código | pendiente |  |  |
 | `tests/cloud.test.js` | código | pendiente |  |  |
 | `tests/community.test.js` | código | pendiente |  |  |
+| `tests/component-settings.test.js` | código | hecho | `test.js` | V7.13 · el panel de componentes: qué se puede cambiar de cada pieza y qué no, con el valor de vuelta |
 | `tests/cuadripolos.test.js` | código | pendiente |  |  |
 | `tests/datasheet.test.js` | código | pendiente |  |  |
 | `tests/density.test.js` | código | pendiente |  |  |
@@ -869,6 +871,7 @@ Generado el 2026-11-01.
 | `tests/teoremas.test.js` | código | pendiente |  |  |
 | `tests/thumb.test.js` | código | pendiente |  |  |
 | `tests/theme.test.js` | código | hecho | `theme` | V7.01 · el tema compartido, con 45 comprobaciones |
+| `tests/theme-api.test.js` | código | hecho | `test.js` | V7.14 · la API de tema: aplicar, leer, guardar y avisar; ocho comprobaciones |
 | `tests/timing.test.js` | código | pendiente |  |  |
 | `tests/trafo.test.js` | código | pendiente |  |  |
 | `tests/transient.test.js` | código | pendiente |  |  |
@@ -1133,6 +1136,7 @@ Generado el 2026-11-01.
 | `tests/asset-version.test.js` | pendiente |  |  |
 | `tests/auth-session.test.js` | pendiente |  |  |
 | `tests/blocks.test.js` | pendiente |  |  |
+| `tests/banco-generado.test.js` | hecho | 4 | V5.15 · 3 200 circuitos con respuesta de antemano: divisores, RC, RLC y puentes, con semilla fija |
 | `tests/board-geometry.test.js` | hecho | 8 | V8.04 · paso 2,54 · `e`→`f` 7,62 · rieles en la misma rejilla |
 | `tests/board-layout.test.js` | pendiente |  |  |
 | `tests/board-views.test.js` | pendiente |  |  |
@@ -1159,6 +1163,7 @@ Generado el 2026-11-01.
 | `tests/clock.test.js` | pendiente |  |  |
 | `tests/cloud.test.js` | pendiente |  |  |
 | `tests/community.test.js` | pendiente |  |  |
+| `tests/component-settings.test.js` | hecho | 15 | V7.13 · el panel de componentes: cada tipo declara qué se puede cambiar, los valores vuelven al motor y lo que no se puede tocar no se toca |
 | `tests/cuadripolos.test.js` | pendiente |  |  |
 | `tests/datasheet.test.js` | pendiente |  |  |
 | `tests/density.test.js` | pendiente |  |  |
@@ -1253,6 +1258,7 @@ Generado el 2026-11-01.
 | `tests/teoremas.test.js` | pendiente |  |  |
 | `tests/thumb.test.js` | pendiente |  |  |
 | `tests/theme.test.js` | hecho | 45 | V7.01 · el tema compartido: 13 temas en tres listas disjuntas, paleta de 24, claves del almacén, basura que cae al tema por defecto, tema heredado `toast`, tinta del acento (tope en claros, suelo en oscuros, contraste recalculado a mano), fondo sólido/interactivo, y el panel de la tuerca montado (abrir, cerrar, Escape con foco, grupos de fuera en cola). Destapó que `createElement` del doble de DOM devolvía el mismo nodo por etiqueta |
+| `tests/theme-api.test.js` | hecho | 8 | V7.14 · la API de tema: aplicar, leer, guardar y avisar; un tema desconocido no rompe y el aviso llega a quien escucha |
 | `tests/timing.test.js` | pendiente |  |  |
 | `tests/trafo.test.js` | pendiente |  |  |
 | `tests/transient.test.js` | pendiente |  |  |
@@ -2841,7 +2847,7 @@ Cada fila es una cadena que se ve; las columnas dicen qué le falta.
 | home.html | Diseña, simula y monta circuitos en el navegador. | sí | sí | sí | sí |
 | home.html | Cuatro entornos en una sola web para el esquema, la lógica digital, la simulación y el análisis en alterna. | sí | sí | sí | sí |
 | home.html | Probar con un ejemplo | sí | sí | sí | sí |
-| home.html | V = I·R | **no** | **no** | — | sí |
+| home.html | Z = R + jX | sí | sí | **no** | sí |
 | home.html | AI | **no** | **no** | — | sí |
 | home.html | Traductor | sí | sí | sí | sí |
 | home.html | Digital | sí | sí | **no** | sí |

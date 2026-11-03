@@ -374,6 +374,49 @@ const cerca = (a, b, tol) => Math.abs(a - b) <= tol * Math.max(1, Math.abs(b));
     assert.ok(cerca(0.5 * 20e-3 * 15 * 15, 2.25, 1e-12), 'la energía del libro no es 2,25 J');
   });
 
+  /* ------------------------------------------------------------
+     9.10 · impedancia de entrada con serie y paralelo a la vez
+     ------------------------------------------------------------
+     El libro pide Zent del circuito de la figura 9.23 a ω = 50 rad/s: un
+     condensador de 2 mF en serie con el paralelo de dos ramas, una de 3 Ω
+     + 10 mF y otra de 8 Ω + 0,2 H. Lo resuelve por trozos —Z1 = −j10,
+     Z2 = 3 − j2, Z3 = 8 + j10— y da **3,22 − j11,07 Ω**.
+
+     Es el caso que faltaba de los tres: aquí hay serie **y** paralelo con
+     resistencia, bobina y condensador en el mismo circuito, que es donde un
+     motor de fasores se equivoca si confunde una rama con un nodo.
+
+     Se mide como un impedancímetro: 1 V de alterna y la corriente que
+     entrega, invertida. */
+  await test('ej. 9.10 · Zent = −j10 + (3 − j2) ∥ (8 + j10) = 3,22 − j11,07 Ω', () => {
+    const w = 50;
+    const c = M.newCircuit();
+    const g = gnd(c);
+    const c1 = M.addComp(c, 'capacitor', 100, 100, { value: 2e-3 });     // −j10
+    const r3 = M.addComp(c, 'resistor', 200, 100, { value: 3 });         // rama 1
+    const c2 = M.addComp(c, 'capacitor', 200, 200, { value: 10e-3 });    // −j2
+    const r8 = M.addComp(c, 'resistor', 300, 100, { value: 8 });         // rama 2
+    const l2 = M.addComp(c, 'inductor', 300, 200, { value: 0.2 });       // +j10
+    const vt = M.addComp(c, 'vac', 0, 0, { value: 1, phase: 0 });        // prueba
+
+    link(c, vt, 0, c1, 0); link(c, vt, 1, g, 0);
+    link(c, c1, 1, r3, 0); link(c, r3, 1, c2, 0); link(c, c2, 1, g, 0);  // 3 y −j2 EN SERIE
+    link(c, c1, 1, r8, 0); link(c, r8, 1, l2, 0); link(c, l2, 1, g, 0);  // 8 y +j10 EN SERIE
+
+    const res = AN.analyze(c, { mode: 'ac', freq: w / (2 * Math.PI) });
+    const i = res.el.get(vt.id).i;
+    const d = i.re * i.re + i.im * i.im;
+    const zr = -i.re / d;
+    const zi = i.im / d;
+
+    /* El libro redondea a dos decimales; se compara con el valor exacto
+       —3,2216 − j11,0703— y con el del libro a la vez. */
+    assert.ok(cerca(zr, 3.22, 2e-3), 'parte real: ' + zr);
+    assert.ok(cerca(zi, -11.07, 2e-3), 'parte imaginaria: ' + zi);
+    /* Y la fase tiene que ser capacitiva: la corriente se adelanta. */
+    assert.ok(zi < 0, 'la impedancia debería ser capacitiva (parte imaginaria negativa)');
+  });
+
   console.log('\nResultado: ' + passed + ' ok, ' + failed + ' fallidos');
   process.exit(failed ? 1 : 0);
 })();
