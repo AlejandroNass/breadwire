@@ -24,6 +24,60 @@ const REAL_TIMERS = process.env.BW_STUB_TIMERS !== '0';
 const later = (fn, ms) => (REAL_TIMERS ? setTimeout(fn, ms || 0) : 1);
 const cancel = id => { if (REAL_TIMERS) clearTimeout(id); };
 
+/* Un JPEG de verdad, aunque mida 12 bytes: cabecera SOI, un APP0 y el
+   EOI. Es lo que `buildPdf` (js/editor/pdf.js) mete tal cual en el PDF y
+   lo que `project-format.test.js` ya usa para comprobar el archivo. Hace
+   falta que tenga la forma de un JPEG —y no un texto cualquiera— porque
+   lo que se prueba después es que el PDF lo incruste como `/DCTDecode`
+   sin recomprimir nada. */
+const JPEG_MINIMO = Buffer.from([
+  0xFF, 0xD8, 0xFF, 0xE0, 0x00, 0x10, 0x4A, 0x46, 0x49, 0x46, 0xFF, 0xD9
+]).toString('base64');
+
+/* ------------------------------------------------------------
+   Contexto 2D que APUNTA lo que le piden
+   ------------------------------------------------------------
+   El canvas de verdad no existe aquí, pero el dibujo del PDF sí es
+   lógica: qué se pinta, en qué orden y con qué color. Un contexto mudo
+   dejaría pasar cualquier barbaridad (pintar la marca de agua fuera de
+   la hoja, una tarjeta de tamaño negativo, dos páginas idénticas
+   encima); uno que apunta permite comprobarlo.
+
+   No dibuja nada: guarda llamadas. `fillRect` y `fillText` también
+   apuntan su `fillStyle` en ese momento, no el de después, que es lo
+   único que se podría comprobar de un canvas sin píxeles.
+   ------------------------------------------------------------ */
+function contexto2d(canvas) {
+  const llamadas = [];
+  const ctx = {
+    canvas,
+    _llamadas: llamadas,
+    fillStyle: '#000000',
+    strokeStyle: '#000000',
+    lineWidth: 1,
+    font: '10px sans-serif',
+    textAlign: 'start',
+    textBaseline: 'alphabetic'
+  };
+  const apunta = nombre => (...args) => { llamadas.push({ op: nombre, args }); };
+  for (const op of ['beginPath', 'closePath', 'moveTo', 'lineTo', 'arcTo', 'arc',
+    'stroke', 'fill', 'save', 'restore', 'translate', 'rotate', 'scale',
+    'drawImage', 'setTransform', 'clearRect', 'rect', 'quadraticCurveTo',
+    'bezierCurveTo', 'strokeRect', 'clip']) {
+    ctx[op] = apunta(op);
+  }
+  ctx.fillRect = (...args) => { llamadas.push({ op: 'fillRect', args, fillStyle: ctx.fillStyle }); };
+  ctx.fillText = (...args) => { llamadas.push({ op: 'fillText', args, fillStyle: ctx.fillStyle, font: ctx.font }); };
+  ctx.strokeText = (...args) => { llamadas.push({ op: 'strokeText', args, fillStyle: ctx.strokeStyle, font: ctx.font }); };
+  /* Todo texto mide lo mismo por carácter. No hace falta más: lo que se
+     comprueba con `measureText` es que el reparto en líneas no pierda
+     nada ni se quede en bucle, no el ancho exacto de una tipografía que
+     aquí no existe. */
+  ctx.measureText = text => ({ width: String(text).length * 6 });
+  canvas._contexto2d = ctx;
+  return ctx;
+}
+
 function environment() {
   const elements = new Map(), storage = new Map(), events = [];
 
@@ -78,13 +132,34 @@ function environment() {
     /* Un descendiente no directo: se queda con el último tramo, que es lo
        que el doble sabe identificar. */
     if (/\s/.test(s.replace(/\[[^\]]*\]/g, ''))) s = s.split(/\s+/).pop();
+    /* Etiqueta y atributo juntos: `button[data-kind="cancel"]`. Sin esto,
+       el selector compuesto no casaba con NADA —ni el regex de más abajo
+       lo aceptaba ni el de atributo lo veía entero— y el doble devolvía
+       `null`: los diálogos de exportar no encontraban su botón de cerrar,
+       y la fuga estaba tapada porque el `?.`/`if` de cada módulo lo
+       dejaba pasar en silencio. */
+    const compuesto = /^([a-zA-Z][\w-]*)\[([\w:-]+)(?:=(?:"([^"]*)"|'([^']*)'|([^\]"']*)))?\]$/.exec(s);
+    if (compuesto) {
+      if (nodo.tag !== compuesto[1].toLowerCase()) return false;
+      const val = nodo.attrs[compuesto[2]];
+      if (val === undefined) return false;
+      const esperado = compuesto[3] !== undefined ? compuesto[3] : compuesto[4] !== undefined ? compuesto[4] : compuesto[5];
+      return esperado === undefined || String(val) === esperado;
+    }
     /* Selector de atributo: `[data-sc]`, `[data-sc="clear"]`. La app usa
-       los dos para enganchar los manejadores de las ventanas. */
-    const at = /^\[([\w:-]+)(?:=["']?([^"'\]]*)["']?)?\]$/.exec(s);
+       los dos para enganchar los manejadores de las ventanas.
+       Las comillas del selector NO son las del atributo: el regex anterior
+       exigía que el valor empezara por «"» y éste ya viene sin comillas,
+       así que `[data-kind="cancel"]` no casaba con `data-kind="cancel"`.
+       El doble devolvía `null`, el módulo no encontraba su botón y lo que
+       se rompía era la ventana entera —el botón de cerrar de los diálogos
+       de exportar—, sin que ninguna prueba lo dijera. */
+    const at = /^\[([\w:-]+)(?:=(?:"([^"]*)"|'([^']*)'|([^\]"']*)))?\]$/.exec(s);
     if (at) {
       const val = nodo.attrs[at[1]];
       if (val === undefined) return false;
-      return at[2] === undefined || String(val) === at[2];
+      const esperado = at[2] !== undefined ? at[2] : at[3] !== undefined ? at[3] : at[4];
+      return esperado === undefined || String(val) === esperado;
     }
     const m = /^([a-zA-Z][\w-]*)?((?:[.#][\w-]+)*)$/.exec(s);
     if (!m) return false;
@@ -196,7 +271,12 @@ function environment() {
         add: (...names) => names.forEach(n=>classes.add(n)),
         remove: (...names) => names.forEach(n=>classes.delete(n)),
         contains: n=>classes.has(n),
-        toggle: (n,on) => { const next=on ?? !classes.has(n); if(next) classes.add(n);else classes.delete(n);return next; }
+        /* `toggle(clase, false)` QUITA la clase y devuelve `false`. Con
+           `on ?? !tiene`, un `false` explícito se tomaba por «no se pasa
+           fuerza» y se INVERTÍA: el aviso de la app (showToast) apagaba
+           la clase justo cuando pedía quitarla, y ninguna prueba podía ver
+           el error porque el doble hacía lo contrario que el navegador. */
+        toggle: (n, on) => { const next = on === undefined ? !classes.has(n) : !!on; if (next) classes.add(n); else classes.delete(n); return next; }
       };
       this.listeners = [];
     }
@@ -270,7 +350,86 @@ function environment() {
     blur() { this.focused = false; }
     select() {}
     fire(type, extra={}) { for(const l of this.listeners) if(l.type===type) l.fn({target:this,preventDefault(){},stopPropagation(){},...extra}); }
+    /* Un `<iframe>` del doble no carga ninguna página. `contentDocument`
+       devuelve `null` —lo que el navegador da mientras el iframe todavía
+       no ha cargado nada— en vez de `undefined`, que es lo que hace el
+       doble al no tener la propiedad: el módulo que lo lea tiene que
+       poder distinguir «no hay documento» de «no existe la propiedad», y
+       `js/editor/board-preview.js` ya se guarda de los dos. Ese `null` es
+       también lo que hace que exportar el PDF sin la vista 2D entregue las
+       hojas del esquema y la lista, en vez de reventar. */
+    get contentDocument() { return null; }
     getBoundingClientRect() { return { left:0, top:0, width:960, height:640 }; }
+    /* `cloneNode(true)` es como `js/editor/svg-image.js` saca un SVG aparte
+       para rasterizarlo sin tocar el vivo. Sin este método, `svgToCanvas`
+       reventaba al clonar y ninguna prueba podía llegar al PDF. Copia lo
+       que este doble sabe llevar: marcado, atributos, clases, hijos.
+       `querySelector` sobre el clon sigue leyendo el marcado, que es lo
+       único que hay. */
+    cloneNode() {
+      const c = new Element(this.id + ':clon');
+      c._innerHTML = this._innerHTML;
+      c.id = this.id; c.tagName = this.tagName;
+      c.className = this.className;
+      c.textContent = this.textContent;
+      c.value = this.value;
+      c.attributes = { ...this.attributes };
+      c.dataset = { ...this.dataset };
+      for (const k of Object.keys(this.attributes)) c.attributes[k] = this.attributes[k];
+      for (const h of this._hijos) c.appendChild(h.cloneNode(true));
+      return c;
+    }
+    /* El SVG de verdad mide con `getBBox()`. Aquí se mide lo que el nodo
+       DECLARA —`<rect x y width height>`, `<circle cx cy r>`, un
+       `<g transform>` con sus hijos, o el `viewBox` de un `<svg>`— y no se
+       inventa nada: un nodo sin geometría declarada devuelve ceros, y
+       `contentBox` (js/editor/svg-image.js) lo descarta igual que
+       descartaría cualquier elemento que no supiera medir.
+
+       Fingir una caja constante sería peor: `contentBox` la daría por
+       buena y la prueba del PDF mediría un dibujo que no existe. Leer la
+       geometría declarada es medir de verdad. */
+    getBBox() {
+      const n = k => Number(this.attributes[k]);
+      const tiene = (...ks) => ks.every(k => this.attributes[k] !== undefined);
+      let caja = null;
+      if (tiene('x', 'y', 'width', 'height')) {
+        caja = { x: n('x'), y: n('y'), width: n('width'), height: n('height') };
+      } else if (tiene('cx', 'cy', 'r')) {
+        caja = { x: n('cx') - n('r'), y: n('cy') - n('r'), width: n('r') * 2, height: n('r') * 2 };
+      } else if (this.viewBox && this.viewBox.baseVal) {
+        const v = this.viewBox.baseVal;
+        if (v.width || v.height) caja = { x: v.x, y: v.y, width: v.width, height: v.height };
+      }
+      if (!caja) {
+        /* Un `<g>` no tiene caja propia: la de sus hijos. */
+        const hijos = this._hijos.map(h => (h && typeof h.getBBox === 'function' ? h.getBBox() : null))
+          .filter(b => b && (b.width || b.height));
+        if (hijos.length) {
+          const x0 = Math.min(...hijos.map(b => b.x));
+          const y0 = Math.min(...hijos.map(b => b.y));
+          const x1 = Math.max(...hijos.map(b => b.x + b.width));
+          const y1 = Math.max(...hijos.map(b => b.y + b.height));
+          caja = { x: x0, y: y0, width: x1 - x0, height: y1 - y0 };
+        }
+      }
+      return caja || { x: 0, y: 0, width: 0, height: 0 };
+    }
+    /* `getContext('2d')` devuelve SIEMPRE el mismo objeto para el mismo
+       canvas: es lo que dice el estándar y de lo que depende el dibujo del
+       PDF. Este doble creaba uno nuevo en cada llamada y, al crearlo,
+       pisaba `canvas._contexto2d` (ver `contexto2d`), así que se perdía el
+       registro de TODO lo dibujado antes.
+
+       El destrozo se veía justo donde importa: `renderExportPages` pinta la
+       marca de agua al final, pidiendo otra vez `c.getContext('2d')` para
+       cada hoja. Con el doble viejo, tras ese bucle cada `_llamadas`
+       contenía sólo el pie —`breadwire`, `Esquema + montaje en protoboard`
+       y `n / total`— y ninguna hoja recordaba su título ni sus cuentas: dos
+       hojas distintas se leían como la misma. La prueba del PDF habría
+       culpado al producto de un fallo que era del doble. */
+    getContext() { return this._contexto2d || contexto2d(this); }
+    toDataURL() { return 'data:image/jpeg;base64,' + JPEG_MINIMO; }
     getScreenCTM() { return { inverse(){return this;} }; }
     createSVGPoint() { return { x:0,y:0,matrixTransform(){return {x:this.x,y:this.y};} }; }
   }
@@ -279,6 +438,14 @@ function environment() {
      después (`gear.id = 'themeGear'`). Antes creaba un nodo vacío con esa
      clave y la prueba encontraba un doble sin manejadores: el clic no hacía
      nada y el fallo se leía como un defecto de la app. */
+  /* -------------------- la página --------------------
+     Dos singletons de verdad, como en el navegador: `<body>` y `<html>`.
+     Se crean UNA vez y se registran en `elements` bajo su id, así que
+     `get('body')` devuelve el mismo nodo que `document.body`. */
+  const CUERPO = new Element('body');
+  const RAIZ = new Element('html');
+  elements.set('body', CUERPO);
+  elements.set('html', RAIZ);
   const get = id => {
     if (elements.has(id)) return elements.get(id);
     for (const el of elements.values()) if (el.id === id) { elements.set(id, el); return el; }
@@ -316,7 +483,32 @@ function environment() {
     clearInterval: id => { if (REAL_TIMERS) clearInterval(id); },
     requestAnimationFrame: fn => later(() => fn(Date.now())),
     cancelAnimationFrame: cancel,
-    document: { getElementById:get, querySelector:s=>get(s), querySelectorAll:()=>[],createElement:n=>crear(n),createElementNS:(_,n)=>crear(n),body:get('body'),documentElement:get('html') },
+    /* `document.body` es UN nodo, no uno nuevo por acceso (`get('body')`
+       devolvería uno distinto en cada lectura, porque la clave no coincide
+       con el `id` y el buscador lo crea al vuelo): lo que un módulo cuelga
+       del cuerpo tiene que poder encontrarlo la prueba después. Con el
+       `get('body')` anterior, `chooseFormat` colgaba la ventana de un
+       cuerpo y la prueba miraba otro, siempre con cero hijos. */
+    /* `document.addEventListener` es imprescindible: así engancha la app el
+       teclado de sus ventanas (`Escape` para cerrar). Sin él, `chooseFormat`
+       lanzaba «document.addEventListener is not a function» y el aviso de la
+       pantalla —«No se pudo generar la exportación»— tapaba el motivo real.
+       Lo que se engancha al documento se guarda en el árbol del propio
+       `document`, para que `fireDoc` lo pueda disparar. */
+    document: (() => {
+      const doc = {
+        getElementById: get, querySelector: s => get(s), querySelectorAll: () => [],
+        createElement: n => crear(n), createElementNS: (_, n) => crear(n),
+        body: CUERPO, documentElement: get('html'),
+        _listeners: [],
+        addEventListener(type, fn) { doc._listeners.push({ type, fn }); },
+        removeEventListener(type, fn) {
+          const i = doc._listeners.findIndex(l => l.type === type && l.fn === fn);
+          if (i >= 0) doc._listeners.splice(i, 1);
+        }
+      };
+      return doc;
+    })(),
     localStorage: {getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,String(v)),removeItem:k=>storage.delete(k)},
     getComputedStyle:()=>({paddingLeft:'0',paddingTop:'0'}),
     navigator: { clipboard: {writeText:()=>Promise.resolve()} },
@@ -327,7 +519,48 @@ function environment() {
     addEventListener:(...args)=>get('window').addEventListener(...args)
   };
   sandbox.window = sandbox;
-  return {context:vm.createContext(sandbox), elements,storage,events,get};
+  /* Lo que el navegador trae y la app usa al exportar:
+     · `XMLSerializer` — `svgToCanvas` serializa el clon del SVG antes de
+       convertirlo en imagen;
+     · `Image` — la imagen del blob; aquí carga al instante, que es lo que
+       permite que `loadSvgImage` termine;
+     · `fetch` — sólo lo usa `loadSvgImage` para el logotipo. Devuelve 404
+       para todo, que es el caso REAL de esta prueba (no hay red): así se
+       recorre la rama en que el logotipo no está y la marca de agua se
+       pinta sin él, que es justo lo que hay que comprobar que no revienta;
+     · `atob`/`btoa` y `TextEncoder` — `pdf.js` convierte el JPEG de
+       `toDataURL` a bytes y lo escribe con `TextEncoder`.
+     `getComputedStyle` tenía sólo dos propiedades fijas y cualquier
+     `getPropertyValue('--accent')` daba `undefined`: ahora es una
+     `CSSStyleDeclaration` mínima como `style`, con `length` y sus
+     variables. Las variables NO se rellenan a propósito —preguntar por
+     una que no está tiene que devolver `''` y hacer que salga el valor de
+     respaldo del módulo—. */
+  sandbox.XMLSerializer = class {
+    serializeToString(nodo) {
+      const attrs = Object.entries((nodo && nodo.attributes) || {})
+        .map(([k, v]) => k + '="' + String(v) + '"').join(' ');
+      const interior = (nodo && nodo.innerHTML) || '';
+      return '<' + ((nodo && nodo.tagName) || 'svg').toLowerCase() + (attrs ? ' ' + attrs : '') + '>' + interior + '</' + ((nodo && nodo.tagName) || 'svg').toLowerCase() + '>';
+    }
+  };
+  sandbox.Image = class {
+    constructor() { this.width = 120; this.height = 40; this.onload = null; this.onerror = null; }
+    set src(v) { this._src = v; later(() => { if (this.onload) this.onload(); }); }
+    get src() { return this._src; }
+  };
+  sandbox.fetch = () => Promise.resolve({ ok: false, status: 404, text: () => Promise.resolve('') });
+  sandbox.atob = s => Buffer.from(String(s), 'base64').toString('latin1');
+  sandbox.btoa = s => Buffer.from(String(s), 'latin1').toString('base64');
+  sandbox.TextEncoder = TextEncoder;
+  sandbox.getComputedStyle = () => {
+    const cs = estilo();
+    cs.length = 0;
+    cs.item = i => null;
+    return cs;
+  };
+  return {context:vm.createContext(sandbox), elements,storage,events,get,
+    sandbox, doc: sandbox.document, cuerpo: CUERPO};
 }
 
 module.exports = environment;

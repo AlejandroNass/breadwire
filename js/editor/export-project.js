@@ -833,6 +833,31 @@ function ensureStyles() {
 }
 
 /* ------------------------------------------------------------
+   La opción que hay debajo del clic
+   ------------------------------------------------------------
+   Las opciones de los dos diálogos son `<button><b>título</b><span>pista
+   </span></button>` y el `click` se escucha en la capa de fondo, que es
+   UNA para todos: `e.target` es el `<b>` o el `<span>` que el usuario
+   pulsó, no el botón. Preguntando sólo por `e.target.closest('button')`
+   media opción no hacía nada —pulsar la pista no elegía nada y el diálogo
+   se quedaba abierto como si no hubiera oído—.
+
+   Y subir por el árbol sin freno tiene su propio peligro: si el nombre de
+   un archivo coincidiera con un selector, se llegaría a la capa. Por eso
+   el recorrido se corta siempre antes de `back`. */
+function botonHasta(nodo, raiz, sel) {
+  let el = nodo;
+  while (el && el !== raiz) {
+    if (typeof el.closest === 'function') {
+      const hit = el.closest(sel);
+      if (hit && hit !== raiz) return hit;
+    }
+    el = el.parentNode;
+  }
+  return null;
+}
+
+/* ------------------------------------------------------------
    chooseFormat()
    ------------------------------------------------------------
    Devuelve 'json' | 'pdf' | 'both', o null si se cancela.
@@ -896,7 +921,7 @@ function chooseFormat() {
     };
 
     back.addEventListener('click', e => {
-      const b = e.target.closest('button[data-kind]');
+      const b = botonHasta(e.target, back, 'button[data-kind]');
       if (!b) { if (e.target === back) close(null); return; }
       const kind = b.dataset.kind;
       close(kind === 'cancel' ? null : kind);
@@ -975,7 +1000,7 @@ function chooseTarget(files) {
     };
 
     back.addEventListener('click', e => {
-      const hit = e.target.closest('button[data-mode]');
+      const hit = botonHasta(e.target, back, 'button[data-mode]');
       if (!hit) { if (e.target === back) close(null); return; }
       if (hit.dataset.mode === 'cancel') { close(null); return; }
       close({ mode: 'download' });
@@ -1073,6 +1098,10 @@ export async function exportProject() {
       ? t('Descargados {a} y {b}', { a: files[0][0], b: files[1][0] })
       : t('Descargado {a}', { a: files[0][0] }));
   } catch (err) {
+    /* Qué se rompió, en la consola: el aviso de la pantalla es igual para
+       todos los fallos, y sin esta línea un diálogo que no encuentra su
+       botón y un `buildPdf` caído se leían exactamente igual. */
+    console.error('exportProject:', err);
     showToast(t('No se pudo generar la exportación.'), true);
   } finally {
     exporting = false;
