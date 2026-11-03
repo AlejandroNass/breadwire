@@ -102,6 +102,11 @@ const SUITES = [
   { file: 'cable-surface.test.js' },
   { file: 'wire-via.test.js' },
   { file: 'scope.test.js' },
+  /* V7.03: la ventana del osciloscopio ANALÓGICO (`js/sim/scope.js`), que
+     no es la digital. `scope.test.js` cubre sus tres funciones puras;
+     esto otro, la ventana: mandos, medida, trazado en el lienzo y el aviso
+     cuando el circuito no se puede simular. */
+  { file: 'sim-scope.test.js', vm: true },
   /* V7.01: la ventana del osciloscopio (`createScope`) entera. Las piezas
      puras ya las mira `scope.test.js`; aquí van canales, arrastre,
      estirado, plegado y preferencias, sobre el DOM de mentira. */
