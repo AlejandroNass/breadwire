@@ -444,6 +444,68 @@ async function run() {
     assert.equal(X.spiceNum(220), '220');
   });
 
+  /* Una pieza de CADA tipo que el editor sabe dibujar, exportada a SPICE.
+     No se comprueba el texto exacto de cada una —eso lo hacen las pruebas de
+     arriba— sino la invariante que de verdad importa: **ningún tipo se queda
+     sin línea**. Un `case` que falte en el `switch` no rompe nada visible: la
+     pieza se va a `skipped` y el circuito exportado simula sin ella, en
+     silencio. Con una tabla de todos los tipos, o sale línea o sale rojo. */
+  const TODOS_LOS_TIPOS = [
+    { ref: 'R1', type: 'resistor', pins: { 1: 'A', 2: 'B' } },
+    { ref: 'TH1', type: 'thermistor', pins: { 1: 'A', 2: 'B' } },
+    { ref: 'LDR1', type: 'ldr', pins: { 1: 'A', 2: 'B' } },
+    { ref: 'P1', type: 'potentiometer', pins: { A: 'A', W: 'B', B: 'C' } },
+    { ref: 'BZ1', type: 'buzzer', pins: { 1: 'A', 2: 'B' } },
+    { ref: 'M1', type: 'motor', pins: { '+': 'A', '-': 'B' } },
+    { ref: 'F1', type: 'fuse', pins: { 1: 'A', 2: 'B' } },
+    { ref: 'SW1', type: 'switch', pins: { 1: 'A', 2: 'B' } },
+    { ref: 'SW2', type: 'pushbutton', pins: { '1a': 'A', '2a': 'B' } },
+    { ref: 'D1', type: 'led', color: 'verde', pins: { K: 'B', A: 'A' } },
+    { ref: 'D2', type: 'diode', pins: { A: 'A', K: 'B' } },
+    { ref: 'D3', type: 'photodiode', pins: { A: 'A', K: 'B' } },
+    { ref: 'D4', type: 'zener', pins: { A: 'A', K: 'B' } },
+    { ref: 'C1', type: 'capacitor', pins: { 1: 'A', 2: 'B' } },
+    { ref: 'C2', type: 'capacitor_el', pins: { '+': 'A', '-': 'B' } },
+    { ref: 'L1', type: 'inductor', pins: { 1: 'A', 2: 'B' } },
+    { ref: 'BT1', type: 'battery', pins: { '+': 'A', '-': 'GND' } },
+    { ref: 'V1', type: 'vsource', pins: { '+': 'A', '-': 'GND' } },
+    { ref: 'V2', type: 'vsource_ac', pins: { '+': 'A', '-': 'GND' } },
+    { ref: 'I1', type: 'isource', pins: { '+': 'A', '-': 'GND' } },
+    { ref: 'I2', type: 'isource_ac', pins: { '+': 'A', '-': 'GND' } },
+    { ref: 'Q1', type: 'npn', pins: { B: 'A', C: 'B', E: 'GND' } },
+    { ref: 'Q2', type: 'pnp', pins: { B: 'A', C: 'B', E: 'GND' } },
+    { ref: 'Q3', type: 'transistor', pins: { B: 'A', C: 'B', E: 'GND' } },
+    { ref: 'U1', type: 'regulator', pins: { IN: 'A', GND: 'GND', OUT: 'B' } },
+    { ref: 'U2', type: 'lm358', pins: { 'IN1+': 'A', 'IN1-': 'B', OUT1: 'C', VCC: 'GND', GND: 'GND' } },
+    { ref: 'U3', type: 'opamp', pins: { 'IN+': 'A', 'IN-': 'B', OUT: 'C', 'VCC+': 'GND', 'VCC-': 'GND' } },
+    { ref: 'U4', type: 'lm311', pins: { 'IN+': 'A', 'IN-': 'B', OUT: 'C', 'VCC+': 'GND', GND: 'GND' } },
+    { ref: 'BR1', type: 'bridge', pins: { AC1: 'A', AC2: 'B', '+': 'C', '-': 'GND' } },
+    { ref: 'T1', type: 'transformer', pins: { P1: 'A', P2: 'B', S1: 'C', S2: 'GND' } }
+  ];
+
+  await test('SPICE: los 30 tipos del editor dan su línea, y ninguno se cae a skipped', () => {
+    for (const pieza of TODOS_LOS_TIPOS) {
+      const { text, skipped } = X.toSpice(net([pieza]), { resOhms: () => 220, ledVf: () => 2 });
+      assert.deepEqual(skipped, [], pieza.type + ' se quedó sin modelo SPICE');
+      const cuerpo = text.split('\n').filter(l => l.trim() && !l.startsWith('*') && !l.startsWith('.'));
+      assert.ok(cuerpo.length > 0, pieza.type + ' no escribió ni una línea');
+    }
+    assert.equal(TODOS_LOS_TIPOS.length, 30, 'la tabla y el switch se han separado');
+  });
+
+  await test('KiCad: los tipos con símbolo oficial salen con su huella, y el resto se declara', () => {
+    /* El Arduino y la pantalla no tienen símbolo en las librerías oficiales:
+       van a `skipped` con su nombre, que es lo que el usuario necesita saber
+       para meterlos a mano. */
+    const { text, skipped } = X.toKicad(net([
+      { ref: 'U1', type: 'regulator', pins: { IN: 'A', GND: 'GND', OUT: 'B' } },
+      { ref: 'A1', type: 'mcu', pins: { '5V': 'A' } },
+      { ref: 'DS1', type: 'display', pins: {} }
+    ]), { resOhms: () => 220 });
+    assert.match(text, /\(comp \(ref "U1"\)/);
+    assert.deepEqual(skipped.sort(), ['A1', 'DS1']);
+  });
+
   /* ---------- KiCad ---------- */
   await test('KiCad: comps con huella y nets con la numeración del encapsulado', () => {
     const { text, skipped } = X.toKicad(net(GOOD()), { resOhms: () => 220, date: '2026-10-25 12:00:00' });
