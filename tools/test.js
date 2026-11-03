@@ -95,6 +95,10 @@ const SUITES = [
      tenía ninguna prueba—, incluida la tinta del acento (WCAG) y el panel
      de la tuerca montado sobre un DOM de mentira. */
   { file: 'theme.test.js', vm: true },
+  /* V7.14: la API de tema que ven las ocho páginas —qué base es clara, el
+     acento, el fondo, el aviso de cambio—, aparte del panel que ya cubre
+     `theme.test.js`. Un fallo aquí no rompe una pantalla: rompe las ocho. */
+  { file: 'theme-api.test.js', vm: true },
   /* La mitad pura de `js/editor/export-project.js`: la configuración que
      viaja en el JSON y la lista de materiales agrupada. Las 902 líneas del
      módulo son casi todas canvas, pero esto otro decide qué archivo se
