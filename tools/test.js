@@ -65,6 +65,10 @@ const SUITES = [
      reglas que un sketch normal no enseña: HEX de negativos en complemento a
      dos, decimales por defecto, nan/inf, char y arrays— y la lectura. */
   { file: 'arduino-serial.test.js' },
+  /* V7.08: los periféricos del micro —servo con los márgenes del SG90, DHT,
+     LCD de 40 columnas y tira WS2812—, que son las librerías reducidas a lo
+     que se ve en el montaje. */
+  { file: 'arduino-peripherals.test.js' },
   /* V3.03: flanco, estado, reset y preset de los secuenciales. */
   { file: 'sequential.test.js' },
   /* V3.07: un cable une dos patas y nada más; union-find en 100 circuitos. */
