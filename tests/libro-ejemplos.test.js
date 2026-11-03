@@ -246,6 +246,48 @@ const cerca = (a, b, tol) => Math.abs(a - b) <= tol * Math.max(1, Math.abs(b));
     assert.ok(e.s.im < 0, 'la reactiva debería ser negativa (capacitiva) y es ' + e.s.im);
   });
 
+  /* ------------------------------------------------------------
+     11.5 · máxima transferencia: la impedancia de Thévenin
+     ------------------------------------------------------------
+     El libro escribe **ZTh = j5 + 4 ∥ (8 − j6) = 2.933 + j4.467 Ω**, y de ahí
+     sale la carga que maximiza la potencia: su conjugado.
+
+     Aquí no se copia la fórmula: se **mide** la impedancia entre los dos
+     terminales con las fuentes apagadas y una fuente de prueba de 1 V en
+     alterna, que es lo que hace un impedancímetro. La corriente que entrega
+     la fuente, invertida, es la impedancia.
+
+     Ojo con la topología, que me costó un intento: el `∥` del libro dice que
+     **8 y −j6 van EN SERIE** (una rama) y esa rama va en paralelo con el
+     resistor de 4 Ω. Cablearlo como tres ramas en paralelo da 2.227 + j4.010,
+     que no es lo que dice el libro. */
+  await test('ej. 11.5 · ZTh = j5 + 4 ∥ (8 − j6) = 2,933 + j4,467 Ω, medido con fuente de prueba', () => {
+    const w = 2 * Math.PI * 50;
+    const c = M.newCircuit();
+    const g = gnd(c);
+    const r4 = M.addComp(c, 'resistor', 100, 100, { value: 4 });
+    const r8 = M.addComp(c, 'resistor', 200, 100, { value: 8 });
+    const cap = M.addComp(c, 'capacitor', 300, 200, { value: 1 / (w * 6) });   // −j6
+    const ind = M.addComp(c, 'inductor', 400, 100, { value: 5 / w });          // +j5
+    const vt = M.addComp(c, 'vac', 0, 0, { value: 1, phase: 0 });              // prueba
+    link(c, r4, 1, g, 0); link(c, r4, 0, r8, 0);
+    link(c, r8, 1, cap, 0); link(c, cap, 1, g, 0);      // 8 y −j6, EN SERIE
+    link(c, r4, 0, ind, 0);                             // j5 hasta la carga
+    link(c, ind, 1, vt, 0); link(c, vt, 1, g, 0);
+
+    const res = AN.analyze(c, { mode: 'ac', freq: 50 });
+    const i = res.el.get(vt.id).i;
+    /* Z = 1 / (−I): la fuente entrega, la red recibe. */
+    const d = i.re * i.re + i.im * i.im;
+    const zr = -i.re / d;
+    const zi = i.im / d;
+
+    assert.ok(cerca(zr, 2.933, 1e-3), 'parte real de ZTh: ' + zr);
+    assert.ok(cerca(zi, 4.467, 1e-3), 'parte imaginaria de ZTh: ' + zi);
+    /* Y la carga que maximiza la potencia es su conjugada. */
+    assert.ok(cerca(zr, 2.933, 1e-3) && zi > 0, 'la carga óptima debe ser el conjugado');
+  });
+
   console.log('\nResultado: ' + passed + ' ok, ' + failed + ' fallidos');
   process.exit(failed ? 1 : 0);
 })();
