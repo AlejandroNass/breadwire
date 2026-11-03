@@ -804,7 +804,7 @@ Generado el 2026-11-01.
 | `tests/instrumentos.test.js` | código | pendiente |  |  |
 | `tests/invariants.test.js` | código | pendiente |  |  |
 | `tests/jwt.test.js` | código | pendiente |  |  |
-| `tests/lab-engine.test.js` | código | pendiente |  |  |
+| `tests/lab-engine.test.js` | código | hecho | `lab-engine` | V7.17 · el union-find con 100 circuitos aleatorios y la superficie del motor: altas, bajas, sincronización, buses y estado |
 | `tests/lab-to-circuit.test.js` | código | pendiente |  |  |
 | `tests/lab-to-table.test.js` | código | pendiente |  |  |
 | `tests/lab.test.js` | código | pendiente |  |  |
@@ -1201,7 +1201,7 @@ Generado el 2026-11-01.
 | `tests/instrumentos.test.js` | pendiente |  |  |
 | `tests/invariants.test.js` | pendiente |  |  |
 | `tests/jwt.test.js` | pendiente |  |  |
-| `tests/lab-engine.test.js` | pendiente |  |  |
+| `tests/lab-engine.test.js` | hecho | 27 | V7.17 · 100 circuitos aleatorios contra la cuenta a mano, y la superficie del motor: numeración, errores, sincronización con el esquema, buses, tiras y estado eléctrico |
 | `tests/lab-to-circuit.test.js` | pendiente |  |  |
 | `tests/lab-to-table.test.js` | pendiente |  |  |
 | `tests/lab.test.js` | pendiente |  |  |
