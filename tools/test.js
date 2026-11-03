@@ -230,6 +230,10 @@ const SUITES = [
   { file: 'design-i18n.test.js' },
   { file: 'transient.test.js' },
   { file: 'plotter.test.js' },
+  /* V7.07: la ventana del trazador serie. `plotter.test.js` cubre las piezas
+     puras (parsePlotLine, createSeriesStore); esto, el montaje, la
+     reconstrucción de líneas que llegan a trozos, pausa, CSV y dibujo. */
+  { file: 'plotter-window.test.js', vm: true },
   { file: 'bot.test.js' },
   { file: 'bot-eval.test.js' },
   { file: 'analog-convert.test.js' },

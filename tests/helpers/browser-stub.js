@@ -189,6 +189,15 @@ function environment() {
     el.tagName = (desc.tag || '').toUpperCase();
     for (const [k, v] of Object.entries(desc.attrs)) el.attributes[k] = v;
     el.className = desc.attrs.class || '';
+    /* `dataset` sale de los atributos `data-*`, como en el navegador:
+       `data-plt="pause"` es `el.dataset.plt === 'pause'`. Sin esto, un nodo
+       nacido del marcado tenía `dataset` vacío y el código que pregunta por
+       él —el trazador serie, por ejemplo— no reconocía su propio botón. */
+    for (const [k, v] of Object.entries(desc.attrs)) {
+      if (!k.startsWith('data-')) continue;
+      const camel = k.slice(5).replace(/-([a-z])/g, (_, c) => c.toUpperCase());
+      el.dataset[camel] = v;
+    }
     if (desc.attrs.id) el.id = desc.attrs.id;
     const clases = (desc.attrs.class || '').split(/\s+/).filter(Boolean);
     for (const c of clases) el.classList.add(c);
