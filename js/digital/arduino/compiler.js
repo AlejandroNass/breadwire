@@ -1408,11 +1408,15 @@ class Gen {
     let base = e;
     while (base.k === 'index') { chain.unshift(base.i); base = base.a; }
     const b = this.expr(base);
-    if (b.t.base === 'String' && chain.length === 1) {
+    /* `s[i]` de un String SUELTO da un carácter; de un ARRAY de String da
+       otra cadena. Sin el `!isArr`, un `String n[3]` se tomaba por un texto
+       y se emitía `.charCodeAt()` sobre el array: el micro se paraba con
+       «v_n.charCodeAt is not a function». */
+    if (b.t.base === 'String' && !isArr(b.t) && chain.length === 1) {
       const i = this.expr(chain[0]);
       return { c: `(${b.c}.charCodeAt(${i.c}) || 0)`, t: T('char') };
     }
-    if (b.t.base === 'str' && chain.length === 1) {
+    if (b.t.base === 'str' && !isArr(b.t) && chain.length === 1) {
       const i = this.expr(chain[0]);
       return { c: `(${b.c}.charCodeAt(${i.c}) || 0)`, t: T('char') };
     }

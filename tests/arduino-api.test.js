@@ -204,6 +204,20 @@ async function test(name, fn) {
     assert.equal(m.serialOut, '1\r\n0\r\n', 'no imprimió 1 y 0: ' + JSON.stringify(m.serialOut));
   });
 
+  /* Un array de `String` es un ARRAY, no un texto: indexarlo da una cadena,
+     no un carácter. Antes el compilador lo confundía con un `String` suelto
+     y emitía `.charCodeAt()`, que sobre una cadena no existe: el micro se
+     paraba con «v_n.charCodeAt is not a function». */
+  await test('un array de String da cadenas, y se pueden imprimir', () => {
+    const m = createMcu(compile(
+      'String n[3] = {"a", "b", "c"};\nvoid setup(){ Serial.begin(9600); Serial.println(n[1]); Serial.println(n[2]); }\nvoid loop(){}',
+      { board: 'uno' }), {});
+    m.reset();
+    m.run(20);
+    assert.notEqual(m.state, 'error', 'el array de String rompió el micro: ' + (m.error && m.error.msg));
+    assert.equal(m.serialOut, 'b\r\nc\r\n', 'no imprimió las cadenas: ' + JSON.stringify(m.serialOut));
+  });
+
   console.log('\nResultado: ' + passed + ' ok, ' + failed + ' fallidos');
   process.exit(failed ? 1 : 0);
 })();
