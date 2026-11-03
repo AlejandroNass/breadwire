@@ -165,6 +165,11 @@ const SUITES = [
   { file: 'pcb-board.test.js' },
   { file: 'digital-netlist.test.js' },
   { file: 'digital-schematic.test.js' },
+  /* V7.05: el modelo del circuito digital por su cara pública —geometría de
+     cajas y patas, giro, espejo, altas y bajas— y la estadística
+     (`outputsOf`, `circuitDepth`). `digital.test.js` ya usaba la API para
+     evaluar; esto mira las cuentas que deciden si el dibujo cabe. */
+  { file: 'digital-circuit-api.test.js' },
   { file: 'community.test.js' },
   { file: 'circuitos.test.js' },
   { file: 'circuitos-acoplamiento.test.js' },
