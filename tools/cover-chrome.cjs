@@ -31,7 +31,6 @@ const CRUDO = path.join(RAIZ, '.cov-chrome', 'crudo');
 const SALIDA = path.join(RAIZ, '.cov-chrome', 'rangos.json');
 
 const argv = process.argv.slice(2);
-const filtros = argv.filter(a => !a.startsWith('--'));
 /* `--solo-fusionar` no corre nada: coge lo que ya haya en `crudo` y rehace
    `rangos.json`. Sirve para medir mientras la tanda sigue viva y para no
    repetir 90 minutos de sondas por un cambio en la fusión. */
