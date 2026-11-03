@@ -192,6 +192,18 @@ async function test(name, fn) {
     assert.equal(io.modos.length, 0, 'tocó una pata que no existe');
   });
 
+  /* Un array de `bool` se guarda como 0 y 1 —el motor es numérico— y al
+     imprimirlo sale `1` o `0`, como en Arduino. */
+  await test('un array de bool se guarda como 0/1 y se imprime así', () => {
+    const m = createMcu(compile(
+      'bool f[2] = {true, false};\nvoid setup(){ Serial.begin(9600); Serial.println(f[0]); Serial.println(f[1]); }\nvoid loop(){}',
+      { board: 'uno' }), {});
+    m.reset();
+    m.run(20);
+    assert.equal(m.state !== 'error', true, 'el array de bool rompió el micro: ' + (m.error && m.error.msg));
+    assert.equal(m.serialOut, '1\r\n0\r\n', 'no imprimió 1 y 0: ' + JSON.stringify(m.serialOut));
+  });
+
   console.log('\nResultado: ' + passed + ' ok, ' + failed + ' fallidos');
   process.exit(failed ? 1 : 0);
 })();
