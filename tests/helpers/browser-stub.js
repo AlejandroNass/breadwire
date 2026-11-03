@@ -26,11 +26,142 @@ const cancel = id => { if (REAL_TIMERS) clearTimeout(id); };
 
 function environment() {
   const elements = new Map(), storage = new Map(), events = [];
+
+  /* ---------- buscador dentro del marcado ----------
+     `innerHTML` es una cadena: no hay árbol. Para que un módulo pueda
+     hacer `root.querySelector('.dg-sc-head')` después de escribir su
+     marcado —que es lo que hace el navegador y lo que hace la app— se
+     buscan las etiquetas de esa cadena y se devuelve un nodo NUEVO por
+     hallazgo, con sus clases y atributos ya puestos. No es un analizador
+     de HTML: entiende etiquetas, atributos entre comillas y el cierre
+     automático de las vacías. Con eso basta para las ventanas de la app,
+     y lo que no entiende devuelve `null`/`[]`, como antes. */
+  const VACIAS = new Set(['br', 'hr', 'img', 'input', 'meta', 'link', 'source', 'path', 'circle', 'line', 'rect', 'polyline', 'polygon', 'ellipse', 'use', 'stop']);
+  function analizar(html) {
+    const out = [];
+    const re = /<([a-zA-Z][\w-]*)((?:\s+[^<>]*?)?)\/?>/g;
+    let m;
+    while ((m = re.exec(String(html || '')))) {
+      const tag = m[1].toLowerCase();
+      const attrs = {};
+      const ar = /([\w:-]+)\s*=\s*"([^"]*)"|([\w:-]+)\s*=\s*'([^']*)'/g;
+      let a;
+      while ((a = ar.exec(m[2] || ''))) {
+        attrs[(a[1] || a[3])] = a[2] !== undefined ? a[2] : a[4];
+      }
+      out.push({ tag, attrs });
+      /* El contenido de una etiqueta no vacía también se mira: los
+         módulos anidan (un `<div>` dentro de otro) y hay que poder
+         encontrarlo. Las vacías ya están cerradas en sí mismas. */
+      void VACIAS;
+    }
+    return out;
+  }
+  function casa(spec, nodo) {
+    const s = spec.trim();
+    /* Selector de atributo: `[data-sc]`, `[data-sc="clear"]`. La app usa
+       los dos para enganchar los manejadores de las ventanas. */
+    const at = /^\[([\w:-]+)(?:=["']?([^"'\]]*)["']?)?\]$/.exec(s);
+    if (at) {
+      const val = nodo.attrs[at[1]];
+      if (val === undefined) return false;
+      return at[2] === undefined || String(val) === at[2];
+    }
+    const m = /^([a-zA-Z][\w-]*)?((?:[.#][\w-]+)*)$/.exec(s);
+    if (!m) return false;
+    const [, tag, resto] = m;
+    if (tag && nodo.tag !== tag.toLowerCase()) return false;
+    const partes = resto.match(/[.#][\w-]+/g) || [];
+    const clases = (nodo.attrs.class || '').split(/\s+/);
+    for (const p of partes) {
+      if (p[0] === '.' && !clases.includes(p.slice(1))) return false;
+      if (p[0] === '#' && nodo.attrs.id !== p.slice(1)) return false;
+    }
+    return true;
+  }
+  function nodoDe(desc, dueño) {
+    const el = new Element((desc.attrs.id || desc.tag || 'nodo').toString());
+    el.tagName = (desc.tag || '').toUpperCase();
+    for (const [k, v] of Object.entries(desc.attrs)) el.attributes[k] = v;
+    el.className = desc.attrs.class || '';
+    if (desc.attrs.id) el.id = desc.attrs.id;
+    const clases = (desc.attrs.class || '').split(/\s+/).filter(Boolean);
+    for (const c of clases) el.classList.add(c);
+    el.innerHTML = '';
+    el.parentNode = dueño || null;
+    el._stubMarkup = true;
+    /* La clave lleva sufijo: si coincidiera con el `id` del atributo,
+       pisaría en el mapa el nodo de verdad que creó el módulo —el de la
+       tuerca, por ejemplo— y una prueba que luego lo buscara por id
+       encontraría este doble sin manejadores, y el clic no haría nada. */
+    elements.set(el.id + '@' + (++contadorMarcado), el);
+    return el;
+  }
+  let contadorMarcado = 0;
+  /* Cada nodo recuerda qué devolvió para cada selector: el navegador da
+     SIEMPRE el mismo nodo para `root.querySelector('.x')`, y de eso
+     depende todo — `build()` engancha el manejador al nodo que saca, y una
+     prueba que lo busque después tiene que encontrar ESE nodo, no un doble
+     nuevo sin manejadores. Sin esta caché, media docena de pruebas leían
+     un botón que no hacía nada.
+     Y se tira cuando cambia el marcado: si el módulo reescribe
+     `bodyEl.innerHTML` con los canales nuevos, el nodo cacheado de antes
+     seguiría enseñando los viejos. El navegador también los sustituye. */
+  const memoriaSelectores = new WeakMap();
+  function marcarSucio(el) {
+    const cache = memoriaSelectores.get(el);
+    if (cache) cache.clear();
+  }
+  /* `style` del navegador es una `CSSStyleDeclaration`: se lee y se escribe
+     como un objeto normal, pero además tiene `setProperty`, `getPropertyValue`
+     y `removeProperty`. Con un `{}` pelado, cualquier módulo que pinte una
+     variable CSS desde JavaScript (`sv.style.setProperty('--hue', …)`) revienta
+     en la prueba y no en la app. */
+  function estilo() {
+    const s = {};
+    s.setProperty = (k, v) => { s[k] = String(v); };
+    s.getPropertyValue = k => (s[k] === undefined ? '' : String(s[k]));
+    s.removeProperty = k => { const v = s[k]; delete s[k]; return v === undefined ? '' : String(v); };
+    return s;
+  }
+  function buscarEn(dueño, sel) {
+    if (!dueño || typeof dueño !== 'object') return null;
+    let cache = memoriaSelectores.get(dueño);
+    if (!cache) { cache = new Map(); memoriaSelectores.set(dueño, cache); }
+    if (cache.has(sel)) return cache.get(sel);
+    let encontrado = null;
+    for (const d of analizar(dueño && dueño.innerHTML)) {
+      if (casa(sel, d)) { encontrado = nodoDe(d, dueño); break; }
+    }
+    cache.set(sel, encontrado);
+    return encontrado;
+  }
+  function todosEn(dueño, sel) {
+    if (!dueño || typeof dueño !== 'object') return [];
+    let cache = memoriaSelectores.get(dueño);
+    if (!cache) { cache = new Map(); memoriaSelectores.set(dueño, cache); }
+    const clave = 'ALL:' + sel;
+    if (cache.has(clave)) return cache.get(clave).slice();
+    const fuera = analizar(dueño && dueño.innerHTML)
+      .filter(d => casa(sel, d)).map(d => nodoDe(d, dueño));
+    cache.set(clave, fuera);
+    return fuera.slice();
+  }
+
   class Element {
     constructor(id) {
-      this.id = id; this.innerHTML = ''; this.textContent = ''; this.value = '';
+      this._innerHTML = '';
+      /* `innerHTML` con setter: al cambiar el marcado se tira la caché de
+         búsquedas, que es lo que haría el navegador al sustituir los
+         hijos. */
+      Object.defineProperty(this, 'innerHTML', {
+        get() { return this._innerHTML; },
+        set(v) { this._innerHTML = String(v); marcarSucio(this); },
+        enumerable: true, configurable: true
+      });
+      this.id = id; this.textContent = ''; this.value = '';
       this.checked = false; this.hidden = false; this.disabled = false;
-      this.style = {}; this.dataset = {}; this.attributes = {};
+      this.style = estilo(); this.dataset = {}; this.attributes = {};
       this.clientWidth = 960; this.clientHeight = 640;
       this.scrollLeft = 0; this.scrollTop = 0;
       this.viewBox = {baseVal:{x:0,y:0,width:960,height:640}};
@@ -46,8 +177,16 @@ function environment() {
     addEventListener(type, fn, options) { this.listeners.push({type,fn});events.push([this.id,type,options]); }
     setAttribute(k,v) { this.attributes[k] = String(v); if(k==='viewBox') { const [x,y,width,height]=String(v).split(' ').map(Number);this.viewBox.baseVal={x,y,width,height}; } }
     getAttribute(k) { return this.attributes[k] ?? null; }
-    querySelectorAll() { return []; }
-    querySelector() { return null; }
+    /* `querySelector` busca DENTRO del marcado del propio nodo, como el
+       navegador. Antes devolvía siempre `null`, y eso hacía imposible
+       probar cualquier módulo que construye un trozo de interfaz con
+       `innerHTML` y luego le engancha manejadores —que es como están
+       escritas media docena de ventanas de la app—. Sólo entiende
+       selectores simples (etiqueta, `.clase`, `#id`, y la combinación
+       `tag.clase`); lo que no sabe, devuelve `null`, que es lo mismo que
+       hacía antes. */
+    querySelector(sel) { return buscarEn(this, sel); }
+    querySelectorAll(sel) { return todosEn(this, sel); }
     closest() { return null; }
     appendChild() {}
     /* El DOM del navegador tiene `append(...nodos)` además de
@@ -68,16 +207,49 @@ function environment() {
     getScreenCTM() { return { inverse(){return this;} }; }
     createSVGPoint() { return { x:0,y:0,matrixTransform(){return {x:this.x,y:this.y};} }; }
   }
-  const get = id => { if(!elements.has(id)) elements.set(id,new Element(id));return elements.get(id); };
+  /* `get('themeGear')` tiene que devolver el nodo que el módulo LLAMÓ así,
+     aunque se creara con `createElement('button')` y el `id` se le pusiera
+     después (`gear.id = 'themeGear'`). Antes creaba un nodo vacío con esa
+     clave y la prueba encontraba un doble sin manejadores: el clic no hacía
+     nada y el fallo se leía como un defecto de la app. */
+  const get = id => {
+    if (elements.has(id)) return elements.get(id);
+    for (const el of elements.values()) if (el.id === id) { elements.set(id, el); return el; }
+    elements.set(id, new Element(id));
+    return elements.get(id);
+  };
+  /* `createElement(tag)` devuelve un nodo NUEVO cada vez, como el
+     navegador. Antes devolvía el mismo por etiqueta, así que los tres
+     `<div>` de un panel (el envoltorio, el panel y cada tarjeta) eran el
+     MISMO objeto: escribir en uno pisaba a los otros y cualquier prueba
+     que leyera `get('div').innerHTML` estaba mirando el último nodo que
+     hubiera escrito, no el que creía. Salió a la luz escribiendo
+     `tests/theme.test.js`, cuyas comprobaciones del panel daban verde por
+     coincidencia de texto. Las búsquedas por id o por selector siguen
+     devolviendo el nodo estable de `elements`. */
+  let creados = 0;
+  const crear = tag => {
+    const el = new Element(`${String(tag || 'nodo')}#${++creados}`);
+    /* Los nodos creados se registran también, para que una prueba pueda
+       recorrerlos. Van con una clave que no colisiona con las búsquedas
+       por id o por selector. */
+    elements.set(el.id, el);
+    return el;
+  };
   const sandbox = {
     console,
+    /* El navegador tiene un tamaño de ventana. Sin él, `place()` cae a su
+       respaldo de 1200×800 y una prueba que compruebe «no se sale de la
+       pantalla» mide contra una pantalla que no es la del doble. */
+    innerWidth: 960, innerHeight: 640,
+    devicePixelRatio: 1,
     setTimeout: (fn, ms, ...args) => later(() => fn(...args), ms),
     clearTimeout: cancel,
     setInterval: (fn, ms, ...args) => (REAL_TIMERS ? setInterval(fn, ms, ...args) : 1),
     clearInterval: id => { if (REAL_TIMERS) clearInterval(id); },
     requestAnimationFrame: fn => later(() => fn(Date.now())),
     cancelAnimationFrame: cancel,
-    document: { getElementById:get, querySelector:s=>get(s), querySelectorAll:()=>[],createElement:n=>get(n),createElementNS:(_,n)=>get(n),body:get('body'),documentElement:get('html') },
+    document: { getElementById:get, querySelector:s=>get(s), querySelectorAll:()=>[],createElement:n=>crear(n),createElementNS:(_,n)=>crear(n),body:get('body'),documentElement:get('html') },
     localStorage: {getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,String(v)),removeItem:k=>storage.delete(k)},
     getComputedStyle:()=>({paddingLeft:'0',paddingTop:'0'}),
     navigator: { clipboard: {writeText:()=>Promise.resolve()} },

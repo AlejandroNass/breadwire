@@ -24,6 +24,9 @@
      node tools/cover-lines.cjs --report    mide lo último medido, sin correr
      node tools/cover-lines.cjs --strict    falla si queda una línea sin cesta
      node tools/cover-lines.cjs --file=js/circuitos/analysis.js
+     node tools/cover-lines.cjs --report --file=js/theme.js --lines
+                                            la lista COMPLETA de huérfanas de
+                                            un fichero, con su texto
    ============================================================ */
 
 const fs = require('fs');
@@ -39,6 +42,11 @@ const argv = process.argv.slice(2);
 const full = argv.includes('--full');
 const soloInforme = argv.includes('--report');
 const strict = argv.includes('--strict');
+/* `--lines` imprime la lista completa de huérfanas de `--file`, con el
+   texto de cada línea. El informe normal corta a 12 porque sirve para
+   ordenar; esto sirve para decidir, línea a línea, si es muerta,
+   defensiva o falta de prueba. */
+const conLineas = argv.includes('--lines');
 const soloFichero = (argv.find(a => a.startsWith('--file=')) || '').split('=')[1] || '';
 
 /* Qué se mide: el código que se sirve. Las herramientas y las pruebas
@@ -223,6 +231,19 @@ console.log(`\nLíneas: ${totalCubiertas}/${totalLineas} ejecutadas (${pct.toFix
 console.log(`Justificadas en tools/lines-allow.json: ${permitidas.size}`);
 
 const conHuerfanas = informe.filter(f => f.huerfanas.length);
+/* Con `--file` + `--lines`: la lista entera, con el texto de cada línea
+   huérfana. Es la vista de trabajo de V7.01. */
+if (soloFichero && conLineas) {
+  const f = informe.find(x => x.fichero === soloFichero);
+  if (!f) {
+    console.error(`No hay datos de cobertura para «${soloFichero}» (¿está en \`sin datos\`?).`);
+    process.exit(0);
+  }
+  const lineas = fs.readFileSync(path.join(RAIZ, soloFichero), 'utf8').split(/\r?\n/);
+  console.log(`\n${soloFichero}: ${f.cubiertas}/${f.total} · ${f.huerfanas.length} huérfanas\n`);
+  for (const n of f.huerfanas) console.log(String(n).padStart(5) + '  ' + (lineas[n - 1] || '').trim().slice(0, 120));
+  process.exit(0);
+}
 for (const f of conHuerfanas.slice(0, 15)) {
   console.log(`  ${String(f.huerfanas.length).padStart(4)}  ${f.fichero}  (${f.cubiertas}/${f.total})  líneas ${f.huerfanas.slice(0, 12).join(',')}${f.huerfanas.length > 12 ? '…' : ''}`);
 }

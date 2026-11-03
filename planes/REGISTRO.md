@@ -385,7 +385,7 @@ Generado el 2026-11-01.
 | `js/sim/view3d.js` | código | pendiente |  |  |
 | `js/templates.js` | código | hecho | `templates.test.js` · `t-templates.cjs` | pinta la lista en el orden de `home-counts.js` (V6.05) |
 | `js/theme-shots.js` | código | pendiente |  |  |
-| `js/theme.js` | código | pendiente |  |  |
+| `js/theme.js` | código | hecho | `theme` | V7.01 · 738 líneas sin ninguna prueba; `tests/theme.test.js` (45) cubre tablas, almacén, tinta del acento con el contraste medido a mano y el panel de la tuerca |
 | `js/three-look.js` | código | pendiente |  |  |
 | `js/tutorial.js` | código | pendiente |  |  |
 | `js/versions-ui.js` | código | pendiente |  |  |
@@ -851,6 +851,7 @@ Generado el 2026-11-01.
 | `tests/templates.test.js` | código | pendiente |  |  |
 | `tests/teoremas.test.js` | código | pendiente |  |  |
 | `tests/thumb.test.js` | código | pendiente |  |  |
+| `tests/theme.test.js` | código | hecho | `theme` | V7.01 · el tema compartido, con 45 comprobaciones |
 | `tests/timing.test.js` | código | pendiente |  |  |
 | `tests/trafo.test.js` | código | pendiente |  |  |
 | `tests/transient.test.js` | código | pendiente |  |  |
@@ -1213,6 +1214,7 @@ Generado el 2026-11-01.
 | `tests/rows.test.js` | pendiente |  |  |
 | `tests/scope-sim.test.js` | pendiente |  |  |
 | `tests/scope.test.js` | pendiente |  |  |
+| `tests/scope-window.test.js` | hecho | 43 | V7.01 · la ventana del osciloscopio entera (`createScope`) sobre el DOM de mentira: abrir/cerrar, canales con tope y sin duplicados, muestrear con la ventana cerrada, meterse dentro de la pantalla, plegar, preferencias y arrastre/estirado. Deja `js/digital/scope.js` sin líneas huérfanas |
 | `tests/sequential.test.js` | pendiente |  |  |
 | `tests/servo.test.js` | pendiente |  |  |
 | `tests/share-url.test.js` | pendiente |  |  |
@@ -1232,6 +1234,7 @@ Generado el 2026-11-01.
 | `tests/templates.test.js` | pendiente |  |  |
 | `tests/teoremas.test.js` | pendiente |  |  |
 | `tests/thumb.test.js` | pendiente |  |  |
+| `tests/theme.test.js` | hecho | 45 | V7.01 · el tema compartido: 13 temas en tres listas disjuntas, paleta de 24, claves del almacén, basura que cae al tema por defecto, tema heredado `toast`, tinta del acento (tope en claros, suelo en oscuros, contraste recalculado a mano), fondo sólido/interactivo, y el panel de la tuerca montado (abrir, cerrar, Escape con foco, grupos de fuera en cola). Destapó que `createElement` del doble de DOM devolvía el mismo nodo por etiqueta |
 | `tests/timing.test.js` | pendiente |  |  |
 | `tests/trafo.test.js` | pendiente |  |  |
 | `tests/transient.test.js` | pendiente |  |  |

@@ -71,6 +71,11 @@ const SUITES = [
   { file: 'analyze.test.js' },
   { file: 'chip-symbols.test.js', vm: true },
   { file: 'board-layout.test.js', vm: true },
+  /* V7.01: el tema compartido. Es la suite que más cubre de `js/theme.js`
+     —738 líneas que ven las ocho páginas de la app y que hasta ahora no
+     tenía ninguna prueba—, incluida la tinta del acento (WCAG) y el panel
+     de la tuerca montado sobre un DOM de mentira. */
+  { file: 'theme.test.js', vm: true },
   { file: 'parity.test.js' },
   { file: 'bridge.test.js' },
   { file: 'truth-e2e.test.js' },
@@ -86,6 +91,10 @@ const SUITES = [
   { file: 'cable-surface.test.js' },
   { file: 'wire-via.test.js' },
   { file: 'scope.test.js' },
+  /* V7.01: la ventana del osciloscopio (`createScope`) entera. Las piezas
+     puras ya las mira `scope.test.js`; aquí van canales, arrastre,
+     estirado, plegado y preferencias, sobre el DOM de mentira. */
+  { file: 'scope-window.test.js', vm: true },
   { file: 'strips.test.js' },
   { file: 'templates.test.js' },
   { file: 'portada-cifras.test.js' },
