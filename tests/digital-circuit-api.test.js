@@ -382,6 +382,41 @@ const url = f => pathToFileURL(path.join(__dirname, '..', 'js', 'digital', f)).h
     assert.deepEqual([...L.evalLib(comp, [])], [], 'una matriz no puede dar salidas');
   });
 
+  /* ------------------------------------------------------------
+     El teclado y el teclado matricial: van soltando su texto
+     ------------------------------------------------------------
+     Los dos guardan un índice y lo avanzan con cada flanco. El teclado da
+     el carácter por su bus de datos y una señal de «queda algo»; el
+     matricial lo da por la columna 0 y deja las demás a 0. Se comprueba
+     también que al acabarse el texto la señal se apaga y el avance
+     devuelve `false` —no que reviente—, y que el reset vuelve al principio. */
+  await test('el teclado suelta su texto carácter a carácter, y el reset vuelve al principio', () => {
+    const comp = { lib: 'keyboard', text: 'Ab', bits: 8 };
+    const ins = r => [0, r];                        // CLK, R
+
+    assert.deepEqual([...L.evalLib(comp, ins(0))], [65, 1], 'el primer carácter no es la A');
+    assert.equal(L.nextLib(comp, ins(0)), true, 'no avanzó');
+    assert.deepEqual([...L.evalLib(comp, ins(0))], [98, 1], 'el segundo carácter no es la b (98)');
+    assert.equal(L.nextLib(comp, ins(0)), true, 'no avanzó al final');
+    /* Se acabó: el dato es 0 y la señal de «queda algo» se apaga. */
+    assert.deepEqual([...L.evalLib(comp, ins(0))], [0, 0], 'no se apagó al acabarse el texto');
+    assert.equal(L.nextLib(comp, ins(0)), false, 'avanzó más allá del final');
+
+    /* Y el reset lo devuelve al primer carácter. */
+    assert.equal(L.nextLib(comp, ins(1)), true, 'el reset no hizo nada');
+    assert.deepEqual([...L.evalLib(comp, ins(0))], [65, 1], 'el reset no volvió al principio');
+  });
+
+  await test('el teclado matricial da el dígito por la columna 0 y apaga las demás', () => {
+    const comp = { lib: 'keypad', text: '12', cols: 3, rows: 4 };
+    assert.deepEqual([...L.evalLib(comp, [])], [1, 0, 0, 1], 'el primer dígito no es el 1');
+    assert.equal(L.nextLib(comp, []), true, 'no avanzó');
+    assert.deepEqual([...L.evalLib(comp, [])], [2, 0, 0, 1], 'el segundo dígito no es el 2');
+    assert.equal(L.nextLib(comp, []), true, 'no avanzó al final');
+    assert.deepEqual([...L.evalLib(comp, [])], [0, 0, 0, 0], 'no se apagó al acabarse');
+    assert.equal(L.nextLib(comp, []), false, 'avanzó más allá del final');
+  });
+
   console.log('\nResultado: ' + passed + ' ok, ' + failed + ' fallidos');
   process.exit(failed ? 1 : 0);
 })();
