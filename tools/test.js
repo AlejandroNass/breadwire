@@ -69,6 +69,10 @@ const SUITES = [
      LCD de 40 columnas y tira WS2812—, que son las librerías reducidas a lo
      que se ve en el montaje. */
   { file: 'arduino-peripherals.test.js' },
+  /* V7.08: `pulseIn` con un sensor del montaje (el HC-SR04 dice cuánto dura
+     su eco) y el caso de que no haya eco: tiene que rendirse con 0, no dar
+     vueltas. */
+  { file: 'arduino-pulsein.test.js' },
   /* V3.03: flanco, estado, reset y preset de los secuenciales. */
   { file: 'sequential.test.js' },
   /* V3.07: un cable une dos patas y nada más; union-find en 100 circuitos. */
