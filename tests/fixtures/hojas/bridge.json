@@ -13,6 +13,12 @@
       "ancho_mm": 3.5,
       "alto_mm": 10
     },
+    "anclaje": {
+      "origen": "estimado",
+      "lado": "sin-fila",
+      "desde_hueso_mm": 5,
+      "nota": "El KBP se sirve con las cuatro patas en una línea a lo largo del cuerpo, y la caja del cuerpo es de 10 mm de alto contra los 3,5 de fondo que ocupa la fila de patas: el centro del cuerpo cae 5 mm —medio alto— por encima de la fila de patas, hacia el lado del `+`. Estimado; se cierra con la hoja del que se monte (V9.02)."
+    },
     "paso_mm": 2.54,
     "conexion": "pata",
     "pata": {

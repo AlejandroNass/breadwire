@@ -36,13 +36,17 @@ const TOL_MM = 0.2;
 /* El paso del montaje del Traductor (`js/protoboard/config.js`, `P`). */
 const P_MONTAJE = 26;
 
-/* Las cinco piezas que todavía se dibujan por su huella y no por su cuerpo.
-   Están aquí a propósito y con su motivo: son módulos enchufados, su cuerpo
-   de verdad es mucho mayor que la huella de sus patas, y su ficha no dice
+/* Las piezas que todavía se dibujan por su huella y no por su cuerpo. Están
+   aquí a propósito y con su motivo: son módulos enchufados, su cuerpo de
+   verdad es mucho mayor que la huella de sus patas, y su ficha no dice
    dónde caen las patas dentro de él. La sonda las tiene declaradas una a
    una; si esta lista y la suya dejan de coincidir, algo se movió sin
-   decirlo. */
-const MODULOS_SIN_ANCLAJE = ['acs712', 'bridge', 'display', 'mcu', 'transformer'];
+   decirlo.
+   V8.13 fue vaciando la lista: el LCD (patas en un borde de 36 mm de
+   fondo), el Arduino y el ACS712 (entre dos hileras) y el puente ya traen
+   `mecanica.anclaje` y se dibujan por su cuerpo. Queda el transformador,
+   porque su nota no dice dónde caen sus patas. */
+const MODULOS_SIN_ANCLAJE = ['transformer'];
 
 let passed = 0, failed = 0;
 function test(name, fn) {
@@ -129,12 +133,108 @@ async function run() {
     assert.equal(conCaja.length, Object.keys(CUERPO_PIEZA).length - MODULOS_SIN_ANCLAJE.length);
   });
 
-  test('los cinco módulos están declarados en la sonda, uno a uno', () => {
+  test('los módulos que quedan por su huella están declarados en la sonda, uno a uno', () => {
     const sonda = fs.readFileSync(path.join(ROOT, 'tools', 't-model-dims-piezas.cjs'), 'utf8');
     const m = /const DECLARADAS = new Set\(\[([^\]]*)\]\)/.exec(sonda);
     assert.ok(m, 'la sonda no declara su deuda con una lista literal');
     const enSonda = (m[1].match(/'([^']+)'/g) || []).map(s => s.replace(/'/g, '')).sort();
     assert.deepEqual(enSonda, MODULOS_SIN_ANCLAJE);
+  });
+
+  /* ---------- 2 bis · el anclaje (V8.13) ---------- */
+
+  test('el anclaje de cada ficha es el mismo número que dibuja el montaje', () => {
+    /* La ficha dice dónde caen las patas dentro del cuerpo; la tabla es la
+       copia que el dibujo puede leer. Si una cambia y la otra no, el montaje
+       pinta el cuerpo en un sitio y la sonda mide en otro. Se cruzan todas
+       las piezas que declaran anclaje. */
+    const malas = [];
+    for (const tipo of Object.keys(CUERPO_PIEZA)) {
+      const hoja = leer(tipo);
+      const a = hoja.mecanica && hoja.mecanica.anclaje;
+      const enTabla = CUERPO_PIEZA[tipo].anclaje || 0;
+      if (!a) {
+        if (enTabla !== 0) malas.push(`${tipo}: la tabla desplaza ${enTabla} mm y la ficha no lo declara`);
+        continue;
+      }
+      if (typeof a.desde_hueso_mm !== 'number') { malas.push(`${tipo}: su anclaje no trae un número`); continue; }
+      if (!a.nota || a.nota.length < 40) malas.push(`${tipo}: su anclaje no explica de dónde sale el número`);
+      if (Math.abs(a.desde_hueso_mm - enTabla) > 1e-9) {
+        malas.push(`${tipo}: la ficha dice ${a.desde_hueso_mm} mm y la tabla ${enTabla}`);
+      }
+    }
+    assert.deepEqual(malas, []);
+  });
+
+  test('el LCD se dibuja con su cuerpo y desplazado de sus patas', () => {
+    /* Lo que cierra V8.13 para el LCD: no es que la caja mida 80 × 36 (eso ya
+       lo decía la tabla) sino que caiga **donde cae la pieza**. Con las 16
+       patas en un borde de 36 mm, el centro del cuerpo está 18 mm hacia
+       dentro; centrarlo en las patas dibujaría media pantalla por encima de
+       los agujeros. Se mide en unidades de dibujo, que es lo que el montaje
+       aplica. */
+    const caja = cajaDibujada('display', P_MONTAJE);
+    assert.ok(caja, 'el LCD sigue dibujándose por su huella');
+    const u = P_MONTAJE / PITCH_MM;
+    assert.ok(Math.abs(caja.w - 80 * u) < 1e-9, `largo ${(caja.w / u).toFixed(2)} mm`);
+    assert.ok(Math.abs(caja.h - 36 * u) < 1e-9, `ancho ${(caja.h / u).toFixed(2)} mm`);
+    assert.ok(Math.abs(caja.dy - 18 * u) < 1e-9, `desplazamiento ${((caja.dy || 0) / u).toFixed(2)} mm`);
+    /* Y el montaje tiene que aplicarlo: si se queda en `cy`, el dibujo
+       vuelve a centrar la caja. */
+    assert.ok(/const bodyCY = cy \+ \(cajaD && cajaD\.dy \? cajaD\.dy : 0\)/.test(montaje),
+      'placements.js no aplica el desplazamiento del anclaje');
+  });
+
+  test('el motor reserva el cuerpo donde lo dibuja, anclaje incluido', () => {
+    /* `translator.js` crece la caja alrededor del centro de la huella; con el
+       anclaje tiene que crecerla alrededor del centro del **cuerpo**. Se lee
+       su tabla por texto, como las sondas, y se comprueba que el anclaje del
+       motor es el mismo número que el del dibujo. */
+    const motor = fs.readFileSync(path.join(ROOT, 'translator.js'), 'utf8');
+    const bloque = /const CUERPO_MM = \{([\s\S]*?)\n\};/.exec(motor);
+    assert.ok(bloque, 'no se encuentra `CUERPO_MM` en translator.js');
+    const enMotor = {};
+    for (const ln of bloque[1].split('\n')) {
+      const m = /^\s*(\w+):\s*\{[^}]*?largo:\s*([\d.]+),\s*ancho:\s*([\d.]+)(?:,\s*anclaje:\s*(-?[\d.]+))?\s*\}/.exec(ln);
+      if (m) enMotor[m[1]] = { largo: +m[2], ancho: +m[3], anclaje: m[4] === undefined ? 0 : +m[4] };
+    }
+    const malas = [];
+    for (const tipo of Object.keys(enMotor)) {
+      const dibujo = CUERPO_PIEZA[tipo].anclaje || 0;
+      if (Math.abs(enMotor[tipo].anclaje - dibujo) > 1e-9) {
+        malas.push(`${tipo}: el motor ancla en ${enMotor[tipo].anclaje} mm y se dibuja en ${dibujo}`);
+      }
+    }
+    assert.deepEqual(malas, []);
+    assert.ok(/const ccy = cy \+ cel\.anclaje/.test(motor),
+      'el motor no usa el anclaje al crecer la caja: reservaría el cuerpo donde no está');
+  });
+
+  test('el Arduino se dibuja con la caja de su ficha y cabe en el lienzo', () => {
+    /* V8.13. `mcu-rendering.js` dibujaba el Arduino con `BW = 210, BH = 140`
+       unidades escritas a mano —20,52 × 13,68 mm, un tercio de lo que mide—
+       y la franja de la izquierda era fija en 250, justo el ancho de aquel
+       dibujo. Con la caja de la ficha (68,6 × 53,4 mm = 702 × 547 unidades)
+       el Arduino se salía del `viewBox` por la izquierda y se recortaba media
+       placa. La sonda `t-canvas.cjs` lo mide en Chrome; aquí se vigila la
+       causa, que es lo que se puede leer sin abrir un navegador: que el
+       tamaño salga de la tabla y que el sitio se calcule con él. */
+    const mcu = fs.readFileSync(path.join(ROOT, 'js/protoboard/mcu-rendering.js'), 'utf8');
+    assert.ok(/cajaDibujada\('mcu',\s*P\)/.test(mcu),
+      'el Arduino no pide su caja a la tabla: vuelve a llevar el tamaño escrito a mano');
+    assert.ok(!/const BW = 210/.test(mcu),
+      'el Arduino sigue con el ancho de 210 unidades escrito a mano');
+
+    const ext = fs.readFileSync(path.join(ROOT, 'js/protoboard/external-components.js'), 'utf8');
+    /* La franja tiene que cubrir el ancho entero del Arduino más el aire:
+       el Arduino se centra en ella, así que su borde izquierdo queda a
+       `franja/2 − ancho/2`. Con `ancho/2 + 2·AIRE` se quedaba corta. */
+    assert.ok(/mcuBox\(\)\.w \+ 2 \* AIRE/.test(ext),
+      'la franja de la izquierda no cuenta el ancho entero del Arduino');
+    assert.ok(/mcuBox\(\)\.h \/ 2 \+ AIRE/.test(ext),
+      'el alto del lienzo no cuenta el alto del Arduino, que va centrado en la placa');
+    assert.ok(/const bxLeft = Math\.floor\(bounds\.left \/ 2\)/.test(ext),
+      'la posición del Arduino no se mide: vuelve a estar clavada en 120');
   });
 
   /* ---------- 3 · la conversión a unidades ---------- */
@@ -152,7 +252,7 @@ async function run() {
     assert.ok(bloque, 'no se encuentra `CUERPO_MM` en translator.js');
     const enMotor = {};
     for (const ln of bloque[1].split('\n')) {
-      const m = /^\s*(\w+):\s*\{\s*largo:\s*([\d.]+),\s*ancho:\s*([\d.]+)\s*\}/.exec(ln);
+      const m = /^\s*(\w+):\s*\{[^}]*?largo:\s*([\d.]+),\s*ancho:\s*([\d.]+)(?:,\s*anclaje:\s*(-?[\d.]+))?\s*\}/.exec(ln);
       if (m) enMotor[m[1]] = { largo: +m[2], ancho: +m[3] };
     }
     const dibujadas = Object.keys(CUERPO_PIEZA).filter(t => MODULOS_SIN_ANCLAJE.indexOf(t) < 0).sort();

@@ -162,11 +162,14 @@ const isExternalType = t => EXTERNAL_TYPES.indexOf(t) >= 0;
    mismo lo comprueba `tests/piezas-2d.test.js`, que lee esta de aquí y la
    compara con la del catálogo: si una cambia y la otra no, rojo.
 
-   Faltan las cinco piezas que se dibujan por su huella —`acs712`,
-   `transformer`, `bridge`, `mcu` y `display`—: su cuerpo es mucho mayor que
-   sus patas y su ficha todavía no dice dónde caen las patas dentro de él
-   (V8.13, `mecanica.anclaje`). Mientras falte ese dato, el motor reserva lo
-   que reserva el dibujo, que es la huella: las dos vistas siguen de acuerdo. */
+   Faltan las cinco piezas que se dibujaban por su huella —`acs712`,
+   `transformer`, `bridge`, `mcu` y `display`—. V8.13 les fue dando su
+   **anclaje**: cuánto se aparta el centro del cuerpo del centro de la
+   huella, en milímetros y con signo. Cuatro ya lo traen y el motor reserva
+   su cuerpo entero; queda el `transformer`, y no por descuido: su ficha no
+   dice dónde caen sus patas dentro de los 25 × 21 mm, y un dato que no está
+   no se inventa. Mientras falte, el motor reserva lo que reserva el dibujo,
+   que es la huella: las dos vistas siguen de acuerdo. */
 const CUERPO_MM = {
 resistor: { largo: 6.3, ancho: 2.3 },
 inductor: { largo: 6.3, ancho: 2.5 },
@@ -190,7 +193,11 @@ pnp: { largo: 5.2, ancho: 4.2 },
 transistor: { largo: 5.2, ancho: 4.2 },
 lm311: { largo: 9.27, ancho: 6.35 },
 lm358: { largo: 9.27, ancho: 6.35 },
-opamp: { largo: 9.27, ancho: 6.35 }
+opamp: { largo: 9.27, ancho: 6.35 },
+bridge: { largo: 14.5, ancho: 3.5, anclaje: 5 },
+acs712: { largo: 30, ancho: 15, anclaje: 0 },
+mcu: { largo: 68.6, ancho: 53.4, anclaje: 0 },
+display: { largo: 80, ancho: 36, anclaje: 18 }
 };
 /* Un paso de la placa, en milímetros: lo que mide un agujero de distancia. */
 const PITCH_MM = 2.54;
@@ -443,11 +450,17 @@ return Math.round(compactWidth + s * (full - compactWidth));
 
 /* ---------- M11 (CORREGIDA): Colisión 2D Real (Bounding Box) ---------- */
 /* El cuerpo de una pieza, en celdas de 2,54 mm. `null` si se dibuja por su
-   huella (las cinco declaradas en V8.13) o si el tipo no es del montaje. */
+   huella (el transformador, declarado en V8.13) o si el tipo no es del
+   montaje. `anclaje` son las celdas que el centro del cuerpo se aparta del
+   centro de la huella, positivo hacia donde crece la fila de patas. */
 function cuerpoEnCeldas(type) {
 const c = type ? CUERPO_MM[type] : null;
 if (!c) return null;
-return { largo: c.largo / PITCH_MM, ancho: c.ancho / PITCH_MM };
+return {
+largo: c.largo / PITCH_MM,
+ancho: c.ancho / PITCH_MM,
+anclaje: (c.anclaje || 0) / PITCH_MM
+};
 }
 /* Caja del cuerpo de una pieza: la columna y la fila extremas de sus patas,
    **crecidas hasta el cuerpo dibujado** (V8.14). La caja de las patas sigue
@@ -504,9 +517,14 @@ const horizontal = (maxC - minC) >= (maxR - minR);
 const wC = horizontal ? cel.largo : cel.ancho;
 const wR = horizontal ? cel.ancho : cel.largo;
 const cx = (minC + maxC) / 2, cy = (minR + maxR) / 2;
+/* El cuerpo cuelga de su anclaje, no del centro de la huella (V8.13): un
+   LCD de 36 mm de fondo con las 16 patas en un borde tiene el cuerpo
+   **entero** a un lado de ellas. `cy` es el eje de filas, que en esta placa
+   crece hacia abajo, así que el signo del anclaje va tal cual. */
+const ccy = cy + cel.anclaje;
 return {
 minC: Math.min(minC, cx - wC / 2), maxC: Math.max(maxC, cx + wC / 2),
-minR: Math.min(minR, cy - wR / 2), maxR: Math.max(maxR, cy + wR / 2)
+minR: Math.min(minR, ccy - wR / 2), maxR: Math.max(maxR, ccy + wR / 2)
 };
 }
 function bodiesCollide(b1, b2) {

@@ -66,8 +66,15 @@ export function centerView() {
   }
   const boardW = bounds.right - bounds.left;
   const boardH = bounds.bottom - bounds.top;
-  const fit = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, Math.min((vw - 36) / boardW, (vh - 36) / boardH)));
-  state.zoomLevel = fit;
+  /* El encuadre puede bajar de `MIN_ZOOM`: ese tope es del zoom a mano (las
+     lupas y la rueda), lo que impedía que el mando se quedara en una vista
+     inservible. Encuadrar es otra cosa —«que se vea todo»—, y con el
+     Arduino a su tamaño de ficha el montaje de 63 columnas pide un 15 % en
+     un móvil de 375 px. Con el tope, el encuadre se quedaba en el 25 % y el
+     Arduino salía cortado por la izquierda: se veía la mitad del montaje
+     sin que nadie lo hubiera pedido. */
+  const fit = Math.min(MAX_ZOOM, Math.min((vw - 36) / boardW, (vh - 36) / boardH));
+  state.zoomLevel = Math.max(0.05, fit);
   updateZoomLabel();
   const cxLocal = padL + (bounds.left + bounds.right) / 2;
   const cyLocal = padT + (bounds.top + bounds.bottom) / 2;

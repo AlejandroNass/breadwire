@@ -2,7 +2,7 @@ import { buildGuideSteps, highlightGuideStep, updateGuideUI } from './assembly-g
 import { boardPad, makeBoard, railNodeId } from './board.js';
 import { BOTTOM_SPACE, HS, P, RAIL_DEFS, RIGHT_SPACE, TOP_SPACE } from './config.js';
 import { $statusText, $summary, svg, splitBodyLayers } from './dom.js';
-import { renderBatteryLayer } from './external-components.js';
+import { leftMarginFor, renderBatteryLayer, topSpaceFor } from './external-components.js';
 import { X, Y, boardBounds, moduleOrigin } from './geometry.js';
 import { applySelection, forgetStatus, refreshView } from './highlighting.js';
 import { t } from '../i18n.js';
@@ -93,13 +93,27 @@ function translationKey(netlist) {
    primera pintura, la guía y las suites. */
 export function build(opts) {
   const sinBloquear = !!(opts && opts.async) && hayWorker();
+  /* El netlist se lee antes de calcular el lienzo: de él depende si hay un
+     Arduino que dibujar a la izquierda de la placa, y por tanto cuánta
+     franja hay que reservar (V8.13). Antes se calculaba el ancho primero y
+     la franja era fija, así que la placa del Arduino —que ahora mide sus
+     68,6 mm de ficha y no 210 unidades— se salía del lienzo. */
+  const netlist = getStoredNetlist();
+  const hasNets = Object.keys(netlist.nets).length > 0;
+  const isEmpty = !netlist.components.length && !hasNets;
   state.board = makeBoard({ cols: state.cols, rails: state.rails, modules: state.modules });
   const b = state.board;
   const pad = boardPad(state.rails);
-  state.OY = TOP_SPACE + Math.round(pad * P) + 10;
+  state.OX = leftMarginFor(netlist);
+  /* El alto también: el Arduino va centrado en la placa y mide 549
+     unidades, así que sobresale por arriba y por abajo. Se reserva lo que
+     mide (ver `topSpaceFor`), no el aire de antes. */
+  const topSpace = topSpaceFor(netlist, TOP_SPACE);
+  const botSpace = topSpaceFor(netlist, BOTTOM_SPACE);
+  state.OY = topSpace + Math.round(pad * P) + 10;
   const bounds = boardBounds();
   const W = bounds.right + RIGHT_SPACE;
-  const H = bounds.bottom + 10 + BOTTOM_SPACE;
+  const H = bounds.bottom + 10 + botSpace;
   svg.setAttribute('width', W); svg.setAttribute('height', H); svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
 
   const rows = b.rowsPerModule;
@@ -146,10 +160,6 @@ export function build(opts) {
   b.holes.forEach(h => {
     s += `<rect class="hole" data-id="${h.id}" x="${X(h.x) - HS / 2}" y="${Y(h.y) - HS / 2}" width="${HS}" height="${HS}" rx="2.5"/>`;
   });
-
-  const netlist = getStoredNetlist();
-  const hasNets = Object.keys(netlist.nets).length > 0;
-  const isEmpty = !netlist.components.length && !hasNets;
 
   let translation;
   if (isEmpty) {

@@ -69,7 +69,17 @@ export function chipBox(def, unidadesPorPaso) {
    `tests/piezas-2d.test.js` comprueba que las dos tablas dicen lo mismo:
    si una ficha cambia y esto no, la prueba falla.
 
-   `largo` va en el sentido de las patas y `ancho` en el otro. */
+   `largo` va en el sentido de las patas y `ancho` en el otro.
+
+   `anclaje` es **cuánto se aparta el centro del cuerpo del centro de la
+   huella de sus patas**, en milímetros y con signo: positivo = hacia donde
+   crece la fila de patas (en el montaje, hacia abajo en pantalla). Es lo
+   que a un módulo no se le puede suponer: el LCD tiene las 16 patas en un
+   borde de un cuerpo de 36 mm de fondo, y centrar la caja en las patas
+   dibujaría una pantalla que no existe. V8.13 midió que faltaba este dato;
+   aquí está, y `tests/piezas-2d.test.js` comprueba que la tabla y la ficha
+   del anclaje dicen lo mismo. Sin `anclaje`, la pieza se dibuja por su
+   huella y está declarada. */
 export const CUERPO_PIEZA = {
   resistor:      { encapsulado: 'Axial ¼ W (DIN 0207)', largo: 6.3,  ancho: 2.3 },
   inductor:      { encapsulado: 'Axial ¼ W (misma cápsula que la resistencia)', largo: 6.3, ancho: 2.5 },
@@ -94,11 +104,11 @@ export const CUERPO_PIEZA = {
   lm311:         { encapsulado: 'DIP-8 · 0,3 in',   largo: PACKAGES['DIP-8'].largo, ancho: PACKAGES['DIP-8'].ancho },
   lm358:         { encapsulado: 'DIP-8 · 0,3 in',   largo: PACKAGES['DIP-8'].largo, ancho: PACKAGES['DIP-8'].ancho },
   opamp:         { encapsulado: 'DIP-8 · 0,3 in',   largo: PACKAGES['DIP-8'].largo, ancho: PACKAGES['DIP-8'].ancho },
-  bridge:        { encapsulado: 'Puente KBP',       largo: 14.5, ancho: 3.5 },
+  bridge:        { encapsulado: 'Puente KBP',       largo: 14.5, ancho: 3.5,  anclaje: 5 },
   transformer:   { encapsulado: 'Transformador de PCB', largo: 25, ancho: 21 },
-  acs712:        { encapsulado: 'Módulo ACS712 (placa de breakout)', largo: 30, ancho: 15 },
-  mcu:           { encapsulado: 'Arduino Uno R3',   largo: 68.6, ancho: 53.4 },
-  display:       { encapsulado: 'LCD 16×2 (HD44780)', largo: 80, ancho: 36 }
+  acs712:        { encapsulado: 'Módulo ACS712 (placa de breakout)', largo: 30, ancho: 15, anclaje: 0 },
+  mcu:           { encapsulado: 'Arduino Uno R3',   largo: 68.6, ancho: 53.4, anclaje: 0 },
+  display:       { encapsulado: 'LCD 16×2 (HD44780)', largo: 80, ancho: 36,  anclaje: 18 }
 };
 
 /* La caja de una pieza suelta en unidades de dibujo, para la vista que la
@@ -112,18 +122,23 @@ export function cuerpoPieza(tipo, unidadesPorPaso) {
      montaje del Traductor con el paso del tablero digital). */
   if (!c || !(unidadesPorPaso > 0)) return null;
   const u = unidadesPorPaso / PITCH_MM;
-  return { w: c.largo * u, h: c.ancho * u, mm: c, u };
+  /* `dy` es el desplazamiento del centro del cuerpo respecto del centro de
+     la huella, en unidades de dibujo y con signo. Cero para las piezas que
+     se centran en sus patas; los 18 mm del LCD son los que evitan dibujar
+     la pantalla encima de su propia hilera. */
+  return { w: c.largo * u, h: c.ancho * u, dy: (c.anclaje || 0) * u, mm: c, u };
 }
 
-/* Las cinco piezas que se dibujan por la **huella** de sus patas y no por su
+/* Las piezas que se dibujan por la **huella** de sus patas y no por su
    cuerpo, y por qué: son módulos enchufados y su cuerpo de verdad es mucho
-   mayor que la huella (el LCD mide 80 × 36 mm y la placa entera 171 × 52).
-   Su ficha no dice **dónde** caen las patas dentro del cuerpo —las 16 del
-   LCD, en un borde; los cabezales del Arduino, en dos; la bornera del
-   ACS712, a un lado—, así que dibujar el cuerpo entero sería dibujar una
-   caja centrada en las patas, que no es la pieza. Están declaradas una a una
-   en la deuda de V8.13 y la sonda las nombra. */
-export const DIBUJA_POR_HUELLA = ['acs712', 'bridge', 'display', 'mcu', 'transformer'];
+   mayor que la huella (el LCD mide 80 × 36 mm y la placa entera 171 × 52),
+   y su ficha no dice **dónde** caen las patas dentro del cuerpo. Están
+   declaradas una a una en la deuda de V8.13 y la sonda las nombra.
+   V8.13 va cerrando esta lista: el LCD (80 × 36, patas en un borde),
+   el Arduino (cabezales en dos), el ACS712 y el puente ya traen su anclaje
+   y se dibujan por su cuerpo. Queda el **transformador**: su nota no dice
+   dónde caen las patas dentro de los 25 × 21 mm, así que no se le supone. */
+export const DIBUJA_POR_HUELLA = ['transformer'];
 
 /* La caja que el dibujo debe pintar para una pieza: la de su ficha, o
    `null` si esa pieza se dibuja por su huella (ver arriba). Un solo sitio

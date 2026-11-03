@@ -206,7 +206,7 @@ html #toolbar .tool.tool-main:hover{background:rgba(var(--accent-rgb),.24)}
 @media (prefers-reduced-motion:reduce){#guideBar .g-card{animation:none}}
 .guide-new{animation:glowPulse 1.4s ease-in-out infinite}
 .guide-new .jumper{stroke-width:3.5}
-.guide-new .ic-body,.guide-new .res-body,.guide-new .led-body,.guide-new .diode-body,.guide-new .pot-body,.guide-new .sw-body,.guide-new .to92-body,.guide-new .to220-body,.guide-new .cap-body,.guide-new .cap-el-body,.guide-new .ind-body,.guide-new .ldr-body,.guide-new .buzzer-body,.guide-new .motor-body,.guide-new .pcb-body,.guide-new .mcu-board{stroke:var(--accent);stroke-width:2;filter:drop-shadow(0 0 6px var(--accent))}
+.guide-new .ic-body,.guide-new .res-body,.guide-new .led-body,.guide-new .diode-body,.guide-new .pot-body,.guide-new .sw-body,.guide-new .to92-body,.guide-new .to220-body,.guide-new .cap-body,.guide-new .cap-el-body,.guide-new .ind-body,.guide-new .ldr-body,.guide-new .buzzer-body,.guide-new .motor-body,.guide-new .pcb-body,.guide-new .mcu-board,.guide-new .lcd-body{stroke:var(--accent);stroke-width:2;filter:drop-shadow(0 0 6px var(--accent))}
 .mcu-pin-reveal .wire-lead {
   color:var(--accent-ink);
   stroke: var(--accent) !important;
@@ -254,6 +254,13 @@ html #toolbar .tool.tool-main:hover{background:rgba(var(--accent-rgb),.24)}
 .term-block{fill:#2e7d32;stroke:#1b4d20;stroke-width:1;transition:opacity .3s ease}
 .term-screw{fill:#cfd8dc;stroke:#78909c;stroke-width:.8}
 .pcb-header{fill:#1a1a1a;stroke:#000;stroke-width:.8}
+/* LCD 16×2 (V8.13): placa verde con ventana y dos filas de caracteres. Los
+   colores son los de la ficha (`mecanica.color`), no un verde de diseño. */
+.lcd-body{fill:#1f6f3f;stroke:#12482a;stroke-width:1.5;transition:opacity .3s ease, filter .3s ease}
+.lcd-window{fill:#9fd8a8;stroke:#0f3d22;stroke-width:1;transition:opacity .3s ease}
+.lcd-text{fill:#2f7d4f;opacity:.55}
+.lcd-hole{fill:#0f3d22;opacity:.6}
+.lcd-ref{font:700 7px var(--mono);fill:#c8f0d2;pointer-events:none;user-select:none;letter-spacing:.04em;transition:opacity .3s ease}
 .mcu-board{fill:#00878f;stroke:#00666d;stroke-width:1.5;transition:opacity .3s ease, filter .3s ease}
 .mcu-header{fill:#1a1a1a;stroke:#000;stroke-width:.8}
 .mcu-lbl{font:700 8px var(--mono);fill:#e6edf3;pointer-events:none;user-select:none;letter-spacing:.06em;transition:opacity .3s ease}

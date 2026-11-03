@@ -65,16 +65,20 @@ const TOL = 0.2;
    mide lo que dice su ficha; la sonda comprueba que la lista es **exacta**.
    Al arreglar una, se borra de aquí y la sonda lo exige.
 
-   Quedan **cinco**, y las cinco por la misma razón: son módulos enchufados
-   y su cuerpo de verdad es mucho mayor que la huella de sus patas, pero su
-   ficha no dice **dónde** caen las patas dentro de ese cuerpo. El LCD de
-   80 × 36 mm tiene las 16 patas en un borde; el Arduino, cabezales en dos;
-   el ACS712, una bornera a un lado. Sin ese dato, dibujar el cuerpo entero
-   sería dibujar una caja de 80 mm centrada en las patas, que no es la
-   pieza. Falta añadir a la ficha el anclaje (`mecanica.anclaje`) y dibujar
-   a partir de él; mientras falte, la pieza se dibuja por su huella y aquí
-   se dice. */
-const DECLARADAS = new Set(['acs712', 'transformer', 'bridge', 'mcu', 'display']);
+   V8.13 la fue vaciando. Lo que faltaba en las cinco no era el tamaño del
+   cuerpo —está en la ficha— sino **dónde caen las patas dentro de él**:
+   `mecanica.anclaje`, en mm y con signo. Con ese dato el LCD (patas en un
+   borde de 36 mm de fondo, cuerpo 18 mm hacia dentro), el Arduino y el
+   ACS712 (entre dos hileras, sin desplazamiento) y el puente KBP (caja de
+   10 mm de alto sobre una fila de patas, 5 mm hacia arriba) ya se dibujan
+   enteros y en su sitio.
+
+   Queda **una**: el transformador. Su nota dice que primario y secundario
+   van a dos lados, pero no a qué distancia del centro caen las patas, y un
+   dato que no está no se supone: dibujar una caja de 25 × 21 centrada en
+   las patas sería dibujar una pieza que no es. Se dibuja por su huella y
+   aquí se dice. */
+const DECLARADAS = new Set(['transformer']);
 
 const pedidas = process.argv.slice(2).filter(a => !a.startsWith('--'));
 

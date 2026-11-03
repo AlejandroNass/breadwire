@@ -13,6 +13,12 @@
       "ancho_mm": 36,
       "alto_mm": 12
     },
+    "anclaje": {
+      "origen": "anexo-g",
+      "lado": "borde-largo",
+      "desde_hueso_mm": 18,
+      "nota": "Las 16 patas van en una fila a 2,54 mm por el borde de arriba del cuerpo: el centro del cuerpo cae 18 mm —medio ancho de los 36— hacia dentro desde su hilera de patas, y no se aparta a lo largo, porque el centro de la huella y el del cuerpo comparten la coordenada de esa fila."
+    },
     "paso_mm": 2.54,
     "conexion": "pata",
     "pata": {

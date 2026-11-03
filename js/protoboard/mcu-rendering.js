@@ -1,4 +1,6 @@
 import { X, Y } from './geometry.js';
+import { cajaDibujada } from '../parts/packages.js';
+import { P } from './config.js';
 import { state } from './state.js';
 /* Los pines del Arduino, en un solo sitio: los mismos que usa el editor
    del simulador analógico. Antes estaban escritos dos veces. */
@@ -11,6 +13,14 @@ export {
   MCU_DIGITAL, MCU_POWER, MCU_ANALOG, MCU_ICSP, MCU_ICSP_L, MCU_ICSP_R,
   MCU_PIN_LABEL, mcuPinLabel
 };
+
+/* La caja de la placa en unidades de dibujo. La pide también
+   `external-components.js` para reservar la franja de la izquierda: si cada
+   uno se calculara la suya, el día que la ficha cambie el Arduino se
+   saldría del lienzo sin que nadie lo notara (V8.13). */
+export function mcuBox() {
+  return cajaDibujada('mcu', P) || { w: 210, h: 140 };
+}
 
 /* Arduino externo: placa estilo UNO R3 con TODOS sus terminales
    (digital arriba, power + analog abajo, ICSP 2×3 arriba a la derecha)
@@ -33,7 +43,19 @@ export function drawMCUAt(mcu, side, posAlong, idx, total, otherAxisCenter, colo
     else other.push(n);
   });
 
-  const BW = 210, BH = 140;
+  /* El cuerpo de la placa, de la ficha (V8.13): el Arduino Uno R3 mide
+     68,6 × 53,4 mm y aquí estaba escrito `210 × 140` unidades, que en esta
+     vista son 20,52 × 13,68 mm — un tercio de lo que mide. La sonda
+     `t-model-dims-piezas.cjs` lo midió y lo dejó fuera de tolerancia con
+     razón. Ahora el tamaño se pide a `CUERPO_PIEZA`; si algún día la tabla
+     no lo tuviera, se queda el de antes en vez de dibujar una placa de
+     cero. Las separaciones que siguen (cabeceras, ICSP, USB) están puestas
+     para la placa grande y se escalan con ella. */
+  const caja = cajaDibujada('mcu', P);
+  const BW = caja ? caja.w : 210, BH = caja ? caja.h : 140;
+  /* Lo que la caja creció respecto del dibujo viejo: sirve para no dejar
+     las cabeceras pegadas al borde en una placa cuatro veces mayor. */
+  const K = BW / 210;
   let bx, by;
   if (opts.freeX !== undefined && opts.freeY !== undefined) {
     bx = opts.freeX; by = opts.freeY;
@@ -47,28 +69,31 @@ export function drawMCUAt(mcu, side, posAlong, idx, total, otherAxisCenter, colo
   const isDragging = (state.batDrag && state.batDrag.ref === mcu.ref) ? ' dragging' : '';
   let s = `<g data-battery="${mcu.ref}" data-comp="${mcu.ref}" class="battery-group${isDragging}">`;
 
-  /* Cuerpo de la placa + puerto USB + jack de alimentación + textos */
-  s += `<rect class="mcu-board" x="${bx - BW / 2}" y="${by - BH / 2}" width="${BW}" height="${BH}" rx="7"/>`;
-  s += `<rect class="mcu-usb" x="${bx - BW / 2 - 4}" y="${by - 16}" width="13" height="28" rx="3"/>`;
-  s += `<circle class="mcu-usb" cx="${bx - BW / 2 + 18}" cy="${by + BH / 2 - 18}" r="8"/>`;
-  s += `<text class="mcu-lbl" x="${bx}" y="${by + 5}" text-anchor="middle" style="font-size:15px">UNO</text>`;
-  s += `<text class="mcu-lbl" x="${bx}" y="${by + 16}" text-anchor="middle" style="font-size:7px">ARDUINO</text>`;
-  s += `<text class="mcu-ref" x="${bx + BW / 2 - 10}" y="${by + BH / 2 - 7}" text-anchor="end">${mcu.ref}</text>`;
+  /* Cuerpo de la placa + puerto USB + jack de alimentación + textos.
+     Todo lo de dentro se mide con `K` porque la placa ya no es de 210: un
+     USB de 13 unidades en una placa de 705 (los 68,6 mm) sería un conector
+     de un milímetro y medio. */
+  s += `<rect class="mcu-board" x="${bx - BW / 2}" y="${by - BH / 2}" width="${BW}" height="${BH}" rx="${7 * K}"/>`;
+  s += `<rect class="mcu-usb" x="${bx - BW / 2 - 4 * K}" y="${by - 16 * K}" width="${13 * K}" height="${28 * K}" rx="${3 * K}"/>`;
+  s += `<circle class="mcu-usb" cx="${bx - BW / 2 + 18 * K}" cy="${by + BH / 2 - 18 * K}" r="${8 * K}"/>`;
+  s += `<text class="mcu-lbl" x="${bx}" y="${by + 5 * K}" text-anchor="middle" style="font-size:${(15 * K).toFixed(1)}px">UNO</text>`;
+  s += `<text class="mcu-lbl" x="${bx}" y="${by + 16 * K}" text-anchor="middle" style="font-size:${(7 * K).toFixed(1)}px">ARDUINO</text>`;
+  s += `<text class="mcu-ref" x="${bx + BW / 2 - 10 * K}" y="${by + BH / 2 - 7 * K}" text-anchor="end">${mcu.ref}</text>`;
 
   /* Header DIGITAL (borde superior): separación uniforme */
   const topY = by - BH / 2;
-  const topTermY = topY + 9;
-  const topStripX1 = bx - BW / 2 + 6, topStripX2 = bx + BW / 2 - 6;
-  s += `<rect class="mcu-header" x="${topStripX1}" y="${topY + 4}" width="${topStripX2 - topStripX1}" height="10" rx="2"/>`;
-  const dSpan = (topStripX2 - topStripX1) - 18;
+  const topTermY = topY + 9 * K;
+  const topStripX1 = bx - BW / 2 + 6 * K, topStripX2 = bx + BW / 2 - 6 * K;
+  s += `<rect class="mcu-header" x="${topStripX1}" y="${topY + 4 * K}" width="${topStripX2 - topStripX1}" height="${10 * K}" rx="${2 * K}"/>`;
+  const dSpan = (topStripX2 - topStripX1) - 18 * K;
   digital.forEach((name, i) => {
     const tx = digital.length > 1
-      ? topStripX1 + 9 + (dSpan * i) / (digital.length - 1)
+      ? topStripX1 + 9 * K + (dSpan * i) / (digital.length - 1)
       : bx;
     const ty = topTermY;
     const hole = pins[name];
-    s += `<rect class="mcu-pin" x="${tx - 3.5}" y="${ty - 3.5}" width="7" height="7" rx="1.5"/>`;
-    s += `<text class="mcu-pin-lbl" x="${tx}" y="${topY - 4 - (i % 2) * 8}" text-anchor="middle">${mcuPinLabel(name)}</text>`;
+    s += `<rect class="mcu-pin" x="${tx - 3.5 * K}" y="${ty - 3.5 * K}" width="${7 * K}" height="${7 * K}" rx="${1.5 * K}"/>`;
+    s += `<text class="mcu-pin-lbl" x="${tx}" y="${topY + 20 * K + (i % 2) * 8 * K}" text-anchor="middle">${mcuPinLabel(name)}</text>`;
     if (hole && isRevealed(name)) {
       s += `<g data-mcu-pin="${name}">${mcuLead(tx, ty, X(hole.x), Y(hole.y), side, colors[hole.net] || '#8899aa', 'up')}</g>`;}
   });
@@ -76,19 +101,19 @@ export function drawMCUAt(mcu, side, posAlong, idx, total, otherAxisCenter, colo
   /* Header POWER + ANALOG IN (borde inferior): una sola fila con
      separación uniforme entre TODOS los terminales */
   const botY = by + BH / 2;
-  const botTermY = botY - 9;
-  const botStripX1 = bx - BW / 2 + 6, botStripX2 = bx + BW / 2 - 6;
-  s += `<rect class="mcu-header" x="${botStripX1}" y="${botY - 14}" width="${botStripX2 - botStripX1}" height="10" rx="2"/>`;
+  const botTermY = botY - 9 * K;
+  const botStripX1 = bx - BW / 2 + 6 * K, botStripX2 = bx + BW / 2 - 6 * K;
+  s += `<rect class="mcu-header" x="${botStripX1}" y="${botY - 14 * K}" width="${botStripX2 - botStripX1}" height="${10 * K}" rx="${2 * K}"/>`;
   const bottomPins = power.concat(analog);
-  const bSpan = (botStripX2 - botStripX1) - 18;
+  const bSpan = (botStripX2 - botStripX1) - 18 * K;
   bottomPins.forEach((name, i) => {
     const tx = bottomPins.length > 1
-      ? botStripX1 + 9 + (bSpan * i) / (bottomPins.length - 1)
+      ? botStripX1 + 9 * K + (bSpan * i) / (bottomPins.length - 1)
       : bx;
     const ty = botTermY;
     const hole = pins[name];
-    s += `<rect class="mcu-pin" x="${tx - 3.5}" y="${ty - 3.5}" width="7" height="7" rx="1.5"/>`;
-    s += `<text class="mcu-pin-lbl" x="${tx}" y="${botY + 12 + (i % 2) * 8}" text-anchor="middle">${mcuPinLabel(name)}</text>`;
+    s += `<rect class="mcu-pin" x="${tx - 3.5 * K}" y="${ty - 3.5 * K}" width="${7 * K}" height="${7 * K}" rx="${1.5 * K}"/>`;
+    s += `<text class="mcu-pin-lbl" x="${tx}" y="${botY - 20 * K - (i % 2) * 8 * K}" text-anchor="middle">${mcuPinLabel(name)}</text>`;
     if (hole && isRevealed(name)) {
       s += `<g data-mcu-pin="${name}">${mcuLead(tx, ty, X(hole.x), Y(hole.y), side, colors[hole.net] || '#8899aa', 'down')}</g>`;}
   });
@@ -97,10 +122,10 @@ export function drawMCUAt(mcu, side, posAlong, idx, total, otherAxisCenter, colo
      Cada columna tiene su etiqueta a su lado: MISO/SCK/RST a la
      izquierda y VCC/MOSI/GND a la derecha. */
   if (icsp.length) {
-    const icx1 = bx + BW / 2 - 62, icx2 = bx + BW / 2 - 42;
-    const icy0 = topY + 34;
-    const icRowGap = 12;
-    s += `<rect class="mcu-header" x="${icx1 - 8}" y="${icy0 - 8}" width="${icx2 - icx1 + 16}" height="${icRowGap * 2 + 16}" rx="2"/>`;
+    const icx1 = bx + BW / 2 - 62 * K, icx2 = bx + BW / 2 - 42 * K;
+    const icy0 = topY + 34 * K;
+    const icRowGap = 12 * K;
+    s += `<rect class="mcu-header" x="${icx1 - 8 * K}" y="${icy0 - 8 * K}" width="${icx2 - icx1 + 16 * K}" height="${icRowGap * 2 + 16 * K}" rx="${2 * K}"/>`;
     const icspOrder = ['ICSP-MISO', 'ICSP-VCC', 'ICSP-SCK', 'ICSP-MOSI', 'ICSP-RESET', 'ICSP-GND'];
     icspOrder.forEach((name, i) => {
       if (pins[name] === undefined) return;
@@ -108,8 +133,8 @@ export function drawMCUAt(mcu, side, posAlong, idx, total, otherAxisCenter, colo
       const tx = col === 0 ? icx1 : icx2;
       const ty = icy0 + row * icRowGap;
       const hole = pins[name];
-      s += `<rect class="mcu-pin" x="${tx - 3}" y="${ty - 3}" width="6" height="6" rx="1"/>`;
-      s += `<text class="mcu-pin-lbl" x="${col === 0 ? icx1 - 7 : icx2 + 7}" y="${ty + 3}" text-anchor="${col === 0 ? 'end' : 'start'}" style="font-size:5.5px">${mcuPinLabel(name)}</text>`;
+      s += `<rect class="mcu-pin" x="${tx - 3 * K}" y="${ty - 3 * K}" width="${6 * K}" height="${6 * K}" rx="${1 * K}"/>`;
+      s += `<text class="mcu-pin-lbl" x="${col === 0 ? icx1 - 7 * K : icx2 + 7 * K}" y="${ty + 3 * K}" text-anchor="${col === 0 ? 'end' : 'start'}" style="font-size:${(5.5 * K).toFixed(1)}px">${mcuPinLabel(name)}</text>`;
       if (hole && isRevealed(name)) {
         s += `<g data-mcu-pin="${name}">${mcuLead(tx, ty, X(hole.x), Y(hole.y), side, colors[hole.net] || '#8899aa', col === 0 ? 'left' : 'right')}</g>`;}
     });
@@ -118,11 +143,11 @@ export function drawMCUAt(mcu, side, posAlong, idx, total, otherAxisCenter, colo
   /* Terminales no estándar (netlists viejos): columna hacia la protoboard */
   const dirX = side === 'right' ? -1 : 1;
   other.forEach((name, i) => {
-    const tx = bx + dirX * (BW / 2 + 10);
-    const ty = by + (i - (other.length - 1) / 2) * 14;
+    const tx = bx + dirX * (BW / 2 + 10 * K);
+    const ty = by + (i - (other.length - 1) / 2) * 14 * K;
     const hole = pins[name];
-    s += `<rect class="mcu-pin" x="${tx - 3}" y="${ty - 3}" width="6" height="6" rx="1"/>`;
-    s += `<text class="mcu-pin-lbl" x="${dirX > 0 ? tx - 6 : tx + 6}" y="${ty + 3}" text-anchor="${dirX > 0 ? 'end' : 'start'}">${mcuPinLabel(name)}</text>`;
+    s += `<rect class="mcu-pin" x="${tx - 3 * K}" y="${ty - 3 * K}" width="${6 * K}" height="${6 * K}" rx="${1 * K}"/>`;
+    s += `<text class="mcu-pin-lbl" x="${dirX > 0 ? tx - 6 * K : tx + 6 * K}" y="${ty + 3 * K}" text-anchor="${dirX > 0 ? 'end' : 'start'}">${mcuPinLabel(name)}</text>`;
     if (hole && isRevealed(name)) {
       s += `<g data-mcu-pin="${name}">${mcuLead(tx, ty, X(hole.x), Y(hole.y), side, colors[hole.net] || '#8899aa')}</g>`;}
   });

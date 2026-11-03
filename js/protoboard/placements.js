@@ -523,20 +523,43 @@ export function renderPlacements(placements, colors, boxes) {
       const cx = (minX + maxX) / 2, cy = (minY + maxY) / 2;
       /* Los tres DIP-8 de verdad miden lo que dice su ficha (9,27 × 6,35) y
          se dibujan centrados en su rectángulo de patas, que es como está un
-         DIP en la placa. Los cinco módulos (puente, transformador, ACS712,
-         Arduino y LCD) siguen con la huella de sus patas: su cuerpo de
-         verdad es mucho mayor que la placa y dónde caen las patas dentro de
-         él es un dato que su ficha todavía no trae —está declarado en la
-         deuda de V8.13—. */
+         DIP en la placa. Los módulos enchufados van donde dice su anclaje:
+         el LCD tiene sus patas en un borde y su cuerpo cae **entero** a un
+         lado de ellas (`dy`), el Arduino y el ACS712, entre dos hilera; el
+         transformador sigue con la huella de sus patas porque su ficha no
+         dice dónde caen (es lo único que queda declarado, V8.13). */
       const cajaD = cajaDibujada(c.type, P);
       const bodyW = cajaD ? cajaD.w : Math.max(maxX - minX - 4, 14);
       const bodyH = cajaD ? cajaD.h : Math.max(maxY - minY - 4, 10);
       const bx1 = cx - bodyW / 2, bx2 = cx + bodyW / 2;
-      const by1 = cy - bodyH / 2, by2 = cy + bodyH / 2;
+      const bodyCY = cy + (cajaD && cajaD.dy ? cajaD.dy : 0);
+      const by1 = bodyCY - bodyH / 2, by2 = bodyCY + bodyH / 2;
       const topPins = entries.filter(([n, h]) => Y(h.y) < cy);
       const botPins = entries.filter(([n, h]) => Y(h.y) >= cy);
 
-      if (c.type === 'acs712') {
+      if (c.type === 'display') {
+        /* LCD 16×2: placa verde con su ventana y dos filas de caracteres, las
+           16 patas por el borde de arriba. El cuerpo va **desplazado** de su
+           hilera de patas —`cajaDibujada` trae su `dy`—, no centrado: es la
+           diferencia entre una pantalla montada y una caja que la imita. */
+        const ventana = { x: bx1 + bodyW * 0.06, y: by1 + bodyH * 0.08,
+                          w: bodyW * 0.62, h: bodyH * 0.55 };
+        s += `<rect class="lcd-body" x="${bx1}" y="${by1}" width="${bodyW}" height="${bodyH}" rx="2"/>`;
+        s += `<rect class="lcd-window" x="${ventana.x}" y="${ventana.y}" width="${ventana.w}" height="${ventana.h}" rx="1.5"/>`;
+        const filaH = ventana.h * 0.28;
+        const filaY = [ventana.y + ventana.h * 0.22, ventana.y + ventana.h * 0.62];
+        filaY.forEach(y => {
+          s += `<rect class="lcd-text" x="${ventana.x + ventana.w * 0.06}" y="${y}" `
+            + `width="${ventana.w * 0.88}" height="${filaH}" rx="1"/>`;
+        });
+        /* Los cuatro agujeros de montaje van en el borde del cuerpo que no
+           lleva patas, que es donde los tiene la pieza. */
+        const agH = Math.min(bodyH * 0.1, bodyW * 0.05);
+        [[bx1 + bodyW * 0.1, by2 - agH * 1.6], [bx2 - bodyW * 0.1, by2 - agH * 1.6]].forEach(([x, y]) => {
+          s += `<circle class="lcd-hole" cx="${x}" cy="${y}" r="${agH / 2}"/>`;
+        });
+        s += `<text class="lcd-ref" x="${bx2 - 4}" y="${by1 + bodyH * 0.2}" text-anchor="end">${c.ref}</text>`;
+      } else if (c.type === 'acs712') {
         /* Módulo ACS712: PCB azul con borneras de tornillo (IP) y header (VCC/GND/OUT) */
         s += `<rect class="pcb-body" x="${bx1}" y="${by1}" width="${bodyW}" height="${bodyH}" rx="4"/>`;
         topPins.forEach(([n, h]) => {

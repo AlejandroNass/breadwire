@@ -137,6 +137,11 @@ const PROBES = [
      cuerpo que se ve en cinco circuitos de verdad (117 piezas) y exige 0.
      Es lenta: 42 y 57 piezas por placa. */
   { file: 't-mount-overlap.cjs', timeout: 600 },
+  /* V8.13: lo que se dibuja a la izquierda de la placa (el Arduino) tiene
+     que caber en el `viewBox`. La franja de la izquierda estaba fija en 250
+     unidades y el Arduino, con sus 68,6 mm de ficha, se salía por 232:
+     media placa recortada y ninguna prueba que lo dijera. */
+  { file: 't-canvas.cjs', timeout: 300 },
   { file: 't-perf-3d.cjs', timeout: 200 },
   { file: 't-visual.cjs' },
   /* V1.19: las dos páginas públicas (legales), en tres idiomas y dos anchos:

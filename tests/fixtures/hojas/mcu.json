@@ -13,6 +13,12 @@
       "ancho_mm": 53.4,
       "alto_mm": 15
     },
+    "anclaje": {
+      "origen": "anexo-g",
+      "lado": "dos-bordes-largos",
+      "desde_hueso_mm": 0,
+      "nota": "Los cabezales van en dos filas a lo largo de los dos bordes largos (es lo que la ficha dibuja como `mcu-header`), así que el centro del cuerpo cae en el punto medio entre las dos hileras de patas: 0 mm a lo largo y 0 mm de corrimiento. Falta confirmarlo con la hoja del fabricante en V9.02."
+    },
     "paso_mm": 2.54,
     "conexion": "pata",
     "pata": {

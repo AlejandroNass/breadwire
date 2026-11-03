@@ -13,6 +13,12 @@
       "ancho_mm": 15,
       "alto_mm": 3
     },
+    "anclaje": {
+      "origen": "estimado",
+      "lado": "dos-bordes-cortos",
+      "desde_hueso_mm": 0,
+      "nota": "La bornera de corriente va en un borde corto y el cabezal de señal en el otro, las dos a lo ancho del módulo: el centro del cuerpo cae en el punto medio entre las dos, así que no se aparta. Estimado igual que las cotas; se cierra con la hoja del módulo en V9.02."
+    },
     "paso_mm": 2.54,
     "conexion": "pata",
     "pata": {
