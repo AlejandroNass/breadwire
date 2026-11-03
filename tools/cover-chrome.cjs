@@ -33,12 +33,15 @@ const SALIDA = path.join(RAIZ, '.cov-chrome', 'rangos.json');
 const argv = process.argv.slice(2);
 /* `--solo-fusionar` no corre nada: coge lo que ya haya en `crudo` y rehace
    `rangos.json`. Sirve para medir mientras la tanda sigue viva y para no
-   repetir 90 minutos de sondas por un cambio en la fusión. */
+   repetir 90 minutos de sondas por un cambio en la fusión.
+   `--seguir` corre sondas **sin borrar** lo ya medido: así se completa una
+   tanda que se cortó, en vez de empezarla otra vez desde el principio. */
 const soloFusionar = argv.includes('--solo-fusionar');
+const seguir = argv.includes('--seguir');
 
 /* Se vacía fichero a fichero: `rmSync(recursive)` lo para el guardián de
    borrado del entorno cuando el montón pasa del umbral. */
-if (!soloFusionar && fs.existsSync(CRUDO)) {
+if (!soloFusionar && !seguir && fs.existsSync(CRUDO)) {
   for (const f of fs.readdirSync(CRUDO)) {
     try { fs.unlinkSync(path.join(CRUDO, f)); } catch (_) { /* ya no está */ }
   }
