@@ -73,6 +73,9 @@ const SUITES = [
      su eco) y el caso de que no haya eco: tiene que rendirse con 0, no dar
      vueltas. */
   { file: 'arduino-pulsein.test.js' },
+  /* V7.08: el camino de error del micro —SketchError con su línea, el sketch
+     que se sale de un array, los mandos del depurador— y las globales. */
+  { file: 'arduino-errors.test.js' },
   /* V3.03: flanco, estado, reset y preset de los secuenciales. */
   { file: 'sequential.test.js' },
   /* V3.07: un cable une dos patas y nada más; union-find en 100 circuitos. */
