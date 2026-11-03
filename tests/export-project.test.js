@@ -464,11 +464,14 @@ async function probarVentanas(env, X, conEsquema, comp) {
     const pista = pdf.children[1];
     assert.ok(pista, 'la opción no tiene pista');
     capa.fire('click', { target: pista });
-    /* Elegir el PDF abre el cartel de progreso; se cierra la promesa con
-       Escape (el PDF no se llega a pedir: el doble no tiene lienzo). */
-    doc._listeners.find(l => l.type === 'keydown').fn({ key: 'Escape', preventDefault() {}, stopPropagation() {} });
+    /* El clic en la pista elige el PDF y CIERRA. Antes no cerraba nada
+       —`botonHasta()` subía el árbol sin encontrar el botón— y la prueba se
+       salvaba con un Escape, que es justo lo que tapaba el fallo: la
+       aserción decía «el clic cerró» y quien cerraba era la tecla. */
+    assert.equal(capa.parentNode, null, 'el clic en la pista no cerró la ventana');
+    assert.equal(doc._listeners.filter(l => l.type === 'keydown').length, 0,
+      'al elegir con el clic, el teclado se queda enganchado');
     await p;
-    assert.equal(capa.parentNode, null, 'el clic en la pista cerró la ventana');
   });
 
   await test('un clic en el fondo también cancela, y la ventana se cierra una sola vez', async () => {

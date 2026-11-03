@@ -293,7 +293,36 @@ function environment() {
        hacía antes. */
     querySelector(sel) { return buscarEn(this, sel); }
     querySelectorAll(sel) { return todosEn(this, sel); }
-    closest() { return null; }
+    /* `closest(sel)` sube desde el propio nodo hasta la raíz y devuelve el
+       primero que casa — el propio nodo incluido —, como el navegador.
+       Devolvía SIEMPRE `null`, y eso no es «no encontrado»: es una mentira
+       que dejaba pasar código roto. `botonHasta()` (js/editor/
+       export-project.js) sube por el árbol con `el.closest(sel)` porque el
+       clic aterriza en el `<b>` o el `<span>` de la opción y no en el
+       botón; con `null` el diálogo no se cerraba nunca y la promesa se
+       quedaba sin resolver, que es un cuelgue y no un fallo.
+
+       Los atributos se juntan de los dos sitios donde el navegador los
+       tiene: `attributes` (lo que vino en el marcado o puso
+       `setAttribute`) y `dataset`, que en un navegador ESCRIBE el atributo
+       `data-*` y por eso `closest('[data-kind=json]')` casa con un botón
+       al que sólo se le puso `dataset.kind`. */
+    closest(sel) {
+      const attrs = el => {
+        const out = { ...el.attributes, class: el.className || '', id: el.id || '' };
+        for (const [k, v] of Object.entries(el.dataset || {})) out['data-' + k] = String(v);
+        return out;
+      };
+      let el = this;
+      while (el) {
+        if (el.tagName) {
+          const desc = { tag: String(el.tagName).toLowerCase(), attrs: attrs(el) };
+          if (casa(sel, desc)) return el;
+        }
+        el = el.parentNode;
+      }
+      return null;
+    }
     /* ---------- árbol de nodos ----------
        El navegador tiene padre e hijos, y hay código de la app que los
        MUEVE: `splitBodyLayers` (js/protoboard/dom.js) reestructura cada
@@ -464,6 +493,12 @@ function environment() {
   let creados = 0;
   const crear = tag => {
     const el = new Element(`${String(tag || 'nodo')}#${++creados}`);
+    /* La etiqueta, como el navegador: `createElement('button').tagName` es
+       `'BUTTON'`. Sin esto ningún nodo creado tenía etiqueta y
+       `closest('button[data-kind]')` no reconocía ni su propio botón —
+       `botonHasta()` subía el árbol entero y volvía con las manos vacías,
+       así que los diálogos sólo se cerraban por Escape. */
+    el.tagName = String(tag || 'nodo').toUpperCase();
     /* Los nodos creados se registran también, para que una prueba pueda
        recorrerlos. Van con una clave que no colisiona con las búsquedas
        por id o por selector. */
