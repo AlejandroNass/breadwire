@@ -275,7 +275,14 @@ export const HEX_SEGMENTS = [
    8 bits con 200 dentro): ahí no hay nada que enseñar y el dibujo lo dice
    en vez de inventarse una letra. */
 export function segmentsOf(value) {
-  const v = Math.max(0, Math.round(Number(value) || 0));
+  /* Un valor negativo no es un dígito hexadecimal. Antes se recortaba a 0
+     con `Math.max(0, …)` y un −1 se pintaba como un «0» en el visor de
+     siete segmentos: el número desaparecía. El que llama ya sabe qué
+     hacer con un `null` (enseñar el número tal cual), así que aquí se
+     dice la verdad y no se inventa un cero. */
+  const n = Number(value);
+  const v = Math.round(Number.isFinite(n) ? n : 0);
+  if (v < 0) return null;
   return v < HEX_SEGMENTS.length ? HEX_SEGMENTS[v] : null;
 }
 
@@ -301,7 +308,12 @@ export function bitsToFloat(v) {
 }
 
 export function floatToBits(x) {
-  F32VIEW.setFloat32(0, Number(x) || 0);
+  /* `Number(x) || 0` convertía un NaN en 0, porque NaN es falsy: 0/0,
+     √−1, log(−1) e ∞−∞ daban 0,0 y el clasificador de flotante las
+     contaba como cero. Lo que se quiere es «sin valor ⇒ 0» para
+     `undefined`/`null`/`''`, y que un NaN de verdad viaje como NaN. */
+  const n = (x === undefined || x === null || x === '') ? 0 : Number(x);
+  F32VIEW.setFloat32(0, n);
   return F32VIEW.getUint32(0);
 }
 
@@ -426,6 +438,13 @@ function ramIndex(c, a) {
   const ls = Math.max(1, Math.min(4, Math.round(Number(c.lineSize) || 1)));
   const dir = Math.max(0, Math.round(Number(a) || 0));
   if (dir % ls !== 0) return -1;
+  /* La dirección tiene `addrBits` bits de ancho, así que no puede pasar de
+     `2^addrBits − 1`. Sin esta comprobación, una dirección de 9 en una RAM
+     de 2 bits escribía en `mem[9]`: nueve huecos vacíos y un byte fuera de
+     la memoria de verdad. La pata ya recorta el valor, pero `eval` también
+     se llama con valores de la tabla de verdad y del banco de pruebas. */
+  const bits = clampBits(c.addrBits == null ? 4 : c.addrBits);
+  if (dir > maskOf(bits)) return -1;
   return dir / ls;
 }
 

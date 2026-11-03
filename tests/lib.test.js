@@ -741,6 +741,601 @@ async function run() {
     assert.ok(h(dos) > h(corta) * 1.6, 'no reserva el segundo renglón');
   });
 
+  /* ---------- 12. lo que la cobertura decía que nadie tocaba ---------- */
+  /* V7.01. Estas pruebas no añaden producto: cierran líneas de `lib.js` que
+     ningún caso ejercitaba. Cada bloque va con lo que la línea HACE, no con
+     la lista de líneas, para que sigan valiendo si el fichero se mueve. */
+
+  test('bits: el techo de 32 y los valores imposibles del ancho', () => {
+    assert.equal(L.maskOf(32), 0xFFFFFFFF, 'a 32 bits la máscara es la palabra entera');
+    assert.equal(L.maskOf(0), 0, 'a 0 bits no queda ningún bit');
+    /* `clampBits` es la puerta de todo el ancho de bus: nunca devuelve algo
+       que los operadores de JavaScript no puedan manejar. */
+    assert.equal(L.clampBits(0), 1, 'un bus de 0 bits no existe: mínimo 1');
+    assert.equal(L.clampBits(99), 32, 'nadie tiene 99 bits: máximo 32');
+    assert.equal(L.clampBits(7.6), 8, 'el ancho se redondea al entero más cercano');
+    assert.equal(L.clampBits('x'), 1, 'un ancho que no es número cae al mínimo');
+    assert.equal(L.clampBits(NaN), 1, 'NaN no es un ancho');
+    assert.equal(L.clampBits(-5), 1, 'un ancho negativo cae al mínimo');
+  });
+
+  test('bits: la etiqueta rellena hasta el ancho del bus y no más', () => {
+    /* Hasta 4 bits no se rellena: «0xF» se lee mejor que «0x0F» en un bus
+       corto y es lo que se ve en los cables de una compuerta. */
+    assert.equal(L.valueLabel(0xF, 4), '0xF');
+    assert.equal(L.valueLabel(0xF, 5), '0x0F', 'a 5 bits ya se rellena a dos dígitos');
+    assert.equal(L.valueLabel(0xABCD, 16), '0xABCD');
+    assert.equal(L.valueLabel(0x1, 16), '0x0001', 'un bus de 16 siempre enseña cuatro dígitos');
+    /* El valor se enmascara: lo que entra de más no se pinta. */
+    assert.equal(L.valueLabel(0x1FF, 8), '0xFF');
+    assert.equal(L.valueLabel(undefined, 8), '0x00', 'sin valor, cero');
+  });
+
+  test('los siete segmentos de un dígito hexadecimal, y nada más', () => {
+    /* Los segmentos van en el orden a b c d e f g; el 10 enciende los seis
+       que forman la «A» y deja apagado el del centro. */
+    assert.equal(L.segmentsOf(10).join(''), '1110111');
+    assert.equal(L.segmentsOf(0).join(''), '1111110');
+    assert.equal(L.segmentsOf(8).join(''), '1111111');
+    assert.equal(L.segmentsOf(15).join(''), '1000111');
+    assert.equal(L.segmentsOf(16), null, 'no hay dígito 16 que dibujar');
+    assert.equal(L.segmentsOf(-1), null, 'ni dígito negativo');
+    assert.equal(L.segmentsOf('7').join(''), L.segmentsOf(7).join(''), 'el texto se acepta');
+    assert.equal(L.segmentsOf(7.4).join(''), L.segmentsOf(7).join(''), 'se redondea');
+    assert.equal(L.segmentsOf(undefined).join(''), L.segmentsOf(0).join(''), 'sin valor, cero');
+  });
+
+  test('el valor de coma flotante va y vuelve sin perder un bit', () => {
+    /* Los valores que un float32 representa exactos tienen que volver
+       idénticos. Otros (1e-8, π) se redondean al representarlos, y eso NO
+       es un defecto: es lo que hace un float32 de verdad. */
+    for (const x of [0, 1, -1, 0.5, 1.5, 3.75, -2.25, 1e8, 65536 + 0.5]) {
+      assert.equal(L.bitsToFloat(L.floatToBits(x)), x, 'ida y vuelta de ' + x);
+    }
+    /* Los que no son exactos vuelven al float32 más cercano, que es lo
+       mismo que haría el hardware. */
+    for (const x of [Math.PI, 1e-8, 0.1]) {
+      const ida = L.bitsToFloat(L.floatToBits(x));
+      assert.ok(Math.abs(ida - x) <= Math.abs(x) * 1e-6 + 1e-12,
+        'vuelve cerca de ' + x + ': ' + ida);
+      assert.equal(L.bitsToFloat(L.floatToBits(ida)), ida, 'y ya no se mueve más');
+    }
+    assert.ok(Number.isNaN(L.bitsToFloat(L.floatToBits(NaN))), 'NaN sigue siendo NaN');
+    assert.equal(L.bitsToFloat(L.floatToBits(Infinity)), Infinity);
+    /* Sin valor no se cuela basura: `undefined` es cero, no un NaN latente.
+       Pero un NaN de verdad NO se convierte en cero: es justo lo que
+       distingue una división por cero de un resultado válido. */
+    assert.equal(L.bitsToFloat(undefined), 0);
+    assert.equal(L.floatToBits(undefined), 0);
+    assert.equal(L.floatToBits(null), 0);
+    assert.equal(L.floatToBits(''), 0);
+    assert.ok(Number.isNaN(L.bitsToFloat(L.floatToBits('x'))), 'un texto no numérico es NaN, como Number()');
+    /* Y el NaN llega hasta allí donde tiene que llegar. */
+    const b = L.floatToBits;
+    assert.ok(Number.isNaN(L.bitsToFloat(L.LIB_DEFS.fpdiv.eval({ key: 'fpdiv' }, [b(0), b(0)])[0])), '0/0 es NaN');
+    assert.ok(Number.isNaN(L.bitsToFloat(L.LIB_DEFS.fpsqrt.eval({ key: 'fpsqrt' }, [b(-1)])[0])), '√−1 es NaN');
+    assert.ok(Number.isNaN(L.bitsToFloat(L.LIB_DEFS.fpsub.eval({ key: 'fpsub' }, [b(Infinity), b(Infinity)])[0])), '∞−∞ es NaN');
+  });
+
+  test('la ROM y la PLA leen su texto tolerando cómo se escribe', () => {
+    /* ROM: el texto se lee en hexadecimal, separado por lo que sea, y los
+       caracteres que no son dígito se ignoran. La ROM real se escribe a
+       mano y lleva comas, espacios y saltos de línea mezclados. */
+    assert.equal(L.parseRomText('A5', 8).join(','), '165');
+    assert.equal(L.parseRomText('A5\n0F 00', 8).join(','), '165,15,0');
+    assert.equal(L.parseRomText('A5, 0F;00', 8).join(','), '165,15,0');
+    assert.equal(L.parseRomText('zz A5', 8).join(','), '165', 'las letras que no son hex se tiran');
+    assert.equal(L.parseRomText('', 8).join(','), '');
+    /* El texto se trocea por dígitos hexadecimales según el ancho: a 4
+       bits cada dígito es una posición, así que «FF» son dos posiciones
+       de 15, no una de 255. */
+    assert.equal(L.parseRomText('FF', 4).join(','), '15,15');
+
+    /* PLA: cada término es `entrada=salida`; `-` y `x` son «da igual». */
+    const t = L.parsePlaTerms('1-0=1', 3, 2);
+    assert.equal(t.length, 1);
+    assert.equal(t[0].p.join(','), '1,-1,0', 'el guion queda como «indiferente»');
+    assert.equal(t[0].o, 1, 'sale el bit 0');
+    const dos = L.parsePlaTerms('10=01', 2, 2);
+    assert.equal(dos.length, 1);
+    assert.equal(dos[0].o, 2, 'y con dos bits de salida, el segundo término enciende el bit 1');
+    /* Lo que no se puede leer se tira, no se inventa. */
+    assert.equal(L.parsePlaTerms('', 3, 2).length, 0);
+    assert.equal(L.parsePlaTerms('10', 3, 2).length, 0, 'sin «=» no hay término');
+    assert.equal(L.parsePlaTerms('10=', 3, 2).length, 0, 'un término de 2 bits no llena 3 entradas');
+    assert.equal(L.parsePlaTerms('1q0=1', 3, 2).length, 0, 'un carácter que no es 0/1/-/x invalida el término');
+  });
+
+  test('el divisor de bus reparte por mapa explícito o por reparto', () => {
+    /* Mapa explícito: `bits` manda sobre `fan`, y los rangos se escriben de
+       menor a mayor aunque se tecleen al revés. */
+    assert.deepEqual(L.splitterGroups({ bits: '0;1;2-3' }).map(g => g.lo + ':' + g.w).join(' '), '0:1 1:1 2:2');
+    assert.deepEqual(L.splitterGroups({ bits: '3-2' }).map(g => g.lo + ':' + g.w).join(' '), '2:2', 'un rango al revés se endereza');
+    /* Reparto: `fan` en orden, con lo que sobre y lo que falte. */
+    assert.deepEqual(L.splitterGroups({ fan: '4,4' }).map(g => g.lo + ':' + g.w).join(' '), '0:4 4:4');
+    assert.deepEqual(L.splitterGroups({ fan: '2,3,1' }).map(g => g.lo + ':' + g.w).join(' '), '0:2 2:3 5:1');
+    /* Sin nada escrito, el divisor es de cuatro ramas de un bit. */
+    assert.deepEqual(L.splitterGroups({}).map(g => g.lo + ':' + g.w).join(' '), '0:1 1:1 2:1 3:1');
+    /* El ancho del bus es el bit más alto usado, más uno. */
+    assert.equal(L.splitterWidth({ bits: '0;1;2-3' }), 4);
+    assert.equal(L.splitterWidth({ fan: '8' }), 8);
+    assert.equal(L.splitterWidth({}), 4);
+    /* Un `fan` con basura no rompe: lo que no es número vale 1. */
+    assert.deepEqual(L.splitterFan({ fan: 'x,0,2' }).join(','), '1,1,2');
+    assert.deepEqual(L.splitterFan({}).join(','), '1,1,1,1');
+    assert.deepEqual(L.splitterFan({ fan: '0' }).join(','), '1');
+  });
+
+  test('la etiqueta de una pata sólo dice el ancho si es bus', () => {
+    assert.equal(L.pinText({ name: 'A', w: 1 }), 'A');
+    assert.equal(L.pinText({ name: 'A', w: 4 }), 'A·4', 'un bus enseña su ancho');
+    assert.equal(L.pinText({ name: 'Q', w: 32 }), 'Q·32');
+  });
+
+  test('los parámetros de una pieza salen de su ficha, o no salen', () => {
+    /* `defaultParams` es lo que rellena el editor al soltar una pieza: si
+       inventara claves, la pieza nacería con parámetros que su `eval` no
+       lee. */
+    const d = L.defaultParams('counter');
+    assert.equal(typeof d.bits, 'number');
+    assert.equal(d.bits, 4, 'el contador nace de 4 bits');
+    assert.deepEqual(L.defaultParams('no-existe'), {}, 'una clave que no existe no inventa parámetros');
+    assert.deepEqual(L.defaultParams('note'), L.LIB_DEFS.note.params
+      ? Object.fromEntries(L.LIB_DEFS.note.params.map(p => [p.key, p.def])) : {});
+    /* `paramDef` es la ficha de UN parámetro, para pintar su control. */
+    const def = L.paramDef('counter', 'bits');
+    assert.ok(def && def.key === 'bits' && def.min === 1 && def.max === 16);
+    assert.equal(L.paramDef('counter', 'no-existe'), null);
+    assert.equal(L.paramDef('no-existe', 'bits'), null, 'una pieza que no existe no tiene parámetros');
+  });
+
+  test('la aritmética de coma flotante da lo que da una calculadora', () => {
+    const f = x => L.bitsToFloat(x);
+    const b = x => L.floatToBits(x);
+    const ev = (key, params, ins) => {
+      const def = L.LIB_DEFS[key];
+      const comp = { key, ...L.defaultParams(key), ...params };
+      const st = def.init ? def.init(comp) : null;
+      if (st) comp.state = st;
+      return def.eval(comp, ins);
+    };
+    assert.equal(f(ev('fpadd', {}, [b(1.25), b(2.5)])[0]), 3.75);
+    assert.equal(f(ev('fpsub', {}, [b(1), b(4)])[0]), -3);
+    assert.equal(f(ev('fpmul', {}, [b(3), b(0.5)])[0]), 1.5);
+    assert.equal(f(ev('fpdiv', {}, [b(7), b(2)])[0]), 3.5);
+    assert.equal(f(ev('fpabs', {}, [b(-2.5)])[0]), 2.5, 'el absoluto quita el signo');
+    assert.equal(f(ev('fpneg', {}, [b(2.5)])[0]), -2.5, 'y el negador lo pone');
+    assert.equal(f(ev('fpsqrt', {}, [b(9)])[0]), 3);
+    assert.equal(f(ev('fpexp', {}, [b(0)])[0]), 1);
+    assert.equal(f(ev('fplog', { mode: 'base 2' }, [b(8)])[0]), 3);
+    assert.equal(f(ev('fplog', { mode: 'base 10' }, [b(1000)])[0]), 3);
+    assert.ok(Math.abs(f(ev('fplog', {}, [b(Math.E)])[0]) - 1) < 1e-6, 'sin modo, logaritmo natural');
+    assert.equal(f(ev('fpminmax', { mode: 'máximo' }, [b(3), b(9)])[0]), 9);
+    assert.equal(f(ev('fpminmax', {}, [b(3), b(9)])[0]), 3, 'por defecto, el mínimo');
+    assert.equal(f(ev('fptrig', { fn: 'cos' }, [b(0)])[0]), 1);
+    assert.ok(Math.abs(f(ev('fptrig', { fn: 'sin' }, [b(0)])[0])) < 1e-9);
+    assert.ok(Math.abs(f(ev('fptrig', { fn: 'no-existe' }, [b(0.5)])[0]) - Math.sin(0.5)) < 1e-6,
+      'una función que no existe cae al seno');
+    /* Redondeo: el modo por defecto redondea, no trunca. */
+    assert.equal(f(ev('fpround', { mode: 'truncar' }, [b(-2.7)])[0]), -2);
+    assert.equal(f(ev('fpround', {}, [b(-2.7)])[0]), -3);
+    assert.equal(f(ev('fpround', {}, [b(-2.5)])[0]), -3, 'el .5 se va lejos del cero');
+    /* Y el comparador da tres banderas: mayor, igual, menor. */
+    assert.equal(ev('fpcmp', {}, [b(1), b(2)]).join(''), '001');
+    assert.equal(ev('fpcmp', {}, [b(2), b(2)]).join(''), '010');
+    assert.equal(ev('fpcmp', {}, [b(3), b(2)]).join(''), '100');
+    /* Con un NaN ninguna de las tres es cierta: no es mayor, ni igual, ni
+       menor que nada. Las tres banderas a 0 es la respuesta correcta. */
+    assert.equal(ev('fpcmp', {}, [b(NaN), b(2)]).join(''), '000', 'un NaN no es mayor ni igual ni menor');
+    assert.equal(ev('fpcmp', {}, [b(1), b(NaN)]).join(''), '000', 'ni por el otro lado');
+  });
+
+  test('flotante a entero y entero a flotante se deshacen el uno al otro', () => {
+    const f = x => L.bitsToFloat(x);
+    const b = x => L.floatToBits(x);
+    const ev = (key, params, ins) => {
+      const def = L.LIB_DEFS[key];
+      const comp = { key, ...L.defaultParams(key), ...params };
+      const st = def.init ? def.init(comp) : null;
+      if (st) comp.state = st;
+      return def.eval(comp, ins);
+    };
+    assert.equal(ev('fptoint', { bits: 8 }, [b(3.7)])[0], 3, 'trunca hacia cero');
+    assert.equal(ev('fptoint', { bits: 8 }, [b(-3.7)])[0], 253, 'el negativo se guarda en complemento a dos');
+    assert.equal(ev('fptoint', { bits: 8, mode: 'redondear' }, [b(3.7)])[0], 4);
+    assert.equal(ev('fptoint', { bits: 8 }, [b(NaN)])[0], 0, 'un NaN no inventa un entero');
+    assert.equal(ev('fptoint', { bits: 8 }, [b(Infinity)])[0], 0, 'ni un infinito');
+    /* Con signo conserva el negativo; sin signo, el patrón tal cual. */
+    assert.equal(f(ev('inttofp', { bits: 8, signed: true }, [0xFF])[0]), -1);
+    assert.equal(f(ev('inttofp', { bits: 8, signed: false }, [0xFF])[0]), 255);
+    assert.equal(f(ev('inttofp', { bits: 8, signed: true }, [0x7F])[0]), 127);
+  });
+
+  test('el clasificador de flotante dice la verdad de los cinco casos', () => {
+    /* Las cinco banderas van en orden: NaN, ∞, 0, subnormal, normal. */
+    const cls = bits => L.LIB_DEFS.fpclass.eval({ key: 'fpclass', state: {} }, [bits]).join('');
+    assert.equal(cls(L.floatToBits(NaN)), '10000');
+    assert.equal(cls(0x7F800000), '01000', 'infinito');
+    assert.equal(cls(0xFF800000), '01000', 'infinito negativo');
+    assert.equal(cls(L.floatToBits(0)), '00100', 'cero');
+    assert.equal(cls(0x80000000), '00100', 'cero negativo');
+    assert.equal(cls(0x00000001), '00010', 'subnormal: exponente 0 y mantisa distinta de 0');
+    assert.equal(cls(L.floatToBits(1.5)), '00001', 'normal');
+  });
+
+  test('el TTY y la terminal escriben lo que les llega, sin inventarlo', () => {
+    /* Las patas del TTY son D, CLK, R de entrada y Q, RDY de salida: el
+       arreglo de entradas va en ese orden. */
+    const tty = { lib: 'tty', key: 'tty', bits: 8 };
+    const d = L.LIB_DEFS.tty;
+    tty.state = d.init(tty);
+    assert.equal(L.libPins(tty).map(p => p.name).join(''), 'DCLKRQRDY');
+    /* Un carácter imprimible entra en el texto. [D, CLK, R] */
+    d.next(tty, [65, 1, 0]);
+    assert.equal(tty.state.last, 65);
+    assert.equal(tty.state.buf, 'A');
+    assert.equal(d.eval(tty, []).join(','), '65,1', 'Q da el último y RDY sigue listo');
+    /* El mismo carácter otra vez no es un carácter nuevo. */
+    assert.equal(d.next(tty, [65, 1, 0]), false, 'repetir el valor no escribe');
+    assert.equal(tty.state.buf, 'A');
+    /* Un control (menor que 32) no se imprime pero sí se guarda como último. */
+    d.next(tty, [10, 1, 0]);
+    assert.equal(tty.state.last, 10);
+    assert.equal(tty.state.buf, 'A', 'el salto de línea no se pinta como letra');
+    /* Reset: se borra todo. */
+    assert.equal(d.next(tty, [0, 1, 1]), true);
+    assert.equal(tty.state.buf, '');
+    assert.equal(tty.state.last, 0);
+
+    /* La terminal reproduce su texto letra a letra y avisa cuando se acaba.
+       Patas: D, CLK, R de entrada; Q, AVL de salida. */
+    const term = { lib: 'terminal', key: 'terminal', ...L.defaultParams('terminal'), text: 'hi' };
+    const dt = L.LIB_DEFS.terminal;
+    term.state = dt.init(term);
+    assert.equal(dt.eval(term, [])[0], 'h'.charCodeAt(0));
+    assert.equal(dt.eval(term, [])[1], 1, 'queda texto por salir');
+    dt.next(term, [0, 1, 0]);
+    assert.equal(dt.eval(term, [])[0], 'i'.charCodeAt(0));
+    dt.next(term, [0, 1, 0]);
+    assert.equal(dt.eval(term, [])[1], 0, 'ya no queda texto');
+    assert.equal(dt.eval(term, [])[0], 0, 'agotada, entrega cero');
+    assert.equal(dt.next(term, [0, 1, 1]), true, 'el reset vuelve a empezar');
+    assert.equal(dt.eval(term, [])[0], 'h'.charCodeAt(0));
+  });
+
+  test('el reloj de tiempo real lleva los minutos y las horas', () => {
+    const r = { lib: 'rtc', key: 'rtc' };
+    const d = L.LIB_DEFS.rtc;
+    r.state = d.init(r);
+    assert.equal(L.libPins(r).map(p => p.name).join(''), 'CLKRSMH');
+    /* [CLK, R]: 59 segundos, la hora sigue en cero. */
+    for (let i = 0; i < 59; i++) d.next(r, [1, 0]);
+    assert.deepEqual(d.eval(r, []), [59, 0, 0], 'a los 59 segundos aún no hay minuto');
+    d.next(r, [1, 0]);
+    assert.deepEqual(d.eval(r, []), [0, 1, 0], 'el segundo 60 vuelve a 0 y suma un minuto');
+    /* Y 59 minutos más dan una hora. */
+    for (let i = 0; i < 59 * 60; i++) d.next(r, [1, 0]);
+    assert.deepEqual(d.eval(r, []), [0, 0, 1], 'la hora da la vuelta con los minutos');
+    assert.equal(d.next(r, [1, 1]), true, 'el reset devuelve true');
+    assert.deepEqual(d.eval(r, []), [0, 0, 0]);
+  });
+
+  test('el generador de programa lee su texto y lo recorre', () => {
+    /* Los datos van en hexadecimal, como en una ROM: `data`, no `text`. */
+    const p = { lib: 'programgen', key: 'programgen', ...L.defaultParams('programgen'), data: '11 22 33' };
+    const d = L.LIB_DEFS.programgen;
+    p.state = d.init(p);
+    assert.equal(L.libPins(p).map(n => n.name + ':' + n.dir).join(' '), 'CLK:in R:in EN:in Q:out');
+    assert.equal(d.eval(p, [])[0], 0x11, 'empieza por el primer byte');
+    assert.equal(d.next(p, [0, 0, 1]), true, 'con EN avanza');
+    assert.equal(d.eval(p, [])[0], 0x22);
+    d.next(p, [0, 0, 1]);
+    assert.equal(d.eval(p, [])[0], 0x33);
+    /* Da la vuelta: es un generador que repite. */
+    d.next(p, [0, 0, 1]);
+    assert.equal(d.eval(p, [])[0], 0x11, 'vuelve al principio');
+    /* Sin EN no se mueve. */
+    assert.equal(d.next(p, [0, 0, 0]), false, 'sin EN no hay paso');
+    assert.equal(d.eval(p, [])[0], 0x11);
+    /* Un cambio de texto se recarga solo. */
+    p.data = 'AA';
+    assert.equal(d.eval(p, [])[0], 0xAA, 'el texto nuevo manda');
+  });
+
+  test('la matriz de puntos se agrupa cuando tiene más de 16', () => {
+    /* Con 8×8 se pinta un punto por celda; con 32×32 se agrupa en bloques
+       de 2×2, porque 1 024 nudos de DOM en una banda de 88 px no se
+       distinguen. */
+    const chica = { lib: 'matrix', key: 'matrix', cols: 8, rows: 8, bits: 1, x: 0, y: 0, state: { pix: { '0:0': 1 } } };
+    const celdas = L.matrixCells(chica, 100, 100, 60);
+    assert.equal(celdas.length, 64, '8×8 son 64 celdas');
+    assert.equal(L.matrixDots(chica, 100, 100, 60).length, 1, 'sólo una está encendida');
+    const grande = { lib: 'matrix', key: 'matrix', cols: 32, rows: 32, bits: 1, x: 0, y: 0, state: { pix: {} } };
+    const cg = L.matrixCells(grande, 100, 100, 88);
+    assert.ok(cg.length <= L.MATRIX_MAX_DOTS * L.MATRIX_MAX_DOTS,
+      'con 32×32 no se pintan 1 024 puntos: ' + cg.length);
+    assert.equal(cg.length, 256, '32×32 se agrupa en bloques de 2×2');
+    /* Un píxel del bloque enciende el bloque entero. El brillo que sale es
+       una OPACIDAD de 0 a 1, no el valor del píxel: 0,3 + 0,7·(v/full),
+       recortado a 1. Con un bus de 1 bit, cualquier valor enciende al
+       máximo. */
+    grande.state = { pix: { '5:7': 9 } };
+    const punto = L.matrixDots(grande, 100, 100, 88);
+    assert.equal(punto.length, 1);
+    assert.equal(punto[0].o, 1, 'con 1 bit de dato, encendido es opacidad máxima');
+    /* Con 8 bits de dato el brillo sí gradúa. */
+    const grad = { lib: 'matrix', key: 'matrix', cols: 8, rows: 8, bits: 8, x: 0, y: 0, state: { pix: { '0:0': 128 } } };
+    assert.equal(L.matrixDots(grad, 100, 100, 60)[0].o, 0.65, 'a media escala la opacidad es 0,65');
+    /* Y un píxel apagado no es un punto. */
+    const apagada = { lib: 'matrix', key: 'matrix', cols: 8, rows: 8, bits: 1, x: 0, y: 0, state: { pix: {} } };
+    assert.equal(L.matrixDots(apagada, 100, 100, 60).length, 0, 'apagada no da puntos');
+    /* La banda crece con las filas y tiene techo y suelo. */
+    assert.equal(L.matrixBand({ rows: 8 }), 54);
+    assert.equal(L.matrixBand({ rows: 1 }), 30);
+    assert.equal(L.matrixBand({ rows: 64 }), 88);
+  });
+
+  test('el osciloscopio guarda sus muestras y las dibuja escalonadas', () => {
+    const comp = { lib: 'led', key: 'led', state: {} };
+    const serie = L.scopeSeries(comp);
+    assert.ok(Array.isArray(serie), 'devuelve una lista');
+    assert.equal(serie.length, 0, 'y nace vacía');
+    /* Es la MISMA lista: el motor escribe en ella sin volver a pedirla. */
+    serie.push(1, 0, 1);
+    assert.equal(L.scopeSeries(comp).length, 3, 'no se pierde lo apuntado');
+    /* El trazo necesita al menos dos muestras para ser una onda. */
+    assert.equal(L.scopePath([1], 0, 0, 100, 20), '', 'una sola muestra no dibuja nada');
+    assert.equal(L.scopePath([], 0, 0, 100, 20), '', 'ni una lista vacía');
+    assert.equal(L.scopePath(undefined, 0, 0, 100, 20), '', 'ni nada');
+    const d = L.scopePath([0, 1, 0], 0, 0, 100, 20);
+    assert.ok(/^M[\d.]+ [\d.]+/.test(d), 'empieza por un movimiento');
+    /* Escalonado de verdad: dos puntos con la MISMA y seguidos, y el salto
+       vertical con la misma x. Un trazo en diagonal no sería una onda
+       digital. */
+    const tramos = d.match(/[ML][-\d.]+ [-\d.]+/g).map(t => t.slice(1).split(' ').map(Number));
+    let horizontales = 0, verticales = 0;
+    for (let i = 1; i < tramos.length; i++) {
+      const [x0, y0] = tramos[i - 1], [x1, y1] = tramos[i];
+      if (y0 === y1 && x1 !== x0) horizontales++;
+      if (x0 === x1 && y1 !== y0) verticales++;
+    }
+    assert.ok(verticales >= 2, 'hay al menos dos transiciones verticales');
+    assert.ok(horizontales >= 1, 'y al menos una meseta horizontal');
+    /* Y sólo se dibujan las últimas `max` muestras. */
+    const larga = Array.from({ length: 200 }, (_, i) => i % 2);
+    const corta = L.scopePath(larga, 0, 0, 100, 20, 10);
+    const nTramos = (corta.match(/[ML][-\d.]+ [-\d.]+/g) || []).length;
+    assert.ok(nTramos > 0 && nTramos <= 24, 'no se dibujan las 200 muestras: ' + nTramos);
+  });
+
+  test('la PLA da sus salidas sólo cuando una cláusula encaja', () => {
+    const pla = {
+      key: 'pla', ...L.defaultParams('pla'),
+      terms: '1-0=1; 11=01', inBits: 3, outBits: 2
+    };
+    const d = L.LIB_DEFS.pla;
+    pla.state = d.init ? d.init(pla) : {};
+    /* 1-0 con el bit 0 = 1: la salida 0 se enciende. */
+    assert.deepEqual(d.eval(pla, [1, 0, 0]).join(','), '1,0');
+    /* 11 con 3 entradas no encaja: faltan bits, así que sólo vale si el
+       término pide exactamente lo que llega. */
+    const exact = { key: 'pla', ...L.defaultParams('pla'), terms: '11=01', inBits: 2, outBits: 2 };
+    exact.state = d.init ? d.init(exact) : {};
+    assert.deepEqual(d.eval(exact, [1, 1]).join(','), '0,1', 'sale el bit 1');
+    assert.deepEqual(d.eval(exact, [1, 0]).join(','), '0,0', 'sin encaje, todo apagado');
+    /* Varias cláusulas que encajan a la vez se acumulan. */
+    const dos = { key: 'pla', ...L.defaultParams('pla'), terms: '1=1; 1=01', inBits: 1, outBits: 2 };
+    dos.state = d.init ? d.init(dos) : {};
+    assert.deepEqual(d.eval(dos, [1]).join(','), '1,1', 'las dos cláusulas suman');
+  });
+
+  test('la RAM de dos puertos escribe por uno y se lee por los dos', () => {
+    /* Patas: A1 D1 WE1 CLK1 A2 D2 WE2 CLK2 de entrada, Q1 Q2 de salida. */
+    const mk = (params, key = 'dualram') => {
+      const d = L.LIB_DEFS[key];
+      const c = { lib: key, key, ...L.defaultParams(key), ...params };
+      const st = d.init ? d.init(c) : null;
+      if (st && typeof st === 'object') c.state = st;
+      return { c, d };
+    };
+    const { c: du, d: dd } = mk({});
+    assert.equal(L.libPins(du).map(p => p.name).join(''), 'A1D1WE1CLK1A2D2WE2CLK2Q1Q2');
+    /* Escribir 0xAA en la posición 0 por el puerto 1. */
+    dd.next(du, [0, 0xAA, 1, 1, 0, 0, 0, 1]);
+    /* Y leerla por los dos puertos a la vez: la memoria es una. */
+    assert.deepEqual(dd.eval(du, [0, 0, 0, 1, 0, 0, 0, 1]).join(','), '170,170');
+    /* Sin WE no se escribe: el byte de D se queda fuera. */
+    assert.equal(dd.next(du, [0, 0xFF, 0, 1, 0, 0, 0, 1]), false, 'sin WE no hay escritura');
+    assert.deepEqual(dd.eval(du, [0, 0, 0, 1, 0, 0, 0, 1]).join(','), '170,170', 'y el dato aguanta');
+    /* Con `transparente: false`, mientras se escribe se sigue leyendo lo
+       viejo: es el comportamiento de una RAM real, que tarda en soltar el
+       dato nuevo. */
+    const { c: nr, d: dn } = mk({ transparente: false });
+    dn.next(nr, [0, 0x11, 1, 1, 0, 0, 0, 1]);
+    assert.equal(dn.eval(nr, [0, 0x22, 1, 1, 0, 0, 0, 1])[0], 0, 'el puerto que escribe aún lee lo viejo');
+    assert.equal(dn.eval(nr, [0, 0, 0, 1, 0, 0, 0, 1])[0], 0x11, 'y ya en el paso siguiente sí lo nuevo');
+    /* La dirección fuera de rango no escribe en ningún sitio. */
+    const { c: rg, d: dg } = mk({ addrBits: 2 });
+    assert.equal(dg.next(rg, [9, 0x55, 1, 1, 0, 0, 0, 1]), false, 'una dirección imposible no escribe');
+  });
+
+  test('la RAM y la EEPROM escriben con WE y no sin él', () => {
+    const mk = (key, params) => {
+      const d = L.LIB_DEFS[key];
+      const c = { lib: key, key, ...L.defaultParams(key), ...params };
+      const st = d.init ? d.init(c) : null;
+      if (st && typeof st === 'object') c.state = st;
+      return { c, d };
+    };
+    /* RAM: A D WE CLK de entrada, Q de salida. */
+    const { c: r, d: dr } = mk('ram', {});
+    assert.equal(L.libPins(r).map(p => p.name).join(''), 'ADWECLKQ');
+    dr.next(r, [0, 0x5A, 1, 1]);
+    assert.equal(dr.eval(r, [0, 0, 0, 0])[0], 0x5A, 'lo escrito se lee');
+    assert.equal(dr.next(r, [0, 0x99, 0, 1]), false, 'sin WE no escribe');
+    assert.equal(dr.eval(r, [0, 0, 0, 0])[0], 0x5A, 'y el dato sigue ahí');
+    /* La EEPROM tiene además CE: sin él tampoco escribe. */
+    const { c: e, d: de } = mk('eeprom', {});
+    assert.equal(L.libPins(e).map(p => p.name).join(''), 'ADWECECLKQ');
+    de.next(e, [0, 0x21, 1, 1, 1]);
+    assert.equal(de.eval(e, [0, 0, 0, 0, 0])[0], 0x21);
+  });
+
+  test('el buscador de bit dice el índice del primero que está a 1', () => {
+    /* Entra A; salen IDX (el índice) y V (hay alguno). El modo es un
+       parámetro, no una pata: «el más bajo» o «el más alto». */
+    const mk = mode => {
+      const d = L.LIB_DEFS.bitfinder;
+      const c = { lib: 'bitfinder', key: 'bitfinder', ...L.defaultParams('bitfinder'), bits: 8, mode };
+      const st = d.init ? d.init(c) : null;
+      if (st && typeof st === 'object') c.state = st;
+      return c;
+    };
+    const d = L.LIB_DEFS.bitfinder;
+    assert.equal(L.libPins(mk()).map(p => p.name).join(''), 'AIDXV');
+    /* El índice es el del bit más bajo encendido, y V dice si hay alguno. */
+    assert.deepEqual(d.eval(mk(), [0b00000001]), [0, 1]);
+    assert.deepEqual(d.eval(mk(), [0b00000100]), [2, 1]);
+    assert.deepEqual(d.eval(mk(), [0b10000000]), [7, 1]);
+    assert.deepEqual(d.eval(mk(), [0]), [0, 0], 'sin ningún bit, V es 0');
+    /* Con «el más alto» busca por el otro lado. */
+    assert.equal(d.eval(mk('el más alto'), [0b10000100])[0], 7);
+    assert.equal(d.eval(mk('el más bajo'), [0b10000100])[0], 2);
+  });
+
+  test('el contador respeta su máximo y lo que se le pide al llegar', () => {
+    /* Patas: CLK R EN LD D de entrada, Q y C de salida. */
+    const mk = params => {
+      const d = L.LIB_DEFS.counter;
+      const c = { lib: 'counter', key: 'counter', ...L.defaultParams('counter'), ...params };
+      const st = d.init ? d.init(c) : null;
+      if (st && typeof st === 'object') c.state = st;
+      return { c, d };
+    };
+    /* Envolver (por defecto): al pasar del máximo vuelve a cero. */
+    const { c: a, d: da } = mk({ bits: 4, max: 5 });
+    const paso = (c, d, extra = [0, 0]) => d.next(c, [1, 0, 1, extra[0], extra[1]]);
+    for (let i = 0; i < 5; i++) paso(a, da);
+    assert.equal(da.eval(a, [])[0], 5, 'llega al máximo');
+    assert.equal(da.eval(a, [])[1], 1, 'y avisa del acarreo');
+    paso(a, da);
+    assert.equal(da.eval(a, [])[0], 0, 'y envuelve a cero');
+    /* Parar: se queda en el máximo y no pasa de ahí. */
+    const { c: b, d: db } = mk({ bits: 4, max: 5, action: 'parar' });
+    for (let i = 0; i < 8; i++) paso(b, db);
+    assert.equal(db.eval(b, [])[0], 5, 'parado en el máximo');
+    /* Cargar: al llegar, salta al valor de D. */
+    const { c: k, d: dk } = mk({ bits: 4, max: 3, action: 'cargar' });
+    for (let i = 0; i < 3; i++) paso(k, dk, [0, 7]);
+    assert.equal(dk.eval(k, [])[0], 3, 'llega al máximo');
+    paso(k, dk, [0, 7]);
+    assert.equal(dk.eval(k, [])[0], 7, 'y carga D');
+    /* Sin EN no cuenta. */
+    const { c: e, d: de } = mk({ bits: 4 });
+    assert.equal(de.next(e, [1, 0, 0, 0, 0]), false, 'sin EN no hay paso');
+    assert.equal(de.eval(e, [])[0], 0);
+  });
+
+  test('los visores y las entradas dicen lo que su estado dice', () => {
+    const mk = (key, params = {}) => {
+      const d = L.LIB_DEFS[key];
+      const c = { lib: key, key, ...L.defaultParams(key), ...params };
+      const st = d.init ? d.init(c) : null;
+      if (st && typeof st === 'object') c.state = st;
+      return { c, d };
+    };
+    /* Los visores (barra, siete segmentos, LED) tienen UNA pata de entrada
+       y su `eval` no devuelve valores: lo que enseñan se pinta desde su
+       estado, no se cablea. */
+    for (const k of ['ledbar', 'sevenseg', 'hexdigit', 'led']) {
+      const { c, d } = mk(k);
+      assert.equal(L.libPins(c).length, 1, k + ' tiene una sola pata');
+      assert.equal(L.libPins(c)[0].dir, 'in', 'y es de entrada');
+      assert.deepEqual(d.eval(c, [1]), [], k + ' no entrega valores por pata');
+    }
+    /* El conmutador DIP es lo contrario: su valor SALE. */
+    const dip = mk('dipswitch', { bits: 8 });
+    L.libState(dip.c).v = 0b1011_0101;
+    assert.deepEqual(dip.d.eval(dip.c, []), [0b1011_0101], 'el DIP entrega su posición');
+    /* El zumbador tampoco devuelve valores: se pinta. */
+    const bz = mk('buzzer');
+    assert.deepEqual(bz.d.eval(bz.c, [1]), []);
+    /* El joystick entrega X, Y y el botón, en ese orden. */
+    const js = mk('joystick', { bits: 4 });
+    const st = L.libState(js.c);
+    st.x = 5; st.y = 9; st.btn = true;
+    assert.deepEqual(js.d.eval(js.c, []), [5, 9, 1], 'X, Y y BTN');
+    st.btn = false;
+    assert.deepEqual(js.d.eval(js.c, []), [5, 9, 0], 'el botón suelto da 0');
+  });
+
+  test('el integrado TTL es la MISMA caja que el chip de la placa', () => {
+    /* La caja del esquemático no mantiene su propia lista de patas: se la
+       pregunta al catálogo de la placa, y descubre cuáles son salidas
+       ejecutando el chip. Así la caja y el DIP no se pueden separar. */
+    const sig = L.ttlSignals('7400');
+    assert.ok(sig, 'el 7400 existe en el catálogo');
+    /* Cuatro puertas NAND: 4·2 entradas + 4 salidas = 12 patas, sin contar
+       alimentación. */
+    assert.equal(sig.pins.filter(p => p.dir === 'in').length, 8);
+    assert.equal(sig.pins.filter(p => p.dir === 'out').length, 4);
+    assert.deepEqual(sig.outs.join(','), '3,6,8,11', 'las salidas son las patas 3, 6, 8 y 11');
+    /* Un chip que no está en el catálogo no inventa patas. */
+    assert.equal(L.ttlSignals('no-existe'), null);
+    const caja = chip => {
+      const d = L.LIB_DEFS.ttl;
+      const c = { lib: 'ttl', key: 'ttl', chip };
+      c.state = d.init(c);
+      return { c, d };
+    };
+    const { c, d } = caja('7400');
+    assert.equal(L.libPins(c).length, 12, 'la caja enseña las 12 patas de señal');
+    /* NAND: con las cuatro entradas a 0 las cuatro salidas a 1, y al
+       revés. El orden de las salidas es el de `sig.outs`. */
+    assert.deepEqual(d.eval(c, [0, 0, 0, 0, 0, 0, 0, 0]), [1, 1, 1, 1]);
+    assert.deepEqual(d.eval(c, [1, 1, 1, 1, 1, 1, 1, 1]), [0, 0, 0, 0]);
+    /* Una caja con un tipo imposible no revienta: no da patas ni valores. */
+    const mala = caja('no-existe');
+    assert.deepEqual(L.libPins(mala.c), []);
+    assert.deepEqual(mala.d.eval(mala.c, []), []);
+    assert.equal(mala.d.next(mala.c, []), false, 'y no tiene paso que dar');
+  });
+
+  test('las funciones de acceso no inventan una pieza que no existe', () => {
+    /* Todas estas son la puerta de entrada del motor: se llaman con piezas
+       que pueden venir de un fichero guardado, así que una clave mala es un
+       caso real, no un descuido de la prueba. */
+    const fantasma = { lib: 'no-existe', key: 'no-existe' };
+    assert.deepEqual(L.libPins(fantasma), [], 'sin ficha no hay patas');
+    assert.deepEqual(L.libInputs(fantasma), []);
+    assert.deepEqual(L.libOutputs(fantasma), []);
+    assert.equal(L.inputIndex(fantasma, 'A'), -1);
+    assert.deepEqual(L.evalLib(fantasma, [1]), [], 'sin ficha no hay valores');
+    assert.equal(L.nextLib(fantasma, [1]), false, 'ni paso de reloj');
+    /* Y una pieza sin `next` tampoco avanza: el registro y la compuerta
+       comparten la misma puerta. */
+    const buf = { lib: 'buf', key: 'buf', bits: 1 };
+    assert.equal(L.nextLib(buf, [1]), false, 'un buffer no tiene estado');
+    /* `evalLib` filtra lo que no es una lista: una ficha que devuelva otra
+       cosa no puede romper el motor. */
+    assert.deepEqual(L.evalLib({ lib: 'led', key: 'led' }, [1]), []);
+  });
+
+  test('la neurona de reloj no cuenta si el valor viene de fuera', () => {
+    /* `ticksAlways` es una lista corta y a mano: son las piezas cuyo `next`
+       se ejecuta aunque no llegue ningún flanco. Si alguien añade una y no
+       la apunta, el motor deja de latir. */
+    assert.equal(L.ticksAlways({ kind: 'lib', lib: 'por' }), true, 'el POR siempre da su paso');
+    assert.equal(L.ticksAlways({ kind: 'lib', lib: 'counter' }), false, 'un contador espera su reloj');
+    assert.equal(L.ticksAlways({ kind: 'wire', lib: 'por' }), false, 'un cable no es una pieza');
+    assert.equal(L.ticksAlways(null), false);
+    assert.equal(L.isAstable({ lib: 'ne555', mode: 'astable' }), true, 'un 555 astable late solo');
+    assert.equal(L.isAstable({ lib: 'ne555', mode: 'monoestable' }), false);
+    assert.equal(L.isAstable({ lib: 'ne555' }), true, 'sin modo, astable, que es el de partida');
+    assert.equal(L.isAstable({ lib: 'counter' }), false, 'otra pieza no es un 555');
+    assert.equal(L.isAstable(null), false);
+  });
+
   console.log('\nResultado: ' + passed + ' ok, ' + failed + ' fallidos');
   process.exit(failed ? 1 : 0);
 }

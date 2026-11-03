@@ -797,7 +797,7 @@ Generado el 2026-11-01.
 | `tests/lcd.test.js` | código | pendiente |  |  |
 | `tests/leak.test.js` | código | pendiente |  |  |
 | `tests/lessons.test.js` | código | hecho | `lessons.test.js` | V6.09 · 19 comprobaciones |
-| `tests/lib.test.js` | código | pendiente |  |  |
+| `tests/lib.test.js` | código | hecho | `lib.test.js` | V7.01 · 59 comprobaciones; `lib.js` pasa de 1 564/1 981 (417 huérfanas) a 1 874/1 991 (117), y sacó dos defectos reales |
 | `tests/limits.test.js` | código | pendiente |  |  |
 | `tests/links.test.js` | código | pendiente |  |  |
 | `tests/logic-proof.test.js` | código | pendiente |  |  |
@@ -1184,7 +1184,7 @@ Generado el 2026-11-01.
 | `tests/lcd.test.js` | pendiente |  |  |
 | `tests/leak.test.js` | pendiente |  |  |
 | `tests/lessons.test.js` | hecho | 19 | V6.09 · cinco lecciones y sus ejemplos |
-| `tests/lib.test.js` | pendiente |  |  |
+| `tests/lib.test.js` | hecho | 59 | V7.01 · el flotante, la RAM, los visores y el osciloscopio; 417 → 117 huérfanas |
 | `tests/limits.test.js` | pendiente |  |  |
 | `tests/links.test.js` | hecho | 5 | V1.20 · estaba escrita y **no se ejecutaba**: registrada el 1 nov (V6.05) |
 | `tests/logic-proof.test.js` | pendiente |  |  |
