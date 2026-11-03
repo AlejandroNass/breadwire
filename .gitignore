@@ -50,6 +50,9 @@ libros/
 # Cobertura de líneas: la genera tools/cover-lines.cjs y ocupa 30 MB.
 .cov/
 
+# Cobertura de las sondas de Chrome: la genera tools/cover-chrome.cjs.
+.cov-chrome/
+
 # Informe viejo de cobertura de líneas. Nadie lo lee —`cover-lines.cjs` mide
 # siempre desde `.cov/`— y llegó al árbol por un `git add -A` el 3 nov. Se
 # queda ignorado para que no vuelva: el registro es `planes/cobertura/*.json`

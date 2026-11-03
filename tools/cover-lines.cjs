@@ -206,6 +206,20 @@ if (fs.existsSync(ALLOW)) {
   } catch (_) { permitidas = new Map(); }
 }
 
+/* --- la otra mitad: lo que ejecutan las sondas de Chrome ----------------
+   El plan (§3.1) pide las dos coberturas. `tools/cover-chrome.cjs` deja los
+   rangos de Chromium en `.cov-chrome/rangos.json` y aquí se funden con los
+   de Node: una línea cuenta si la ejecutó **cualquiera** de las dos, que es
+   exactamente lo que significa «lo ejecuta alguna prueba». Chromium sólo
+   devuelve los tramos ejecutados, así que todos entran con cuenta 1. */
+const CHROME = path.join(RAIZ, '.cov-chrome', 'rangos.json');
+const sinChrome = argv.includes('--sin-chrome');
+let chrome = new Map();
+if (!sinChrome && fs.existsSync(CHROME)) {
+  try { chrome = new Map(Object.entries(JSON.parse(fs.readFileSync(CHROME, 'utf8')))); }
+  catch (_) { chrome = new Map(); }
+}
+
 const informe = [];
 let totalLineas = 0, totalCubiertas = 0, totalHuerfanas = 0;
 
@@ -215,12 +229,19 @@ for (const abs of ficheros()) {
   const texto = fs.readFileSync(abs, 'utf8');
   const lineas = texto.split(/\r?\n/);
 
-  if (!rs || !rs.length) {
+  /* Los dos juegos de rangos, uno detrás de otro: se resuelven por separado
+     (el más pequeño que contiene la línea manda) y se unen. */
+  const juegos = [];
+  if (rs && rs.length) juegos.push(...rs);
+  const rc = chrome.get(rel);
+  if (rc && rc.length) juegos.push(rc.map(([ini, fin, cuenta]) => ({ ini, fin, cuenta: cuenta === undefined ? 1 : cuenta })));
+
+  if (!juegos.length) {
     informe.push({ fichero: rel, total: lineas.filter(esCodigo).length, cubiertas: 0, huerfanas: [], sinMedir: true });
     continue;
   }
 
-  const { cubierta, total } = lineasCubiertas(texto, rs);
+  const { cubierta, total } = lineasCubiertas(texto, juegos);
   const huerfanas = [];
   let codigo = 0, bien = 0;
   for (let i = 1; i <= total; i++) {
