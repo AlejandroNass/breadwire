@@ -6057,7 +6057,7 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Exportar",
-      "sonda": "t-sim",
+      "sonda": "t-buttons",
       "espera": "",
       "estado": "cubierto"
     },

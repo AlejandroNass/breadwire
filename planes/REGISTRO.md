@@ -1943,12 +1943,12 @@ no leyendo el HTML: la mitad los crea el JavaScript.
 | index.html | `id:btnRotate` | Rotar R | sí | t-buttons |
 | index.html | `id:btnDelete` | Borrar Supr | sí | t-buttons |
 | index.html | `id:btnLock` | Fijar | sí | t-buttons |
-| index.html | `id:btnFile` | Archivo ▾ | sí | sonda |
+| index.html | `id:btnFile` | Archivo ▾ | sí | t-buttons |
 | index.html | `id:miExample` | Circuito básico con LED | no | t-double |
 | index.html | `id:miPhaseMeter` | Medidor de desfase | no | t-easiest |
-| index.html | `id:miDivider` | Divisor de tensión | no | sonda |
+| index.html | `id:miDivider` | Divisor de tensión | no | t-wokwi |
 | index.html | `id:miExport` | Exportar esquema | no | t-keys |
-| index.html | `id:miProject` | Proyecto (.json) | no | sonda |
+| index.html | `id:miProject` | Proyecto (.json) | no | t-wokwi |
 | index.html | `id:miWokwi` | Wokwi (diagram.json) | no | t-wokwi |
 | index.html | `id:miImport` | Importar esquema | no | **pendiente** |
 | index.html | `id:btnClear` | Limpiar todo | sí | t-buttons |
@@ -2267,7 +2267,7 @@ no leyendo el HTML: la mitad los crea el JavaScript.
 | simulador.html | `id:btnFlow` | Corriente | sí | t-brillo |
 | simulador.html | `id:btnSim` | Simular | sí | t-555 |
 | simulador.html | `id:btnScope` | Osciloscopio | sí | t-555 |
-| simulador.html | `id:btnExport` | Exportar | sí | t-sim |
+| simulador.html | `id:btnExport` | Exportar | sí | t-buttons |
 | simulador.html | `id:exampleSel` | LED con resistenciaDivisor de tensiónDos | sí | t-sim |
 | simulador.html | `id:btnEmbed` | Insertar | sí | t-buttons |
 | simulador.html | `data:data-type=vsource` | + − Pila / fuenteTensión continua | sí | t-buttons |
