@@ -33,8 +33,7 @@ import { polosYCeros, esEstable, margen, respuestaEnFrecuencia, amortiguamiento,
 import { EXAMPLES } from './examples.js';
 import { save as saveState, load as loadState } from './store.js';
 import { t } from '../i18n.js';
-import { exportSvgFile, rasterize } from '../export/svg.js';
-import { nombres } from '../export/hoja.js';
+import { rasterize } from '../export/svg.js';
 /* F1.17 · el diálogo de exportación, el mismo en los cuatro entornos (D-19),
    y la hoja común. */
 import { abrirExportar, entregarSeleccion } from '../export/dialogo.js';

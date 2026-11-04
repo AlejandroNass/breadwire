@@ -220,6 +220,7 @@ Generado el 2026-11-01.
 | `js/circuitos/cuadripolos.js` | código | pendiente |  |  |
 | `js/circuitos/examples.js` | código | pendiente |  |  |
 | `js/circuitos/explain.js` | código | pendiente |  |  |
+| `js/circuitos/vista-nodos.js` | código | hecho | `circuitos` · `t-circuitos` | F1.17 · el «montaje» de Análisis: el esquema con el nombre y la tensión de cada nodo |
 | `js/circuitos/exportar.js` | código | pendiente |  |  |
 | `js/circuitos/fasores.js` | código | pendiente |  |  |
 | `js/circuitos/laplace.js` | código | pendiente |  |  |
@@ -318,6 +319,8 @@ Generado el 2026-11-01.
 | `js/export/tabla-medidas.js` | código | hecho | `export-medidas` | F1.17 · las medidas por elemento (V, I, P) en el CSV de la casa |
 | `js/export/tabla-traductor.js` | código | hecho | `export-tabla` | F1.17 · conexiones y lista de materiales del Traductor, en el CSV de la casa |
 | `js/export/hoja.js` | código | hecho | `export-hoja` | F1.17 · lo común de la exportación: nombres estables, orden de las páginas y CSV con BOM y CRLF |
+| `js/export/dialogo.js` | código | hecho | `t-sim` · `t-wokwi` · `t-circuitos` · `t-audit-features` | F1.17 · el diálogo único de exportación (tres casillas y «Todo en un PDF») y la entrega ordenada de los archivos |
+| `js/export/estilos.js` | código | hecho | `t-wokwi` | F1.17 · los estilos de los diálogos, que estaban dentro de `export-project.js` y sólo veía el Traductor |
 | `js/gate.js` | código | pendiente |  |  |
 | `js/help.js` | código | pendiente |  |  |
 | `js/home-bg.js` | código | pendiente |  |  |
@@ -1452,7 +1455,7 @@ no declara un «esperado» (V6.03).
 | `sumador-completo.breadwire.json` | Sumador completo de 1 bit | tabla | 0 | 0 | abre |
 | `decodificador-2-4.breadwire.json` | Decodificador de 2 a 4 | tabla | 0 | 0 | abre |
 | `mux-2-1.breadwire.json` | Multiplexor de 2 a 1 | tabla | 0 | 0 | abre |
-| `index.html?ejemplo=led&ir=3d` | LED con resistencia | tabla | 1 | 1 | **falla**: Transition was aborted because of invalid state. ViewTransition opt-in disabled |
+| `index.html?ejemplo=led&ir=3d` | LED con resistencia | tabla | 1 | 0 | abre |
 | `index.html?ejemplo=divisor&ir=2d` | Divisor de tensión | tabla | 3 | 0 | abre |
 | `simulador.html?ejemplo=led` | Corriente en un LED | tabla | 5 | 0 | abre |
 | `simulador.html?ejemplo=divider` | Divisor de tensión con el polímetro | tabla | 5 | 0 | abre |
@@ -1715,7 +1718,7 @@ no leyendo el HTML: la mitad los crea el JavaScript.
 | home.html | `id:lndSecGo` | Empezar | no | **pendiente** |
 | home.html | `id:btnPlay` | Empezar | sí | t-buttons |
 | home.html | `id:lndTry` | Probar con un ejemplo | sí | t-home |
-| home.html | `id:lndMascot` | 01 11 ×× −− ~~ !! zzZ ♪♫♪ f = 1/2πRC 9.0 | sí | t-buttons |
+| home.html | `id:lndMascot` | 01 11 ×× −− ~~ !! zzZ ♪♫♪ P = V·I 9.00 1 | sí | t-buttons |
 | home.html | `id:lndTab-traductor` | Traductor | sí | t-buttons |
 | home.html | `id:lndTab-digital` | Digital | sí | t-buttons |
 | home.html | `id:lndTab-simulador` | Simulador | sí | t-buttons |
