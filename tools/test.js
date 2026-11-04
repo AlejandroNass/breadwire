@@ -118,6 +118,9 @@ const SUITES = [
      valor escrito a mano, por la API que el traductor ya publica
      (window.WIREBOARD_RES). */
   { file: 'translator-bandas.test.js' },
+  /* F1.17 · la tabla del Traductor: conexiones y lista de materiales desde el
+     netlist, con el CSV común. */
+  { file: 'export-tabla.test.js', vm: true },
   /* V7.02: `js/editor/persistence.js` entero —la importación valida, restaura
      el tablero y pregunta antes de pisar— y los atajos del editor. Es el
      módulo que decide qué entra cuando alguien abre un archivo. */
