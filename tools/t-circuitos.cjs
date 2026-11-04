@@ -153,6 +153,20 @@ const estado = page => page.evaluate(() => {
   const exp = await page.evaluate(() => (document.getElementById('expOut') || {}).textContent || '');
   check('los cuatro botones de exportar responden', /Descargado|Downloaded|no permite|not allow/i.test(exp), exp.slice(0, 80));
 
+  /* F1.17 · el PDF de la hoja lleva TRES páginas (esquema, cómo se resuelve y
+     medidas). Se descarga y se cuenta lo que el propio PDF dice de sí mismo. */
+  const esperaHoja = page.waitForEvent('download', { timeout: 30000 }).catch(() => null);
+  await page.click('#expPdf');
+  const dlHoja = await esperaHoja;
+  check('el PDF de la hoja se descarga', !!dlHoja, dlHoja ? dlHoja.suggestedFilename() : 'sin descarga');
+  if (dlHoja) {
+    const ruta = await dlHoja.path();
+    let bytes = '';
+    try { bytes = require('node:fs').readFileSync(ruta, 'latin1'); } catch (_) { bytes = ''; }
+    const hojas = Number((/\/Count (\d+)/.exec(bytes) || [])[1]);
+    check('y lleva al menos tres hojas', hojas >= 3, hojas);
+  }
+
   await page.click('[data-view="sch"]');
   await esperar(page, 500);
 

@@ -1197,7 +1197,10 @@ function boot() {
         const e = S.ana && S.ana.el ? S.ana.el.get(c.id) : null;
         return filaTexto(c, e);
       }), rectas: rectasDelEsquema(S.circuit) },
-      { titulo: t('Cómo se resuelve'), lineas }
+      { titulo: t('Cómo se resuelve'), lineas },
+      /* F1.17 · la tercera hoja de D-19: las medidas de cada elemento. El PDF
+         ya llevaba el esquema y la explicación; la tabla no estaba. */
+      { titulo: t('Medidas'), lineas: (S.circuit.comps || []).map(c => filaTexto(c, S.ana && S.ana.el ? S.ana.el.get(c.id) : null)) }
     ];
     descargar('breadwire-hoja.pdf', aPDF(paginas, { titulo: 'breadwire' }), 'application/pdf');
   });
