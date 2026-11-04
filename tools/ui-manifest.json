@@ -2713,6 +2713,16 @@
     },
     {
       "pagina": "index.html",
+      "clave": "txt:a:Manual completo",
+      "tipo": "enlace",
+      "etiqueta": "a",
+      "texto": "Manual completo",
+      "sonda": "",
+      "espera": "",
+      "estado": "pendiente"
+    },
+    {
+      "pagina": "index.html",
       "clave": "txt:button:Versiones▾",
       "tipo": "control",
       "etiqueta": "button",
@@ -4063,6 +4073,16 @@
     },
     {
       "pagina": "protoboard.html",
+      "clave": "txt:a:Manual completo",
+      "tipo": "enlace",
+      "etiqueta": "a",
+      "texto": "Manual completo",
+      "sonda": "",
+      "espera": "",
+      "estado": "pendiente"
+    },
+    {
+      "pagina": "protoboard.html",
       "clave": "txt:button:Versiones▾",
       "tipo": "control",
       "etiqueta": "button",
@@ -4987,6 +5007,16 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Abrir en ventana",
+      "sonda": "",
+      "espera": "",
+      "estado": "pendiente"
+    },
+    {
+      "pagina": "protoboard3d.html",
+      "clave": "txt:a:Manual completo",
+      "tipo": "enlace",
+      "etiqueta": "a",
+      "texto": "Manual completo",
       "sonda": "",
       "espera": "",
       "estado": "pendiente"
@@ -6697,6 +6727,16 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Abrir en ventana",
+      "sonda": "",
+      "espera": "",
+      "estado": "pendiente"
+    },
+    {
+      "pagina": "digital.html",
+      "clave": "txt:a:Manual completo",
+      "tipo": "enlace",
+      "etiqueta": "a",
+      "texto": "Manual completo",
       "sonda": "",
       "espera": "",
       "estado": "pendiente"

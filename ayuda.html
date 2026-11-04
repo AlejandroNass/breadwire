@@ -16,7 +16,7 @@
 var ver=function(){var es=document.querySelectorAll('[data-lang="es"]'),en=document.querySelectorAll('[data-lang="en"]');
 for(var i=0;i<es.length;i++)es[i].hidden=(l!=='es');for(var j=0;j<en.length;j++)en[j].hidden=(l==='es');};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',ver);else ver();
-window.addEventListener('storage',ver);}catch(_){}})();
+window.addEventListener('storage',ver);}catch(e){/* sin almacén o sin idioma: se queda el de por defecto */}})();
 </script>
 <link rel="stylesheet" href="css/theme.css">
 <link rel="stylesheet" href="css/legal.css">

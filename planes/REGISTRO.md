@@ -27,6 +27,27 @@ Generado el 2026-11-01.
 | `.github/workflows/test.yml` | otro | pendiente |  |  |
 | `.gitignore` | otro | pendiente |  |  |
 | `ayuda.html` | código | hecho | `ayuda` | F8.2 · el manual dentro de la app, generado de `docs/manual/` con `tools/make-help.cjs` |
+| `css/ayuda.css` | código | hecho | `ayuda` | F8.2 · el manual dentro de la app: tablas, listas y código |
+| `docs/manual/01-traductor.md` | documento | hecho | — | F8.1 · el manual de usuario: 01-traductor |
+| `docs/manual/02-digitales.md` | documento | hecho | — | F8.1 · el manual de usuario: 02-digitales |
+| `docs/manual/03-simulador.md` | documento | hecho | — | F8.1 · el manual de usuario: 03-simulador |
+| `docs/manual/04-analisis.md` | documento | hecho | — | F8.1 · el manual de usuario: 04-analisis |
+| `docs/manual/05-cuenta.md` | documento | hecho | — | F8.1 · el manual de usuario: 05-cuenta |
+| `docs/manual/06-tuerca.md` | documento | hecho | — | F8.1 · el manual de usuario: 06-tuerca |
+| `docs/manual/07-atajos.md` | documento | hecho | — | F8.1 · el manual de usuario: 07-atajos |
+| `docs/manual/08-formatos.md` | documento | hecho | — | F8.1 · el manual de usuario: 08-formatos |
+| `docs/manual/README.md` | documento | hecho | — | F8.1 · el manual de usuario: README |
+| `docs/manual/en/01-translator.md` | documento | hecho | — | F8.1 · el manual de usuario (inglés): 01-translator |
+| `docs/manual/en/02-digital.md` | documento | hecho | — | F8.1 · el manual de usuario (inglés): 02-digital |
+| `docs/manual/en/03-simulator.md` | documento | hecho | — | F8.1 · el manual de usuario (inglés): 03-simulator |
+| `docs/manual/en/04-analysis.md` | documento | hecho | — | F8.1 · el manual de usuario (inglés): 04-analysis |
+| `docs/manual/en/05-account.md` | documento | hecho | — | F8.1 · el manual de usuario (inglés): 05-account |
+| `docs/manual/en/06-gear.md` | documento | hecho | — | F8.1 · el manual de usuario (inglés): 06-gear |
+| `docs/manual/en/07-shortcuts.md` | documento | hecho | — | F8.1 · el manual de usuario (inglés): 07-shortcuts |
+| `docs/manual/en/08-formats.md` | documento | hecho | — | F8.1 · el manual de usuario (inglés): 08-formats |
+| `docs/manual/en/README.md` | documento | hecho | — | F8.1 · el manual de usuario (inglés): README |
+| `tests/ayuda.test.js` | prueba | hecho | — | F8.2 · la página existe, tiene los nueve capítulos en los dos idiomas y está al día |
+| `tools/make-help.cjs` | herramienta | hecho | `ayuda` | F8.2 · convierte `docs/manual/` en `ayuda.html`; `--check` vigila que no se quede viejo |
 | `404.html` | código | pendiente |  |  |
 | `AGENTS.md` | documento | pendiente |  |  |
 | `CHANGELOG.md` | documento | pendiente |  |  |
@@ -1934,6 +1955,7 @@ no leyendo el HTML: la mitad los crea el JavaScript.
 | index.html | `txt:button:Cómo usar breadwire▾` | Cómo usar breadwire▾ | no | t-gear |
 | index.html | `data:data-helpTour=` | Ver el tutorial | no | t-gear |
 | index.html | `data:data-helpOpen=` | Abrir en ventana | no | t-gear |
+| index.html | `txt:a:Manual completo` | Manual completo | no | **pendiente** |
 | index.html | `txt:button:Versiones▾` | Versiones▾ | no | t-gear |
 | index.html | `txt:button:Guardar versión` | Guardar versión | no | t-gear |
 | index.html | `txt:button:AsistenteCtrl K` | AsistenteCtrl K | no | t-gear |
@@ -2069,6 +2091,7 @@ no leyendo el HTML: la mitad los crea el JavaScript.
 | protoboard.html | `txt:button:Cómo usar breadwire▾` | Cómo usar breadwire▾ | no | t-gear |
 | protoboard.html | `data:data-helpTour=` | Ver el tutorial | no | t-gear |
 | protoboard.html | `data:data-helpOpen=` | Abrir en ventana | no | t-gear |
+| protoboard.html | `txt:a:Manual completo` | Manual completo | no | **pendiente** |
 | protoboard.html | `txt:button:Versiones▾` | Versiones▾ | no | t-gear |
 | protoboard.html | `txt:button:Guardar versión` | Guardar versión | no | t-gear |
 | protoboard.html | `id:sizeBtn` | Placa Estándar ▾ | sí | t-a11y |
@@ -2162,6 +2185,7 @@ no leyendo el HTML: la mitad los crea el JavaScript.
 | protoboard3d.html | `txt:button:Cómo usar breadwire▾` | Cómo usar breadwire▾ | no | t-temas |
 | protoboard3d.html | `data:data-helpTour=` | Ver el tutorial | no | **pendiente** |
 | protoboard3d.html | `data:data-helpOpen=` | Abrir en ventana | no | **pendiente** |
+| protoboard3d.html | `txt:a:Manual completo` | Manual completo | no | **pendiente** |
 | protoboard3d.html | `txt:button:Versiones▾` | Versiones▾ | no | t-temas |
 | protoboard3d.html | `txt:button:Guardar versión` | Guardar versión | no | **pendiente** |
 | protoboard3d.html | `id:sizeBtn` | Placa Estándar ▾ | sí | t-barra |
@@ -2333,6 +2357,7 @@ no leyendo el HTML: la mitad los crea el JavaScript.
 | digital.html | `txt:button:Cómo usar breadwire▾` | Cómo usar breadwire▾ | no | t-temas |
 | digital.html | `data:data-helpTour=` | Ver el tutorial | no | **pendiente** |
 | digital.html | `data:data-helpOpen=` | Abrir en ventana | no | **pendiente** |
+| digital.html | `txt:a:Manual completo` | Manual completo | no | **pendiente** |
 | digital.html | `txt:button:Versiones▾` | Versiones▾ | no | t-temas |
 | digital.html | `txt:button:Guardar versión` | Guardar versión | no | t-versions |
 | digital.html | `txt:button:AsistenteCtrl K` | AsistenteCtrl K | no | **pendiente** |
@@ -3442,6 +3467,7 @@ Cada fila es una cadena que se ve; las columnas dicen qué le falta.
 | index.html | Exporta el esquema en JSON desde el menú Archivo e impórtalo en otro equipo. Todo se guarda en el navegador y las vistas 2D y 3D se sincronizan solas. | sí | sí | sí | sí |
 | index.html | Ver el tutorial | sí | sí | sí | sí |
 | index.html | Abrir en ventana | sí | sí | sí | sí |
+| index.html | Manual completo | sí | sí | sí | sí |
 | index.html | Versiones | sí | sí | sí | sí |
 | index.html | Guardar versión | sí | sí | sí | sí |
 | index.html | Una foto del proyecto, en este navegador. No necesita cuenta. | sí | sí | sí | sí |
@@ -3696,6 +3722,7 @@ Cada fila es una cadena que se ve; las columnas dicen qué le falta.
 | protoboard.html | Exporta el esquema en JSON desde el menú Archivo e impórtalo en otro equipo. Todo se guarda en el navegador y las vistas 2D y 3D se sincronizan solas. | sí | sí | sí | sí |
 | protoboard.html | Ver el tutorial | sí | sí | sí | sí |
 | protoboard.html | Abrir en ventana | sí | sí | sí | sí |
+| protoboard.html | Manual completo | sí | sí | sí | sí |
 | protoboard.html | Versiones | sí | sí | sí | sí |
 | protoboard.html | Guardar versión | sí | sí | sí | sí |
 | protoboard.html | Una foto del proyecto, en este navegador. No necesita cuenta. | sí | sí | sí | sí |
@@ -3874,6 +3901,7 @@ Cada fila es una cadena que se ve; las columnas dicen qué le falta.
 | protoboard3d.html | Exporta el esquema en JSON desde el menú Archivo e impórtalo en otro equipo. Todo se guarda en el navegador y las vistas 2D y 3D se sincronizan solas. | sí | sí | sí | sí |
 | protoboard3d.html | Ver el tutorial | sí | sí | sí | sí |
 | protoboard3d.html | Abrir en ventana | sí | sí | sí | sí |
+| protoboard3d.html | Manual completo | sí | sí | sí | sí |
 | protoboard3d.html | Versiones | sí | sí | sí | sí |
 | protoboard3d.html | Guardar versión | sí | sí | sí | sí |
 | protoboard3d.html | Una foto del proyecto, en este navegador. No necesita cuenta. | sí | sí | sí | sí |
@@ -4215,6 +4243,7 @@ Cada fila es una cadena que se ve; las columnas dicen qué le falta.
 | digital.html | «Guardar» baja el circuito y el montaje a un archivo, y «Abrir» lo devuelve. Además se guarda solo en el navegador: al recargar sigue donde lo dejaste. | sí | sí | sí | sí |
 | digital.html | Ver el tutorial | sí | sí | sí | sí |
 | digital.html | Abrir en ventana | sí | sí | sí | sí |
+| digital.html | Manual completo | sí | sí | sí | sí |
 | digital.html | Versiones | sí | sí | sí | sí |
 | digital.html | Guardar versión | sí | sí | sí | sí |
 | digital.html | Una foto del proyecto, en este navegador. No necesita cuenta. | sí | sí | sí | sí |
