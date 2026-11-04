@@ -22,12 +22,11 @@ import { fmtV, fmtI, fmtP, meterText, si } from './format.js';
 import { createScope } from './scope.js';
 import { T } from '../design/i18n.js';
 import { symbolMarkup, SYM } from './symbols.js';
-import { exportSvgFile, exportPngFile } from '../export/svg.js';
-import { nombres } from '../export/hoja.js';
 import { csvMedidas } from '../export/tabla-medidas.js';
-import { rasterize, downloadBlob } from '../export/svg.js';
+import { rasterize } from '../export/svg.js';
 import { componerPagina, componerPaginaTexto } from '../export/pagina.js';
 import { buildPdf, A4_W, A4_H } from '../editor/pdf.js';
+import { abrirExportar, entregarSeleccion } from '../export/dialogo.js';
 import { t } from '../i18n.js';
 /* Las cuentas del 555 (plan 06 · N-17): el panel enseña frecuencia y ciclo
    con los R1, R2 y C que se escriben ahí mismo. */
@@ -642,105 +641,65 @@ function boot() {
   $('#btnClear').addEventListener('click', clearAll);
   $('#btnSim').addEventListener('click', () => simulate());
   scope = createScope({ host: document.querySelector('.sim-stage'), getCircuit: () => S.circuit });
-  /* F1.17 · exportar. El Simulador no entregaba nada: ni el esquema ni el
-     montaje. Los dos dibujos ya están en la página (`#svgSch` y `#svg2d`), así
-     que basta serializarlos con el módulo común —que se lleva los estilos y
-     las variables de tema DENTRO— y descargarlos con su nombre estable. */
   const decir = (msg, malo) => {
     const out = $('#status');
     if (!out) return;
     out.textContent = msg;
     out.classList.toggle('bad', !!malo);
   };
-  const bExpSvg = $('#btnExportSvg');
-  if (bExpSvg) {
-    bExpSvg.textContent = T('Esquema SVG');
-    bExpSvg.title = T('El esquema como SVG, con sus estilos dentro');
-    bExpSvg.addEventListener('click', () => {
-      try {
-        const n = nombres('simulador').esquema;
-        exportSvgFile($('#svgSch'), n);
-        decir(T('Descargado: {n}', { n }));
-      } catch (_) {
-        decir(T('Este navegador no permite descargar desde aquí.'), true);
-      }
-    });
-  }
-  const bExpPng = $('#btnExportPng');
-  if (bExpPng) {
-    bExpPng.textContent = T('Montaje PNG');
-    bExpPng.title = T('El montaje en 2D como imagen, a doble resolución');
-    bExpPng.addEventListener('click', async () => {
-      try {
-        const n = nombres('simulador').montaje;
-        await exportPngFile($('#svg2d'), n, 2);
-        decir(T('Descargado: {n}', { n }));
-      } catch (_) {
-        decir(T('Este navegador no permite descargar desde aquí.'), true);
-      }
-    });
-  }
-
-  const bExpCsv = $('#btnExportCsv');
-  if (bExpCsv) {
-    bExpCsv.textContent = T('Tabla CSV');
-    bExpCsv.title = T('Las medidas de cada elemento, en una hoja de cálculo');
-    bExpCsv.addEventListener('click', () => {
-      try {
-        /* Una fila por pieza con lo que mide el motor. La potencia se
-           multiplica aquí porque el motor da tensión y corriente, no
-           potencia: inventarla en otro sitio sería tener dos versiones. */
-        const items = (S.circuit.comps || []).map(c => {
-          const el = S.result && S.result.el ? S.result.el.get(c.id) : null;
-          const v = el && typeof el.v === 'number' ? el.v : null;
-          const i = el && typeof el.i === 'number' ? el.i : null;
-          return { ref: c.ref || c.id, tipo: c.type, v, i, p: (v != null && i != null) ? v * i : null };
-        });
-        const n = nombres('simulador').tabla;
-        const blob = new Blob([csvMedidas(items)], { type: 'text/csv;charset=utf-8' });
-        const url = URL.createObjectURL(blob);
-        const a2 = document.createElement('a');
-        a2.href = url; a2.download = n;
-        document.body.appendChild(a2);
-        a2.click();
-        a2.remove();
-        setTimeout(() => URL.revokeObjectURL(url), 2000);
-        decir(T('Descargado: {n}', { n }));
-      } catch (_) {
-        decir(T('Este navegador no permite descargar desde aquí.'), true);
-      }
-    });
-  }
-
+  /* F1.17 · exportar (D-19). Un solo botón, tres casillas y «Todo en un PDF»:
+     el mismo diálogo que en los otros tres entornos. Lo que cambia es de
+     dónde sale cada cosa —aquí, de los tres dibujos que ya están en la
+     página—, no lo que el usuario ve ni cómo se llaman los archivos. */
   const medidasDe = () => (S.circuit.comps || []).map(c => {
     const el = S.result && S.result.el ? S.result.el.get(c.id) : null;
     const v = el && typeof el.v === 'number' ? el.v : null;
     const i = el && typeof el.i === 'number' ? el.i : null;
     return { ref: c.ref || c.id, tipo: c.type, v, i, p: (v != null && i != null) ? v * i : null };
   });
-  const bExpPdf = $('#btnExportPdf');
-  if (bExpPdf) {
-    bExpPdf.textContent = T('PDF de la hoja');
-    bExpPdf.title = T('Esquema, montaje y medidas en una hoja');
-    bExpPdf.addEventListener('click', async () => {
-      try {
-        const hojas = [];
-        /* Las tres cosas de D-19, en el orden en que se leen: esquema,
-           montaje y medidas. Las dos primeras son dibujos; la tercera, la
-           tabla en texto. */
-        const sch = await rasterize($('#svgSch'), 2);
-        hojas.push({ canvas: componerPagina({ imagen: sch.canvas, w: sch.w, h: sch.h, titulo: T('Esquema') }), width: A4_W, height: A4_H });
-        const dosD = await rasterize($('#svg2d'), 2);
-        hojas.push({ canvas: componerPagina({ imagen: dosD.canvas, w: dosD.w, h: dosD.h, titulo: T('Montaje') }), width: A4_W, height: A4_H });
-        const lineas = csvMedidas(medidasDe()).replace(/^\uFEFF/, '').trimEnd().split('\r\n');
-        for (const c of componerPaginaTexto({ lineas, titulo: T('Medidas') })) {
-          hojas.push({ canvas: c, width: A4_W, height: A4_H });
+  const csvDeMedidas = () => csvMedidas(medidasDe());
+
+  /* La hoja: esquema, montaje y medidas, en el orden en que se leen. Las dos
+     primeras son dibujos; la tercera, la tabla en texto. */
+  const hojaDeMedidas = async () => {
+    const hojas = [];
+    const sch = await rasterize($('#svgSch'), 2);
+    hojas.push({ canvas: componerPagina({ imagen: sch.canvas, w: sch.w, h: sch.h, titulo: T('Esquema') }), width: A4_W, height: A4_H });
+    const dosD = await rasterize($('#svg2d'), 2);
+    hojas.push({ canvas: componerPagina({ imagen: dosD.canvas, w: dosD.w, h: dosD.h, titulo: T('Montaje') }), width: A4_W, height: A4_H });
+    const lineas = csvDeMedidas().replace(/^\uFEFF/, '').trimEnd().split('\r\n');
+    for (const c of componerPaginaTexto({ lineas, titulo: T('Medidas') })) {
+      hojas.push({ canvas: c, width: A4_W, height: A4_H });
+    }
+    return buildPdf(hojas, { quality: 0.92 });
+  };
+
+  const bExport = $('#btnExport');
+  if (bExport) {
+    bExport.textContent = T('Exportar');
+    bExport.title = T('Esquema, montaje y medidas, por separado o en una hoja');
+    bExport.addEventListener('click', () => {
+      abrirExportar({
+        entorno: 'simulador',
+        subtitulo: T('Esquema, montaje y medidas del circuito.'),
+        alExportar: async sel => {
+          try {
+            await entregarSeleccion({
+              entorno: 'simulador',
+              sel,
+              decir: msg => decir(msg),
+              partes: {
+                esquema: () => $('#svgSch'),
+                montaje: () => ({ svg: $('#svg2d') }),
+                tabla: () => csvDeMedidas(),
+                hoja: () => hojaDeMedidas()
+              }
+            });
+          } catch (_) {
+            decir(T('Este navegador no permite descargar desde aquí.'), true);
+          }
         }
-        downloadBlob(buildPdf(hojas, { quality: 0.92 }), nombres('simulador').hoja);
-        decir(T('Descargado: {n}', { n: nombres('simulador').hoja }));
-      } catch (_) {
-        decir(T('Este navegador no permite descargar desde aquí.'), true);
-      }
+      });
     });
   }
 

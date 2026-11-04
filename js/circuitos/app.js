@@ -33,8 +33,14 @@ import { polosYCeros, esEstable, margen, respuestaEnFrecuencia, amortiguamiento,
 import { EXAMPLES } from './examples.js';
 import { save as saveState, load as loadState } from './store.js';
 import { t } from '../i18n.js';
-import { exportSvgFile } from '../export/svg.js';
+import { exportSvgFile, rasterize } from '../export/svg.js';
 import { nombres } from '../export/hoja.js';
+/* F1.17 · el diálogo de exportación, el mismo en los cuatro entornos (D-19),
+   y la hoja común. */
+import { abrirExportar, entregarSeleccion } from '../export/dialogo.js';
+import { componerPagina, componerPaginaTexto } from '../export/pagina.js';
+import { buildPdf, A4_W, A4_H } from '../editor/pdf.js';
+import { svgConNodos } from './vista-nodos.js';
 import { isEmbed, mountEmbedChrome, mountInsertButton } from '../embed.js';
 
 const $ = sel => document.querySelector(sel);
@@ -1170,58 +1176,73 @@ function boot() {
       if (out) out.textContent = t('Este navegador no permite descargar desde aquí.');
     }
   };
-  const expCsv = $('#expCsv');
-  if (expCsv) expCsv.addEventListener('click', () => {
-    const res = S.ana || analyze(S.circuit, { mode: S.mode, freq: S.freq, peak: S.peak });
-    descargar('breadwire-circuitos.csv', aCSV(S.circuit, res), 'text/csv;charset=utf-8');
+  /* F1.17 · exportar (D-19). Un solo botón, tres casillas y «Todo en un PDF»,
+     igual que en los otros tres entornos. Aquí el «montaje» no es una placa:
+     es el esquema con el nombre y la tensión de cada nodo, que es lo que el
+     análisis sabe y el dibujo no enseña. */
+  const tensionDeNodo = n => (S.ana && S.ana.v ? (Number(S.ana.v[n]) || 0) : null);
+  const vistaConNodos = () => svgConNodos($('#svgSch'), S.circuit, {
+    nodos: S.ana && S.ana.nets ? S.ana.nets.of : null,
+    tension: tensionDeNodo,
+    modo: S.mode
   });
+  const csvDeAnalisis = () => aCSV(S.circuit, S.ana || analyze(S.circuit, opts()));
+  /* Asa de sonda: la vista con sus nodos se comprueba por lo que dibuja
+     (cuántas etiquetas y con qué texto), que es lo único que un PNG no deja
+     leer desde la sonda. */
+  window.__bwan = { conNodos: vistaConNodos, csv: csvDeAnalisis };
+
+  /* La hoja: esquema, vista con sus nodos y tabla de V, I, Z y fase. */
+  const hojaAnalisis = async () => {
+    const hojas = [];
+    const sub = t('{k} nodos · {modo}', { k: S.ana && S.ana.nets ? S.ana.nets.count : 0, modo: S.mode === 'dc' ? t('CC') : t('CA') });
+    const sch = await rasterize($('#svgSch'), 2);
+    hojas.push({ canvas: componerPagina({ imagen: sch.canvas, w: sch.w, h: sch.h, titulo: t('Esquema'), subtitulo: sub }), width: A4_W, height: A4_H });
+    const nodos = await rasterize(vistaConNodos(), 2);
+    hojas.push({ canvas: componerPagina({ imagen: nodos.canvas, w: nodos.w, h: nodos.h, titulo: t('Vista con sus nodos'), subtitulo: sub }), width: A4_W, height: A4_H });
+    const lineas = csvDeAnalisis().replace(/^\uFEFF/, '').trimEnd().split('\r\n');
+    for (const c of componerPaginaTexto({ lineas, titulo: t('V, I, Z y fase') })) {
+      hojas.push({ canvas: c, width: A4_W, height: A4_H });
+    }
+    return buildPdf(hojas, { quality: 0.92 });
+  };
+
+  /* El netlist para ngspice no es una de las tres cosas de D-19: sigue con su
+     botón, y con el mismo nombre de siempre. */
   const expAc = $('#expAc');
   if (expAc) expAc.addEventListener('click', () => {
     const [a, b] = bodeRange() || [1, 1e6];
     descargar('breadwire.ac.cir', aNetlist(S.circuit, { freq: S.freq, from: a, to: b, points: 100 }), 'text/plain;charset=utf-8');
   });
-  const expPdf = $('#expPdf');
-  if (expPdf) expPdf.addEventListener('click', () => {
-    const ex = explicar(S.circuit, { mode: S.mode, freq: S.freq, peak: S.peak });
-    const lineas = [];
-    if (ex.ok) {
-      for (const p of ex.pasos) {
-        lineas.push(p.n + '. ' + t(p.titulo));
-        for (const l of p.lineas.slice(0, 40)) lineas.push('   ' + l);
-      }
-    } else {
-      lineas.push(t(ERRORS[ex.error] || ERRORS.singular));
-    }
-    const paginas = [
-      { titulo: t('Esquema'), lineas: S.circuit.comps.map(c => {
-        const e = S.ana && S.ana.el ? S.ana.el.get(c.id) : null;
-        return filaTexto(c, e);
-      }), rectas: rectasDelEsquema(S.circuit) },
-      { titulo: t('Cómo se resuelve'), lineas },
-      /* F1.17 · la tercera hoja de D-19: las medidas de cada elemento. El PDF
-         ya llevaba el esquema y la explicación; la tabla no estaba. */
-      { titulo: t('Medidas'), lineas: (S.circuit.comps || []).map(c => filaTexto(c, S.ana && S.ana.el ? S.ana.el.get(c.id) : null)) }
-    ];
-    descargar('breadwire-hoja.pdf', aPDF(paginas, { titulo: 'breadwire' }), 'application/pdf');
-  });
 
-  /* F1.17 · el esquema como imagen. Es la mitad que faltaba de la
-     exportación de este entorno: el CSV y el PDF ya estaban, el dibujo no. Se
-     usa el módulo común (`js/export/svg.js`), que se lleva los estilos y las
-     variables de tema DENTRO del archivo; si se copiara el <svg> tal cual,
-     fuera de la página saldría en negro sobre blanco. */
-  const expSvg = $('#expSvg');
-  if (expSvg) expSvg.addEventListener('click', () => {
+  const bExport = $('#btnExport');
+  if (bExport) bExport.addEventListener('click', () => {
     const out = $('#expOut');
-    const svg = $('#svgSch');
-    try {
-      if (!svg) throw new Error('sin esquema');
-      const nombre = nombres('analisis').esquema;
-      exportSvgFile(svg, nombre);
-      if (out) out.textContent = t('Descargado: {n}', { n: nombre });
-    } catch (_) {
-      if (out) out.textContent = t('Este navegador no permite descargar desde aquí.');
-    }
+    abrirExportar({
+      entorno: 'analisis',
+      subtitulo: t('Esquema, vista con sus nodos y tabla del circuito.'),
+      pista: {
+        montaje: t('El esquema con el nombre y la tensión de cada nodo.'),
+        tabla: t('V, I, Z y fase de cada pieza.')
+      },
+      alExportar: async sel => {
+        try {
+          await entregarSeleccion({
+            entorno: 'analisis',
+            sel,
+            decir: msg => { if (out) out.textContent = msg; },
+            partes: {
+              esquema: () => $('#svgSch'),
+              montaje: () => ({ svg: vistaConNodos() }),
+              tabla: () => csvDeAnalisis(),
+              hoja: () => hojaAnalisis()
+            }
+          });
+        } catch (err) {
+          if (out) out.textContent = t('No se pudo exportar: {msg}', { msg: err.message });
+        }
+      }
+    });
   });
 
   const qpGo = $('#qpGo');

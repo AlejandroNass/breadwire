@@ -1,6 +1,6 @@
 import { initDropdown } from '../dropdown.js';
 import { loadDivider, loadExample, loadPhaseMeter } from './examples.js';
-import { exportProject } from './export-project.js';
+import { exportProject, exportarSeleccion } from './export-project.js';
 
 /* ============================================================
    Menú Archivo del esquema
@@ -32,9 +32,13 @@ export function initFileMenu() {
   on('miExample', loadExample);
   on('miPhaseMeter', loadPhaseMeter);
   on('miDivider', loadDivider);
-  /* «Exportar» pregunta primero qué se quiere (el proyecto reimportable,
-     el PDF o los dos) y luego pide la carpeta. */
-  on('miExport', exportProject);
+  /* F1.17 · «Exportar» es el diálogo único de los cuatro entornos (D-19):
+     esquema, montaje y tabla, con «Todo en un PDF». El proyecto reimportable
+     y el archivo de Wokwi siguen teniendo su propia entrada, porque no son
+     ninguna de esas tres cosas. */
+  on('miExport', exportarSeleccion);
+  on('miProject', () => exportProject('json'));
+  on('miWokwi', () => exportProject('wokwi'));
   on('miImport', () => document.getElementById('fileInput').click());
 
   return dd;

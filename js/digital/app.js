@@ -72,6 +72,11 @@ import { createHistory } from './history.js';
 import { createMenuBar } from './menubar.js';
 import { menuStats, searchActions, allItems as allMenuItems } from './menu-tree.js';
 import { exportSvgFile, exportPngFile, exportPdfFile, tableCsv, scopeCsv, downloadText, downloadBlob } from './export-files.js';
+/* F1.17 · el diálogo de exportación, el mismo en los cuatro entornos (D-19). */
+import { abrirExportar, entregarSeleccion } from '../export/dialogo.js';
+import { rasterize } from '../export/svg.js';
+import { componerPagina, componerPaginaTexto } from '../export/pagina.js';
+import { buildPdf, A4_W, A4_H } from '../editor/pdf.js';
 import { toVhdl, vhdlFileName } from './vhdl.js';
 import { buildBoard, BOARD, MAX_BANDS, holeXY, railXY } from './board.js';
 import { GATES, CHIPS, gateLabel } from './gates.js';
@@ -4090,42 +4095,67 @@ function sheetsPanel() {
 }
 
 /* ---------- exportar ---------- */
-function exportTableCsv() {
-  const csv = tableCsv({
+/* La tabla de verdad, ya escrita, para el diálogo único (D-19). Es la misma
+   que sacaba el botón «CSV» de antes; aquí sólo se devuelve en vez de
+   descargarla, porque el nombre del archivo lo decide `js/export/hoja.js`. */
+function csvTablaVerdad() {
+  return tableCsv({
     vars: VAR_NAMES.slice(0, S.nVars),
     outs: OUT_NAMES.slice(0, S.nOuts),
     cells: S.cells,
     impl: S.impl
   });
-  downloadText(csv, 'tabla-verdad.csv', 'text/csv;charset=utf-8');
-  setStatus(t('Tabla descargada en tabla-verdad.csv.'));
 }
 
-function exportDrawing(svg, kind, filename, title) {
-  if (!svg) { setStatus(t('Esa vista no está dibujada todavía.'), true); return; }
-  try {
-    if (kind === 'svg') {
-      exportSvgFile(svg, filename + '.svg');
-      setStatus(t('{name}.svg descargado.', { name: filename }));
-    } else if (kind === 'pdf') {
-      /* El PDF lleva la hoja A4 con título y pie; el subtítulo dice de
-         qué circuito es, para que dos planos no se confundan impresos. */
-      exportPdfFile(svg, filename + '.pdf', {
-        title: title || t('Esquemático lógico'),
-        subtitle: t('{n} variables · {m} salidas · {impl}', {
-          n: S.nVars, m: S.nOuts, impl: implLabel(S.impl)
-        })
-      })
-        .then(() => setStatus(t('{name}.pdf descargado.', { name: filename })))
-        .catch(err => setStatus(t('No se pudo crear el PDF: {msg}', { msg: err.message }), true));
-    } else {
-      exportPngFile(svg, filename + '.png')
-        .then(() => setStatus(t('{name}.png descargado.', { name: filename })))
-        .catch(err => setStatus(t('No se pudo crear el PNG: {msg}', { msg: err.message }), true));
-    }
-  } catch (err) {
-    setStatus(t('No se pudo exportar: {msg}', { msg: err.message }), true);
+/* La hoja A4 de tres páginas: esquema, placa y tabla de verdad. Se compone
+   con el módulo común (`js/export/pagina.js`) para que la cara de la hoja sea
+   la misma en los cuatro entornos; el PDF lo arma `js/editor/pdf.js`. */
+async function hojaDigital() {
+  const sub = t('{n} variables · {m} salidas · {impl}', {
+    n: S.nVars, m: S.nOuts, impl: implLabel(S.impl)
+  });
+  const hojas = [];
+  const sch = await rasterize(el.svgSch, 2);
+  hojas.push({
+    canvas: componerPagina({ imagen: sch.canvas, w: sch.w, h: sch.h, titulo: t('Esquema'), subtitulo: sub }),
+    width: A4_W, height: A4_H
+  });
+  const placa = await rasterize(el.svg2d, 2);
+  hojas.push({
+    canvas: componerPagina({ imagen: placa.canvas, w: placa.w, h: placa.h, titulo: t('Montaje'), subtitulo: t('La placa del laboratorio.') }),
+    width: A4_W, height: A4_H
+  });
+  const lineas = csvTablaVerdad().replace(/^\uFEFF/, '').trimEnd().split('\r\n');
+  for (const c of componerPaginaTexto({ lineas, titulo: t('Tabla de verdad') })) {
+    hojas.push({ canvas: c, width: A4_W, height: A4_H });
   }
+  return buildPdf(hojas, { quality: 0.92 });
+}
+
+/* El diálogo único (F1.17 · D-19). Las tres cosas existen ya en este
+   entorno; lo que cambia respecto de los otros es de dónde salen. */
+function abrirExportacion() {
+  abrirExportar({
+    entorno: 'digital',
+    subtitulo: t('Esquema, montaje y tabla de verdad del circuito.'),
+    alExportar: async sel => {
+      try {
+        await entregarSeleccion({
+          entorno: 'digital',
+          sel,
+          decir: msg => setStatus(msg),
+          partes: {
+            esquema: () => el.svgSch,
+            montaje: () => ({ svg: el.svg2d }),
+            tabla: () => csvTablaVerdad(),
+            hoja: () => hojaDigital()
+          }
+        });
+      } catch (err) {
+        setStatus(t('No se pudo exportar: {msg}', { msg: err.message }), true);
+      }
+    }
+  });
 }
 
 /* La vista 3D no es un SVG: es un lienzo WebGL, así que no valen
@@ -4387,10 +4417,12 @@ function bind() {
   $('btnSubSave').addEventListener('click', saveAsSub);
   $('btnNewSheet').addEventListener('click', newSheet);
 
-  $('btnSchSvg').addEventListener('click', () => exportDrawing(el.svgSch, 'svg', 'esquematico'));
-  $('btnSchPng').addEventListener('click', () => exportDrawing(el.svgSch, 'png', 'esquematico'));
-  $('btnSchPdf').addEventListener('click', () => exportDrawing(el.svgSch, 'pdf', 'esquematico', t('Esquemático lógico')));
-  $('btnCsv').addEventListener('click', exportTableCsv);
+  /* F1.17 · un solo botón de exportación (D-19). Antes había seis sueltos
+     —SVG, PNG y PDF del esquemático, otros tres de la placa y el CSV de la
+     tabla— y cada uno con su nombre de archivo. Ahora es un diálogo con tres
+     casillas y «Todo en un PDF», igual que en los otros tres entornos. */
+  const bExport = $('btnExport');
+  if (bExport) bExport.addEventListener('click', abrirExportacion);
 
   /* Buscador de integrados: cada caja filtra su propio desplegable. */
   for (const input of document.querySelectorAll('[data-chip-filter]')) {
@@ -4732,12 +4764,6 @@ function bind() {
   if (rot3) rot3.addEventListener('click', () => rotateChip());
   const dup3 = $('btnDup3');
   if (dup3) dup3.addEventListener('click', () => duplicateChip());
-  const bSvg = $('btnBoardSvg');
-  if (bSvg) bSvg.addEventListener('click', () => exportDrawing(el.svg2d, 'svg', 'montaje'));
-  const bPng = $('btnBoardPng');
-  if (bPng) bPng.addEventListener('click', () => exportDrawing(el.svg2d, 'png', 'montaje'));
-  const bPdf = $('btnBoardPdf');
-  if (bPdf) bPdf.addEventListener('click', () => exportDrawing(el.svg2d, 'pdf', 'montaje', t('Montaje en protoboard')));
   const b3Png = $('btnBoard3Png');
   if (b3Png) b3Png.addEventListener('click', exportSnapshot3d);
 

@@ -53,6 +53,10 @@ import { canvasMarkup } from './rendering.js';
 import { state } from './state.js';
 import { contentBox, loadSvgImage, svgToCanvas } from './svg-image.js';
 import { t } from '../i18n.js';
+import { asegurarEstilos } from '../export/estilos.js';
+/* F1.17 · el diálogo único de exportación (D-19), el mismo en los cuatro
+   entornos, y la entrega ordenada de los archivos. */
+import { abrirExportar, entregarSeleccion } from '../export/dialogo.js';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
@@ -794,9 +798,9 @@ export async function buildExportArtifacts(kind, say) {
      buscarlo a secas. Se distingue por su `aria-label`, que ya está escrito en
      el marcado y no se inventa aquí. */
   if (kind === 'esquema') {
-    const lienzo = typeof document !== 'undefined'
-      ? document.querySelector('#svg[aria-label="Lienzo del esquema"]')
-      : null;
+    /* Por referencia y no por `aria-label`: la etiqueta del lienzo se traduce
+       con el idioma, y en inglés el selector se quedaba sin encontrar nada. */
+    const lienzo = svg;
     if (!lienzo) throw new Error('aquí no hay esquema que exportar');
     out.svgName = nombres('traductor').esquema;
     out.svg = new Blob([serializeSvg(lienzo).text], { type: 'image/svg+xml;charset=utf-8' });
@@ -819,6 +823,73 @@ export async function buildExportArtifacts(kind, say) {
   return out;
 }
 
+/* ------------------------------------------------------------
+   F1.17 · exportar esquema, montaje y tabla (D-19)
+   ------------------------------------------------------------
+   Un solo botón, tres casillas y «Todo en un PDF», igual que en los otros
+   tres entornos. Lo que cambia es de dónde sale cada cosa:
+
+     · el esquema, del lienzo de la página (`#svg` con su `aria-label`);
+     · el montaje, de la placa 2D que se monta en un iframe aparte —no del
+       lienzo del esquema, que es lo que hacía antes el botón «Montaje» y por
+       eso entregaba dos veces el mismo dibujo—;
+     · la tabla, del netlist: una fila por pata con su red, y los materiales;
+     · la hoja, el PDF de la casa (esquema, montaje, componentes y redes).
+   ------------------------------------------------------------ */
+
+/* La placa 2D como PNG a doble resolución. `renderBoardPreview` devuelve el
+   SVG y el CSS de la otra página: sin ese CSS el dibujo saldría sin colores,
+   porque las reglas de la protoboard no están cargadas en `index.html`. */
+async function pngDelMontaje() {
+  const p = await renderBoardPreview();
+  if (!p) throw new Error('no se pudo dibujar la placa');
+  const canvas = await svgToCanvas(p.svg, {
+    scale: 2,
+    viewBox: p.viewBox,
+    background: cssVar('--canvas-bg', '#0a0807'),
+    css: p.css
+  });
+  return await new Promise((res, rej) => {
+    canvas.toBlob(b => (b ? res(b) : rej(new Error('la placa no se pudo convertir en PNG'))), 'image/png');
+  });
+}
+
+export function exportarSeleccion() {
+  if (!state.comps.length && !state.wires.length) {
+    showToast(t('No hay nada que exportar: el esquema está vacío.'), true);
+    return;
+  }
+  abrirExportar({
+    entorno: 'traductor',
+    subtitulo: t('Esquema, montaje y conexiones del circuito.'),
+    pista: {
+      montaje: t('La placa en 2D, a doble resolución.'),
+      tabla: t('Conexiones por red y lista de materiales.')
+    },
+    alExportar: async sel => {
+      try {
+        await entregarSeleccion({
+          entorno: 'traductor',
+          sel,
+          decir: msg => showToast(msg),
+          partes: {
+            /* El lienzo por su referencia, no por su `aria-label`: la
+               etiqueta se traduce con el idioma, y en inglés el selector
+               dejaba de encontrarlo. */
+            esquema: () => svg,
+            montaje: async () => ({ blob: await pngDelMontaje() }),
+            tabla: () => csvTabla(projectData().netlist),
+            hoja: async () => (await buildExportArtifacts('pdf')).pdf
+          }
+        });
+      } catch (err) {
+        console.error('exportarSeleccion:', err);
+        showToast(t('No se pudo generar la exportación.'), true);
+      }
+    }
+  });
+}
+
 function download(blob, name) {
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
@@ -833,59 +904,10 @@ function download(blob, name) {
 /* ============================================================
    Interfaz: elección de archivos y cartel de progreso
    ------------------------------------------------------------
-   Los estilos se inyectan desde aquí (y no en css/editor.css) porque
-   son de esta función y de nadie más; así el módulo se puede quitar
-   sin dejar CSS huérfano.
+   Los estilos de los diálogos viven ahora en `js/export/estilos.js`, porque
+   el diálogo único de exportación (D-19) los usa en los cuatro entornos y
+   no puede haber dos copias que se separen con el tiempo.
    ============================================================ */
-const STYLE_ID = 'bwExportStyle';
-
-const EXPORT_CSS = `
-.bwdlg-back{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;
-  background:rgba(4,3,2,.62);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
-  font-family:var(--sans);animation:bwFade .16s ease}
-@keyframes bwFade{from{opacity:0}to{opacity:1}}
-.bwdlg{width:min(430px,calc(100vw - 32px));background:var(--glass-1);border:1px solid var(--glass-border);
-  border-radius:16px;box-shadow:var(--shadow);padding:20px;color:var(--text)}
-.bwdlg h3{margin:0 0 5px;font-size:16px;font-weight:600;letter-spacing:0;text-transform:none;color:var(--text)}
-.bwdlg p{margin:0 0 14px;font-size:13px;line-height:1.5;color:var(--text-dim)}
-.bwdlg-opts{display:flex;flex-direction:column;gap:8px}
-.bwdlg-opts button{display:flex;flex-direction:column;gap:2px;align-items:flex-start;text-align:left;
-  padding:11px 13px;border-radius:11px;border:1px solid var(--glass-border);background:var(--glass-2);
-  color:var(--text);cursor:pointer;font-family:inherit;transition:border-color .15s,background .15s,transform .1s}
-.bwdlg-opts button:hover{border-color:var(--accent);background:var(--glass-3)}
-.bwdlg-opts button:active{transform:scale(.995)}
-.bwdlg-opts button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.bwdlg-opts b{font-size:13.5px;font-weight:600}
-.bwdlg-opts span{font-size:12px;color:var(--text-dim)}
-.bwdlg-opts button:disabled{opacity:.45;cursor:default;transform:none}
-.bwdlg-opts button:disabled:hover{border-color:var(--glass-border);background:var(--glass-2)}
-.bwdlg-files{display:flex;flex-direction:column;gap:4px;margin:0 0 13px;padding:10px 12px;
-  border-radius:10px;border:1px solid var(--glass-border);background:var(--glass-2);
-  font-family:var(--mono);font-size:11.5px;color:var(--text-dim)}
-.bwdlg-files span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.bwdlg-foot{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
-.bwdlg-foot button[hidden]{display:none}
-.bwdlg-foot button{padding:8px 14px;border-radius:9px;border:1px solid var(--glass-border);
-  background:transparent;color:var(--text-dim);cursor:pointer;font-family:inherit;font-size:13px}
-.bwdlg-foot button:hover{color:var(--text);border-color:var(--border-hi)}
-.bwbusy{position:fixed;inset:0;z-index:81;display:flex;align-items:center;justify-content:center;
-  background:rgba(4,3,2,.5);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);font-family:var(--sans)}
-.bwbusy-card{display:flex;align-items:center;gap:14px;padding:16px 20px;border-radius:14px;
-  background:var(--glass-solid);border:1px solid var(--glass-border);box-shadow:var(--shadow);color:var(--text)}
-.bwbusy-card .spin{width:24px;height:24px;flex:none;border-radius:50%;
-  border:3px solid rgba(var(--accent-rgb),.3);border-top-color:var(--accent);animation:bwSpin .8s linear infinite}
-@keyframes bwSpin{to{transform:rotate(360deg)}}
-.bwbusy-card .msg{font-size:13.5px;line-height:1.35}
-.bwbusy-card .sub{font-size:11.5px;color:var(--text-mute);font-family:var(--mono);margin-top:2px}
-`;
-
-function ensureStyles() {
-  if (document.getElementById(STYLE_ID)) return;
-  const s = document.createElement('style');
-  s.id = STYLE_ID;
-  s.textContent = EXPORT_CSS;
-  document.head.appendChild(s);
-}
 
 /* ------------------------------------------------------------
    La opción que hay debajo del clic
@@ -925,7 +947,7 @@ function botonHasta(nodo, raiz, sel) {
    ------------------------------------------------------------ */
 function chooseFormat() {
   return new Promise(resolve => {
-    ensureStyles();
+    asegurarEstilos();
 
     const back = document.createElement('div');
     back.className = 'bwdlg-back';
@@ -1007,7 +1029,7 @@ function chooseFormat() {
    ------------------------------------------------------------ */
 function chooseTarget(files) {
   return new Promise(resolve => {
-    ensureStyles();
+    asegurarEstilos();
 
     const back = document.createElement('div');
     back.className = 'bwdlg-back';
@@ -1102,7 +1124,7 @@ function openBusy(text) {
    ------------------------------------------------------------ */
 let exporting = false;
 
-export async function exportProject() {
+export async function exportProject(kindElegido) {
   if (exporting) return;
   if (!state.comps.length && !state.wires.length) {
     showToast(t('No hay nada que exportar: el esquema está vacío.'), true);
@@ -1114,7 +1136,9 @@ export async function exportProject() {
   exporting = true;
   let ui = null;
   try {
-    const kind = await chooseFormat();
+    /* El proyecto y el Wokwi siguen eligiéndose en su diálogo; las tres cosas
+       de D-19 van por el diálogo único (`exportarSeleccion`). */
+    const kind = kindElegido || await chooseFormat();
     if (!kind) return;
 
     /* 1) Generar primero. El cartel de progreso se pinta y se deja

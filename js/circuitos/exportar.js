@@ -22,7 +22,7 @@
 
 import { buildNets } from '../sim/model.js';
 import { impedanceOf } from './analysis.js';
-import { abs, argDeg } from './complex.js';
+import { abs, argDeg, div } from './complex.js';
 
 const num = n => {
   const v = Number(n);
@@ -34,18 +34,25 @@ const num = n => {
    1 · CSV de resultados
    ------------------------------------------------------------ */
 export function aCSV(circuit, res) {
-  const cab = ['Referencia', 'Tipo', 'V real', 'V imag', 'I real', 'I imag', '|V|', '|I|', 'P (W)', 'Q (var)'];
+  /* F1.17 · la tabla de D-19 pide «V, I, Z y fase», y la impedancia no
+     estaba: se añade al final, con su fase, para no mover las columnas que
+     ya leía una hoja de cálculo guardada. */
+  const cab = ['Referencia', 'Tipo', 'V real', 'V imag', 'I real', 'I imag', '|V|', '|I|', 'P (W)', 'Q (var)', '|Z| (Ω)', 'fase Z (°)'];
   const filas = [cab.join(';')];
   for (const c of circuit.comps) {
     const e = res && res.el ? res.el.get(c.id) : null;
     if (!e || e.floating) {
-      filas.push([c.ref, c.type, '', '', '', '', '', '', '', ''].join(';'));
+      filas.push([c.ref, c.type, '', '', '', '', '', '', '', '', '', ''].join(';'));
       continue;
     }
+    /* Sin corriente no hay impedancia que calcular: se deja vacía en vez de
+       escribir un infinito que la hoja no sabe leer. */
+    const z = abs(e.i) > 1e-15 ? div(e.v, e.i) : null;
     filas.push([
       c.ref, c.type,
       num(e.v.re), num(e.v.im), num(e.i.re), num(e.i.im),
-      num(abs(e.v)), num(abs(e.i)), num(e.s.re), num(e.s.im)
+      num(abs(e.v)), num(abs(e.i)), num(e.s.re), num(e.s.im),
+      z ? num(abs(z)) : '', z ? num(argDeg(z)) : ''
     ].join(';'));
   }
   return '\uFEFF' + filas.join('\r\n') + '\r\n';

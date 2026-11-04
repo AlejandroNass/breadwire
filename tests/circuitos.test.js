@@ -38,6 +38,7 @@ const grados = z => (Math.atan2(z.im, z.re) * 180) / Math.PI;
   const CA = await import(pathToFileURL(path.join(__dirname, '..', 'js', 'circuitos', 'calc.js')).href);
   const AN = await import(pathToFileURL(path.join(__dirname, '..', 'js', 'circuitos', 'analysis.js')).href);
   const EX = await import(pathToFileURL(path.join(__dirname, '..', 'js', 'circuitos', 'examples.js')).href);
+  const VN = await import(pathToFileURL(path.join(__dirname, '..', 'js', 'circuitos', 'vista-nodos.js')).href);
 
   console.log('Análisis de circuitos (cuarto entorno)');
 
@@ -206,6 +207,29 @@ const grados = z => (Math.atan2(z.im, z.re) * 180) / Math.PI;
     const teor = R / (2 * Math.PI * L);
     assert.ok(Math.abs(bw - teor) / teor < 0.005,
       'el ancho de banda no es R/(2πL): ' + bw.toFixed(2) + ' Hz frente a ' + teor.toFixed(2) + ' Hz');
+  });
+
+  console.log('\n-- la vista con sus nodos (F1.17) --');
+
+  await test('una pata girada cae donde la dibuja la placa, no donde dice su coordenada', () => {
+    /* La pieza está en (100, 100) y su pata en (10, 0). Sin girar, la pata
+       cae a la derecha; girada 90°, cae debajo. Si esto se equivoca, la
+       etiqueta del nodo aparece al lado de otra pata y el dibujo miente. */
+    const p0 = VN.posicionPata({ x: 100, y: 100, rot: 0 }, [10, 0]);
+    assert.ok(cerca(p0.x, 110) && cerca(p0.y, 100), JSON.stringify(p0));
+    const p90 = VN.posicionPata({ x: 100, y: 100, rot: 90 }, [10, 0]);
+    assert.ok(cerca(p90.x, 100) && cerca(p90.y, 110), JSON.stringify(p90));
+    const p180 = VN.posicionPata({ x: 100, y: 100, rot: 180 }, [10, 0]);
+    assert.ok(cerca(p180.x, 90) && cerca(p180.y, 100), JSON.stringify(p180));
+  });
+
+  await test('la etiqueta del nodo lleva su nombre y su tensión, y la tierra es «0»', () => {
+    assert.strictEqual(VN.etiquetaNodo(0, 0), '0 · 0V');
+    assert.strictEqual(VN.etiquetaNodo(3, 4.5), 'N3 · 4.5 V');
+    /* Sin medida (nodo flotante o sin analizar) queda sólo el nombre: no se
+       inventa un cero. */
+    assert.strictEqual(VN.etiquetaNodo(2, null), 'N2');
+    assert.strictEqual(VN.etiquetaNodo(2, NaN), 'N2');
   });
 
   console.log('');

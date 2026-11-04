@@ -61,19 +61,25 @@ const DL = path.join(process.env.TEMP || '.', 'bw-dist-dl');
   const unlocked = await cell.textContent();
   console.log('candado        ', `antes=${before.trim()} con candado=${locked.trim()} tras quitar=${unlocked.trim()}`);
 
-  /* PDF: los dos botones deben descargar un %PDF */
+  /* PDF: el diálogo único de exportación (F1.17 · D-19). Se pide «Todo en un
+     PDF» sin los archivos sueltos y se mira la cabecera de lo descargado. */
   await page.click('#tabSch');
   await page.waitForTimeout(300);
-  for (const [id, tab, name] of [['btnSchPdf', '#tabSch', 'esquematico'], ['btnBoardPdf', '#tab2d', 'montaje']]) {
-    await page.click(tab);
-    await page.waitForTimeout(400);
-    const btn = page.locator('#' + id);
-    if (!(await btn.count())) { console.log('pdf            ', id, 'NO EXISTE'); continue; }
-    const [dl] = await Promise.all([
-      page.waitForEvent('download', { timeout: 15000 }).catch(() => null),
-      btn.click(),
-    ]);
-    if (!dl) { console.log('pdf            ', id, 'sin descarga'); continue; }
+  await page.click('#btnExport');
+  await page.waitForSelector('#bwx-esquema', { timeout: 8000 }).catch(() => null);
+  for (const clase of ['esquema', 'montaje', 'tabla']) {
+    const box = await page.$('#bwx-' + clase);
+    if (box && await box.isChecked()) await box.click();
+  }
+  const pdfBox = await page.$('#bwxPdf');
+  if (pdfBox && !(await pdfBox.isChecked())) await pdfBox.click();
+  const [dl] = await Promise.all([
+    page.waitForEvent('download', { timeout: 30000 }).catch(() => null),
+    page.click('[data-x="go"]'),
+  ]);
+  if (!dl) {
+    console.log('pdf            ', 'sin descarga');
+  } else {
     const p = path.join(DL, dl.suggestedFilename());
     await dl.saveAs(p);
     const head = fs.readFileSync(p).subarray(0, 5).toString('latin1');

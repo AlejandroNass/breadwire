@@ -186,26 +186,33 @@ function check(cond, name, extra) {
   check(banco.dentro, 'la tira entera cabe en el lienzo', banco);
   check(!banco.solapes, 'y ninguna pieza se monta sobre otra', banco);
 
-  /* ---------- 5 · exportar ---------- */
-  const descarga = async (sel) => {
-    const p = page.waitForEvent('download', { timeout: 8000 }).catch(() => null);
-    await page.click(sel);
+  /* ---------- 5 · exportar (F1.17 · D-19) ---------- */
+  /* El diálogo único: tres casillas y «Todo en un PDF», igual que en los otros
+     tres entornos. Antes había seis botones sueltos y cada uno con su nombre. */
+  const exportarDigital = async quiere => {
+    await page.click('#btnExport');
+    await page.waitForSelector('#bwx-esquema', { timeout: 8000 }).catch(() => null);
+    for (const clase of ['esquema', 'montaje', 'tabla']) {
+      const box = await page.$('#bwx-' + clase);
+      if ((await box.isChecked()) !== !!quiere[clase]) await box.click();
+    }
+    const pdf = await page.$('#bwxPdf');
+    if ((await pdf.isChecked()) !== !!quiere.pdf) await pdf.click();
+    const p = page.waitForEvent('download', { timeout: 30000 }).catch(() => null);
+    await page.click('[data-x="go"]');
     const d = await p;
     return d ? d.suggestedFilename() : null;
   };
   await page.click('#tabSch');
   await page.waitForTimeout(400);
-  const fSvg = await descarga('#btnSchSvg');
-  const fPng = await descarga('#btnSchPng');
-  const fPdf = await descarga('#btnSchPdf');
-  /* El CSV vive en la barra de la tabla: hay que estar en esa vista. */
-  await page.click('#tabTable');
-  await page.waitForTimeout(400);
-  const fCsv = await descarga('#btnCsv');
-  check(/\.svg$/.test(fSvg || ''), 'el esquemático se descarga en SVG', fSvg);
-  check(/\.png$/.test(fPng || ''), 'y en PNG', fPng);
-  check(/\.pdf$/.test(fPdf || ''), 'y en PDF', fPdf);
-  check(/\.csv$/.test(fCsv || ''), 'la tabla de verdad se descarga en CSV', fCsv);
+  const fSvg = await exportarDigital({ esquema: true });
+  const fPng = await exportarDigital({ montaje: true });
+  const fCsv = await exportarDigital({ tabla: true });
+  const fPdf = await exportarDigital({ pdf: true });
+  check(fSvg === 'breadwire-digital-esquema.svg', 'el esquemático se descarga en SVG', fSvg);
+  check(fPng === 'breadwire-digital-montaje.png', 'y la placa en PNG', fPng);
+  check(fCsv === 'breadwire-digital-tabla.csv', 'la tabla de verdad se descarga en CSV', fCsv);
+  check(fPdf === 'breadwire-digital-hoja.pdf', 'y todo junto en una hoja', fPdf);
 
   /* ---------- 3 · copiar y pegar en el plano ---------- */
   await page.click('#tabSch');

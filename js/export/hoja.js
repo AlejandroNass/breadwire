@@ -64,6 +64,27 @@ export function paginasDe(bloques, { titulo = 'breadwire', pie = '' } = {}) {
   }));
 }
 
+/* Qué archivos se entregan según lo que el usuario marcó en el diálogo.
+   Es la decisión que los cuatro entornos tienen que tomar IGUAL: el orden es
+   el de `CLASES`, el nombre sale de `nombres()` y «Todo en un PDF» añade la
+   hoja al final en vez de sustituir a nada —el que la marque recibe además
+   los tres archivos, no en lugar de ellos—. Un `sel` vacío no entrega nada:
+   no se descarga un archivo vacío por no haber elegido.
+
+   Devuelve `[{ clase, nombre, tipo }]`, con `tipo` en 'svg' | 'png' | 'csv' |
+   'pdf'. Puro: aquí no se descarga nada. */
+const TIPO_DE = { esquema: 'svg', montaje: 'png', tabla: 'csv', hoja: 'pdf' };
+
+export function planDeExportacion(entorno, sel = {}) {
+  const n = nombres(entorno);
+  const plan = [];
+  for (const clase of CLASES) {
+    if (sel[clase]) plan.push({ clase, nombre: n[clase], tipo: TIPO_DE[clase] });
+  }
+  if (sel.pdf) plan.push({ clase: 'hoja', nombre: n.hoja, tipo: TIPO_DE.hoja });
+  return plan;
+}
+
 /* Un CSV que abre igual en Excel, en Numbers y en LibreOffice: BOM para que
    los acentos no se rompan, CRLF porque es lo que espera Excel, y una
    casilla vacía vacía —nunca la palabra «undefined»—. */

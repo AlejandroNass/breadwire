@@ -474,6 +474,14 @@ html[data-theme="light"] .wire-flow,html[data-theme="ivory"] .wire-flow,html[dat
 .comp .val{font:500 11px var(--mono);fill:var(--canvas-ink2);text-anchor:middle}
 .comp .meas{font:500 10.5px var(--mono);fill:var(--accent-ink);text-anchor:middle;opacity:.9}
 
+/* F1.17 · las etiquetas de nodo de la vista que se exporta en Análisis. Llevan
+   el mismo halo que las demás para que se lean encima de un cable. */
+.node-label{
+  font:500 10.5px var(--mono);fill:var(--accent-ink);
+  paint-order:stroke;stroke:var(--canvas-paper);stroke-width:3px;
+  stroke-linejoin:round;stroke-linecap:round;
+}
+
 .led-light{pointer-events:none}
 
 /* ---------- Vista 2D ---------- */

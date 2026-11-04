@@ -75,6 +75,33 @@ async function test(name, fn) {
     assert.deepEqual(H.paginasDe(null), []);
   });
 
+  console.log('\n-- el plan de lo marcado --');
+
+  await test('lo marcado sale en el orden esquema → montaje → tabla', () => {
+    const plan = H.planDeExportacion('simulador', { tabla: true, esquema: true, montaje: true });
+    assert.deepEqual(plan.map(p => p.clase), ['esquema', 'montaje', 'tabla']);
+    assert.deepEqual(plan.map(p => p.tipo), ['svg', 'png', 'csv']);
+    assert.strictEqual(plan[0].nombre, 'breadwire-simulador-esquema.svg');
+    assert.strictEqual(plan[2].nombre, 'breadwire-simulador-tabla.csv');
+  });
+
+  await test('«Todo en un PDF» añade la hoja al final, no sustituye a nada', () => {
+    const plan = H.planDeExportacion('analisis', { esquema: true, pdf: true });
+    assert.deepEqual(plan.map(p => p.clase), ['esquema', 'hoja']);
+    assert.strictEqual(plan[1].nombre, 'breadwire-analisis-hoja.pdf');
+    assert.strictEqual(plan[1].tipo, 'pdf');
+  });
+
+  await test('sin nada marcado no se descarga nada', () => {
+    assert.deepEqual(H.planDeExportacion('traductor', {}), []);
+    assert.deepEqual(H.planDeExportacion('traductor'), []);
+    assert.deepEqual(H.planDeExportacion('traductor', { esquema: false, tabla: 0 }), []);
+  });
+
+  await test('un entorno inventado no genera un plan', () => {
+    assert.throws(() => H.planDeExportacion('inventado', { esquema: true }), /entorno desconocido/);
+  });
+
   console.log('\n-- tabla --');
 
   await test('el CSV lleva BOM, CRLF y una cabecera por columna', () => {

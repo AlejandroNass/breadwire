@@ -40,26 +40,35 @@ function check(name, cond, extra = '') {
   await page.click('#miDivider');
   await page.waitForTimeout(1200);
 
+  /* F1.17 · el diálogo único (D-19): tres casillas y «Todo en un PDF», igual
+     que en los otros tres entornos. */
   await page.click('#btnFile');
   await page.waitForTimeout(300);
   await page.click('#miExport');
-  await page.waitForSelector('.bwdlg-opts button[data-kind]', { timeout: 10000 }).catch(() => null);
-  const opciones = await page.evaluate(() =>
-    [...document.querySelectorAll('.bwdlg-opts button[data-kind]')].map(b => b.getAttribute('data-kind')));
-  check('el diálogo de exportar abre', opciones.length > 0, JSON.stringify(opciones));
-  check('y ofrece la opción de Wokwi', opciones.includes('wokwi'), JSON.stringify(opciones));
-  /* F1.17 · el Traductor entrega además la tabla y el montaje (D-19). */
-  check('y las de tabla, montaje y esquema', ['tabla','montaje','esquema'].every(k => opciones.includes(k)), JSON.stringify(opciones));
+  await page.waitForSelector('#bwx-esquema', { timeout: 10000 }).catch(() => null);
+  const cajas = await page.evaluate(() => ({
+    esquema: !!document.querySelector('#bwx-esquema'),
+    montaje: !!document.querySelector('#bwx-montaje'),
+    tabla: !!document.querySelector('#bwx-tabla'),
+    pdf: !!document.querySelector('#bwxPdf'),
+    marcadas: [...document.querySelectorAll('.bwx-row input')].filter(i => i.checked).length
+  }));
+  check('el diálogo de exportar abre con las tres casillas', cajas.esquema && cajas.montaje && cajas.tabla, cajas);
+  check('y con la de «Todo en un PDF»', cajas.pdf, cajas);
+  check('las tres vienen marcadas de entrada', cajas.marcadas === 3, cajas.marcadas);
+  await page.click('[data-x="cancel"]');
 
-  /* ---------- 2 · elegir Wokwi descarga un diagram.json ---------- */
+  /* ---------- 2 · Wokwi sigue teniendo su entrada (no es una de las tres) ---------- */
+  await page.click('#btnFile');
+  await page.waitForTimeout(300);
   const espera = page.waitForEvent('download', { timeout: 20000 }).catch(() => null);
-  await page.click('.bwdlg-opts button[data-kind="wokwi"]');
+  await page.click('#miWokwi');
   /* Segundo diálogo: «Descargar los archivos». */
   await page.waitForSelector('button[data-mode="download"]', { timeout: 15000 }).catch(() => null);
   await page.click('button[data-mode="download"]');
   const dl = await espera;
 
-  check('elegir Wokwi descarga un archivo', !!dl, dl ? dl.suggestedFilename() : 'sin descarga');
+  check('Wokwi descarga un archivo', !!dl, dl ? dl.suggestedFilename() : 'sin descarga');
   if (dl) {
     check('con «wokwi» en el nombre', /wokwi/i.test(dl.suggestedFilename()), dl.suggestedFilename());
     const ruta = await dl.path();
@@ -71,15 +80,23 @@ function check(name, cond, extra = '') {
   }
 
   /* ---------- 2 bis · la tabla se descarga con su nombre estable ---------- */
-  await page.click('#btnFile');
-  await page.waitForTimeout(300);
-  await page.click('#miExport');
-  await page.waitForSelector('.bwdlg-opts button[data-kind]', { timeout: 10000 }).catch(() => null);
-  const esperaTabla = page.waitForEvent('download', { timeout: 20000 }).catch(() => null);
-  await page.click('.bwdlg-opts button[data-kind="tabla"]');
-  await page.waitForSelector('button[data-mode="download"]', { timeout: 15000 }).catch(() => null);
-  await page.click('button[data-mode="download"]');
-  const dlTabla = await esperaTabla;
+  const exportarSolo = async (quiere) => {
+    await page.click('#btnFile');
+    await page.waitForTimeout(300);
+    await page.click('#miExport');
+    await page.waitForSelector('#bwx-esquema', { timeout: 10000 }).catch(() => null);
+    for (const clase of ['esquema', 'montaje', 'tabla']) {
+      const box = await page.$('#bwx-' + clase);
+      if ((await box.isChecked()) !== !!quiere[clase]) await box.click();
+    }
+    const pdf = await page.$('#bwxPdf');
+    if ((await pdf.isChecked()) !== !!quiere.pdf) await pdf.click();
+    const esperaDl = page.waitForEvent('download', { timeout: 60000 }).catch(() => null);
+    await page.click('[data-x="go"]');
+    return esperaDl;
+  };
+
+  const dlTabla = await exportarSolo({ tabla: true });
   check('la tabla se descarga', !!dlTabla, dlTabla ? dlTabla.suggestedFilename() : 'sin descarga');
   if (dlTabla) {
     check('con el nombre estable de D-19', dlTabla.suggestedFilename() === 'breadwire-traductor-tabla.csv', dlTabla.suggestedFilename());
@@ -92,17 +109,10 @@ function check(name, cond, extra = '') {
   /* F1.17 · el PDF de la hoja tiene que llevar las CUATRO cosas de D-19:
      esquema, montaje, componentes y **conexiones**. Se descarga y se cuenta
      \/Count, que es lo que el PDF dice de sí mismo. */
-  await page.click('#btnFile');
-  await page.waitForTimeout(300);
-  await page.click('#miExport');
-  await page.waitForSelector('.bwdlg-opts button[data-kind]', { timeout: 10000 }).catch(() => null);
-  const esperaPdf = page.waitForEvent('download', { timeout: 60000 }).catch(() => null);
-  await page.click('.bwdlg-opts button[data-kind="pdf"]');
-  await page.waitForSelector('button[data-mode="download"]', { timeout: 60000 }).catch(() => null);
-  await page.click('button[data-mode="download"]');
-  const dlPdf = await esperaPdf;
+  const dlPdf = await exportarSolo({ pdf: true });
   check('el PDF de la hoja se descarga', !!dlPdf, dlPdf ? dlPdf.suggestedFilename() : 'sin descarga');
   if (dlPdf) {
+    check('con el nombre estable', dlPdf.suggestedFilename() === 'breadwire-traductor-hoja.pdf', dlPdf.suggestedFilename());
     const rutaP = await dlPdf.path();
     let bytes = '';
     try { bytes = require('node:fs').readFileSync(rutaP, 'latin1'); } catch (_) { bytes = ''; }

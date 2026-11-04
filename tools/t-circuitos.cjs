@@ -143,29 +143,95 @@ const estado = page => page.evaluate(() => {
   check('«cómo se resuelve» enseña los cinco pasos',
     /1\./.test(expl) && /5\./.test(expl) && /Balance|Soluci/i.test(expl), expl.replace(/\s+/g, ' ').slice(0, 120));
 
-  /* ============ 2 septies · Exportar (V5.21) ============ */
-  /* Se pulsa cada botón y se mira que la página diga que ha descargado (o
-     que el navegador no deja): lo que no puede es quedarse callada. */
-  for (const id of ['expCsv', 'expAc', 'expPdf', 'expSvg']) {
-    await page.click('#' + id).catch(() => {});
-    await esperar(page, 250);
-  }
-  const exp = await page.evaluate(() => (document.getElementById('expOut') || {}).textContent || '');
-  check('los cuatro botones de exportar responden', /Descargado|Downloaded|no permite|not allow/i.test(exp), exp.slice(0, 80));
+  /* ============ 2 septies · Exportar (V5.21 · F1.17) ============ */
+  /* El diálogo único (D-19): tres casillas y «Todo en un PDF», igual que en
+     los otros tres entornos. Se pulsa, se captura la descarga y se mira el
+     archivo; que el botón exista no prueba nada. */
+  const abrirDialogo = async () => {
+    await page.click('#btnExport');
+    await page.waitForSelector('#bwx-esquema', { timeout: 5000 });
+  };
+  const exportar = async quiere => {
+    await abrirDialogo();
+    for (const clase of ['esquema', 'montaje', 'tabla']) {
+      const box = await page.$('#bwx-' + clase);
+      if ((await box.isChecked()) !== !!quiere[clase]) await box.click();
+    }
+    const pdf = await page.$('#bwxPdf');
+    if ((await pdf.isChecked()) !== !!quiere.pdf) await pdf.click();
+    const espera = page.waitForEvent('download', { timeout: 60000 }).catch(() => null);
+    await page.click('[data-x="go"]');
+    return espera;
+  };
 
-  /* F1.17 · el PDF de la hoja lleva TRES páginas (esquema, cómo se resuelve y
-     medidas). Se descarga y se cuenta lo que el propio PDF dice de sí mismo. */
-  const esperaHoja = page.waitForEvent('download', { timeout: 30000 }).catch(() => null);
-  await page.click('#expPdf');
-  const dlHoja = await esperaHoja;
-  check('el PDF de la hoja se descarga', !!dlHoja, dlHoja ? dlHoja.suggestedFilename() : 'sin descarga');
+  await abrirDialogo();
+  const cajas = await page.evaluate(() => ({
+    esquema: !!document.querySelector('#bwx-esquema'),
+    montaje: !!document.querySelector('#bwx-montaje'),
+    tabla: !!document.querySelector('#bwx-tabla'),
+    pdf: !!document.querySelector('#bwxPdf'),
+    marcadas: [...document.querySelectorAll('.bwx-row input')].filter(i => i.checked).length
+  }));
+  check('el diálogo trae las tres casillas y la de «Todo en un PDF»',
+    cajas.esquema && cajas.montaje && cajas.tabla && cajas.pdf, cajas);
+  check('y las tres vienen marcadas', cajas.marcadas === 3, cajas.marcadas);
+  await page.click('[data-x="cancel"]');
+
+  /* El «montaje» de este entorno no es una placa: es el esquema con el nombre
+     y la tensión de cada nodo. Si fuera el mismo dibujo con otro nombre, no
+     sería una función; por eso se comprueba lo que dibuja. */
+  const etiquetasNodo = await page.evaluate(() => {
+    const s = window.__bwan.conNodos();
+    return [...s.querySelectorAll('.node-label')].map(n => n.textContent);
+  });
+  check('la vista con sus nodos etiqueta cada nodo con su tensión',
+    etiquetasNodo.length >= 2 && etiquetasNodo.some(x => /^N\d+/.test(x)) && etiquetasNodo.some(x => /V$/.test(x)),
+    etiquetasNodo.slice(0, 5));
+
+  const dlSvg = await exportar({ esquema: true });
+  check('«Esquema» descarga el esquema', !!dlSvg, dlSvg ? dlSvg.suggestedFilename() : 'sin descarga');
+  if (dlSvg) {
+    check('con el nombre estable', dlSvg.suggestedFilename() === 'breadwire-analisis-esquema.svg', dlSvg.suggestedFilename());
+    const rutaS = await dlSvg.path();
+    let textoS = '';
+    try { textoS = require('node:fs').readFileSync(rutaS, 'utf8'); } catch (_) { textoS = ''; }
+    check('y por dentro es un SVG con sus estilos', /^<\?xml/.test(textoS) && /<style/.test(textoS), textoS.slice(0, 40));
+  }
+
+  const dlPng = await exportar({ montaje: true });
+  check('«Montaje» descarga la vista con sus nodos', !!dlPng, dlPng ? dlPng.suggestedFilename() : 'sin descarga');
+  if (dlPng) check('con el nombre estable del montaje', dlPng.suggestedFilename() === 'breadwire-analisis-montaje.png', dlPng.suggestedFilename());
+
+  const dlCsv = await exportar({ tabla: true });
+  check('«Tabla» descarga V, I, Z y fase', !!dlCsv, dlCsv ? dlCsv.suggestedFilename() : 'sin descarga');
+  if (dlCsv) {
+    check('con el nombre estable', dlCsv.suggestedFilename() === 'breadwire-analisis-tabla.csv', dlCsv.suggestedFilename());
+    const rutaC = await dlCsv.path();
+    let textoC = '';
+    try { textoC = require('node:fs').readFileSync(rutaC, 'utf8'); } catch (_) { textoC = ''; }
+    const cab = (textoC.replace('\uFEFF', '').split('\r\n')[0] || '');
+    check('y la cabecera lleva impedancia y fase, no sólo V e I',
+      /\|Z\|/.test(cab) && /fase/.test(cab) && /\|V\|/.test(cab) && /\|I\|/.test(cab), cab);
+  }
+
+  /* El PDF de la hoja: esquema, vista con sus nodos y tabla. Se descarga y se
+     cuenta lo que el propio PDF dice de sí mismo. */
+  const dlHoja = await exportar({ pdf: true });
+  check('«Todo en un PDF» descarga la hoja', !!dlHoja, dlHoja ? dlHoja.suggestedFilename() : 'sin descarga');
   if (dlHoja) {
+    check('con el nombre estable', dlHoja.suggestedFilename() === 'breadwire-analisis-hoja.pdf', dlHoja.suggestedFilename());
     const ruta = await dlHoja.path();
     let bytes = '';
     try { bytes = require('node:fs').readFileSync(ruta, 'latin1'); } catch (_) { bytes = ''; }
     const hojas = Number((/\/Count (\d+)/.exec(bytes) || [])[1]);
     check('y lleva al menos tres hojas', hojas >= 3, hojas);
   }
+
+  /* El netlist de ngspice no es una de las tres cosas: sigue con su botón. */
+  const esperaAc = page.waitForEvent('download', { timeout: 30000 }).catch(() => null);
+  await page.click('#expAc');
+  const dlAc = await esperaAc;
+  check('el netlist .ac se sigue descargando aparte', !!dlAc, dlAc ? dlAc.suggestedFilename() : 'sin descarga');
 
   await page.click('[data-view="sch"]');
   await esperar(page, 500);

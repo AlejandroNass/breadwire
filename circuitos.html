@@ -213,12 +213,10 @@
 
         <section class="ca-card">
           <h2>Exportar</h2>
-          <p class="ca-note">La tabla de resultados en CSV, el circuito en netlist para ngspice, y una hoja en PDF con el esquema y los cinco pasos.</p>
+          <p class="ca-note">El esquema, la vista con sus nodos y la tabla de V, I, Z y fase, por separado o en una hoja. El circuito en netlist para ngspice va aparte.</p>
           <div class="ca-zrow">
-            <button class="sim-tool" id="expCsv" type="button">CSV de resultados</button>
+            <button class="sim-tool" id="btnExport" type="button" title="Esquema, vista con sus nodos y tabla: por separado o en una hoja">Exportar</button>
             <button class="sim-tool" id="expAc" type="button">Netlist .ac</button>
-            <button class="sim-tool" id="expPdf" type="button">PDF de la hoja</button>
-            <button class="sim-tool" id="expSvg" type="button" title="El esquema como SVG, con sus estilos dentro">Esquema SVG</button>
           </div>
           <p class="ca-zout" id="expOut" aria-live="polite"></p>
         </section>

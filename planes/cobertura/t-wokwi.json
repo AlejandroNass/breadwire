@@ -2,13 +2,17 @@
  "sonda": "t-wokwi",
  "fecha": "2026-11-04",
  "claves": [
-  "index.html|data:data-kind=pdf",
-  "index.html|data:data-kind=tabla",
-  "index.html|data:data-kind=wokwi",
   "index.html|data:data-mode=download",
+  "index.html|data:data-x=cancel",
+  "index.html|data:data-x=go",
   "index.html|id:btnFile",
+  "index.html|id:bwx-esquema",
+  "index.html|id:bwx-montaje",
+  "index.html|id:bwx-tabla",
+  "index.html|id:bwxPdf",
   "index.html|id:miDivider",
   "index.html|id:miExport",
+  "index.html|id:miWokwi",
   "index.html|txt:a:"
  ]
 }

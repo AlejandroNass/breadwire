@@ -132,16 +132,61 @@ const cuenta = (page, sel) => page.evaluate(s => document.querySelectorAll(s).le
   const alto = await page.evaluate(() => document.querySelector('#svg2d').getBoundingClientRect().height);
   check('a 375 el 2D tiene alto de verdad', alto > 40, alto);
 
-  /* F1.17 · exportar (D-19). No basta con que el botón esté: se pulsa, se
-     captura la descarga y se mira el nombre. El del esquema y el del montaje
-     son los estables de la casa, no los que salgan del navegador. */
+  /* F1.17 · exportar (D-19). No basta con que el botón esté: se abre el
+     diálogo, se marca lo que se quiere, se pulsa «Exportar» y se mira el
+     archivo descargado. El diálogo es el MISMO en los cuatro entornos, así
+     que lo que se comprueba aquí sirve para los cuatro: tres casillas, la de
+     «Todo en un PDF», y el botón que se apaga si no hay nada marcado. */
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.click('#tabSch');
   await page.waitForTimeout(300);
-  const esperaSvg = page.waitForEvent('download', { timeout: 20000 }).catch(() => null);
-  await page.click('#btnExportSvg');
-  const dlSvg = await esperaSvg;
-  check('«Esquema SVG» descarga el esquema', !!dlSvg, dlSvg ? dlSvg.suggestedFilename() : 'sin descarga');
+
+  const abrirDialogo = async () => {
+    await page.click('#btnExport');
+    await page.waitForSelector('#bwx-esquema', { timeout: 5000 });
+  };
+  const marcar = async (quiere) => {
+    for (const clase of ['esquema', 'montaje', 'tabla']) {
+      const box = await page.$('#bwx-' + clase);
+      const on = await box.isChecked();
+      if (on !== !!quiere[clase]) await box.click();
+    }
+    const pdf = await page.$('#bwxPdf');
+    if ((await pdf.isChecked()) !== !!quiere.pdf) await pdf.click();
+  };
+  const exportar = async (quiere) => {
+    await abrirDialogo();
+    await marcar(quiere);
+    const espera = page.waitForEvent('download', { timeout: 60000 }).catch(() => null);
+    await page.click('[data-x="go"]');
+    return espera;
+  };
+
+  await abrirDialogo();
+  const cajas = await page.evaluate(() => ({
+    esquema: !!document.querySelector('#bwx-esquema'),
+    montaje: !!document.querySelector('#bwx-montaje'),
+    tabla: !!document.querySelector('#bwx-tabla'),
+    pdf: !!document.querySelector('#bwxPdf'),
+    marcadas: [...document.querySelectorAll('.bwx-row input')].filter(i => i.checked).length,
+    textoPdf: (document.querySelector('.bwx-pdf b') || {}).textContent || ''
+  }));
+  check('el diálogo trae las tres casillas y la de «Todo en un PDF»',
+    cajas.esquema && cajas.montaje && cajas.tabla && cajas.pdf, cajas);
+  check('las tres vienen marcadas de entrada', cajas.marcadas === 3, cajas.marcadas);
+  check('y la hoja se llama «Todo en un PDF»', /PDF/.test(cajas.textoPdf), cajas.textoPdf);
+
+  /* Nada marcado: el botón se apaga en vez de cerrar sin descargar nada. */
+  await marcar({});
+  const apagado = await page.evaluate(() => {
+    const b = document.querySelector('[data-x="go"]');
+    return !!b && b.disabled;
+  });
+  check('sin nada marcado, «Exportar» se apaga', apagado);
+  await page.click('[data-x="cancel"]');
+
+  const dlSvg = await exportar({ esquema: true });
+  check('«Esquema» descarga el esquema', !!dlSvg, dlSvg ? dlSvg.suggestedFilename() : 'sin descarga');
   if (dlSvg) {
     check('con el nombre estable', dlSvg.suggestedFilename() === 'breadwire-simulador-esquema.svg', dlSvg.suggestedFilename());
     const ruta = await dlSvg.path();
@@ -152,16 +197,12 @@ const cuenta = (page, sel) => page.evaluate(s => document.querySelectorAll(s).le
 
   await page.click('#tab2d');
   await page.waitForTimeout(400);
-  const esperaPng = page.waitForEvent('download', { timeout: 30000 }).catch(() => null);
-  await page.click('#btnExportPng');
-  const dlPng = await esperaPng;
-  check('«Montaje PNG» descarga el montaje', !!dlPng, dlPng ? dlPng.suggestedFilename() : 'sin descarga');
+  const dlPng = await exportar({ montaje: true });
+  check('«Montaje» descarga el montaje', !!dlPng, dlPng ? dlPng.suggestedFilename() : 'sin descarga');
   if (dlPng) check('con el nombre estable del montaje', dlPng.suggestedFilename() === 'breadwire-simulador-montaje.png', dlPng.suggestedFilename());
 
-  const esperaCsv = page.waitForEvent('download', { timeout: 20000 }).catch(() => null);
-  await page.click('#btnExportCsv');
-  const dlCsv = await esperaCsv;
-  check('«Tabla CSV» descarga las medidas', !!dlCsv, dlCsv ? dlCsv.suggestedFilename() : 'sin descarga');
+  const dlCsv = await exportar({ tabla: true });
+  check('«Tabla» descarga las medidas', !!dlCsv, dlCsv ? dlCsv.suggestedFilename() : 'sin descarga');
   if (dlCsv) {
     check('con el nombre estable', dlCsv.suggestedFilename() === 'breadwire-simulador-tabla.csv', dlCsv.suggestedFilename());
     const rutaC = await dlCsv.path();
@@ -174,10 +215,8 @@ const cuenta = (page, sel) => page.evaluate(s => document.querySelectorAll(s).le
 
   /* F1.17 · el PDF de la hoja: esquema, montaje y medidas. Se descarga y se
      cuenta lo que el archivo dice de sí mismo. */
-  const esperaHoja = page.waitForEvent('download', { timeout: 60000 }).catch(() => null);
-  await page.click('#btnExportPdf');
-  const dlHoja = await esperaHoja;
-  check('«PDF de la hoja» descarga', !!dlHoja, dlHoja ? dlHoja.suggestedFilename() : 'sin descarga');
+  const dlHoja = await exportar({ pdf: true });
+  check('«Todo en un PDF» descarga la hoja', !!dlHoja, dlHoja ? dlHoja.suggestedFilename() : 'sin descarga');
   if (dlHoja) {
     check('con el nombre estable', dlHoja.suggestedFilename() === 'breadwire-simulador-hoja.pdf', dlHoja.suggestedFilename());
     const rutaH = await dlHoja.path();
