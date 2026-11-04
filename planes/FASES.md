@@ -87,6 +87,25 @@ día; versión 1.0.
 **Qué.** Borrar los planes ya cumplidos, los documentos de fases cerradas y lo
 que quedó verificado y ya no hace falta. **Antes no**: son el mapa.
 
+## Fase 1 bis · F1.17: exportar en los cuatro entornos (en curso)
+
+**Qué.** Que los cuatro entornos entreguen **esquema, montaje y tabla** con el
+mismo criterio (D-19): SVG autónomo, PNG ×2, CSV con BOM y CRLF, PDF de tres
+páginas, nombres estables y una sonda por entorno que pulse el botón y abra el
+archivo.
+
+**Hecho:** lo común (`js/export/hoja.js`, `js/export/svg.js`), la tabla del
+Traductor (`tabla-traductor.js`) y la de medidas (`tabla-medidas.js`).
+Digitales y Simulador con las tres; Traductor con esquema en PDF, montaje 2D y
+tabla; Análisis con esquema y tabla.
+
+**Falta:** el esquema en SVG del Traductor (el editor lo dibuja en `index.html`,
+donde `#svg` es el lienzo y no la placa), el montaje 3D, la vista como montaje
+en Análisis y el diálogo único con las tres casillas y «Todo en un PDF».
+
+**Puerta.** Una sonda por entorno que **abra el archivo descargado**, no que
+compruebe que el botón existe.
+
 ## Fase 5 · Rendimiento, con medida
 
 **Qué.** Fluidez de las vistas 3D y de la interfaz, sin quitar nada.
