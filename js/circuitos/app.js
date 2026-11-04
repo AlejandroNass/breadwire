@@ -33,6 +33,8 @@ import { polosYCeros, esEstable, margen, respuestaEnFrecuencia, amortiguamiento,
 import { EXAMPLES } from './examples.js';
 import { save as saveState, load as loadState } from './store.js';
 import { t } from '../i18n.js';
+import { exportSvgFile } from '../export/svg.js';
+import { nombres } from '../export/hoja.js';
 import { isEmbed, mountEmbedChrome, mountInsertButton } from '../embed.js';
 
 const $ = sel => document.querySelector(sel);
@@ -1198,6 +1200,25 @@ function boot() {
       { titulo: t('Cómo se resuelve'), lineas }
     ];
     descargar('breadwire-hoja.pdf', aPDF(paginas, { titulo: 'breadwire' }), 'application/pdf');
+  });
+
+  /* F1.17 · el esquema como imagen. Es la mitad que faltaba de la
+     exportación de este entorno: el CSV y el PDF ya estaban, el dibujo no. Se
+     usa el módulo común (`js/export/svg.js`), que se lleva los estilos y las
+     variables de tema DENTRO del archivo; si se copiara el <svg> tal cual,
+     fuera de la página saldría en negro sobre blanco. */
+  const expSvg = $('#expSvg');
+  if (expSvg) expSvg.addEventListener('click', () => {
+    const out = $('#expOut');
+    const svg = $('#svgSch');
+    try {
+      if (!svg) throw new Error('sin esquema');
+      const nombre = nombres('analisis').esquema;
+      exportSvgFile(svg, nombre);
+      if (out) out.textContent = t('Descargado: {n}', { n: nombre });
+    } catch (_) {
+      if (out) out.textContent = t('Este navegador no permite descargar desde aquí.');
+    }
   });
 
   const qpGo = $('#qpGo');

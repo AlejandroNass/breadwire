@@ -2580,6 +2580,7 @@ no leyendo el HTML: la mitad los crea el JavaScript.
 | circuitos.html | `id:expCsv` | CSV de resultados | no | t-circuitos |
 | circuitos.html | `id:expAc` | Netlist .ac | no | t-circuitos |
 | circuitos.html | `id:expPdf` | PDF de la hoja | no | t-circuitos |
+| circuitos.html | `id:expSvg` | Esquema SVG | no | t-circuitos |
 | circuitos.html | `id:btnThevClose` | ✕ | no | **pendiente** |
 | circuitos.html | `data:data-node=1` | N1 120 V ∠ 0° | sí | t-circuitos |
 | circuitos.html | `data:data-node=2` | N2 58.53 V ∠ 60.81° | sí | diag-nodo2 |

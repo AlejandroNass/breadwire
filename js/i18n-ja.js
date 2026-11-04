@@ -2538,6 +2538,8 @@ export const JA = {
   'CSV de resultados': '結果のCSV',
   'Netlist .ac': '.ac ネットリスト',
   'PDF de la hoja': 'シートのPDF',
+  'Esquema SVG': '回路図SVG',
+  'El esquema como SVG, con sus estilos dentro': 'スタイルを内蔵した回路図のSVG',
   'Descargado: {n}': 'ダウンロード済み：{n}',
   'Este navegador no permite descargar desde aquí.': 'このブラウザではここからダウンロードできません。',
   'Fuente de tensión alterna': '交流電圧源',

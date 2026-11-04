@@ -9243,6 +9243,16 @@
     },
     {
       "pagina": "circuitos.html",
+      "clave": "id:expSvg",
+      "tipo": "control",
+      "etiqueta": "button",
+      "texto": "Esquema SVG",
+      "sonda": "t-circuitos",
+      "espera": "",
+      "estado": "cubierto"
+    },
+    {
+      "pagina": "circuitos.html",
       "clave": "id:expCsv",
       "tipo": "control",
       "etiqueta": "button",

@@ -146,12 +146,12 @@ const estado = page => page.evaluate(() => {
   /* ============ 2 septies · Exportar (V5.21) ============ */
   /* Se pulsa cada botón y se mira que la página diga que ha descargado (o
      que el navegador no deja): lo que no puede es quedarse callada. */
-  for (const id of ['expCsv', 'expAc', 'expPdf']) {
+  for (const id of ['expCsv', 'expAc', 'expPdf', 'expSvg']) {
     await page.click('#' + id).catch(() => {});
     await esperar(page, 250);
   }
   const exp = await page.evaluate(() => (document.getElementById('expOut') || {}).textContent || '');
-  check('los tres botones de exportar responden', /Descargado|Downloaded|no permite|not allow/i.test(exp), exp.slice(0, 80));
+  check('los cuatro botones de exportar responden', /Descargado|Downloaded|no permite|not allow/i.test(exp), exp.slice(0, 80));
 
   await page.click('[data-view="sch"]');
   await esperar(page, 500);

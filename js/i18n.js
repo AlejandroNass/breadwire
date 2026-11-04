@@ -2749,6 +2749,8 @@ export const DICT = {
     'CSV de resultados': 'Results CSV',
     'Netlist .ac': '.ac netlist',
     'PDF de la hoja': 'Sheet PDF',
+    'Esquema SVG': 'Schematic SVG',
+    'El esquema como SVG, con sus estilos dentro': 'The schematic as SVG, with its styles inside',
     'Descargado: {n}': 'Downloaded: {n}',
     'Este navegador no permite descargar desde aquí.': 'This browser does not allow downloading from here.',
     'Fuente de tensión alterna': 'AC voltage source',
