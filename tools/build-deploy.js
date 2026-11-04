@@ -81,7 +81,7 @@ const dist = path.join(root, 'dist');
 /* `404.html` viaja porque Vercel lo sirve tal cual para cualquier ruta que no
    exista: sin él, quien se equivoque escribiendo una dirección ve la página
    en gris de Vercel en vez de la marca y un camino de vuelta. */
-const FILES = ['start.html','home.html','index.html','protoboard.html','protoboard3d.html','simulador.html','digital.html','circuitos.html','login.html','projects.html','privacidad.html','condiciones.html','clase.html','404.html','breadwire-logo.svg','vercel.json','llms.txt','ai-info.md','manifest.webmanifest','sw.js'];
+const FILES = ['start.html','home.html','index.html','protoboard.html','protoboard3d.html','simulador.html','digital.html','circuitos.html','login.html','projects.html','privacidad.html','condiciones.html','ayuda.html','clase.html','404.html','breadwire-logo.svg','vercel.json','llms.txt','ai-info.md','manifest.webmanifest','sw.js'];
 
 /* Guardia de las páginas: una `.html` nueva en la raíz que no esté en `FILES`
    no viaja al paquete y el sitio publicado se queda sin ella **sin que nada

@@ -113,6 +113,7 @@ const SUITES = [
   { file: 'export-files.test.js', vm: true },
   /* F1.17 · la hoja común de los cuatro entornos: nombres estables, orden de
      las páginas y CSV con BOM y CRLF. Puro, sin DOM, para poder probarlo. */
+  { file: 'ayuda.test.js' },
   { file: 'export-hoja.test.js', vm: true },
   /* V7.18 · las bandas de la resistencia: color → ohmios, ohmios → color y el
      valor escrito a mano, por la API que el traductor ya publica

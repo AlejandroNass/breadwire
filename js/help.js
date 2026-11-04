@@ -323,7 +323,10 @@ function helpStepsHtml(view) {
     '<span class="bw-help-txt"><b class="bw-help-t">' + s.title + '</b>' +
     '<span class="bw-help-d">' + s.desc + '</span></span></li>').join('') + '</ol>' +
     '<button type="button" class="bw-help-expand" data-help-tour>' + t('Ver el tutorial') + '</button>' +
-    '<button type="button" class="bw-help-expand" data-help-open>' + t('Abrir en ventana') + '</button>';
+    '<button type="button" class="bw-help-expand" data-help-open>' + t('Abrir en ventana') + '</button>' +
+    /* F8.2 · el manual completo, en su página. Se genera desde
+       `docs/manual/` con `tools/make-help.cjs`: no hay dos textos. */
+    '<a class="bw-help-expand" href="ayuda.html" target="_blank" rel="noopener">' + t('Manual completo') + '</a>';
 }
 
 /* Compatibilidad: el `main.js` de las tres vistas llama a `initHelp(view)`

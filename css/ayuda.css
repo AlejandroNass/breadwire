@@ -1,0 +1,35 @@
+/* ============================================================
+   ayuda.html · el manual dentro de la aplicación (F8.2)
+   ------------------------------------------------------------
+   Reutiliza el armazón de las páginas legales (`.lgl-*`, en `legal.css`) y
+   sólo añade lo que un manual necesita: tablas que no se salen, código en
+   línea legible y un índice al principio de cada capítulo.
+   ============================================================ */
+
+.ayuda-doc h2{font-size:22px;margin:34px 0 10px;letter-spacing:0}
+.ayuda-doc h3{font-size:16px;margin:24px 0 8px}
+.ayuda-doc h4{font-size:14px;margin:18px 0 6px;text-transform:none;letter-spacing:0}
+.ayuda-doc p{line-height:1.65;margin:0 0 12px}
+.ayuda-doc ul,.ayuda-doc ol{margin:0 0 14px 20px;line-height:1.6}
+.ayuda-doc li{margin:0 0 6px}
+.ayuda-doc code{
+  font-family:var(--mono);font-size:.92em;padding:1px 5px;border-radius:5px;
+  background:var(--glass-2);border:1px solid var(--glass-border);
+}
+.ayuda-doc table{
+  width:100%;border-collapse:collapse;margin:0 0 16px;font-size:13.5px;
+  display:block;overflow-x:auto;
+}
+.ayuda-doc th,.ayuda-doc td{
+  border-bottom:1px solid var(--glass-border);padding:7px 10px;text-align:left;vertical-align:top;
+}
+.ayuda-doc th{font-weight:600;color:var(--text);white-space:nowrap}
+.ayuda-doc a{color:var(--accent-ink);text-decoration:underline;text-underline-offset:2px}
+.ayuda-doc section[data-lang]{padding-top:8px}
+.ayuda-doc section[hidden]{display:none}
+.ayuda-doc section+section[data-lang="es"]{border-top:1px solid var(--glass-border);margin-top:28px}
+
+@media (max-width:640px){
+  .ayuda-doc h2{font-size:19px}
+  .ayuda-doc table{font-size:12.5px}
+}

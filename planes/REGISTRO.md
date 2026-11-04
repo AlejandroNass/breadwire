@@ -26,6 +26,7 @@ Generado el 2026-11-01.
 | `.github/workflows/supabase-keepalive.yml` | otro | pendiente |  |  |
 | `.github/workflows/test.yml` | otro | pendiente |  |  |
 | `.gitignore` | otro | pendiente |  |  |
+| `ayuda.html` | código | hecho | `ayuda` | F8.2 · el manual dentro de la app, generado de `docs/manual/` con `tools/make-help.cjs` |
 | `404.html` | código | pendiente |  |  |
 | `AGENTS.md` | documento | pendiente |  |  |
 | `CHANGELOG.md` | documento | pendiente |  |  |

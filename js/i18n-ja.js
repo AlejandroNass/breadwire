@@ -2535,6 +2535,7 @@ export const JA = {
   'Marca': '指示値',
   'Exportar': 'エクスポート',
   'Todo en un PDF': 'すべてを1つのPDFに',
+  'Manual completo': 'マニュアル全体',
   'Descargados {n} archivos': '{n}個のファイルをダウンロードしました',
   'Se descarga en la carpeta de descargas del navegador.': 'ブラウザのダウンロードフォルダーに保存されます。',
   'El circuito dibujado, con sus estilos dentro (SVG).': '回路の図をスタイルごとSVGで。',

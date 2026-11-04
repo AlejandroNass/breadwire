@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>breadwire · Manual</title>
+<link rel="icon" type="image/svg+xml" href="breadwire-logo.svg">
+<link rel="stylesheet" href="css/fonts.css">
+<script>
+(function(){try{var A={'default':'#ffc83d',toast:'#00e0ff',dark:'#7dd3fc',midnight:'#a78bfa',neon:'#2ffcb4',pcb:'#e0b04a',light:'#e5484d',sepia:'#b87333',ivory:'#d97757',workbuddy:'#12c29b',deepseek:'#4d6bfe',japan:'#e8452c'};var t=JSON.parse(localStorage.getItem('wireboard.theme.v1')||'null')||{};var custom=t.base==='custom'||t.base==='custom-light';var base=(A[t.base]||custom)?t.base:'default';var accent=custom?(t.accent||'#00e0ff'):A[base];var hex=String(accent).replace('#','');if(hex.length===3)hex=hex[0]+hex[0]+hex[1]+hex[1]+hex[2]+hex[2];var n=parseInt(hex,16);if(isNaN(n))n=0x00e0ff;var d=document.documentElement;d.setAttribute('data-theme',base);d.style.setProperty('--accent',accent);d.style.setProperty('--accent-rgb',((n>>16)&255)+', '+((n>>8)&255)+', '+(n&255));}catch(_){}})();
+</script>
+<script>
+/* Un solo fichero, dos idiomas: se enseña el que pide la aplicación. El
+   idioma vive en wireboard.lang.v1, que es el que escribe la tuerca. */
+(function(){try{var l=localStorage.getItem('wireboard.lang.v1')||'en';document.documentElement.setAttribute('lang',l);
+var ver=function(){var es=document.querySelectorAll('[data-lang="es"]'),en=document.querySelectorAll('[data-lang="en"]');
+for(var i=0;i<es.length;i++)es[i].hidden=(l!=='es');for(var j=0;j<en.length;j++)en[j].hidden=(l==='es');};
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',ver);else ver();
+window.addEventListener('storage',ver);}catch(_){}})();
+</script>
+<link rel="stylesheet" href="css/theme.css">
+<link rel="stylesheet" href="css/legal.css">
+<link rel="stylesheet" href="css/ayuda.css">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#14110f">
+</head>
+<body>
+<header class="lgl-head">
+  <a class="lgl-brand" href="home.html" title="Volver a breadwire"><h1>breadwire</h1></a>
+  <a class="lgl-close" href="home.html" title="Cerrar" aria-label="Cerrar">✕</a>
+</header>
+<main class="lgl-wrap">
+  <article class="lgl-doc ayuda-doc">
+<section class="ayuda-cap" id="cap-README" data-lang="es">
+<h2>Manual de breadwire</h2>
+<p>breadwire convierte un esquemático en un montaje sobre protoboard, y además simula el circuito y lo analiza. Tiene <strong>cuatro entornos</strong> y todos hablan el mismo idioma: se dibuja igual, se exporta igual y se guarda igual.</p>
+<table><thead><tr><th>Capítulo</th><th>Qué cuenta</th></tr></thead><tbody><tr><td><a href="#cap-or">1 · Traductor</a></td><td>Dibujar un esquema y verlo montado en la protoboard</td></tr><tr><td><a href="#cap-es">2 · Digitales</a></td><td>Puertas lógicas, tabla de verdad y la placa del laboratorio</td></tr><tr><td><a href="#cap-or">3 · Simulador</a></td><td>El circuito resolviéndose: tensiones, corriente y osciloscopio</td></tr><tr><td><a href="#cap-is">4 · Análisis</a></td><td>Continua y alterna: V, I, Z, fase, Bode y Thévenin</td></tr><tr><td><a href="#cap-ta">5 · Cuenta</a></td><td>Entrar, guardar proyectos y compartirlos</td></tr><tr><td><a href="#cap-ca">6 · La tuerca</a></td><td>Tema, idioma y fondo</td></tr><tr><td><a href="#cap-os">7 · Atajos</a></td><td>El teclado, tecla por tecla</td></tr><tr><td><a href="#cap-os">8 · Formatos</a></td><td>Qué entrega cada exportación y qué acepta al importar</td></tr></tbody></table>
+<h3>Cómo se entra</h3>
+<p>Cada entorno es una página. Desde la portada (<code>home.html</code>) se elige uno, y desde cualquier entorno se vuelve pulsando <strong>el pan</strong> de la cabecera. Las cuatro páginas se abren con el mismo estado guardado: lo que dibujas en el Traductor es lo que simula el Simulador.</p>
+<h3>Lo que hay que saber antes de empezar</h3>
+<ul>
+<li><strong>Todo se guarda solo.</strong> No hay botón de guardar: al cambiar algo, se</li>
+</ul>
+<p>  escribe en el navegador. «Archivo → Proyecto (.json)» sirve para llevarlo a   otro sitio, no para no perderlo.</p>
+<ul>
+<li><strong>Se dibuja en una rejilla.</strong> Las piezas se colocan en agujeros de la</li>
+</ul>
+<p>  protoboard o en la rejilla del esquema; no hay posiciones a mano.</p>
+<ul>
+<li><strong>Nada se inventa.</strong> Si una pieza no está en el catálogo, no se dibuja; si</li>
+</ul>
+<p>  una conexión no se puede hacer, se dice por qué en la barra de estado.</p>
+<h3>Si algo no cuadra</h3>
+<p>La barra de estado, abajo, es el único sitio donde la aplicación se queja. Un mensaje en rojo no es decoración: dice qué pieza, qué pata o qué red está mal.</p>
+</section>
+<section class="ayuda-cap" id="cap-01" data-lang="es">
+<h2>1 · Traductor</h2>
+<p>La página es <code>index.html</code>. A la izquierda está la paleta de piezas; en el centro, el esquema; a la derecha, el panel de la pieza elegida; y abajo, la protoboard.</p>
+<h3>Dibujar</h3>
+<ol>
+<li><strong>Pulsa una pieza</strong> en la paleta (o su letra: <code>R</code> resistencia, <code>D</code> diodo,</li>
+</ol>
+<p>   <code>L</code> LED… la lista está en <a href="#cap-os">Atajos</a>).</p>
+<ol>
+<li><strong>Púlsala en la hoja</strong> para colocarla. La rejilla imanta; no hace falta</li>
+</ol>
+<p>   apuntar.</p>
+<ol>
+<li><strong>Tiende un cable</strong> con <code>W</code>: pulsa una pata, luego otra. El cable se dibuja</li>
+</ol>
+<p>   ortogonal y se aparta solo de lo que hay.</p>
+<ol>
+<li><strong>Gírala</strong> con <code>R</code> mientras está marcada.</li>
+</ol>
+<p>El esquema no es un dibujo libre: cada pata es un punto de conexión y el circuito se lee de ahí. Un cable que no llega a una pata no conecta nada.</p>
+<h3>El montaje</h3>
+<p>En cuanto hay piezas, breadwire las coloca en la protoboard. Abajo hay tres pestañas:</p>
+<ul>
+<li><strong>Esquema</strong>: el dibujo de arriba.</li>
+<li><strong>2D</strong>: la placa vista desde arriba, con sus agujeros, sus canales y los</li>
+</ul>
+<p>  puentes.</p>
+<ul>
+<li><strong>3D</strong>: la misma placa en perspectiva, para ver si algo choca.</li>
+</ul>
+<p>Las tres vistas comparten el mismo circuito: si cambias una pieza, cambian las tres. La placa se elige en el panel derecho (media, una o varias), y el traductor reparte las piezas y calcula los puentes.</p>
+<p><strong>Cuando algo no cabe</strong>, se dice: una pieza sin sitio, un cable que no se puede tender, una pata que se queda sin conectar. Los avisos salen en la barra de estado y en el panel, con la pieza nombrada.</p>
+<h3>Fijar y limpiar</h3>
+<ul>
+<li><strong>Fijar</strong> (<code>#btnLock</code>) bloquea la edición: el circuito se puede mirar y</li>
+</ul>
+<p>  exportar, pero no cambiar. Se usa para enseñar sin miedo.</p>
+<ul>
+<li><strong>Limpiar todo</strong> deja la hoja vacía. Se puede deshacer.</li>
+</ul>
+<h3>Archivo</h3>
+<p>El menú <strong>Archivo</strong> reúne lo que no es dibujar:</p>
+<table><thead><tr><th>Entrada</th><th>Qué hace</th></tr></thead><tbody><tr><td>Circuito básico con LED</td><td>Carga el ejemplo mínimo</td></tr><tr><td>Medidor de desfase</td><td>Carga el ejemplo del desfase</td></tr><tr><td>Divisor de tensión</td><td>Carga el ejemplo del divisor</td></tr><tr><td>Exportar esquema</td><td>Abre el diálogo de exportación (ver abajo)</td></tr><tr><td>Proyecto (.json)</td><td>El archivo reimportable, con esquema y placa</td></tr><tr><td>Wokwi (diagram.json)</td><td>Para seguir en wokwi.com</td></tr><tr><td>Importar esquema</td><td>Abre un <code>.json</code> exportado aquí</td></tr></tbody></table>
+<h3>Exportar</h3>
+<p>Un solo botón, <strong>Exportar</strong>, con tres casillas y «Todo en un PDF»:</p>
+<ul>
+<li><strong>Esquema</strong>: el circuito como SVG, con sus estilos dentro (se abre igual en</li>
+</ul>
+<p>  el navegador y en Inkscape).</p>
+<ul>
+<li><strong>Montaje</strong>: la placa en 2D como PNG a doble resolución.</li>
+<li><strong>Tabla</strong>: las conexiones (una fila por pata con su red) y la lista de</li>
+</ul>
+<p>  materiales, en CSV.</p>
+<ul>
+<li><strong>Todo en un PDF</strong>: las tres cosas en una hoja, más la lista de componentes.</li>
+</ul>
+<p>Los archivos se llaman siempre igual: <code>breadwire-traductor-esquema.svg</code>, <code>-montaje.png</code>, <code>-tabla.csv</code> y <code>-hoja.pdf</code>. Dos exportaciones del mismo trabajo no se llaman distinto.</p>
+<h3>Lo que el traductor no hace</h3>
+<ul>
+<li>No coloca piezas fuera de la placa: si no cabe, lo dice.</li>
+<li>No inventa patillajes: cada pieza trae el suyo del catálogo.</li>
+<li>No dibuja el 3D como foto: el 3D se mira en su página (<code>protoboard3d.html</code>).</li>
+</ul>
+</section>
+<section class="ayuda-cap" id="cap-02" data-lang="es">
+<h2>2 · Digitales</h2>
+<p>La página es <code>digital.html</code>. Tiene cinco vistas, y se cambia entre ellas con las pestañas de arriba: <strong>Tabla</strong>, <strong>Esquemático</strong>, <strong>2D</strong>, <strong>3D</strong> e <strong>IDE</strong>.</p>
+<h3>La tabla de verdad</h3>
+<p>Es el punto de partida. Se eligen las <strong>variables</strong> (2 a 8) y las <strong>salidas</strong> (1 a 4), y se rellenan las casillas con 0, 1 o <code>X</code> (da igual).</p>
+<ul>
+<li><strong>Tabla / Ecuación</strong>: la misma verdad escrita de dos maneras. En modo</li>
+</ul>
+<p>  ecuación se escribe <code>A·B + C</code> y la tabla se rellena sola.</p>
+<ul>
+<li><strong>Generar circuito</strong>: construye el esquemático a partir de la tabla.</li>
+<li><strong>Implementación</strong>: suma de productos, producto de sumas, sólo dos entradas</li>
+</ul>
+<p>  o sólo NAND. Es la misma función con otras puertas.</p>
+<ul>
+<li><strong>Todo 0 / Todo 1 / Invertir</strong>: atajos para rellenar.</li>
+</ul>
+<p>La columna <code>m</code> es el número de fila en decimal: sirve para hablar de una fila sin contar.</p>
+<h3>El esquemático</h3>
+<p>El editor de compuertas. Se colocan puertas, integrados y entradas, y se cablean igual que en el Traductor (<code>W</code>, <code>R</code> para girar, <code>Supr</code> para borrar).</p>
+<ul>
+<li><strong>Integrado</strong>: el desplegable trae el catálogo (74LS00, 74LS283, 555…). Se</li>
+</ul>
+<p>  dibuja su símbolo con sus patas.</p>
+<ul>
+<li><strong>Subcircuito</strong>: guarda la hoja actual como bloque reutilizable.</li>
+<li><strong>Hoja en blanco</strong>: empieza otra hoja; se puede deshacer.</li>
+<li><strong>Tabla desde el circuito</strong>: evalúa lo dibujado y rellena la tabla. Es la</li>
+</ul>
+<p>  dirección contraria a «Generar circuito», y sirve para comprobar que el   dibujo hace lo que crees.</p>
+<h3>La placa del laboratorio (2D)</h3>
+<p>Es una protoboard de verdad, con sus tiras y sus canales. Aquí se monta el circuito con integrados reales:</p>
+<ul>
+<li><strong>Integrado</strong> + <strong>Añadir</strong>: monta el chip en la placa.</li>
+<li><strong>Interruptor</strong>, <strong>×8</strong>, <strong>LED</strong>, <strong>×8</strong>: las piezas de entrada y salida.</li>
+<li><strong>Sensor</strong>: servo, sonar, potenciómetro, LDR, DHT11, LCD y tira de LED. Al</li>
+</ul>
+<p>  añadirlo aparece su control (distancia, posición, temperatura…).</p>
+<ul>
+<li><strong>Arduino</strong>: pone un Uno debajo de la placa.</li>
+<li><strong>La placa manda</strong>: lo que cablees aquí se dibuja también en el esquemático</li>
+</ul>
+<p>  y rehace la tabla. Es el modo para «montar primero y entender después».</p>
+<ul>
+<li><strong>Guía</strong>: el montaje paso a paso, cable a cable.</li>
+</ul>
+<h3>El 3D</h3>
+<p>La misma placa en perspectiva. Sirve para lo que el 2D no enseña: si un cable pasa por debajo, si un integrado choca con otro, si el conjunto se parece al que tienes delante.</p>
+<h3>El IDE</h3>
+<p>Un Arduino que se programa dentro de la página: se escribe el sketch, se compila y se ejecuta contra el circuito montado. El monitor serie y el trazador enseñan lo que el sketch escribe y lo que mide.</p>
+<h3>Exportar</h3>
+<p>El mismo diálogo que en los otros tres entornos:</p>
+<ul>
+<li><strong>Esquema</strong>: el esquemático lógico en SVG.</li>
+<li><strong>Montaje</strong>: la placa del laboratorio en PNG.</li>
+<li><strong>Tabla</strong>: la tabla de verdad en CSV.</li>
+<li><strong>Todo en un PDF</strong>: las tres en una hoja.</li>
+</ul>
+<p>Los nombres son <code>breadwire-digital-esquema.svg</code>, <code>-montaje.png</code>, <code>-tabla.csv</code> y <code>-hoja.pdf</code>.</p>
+<h3>Lo que no hace</h3>
+<ul>
+<li>No simula tiempos de propagación: el circuito es combinacional o de reloj,</li>
+</ul>
+<p>  pero no hay retardo por puerta.</p>
+<ul>
+<li>No inventa integrados: si no está en el catálogo, no se puede montar.</li>
+</ul>
+</section>
+<section class="ayuda-cap" id="cap-03" data-lang="es">
+<h2>3 · Simulador</h2>
+<p>La página es <code>simulador.html</code>. Se dibuja un circuito y se resuelve: tensiones, corrientes y potencias de cada pieza, con el osciloscopio para lo que cambia en el tiempo.</p>
+<h3>Dibujar y simular</h3>
+<ol>
+<li>Se elige una pieza en la paleta y se coloca en la hoja.</li>
+<li>Se cablea con <code>W</code>; se gira con <code>R</code>; se borra con <code>Supr</code>.</li>
+<li><strong>Simular</strong> vuelve a resolver el circuito. Se resuelve solo al cambiar</li>
+</ol>
+<p>   algo, pero el botón está para forzarlo.</p>
+<p>Debajo del dibujo hay tres vistas: <strong>esquemático</strong>, <strong>2D</strong> (la placa) y <strong>3D</strong>. Las tres son el mismo circuito.</p>
+<h3>Lo que se ve encima del dibujo</h3>
+<ul>
+<li><strong>Medidas</strong>: la tensión y la corriente de cada pieza, escritas a su lado.</li>
+<li><strong>Corriente</strong>: el movimiento de la carga por los cables. La velocidad es la</li>
+</ul>
+<p>  corriente y el sentido es el real, no el convencional.</p>
+<ul>
+<li><strong>Osciloscopio</strong>: dos canales, para ver cómo cambia una tensión en el</li>
+</ul>
+<p>  tiempo. Se eligen las puntas y la base de tiempos.</p>
+<h3>El panel de la pieza</h3>
+<p>Al marcar una pieza se abre su ficha: valor, tensión, corriente, potencia y, si se pasa de lo que aguanta, un aviso. Los límites salen del catálogo, no de una tabla escrita a mano.</p>
+<h3>Los ejemplos</h3>
+<p>El desplegable <strong>Ejemplo</strong> trae circuitos montados: el LED con su resistencia, el divisor, el filtro RC, el 555 en astable, el puente de diodos… Sirven para ver cómo se comporta algo conocido antes de dibujar lo propio.</p>
+<h3>Exportar</h3>
+<ul>
+<li><strong>Esquema</strong>: el circuito en SVG.</li>
+<li><strong>Montaje</strong>: la placa en 2D, en PNG.</li>
+<li><strong>Tabla</strong>: las medidas por elemento (tensión, corriente, potencia) en CSV.</li>
+<li><strong>Todo en un PDF</strong>: las tres en una hoja.</li>
+</ul>
+<p>Nombres: <code>breadwire-simulador-esquema.svg</code>, <code>-montaje.png</code>, <code>-tabla.csv</code>, <code>-hoja.pdf</code>.</p>
+<h3>Lo que no hace</h3>
+<ul>
+<li>No hay protoboard física que montar: el «montaje» es la vista de la placa.</li>
+<li>No simula averías ni tolerancias: cada pieza vale exactamente lo que dice.</li>
+</ul>
+</section>
+<section class="ayuda-cap" id="cap-04" data-lang="es">
+<h2>4 · Análisis</h2>
+<p>La página es <code>circuitos.html</code>. Resuelve el circuito en continua o en alterna con fasores, y enseña <strong>cómo</strong> lo resuelve.</p>
+<h3>Las cuatro vistas</h3>
+<ul>
+<li><strong>Esquemático</strong>: el circuito con la tensión de cada pieza encima.</li>
+<li><strong>Fasores</strong>: el diagrama de fasores y las ondas en el tiempo. Se elige si se</li>
+</ul>
+<p>  miran tensiones o corrientes.</p>
+<ul>
+<li><strong>Bode</strong>: magnitud y fase en frecuencia, con las frecuencias de corte</li>
+</ul>
+<p>  marcadas. La salida se elige en el desplegable.</p>
+<ul>
+<li><strong>Calculadora</strong>: aritmética de fasores e impedancias sueltas. Acepta</li>
+</ul>
+<p>  <code>120∠0 / (8 + j6)</code>, <code>par(10, -j20, 5+5j)</code>, <code>1/(j*ω*100u)</code>.</p>
+<h3>Continua y alterna</h3>
+<p>Arriba se elige <strong>CC</strong> o <strong>CA</strong> y, en alterna, la <strong>frecuencia</strong>. Los valores de las fuentes se leen como eficaces. El resultado se recalcula al cambiar cualquiera de las tres cosas.</p>
+<h3>El panel de la pieza</h3>
+<p>Al marcar una pieza: V, I, Z y S, en rectangular y en polar; el equivalente de Thévenin visto desde ella; y el balance de potencias del circuito. Los nodos se pueden elegir para ver su tensión.</p>
+<h3>Cómo se resuelve</h3>
+<p>El botón <strong>Ver los cinco pasos</strong> escribe la resolución: qué mallas y nodos se plantean, qué sistema sale y cómo se despeja. No es una caja negra: es el mismo camino que se hace a mano.</p>
+<h3>Exportar</h3>
+<ul>
+<li><strong>Esquema</strong>: el circuito en SVG.</li>
+<li><strong>Montaje</strong>: el esquema <strong>con el nombre y la tensión de cada nodo</strong>. En este</li>
+</ul>
+<p>  entorno no hay placa: el montaje es la vista del circuito.</p>
+<ul>
+<li><strong>Tabla</strong>: V, I, Z y fase de cada pieza, en CSV.</li>
+<li><strong>Todo en un PDF</strong>: las tres en una hoja.</li>
+</ul>
+<p>Aparte, <strong>Netlist .ac</strong> entrega el circuito para ngspice.</p>
+<p>Nombres: <code>breadwire-analisis-esquema.svg</code>, <code>-montaje.png</code>, <code>-tabla.csv</code>, <code>-hoja.pdf</code>.</p>
+<h3>Lo que no hace</h3>
+<ul>
+<li>No resuelve transitorios con condiciones iniciales.</li>
+<li>No simula ruido ni tolerancias.</li>
+</ul>
+</section>
+<section class="ayuda-cap" id="cap-05" data-lang="es">
+<h2>5 · Cuenta</h2>
+<p>breadwire funciona sin cuenta: todo se guarda en el navegador y no sale de ahí. La cuenta sirve para tres cosas: <strong>guardar en la nube</strong>, <strong>abrir tus proyectos en otro equipo</strong> y <strong>compartir un enlace</strong>.</p>
+<h3>Entrar</h3>
+<p><code>login.html</code> ofrece entrar con Google o con correo. La sesión se recuerda; para salir, la tuerca → «Tu cuenta».</p>
+<h3>Tus proyectos</h3>
+<p><code>projects.html</code> lista lo guardado. Cada proyecto se abre en el entorno en el que se creó, y se puede duplicar, renombrar o borrar.</p>
+<h3>Compartir</h3>
+<p>Un proyecto se puede marcar como público y se comparte con un enlace. El enlace abre una copia de solo lectura: el original sigue siendo tuyo.</p>
+<h3>Clases</h3>
+<p><code>clase.html</code> es el modo aula: un profesor comparte un ejercicio y los alumnos lo abren. <strong>Estado: sin verificar.</strong> Necesita una migración de la base de datos que todavía no está aplicada en el servidor (ver «Bloqueos» en <code>planes/ESTADO.md</code>), así que hoy responde con error.</p>
+<h3>Privacidad</h3>
+<p>Lo que se guarda, dónde y durante cuánto tiempo está en <code>privacidad.html</code>. La revisión legal de ese texto está pendiente y es una decisión del dueño, no del programa.</p>
+<h3>Si no quieres cuenta</h3>
+<p>Todo lo demás funciona igual. La cuenta sólo añade la nube; no quita nada.</p>
+</section>
+<section class="ayuda-cap" id="cap-06" data-lang="es">
+<h2>6 · La tuerca</h2>
+<p>Arriba a la derecha está la tuerca. Es el único sitio donde se cambia cómo se ve la aplicación, y todo lo que hay dentro se recuerda entre visitas.</p>
+<h3>Tema</h3>
+<p>Trece temas, cada uno con su acento: <code>default</code>, <code>dark</code>, <code>midnight</code>, <code>neon</code>, <code>pcb</code>, <code>light</code>, <code>sepia</code>, <code>workbuddy</code>, <code>deepseek</code>, <code>ivory</code>, <code>japan</code>, y dos personalizados (claro y oscuro) donde se elige el acento y se ajustan saturación y brillo.</p>
+<p>El tema no cambia el circuito: cambia los colores de la página y del lienzo. Los archivos exportados llevan <strong>el fondo detrás del dibujo</strong>, así que un esquema exportado en tema oscuro se lee igual fuera.</p>
+<h3>Idioma</h3>
+<p>Español, inglés y japonés. El idioma se aplica a toda la interfaz, incluidos los mensajes de error y los nombres de las piezas. Los textos que se generan al exportar también se traducen.</p>
+<h3>Fondo</h3>
+<p>Animado o quieto. El fondo animado se apaga solo cuando la pestaña no está a la vista, y no se dibuja si el sistema pide menos movimiento.</p>
+<h3>Tu cuenta</h3>
+<p>Desde aquí se entra, se sale y se ve en qué cuenta estás. Si no hay cuenta, no hay nada que configurar: la aplicación funciona igual.</p>
+<h3>Lo que la tuerca no hace</h3>
+<ul>
+<li>No cambia el tamaño de la letra del sistema.</li>
+<li>No guarda preferencias en el servidor: el tema y el idioma son de este</li>
+</ul>
+<p>  navegador.</p>
+</section>
+<section class="ayuda-cap" id="cap-07" data-lang="es">
+<h2>7 · Atajos</h2>
+<p>La lista completa, con el estado de cada uno, está en <strong><code>docs/ATAJOS.md</code></strong>. Aquí va lo que se usa a diario.</p>
+<h3>En los cuatro entornos</h3>
+<table><thead><tr><th>Tecla</th><th>Qué hace</th></tr></thead><tbody><tr><td><code>Ctrl+Z</code></td><td>Deshacer</td></tr><tr><td><code>Ctrl+Y</code> / <code>Ctrl+Shift+Z</code></td><td>Rehacer</td></tr><tr><td><code>Ctrl+S</code></td><td>Guardar (el proyecto, o exportar en el Traductor)</td></tr><tr><td><code>Ctrl+O</code></td><td>Abrir</td></tr><tr><td><code>Ctrl+K</code></td><td>Abrir o cerrar el asistente</td></tr><tr><td><code>Ctrl+0</code></td><td>Encuadrar el circuito en la ventana</td></tr><tr><td><code>Ctrl+=</code> / <code>Ctrl+-</code></td><td>Acercar / alejar</td></tr><tr><td><code>R</code></td><td>Girar la pieza marcada</td></tr><tr><td><code>V</code></td><td>Seleccionar</td></tr><tr><td><code>W</code></td><td>Tender un cable</td></tr><tr><td><code>H</code></td><td>Mover la vista</td></tr><tr><td><code>Retroceso</code></td><td>Borrar lo marcado</td></tr><tr><td><code>Esc</code></td><td>Salir del cable a medias, del zoom por zona o de la selección</td></tr></tbody></table>
+<h3>Letras de componente</h3>
+<p>En el esquema del Traductor, cada pieza tiene su letra: <code>E</code> resistencia, <code>A</code> condensador, <code>D</code> diodo, <code>L</code> LED, <code>Q</code> transistor NPN, <code>Z</code> PNP, <code>F</code> fuente de tensión, <code>I</code> fuente de corriente, <code>C</code> alterna, <code>N</code> bobina, <code>P</code> potenciómetro, <code>O</code> LDR, <code>S</code> pulsador, <code>T</code> interruptor, <code>M</code> motor, <code>U</code> zumbador, <code>J</code> comparador, <code>K</code> operacional, <code>B</code> pila, <code>Y</code> zener, <code>X</code> alterna.</p>
+<p>En Digitales: <code>A</code> AND, <code>O</code> OR, <code>N</code> NOT, <code>Q</code> NAND, <code>X</code> XOR, <code>I</code> entrada, <code>U</code> salida, <code>L</code> LED, <code>C</code> reloj, <code>K</code> constante, <code>T</code> túnel, <code>S</code> divisor, <code>P</code> sonda.</p>
+<h3>En la placa</h3>
+<table><thead><tr><th>Tecla</th><th>Qué hace</th></tr></thead><tbody><tr><td><code>G</code></td><td>Ver el montaje paso a paso</td></tr><tr><td><code>C</code></td><td>Ver cada red como una línea de color</td></tr><tr><td><code>H</code></td><td>Mover la vista</td></tr></tbody></table>
+<h3>Lo que no está aquí no existe</h3>
+<p>Si una tecla no está en <code>docs/ATAJOS.md</code>, la aplicación no la usa: hay una sonda que pulsa el alfabeto entero en las once páginas y falla si alguna tecla hace algo sin estar declarada. Y si está y no funciona, también falla.</p>
+</section>
+<section class="ayuda-cap" id="cap-08" data-lang="es">
+<h2>8 · Formatos</h2>
+<p>Todo lo que breadwire entrega y todo lo que acepta, con lo que lleva dentro.</p>
+<h3>Exportar</h3>
+<p>Los cuatro entornos entregan lo mismo, con los mismos nombres:</p>
+<table><thead><tr><th>Archivo</th><th>Qué es</th><th>Detalle</th></tr></thead><tbody><tr><td><code>breadwire-&lt;entorno&gt;-esquema.svg</code></td><td>El dibujo</td><td>SVG 1.1 con sus reglas y las variables de tema <strong>dentro</strong>, y el fondo <strong>detrás</strong> del dibujo. Se abre igual en el navegador y en Inkscape</td></tr><tr><td><code>breadwire-&lt;entorno&gt;-montaje.png</code></td><td>La placa o la vista</td><td>PNG a <strong>escala 2</strong>, fondo incluido</td></tr><tr><td><code>breadwire-&lt;entorno&gt;-tabla.csv</code></td><td>Los datos</td><td>CSV con <strong>BOM</strong>, fin de línea <strong>CRLF</strong> y <code>;</code> como separador: lo que abre bien un Excel en español. Una casilla vacía va vacía, nunca «undefined»</td></tr><tr><td><code>breadwire-&lt;entorno&gt;-hoja.pdf</code></td><td>Las tres cosas</td><td>PDF A4 de tres páginas (esquema, montaje y tabla), generado sin dependencias</td></tr></tbody></table>
+<p><code>&lt;entorno&gt;</code> es <code>traductor</code>, <code>digital</code>, <code>simulador</code> o <code>analisis</code>. Los nombres no llevan fecha: dos exportaciones del mismo trabajo se llaman igual.</p>
+<p>Qué es cada cosa en cada entorno:</p>
+<table><thead><tr><th>entorno</th><th>esquema</th><th>montaje</th><th>tabla</th></tr></thead><tbody><tr><td>Traductor</td><td>el circuito</td><td>la placa 2D</td><td>conexiones + lista de materiales</td></tr><tr><td>Digitales</td><td>el esquemático</td><td>la placa del laboratorio</td><td>tabla de verdad</td></tr><tr><td>Simulador</td><td>el esquema</td><td>la placa en 2D</td><td>medidas por elemento</td></tr><tr><td>Análisis</td><td>el esquema</td><td>la vista con sus nodos</td><td>V, I, Z y fase</td></tr></tbody></table>
+<h3>Formatos de cada entorno</h3>
+<ul>
+<li><strong>Traductor</strong>: <code>.json</code> reimportable (esquema + placa), <code>diagram.json</code> de</li>
+</ul>
+<p>  Wokwi y <code>.pdf</code> con la lista de componentes.</p>
+<ul>
+<li><strong>Digitales</strong>: <code>.json</code> del proyecto, VHDL del esquemático y <code>.csv</code> del</li>
+</ul>
+<p>  osciloscopio.</p>
+<ul>
+<li><strong>Análisis</strong>: netlist <code>.ac</code> para ngspice y <code>.csv</code> de resultados.</li>
+</ul>
+<h3>Importar</h3>
+<ul>
+<li><strong>Proyecto (.json)</strong>: lo que exportó breadwire. Restaura el esquema, los</li>
+</ul>
+<p>  cables y la configuración de la placa. Los archivos viejos se siguen   abriendo: el formato tiene versión y se migra al leer.</p>
+<ul>
+<li><strong>Ejemplos</strong>: los circuitos que trae la aplicación, por el menú Archivo.</li>
+</ul>
+<p>El formato del proyecto está descrito en <code>docs/FORMATO-PROYECTO.md</code>, campo por campo. Si algo no cuadra entre ese documento y un archivo, gana el archivo y se corrige el documento.</p>
+<h3>Lo que no se acepta</h3>
+<ul>
+<li>Netlists de otros programas (ngspice <code>.cir</code>, KiCad, LTspice): se pueden</li>
+</ul>
+<p>  <strong>exportar</strong> hacia ngspice, pero no importar todavía.</p>
+<ul>
+<li>Imágenes o fotos de un montaje real.</li>
+<li>Hojas de cálculo distintas del CSV de la casa.</li>
+</ul>
+</section>
+<section class="ayuda-cap" id="cap-README" data-lang="en" lang="en">
+<h2>breadwire manual</h2>
+<p>breadwire turns a schematic into a build on a breadboard, and also simulates and analyses the circuit. It has <strong>four environments</strong> that behave the same way: you draw the same way, export the same way and save the same way.</p>
+<table><thead><tr><th>Chapter</th><th>What it covers</th></tr></thead><tbody><tr><td><a href="#cap-or">1 · Translator</a></td><td>Draw a schematic and see it built on the board</td></tr><tr><td><a href="#cap-al">2 · Digital</a></td><td>Logic gates, truth table and the lab board</td></tr><tr><td><a href="#cap-or">3 · Simulator</a></td><td>The circuit being solved: voltages, current and scope</td></tr><tr><td><a href="#cap-is">4 · Analysis</a></td><td>DC and AC: V, I, Z, phase, Bode and Thévenin</td></tr><tr><td><a href="#cap-nt">5 · Account</a></td><td>Sign in, save projects and share them</td></tr><tr><td><a href="#cap-ar">6 · The gear</a></td><td>Theme, language and background</td></tr><tr><td><a href="#cap-ts">7 · Shortcuts</a></td><td>The keyboard, key by key</td></tr><tr><td><a href="#cap-ts">8 · Formats</a></td><td>What each export delivers and what import accepts</td></tr></tbody></table>
+<h3>Getting in</h3>
+<p>Each environment is a page. The home page (<code>home.html</code>) picks one, and from any environment you go back by pressing <strong>the loaf</strong> in the header. All four share the same saved state: what you draw in the Translator is what the Simulator solves.</p>
+<h3>Three things to know first</h3>
+<ul>
+<li><strong>Everything saves itself.</strong> There is no save button: a change is written to</li>
+</ul>
+<p>  the browser. «File → Project (.json)» is for taking the work elsewhere, not   for keeping it.</p>
+<ul>
+<li><strong>You draw on a grid.</strong> Parts snap to breadboard holes or to the schematic</li>
+</ul>
+<p>  grid; there are no free positions.</p>
+<ul>
+<li><strong>Nothing is invented.</strong> If a part is not in the catalogue it is not drawn;</li>
+</ul>
+<p>  if a connection cannot be made, the status bar says why.</p>
+</section>
+<section class="ayuda-cap" id="cap-01" data-lang="en" lang="en">
+<h2>1 · Translator</h2>
+<p>The page is <code>index.html</code>. The palette is on the left, the schematic in the middle, the selected part's panel on the right and the breadboard below.</p>
+<h3>Drawing</h3>
+<ol>
+<li><strong>Press a part</strong> in the palette (or its letter: <code>E</code> resistor, <code>D</code> diode,</li>
+</ol>
+<p>   <code>L</code> LED… the full list is in <a href="#cap-ts">Shortcuts</a>).</p>
+<ol>
+<li><strong>Press on the sheet</strong> to place it. The grid snaps; you do not have to aim.</li>
+<li><strong>Draw a wire</strong> with <code>W</code>: press one pin, then the other. Wires are drawn</li>
+</ol>
+<p>   orthogonally and step around what is already there.</p>
+<ol>
+<li><strong>Rotate</strong> with <code>R</code> while the part is selected.</li>
+</ol>
+<p>The schematic is not a free drawing: every pin is a connection point and the circuit is read from there. A wire that does not reach a pin connects nothing.</p>
+<h3>The build</h3>
+<p>As soon as there are parts, breadwire places them on the board. There are three tabs below:</p>
+<ul>
+<li><strong>Schematic</strong>: the drawing above.</li>
+<li><strong>2D</strong>: the board seen from above, with its holes, channels and jumpers.</li>
+<li><strong>3D</strong>: the same board in perspective, to see whether things collide.</li>
+</ul>
+<p>The three views share one circuit: change a part and all three change. The board is chosen in the right-hand panel (half, one or several), and the translator places the parts and works out the jumpers.</p>
+<p><strong>When something does not fit</strong>, it says so: a part with no room, a wire that cannot be run, a pin left unconnected. Warnings appear in the status bar and in the panel, naming the part.</p>
+<h3>Lock and clear</h3>
+<ul>
+<li><strong>Lock</strong> (<code>#btnLock</code>) freezes editing: the circuit can be viewed and</li>
+</ul>
+<p>  exported, but not changed. Useful for showing it without fear.</p>
+<ul>
+<li><strong>Clear all</strong> empties the sheet. It can be undone.</li>
+</ul>
+<h3>File</h3>
+<p>The <strong>File</strong> menu holds everything that is not drawing:</p>
+<table><thead><tr><th>Entry</th><th>What it does</th></tr></thead><tbody><tr><td>Basic LED circuit</td><td>Loads the minimal example</td></tr><tr><td>Phase meter</td><td>Loads the phase-shift example</td></tr><tr><td>Voltage divider</td><td>Loads the divider example</td></tr><tr><td>Export schematic</td><td>Opens the export dialog (below)</td></tr><tr><td>Project (.json)</td><td>The re-importable file, with schematic and board</td></tr><tr><td>Wokwi (diagram.json)</td><td>To carry on at wokwi.com</td></tr><tr><td>Import schematic</td><td>Opens a <code>.json</code> exported here</td></tr></tbody></table>
+<h3>Export</h3>
+<p>One button, <strong>Export</strong>, with three checkboxes and «Everything in one PDF»:</p>
+<ul>
+<li><strong>Schematic</strong>: the circuit as SVG, with its styles inside (opens the same in</li>
+</ul>
+<p>  a browser and in Inkscape).</p>
+<ul>
+<li><strong>Build</strong>: the 2D board as a PNG at double resolution.</li>
+<li><strong>Table</strong>: connections (one row per pin with its net) and the bill of</li>
+</ul>
+<p>  materials, as CSV.</p>
+<ul>
+<li><strong>Everything in one PDF</strong>: all three on one sheet, plus the parts list.</li>
+</ul>
+<p>File names never change: <code>breadwire-traductor-esquema.svg</code>, <code>-montaje.png</code>, <code>-tabla.csv</code> and <code>-hoja.pdf</code>.</p>
+<h3>What the translator does not do</h3>
+<ul>
+<li>It does not place parts off the board: if it does not fit, it says so.</li>
+<li>It does not invent pinouts: every part brings its own from the catalogue.</li>
+<li>It does not render the 3D as a picture: the 3D lives on its own page</li>
+</ul>
+<p>  (<code>protoboard3d.html</code>).</p>
+</section>
+<section class="ayuda-cap" id="cap-02" data-lang="en" lang="en">
+<h2>2 · Digital</h2>
+<p>The page is <code>digital.html</code>. It has five views, switched with the tabs at the top: <strong>Table</strong>, <strong>Schematic</strong>, <strong>2D</strong>, <strong>3D</strong> and <strong>IDE</strong>.</p>
+<h3>The truth table</h3>
+<p>It is the starting point. Choose the <strong>variables</strong> (2 to 8) and the <strong>outputs</strong> (1 to 4), and fill the cells with 0, 1 or <code>X</code> (don't care).</p>
+<ul>
+<li><strong>Table / Equation</strong>: the same truth written two ways. In equation mode you</li>
+</ul>
+<p>  type <code>A·B + C</code> and the table fills itself.</p>
+<ul>
+<li><strong>Generate circuit</strong>: builds the schematic from the table.</li>
+<li><strong>Implementation</strong>: sum of products, product of sums, two inputs only or</li>
+</ul>
+<p>  NAND only. Same function, other gates.</p>
+<ul>
+<li><strong>All 0 / All 1 / Invert</strong>: filling shortcuts.</li>
+</ul>
+<p>The <code>m</code> column is the row number in decimal: it names a row without counting.</p>
+<h3>The schematic</h3>
+<p>The gate editor. Gates, chips and inputs are placed and wired exactly as in the Translator (<code>W</code>, <code>R</code> to rotate, <code>Del</code> to delete).</p>
+<ul>
+<li><strong>Chip</strong>: the dropdown brings the catalogue (74LS00, 74LS283, 555…). Its</li>
+</ul>
+<p>  symbol is drawn with its pins.</p>
+<ul>
+<li><strong>Subcircuit</strong>: saves the current sheet as a reusable block.</li>
+<li><strong>Blank sheet</strong>: starts another sheet; it can be undone.</li>
+<li><strong>Table from the circuit</strong>: evaluates what is drawn and fills the table. It</li>
+</ul>
+<p>  is the other direction of «Generate circuit», and it is how you check that   the drawing does what you think.</p>
+<h3>The lab board (2D)</h3>
+<p>A real breadboard, with its strips and channels. Circuits are built here with real chips:</p>
+<ul>
+<li><strong>Chip</strong> + <strong>Add</strong>: seats the chip on the board.</li>
+<li><strong>Switch</strong>, <strong>×8</strong>, <strong>LED</strong>, <strong>×8</strong>: the input and output parts.</li>
+<li><strong>Sensor</strong>: servo, sonar, potentiometer, LDR, DHT11, LCD and LED strip. Its</li>
+</ul>
+<p>  control (distance, position, temperature…) appears when you add it.</p>
+<ul>
+<li><strong>Arduino</strong>: puts an Uno under the board.</li>
+<li><strong>The board leads</strong>: what you wire here is also drawn in the schematic and</li>
+</ul>
+<p>  rebuilds the truth table. For «build first, understand later».</p>
+<ul>
+<li><strong>Guide</strong>: the build step by step, wire by wire.</li>
+</ul>
+<h3>The 3D</h3>
+<p>The same board in perspective. It shows what 2D cannot: whether a wire runs underneath, whether two chips collide, whether the whole thing looks like the one in front of you.</p>
+<h3>The IDE</h3>
+<p>An Arduino programmed inside the page: write the sketch, compile it and run it against the circuit you built. The serial monitor and the plotter show what the sketch prints and what it measures.</p>
+<h3>Export</h3>
+<p>The same dialog as the other three environments:</p>
+<ul>
+<li><strong>Schematic</strong>: the logic schematic as SVG.</li>
+<li><strong>Build</strong>: the lab board as PNG.</li>
+<li><strong>Table</strong>: the truth table as CSV.</li>
+<li><strong>Everything in one PDF</strong>: all three on one sheet.</li>
+</ul>
+<p>Names are <code>breadwire-digital-esquema.svg</code>, <code>-montaje.png</code>, <code>-tabla.csv</code> and <code>-hoja.pdf</code>.</p>
+<h3>What it does not do</h3>
+<ul>
+<li>It does not simulate propagation delays: the circuit is combinational or</li>
+</ul>
+<p>  clocked, but there is no per-gate delay.</p>
+<ul>
+<li>It does not invent chips: if it is not in the catalogue it cannot be placed.</li>
+</ul>
+</section>
+<section class="ayuda-cap" id="cap-03" data-lang="en" lang="en">
+<h2>3 · Simulator</h2>
+<p>The page is <code>simulador.html</code>. You draw a circuit and it is solved: voltages, currents and powers for every part, with a scope for anything that changes in time.</p>
+<h3>Draw and simulate</h3>
+<ol>
+<li>Pick a part from the palette and place it on the sheet.</li>
+<li>Wire with <code>W</code>; rotate with <code>R</code>; delete with <code>Del</code>.</li>
+<li><strong>Simulate</strong> solves the circuit again. It also solves on change, but the</li>
+</ol>
+<p>   button is there to force it.</p>
+<p>Below the drawing there are three views: <strong>schematic</strong>, <strong>2D</strong> (the board) and <strong>3D</strong>. All three are the same circuit.</p>
+<h3>What is drawn on top</h3>
+<ul>
+<li><strong>Measurements</strong>: voltage and current for each part, written next to it.</li>
+<li><strong>Current</strong>: charge moving along the wires. Speed is the current and the</li>
+</ul>
+<p>  direction is the real one, not the conventional one.</p>
+<ul>
+<li><strong>Scope</strong>: two channels, to watch a voltage over time. Pick the probes and</li>
+</ul>
+<p>  the time base.</p>
+<h3>The part panel</h3>
+<p>Selecting a part opens its sheet: value, voltage, current, power and, if it is over what it can take, a warning. Limits come from the catalogue, not from a hand-written table.</p>
+<h3>The examples</h3>
+<p>The <strong>Example</strong> dropdown brings ready-made circuits: LED with its resistor, the divider, the RC filter, the 555 astable, the diode bridge… They show how something known behaves before you draw your own.</p>
+<h3>Export</h3>
+<ul>
+<li><strong>Schematic</strong>: the circuit as SVG.</li>
+<li><strong>Build</strong>: the 2D board as PNG.</li>
+<li><strong>Table</strong>: per-element measurements (voltage, current, power) as CSV.</li>
+<li><strong>Everything in one PDF</strong>: all three on one sheet.</li>
+</ul>
+<p>Names: <code>breadwire-simulador-esquema.svg</code>, <code>-montaje.png</code>, <code>-tabla.csv</code>, <code>-hoja.pdf</code>.</p>
+<h3>What it does not do</h3>
+<ul>
+<li>There is no physical breadboard to build on: the «build» is the board view.</li>
+<li>It does not simulate faults or tolerances: every part is exactly what it</li>
+</ul>
+<p>  says.</p>
+</section>
+<section class="ayuda-cap" id="cap-04" data-lang="en" lang="en">
+<h2>4 · Analysis</h2>
+<p>The page is <code>circuitos.html</code>. It solves the circuit in DC, or in AC with phasors, and shows <strong>how</strong> it solves it.</p>
+<h3>The four views</h3>
+<ul>
+<li><strong>Schematic</strong>: the circuit with each part's voltage on top.</li>
+<li><strong>Phasors</strong>: the phasor diagram and the waveforms. Choose voltages or</li>
+</ul>
+<p>  currents.</p>
+<ul>
+<li><strong>Bode</strong>: magnitude and phase against frequency, with the cut-off</li>
+</ul>
+<p>  frequencies marked. The output is picked in the dropdown.</p>
+<ul>
+<li><strong>Calculator</strong>: phasor and impedance arithmetic. Accepts</li>
+</ul>
+<p>  <code>120∠0 / (8 + j6)</code>, <code>par(10, -j20, 5+5j)</code>, <code>1/(j*ω*100u)</code>.</p>
+<h3>DC and AC</h3>
+<p>Pick <strong>DC</strong> or <strong>AC</strong> at the top and, in AC, the <strong>frequency</strong>. Source values are read as RMS. The result is recomputed when any of the three changes.</p>
+<h3>The part panel</h3>
+<p>Selecting a part gives V, I, Z and S, in rectangular and polar form; the Thévenin equivalent seen from it; and the circuit's power balance. Nodes can be selected to see their voltage.</p>
+<h3>How it is solved</h3>
+<p>The <strong>See the five steps</strong> button writes the solution out: which meshes and nodes are set up, what system comes out and how it is solved. It is not a black box: it is the same path you would follow by hand.</p>
+<h3>Export</h3>
+<ul>
+<li><strong>Schematic</strong>: the circuit as SVG.</li>
+<li><strong>Build</strong>: the schematic <strong>with each node's name and voltage</strong>. There is no</li>
+</ul>
+<p>  board in this environment: the build is the circuit view.</p>
+<ul>
+<li><strong>Table</strong>: V, I, Z and phase for each part, as CSV.</li>
+<li><strong>Everything in one PDF</strong>: all three on one sheet.</li>
+</ul>
+<p>Separately, <strong>.ac netlist</strong> delivers the circuit for ngspice.</p>
+<p>Names: <code>breadwire-analisis-esquema.svg</code>, <code>-montaje.png</code>, <code>-tabla.csv</code>, <code>-hoja.pdf</code>.</p>
+<h3>What it does not do</h3>
+<ul>
+<li>It does not solve transients with initial conditions.</li>
+<li>It does not simulate noise or tolerances.</li>
+</ul>
+</section>
+<section class="ayuda-cap" id="cap-05" data-lang="en" lang="en">
+<h2>5 · Account</h2>
+<p>breadwire works without an account: everything is saved in the browser and never leaves it. The account adds three things: <strong>cloud saving</strong>, <strong>opening your projects on another machine</strong> and <strong>sharing a link</strong>.</p>
+<h3>Signing in</h3>
+<p><code>login.html</code> offers Google or email. The session is remembered; to sign out, use the gear → «Your account».</p>
+<h3>Your projects</h3>
+<p><code>projects.html</code> lists what is saved. Each project opens in the environment it was created in, and can be duplicated, renamed or deleted.</p>
+<h3>Sharing</h3>
+<p>A project can be marked public and shared with a link. The link opens a read-only copy: the original stays yours.</p>
+<h3>Classes</h3>
+<p><code>clase.html</code> is the classroom mode: a teacher shares an exercise and students open it. <strong>Status: unverified.</strong> It needs a database migration that has not been applied to the server yet, so today it answers with an error.</p>
+<h3>Privacy</h3>
+<p>What is stored, where and for how long is in <code>privacidad.html</code>. The legal review of that text is pending and is the owner's decision, not the program's.</p>
+<h3>If you don't want an account</h3>
+<p>Everything else works the same. The account only adds the cloud; it takes nothing away.</p>
+</section>
+<section class="ayuda-cap" id="cap-06" data-lang="en" lang="en">
+<h2>6 · The gear</h2>
+<p>The gear sits at the top right. It is the only place where the app's look is changed, and everything in it is remembered between visits.</p>
+<h3>Theme</h3>
+<p>Thirteen themes, each with its accent: <code>default</code>, <code>dark</code>, <code>midnight</code>, <code>neon</code>, <code>pcb</code>, <code>light</code>, <code>sepia</code>, <code>workbuddy</code>, <code>deepseek</code>, <code>ivory</code>, <code>japan</code>, plus two custom ones (light and dark) where you pick the accent and adjust saturation and brightness.</p>
+<p>The theme does not change the circuit: it changes the colours of the page and the canvas. Exported files carry <strong>the background behind the drawing</strong>, so a schematic exported in a dark theme reads the same outside.</p>
+<h3>Language</h3>
+<p>Spanish, English and Japanese. The language applies to the whole interface, error messages and part names included. Text generated on export is translated too.</p>
+<h3>Background</h3>
+<p>Animated or still. The animated background stops by itself when the tab is not visible, and is not drawn at all if the system asks for reduced motion.</p>
+<h3>Your account</h3>
+<p>From here you sign in, sign out and see which account you are in. With no account there is nothing to configure: the app works the same.</p>
+<h3>What the gear does not do</h3>
+<ul>
+<li>It does not change the system font size.</li>
+<li>It does not store preferences on the server: theme and language belong to</li>
+</ul>
+<p>  this browser.</p>
+</section>
+<section class="ayuda-cap" id="cap-07" data-lang="en" lang="en">
+<h2>7 · Shortcuts</h2>
+<p>The full list, with each key's status, is in <strong><code>docs/ATAJOS.md</code></strong>. This is what is used daily.</p>
+<h3>In all four environments</h3>
+<table><thead><tr><th>Key</th><th>What it does</th></tr></thead><tbody><tr><td><code>Ctrl+Z</code></td><td>Undo</td></tr><tr><td><code>Ctrl+Y</code> / <code>Ctrl+Shift+Z</code></td><td>Redo</td></tr><tr><td><code>Ctrl+S</code></td><td>Save (the project, or export in the Translator)</td></tr><tr><td><code>Ctrl+O</code></td><td>Open</td></tr><tr><td><code>Ctrl+K</code></td><td>Open or close the assistant</td></tr><tr><td><code>Ctrl+0</code></td><td>Fit the circuit in the window</td></tr><tr><td><code>Ctrl+=</code> / <code>Ctrl+-</code></td><td>Zoom in / out</td></tr><tr><td><code>R</code></td><td>Rotate the selected part</td></tr><tr><td><code>V</code></td><td>Select</td></tr><tr><td><code>W</code></td><td>Draw a wire</td></tr><tr><td><code>H</code></td><td>Pan the view</td></tr><tr><td><code>Del</code></td><td>Delete the selection</td></tr><tr><td><code>Esc</code></td><td>Leave a half-drawn wire, the area zoom or the selection</td></tr></tbody></table>
+<h3>Part letters</h3>
+<p>In the Translator's schematic each part has a letter: <code>E</code> resistor, <code>A</code> capacitor, <code>D</code> diode, <code>L</code> LED, <code>Q</code> NPN, <code>Z</code> PNP, <code>F</code> voltage source, <code>I</code> current source, <code>C</code> AC source, <code>N</code> inductor, <code>P</code> potentiometer, <code>O</code> LDR, <code>S</code> push button, <code>T</code> switch, <code>M</code> motor, <code>U</code> buzzer, <code>J</code> comparator, <code>K</code> op-amp, <code>B</code> battery, <code>Y</code> zener, <code>X</code> AC.</p>
+<p>In Digital: <code>A</code> AND, <code>O</code> OR, <code>N</code> NOT, <code>Q</code> NAND, <code>X</code> XOR, <code>I</code> input, <code>U</code> output, <code>L</code> LED, <code>C</code> clock, <code>K</code> constant, <code>T</code> tunnel, <code>S</code> splitter, <code>P</code> probe.</p>
+<h3>On the board</h3>
+<table><thead><tr><th>Key</th><th>What it does</th></tr></thead><tbody><tr><td><code>G</code></td><td>See the build step by step</td></tr><tr><td><code>C</code></td><td>See each net as a coloured line</td></tr><tr><td><code>H</code></td><td>Pan the view</td></tr></tbody></table>
+<h3>What is not here does not exist</h3>
+<p>If a key is not in <code>docs/ATAJOS.md</code>, the app does not use it: a probe presses the whole alphabet on all eleven pages and fails if any key does something undeclared. And if it is listed but does not work, it fails too.</p>
+</section>
+<section class="ayuda-cap" id="cap-08" data-lang="en" lang="en">
+<h2>8 · Formats</h2>
+<p>Everything breadwire delivers and everything it accepts, with what is inside.</p>
+<h3>Export</h3>
+<p>All four environments deliver the same thing, with the same names:</p>
+<table><thead><tr><th>File</th><th>What it is</th><th>Detail</th></tr></thead><tbody><tr><td><code>breadwire-&lt;env&gt;-esquema.svg</code></td><td>The drawing</td><td>SVG 1.1 with its rules and the theme variables <strong>inside</strong>, and the background <strong>behind</strong> the drawing. Opens the same in a browser and in Inkscape</td></tr><tr><td><code>breadwire-&lt;env&gt;-montaje.png</code></td><td>The board or the view</td><td>PNG at <strong>scale 2</strong>, background included</td></tr><tr><td><code>breadwire-&lt;env&gt;-tabla.csv</code></td><td>The data</td><td>CSV with <strong>BOM</strong>, <strong>CRLF</strong> line ends and <code>;</code> as separator: what opens properly in a Spanish Excel. An empty cell stays empty, never «undefined»</td></tr><tr><td><code>breadwire-&lt;env&gt;-hoja.pdf</code></td><td>All three</td><td>A4 PDF of three pages (schematic, build and table), generated with no dependencies</td></tr></tbody></table>
+<p><code>&lt;env&gt;</code> is <code>traductor</code>, <code>digital</code>, <code>simulador</code> or <code>analisis</code>. Names carry no date: two exports of the same work are called the same.</p>
+<p>What each thing is per environment:</p>
+<table><thead><tr><th>environment</th><th>schematic</th><th>build</th><th>table</th></tr></thead><tbody><tr><td>Translator</td><td>the circuit</td><td>the 2D board</td><td>connections + bill of materials</td></tr><tr><td>Digital</td><td>the logic schematic</td><td>the lab board</td><td>truth table</td></tr><tr><td>Simulator</td><td>the schematic</td><td>the board in 2D</td><td>per-element measurements</td></tr><tr><td>Analysis</td><td>the schematic</td><td>the view with its nodes</td><td>V, I, Z and phase</td></tr></tbody></table>
+<h3>Per-environment formats</h3>
+<ul>
+<li><strong>Translator</strong>: re-importable <code>.json</code> (schematic + board), Wokwi</li>
+</ul>
+<p>  <code>diagram.json</code> and a <code>.pdf</code> with the parts list.</p>
+<ul>
+<li><strong>Digital</strong>: project <code>.json</code>, VHDL of the schematic and <code>.csv</code> of the scope.</li>
+<li><strong>Analysis</strong>: <code>.ac</code> netlist for ngspice and <code>.csv</code> of results.</li>
+</ul>
+<h3>Import</h3>
+<ul>
+<li><strong>Project (.json)</strong>: what breadwire exported. Restores the schematic, the</li>
+</ul>
+<p>  wires and the board configuration. Old files still open: the format is   versioned and migrated on read.</p>
+<ul>
+<li><strong>Examples</strong>: the circuits shipped with the app, from the File menu.</li>
+</ul>
+<p>The project format is described in <code>docs/FORMATO-PROYECTO.md</code>, field by field. If that document and a file disagree, the file wins and the document is fixed.</p>
+<h3>What is not accepted</h3>
+<ul>
+<li>Netlists from other programs (ngspice <code>.cir</code>, KiCad, LTspice): breadwire can</li>
+</ul>
+<p>  <strong>export</strong> towards ngspice, but cannot import them yet.</p>
+<ul>
+<li>Pictures or photos of a real build.</li>
+<li>Spreadsheets other than the house CSV.</li>
+</ul>
+</section>
+  </article>
+</main>
+</body>
+</html>

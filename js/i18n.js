@@ -2746,6 +2746,7 @@ export const DICT = {
     'Marca': 'Reads',
     'Exportar': 'Export',
     'Todo en un PDF': 'Everything in one PDF',
+    'Manual completo': 'Full manual',
     'Descargados {n} archivos': 'Downloaded {n} files',
     'Se descarga en la carpeta de descargas del navegador.': 'It downloads to the downloads folder of the browser.',
     'El circuito dibujado, con sus estilos dentro (SVG).': 'The drawn circuit, with its styles inside (SVG).',
