@@ -15,6 +15,7 @@ tmp-*.png
 tmp-*.json
 tmp-*.cjs
 tmp-*.mjs
+tmp-*.txt
 tmp-*/
 *.log
 
