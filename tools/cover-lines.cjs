@@ -27,7 +27,10 @@
 
    Uso:
      node tools/cover-lines.cjs             corre la suite rápida y mide
-     node tools/cover-lines.cjs --full      la suite completa
+     node tools/cover-lines.cjs --full      la suite completa — **la cifra
+                                            de V7 es ésta**; la rápida deja
+                                            fuera las seis suites lentas y
+                                            cuenta unas 900 líneas menos
      node tools/cover-lines.cjs --report    mide lo último medido, sin correr
      node tools/cover-lines.cjs --strict    falla si queda una línea sin cesta
      node tools/cover-lines.cjs --file=js/circuitos/analysis.js
