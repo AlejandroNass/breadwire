@@ -2817,7 +2817,7 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Archivo ▾",
-      "sonda": "sonda",
+      "sonda": "t-buttons",
       "espera": "",
       "estado": "cubierto"
     },
@@ -2847,7 +2847,7 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Divisor de tensión",
-      "sonda": "sonda",
+      "sonda": "t-wokwi",
       "espera": "",
       "estado": "cubierto"
     },
@@ -2867,7 +2867,7 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Proyecto (.json)",
-      "sonda": "sonda",
+      "sonda": "t-wokwi",
       "espera": "",
       "estado": "cubierto"
     },
