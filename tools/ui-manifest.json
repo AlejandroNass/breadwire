@@ -6033,6 +6033,26 @@
     },
     {
       "pagina": "simulador.html",
+      "clave": "id:btnExportSvg",
+      "tipo": "control",
+      "etiqueta": "button",
+      "texto": "Esquema SVG",
+      "sonda": "t-sim",
+      "espera": "",
+      "estado": "cubierto"
+    },
+    {
+      "pagina": "simulador.html",
+      "clave": "id:btnExportPng",
+      "tipo": "control",
+      "etiqueta": "button",
+      "texto": "Montaje PNG",
+      "sonda": "t-sim",
+      "espera": "",
+      "estado": "cubierto"
+    },
+    {
+      "pagina": "simulador.html",
       "clave": "id:exampleSel",
       "tipo": "control",
       "etiqueta": "select",

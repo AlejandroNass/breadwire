@@ -132,6 +132,32 @@ const cuenta = (page, sel) => page.evaluate(s => document.querySelectorAll(s).le
   const alto = await page.evaluate(() => document.querySelector('#svg2d').getBoundingClientRect().height);
   check('a 375 el 2D tiene alto de verdad', alto > 40, alto);
 
+  /* F1.17 · exportar (D-19). No basta con que el botón esté: se pulsa, se
+     captura la descarga y se mira el nombre. El del esquema y el del montaje
+     son los estables de la casa, no los que salgan del navegador. */
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.click('#tabSch');
+  await page.waitForTimeout(300);
+  const esperaSvg = page.waitForEvent('download', { timeout: 20000 }).catch(() => null);
+  await page.click('#btnExportSvg');
+  const dlSvg = await esperaSvg;
+  check('«Esquema SVG» descarga el esquema', !!dlSvg, dlSvg ? dlSvg.suggestedFilename() : 'sin descarga');
+  if (dlSvg) {
+    check('con el nombre estable', dlSvg.suggestedFilename() === 'breadwire-simulador-esquema.svg', dlSvg.suggestedFilename());
+    const ruta = await dlSvg.path();
+    let texto = '';
+    try { texto = require('node:fs').readFileSync(ruta, 'utf8'); } catch (_) { texto = ''; }
+    check('y por dentro es un SVG con sus estilos', /^<\?xml/.test(texto) && /<style/.test(texto), texto.slice(0, 40));
+  }
+
+  await page.click('#tab2d');
+  await page.waitForTimeout(400);
+  const esperaPng = page.waitForEvent('download', { timeout: 30000 }).catch(() => null);
+  await page.click('#btnExportPng');
+  const dlPng = await esperaPng;
+  check('«Montaje PNG» descarga el montaje', !!dlPng, dlPng ? dlPng.suggestedFilename() : 'sin descarga');
+  if (dlPng) check('con el nombre estable del montaje', dlPng.suggestedFilename() === 'breadwire-simulador-montaje.png', dlPng.suggestedFilename());
+
   check('0 errores de consola', errores.length === 0, errores.slice(0, 3));
 
   await browser.close();

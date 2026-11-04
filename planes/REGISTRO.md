@@ -2256,6 +2256,8 @@ no leyendo el HTML: la mitad los crea el JavaScript.
 | simulador.html | `id:btnFlow` | Corriente | sí | t-brillo |
 | simulador.html | `id:btnSim` | Simular | sí | t-555 |
 | simulador.html | `id:btnScope` | Osciloscopio | sí | t-555 |
+| simulador.html | `id:btnExportSvg` | Esquema SVG | sí | t-sim |
+| simulador.html | `id:btnExportPng` | Montaje PNG | sí | t-sim |
 | simulador.html | `id:exampleSel` | LED con resistenciaDivisor de tensiónDos | sí | t-sim |
 | simulador.html | `id:btnEmbed` | Insertar | sí | t-buttons |
 | simulador.html | `data:data-type=vsource` | + − Pila / fuenteTensión continua | sí | t-buttons |
@@ -2861,7 +2863,7 @@ Cada fila es una cadena que se ve; las columnas dicen qué le falta.
 | home.html | Diseña, simula y monta circuitos en el navegador. | sí | sí | sí | sí |
 | home.html | Cuatro entornos en una sola web para el esquema, la lógica digital, la simulación y el análisis en alterna. | sí | sí | sí | sí |
 | home.html | Probar con un ejemplo | sí | sí | sí | sí |
-| home.html | τ = R·C | **no** | **no** | — | sí |
+| home.html | V = I·R | **no** | **no** | — | sí |
 | home.html | AI | **no** | **no** | — | sí |
 | home.html | Traductor | sí | sí | sí | sí |
 | home.html | Digital | sí | sí | **no** | sí |
@@ -4047,6 +4049,8 @@ Cada fila es una cadena que se ve; las columnas dicen qué le falta.
 | simulador.html | Medidas | sí | sí | sí | sí |
 | simulador.html | Simular | sí | sí | sí | sí |
 | simulador.html | Osciloscopio | sí | sí | sí | sí |
+| simulador.html | Esquema SVG | sí | sí | sí | sí |
+| simulador.html | Montaje PNG | sí | sí | sí | sí |
 | simulador.html | Ejemplo | sí | sí | sí | sí |
 | simulador.html | LED con resistencia | sí | sí | sí | sí |
 | simulador.html | Divisor de tensión | sí | sí | sí | sí |
@@ -4147,6 +4151,8 @@ Cada fila es una cadena que se ve; las columnas dicen qué le falta.
 | simulador.html | Ver la corriente moviéndose por los cables | sí | sí | sí | sí |
 | simulador.html | Volver a resolver el circuito | sí | sí | sí | sí |
 | simulador.html | Ver las tensiones en el tiempo con dos canales | sí | sí | sí | sí |
+| simulador.html | El esquema como SVG, con sus estilos dentro | sí | sí | sí | sí |
+| simulador.html | El montaje en 2D como imagen, a doble resolución | sí | sí | sí | sí |
 | simulador.html | Circuito de ejemplo | sí | sí | sí | sí |
 | simulador.html | Código para insertar este ejemplo en otra web | sí | sí | sí | sí |
 | simulador.html | Paleta de componentes | sí | sí | sí | sí |

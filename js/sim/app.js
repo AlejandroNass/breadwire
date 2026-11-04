@@ -22,6 +22,8 @@ import { fmtV, fmtI, fmtP, meterText, si } from './format.js';
 import { createScope } from './scope.js';
 import { T } from '../design/i18n.js';
 import { symbolMarkup, SYM } from './symbols.js';
+import { exportSvgFile, exportPngFile } from '../export/svg.js';
+import { nombres } from '../export/hoja.js';
 import { t } from '../i18n.js';
 /* Las cuentas del 555 (plan 06 · N-17): el panel enseña frecuencia y ciclo
    con los R1, R2 y C que se escriben ahí mismo. */
@@ -636,6 +638,45 @@ function boot() {
   $('#btnClear').addEventListener('click', clearAll);
   $('#btnSim').addEventListener('click', () => simulate());
   scope = createScope({ host: document.querySelector('.sim-stage'), getCircuit: () => S.circuit });
+  /* F1.17 · exportar. El Simulador no entregaba nada: ni el esquema ni el
+     montaje. Los dos dibujos ya están en la página (`#svgSch` y `#svg2d`), así
+     que basta serializarlos con el módulo común —que se lleva los estilos y
+     las variables de tema DENTRO— y descargarlos con su nombre estable. */
+  const decir = (msg, malo) => {
+    const out = $('#status');
+    if (!out) return;
+    out.textContent = msg;
+    out.classList.toggle('bad', !!malo);
+  };
+  const bExpSvg = $('#btnExportSvg');
+  if (bExpSvg) {
+    bExpSvg.textContent = T('Esquema SVG');
+    bExpSvg.title = T('El esquema como SVG, con sus estilos dentro');
+    bExpSvg.addEventListener('click', () => {
+      try {
+        const n = nombres('simulador').esquema;
+        exportSvgFile($('#svgSch'), n);
+        decir(T('Descargado: {n}', { n }));
+      } catch (_) {
+        decir(T('Este navegador no permite descargar desde aquí.'), true);
+      }
+    });
+  }
+  const bExpPng = $('#btnExportPng');
+  if (bExpPng) {
+    bExpPng.textContent = T('Montaje PNG');
+    bExpPng.title = T('El montaje en 2D como imagen, a doble resolución');
+    bExpPng.addEventListener('click', async () => {
+      try {
+        const n = nombres('simulador').montaje;
+        await exportPngFile($('#svg2d'), n, 2);
+        decir(T('Descargado: {n}', { n }));
+      } catch (_) {
+        decir(T('Este navegador no permite descargar desde aquí.'), true);
+      }
+    });
+  }
+
   const bScope = $('#btnScope');
   if (bScope) {
     /* Texto desde aquí: el botón es del plan 03 y su traducción vive en

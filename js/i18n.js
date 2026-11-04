@@ -2750,6 +2750,8 @@ export const DICT = {
     'Netlist .ac': '.ac netlist',
     'PDF de la hoja': 'Sheet PDF',
     'Esquema SVG': 'Schematic SVG',
+    'Montaje PNG': 'Breadboard PNG',
+    'El montaje en 2D como imagen, a doble resolución': 'The 2D breadboard as an image, at double resolution',
     'Tabla (.csv)': 'Table (.csv)',
     'Montaje (.png)': 'Breadboard (.png)',
     'La placa en 2D, en imagen, para pegarla en el cuaderno.': 'The board in 2D, as an image, to paste in your notebook.',

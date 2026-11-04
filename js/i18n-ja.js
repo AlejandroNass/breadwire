@@ -2539,6 +2539,8 @@ export const JA = {
   'Netlist .ac': '.ac ネットリスト',
   'PDF de la hoja': 'シートのPDF',
   'Esquema SVG': '回路図SVG',
+  'Montaje PNG': '実装PNG',
+  'El montaje en 2D como imagen, a doble resolución': '2D実装を2倍解像度の画像で',
   'Tabla (.csv)': '表(.csv)',
   'Montaje (.png)': '実装(.png)',
   'La placa en 2D, en imagen, para pegarla en el cuaderno.': '2Dのボードを画像で(ノートに貼る用)',

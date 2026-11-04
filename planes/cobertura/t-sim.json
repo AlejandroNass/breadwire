@@ -4,11 +4,14 @@
  "claves": [
   "simulador.html|data:data-type=resistor",
   "simulador.html|id:btnClear",
+  "simulador.html|id:btnExportPng",
+  "simulador.html|id:btnExportSvg",
   "simulador.html|id:btnScope",
   "simulador.html|id:exampleSel",
   "simulador.html|id:tab2d",
   "simulador.html|id:tab3d",
   "simulador.html|id:tabSch",
+  "simulador.html|txt:a:",
   "simulador.html|txt:rect:"
  ]
 }
