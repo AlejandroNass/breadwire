@@ -2538,6 +2538,7 @@ export const JA = {
   'CSV de resultados': '結果のCSV',
   'Netlist .ac': '.ac ネットリスト',
   'PDF de la hoja': 'シートのPDF',
+  'Esquema, montaje y medidas en una hoja': '回路図・実装・測定値を1枚に',
   'Esquema SVG': '回路図SVG',
   'Montaje PNG': '実装PNG',
   'Esquema (.svg)': '回路図(.svg)',

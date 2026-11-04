@@ -172,6 +172,21 @@ const cuenta = (page, sel) => page.evaluate(s => document.querySelectorAll(s).le
       textoC.slice(0, 60));
   }
 
+  /* F1.17 · el PDF de la hoja: esquema, montaje y medidas. Se descarga y se
+     cuenta lo que el archivo dice de sí mismo. */
+  const esperaHoja = page.waitForEvent('download', { timeout: 60000 }).catch(() => null);
+  await page.click('#btnExportPdf');
+  const dlHoja = await esperaHoja;
+  check('«PDF de la hoja» descarga', !!dlHoja, dlHoja ? dlHoja.suggestedFilename() : 'sin descarga');
+  if (dlHoja) {
+    check('con el nombre estable', dlHoja.suggestedFilename() === 'breadwire-simulador-hoja.pdf', dlHoja.suggestedFilename());
+    const rutaH = await dlHoja.path();
+    let bytesH = '';
+    try { bytesH = require('node:fs').readFileSync(rutaH, 'latin1'); } catch (_) { bytesH = ''; }
+    const hojas = Number((/\/Count (\d+)/.exec(bytesH) || [])[1]);
+    check('y lleva al menos tres hojas (esquema, montaje, medidas)', hojas >= 3, hojas);
+  }
+
   check('0 errores de consola', errores.length === 0, errores.slice(0, 3));
 
   await browser.close();

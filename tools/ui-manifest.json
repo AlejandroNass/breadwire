@@ -6063,6 +6063,16 @@
     },
     {
       "pagina": "simulador.html",
+      "clave": "id:btnExportPdf",
+      "tipo": "control",
+      "etiqueta": "button",
+      "texto": "PDF de la hoja",
+      "sonda": "t-sim",
+      "espera": "",
+      "estado": "cubierto"
+    },
+    {
+      "pagina": "simulador.html",
       "clave": "id:exampleSel",
       "tipo": "control",
       "etiqueta": "select",

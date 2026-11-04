@@ -5,6 +5,7 @@
   "simulador.html|data:data-type=resistor",
   "simulador.html|id:btnClear",
   "simulador.html|id:btnExportCsv",
+  "simulador.html|id:btnExportPdf",
   "simulador.html|id:btnExportPng",
   "simulador.html|id:btnExportSvg",
   "simulador.html|id:btnScope",

@@ -123,6 +123,8 @@ const SUITES = [
   { file: 'export-tabla.test.js', vm: true },
   /* F1.17 · la tabla de medidas, común a Simulador y Análisis. */
   { file: 'export-medidas.test.js', vm: true },
+  /* F1.17 · la hoja A4 común: la de dibujo y la de texto. */
+  { file: 'export-pagina.test.js', vm: true },
   /* V7.02: `js/editor/persistence.js` entero —la importación valida, restaura
      el tablero y pregunta antes de pisar— y los atajos del editor. Es el
      módulo que decide qué entra cuando alguien abre un archivo. */

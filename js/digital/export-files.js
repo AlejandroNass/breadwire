@@ -9,6 +9,7 @@
    ============================================================ */
 
 import { rasterize } from '../export/svg.js';
+import { componerPagina } from '../export/pagina.js';
 
 export {
   serializeSvg, downloadBlob, downloadText, exportSvgFile, exportPngFile
@@ -48,55 +49,14 @@ export function scopeCsv(series, channels = 1) {
 export async function exportPdfFile(svg, filename, opts = {}) {
   const { buildPdf, A4_W, A4_H } = await import('../editor/pdf.js');
   const { canvas: art, w, h } = await rasterize(svg, 2);
-
-  const W = 1240;
-  const H = Math.round(W * A4_H / A4_W);
-  const page = document.createElement('canvas');
-  page.width = W;
-  page.height = H;
-  const ctx = page.getContext('2d');
-  ctx.fillStyle = '#ffffff';
-  ctx.fillRect(0, 0, W, H);
-
-  const M = 64;
-  const title = opts.title || 'breadwire';
-  const subtitle = opts.subtitle || '';
-
-  ctx.fillStyle = '#1d1a17';
-  ctx.font = '600 28px "Familjen Grotesk", system-ui, sans-serif';
-  ctx.textBaseline = 'alphabetic';
-  ctx.fillText(title, M, M + 26);
-
-  if (subtitle) {
-    ctx.fillStyle = '#6b645c';
-    ctx.font = '400 15px "JetBrains Mono", ui-monospace, monospace';
-    ctx.fillText(subtitle, M, M + 54);
-  }
-
-  ctx.strokeStyle = '#e2dcd4';
-  ctx.lineWidth = 1.5;
-  ctx.beginPath();
-  ctx.moveTo(M, M + 74);
-  ctx.lineTo(W - M, M + 74);
-  ctx.stroke();
-
-  /* Zona del dibujo: lo que queda entre la raya y el pie. */
-  const top = M + 104;
-  const bottom = H - 108;
-  const aw = W - M * 2;
-  const ah = bottom - top;
-  const k = Math.min(aw / Math.max(1, w), ah / Math.max(1, h));
-  const dw = w * k;
-  const dh = h * k;
-  ctx.drawImage(art, M + (aw - dw) / 2, top + (ah - dh) / 2, dw, dh);
-
-  ctx.fillStyle = '#8a837a';
-  ctx.font = '400 13px "JetBrains Mono", ui-monospace, monospace';
-  ctx.fillText('breadwire · electrónica digital', M, H - 54);
-  ctx.textAlign = 'right';
-  ctx.fillText(new Date().toLocaleDateString(), W - M, H - 54);
-  ctx.textAlign = 'left';
-
+  /* La hoja la compone el módulo común (`js/export/pagina.js`): antes vivía
+     aquí dentro y sólo servía para una página con un dibujo. El resultado es
+     el mismo; lo que cambia es que ahora los cuatro entornos pueden usarla. */
+  const page = componerPagina({
+    imagen: art, w, h,
+    titulo: opts.title, subtitulo: opts.subtitle,
+    pie: 'breadwire · electrónica digital'
+  });
   const blob = buildPdf([{ canvas: page, width: A4_W, height: A4_H }], { quality: 0.92 });
   downloadBlob(blob, filename);
 }

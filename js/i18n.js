@@ -2749,6 +2749,7 @@ export const DICT = {
     'CSV de resultados': 'Results CSV',
     'Netlist .ac': '.ac netlist',
     'PDF de la hoja': 'Sheet PDF',
+    'Esquema, montaje y medidas en una hoja': 'Schematic, breadboard and readings on one sheet',
     'Esquema SVG': 'Schematic SVG',
     'Montaje PNG': 'Breadboard PNG',
     'Esquema (.svg)': 'Schematic (.svg)',

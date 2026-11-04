@@ -25,6 +25,9 @@ import { symbolMarkup, SYM } from './symbols.js';
 import { exportSvgFile, exportPngFile } from '../export/svg.js';
 import { nombres } from '../export/hoja.js';
 import { csvMedidas } from '../export/tabla-medidas.js';
+import { rasterize, downloadBlob } from '../export/svg.js';
+import { componerPagina, componerPaginaTexto } from '../export/pagina.js';
+import { buildPdf, A4_W, A4_H } from '../editor/pdf.js';
 import { t } from '../i18n.js';
 /* Las cuentas del 555 (plan 06 · N-17): el panel enseña frecuencia y ciclo
    con los R1, R2 y C que se escriben ahí mismo. */
@@ -703,6 +706,38 @@ function boot() {
         a2.remove();
         setTimeout(() => URL.revokeObjectURL(url), 2000);
         decir(T('Descargado: {n}', { n }));
+      } catch (_) {
+        decir(T('Este navegador no permite descargar desde aquí.'), true);
+      }
+    });
+  }
+
+  const medidasDe = () => (S.circuit.comps || []).map(c => {
+    const el = S.result && S.result.el ? S.result.el.get(c.id) : null;
+    const v = el && typeof el.v === 'number' ? el.v : null;
+    const i = el && typeof el.i === 'number' ? el.i : null;
+    return { ref: c.ref || c.id, tipo: c.type, v, i, p: (v != null && i != null) ? v * i : null };
+  });
+  const bExpPdf = $('#btnExportPdf');
+  if (bExpPdf) {
+    bExpPdf.textContent = T('PDF de la hoja');
+    bExpPdf.title = T('Esquema, montaje y medidas en una hoja');
+    bExpPdf.addEventListener('click', async () => {
+      try {
+        const hojas = [];
+        /* Las tres cosas de D-19, en el orden en que se leen: esquema,
+           montaje y medidas. Las dos primeras son dibujos; la tercera, la
+           tabla en texto. */
+        const sch = await rasterize($('#svgSch'), 2);
+        hojas.push({ canvas: componerPagina({ imagen: sch.canvas, w: sch.w, h: sch.h, titulo: T('Esquema') }), width: A4_W, height: A4_H });
+        const dosD = await rasterize($('#svg2d'), 2);
+        hojas.push({ canvas: componerPagina({ imagen: dosD.canvas, w: dosD.w, h: dosD.h, titulo: T('Montaje') }), width: A4_W, height: A4_H });
+        const lineas = csvMedidas(medidasDe()).replace(/^\uFEFF/, '').trimEnd().split('\r\n');
+        for (const c of componerPaginaTexto({ lineas, titulo: T('Medidas') })) {
+          hojas.push({ canvas: c, width: A4_W, height: A4_H });
+        }
+        downloadBlob(buildPdf(hojas, { quality: 0.92 }), nombres('simulador').hoja);
+        decir(T('Descargado: {n}', { n: nombres('simulador').hoja }));
       } catch (_) {
         decir(T('Este navegador no permite descargar desde aquí.'), true);
       }
