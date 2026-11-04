@@ -112,8 +112,10 @@ TERMINAR LOS PLANES (esto es el trabajo; no hay otro)
       ESTADO.md, FASES.md y este documento; escribir el parte final con lo
       verificado y lo que no.
 
-  LO QUE NO SE REABRE: la fase 9 del plan (lo grande, después de la 1.0), D-18
-  (tensión por red), y lo de la lista de «declarado fuera» de más abajo.
+  LO QUE NO SE REABRE: planes/DESPUES-DE-LA-1.0.md (lo grande, ya especificado
+  y fuera del plan desde el 3 nov), D-18 (tensión por red) y lo de la lista de
+  «declarado fuera» de más abajo. El plan tiene 98 tareas y las 98 tienen su
+  fila de verificación: no queda ninguna «pendiente de comprobar».
 
 LA UNIDAD DE TRABAJO ES UNA TAREA. Su ritual, nueve pasos:
   1. Leer su fila y el código que vas a tocar. Entero.
