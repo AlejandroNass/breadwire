@@ -24,6 +24,7 @@ import { T } from '../design/i18n.js';
 import { symbolMarkup, SYM } from './symbols.js';
 import { exportSvgFile, exportPngFile } from '../export/svg.js';
 import { nombres } from '../export/hoja.js';
+import { csvMedidas } from '../export/tabla-medidas.js';
 import { t } from '../i18n.js';
 /* Las cuentas del 555 (plan 06 · N-17): el panel enseña frecuencia y ciclo
    con los R1, R2 y C que se escriben ahí mismo. */
@@ -670,6 +671,37 @@ function boot() {
       try {
         const n = nombres('simulador').montaje;
         await exportPngFile($('#svg2d'), n, 2);
+        decir(T('Descargado: {n}', { n }));
+      } catch (_) {
+        decir(T('Este navegador no permite descargar desde aquí.'), true);
+      }
+    });
+  }
+
+  const bExpCsv = $('#btnExportCsv');
+  if (bExpCsv) {
+    bExpCsv.textContent = T('Tabla CSV');
+    bExpCsv.title = T('Las medidas de cada elemento, en una hoja de cálculo');
+    bExpCsv.addEventListener('click', () => {
+      try {
+        /* Una fila por pieza con lo que mide el motor. La potencia se
+           multiplica aquí porque el motor da tensión y corriente, no
+           potencia: inventarla en otro sitio sería tener dos versiones. */
+        const items = (S.circuit.comps || []).map(c => {
+          const el = S.result && S.result.el ? S.result.el.get(c.id) : null;
+          const v = el && typeof el.v === 'number' ? el.v : null;
+          const i = el && typeof el.i === 'number' ? el.i : null;
+          return { ref: c.ref || c.id, tipo: c.type, v, i, p: (v != null && i != null) ? v * i : null };
+        });
+        const n = nombres('simulador').tabla;
+        const blob = new Blob([csvMedidas(items)], { type: 'text/csv;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a2 = document.createElement('a');
+        a2.href = url; a2.download = n;
+        document.body.appendChild(a2);
+        a2.click();
+        a2.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 2000);
         decir(T('Descargado: {n}', { n }));
       } catch (_) {
         decir(T('Este navegador no permite descargar desde aquí.'), true);

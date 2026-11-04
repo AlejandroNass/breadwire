@@ -158,6 +158,20 @@ const cuenta = (page, sel) => page.evaluate(s => document.querySelectorAll(s).le
   check('«Montaje PNG» descarga el montaje', !!dlPng, dlPng ? dlPng.suggestedFilename() : 'sin descarga');
   if (dlPng) check('con el nombre estable del montaje', dlPng.suggestedFilename() === 'breadwire-simulador-montaje.png', dlPng.suggestedFilename());
 
+  const esperaCsv = page.waitForEvent('download', { timeout: 20000 }).catch(() => null);
+  await page.click('#btnExportCsv');
+  const dlCsv = await esperaCsv;
+  check('«Tabla CSV» descarga las medidas', !!dlCsv, dlCsv ? dlCsv.suggestedFilename() : 'sin descarga');
+  if (dlCsv) {
+    check('con el nombre estable', dlCsv.suggestedFilename() === 'breadwire-simulador-tabla.csv', dlCsv.suggestedFilename());
+    const rutaC = await dlCsv.path();
+    let textoC = '';
+    try { textoC = require('node:fs').readFileSync(rutaC, 'utf8'); } catch (_) { textoC = ''; }
+    check('y lleva una fila por pieza con sus columnas',
+      /pieza;tipo;tensión;corriente;potencia/.test(textoC) && textoC.trim().split('\r\n').length > 1,
+      textoC.slice(0, 60));
+  }
+
   check('0 errores de consola', errores.length === 0, errores.slice(0, 3));
 
   await browser.close();

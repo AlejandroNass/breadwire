@@ -2540,6 +2540,8 @@ export const JA = {
   'PDF de la hoja': 'シートのPDF',
   'Esquema SVG': '回路図SVG',
   'Montaje PNG': '実装PNG',
+  'Tabla CSV': '表CSV',
+  'Las medidas de cada elemento, en una hoja de cálculo': '各素子の測定値を表計算で',
   'El montaje en 2D como imagen, a doble resolución': '2D実装を2倍解像度の画像で',
   'Tabla (.csv)': '表(.csv)',
   'Montaje (.png)': '実装(.png)',

@@ -314,6 +314,7 @@ Generado el 2026-11-01.
 | `js/editor/wiring.js` | código | pendiente |  |  |
 | `js/embed.js` | código | pendiente |  |  |
 | `js/export/svg.js` | código | hecho | `export-files` | F1.17 · el SVG autónomo, el PNG y la descarga, comunes a los cuatro entornos; salieron de `export-files.js`, que los reexporta |
+| `js/export/tabla-medidas.js` | código | hecho | `export-medidas` | F1.17 · las medidas por elemento (V, I, P) en el CSV de la casa |
 | `js/export/tabla-traductor.js` | código | hecho | `export-tabla` | F1.17 · conexiones y lista de materiales del Traductor, en el CSV de la casa |
 | `js/export/hoja.js` | código | hecho | `export-hoja` | F1.17 · lo común de la exportación: nombres estables, orden de las páginas y CSV con BOM y CRLF |
 | `js/gate.js` | código | pendiente |  |  |
@@ -618,6 +619,7 @@ Generado el 2026-11-01.
 | `tests/explain.test.js` | código | pendiente |  |  |
 | `tests/export.test.js` | código | pendiente |  |  |
 | `tests/export-files.test.js` | código | hecho | `export-files` | V7.15 · el SVG autónomo, el PNG, el CSV y la descarga |
+| `tests/export-medidas.test.js` | código | hecho | `export-medidas` | F1.17 · medidas por elemento con prefijo y vacío donde no hay dato |
 | `tests/export-tabla.test.js` | código | hecho | `export-tabla` | F1.17 · la tabla del Traductor: patas con red y materiales |
 | `tests/export-hoja.test.js` | código | hecho | `export-hoja` | F1.17 · nombres, orden de páginas y CSV comunes a los cuatro entornos |
 | `tests/export-project.test.js` | código | hecho | `export-project` | V7.01 · 15 comprobaciones; la mitad pura de `export-project.js` (configuración que viaja y lista de materiales), y sacó que `DEFS[c.type]` se indexaba sin comprobar |
@@ -1196,6 +1198,7 @@ Generado el 2026-11-01.
 | `tests/estado.test.js` | pendiente |  |  |
 | `tests/explain.test.js` | pendiente |  |  |
 | `tests/export.test.js` | pendiente |  |  |
+| `tests/export-medidas.test.js` | hecho | 6 | F1.17 · una fila por elemento, unidad con prefijo, vacío donde no hay medida y CSV con cabecera |
 | `tests/export-tabla.test.js` | hecho | 8 | F1.17 · una fila por pata con red, materiales por tipo con las referencias ordenadas, y el CSV de dos secciones |
 | `tests/export-hoja.test.js` | hecho | 11 | F1.17 · nombres estables, páginas en orden y numeradas, CSV con BOM/CRLF y entrecomillado |
 | `tests/export-files.test.js` | hecho | 11 | V7.15 · estructura del SVG (estilo delante, fondo detrás), variables de tema, CSV, descarga, SVG como archivo y el caso de que el navegador no dé PNG |

@@ -6053,6 +6053,16 @@
     },
     {
       "pagina": "simulador.html",
+      "clave": "id:btnExportCsv",
+      "tipo": "control",
+      "etiqueta": "button",
+      "texto": "Tabla CSV",
+      "sonda": "t-sim",
+      "espera": "",
+      "estado": "cubierto"
+    },
+    {
+      "pagina": "simulador.html",
       "clave": "id:exampleSel",
       "tipo": "control",
       "etiqueta": "select",

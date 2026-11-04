@@ -2751,6 +2751,8 @@ export const DICT = {
     'PDF de la hoja': 'Sheet PDF',
     'Esquema SVG': 'Schematic SVG',
     'Montaje PNG': 'Breadboard PNG',
+    'Tabla CSV': 'Table CSV',
+    'Las medidas de cada elemento, en una hoja de cálculo': 'Each element\'s measurements, in a spreadsheet',
     'El montaje en 2D como imagen, a doble resolución': 'The 2D breadboard as an image, at double resolution',
     'Tabla (.csv)': 'Table (.csv)',
     'Montaje (.png)': 'Breadboard (.png)',
