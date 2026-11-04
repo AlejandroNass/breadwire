@@ -2750,6 +2750,8 @@ export const DICT = {
     'Netlist .ac': '.ac netlist',
     'PDF de la hoja': 'Sheet PDF',
     'Esquema SVG': 'Schematic SVG',
+    'Tabla (.csv)': 'Table (.csv)',
+    'Conexiones y lista de materiales, para llevarlas al taller.': 'Connections and bill of materials, to take to the bench.',
     'El esquema como SVG, con sus estilos dentro': 'The schematic as SVG, with its styles inside',
     'Descargado: {n}': 'Downloaded: {n}',
     'Este navegador no permite descargar desde aquí.': 'This browser does not allow downloading from here.',

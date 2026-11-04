@@ -7,16 +7,6 @@
       "destino": "fuera del paquete",
       "nota": "planes/DESPUES-DE-LA-1.0.md (F9.3) lo reclama para la galería con denuncias y las clases profesor/alumno. Necesita la migración 0002 aplicada (D-1). Se queda en el repo y no se publica, como dice PLAN.md §D-10."
     },
-    "js/export/tabla-traductor.js": {
-      "dueno": "F1.17 · exportar en los cuatro entornos",
-      "destino": "en el paquete",
-      "nota": "La tabla del Traductor (conexiones y materiales) ya está escrita y probada; falta el botón que la descargue. Cuando F1.17 cablee el diálogo, esta fila se borra."
-    },
-    "js/export/hoja.js": {
-      "dueno": "F1.17 · exportar en los cuatro entornos",
-      "destino": "en el paquete",
-      "nota": "Lo común de la exportación: nombres estables, orden de las páginas y CSV con BOM y CRLF. Todavía no lo importa ninguna página porque el diálogo único de F1.17 no está cableado; en cuanto lo esté, deja de ser huérfano y esta fila se borra."
-    },
     "js/digital/arduino/upload.js": {
       "dueno": "D-10 · Web Serial",
       "destino": "fuera del paquete",

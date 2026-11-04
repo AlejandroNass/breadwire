@@ -4836,6 +4836,7 @@ Cada fila es una cadena que se ve; las columnas dicen qué le falta.
 | circuitos.html | CSV de resultados | sí | sí | sí | sí |
 | circuitos.html | Netlist .ac | sí | sí | sí | sí |
 | circuitos.html | PDF de la hoja | sí | sí | sí | sí |
+| circuitos.html | Esquema SVG | sí | sí | sí | sí |
 | circuitos.html | Componente | sí | sí | sí | sí |
 | circuitos.html | Selecciona una pieza para ver su tensión, su corriente, su impedancia y su potencia. | sí | sí | sí | sí |
 | circuitos.html | Thévenin | sí | sí | sí | sí |
@@ -4925,6 +4926,7 @@ Cada fila es una cadena que se ve; las columnas dicen qué le falta.
 | circuitos.html | Calcular | sí | sí | sí | sí |
 | circuitos.html | Insertar símbolo | sí | sí | sí | sí |
 | circuitos.html | Historial | sí | sí | sí | sí |
+| circuitos.html | El esquema como SVG, con sus estilos dentro | sí | sí | sí | sí |
 | circuitos.html | Thévenin de este nodo respecto a tierra | sí | sí | sí | sí |
 | circuitos.html | Código del iframe | sí | sí | sí | sí |
 | projects.html | Configuración | sí | sí | sí | sí |

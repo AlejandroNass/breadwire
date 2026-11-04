@@ -44,6 +44,8 @@ import { renderBoardPreview } from './board-preview.js';
 import { DEFS, TRANS_TYPES } from './components.js';
 import { svg } from './dom.js';
 import { buildNetlist } from './netlist.js';
+import { csvTabla } from '../export/tabla-traductor.js';
+import { nombres } from '../export/hoja.js';
 import { A4_H, A4_W, buildPdf } from './pdf.js';
 import { save, serializeSchematic } from './persistence.js';
 import { canvasMarkup } from './rendering.js';
@@ -756,6 +758,14 @@ export async function buildExportArtifacts(kind, say) {
   /* Wokwi (plan 06 · N-18): el netlist del esquema convertido a su
      `diagram.json`. Lo que Wokwi no tiene se cuenta en `skipped`, que la
      pantalla de progreso enseña antes de descargar. */
+  /* F1.17 · la tabla: una fila por pata con su red y los materiales por tipo.
+     El nombre es el estable de D-19, no el fechado de los otros archivos: la
+     tabla se imprime y se lleva al taller, y dos copias del mismo trabajo no
+     pueden llamarse distinto. */
+  if (kind === 'tabla') {
+    out.csvName = nombres('traductor').tabla;
+    out.csv = new Blob([csvTabla(projectData().netlist)], { type: 'text/csv;charset=utf-8' });
+  }
   if (kind === 'wokwi') {
     const w = toWokwi(projectData().netlist);
     out.skipped = w.skipped || [];
@@ -888,7 +898,8 @@ function chooseFormat() {
       ['json', t('Proyecto (.json)'), t('Esquema + protoboard, para volver a abrirlo aquí.')],
       ['pdf', t('PDF (.pdf)'), t('Esquema en blanco y negro, montaje y lista de componentes.')],
       ['both', t('Los dos'), t('El proyecto y el PDF, en la misma carpeta.')],
-      ['wokwi', t('Wokwi (diagram.json)'), t('Para abrirlo en wokwi.com y seguir simulando allí.')]
+      ['wokwi', t('Wokwi (diagram.json)'), t('Para abrirlo en wokwi.com y seguir simulando allí.')],
+      ['tabla', t('Tabla (.csv)'), t('Conexiones y lista de materiales, para llevarlas al taller.')]
     ];
     const box = back.querySelector('.bwdlg-opts');
     opts.forEach(([kind, label, hint]) => {
@@ -1076,6 +1087,7 @@ export async function exportProject() {
     if (art.json) files.push([art.jsonName, art.json]);
     if (art.pdf) files.push([art.pdfName, art.pdf]);
     if (art.wokwi) files.push([art.wokwiName, art.wokwi]);
+    if (art.csv) files.push([art.csvName, art.csv]);
     if (!files.length) throw new Error('nada que guardar');
 
     /* Lo que Wokwi no sabe dibujar no se inventa: se dice cuántas piezas

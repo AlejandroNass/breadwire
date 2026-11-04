@@ -2539,6 +2539,8 @@ export const JA = {
   'Netlist .ac': '.ac ネットリスト',
   'PDF de la hoja': 'シートのPDF',
   'Esquema SVG': '回路図SVG',
+  'Tabla (.csv)': '表(.csv)',
+  'Conexiones y lista de materiales, para llevarlas al taller.': '接続と部品表(作業台へ持っていく用)',
   'El esquema como SVG, con sus estilos dentro': 'スタイルを内蔵した回路図のSVG',
   'Descargado: {n}': 'ダウンロード済み：{n}',
   'Este navegador no permite descargar desde aquí.': 'このブラウザではここからダウンロードできません。',
