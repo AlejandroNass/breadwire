@@ -214,6 +214,8 @@ En este orden; gana la primera que aplique:
 | D-16 · ofuscar `translator.js` | **No** | — |
 | D-17 · 7477, ESP32 y Pico sin verificar | Se verifican con la hoja oficial | F3.1, F3.9 |
 | D-18 · tensión por red en el digital | **No** en la 1.0; especificado para después | F9.8 |
+| D-19 · qué se exporta | **Esquema, montaje y tabla desde los CUATRO entornos**, con un solo botón y los mismos criterios (SVG autónomo, PNG ×2, CSV con BOM, PDF de tres páginas). En Simulador y Análisis el «montaje» es la vista del circuito: no hay placa | F2.9, F4.10, F5.6, F8.3 |
+| D-21 · qué significa cerrar V7 | **Los motores, línea a línea**; **la interfaz, justificada por fichero** con motivo escrito en `tools/lines-allow.json`. No se escriben pruebas de pegamento de interfaz para subir un porcentaje. La cifra oficial es la de `cover-lines --full` | F7.2 |
 
 ### 0.8 · Fuera del alcance de WB (nada del plan espera por esto)
 

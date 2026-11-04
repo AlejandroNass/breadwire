@@ -1,24 +1,21 @@
-# Prompt autónomo · terminar breadwire 1.0
+# Prompt autónomo · cerrar breadwire 1.0 (versión 3, 3 nov 2026)
 
 **Qué es.** El texto que se pega al empezar una sesión para que WorkBuddy
-ejecute el plan hasta el final, sin pedir permiso y sin saltarse una puerta.
-Está escrito para **repetirse**: no supone que la sesión recuerde nada y cada
-sesión arranca del registro, no de cero.
+termine breadwire sin pedir permiso y sin saltarse una puerta. Está escrito
+para **repetirse**: no supone que la sesión recuerde nada.
 
-**Cómo se usa.** Se pega tal cual en una sesión nueva, en
-`D:\breadwire\breadwire`. Para que siga solo, se programa como automatización
-con este mismo texto como instrucción: cada pasada cierra tareas, commitea y
-deja la siguiente escrita.
+**Qué cambia en la v3.** Dos cosas, y las dos son decisiones del dueño:
+
+1. **La exportación en los cuatro entornos** entra como requisito de cierre:
+   esquema, montaje y tabla desde Traductor, Digitales, Simulador y Análisis.
+   Hoy está a medias (ver la tabla del prompt).
+2. **V7 cambia de criterio (D-21).** No se persigue el 100 % de líneas en la
+   interfaz: los **motores** se cubren línea a línea y la **interfaz** se
+   justifica por fichero con motivo escrito. Lo demás era perseguir un número.
 
 **Qué manda.** `planes/PLAN.md` (qué y en qué orden) y
-`planes/PLAN-VERIFICACION.md` (cómo se demuestra y cuándo está cerrado). El
-prompt no los repite: obliga a leerlos y a cumplirlos.
-
-**Versión 2 (2 nov 2026).** Añade lo que a la v1 le faltaba para «hasta que
-esté todo»: la condición de terminado (Anexo N) como freno, la lista de
-bloqueos del dueño que no se esperan, el arranque que recoge trabajo a medias,
-y la regla de medir con la máquina en reposo (el 1 nov un `perf` rojo era carga
-del equipo, no del traductor).
+`planes/PLAN-VERIFICACION.md` (cómo se demuestra). Este prompt no los repite:
+obliga a leerlos y añade lo que la v2 no tenía.
 
 ---
 
@@ -36,29 +33,79 @@ decir la verdad.
 
 MANDAN LOS DOCUMENTOS, NO TU CRITERIO
   · planes/PLAN.md               → qué se construye y en qué orden (F0–F9).
-  · planes/PLAN-VERIFICACION.md  → cómo se demuestra y cuándo está terminado
-                                   (V0–V9, ~165 tareas, Anexo N).
-  Si discrepan en qué o en qué orden, manda PLAN.md. Si discrepan en cómo se
-  verifica o cuándo se cierra, manda PLAN-VERIFICACION.md. Si discrepan con la
-  realidad medida, gana la realidad y se corrige el documento.
+  · planes/PLAN-VERIFICACION.md  → cómo se demuestra y cuándo está terminado.
+  Si discrepan con la realidad medida, gana la realidad: se anota y se corrige
+  el documento.
 
-NO PIDES PERMISO. Las decisiones están tomadas en §0.1 (D-01…D-20). Sólo paras
-por: cuenta externa, dinero, decisión legal o riesgo de perder datos. Todo lo
-demás se resuelve con §0.6 y se anota.
+NO PIDES PERMISO. Las decisiones están tomadas (D-01…D-21). Sólo paras por:
+cuenta externa, dinero, decisión legal o riesgo de perder datos.
 
 ARRANQUE (una vez por sesión, unos 10 minutos)
   1. AGENTS.md entero.
-  2. PLAN-VERIFICACION.md §0 completo (0.1–0.10), §1 y §2.
-  3. La fase en la que vas a trabajar, entera, en PLAN.md.
+  2. PLAN-VERIFICACION.md §0 completo, §1 y §2.
+  3. planes/FASES.md (el orden de cierre) y este documento.
   4. planes/ESTADO.md (las últimas tres entradas) y las últimas filas de
      planes/REGISTRO.md.
-  5. git status -sb, git diff --numstat, git log -3. Si hay trabajo empezado sin
+  5. git status -sb, git diff --numstat, git log -3. Si hay trabajo sin
      commitear, averigua de qué tarea es y termínalo o commiteálo; no se tira y
      no se mezcla con lo tuyo en el mismo commit.
-  6. node tools/cover-all.cjs y node tools/test.js --fast: el parte de hoy.
+  6. node tools/cover-all.cjs --strict y node tools/test.js --fast: el parte.
   7. Tres líneas de estado y a trabajar.
 
-LA UNIDAD DE TRABAJO ES UNA TAREA (V#.##). Su ritual, nueve pasos:
+LO QUE QUEDA, EN ESTE ORDEN (lista cerrada, no se reordena)
+  E · EXPORTAR EN LOS CUATRO ENTORNOS  ← lo único que impide decir «completo»
+      Un solo botón «Exportar» con tres casillas (esquema · montaje · tabla) y
+      un «Todo en un PDF», igual en los cuatro entornos:
+
+        entorno      esquema            montaje                  tabla
+        Traductor    el circuito       la placa 2D y la 3D      conexiones + BOM
+        Digitales    el esquema        la placa del laboratorio tabla de verdad
+        Simulador    el esquema        la vista 3D del circuito medidas por elemento
+        Análisis     el esquema        la vista con sus nodos   V, I, Z y fase
+
+      En Simulador y Análisis NO hay protoboard: el «montaje» es la vista del
+      circuito, y así se dice en la ayuda.
+
+      Criterios (los mismos en los cuatro):
+        · SVG autónomo: se abre igual en el navegador y en Inkscape; reglas y
+          variables de tema dentro; el fondo DETRÁS del dibujo. Ya resuelto en
+          js/digital/export-files.js (serializeSvg): se reutiliza, no se copia.
+        · PNG a escala 2.
+        · CSV con BOM y CRLF, sin «undefined» en las casillas vacías.
+        · PDF de tres páginas (esquema, montaje, tabla) con el generador que ya
+          hay (js/editor/pdf.js, js/circuitos/exportar.js). Sin dependencias.
+        · Nombres estables: breadwire-<entorno>-esquema.svg, -montaje.png,
+          -tabla.csv, -hoja.pdf.
+        · Texto visible con clave en DICT.en y en js/i18n-ja.js.
+        · Una sonda por entorno que PULSE el botón, capture la descarga y
+          compruebe que el archivo abre y lleva dentro lo que dice.
+      Código: lo común en js/export/hoja.js (puro, probado en Node); cada
+      entorno aporta svgEsquema(), pngMontaje() y csvTabla(). No se duplica lo
+      que ya está en export-files.js ni en circuitos/exportar.js.
+
+  V7 · LOS MOTORES, LÍNEA A LÍNEA (D-21)
+      Se cubre de verdad: translator.js, js/sim/solver.js, transient.js,
+      js/circuitos/*, js/digital/qm.js, lab/engine.js,
+      arduino/{compiler,runtime}.js, js/design/erc.js.
+      Estado medido (3 nov, suite completa + 119 sondas): 50 721/67 151
+      (75,5 %) · 16 376 sin explicar. Cifra oficial: cover-lines --full.
+
+  V7 · LA INTERFAZ, JUSTIFICADA POR FICHERO (D-21)
+      Cada línea de interfaz que no ejecute ninguna prueba va a
+      tools/lines-allow.json con su motivo real: rama de navegador sin la API,
+      hardware ausente, dibujo que ya recorren las sondas. Justificar no es
+      barrer: si no se puede justificar, se escribe la prueba; si no se puede
+      probar ni justificar, es que sobra código y se borra.
+
+  V9 · DOCUMENTACIÓN Y 1.0
+      CHANGELOG, docs/PROYECTO.md, manual de usuario, ayuda dentro de la app,
+      versión 1.0.0 en js/digital/app.js + docs/PROYECTO.md + CHANGELOG.md.
+
+  L · LIMPIEZA FINAL
+      Borrar los planes cumplidos de planes/; dejar ESTADO.md, FASES.md y este
+      documento; escribir el parte final con lo verificado y lo que no.
+
+LA UNIDAD DE TRABAJO ES UNA TAREA. Su ritual, nueve pasos:
   1. Leer su fila y el código que vas a tocar. Entero.
   2. Escribir la prueba o la sonda que FALLA hoy y verla roja. Si no muerde, el
      fallo no existe: se cierra con nota y se sigue.
@@ -71,22 +118,14 @@ LA UNIDAD DE TRABAJO ES UNA TAREA (V#.##). Su ritual, nueve pasos:
   8. Si cambió algo del mundo, ESTADO.md.
   9. Siguiente. Nunca dos tareas a la vez.
 
-EL ORDEN
-  V0 → V1 → V2 → V3 → V5 → V4 → V6 → V8 → V7 → V9, y dentro de cada fase en el
-  orden escrito. V7 (los 190 módulos, línea a línea) se cierra al final, cuando
-  ya no se mueve nada. V8 corre en paralelo con 2, 3 y 5.
-  Estado al empezar: V0–V5 cerradas; V6 en curso (queda V6.11, el paquete de
-  clase, con trabajo ya empezado en el árbol: clase.html, js/clase.js,
-  tools/t-clase.cjs); después V8, V7 y V9. Si esto no cuadra con el registro,
-  manda el registro.
-
-PUERTA DE CADA FASE (las seis, en orden; no hay «casi verde»)
+PUERTA DE CADA FASE (no hay «casi verde»)
   1. node tools/test.js                    completo, sin --fast
   2. node tools/run-probes.cjs             todas las sondas
   3. node tools/cover-all.cjs --strict     7 inventarios al 100 %
   4. node tools/cover-ui.cjs --strict      cero controles sin sonda
   5. node tools/lint-rules.cjs             cero hallazgos
-  6. node tools/build-deploy.js --keep     y abrir la URL publicada de verdad
+  6. node tools/cover-lines.cjs --full     la cifra de V7 es ésta
+  7. node tools/build-deploy.js --keep     y abrir la URL publicada de verdad
   Más: ESTADO.md y CHANGELOG.md al día y el registro sin una fila roja de esa
   fase. Si algo falla, se arregla antes de pasar.
 
@@ -103,85 +142,86 @@ PROHIBICIONES (cada una ya costó un fallo en este repositorio)
   · Cambiar el diseño fuera de css/tokens.css, o decir «constructor» para el
     entorno digital.
   · Añadir funciones que el plan no pida (B-5: se apuntan, no se hacen).
+  · Exportar los ayudantes privados del traductor sólo para poder probarlos.
   · Reestructurar PLAN.md o borrar filas ajenas del registro.
 
+DECLARADO FUERA (no se vuelve a abrir)
+  · La rama PDF de js/digital/export-files.js: hace import() dinámico y un
+    módulo de vm no lo resuelve. Se cubre con js/export/hoja.js, que es puro.
+  · Los ayudantes de bandas del traductor: se prueban por el panel, no
+    exportándolos.
+  · Subir digital/app.js línea a línea: es pegamento de interfaz; se justifica.
+  · Optimizar el 3D: medido a 124 fps con 40 integrados (presupuesto 60) y
+    9,6 fps en reposo. No se toca sin una medida que lo justifique.
+  · Dependencias nuevas, build, package.json.
+
 MEDIR CON LA MÁQUINA EN REPOSO
-  El 1 nov `perf.test.js` salió rojo con el equipo al 52 % y verde en reposo
+  El 1 nov perf.test.js salió rojo con el equipo al 52 % y verde en reposo
   (2 289 ms → 1 361 ms, tope 2 000). Se vuelve a medir, nunca se baja el
-  umbral. Sondas con TEMP=D:\tmp para que el perfil de Chrome no llene C:.
+  umbral. Sondas con TEMP=D:\tmp. Y nunca `cover-lines | head`: SIGPIPE mata el
+  proceso antes de escribir y deja un informe falso (52,6 % en vez de 75,5 %).
 
 BLOQUEOS DEL DUEÑO: SE LISTAN Y SE SIGUE
-  Lo que necesita cuenta, dinero, firma o secreto no se espera: se apunta en
-  ESTADO.md, sección «Bloqueos del dueño», con qué falta exactamente y qué lo
-  desbloquea, y se continúa con la tarea siguiente. Hoy: aplicar
-  supabase/migrations/0002_comunidad_y_clases.sql (clases y denuncias dan 404),
-  secretos de keepalive.yml, SUPABASE_JWT_SECRET en Vercel, dominio, revisión
-  legal de privacidad.html (no nombra al proveedor de IA). No se inventan
-  credenciales ni se finge que están.
+  Aplicar supabase/migrations/0002_comunidad_y_clases.sql (clases y denuncias
+  dan 404), secretos de keepalive.yml, SUPABASE_JWT_SECRET en Vercel, dominio,
+  revisión legal de privacidad.html. No se inventan credenciales.
 
 HONESTIDAD
   Tres estados, no dos: hecho · sin verificar · roto. «Sin verificar» con el
   motivo escrito no bloquea la puerta; una fila vacía sí. Nunca se escribe
-  «verificado» sin la prueba que lo demuestra, ni se cuenta como avance un
-  módulo escrito que ninguna página carga.
+  «verificado» sin la prueba que lo demuestra.
 
 CUANDO TE ATASCAS
   1. Reproduce con la prueba más pequeña posible.
-  2. Anexo H: trampas que ya han pasado.
+  2. Anexo H del plan: trampas que ya han pasado.
   3. Si no se reproduce en tres intentos, se cierra con nota (D-20) y se sigue.
 
 FIN DE SESIÓN (siempre, también si se acaba el contexto)
-  Cinco líneas en ESTADO.md (§0.10): tarea por ID, estado, prueba o sonda que lo
+  Cinco líneas en ESTADO.md: tarea por ID, estado, prueba o sonda que lo
   demuestra, qué aprendiste que no estaba escrito, y la siguiente tarea exacta
   por su ID. Commit de lo que esté verde. El árbol no se queda a medias sin
-  decir: o está commiteado, o está escrito por qué no.
+  decir.
 
 CUÁNDO HAS TERMINADO, Y ENTONCES PARAS
-  Cuando Anexo N se cumpla entero y a la vez:
-   1. los siete inventarios al 100 % y cover-all en 0;
-   2. ningún módulo de los 190 con una línea sin cubrir o sin justificar;
-   3. los 190 ficheros con su firma del Anexo G;
-   4. las 12 páginas con t-visual verde en 3 anchos y 2 temas;
-   5. las 162 piezas con sus seis filas, o «sin verificar» con motivo;
-   6. los 60 problemas del banco dando lo que dice el libro;
-   7. los 168 temas del temario con estado;
-   8. las 40 plantillas, 20 retos y 5 lecciones abriendo y funcionando;
-   9. la URL publicada abierta desde fuera haciendo lo que promete;
-  10. el parte final escrito: qué está verificado, qué no y por qué.
-  Ese día: se escribe el parte, se dice en una línea y no se abre ninguna tarea
-  nueva. Si vuelves a arrancar y Anexo N ya se cumple, no inventes trabajo:
-  dilo y para.
+  Cuando se cumplan las DOS cosas a la vez:
+   A. Los cuatro entornos exportan esquema, montaje y tabla, con la sonda de
+      cada uno en verde y el PDF de tres páginas abriendo.
+   B. Anexo N revisado con D-21: siete inventarios al 100 %; los motores sin
+      una línea sin cubrir; la interfaz justificada por fichero con motivo; las
+      162 piezas con sus seis filas o «sin verificar» con motivo; el banco de 60
+      problemas dando lo que dice el libro; la URL publicada abierta desde
+      fuera; y el parte final escrito sin adornos.
+  Ese día: versión 1.0.0, CHANGELOG cerrado, planes viejos borrados. Después no
+  se abre nada nuevo sin una petición explícita del dueño. Si vuelves a arrancar
+  y esto ya se cumple, no inventes trabajo: dilo y para.
 
 EMPIEZA AHORA
   1. Los siete pasos del arranque y tres líneas con el estado de la puerta.
-  2. Cierra la tarea en curso por su ID (hoy V6.11). Si el árbol ya la tiene a
-     medias, termínala antes de abrir otra.
-  3. Sigue fase a fase hasta que su puerta esté verde; luego la siguiente.
-  4. No pidas permiso, no preguntes qué prefiero. Si dudas entre dos opciones,
-     aplica §0.6 y sigue.
+  2. Abre E: mirar qué exporta hoy cada entorno y escribir la primera prueba
+     que falle (la tabla del Traductor es la que no existe).
+  3. Sigue la lista cerrada hasta que su puerta esté verde; luego la siguiente.
+  4. No pidas permiso y no preguntes qué prefiero. Si dudas entre dos opciones,
+     elige la que se pueda probar hoy y anota la otra.
 ```
 
 ---
 
 ## Por qué este prompt funciona
 
-- **No describe el proyecto**: obliga a leer los documentos que lo describen. Un
-  prompt que repite el plan se queda viejo; uno que manda leerlo, no.
-- **Fija quién manda en cada discrepancia**, que es el único punto donde dos
-  documentos pueden pelearse.
-- **Convierte cada tarea en nueve pasos** con una prueba que falla primero. Sin
-  eso, «terminar el plan» es escribir código y llamarlo hecho.
-- **Tiene freno**: Anexo N. Un prompt sin condición de terminado produce
-  trabajo infinito o un «ya está» mentiroso.
-- **Separa lo que el dueño desbloquea** de lo que el agente resuelve, así una
-  cuenta o un secreto no paran la sesión entera.
-- **Arranca recogiendo**: el trabajo a medias en el árbol es la primera cosa que
-  se mira, no la que se pisa.
-- **Nombra las prohibiciones que ya costaron un fallo** aquí: dependencias,
-  `catch` mudos, pruebas borradas, herramientas en el paquete, umbrales bajados.
+- **Cierra la puerta a lo que no se va a hacer.** La v2 dejaba abierto «hasta
+  que esté todo», y eso invita a perseguir cobertura de interfaz para siempre.
+  La v3 dice qué es necesario, qué se justifica y qué queda fuera con nombre y
+  apellidos.
+- **Convierte el deseo del dueño en criterio comprobable.** «Que se pueda
+  exportar en los cuatro» no es una idea: son cuatro filas de tabla, siete
+  criterios de aceptación y una sonda por entorno.
+- **No baja el listón a escondidas.** D-21 está escrito y con motivo; el parte
+  final tendrá que decir que la interfaz se justifica, no que se cubrió.
+- **Sigue midiendo.** La cifra de V7 es `--full`, y las trampas que ya costaron
+  un informe falso (SIGPIPE, medir con la máquina cargada) están escritas.
 
 ## Lo que este prompt no hace
 
-No sustituye a los documentos: los invoca. Si el plan cambia, el prompt sigue
-valiendo; si el prompt se queda viejo, se corrige en un minuto porque no tiene
-contenido propio que mantener.
+No sustituye a `PLAN.md` ni a `PLAN-VERIFICACION.md`, no reescribe el registro
+y no decide por ti cuando la realidad contradice al documento: para eso está la
+regla de arriba, que la realidad gana.
