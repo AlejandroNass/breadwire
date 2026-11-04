@@ -54,7 +54,7 @@ if (!soloFusionar) {
     cwd: RAIZ,
     env: { ...process.env, BW_COV: '1', BW_COV_DIR: CRUDO },
     stdio: 'inherit',
-    timeout: 60 * 60 * 1000
+    timeout: 120 * 60 * 1000
   });
   /* Una sonda en rojo no invalida lo que sí corrió: la cobertura de las demás
      sigue sirviendo. Se avisa y se sigue. */
