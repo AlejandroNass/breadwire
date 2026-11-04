@@ -123,6 +123,25 @@ function limite(nombre, netlist, opts = {}, board = makeBoard(30, true)) {
   check('1 pieza: se coloca', (r.colocadas || 0) >= 1, `colocadas ${r.colocadas}`);
 }
 
+/* ---------- 2 bis · la placa mínima: el recorrido en L de último recurso ----------
+   Con dos columnas no hay sitio para rodear: el A* no encuentra camino y el
+   traductor cae al recorrido en L, que es la red de seguridad del router.
+   Sin este caso, ese camino no lo pisaba nadie y podía estar roto sin que
+   ninguna prueba lo dijera. Lo que se exige no es que quepa —no cabe—, sino
+   que lo diga: o coloca con problemas contados, o devuelve el error. */
+{
+  const board = makeBoard(2, true);
+  const r = limite('placa de 2 columnas', {
+    components: [
+      { ref: 'BT1', type: 'battery', pins: { '+': 'N1', '-': 'N2' } },
+      { ref: 'R1', type: 'resistor', pins: { 0: 'N1', 1: 'N3' } },
+      { ref: 'L1', type: 'led', pins: { 0: 'N3', 1: 'N2' } }
+    ],
+    nets: { N1: ['BT1.+', 'R1.0'], N2: ['BT1.-', 'L1.1'], N3: ['R1.1', 'L1.0'] }
+  }, {}, board);
+  check('placa de 2 columnas: dice lo que pasa', !!r.tr, r.tr ? 'ok' : 'sin resultado');
+}
+
 /* ---------- 3 · 100 piezas ---------- */
 {
   const comps = [];
