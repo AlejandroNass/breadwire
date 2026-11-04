@@ -200,19 +200,31 @@ function check(cond, name, extra) {
     if ((await pdf.isChecked()) !== !!quiere.pdf) await pdf.click();
     const p = page.waitForEvent('download', { timeout: 30000 }).catch(() => null);
     await page.click('[data-x="go"]');
-    const d = await p;
-    return d ? d.suggestedFilename() : null;
+    return await p;
   };
   await page.click('#tabSch');
   await page.waitForTimeout(400);
-  const fSvg = await exportarDigital({ esquema: true });
-  const fPng = await exportarDigital({ montaje: true });
-  const fCsv = await exportarDigital({ tabla: true });
-  const fPdf = await exportarDigital({ pdf: true });
+  const dSvg = await exportarDigital({ esquema: true });
+  const dPng = await exportarDigital({ montaje: true });
+  const dCsv = await exportarDigital({ tabla: true });
+  const dPdf = await exportarDigital({ pdf: true });
+  const fSvg = dSvg ? dSvg.suggestedFilename() : null;
+  const fPng = dPng ? dPng.suggestedFilename() : null;
+  const fCsv = dCsv ? dCsv.suggestedFilename() : null;
+  const fPdf = dPdf ? dPdf.suggestedFilename() : null;
   check(fSvg === 'breadwire-digital-esquema.svg', 'el esquemático se descarga en SVG', fSvg);
   check(fPng === 'breadwire-digital-montaje.png', 'y la placa en PNG', fPng);
   check(fCsv === 'breadwire-digital-tabla.csv', 'la tabla de verdad se descarga en CSV', fCsv);
   check(fPdf === 'breadwire-digital-hoja.pdf', 'y todo junto en una hoja', fPdf);
+  /* La hoja tiene que llevar las tres cosas, no una: se cuenta lo que el
+     propio PDF dice de sí mismo. */
+  if (dPdf) {
+    const rutaPdf = await dPdf.path();
+    let bytesPdf = '';
+    try { bytesPdf = require('node:fs').readFileSync(rutaPdf, 'latin1'); } catch (_) { bytesPdf = ''; }
+    const hojas = Number((/\/Count (\d+)/.exec(bytesPdf) || [])[1]);
+    check('y la hoja lleva al menos tres páginas', hojas >= 3, hojas);
+  }
 
   /* ---------- 3 · copiar y pegar en el plano ---------- */
   await page.click('#tabSch');
