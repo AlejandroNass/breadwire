@@ -880,6 +880,7 @@ Generado el 2026-11-01.
 | `tests/timing.test.js` | código | pendiente |  |  |
 | `tests/trafo.test.js` | código | pendiente |  |  |
 | `tests/transient.test.js` | código | pendiente |  |  |
+| `tests/translator-bandas.test.js` | código | hecho | `translator-bandas` | V7.18 · las bandas de la resistencia por `window.WIREBOARD_RES` |
 | `tests/translator-coverage.test.js` | código | pendiente |  |  |
 | `tests/translator-golden.test.js` | código | pendiente |  |  |
 | `tests/translator-quality.test.js` | código | pendiente |  |  |
@@ -1270,6 +1271,7 @@ Generado el 2026-11-01.
 | `tests/timing.test.js` | pendiente |  |  |
 | `tests/trafo.test.js` | pendiente |  |  |
 | `tests/transient.test.js` | pendiente |  |  |
+| `tests/translator-bandas.test.js` | hecho | 11 | V7.18 · color → ohmios, ohmios → color y texto → ohmios; el oro y la plata no son cifras, 145 se ajusta a 150 y fuera de rango es null |
 | `tests/translator-coverage.test.js` | pendiente |  |  |
 | `tests/translator-golden.test.js` | pendiente |  |  |
 | `tests/translator-quality.test.js` | pendiente |  |  |

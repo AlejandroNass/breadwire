@@ -114,6 +114,10 @@ const SUITES = [
   /* F1.17 · la hoja común de los cuatro entornos: nombres estables, orden de
      las páginas y CSV con BOM y CRLF. Puro, sin DOM, para poder probarlo. */
   { file: 'export-hoja.test.js', vm: true },
+  /* V7.18 · las bandas de la resistencia: color → ohmios, ohmios → color y el
+     valor escrito a mano, por la API que el traductor ya publica
+     (window.WIREBOARD_RES). */
+  { file: 'translator-bandas.test.js' },
   /* V7.02: `js/editor/persistence.js` entero —la importación valida, restaura
      el tablero y pregunta antes de pisar— y los atajos del editor. Es el
      módulo que decide qué entra cuando alguien abre un archivo. */

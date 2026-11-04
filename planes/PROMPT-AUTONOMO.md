@@ -154,14 +154,16 @@ PROHIBICIONES (cada una ya costó un fallo en este repositorio)
   · Cambiar el diseño fuera de css/tokens.css, o decir «constructor» para el
     entorno digital.
   · Añadir funciones que el plan no pida (B-5: se apuntan, no se hacen).
-  · Exportar los ayudantes privados del traductor sólo para poder probarlos.
   · Reestructurar PLAN.md o borrar filas ajenas del registro.
 
 DECLARADO FUERA (no se vuelve a abrir)
   · La rama PDF de js/digital/export-files.js: hace import() dinámico y un
     módulo de vm no lo resuelve. Se cubre con js/export/hoja.js, que es puro.
-  · Los ayudantes de bandas del traductor: se prueban por el panel, no
-    exportándolos.
+  · Los ayudantes de bandas del traductor: NO están fuera. El traductor los
+    publica en `window.WIREBOARD_RES` y ya tienen suite
+    (`translator-bandas.test.js`, V7.18). Una sesión anterior dijo que eran
+    privados y que había que probarlos por el panel: era falso, y la prueba
+    que se borró por eso se volvió a escribir.
   · Subir digital/app.js línea a línea: es pegamento de interfaz; se justifica.
   · Optimizar el 3D: medido a 124 fps con 40 integrados (presupuesto 60) y
     9,6 fps en reposo. No se toca sin una medida que lo justifique.
