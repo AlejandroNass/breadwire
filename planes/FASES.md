@@ -58,15 +58,14 @@ ficheros.
 —las suites de Node y las sondas de Chrome— y se funden, que es lo que pide
 §3.1. Antes sólo se medía Node, y como la interfaz vive en el navegador,
 figuraba entera como código que nadie ejecuta: el porcentaje medía el
-instrumento. **Primera medida con las dos fuentes** (45 de las 121 sondas, la
-tanda completa tarda más de 1 h): **47 892/66 225 líneas (72,3 %) · 18 279 sin
-explicar**, y 5 ficheros sin datos. El universo casi se duplica respecto de
+instrumento. **La medida, cerrada** (119 sondas con datos y la suite completa):
+**50 721/67 151 líneas (75,5 %) · 16 376 sin explicar**, y quedan 3 ficheros sin datos. El universo casi se duplica respecto de
 las 39 138 que se venían midiendo, porque entra el código que sólo corre en el
 navegador: `js/digital/app.js` (3 128 huérfanas), `view3d.js` (1 449),
 `translator.js` (1 068), `schematic-editor.js` (790), `circuitos/app.js` (769).
 
-**Lo siguiente, en este orden:** correr las 76 sondas que faltan
-y volver a fusionar; después, atacar los cinco grandes por orden de tamaño.
+**Lo siguiente:** atacar los cinco grandes por orden de tamaño.
+La medida ya no es el cuello de botella; el trabajo es código.
 
 **Criterio de la línea** (decidido, no es un accidente): de una línea manda el
 rango más pequeño que la contiene y se toma su cuenta, así que una línea que
