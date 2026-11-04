@@ -49,7 +49,7 @@ function check(name, cond, extra = '') {
   check('el diálogo de exportar abre', opciones.length > 0, JSON.stringify(opciones));
   check('y ofrece la opción de Wokwi', opciones.includes('wokwi'), JSON.stringify(opciones));
   /* F1.17 · el Traductor entrega además la tabla y el montaje (D-19). */
-  check('y las de tabla y montaje', opciones.includes('tabla') && opciones.includes('montaje'), JSON.stringify(opciones));
+  check('y las de tabla, montaje y esquema', ['tabla','montaje','esquema'].every(k => opciones.includes(k)), JSON.stringify(opciones));
 
   /* ---------- 2 · elegir Wokwi descarga un diagram.json ---------- */
   const espera = page.waitForEvent('download', { timeout: 20000 }).catch(() => null);

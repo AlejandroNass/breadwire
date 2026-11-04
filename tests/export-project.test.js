@@ -415,7 +415,7 @@ async function probarVentanas(env, X, conEsquema, comp) {
     return ultima ? ultima._hijos.map(h => h.textContent) : [];
   };
 
-  await test('la ventana ofrece las seis salidas, y son las seis', async () => {
+  await test('la ventana ofrece las siete salidas, y son las siete', async () => {
     conEsquema([comp('resistor', { ref: 'R1' })]);
     /* Se abren los tres botones que la app crea de verdad: el de «PDF» es
        el que trae el resto de sentido (una exportación de sólo JSON no
@@ -430,7 +430,7 @@ async function probarVentanas(env, X, conEsquema, comp) {
     const caja = opciones(capa);
     assert.ok(caja, 'no hay caja de opciones');
     const kinds = caja.children.map(b => b.dataset.kind);
-    assert.equal(kinds.join(','), 'json,pdf,both,wokwi,tabla,montaje', 'las salidas son otras: ' + kinds.join(','));
+    assert.equal(kinds.join(','), 'json,pdf,both,wokwi,tabla,montaje,esquema', 'las salidas son otras: ' + kinds.join(','));
     /* Y cada una lleva su título y su pista. */
     const sinTexto = caja.children.filter(b => !b.children.some(h => h.textContent));
     assert.equal(sinTexto.length, 0, 'alguna opción sale sin título');

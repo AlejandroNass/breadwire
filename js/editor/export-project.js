@@ -46,7 +46,7 @@ import { svg } from './dom.js';
 import { buildNetlist } from './netlist.js';
 import { csvTabla } from '../export/tabla-traductor.js';
 import { nombres } from '../export/hoja.js';
-import { svgToPngBlob } from '../export/svg.js';
+import { svgToPngBlob, serializeSvg } from '../export/svg.js';
 import { A4_H, A4_W, buildPdf } from './pdf.js';
 import { save, serializeSchematic } from './persistence.js';
 import { canvasMarkup } from './rendering.js';
@@ -768,6 +768,18 @@ export async function buildExportArtifacts(kind, say) {
      página. Se rasteriza con el módulo común y se entrega como un archivo
      más, no con una descarga suelta, para que la ventana de entrega valga
      igual que para los demás. */
+  /* F1.17 · el esquema en SVG. Ojo con el id: `#svg` es el lienzo del
+     esquema en `index.html` y la PLACA en `protoboard.html`, así que no vale
+     buscarlo a secas. Se distingue por su `aria-label`, que ya está escrito en
+     el marcado y no se inventa aquí. */
+  if (kind === 'esquema') {
+    const lienzo = typeof document !== 'undefined'
+      ? document.querySelector('#svg[aria-label="Lienzo del esquema"]')
+      : null;
+    if (!lienzo) throw new Error('aquí no hay esquema que exportar');
+    out.svgName = nombres('traductor').esquema;
+    out.svg = new Blob([serializeSvg(lienzo).text], { type: 'image/svg+xml;charset=utf-8' });
+  }
   if (kind === 'montaje') {
     const tablero = typeof document !== 'undefined' ? document.getElementById('svg') : null;
     if (!tablero) throw new Error('no hay placa que exportar');
@@ -912,7 +924,8 @@ function chooseFormat() {
       ['both', t('Los dos'), t('El proyecto y el PDF, en la misma carpeta.')],
       ['wokwi', t('Wokwi (diagram.json)'), t('Para abrirlo en wokwi.com y seguir simulando allí.')],
       ['tabla', t('Tabla (.csv)'), t('Conexiones y lista de materiales, para llevarlas al taller.')],
-      ['montaje', t('Montaje (.png)'), t('La placa en 2D, en imagen, para pegarla en el cuaderno.')]
+      ['montaje', t('Montaje (.png)'), t('La placa en 2D, en imagen, para pegarla en el cuaderno.')],
+      ['esquema', t('Esquema (.svg)'), t('El circuito dibujado, con sus estilos dentro.')]
     ];
     const box = back.querySelector('.bwdlg-opts');
     opts.forEach(([kind, label, hint]) => {
@@ -1102,6 +1115,7 @@ export async function exportProject() {
     if (art.wokwi) files.push([art.wokwiName, art.wokwi]);
     if (art.csv) files.push([art.csvName, art.csv]);
     if (art.png) files.push([art.pngName, art.png]);
+    if (art.svg) files.push([art.svgName, art.svg]);
     if (!files.length) throw new Error('nada que guardar');
 
     /* Lo que Wokwi no sabe dibujar no se inventa: se dice cuántas piezas
