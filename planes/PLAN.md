@@ -213,7 +213,7 @@ En este orden; gana la primera que aplique:
 | D-14 · comprobar los `@ts-check` | **Sí**, con `typescript` fuera del repo y en el CI | F7.3 |
 | D-16 · ofuscar `translator.js` | **No** | — |
 | D-17 · 7477, ESP32 y Pico sin verificar | Se verifican con la hoja oficial | F3.1, F3.9 |
-| D-18 · tensión por red en el digital | **No** en la 1.0; especificado para después | F9.8 |
+| D-18 · tensión por red en el digital | **No** en la 1.0; especificado en `planes/DESPUES-DE-LA-1.0.md` | — |
 | D-19 · qué se exporta | **Esquema, montaje y tabla desde los CUATRO entornos**, con un solo botón y los mismos criterios (SVG autónomo, PNG ×2, CSV con BOM, PDF de tres páginas). En Simulador y Análisis el «montaje» es la vista del circuito: no hay placa | F1.17 |
 | D-21 · qué significa cerrar V7 | **Los motores, línea a línea**; **la interfaz, justificada por fichero** con motivo escrito en `tools/lines-allow.json`. No se escriben pruebas de pegamento de interfaz para subir un porcentaje. La cifra oficial es la de `cover-lines --full` | F7.2 |
 
@@ -1474,8 +1474,8 @@ Con `tools/coverage.cjs`:
 - Las cuatro islas de `js/digital/`, con sus suites (D-9), tras comprobar con
   `audit-integrity` que nada vivo las importa.
 - `upload.js`, fuera del paquete (D-10).
-- `classpack.js` (que ya tiene pantalla en F6.6), `pcb/board.js` (F9.1) y
-  `auth/community.js` (F9.3) se quedan en el repo, pero fuera del paquete
+- `classpack.js` (que ya tiene pantalla en F6.6), `pcb/board.js` y
+  `auth/community.js` se quedan en el repo, pero fuera del paquete
   publicado mientras ninguna página los cargue.
 - Los 35 `export` sin uso real de `audit-integrity`: se usan o se quitan.
 - Las 19 claves de idioma duplicadas heredadas: se quitan.
@@ -1619,23 +1619,13 @@ La auditoría falla si un `export` no tiene JSDoc.
 ---
 
 <a id="f9"></a>
-## Fase 9 · Después de la 1.0: lo grande, ya especificado
+## Fase 9 · Después de la 1.0
 
-No entra en la 1.0, pero queda **especificado** para que no se pierda. Se
-empieza sólo con la 1.0 publicada, en este orden, y con las mismas reglas
-(§0–§3).
-
-| # | Qué | Especificación mínima | Hecho cuando |
-| --- | --- | --- | --- |
-| **F9.1** | **PCB de una cara** (R5) | Sobre `js/pcb/board.js` (huellas THT, rejilla, ratsnest, cruces = puentes, vista SVG; `pcb-board.test.js` 12): enrutador (el A* de `translator.js` sobre 1,27 mm), DRC (anchura y separación de pista, anillo), contorno, **Gerber RS-274X** y **Excellon**, validados con un visor Gerber libre | Una PCB del ejemplo LED que abre bien en un visor y pasa el DRC |
-| **F9.2** | **Foto del montaje real** (N-02) | Comparar la foto de una protoboard con la traducción («el cable rojo de la fila 12 debería ir a la 14»). Primero un prototipo que sólo detecte la rejilla y los LED | Prototipo con 20 fotos de prueba |
-| **F9.3** | **Galería pública con moderación y clases** (T1 y T4; necesitan D-1) | Galería sobre `is_public` con denuncias; clases profesor/alumno con `0002` y `js/auth/community.js` | Con la migración aplicada |
-| **F9.4** | **Editor de piezas y biblioteca de la comunidad** (N-16) | Crear una pieza nueva (símbolo, patas con tipo, huella paramétrica de F2.2, modelo SPICE) y compartirla con moderación | — |
-| **F9.5** | **Importar**: SPICE (`.cir` → circuito colocado automáticamente), netlist de KiCad y LTspice (`.asc`) | Cada formato con 10 ficheros de prueba | — |
-| **F9.6** | **Tolerancias y Monte Carlo** en el Simulador | Barrido estadístico con la tolerancia de cada pieza, validado con `.mc` de ngspice | — |
-| **F9.7** | **Colaboración en tiempo real** (N-14) | Supabase Realtime; sólo si los usuarios lo piden | — |
-| **F9.8** | **Tensión por red en el digital** (D-18) | Para avisar de 5 V en una pata de 3,3 V: un modelo de tensión, no sólo 1 y 0 | — |
-| **F9.9** | **El asistente sin conexión** (B-10) | WebLLM en `vendor/web-llm/`, con versión fijada; modelo de 3–4 B q4 con la gramática JSON del esquema; descarga bajo demanda avisando del tamaño; sólo con `navigator.gpu` | — |
+**Fuera de este plan.** Lo que venía aquí —PCB, foto del montaje real, galería
+con moderación, editor de piezas, importar SPICE y KiCad, Monte Carlo,
+colaboración, tensión por red y el asistente sin conexión— está especificado en
+`planes/DESPUES-DE-LA-1.0.md`. No se trabaja en ello antes de publicar la 1.0
+y no cuenta como tarea abierta de este plan.
 
 ---
 
@@ -1979,14 +1969,14 @@ de este ejemplo son ilustrativos):
     | 5.1–5.2 | F1.13 |
     | 6.2 | F6.7 |
     | 7.1 | F2.5f |
-    | 7.2 | F9.1 |
-    | 7.3 | F9.2 |
-    | 7.4 | F9.7 |
-    | 7.5 | F9.4 |
+    | 7.2 | después de la 1.0 (PCB) |
+    | 7.3 | después de la 1.0 (foto del montaje) |
+    | 7.4 | después de la 1.0 (colaboración) |
+    | 7.5 | después de la 1.0 (editor de piezas) |
     | 8.2 | F1.11 |
     | D-9 y D-10 | F7.4 |
     | D-17 | F3.1 y F3.9 |
-    | D-18 | F9.8 |
+    | D-18 | después de la 1.0 (tensión por red) |
 
   - **Fuera del alcance de WB**: las decisiones externas y las que necesitan
     personas, en §0.8.

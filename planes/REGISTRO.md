@@ -397,6 +397,7 @@ Generado el 2026-11-01.
 | `manifest.webmanifest` | dato | pendiente |  |  |
 | `planes/ANALISIS-TEMARIO.md` | documento | pendiente |  |  |
 | `planes/COORDINACION.md` | documento | pendiente |  |  |
+| `planes/DESPUES-DE-LA-1.0.md` | documento | hecho | — | Lo grande especificado y sacado del plan: PCB, foto del montaje, galería, editor de piezas, importar, Monte Carlo, colaboración, tensión por red y asistente sin conexión |
 | `planes/ESTADO.md` | documento | pendiente |  |  |
 | `planes/FASES.md` | documento | hecho | — | Orden de cierre en 6 fases: veracidad con libros, V7, V9, limpieza, rendimiento medido y parte final |
 | `planes/MATRIZ-F-V.md` | documento | pendiente |  |  |

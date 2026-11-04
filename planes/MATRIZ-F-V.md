@@ -110,15 +110,6 @@ inventado. `node tools/cover-plan.cjs` comprueba las dos cosas.
 | `F8.5` | La 1.0.0: la versión en `js/digital/app.js`, en la portada (con sus cl | V9 | Documento al día y comprobado |
 | `F8.6` | La puerta final: §0.4 entera dos veces seguidas sin un rojo, publicar, | V9 | Documento al día y comprobado |
 | `F8.7` | La carpeta de la verificación | V9 | Documento al día y comprobado |
-| `F9.1` | PCB de una cara (R5) | — | **Fuera de la 1.0**: se verifica cuando se construya |
-| `F9.2` | Foto del montaje real (N-02) | — | **Fuera de la 1.0**: se verifica cuando se construya |
-| `F9.3` | Galería pública con moderación y clases (T1 y T4; necesitan D-1) | — | **Fuera de la 1.0**: se verifica cuando se construya |
-| `F9.4` | Editor de piezas y biblioteca de la comunidad (N-16) | — | **Fuera de la 1.0**: se verifica cuando se construya |
-| `F9.5` | Importar: SPICE (`.cir` → circuito colocado automáticamente), netlist  | — | **Fuera de la 1.0**: se verifica cuando se construya |
-| `F9.6` | Tolerancias y Monte Carlo en el Simulador | — | **Fuera de la 1.0**: se verifica cuando se construya |
-| `F9.7` | Colaboración en tiempo real (N-14) | — | **Fuera de la 1.0**: se verifica cuando se construya |
-| `F9.8` | Tensión por red en el digital (D-18) | — | **Fuera de la 1.0**: se verifica cuando se construya |
-| `F9.9` | El asistente sin conexión (B-10) | — | **Fuera de la 1.0**: se verifica cuando se construya |
 
 ---
 
