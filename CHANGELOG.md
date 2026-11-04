@@ -5,6 +5,19 @@ detallado —qué hace cada entorno, qué está probado, qué falta y qué está
 roto— está en **`planes/ESTADO.md`**; cómo funciona por dentro, en
 `docs/PROYECTO.md`; las reglas para tocar el código, en `AGENTS.md`.
 
+## 4 de noviembre de 2026 · V9: el manual de usuario
+
+- **`docs/manual/`**: nueve capítulos en español y los mismos en inglés. Uno
+  por entorno —Traductor, Digitales, Simulador, Análisis—, más la cuenta, la
+  tuerca, los atajos y los formatos, con un índice que enlaza cada uno.
+- **Cada capítulo dice lo que la aplicación no hace**, que es la mitad de un
+  manual: el traductor no coloca fuera de la placa, el digital no simula
+  retardos, el análisis no resuelve transitorios con condiciones iniciales.
+- **Los atajos salen de `docs/ATAJOS.md`**, la lista que vigila `t-keys`, no de
+  memoria; y los formatos, de lo que entrega el diálogo de exportación.
+- La versión **sigue en `1.0.0-beta.5`**: falta V7 (15 593 líneas sin
+  explicar) y la ayuda dentro de la app generada desde el manual.
+
 ## 4 de noviembre de 2026 · F1.17: un solo «Exportar» en los cuatro entornos
 
 - **La misma ventana en Traductor, Digitales, Simulador y Análisis**: tres

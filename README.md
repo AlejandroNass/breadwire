@@ -113,6 +113,7 @@ planes/             el estado medido (ESTADO.md) y el plan (PLAN.md)
 | [`AGENTS.md`](AGENTS.md) | Reglas para tocar el código, cómo se prueba y las trampas que ya han pasado. **Léelo antes de cambiar nada.** |
 | [`planes/ESTADO.md`](planes/ESTADO.md) | Lo que hay hoy, medido, con la prueba de cada cosa |
 | [`planes/PLAN.md`](planes/PLAN.md) | Lo que falta, en orden y por fases |
+| [`docs/manual/`](docs/manual/README.md) | **El manual de usuario**: un capítulo por entorno, la cuenta, la tuerca, los atajos y los formatos |
 | [`docs/PROYECTO.md`](docs/PROYECTO.md) | Cómo funciona cada entorno por dentro |
 | [`docs/DIAGRAMA-FLUJO.md`](docs/DIAGRAMA-FLUJO.md) | El flujo interno, módulo a módulo |
 | [`docs/DISENO.md`](docs/DISENO.md) | El sistema visual: temas, tipografía, componentes |
