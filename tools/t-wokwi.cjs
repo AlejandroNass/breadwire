@@ -79,7 +79,29 @@ function check(name, cond, extra = '') {
       json ? JSON.stringify({ v: json.version, editor: json.editor, parts: json.parts.length }) : 'no es JSON');
   }
 
-  /* ---------- 2 bis · la tabla se descarga con su nombre estable ---------- */
+  /* ---------- 2 bis · el proyecto reimportable sigue en el menú ----------
+     No es una de las tres cosas de D-19: se exporta aparte, y se comprueba
+     que el archivo vuelve a entrar por «Importar esquema». */
+  await page.click('#btnFile');
+  await page.waitForTimeout(300);
+  const esperaProy = page.waitForEvent('download', { timeout: 20000 }).catch(() => null);
+  await page.click('#miProject');
+  await page.waitForSelector('button[data-mode="download"]', { timeout: 15000 }).catch(() => null);
+  await page.click('button[data-mode="download"]');
+  const dlProy = await esperaProy;
+  check('el proyecto .json se sigue pudiendo exportar', !!dlProy, dlProy ? dlProy.suggestedFilename() : 'sin descarga');
+  if (dlProy) {
+    const rutaJ = await dlProy.path();
+    let proy = null;
+    try { proy = JSON.parse(require('node:fs').readFileSync(rutaJ, 'utf8')); } catch (_) { proy = null; }
+    /* `board` puede ser `null` si el usuario nunca cambió la placa: lo que se
+       comprueba es que el campo va en el archivo, no que tenga contenido. */
+    check('y por dentro trae el esquema y la placa',
+      !!proy && Array.isArray(proy.comps) && Array.isArray(proy.wires) && 'board' in proy,
+      proy ? Object.keys(proy).join(',') : 'no es JSON');
+  }
+
+  /* ---------- 2 ter · la tabla se descarga con su nombre estable ---------- */
   const exportarSolo = async (quiere) => {
     await page.click('#btnFile');
     await page.waitForTimeout(300);

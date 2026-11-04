@@ -1452,7 +1452,7 @@ no declara un «esperado» (V6.03).
 | `sumador-completo.breadwire.json` | Sumador completo de 1 bit | tabla | 0 | 0 | abre |
 | `decodificador-2-4.breadwire.json` | Decodificador de 2 a 4 | tabla | 0 | 0 | abre |
 | `mux-2-1.breadwire.json` | Multiplexor de 2 a 1 | tabla | 0 | 0 | abre |
-| `index.html?ejemplo=led&ir=3d` | LED con resistencia | tabla | 1 | 0 | abre |
+| `index.html?ejemplo=led&ir=3d` | LED con resistencia | tabla | 1 | 1 | **falla**: Transition was aborted because of invalid state. ViewTransition opt-in disabled |
 | `index.html?ejemplo=divisor&ir=2d` | Divisor de tensión | tabla | 3 | 0 | abre |
 | `simulador.html?ejemplo=led` | Corriente en un LED | tabla | 5 | 0 | abre |
 | `simulador.html?ejemplo=divider` | Divisor de tensión con el polímetro | tabla | 5 | 0 | abre |
@@ -1715,7 +1715,7 @@ no leyendo el HTML: la mitad los crea el JavaScript.
 | home.html | `id:lndSecGo` | Empezar | no | **pendiente** |
 | home.html | `id:btnPlay` | Empezar | sí | t-buttons |
 | home.html | `id:lndTry` | Probar con un ejemplo | sí | t-home |
-| home.html | `id:lndMascot` | 01 11 ×× −− ~~ !! zzZ ♪♫♪ V = I·R 9.00 1 | sí | t-buttons |
+| home.html | `id:lndMascot` | 01 11 ×× −− ~~ !! zzZ ♪♫♪ f = 1/2πRC 9.0 | sí | t-buttons |
 | home.html | `id:lndTab-traductor` | Traductor | sí | t-buttons |
 | home.html | `id:lndTab-digital` | Digital | sí | t-buttons |
 | home.html | `id:lndTab-simulador` | Simulador | sí | t-buttons |
@@ -1940,11 +1940,13 @@ no leyendo el HTML: la mitad los crea el JavaScript.
 | index.html | `id:btnRotate` | Rotar R | sí | t-buttons |
 | index.html | `id:btnDelete` | Borrar Supr | sí | t-buttons |
 | index.html | `id:btnLock` | Fijar | sí | t-buttons |
-| index.html | `id:btnFile` | Archivo ▾ | sí | t-buttons |
+| index.html | `id:btnFile` | Archivo ▾ | sí | sonda |
 | index.html | `id:miExample` | Circuito básico con LED | no | t-double |
 | index.html | `id:miPhaseMeter` | Medidor de desfase | no | t-easiest |
-| index.html | `id:miDivider` | Divisor de tensión | no | t-wokwi |
+| index.html | `id:miDivider` | Divisor de tensión | no | sonda |
 | index.html | `id:miExport` | Exportar esquema | no | t-keys |
+| index.html | `id:miProject` | Proyecto (.json) | no | sonda |
+| index.html | `id:miWokwi` | Wokwi (diagram.json) | no | t-wokwi |
 | index.html | `id:miImport` | Importar esquema | no | **pendiente** |
 | index.html | `id:btnClear` | Limpiar todo | sí | t-buttons |
 | index.html | `id:fileInput` |  | no | t-keys |
@@ -2262,10 +2264,7 @@ no leyendo el HTML: la mitad los crea el JavaScript.
 | simulador.html | `id:btnFlow` | Corriente | sí | t-brillo |
 | simulador.html | `id:btnSim` | Simular | sí | t-555 |
 | simulador.html | `id:btnScope` | Osciloscopio | sí | t-555 |
-| simulador.html | `id:btnExportSvg` | Esquema SVG | sí | t-sim |
-| simulador.html | `id:btnExportPng` | Montaje PNG | sí | t-sim |
-| simulador.html | `id:btnExportCsv` | Tabla CSV | sí | t-sim |
-| simulador.html | `id:btnExportPdf` | PDF de la hoja | sí | t-sim |
+| simulador.html | `id:btnExport` | Exportar | sí | t-sim |
 | simulador.html | `id:exampleSel` | LED con resistenciaDivisor de tensiónDos | sí | t-sim |
 | simulador.html | `id:btnEmbed` | Insertar | sí | t-buttons |
 | simulador.html | `data:data-type=vsource` | + − Pila / fuenteTensión continua | sí | t-buttons |
@@ -2338,7 +2337,7 @@ no leyendo el HTML: la mitad los crea el JavaScript.
 | digital.html | `txt:button:Proyecto` | Proyecto | sí | t-buttons-digital |
 | digital.html | `txt:button:Simular` | Simular | sí | t-buttons-digital |
 | digital.html | `txt:button:Ayuda` | Ayuda | sí | t-buttons-digital |
-| digital.html | `id:tabTable` | Tabla de verdad | sí | t-audit-features |
+| digital.html | `id:tabTable` | Tabla de verdad | sí | t-both-ways |
 | digital.html | `id:tabSch` | Esquemático | sí | cover-templates |
 | digital.html | `id:tab2d` | 2D | sí | t-3d |
 | digital.html | `id:tab3d` | 3D | sí | t-3d |
@@ -2349,6 +2348,7 @@ no leyendo el HTML: la mitad los crea el JavaScript.
 | digital.html | `id:btnUndo` | Deshacer | sí | t-audit-features |
 | digital.html | `id:btnRedo` | Rehacer | sí | t-audit-features |
 | digital.html | `id:btnLock` | Fijar | sí | t-buttons-digital |
+| digital.html | `id:btnExport` | Exportar | sí | t-audit-features |
 | digital.html | `id:varSel` | 2 · A B3 · A B C4 · A B C D5 · A B C D E | sí | t-both-ways |
 | digital.html | `id:outSel` | 1234567 | sí | t-both-ways |
 | digital.html | `id:modeTable` | Tabla | sí | t-buttons-digital |
@@ -2357,7 +2357,6 @@ no leyendo el HTML: la mitad los crea el JavaScript.
 | digital.html | `id:btnAll0` | Todo 0 | sí | t-both-ways |
 | digital.html | `id:btnAll1` | Todo 1 | sí | t-buttons-digital |
 | digital.html | `id:btnInvert` | Invertir | sí | t-buttons-digital |
-| digital.html | `id:btnCsv` | CSV | sí | t-audit-features |
 | digital.html | `id:btnGen` | Generar circuito | sí | t-both-ways |
 | digital.html | `id:btnDelSch` | Borrar pieza | no | t-buttons-digital |
 | digital.html | `id:btnDupSch` | Duplicar | no | t-buttons-digital |
@@ -2374,9 +2373,6 @@ no leyendo el HTML: la mitad los crea el JavaScript.
 | digital.html | `id:btnAddChipSch` | Añadir | no | t-buttons-digital |
 | digital.html | `id:btnSubSave` | Subcircuito | no | t-ask |
 | digital.html | `id:btnNewSheet` | Hoja en blanco | no | t-both-ways |
-| digital.html | `id:btnSchSvg` | SVG | no | t-audit-features |
-| digital.html | `id:btnSchPng` | PNG | no | t-audit-features |
-| digital.html | `id:btnSchPdf` | PDF | no | t-audit-features |
 | digital.html | `id:implSel` | Suma de productos Producto de sumas Sólo | no | **pendiente** |
 | digital.html | `id:btnGen2` | Generar desde la tabla | no | t-buttons-digital |
 | digital.html | `id:btnTableFromSch` | Tabla desde el circuito | no | t-buttons-digital |
@@ -2404,9 +2400,6 @@ no leyendo el HTML: la mitad los crea el JavaScript.
 | digital.html | `id:btnDup2d` | Duplicar | no | t-audit-features |
 | digital.html | `id:btnTidy` | Ordenar | no | t-buttons-digital2 |
 | digital.html | `id:btnGuide2d` | Guía | no | t-buttons-digital2 |
-| digital.html | `id:btnBoardSvg` | SVG | no | t-buttons-digital2 |
-| digital.html | `id:btnBoardPng` | PNG | no | t-buttons-digital2 |
-| digital.html | `id:btnBoardPdf` | PDF | no | t-buttons-digital2 |
 | digital.html | `data:data-chipFilter=chipSel3` | Buscar integrado para la placa 3D | no | **pendiente** |
 | digital.html | `id:chipSel3` | 74LS00 · Cuádruple NAND de 2 entradas74L | no | t-both-ways |
 | digital.html | `id:btnAddChip3` | Añadir | no | t-both-ways |
@@ -2428,7 +2421,7 @@ no leyendo el HTML: la mitad los crea el JavaScript.
 | digital.html | `id:btnGuide3d` | Guía | no | **pendiente** |
 | digital.html | `id:btnBoard3Png` | PNG | no | t-3d-parity |
 | digital.html | `id:btnFit3` | Encuadrar | no | t-audit-features |
-| digital.html | `id:view3Sel` | Diagonal Arriba Frente Lado | no | t-mount-2d |
+| digital.html | `id:view3Sel` | Diagonal Arriba Frente Lado | no | t-model-shots |
 | digital.html | `id:viewMode3Sel` | Normal Voltaje Corriente | no | t-mount-3d |
 | digital.html | `id:cable3Sel` | Arco Grapa | no | t-arduino |
 | digital.html | `id:btnProj3` | Ortogonal | no | t-mount-3d |
@@ -2587,10 +2580,8 @@ no leyendo el HTML: la mitad los crea el JavaScript.
 | circuitos.html | `id:lapDen` | 1e-3, 1 | no | **pendiente** |
 | circuitos.html | `id:lapGo` | Polos, ceros y estabilidad | no | t-circuitos |
 | circuitos.html | `id:explGo` | Ver los cinco pasos | no | t-circuitos |
-| circuitos.html | `id:expCsv` | CSV de resultados | no | t-circuitos |
+| circuitos.html | `id:btnExport` | Exportar | no | t-circuitos |
 | circuitos.html | `id:expAc` | Netlist .ac | no | t-circuitos |
-| circuitos.html | `id:expPdf` | PDF de la hoja | no | t-circuitos |
-| circuitos.html | `id:expSvg` | Esquema SVG | no | t-circuitos |
 | circuitos.html | `id:btnThevClose` | ✕ | no | **pendiente** |
 | circuitos.html | `data:data-node=1` | N1 120 V ∠ 0° | sí | t-circuitos |
 | circuitos.html | `data:data-node=2` | N2 58.53 V ∠ 60.81° | sí | diag-nodo2 |
@@ -2744,7 +2735,7 @@ no leyendo el HTML: la mitad los crea el JavaScript.
 | condiciones.html | `txt:a:Privacidad` | Privacidad | sí | **pendiente** |
 | condiciones.html | `txt:a:Volver a breadwire` | Volver a breadwire | sí | **pendiente** |
 | clase.html | `txt:a:breadwire` | breadwire | sí | t-clase |
-| clase.html | `id:themeGear` | Configuración | sí | t-temas |
+| clase.html | `id:themeGear` | Configuración | sí | cover-strings |
 | clase.html | `txt:button:✕` | ✕ | no | **pendiente** |
 | clase.html | `txt:button:Tema▾` | Tema▾ | no | t-temas |
 | clase.html | `data:data-mode=theme` | Temas | no | t-temas |
@@ -2871,7 +2862,7 @@ Cada fila es una cadena que se ve; las columnas dicen qué le falta.
 | home.html | Diseña, simula y monta circuitos en el navegador. | sí | sí | sí | sí |
 | home.html | Cuatro entornos en una sola web para el esquema, la lógica digital, la simulación y el análisis en alterna. | sí | sí | sí | sí |
 | home.html | Probar con un ejemplo | sí | sí | sí | sí |
-| home.html | Z = R + jX | sí | sí | **no** | sí |
+| home.html | V = I·R | **no** | **no** | — | sí |
 | home.html | AI | **no** | **no** | — | sí |
 | home.html | Traductor | sí | sí | sí | sí |
 | home.html | Digital | sí | sí | **no** | sí |
@@ -3468,6 +3459,8 @@ Cada fila es una cadena que se ve; las columnas dicen qué le falta.
 | index.html | Medidor de desfase | sí | sí | sí | sí |
 | index.html | Divisor de tensión | sí | sí | sí | sí |
 | index.html | Exportar esquema | sí | sí | sí | sí |
+| index.html | Proyecto (.json) | sí | sí | sí | sí |
+| index.html | Wokwi (diagram.json) | sí | sí | **no** | sí |
 | index.html | Importar esquema | sí | sí | sí | sí |
 | index.html | Limpiar todo | sí | sí | sí | sí |
 | index.html | Empieza por aquí | sí | sí | sí | sí |
@@ -4057,10 +4050,7 @@ Cada fila es una cadena que se ve; las columnas dicen qué le falta.
 | simulador.html | Medidas | sí | sí | sí | sí |
 | simulador.html | Simular | sí | sí | sí | sí |
 | simulador.html | Osciloscopio | sí | sí | sí | sí |
-| simulador.html | Esquema SVG | sí | sí | sí | sí |
-| simulador.html | Montaje PNG | sí | sí | sí | sí |
-| simulador.html | Tabla CSV | sí | sí | sí | sí |
-| simulador.html | PDF de la hoja | sí | sí | sí | sí |
+| simulador.html | Exportar | sí | sí | sí | sí |
 | simulador.html | Ejemplo | sí | sí | sí | sí |
 | simulador.html | LED con resistencia | sí | sí | sí | sí |
 | simulador.html | Divisor de tensión | sí | sí | sí | sí |
@@ -4161,10 +4151,7 @@ Cada fila es una cadena que se ve; las columnas dicen qué le falta.
 | simulador.html | Ver la corriente moviéndose por los cables | sí | sí | sí | sí |
 | simulador.html | Volver a resolver el circuito | sí | sí | sí | sí |
 | simulador.html | Ver las tensiones en el tiempo con dos canales | sí | sí | sí | sí |
-| simulador.html | El esquema como SVG, con sus estilos dentro | sí | sí | sí | sí |
-| simulador.html | El montaje en 2D como imagen, a doble resolución | sí | sí | sí | sí |
-| simulador.html | Las medidas de cada elemento, en una hoja de cálculo | sí | sí | sí | sí |
-| simulador.html | Esquema, montaje y medidas en una hoja | sí | sí | sí | sí |
+| simulador.html | Esquema, montaje y medidas, por separado o en una hoja | sí | sí | sí | sí |
 | simulador.html | Circuito de ejemplo | sí | sí | sí | sí |
 | simulador.html | Código para insertar este ejemplo en otra web | sí | sí | sí | sí |
 | simulador.html | Paleta de componentes | sí | sí | sí | sí |
@@ -4245,6 +4232,7 @@ Cada fila es una cadena que se ve; las columnas dicen qué le falta.
 | digital.html | Deshacer | sí | sí | sí | sí |
 | digital.html | Rehacer | sí | sí | sí | sí |
 | digital.html | Fijar | sí | sí | sí | sí |
+| digital.html | Exportar | sí | sí | sí | sí |
 | digital.html | Variables | sí | sí | **no** | sí |
 | digital.html | 2 · A B | **no** | **no** | — | sí |
 | digital.html | 3 · A B C | **no** | **no** | — | sí |
@@ -4267,7 +4255,6 @@ Cada fila es una cadena que se ve; las columnas dicen qué le falta.
 | digital.html | Todo 0 | sí | sí | sí | sí |
 | digital.html | Todo 1 | sí | sí | sí | sí |
 | digital.html | Invertir | sí | sí | sí | sí |
-| digital.html | CSV | sí | sí | **no** | sí |
 | digital.html | Generar circuito | sí | sí | sí | sí |
 | digital.html | Borrar pieza | sí | sí | sí | sí |
 | digital.html | Duplicar | sí | sí | sí | sí |
@@ -4401,9 +4388,6 @@ Cada fila es una cadena que se ve; las columnas dicen qué le falta.
 | digital.html | Añadir | sí | sí | sí | sí |
 | digital.html | Subcircuito | sí | sí | sí | sí |
 | digital.html | Hoja en blanco | sí | sí | sí | sí |
-| digital.html | SVG | sí | sí | **no** | sí |
-| digital.html | PNG | sí | sí | **no** | sí |
-| digital.html | PDF | **no** | **no** | — | sí |
 | digital.html | Implementación | sí | sí | sí | sí |
 | digital.html | Suma de productos | sí | sí | sí | sí |
 | digital.html | Producto de sumas | sí | sí | sí | sí |
@@ -4432,6 +4416,7 @@ Cada fila es una cadena que se ve; las columnas dicen qué le falta.
 | digital.html | Borrar | sí | sí | sí | sí |
 | digital.html | Ordenar | sí | sí | sí | sí |
 | digital.html | Guía | sí | sí | sí | sí |
+| digital.html | PNG | sí | sí | **no** | sí |
 | digital.html | Encuadrar | sí | sí | sí | sí |
 | digital.html | Vista | sí | sí | sí | sí |
 | digital.html | Diagonal | sí | sí | **no** | sí |
@@ -4495,6 +4480,7 @@ Cada fila es una cadena que se ve; las columnas dicen qué le falta.
 | digital.html | Gráfico | sí | sí | sí | sí |
 | digital.html | Autodesplazar | sí | sí | sí | sí |
 | digital.html | Limpiar | sí | sí | sí | sí |
+| digital.html | CSV | sí | sí | **no** | sí |
 | digital.html | Imprime números separados por comas (Serial.println(a + String(",") + b)) y aparecerán aquí como gráfica. | sí | sí | sí | sí |
 | digital.html | Sin fin de línea | sí | sí | sí | sí |
 | digital.html | Nueva línea | sí | sí | sí | sí |
@@ -4551,6 +4537,7 @@ Cada fila es una cadena que se ve; las columnas dicen qué le falta.
 | digital.html | Deshacer (Ctrl+Z) | sí | sí | sí | sí |
 | digital.html | Rehacer (Ctrl+Y) | sí | sí | sí | sí |
 | digital.html | Fijar el circuito: bloquea la edición hasta volver a pulsarlo | sí | sí | sí | sí |
+| digital.html | Esquema, placa y tabla de verdad: por separado o en una hoja | **no** | **no** | — | sí |
 | digital.html | Número de variables | sí | sí | sí | sí |
 | digital.html | Número de salidas | sí | sí | sí | sí |
 | digital.html | Entrada de la tabla | sí | sí | sí | sí |
@@ -4558,7 +4545,6 @@ Cada fila es una cadena que se ve; las columnas dicen qué le falta.
 | digital.html | Poner toda la salida a 0 | sí | sí | sí | sí |
 | digital.html | Poner toda la salida a 1 | sí | sí | sí | sí |
 | digital.html | Invertir la salida | sí | sí | sí | sí |
-| digital.html | Descargar la tabla de verdad en CSV | sí | sí | sí | sí |
 | digital.html | Construir el circuito a partir de la tabla | sí | sí | sí | sí |
 | digital.html | Duplicar la pieza seleccionada (Ctrl+D) | sí | sí | sí | sí |
 | digital.html | Girar 90° la pieza seleccionada (R; Mayús+R al revés) | sí | sí | sí | sí |
@@ -4575,9 +4561,6 @@ Cada fila es una cadena que se ve; las columnas dicen qué le falta.
 | digital.html | Dibujar el símbolo del integrado en el plano | sí | sí | sí | sí |
 | digital.html | Guardar esta hoja como subcircuito reutilizable | sí | sí | sí | sí |
 | digital.html | Empezar una hoja en blanco (se puede deshacer) | sí | sí | sí | sí |
-| digital.html | Descargar el esquemático en SVG | sí | sí | sí | sí |
-| digital.html | Descargar el esquemático en PNG | sí | sí | sí | sí |
-| digital.html | Descargar el esquemático en una hoja A4 (PDF) | sí | sí | sí | sí |
 | digital.html | Forma de implementar el circuito | sí | sí | sí | sí |
 | digital.html | Reconstruir la tabla evaluando el circuito dibujado | sí | sí | sí | sí |
 | digital.html | Buscar integrado para la placa | sí | sí | sí | sí |
@@ -4601,9 +4584,6 @@ Cada fila es una cadena que se ve; las columnas dicen qué le falta.
 | digital.html | Montar otra copia del integrado seleccionado | sí | sí | sí | sí |
 | digital.html | Repartir los integrados en la placa | sí | sí | sí | sí |
 | digital.html | Ver el montaje paso a paso | sí | sí | sí | sí |
-| digital.html | Descargar el montaje en SVG | sí | sí | sí | sí |
-| digital.html | Descargar el montaje en PNG | sí | sí | sí | sí |
-| digital.html | Descargar el montaje en una hoja A4 (PDF) | sí | sí | sí | sí |
 | digital.html | Buscar integrado para la placa 3D | sí | sí | sí | sí |
 | digital.html | Pieza que se añade al lado de la placa, en 3D | sí | sí | sí | sí |
 | digital.html | Descargar una foto del montaje 3D en PNG | sí | sí | sí | sí |
@@ -4850,11 +4830,8 @@ Cada fila es una cadena que se ve; las columnas dicen qué le falta.
 | circuitos.html | Los cinco pasos del circuito que hay en la hoja, con sus números: impedancias, ecuaciones de nudo, matriz, solución y balance. | sí | sí | sí | sí |
 | circuitos.html | Ver los cinco pasos | sí | sí | sí | sí |
 | circuitos.html | Exportar | sí | sí | sí | sí |
-| circuitos.html | La tabla de resultados en CSV, el circuito en netlist para ngspice, y una hoja en PDF con el esquema y los cinco pasos. | sí | sí | sí | sí |
-| circuitos.html | CSV de resultados | sí | sí | sí | sí |
+| circuitos.html | El esquema, la vista con sus nodos y la tabla de V, I, Z y fase, por separado o en una hoja. El circuito en netlist para ngspice va aparte. | **no** | **no** | — | sí |
 | circuitos.html | Netlist .ac | sí | sí | sí | sí |
-| circuitos.html | PDF de la hoja | sí | sí | sí | sí |
-| circuitos.html | Esquema SVG | sí | sí | sí | sí |
 | circuitos.html | Componente | sí | sí | sí | sí |
 | circuitos.html | Selecciona una pieza para ver su tensión, su corriente, su impedancia y su potencia. | sí | sí | sí | sí |
 | circuitos.html | Thévenin | sí | sí | sí | sí |
@@ -4944,7 +4921,7 @@ Cada fila es una cadena que se ve; las columnas dicen qué le falta.
 | circuitos.html | Calcular | sí | sí | sí | sí |
 | circuitos.html | Insertar símbolo | sí | sí | sí | sí |
 | circuitos.html | Historial | sí | sí | sí | sí |
-| circuitos.html | El esquema como SVG, con sus estilos dentro | sí | sí | sí | sí |
+| circuitos.html | Esquema, vista con sus nodos y tabla: por separado o en una hoja | **no** | **no** | — | sí |
 | circuitos.html | Thévenin de este nodo respecto a tierra | sí | sí | sí | sí |
 | circuitos.html | Código del iframe | sí | sí | sí | sí |
 | projects.html | Configuración | sí | sí | sí | sí |

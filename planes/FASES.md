@@ -87,45 +87,51 @@ día; versión 1.0.
 **Qué.** Borrar los planes ya cumplidos, los documentos de fases cerradas y lo
 que quedó verificado y ya no hace falta. **Antes no**: son el mapa.
 
-## Fase 1 bis · F1.17: exportar en los cuatro entornos (en curso)
+## Fase 1 bis · F1.17: exportar en los cuatro entornos (cerrada salvo la foto 3D)
 
 **Qué.** Que los cuatro entornos entreguen **esquema, montaje y tabla** con el
 mismo criterio (D-19): SVG autónomo, PNG ×2, CSV con BOM y CRLF, PDF de tres
 páginas, nombres estables y una sonda por entorno que pulse el botón y abra el
 archivo.
 
-**Hecho:** lo común (`js/export/hoja.js`, `js/export/svg.js`), la tabla del
-Traductor (`tabla-traductor.js`) y la de medidas (`tabla-medidas.js`).
-Digitales y Simulador con las tres; Traductor con esquema en PDF, montaje 2D y
-tabla; Análisis con esquema y tabla.
+**Hecho (4 nov 2026).** El diálogo es **uno** y el mismo en los cuatro:
+`js/export/dialogo.js` —tres casillas y «Todo en un PDF»— con
+`planDeExportacion` (puro, en `js/export/hoja.js`) decidiendo qué archivos
+salen y en qué orden. Cada entorno sólo aporta de dónde sale cada cosa. Antes
+había cuatro maneras distintas: siete opciones en el Traductor, seis botones
+sueltos en Digitales, cuatro en el Simulador y cuatro en Análisis.
 
-**Falta:**
+| entorno | esquema | montaje | tabla |
+| --- | --- | --- | --- |
+| Traductor | el circuito (SVG) | la placa 2D (PNG ×2) | conexiones + BOM |
+| Digitales | el esquema | la placa del laboratorio | tabla de verdad |
+| Simulador | el esquema | la placa en 2D | medidas por elemento |
+| Análisis | el esquema | la vista con sus nodos | V, I, Z y fase |
 
-1. **La tabla de conexiones como página del PDF del Traductor.** El PDF ya
-   lleva esquema, montaje y lista de componentes (`renderExportPages`), así que
-   lo que falta es **una página más**, no una función. El atajo bueno:
-   `composeListPages(groups, meta)` ya compone páginas de lista con
-   `{name, qty, refs}`, y las **redes tienen esa misma forma** (`N1` ×3:
-   `R1.1, D1.2, …`). Hay que darle un título propio a la página —hoy lo lleva
-   fijo— y comprobar con una sonda que el PDF sale con **cuatro** páginas y no
-   con tres y media.
-2. **El PDF del Simulador** (Análisis ya lo tiene: esquema, cómo se resuelve y
-   medidas). Es lo único que queda con código nuevo de verdad, y ya está a
-   medio hecho sin saberlo: **`exportPdfFile`, en `js/digital/export-files.js`
-   (línea 48), YA es el compositor de una hoja A4** —título, subtítulo, raya,
-   dibujo escalado «contain» y pie—. Lo que falta es sacarlo a
-   `js/export/hoja.js` como `componerPagina({titulo, subtitulo, imagen, pie})`
-   y que el Simulador componga tres: esquema (`#svgSch`), montaje (`#svg2d`) y
-   tabla (las líneas de `csvMedidas` pintadas como texto). `buildPdf` ya sabe
-   juntar los tres lienzos. **Ojo:** la página de texto es nueva; las de imagen
-   ya existen y no hay que reescribirlas.
-3. **El montaje 3D del Traductor**: es un canvas de three.js, no un `<svg>`.
-   Hay que rasterizarlo (`preserveDrawingBuffer` o leer justo después de
-   pintar), no serializarlo.
-4. **La vista como montaje en Análisis**: hoy es el mismo dibujo que el
-   esquema. Si se pone, tiene que aportar algo —los nodos etiquetados—; si no,
-   no se pone. Un archivo idéntico con otro nombre no es una función.
+Tres cosas que sólo aparecieron al medir:
 
+1. El «Montaje» del Traductor **exportaba el lienzo del esquema**: dos veces el
+   mismo dibujo con dos nombres. Ahora monta la placa 2D (`renderBoardPreview`
+   y el CSS de esa otra página, que si no sale sin colores).
+2. La vista con sus nodos de Análisis (`js/circuitos/vista-nodos.js`) etiqueta
+   cada nodo con su tensión; sin eso el «montaje» habría sido el esquema otra
+   vez. La geometría de la pata se gira con la pieza, y eso se prueba en Node.
+3. La tabla de Análisis no llevaba impedancia: D-19 pide «V, I, Z y fase».
+   Se añaden `|Z| (Ω)` y `fase Z (°)` **al final**, para no mover las columnas
+   que ya leía una hoja de cálculo guardada.
+
+**Lo que queda, declarado con su motivo (no es un pendiente olvidado):**
+
+- **La foto 3D.** En el Traductor el 3D vive en `protoboard3d.html`, otra
+  página con su propio `WebGLRenderer`; sacarlo desde `index.html` pide un
+  iframe con protocolo de mensajes. En el Simulador el lienzo 3D **sólo tiene
+  tamaño cuando su pestaña está abierta**, así que una foto tomada desde el
+  diálogo saldría en blanco. Los dos exportan la placa 2D, que es el montaje
+  que se imprime; la foto 3D queda para cuando haya una forma de pintarla sin
+  abrir la vista.
+
+**Puerta.** Una sonda por entorno que **abra el archivo descargado**, no que
+compruebe que el botón existe.
 **Puerta.** Una sonda por entorno que **abra el archivo descargado**, no que
 compruebe que el botón existe.
 

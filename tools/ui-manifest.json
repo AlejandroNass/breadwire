@@ -2817,7 +2817,7 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Archivo ▾",
-      "sonda": "t-buttons",
+      "sonda": "sonda",
       "espera": "",
       "estado": "cubierto"
     },
@@ -2847,7 +2847,7 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Divisor de tensión",
-      "sonda": "t-wokwi",
+      "sonda": "sonda",
       "espera": "",
       "estado": "cubierto"
     },
@@ -2858,6 +2858,26 @@
       "etiqueta": "button",
       "texto": "Exportar esquema",
       "sonda": "t-keys",
+      "espera": "",
+      "estado": "cubierto"
+    },
+    {
+      "pagina": "index.html",
+      "clave": "id:miProject",
+      "tipo": "control",
+      "etiqueta": "button",
+      "texto": "Proyecto (.json)",
+      "sonda": "sonda",
+      "espera": "",
+      "estado": "cubierto"
+    },
+    {
+      "pagina": "index.html",
+      "clave": "id:miWokwi",
+      "tipo": "control",
+      "etiqueta": "button",
+      "texto": "Wokwi (diagram.json)",
+      "sonda": "t-wokwi",
       "espera": "",
       "estado": "cubierto"
     },
@@ -6033,40 +6053,10 @@
     },
     {
       "pagina": "simulador.html",
-      "clave": "id:btnExportSvg",
+      "clave": "id:btnExport",
       "tipo": "control",
       "etiqueta": "button",
-      "texto": "Esquema SVG",
-      "sonda": "t-sim",
-      "espera": "",
-      "estado": "cubierto"
-    },
-    {
-      "pagina": "simulador.html",
-      "clave": "id:btnExportPng",
-      "tipo": "control",
-      "etiqueta": "button",
-      "texto": "Montaje PNG",
-      "sonda": "t-sim",
-      "espera": "",
-      "estado": "cubierto"
-    },
-    {
-      "pagina": "simulador.html",
-      "clave": "id:btnExportCsv",
-      "tipo": "control",
-      "etiqueta": "button",
-      "texto": "Tabla CSV",
-      "sonda": "t-sim",
-      "espera": "",
-      "estado": "cubierto"
-    },
-    {
-      "pagina": "simulador.html",
-      "clave": "id:btnExportPdf",
-      "tipo": "control",
-      "etiqueta": "button",
-      "texto": "PDF de la hoja",
+      "texto": "Exportar",
       "sonda": "t-sim",
       "espera": "",
       "estado": "cubierto"
@@ -6797,7 +6787,7 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Tabla de verdad",
-      "sonda": "t-audit-features",
+      "sonda": "t-both-ways",
       "espera": "",
       "estado": "cubierto"
     },
@@ -6903,6 +6893,16 @@
     },
     {
       "pagina": "digital.html",
+      "clave": "id:btnExport",
+      "tipo": "control",
+      "etiqueta": "button",
+      "texto": "Exportar",
+      "sonda": "t-audit-features",
+      "espera": "",
+      "estado": "cubierto"
+    },
+    {
+      "pagina": "digital.html",
       "clave": "id:varSel",
       "tipo": "control",
       "etiqueta": "select",
@@ -6978,16 +6978,6 @@
       "etiqueta": "button",
       "texto": "Invertir",
       "sonda": "t-buttons-digital",
-      "espera": "",
-      "estado": "cubierto"
-    },
-    {
-      "pagina": "digital.html",
-      "clave": "id:btnCsv",
-      "tipo": "control",
-      "etiqueta": "button",
-      "texto": "CSV",
-      "sonda": "t-audit-features",
       "espera": "",
       "estado": "cubierto"
     },
@@ -7148,36 +7138,6 @@
       "etiqueta": "button",
       "texto": "Hoja en blanco",
       "sonda": "t-both-ways",
-      "espera": "",
-      "estado": "cubierto"
-    },
-    {
-      "pagina": "digital.html",
-      "clave": "id:btnSchSvg",
-      "tipo": "control",
-      "etiqueta": "button",
-      "texto": "SVG",
-      "sonda": "t-audit-features",
-      "espera": "",
-      "estado": "cubierto"
-    },
-    {
-      "pagina": "digital.html",
-      "clave": "id:btnSchPng",
-      "tipo": "control",
-      "etiqueta": "button",
-      "texto": "PNG",
-      "sonda": "t-audit-features",
-      "espera": "",
-      "estado": "cubierto"
-    },
-    {
-      "pagina": "digital.html",
-      "clave": "id:btnSchPdf",
-      "tipo": "control",
-      "etiqueta": "button",
-      "texto": "PDF",
-      "sonda": "t-audit-features",
       "espera": "",
       "estado": "cubierto"
     },
@@ -7453,36 +7413,6 @@
     },
     {
       "pagina": "digital.html",
-      "clave": "id:btnBoardSvg",
-      "tipo": "control",
-      "etiqueta": "button",
-      "texto": "SVG",
-      "sonda": "t-buttons-digital2",
-      "espera": "",
-      "estado": "cubierto"
-    },
-    {
-      "pagina": "digital.html",
-      "clave": "id:btnBoardPng",
-      "tipo": "control",
-      "etiqueta": "button",
-      "texto": "PNG",
-      "sonda": "t-buttons-digital2",
-      "espera": "",
-      "estado": "cubierto"
-    },
-    {
-      "pagina": "digital.html",
-      "clave": "id:btnBoardPdf",
-      "tipo": "control",
-      "etiqueta": "button",
-      "texto": "PDF",
-      "sonda": "t-buttons-digital2",
-      "espera": "",
-      "estado": "cubierto"
-    },
-    {
-      "pagina": "digital.html",
       "clave": "data:data-chipFilter=chipSel3",
       "tipo": "control",
       "etiqueta": "input",
@@ -7697,7 +7627,7 @@
       "tipo": "control",
       "etiqueta": "select",
       "texto": "Diagonal Arriba Frente Lado",
-      "sonda": "t-mount-2d",
+      "sonda": "t-model-shots",
       "espera": "",
       "estado": "cubierto"
     },
@@ -9283,20 +9213,10 @@
     },
     {
       "pagina": "circuitos.html",
-      "clave": "id:expSvg",
+      "clave": "id:btnExport",
       "tipo": "control",
       "etiqueta": "button",
-      "texto": "Esquema SVG",
-      "sonda": "t-circuitos",
-      "espera": "",
-      "estado": "cubierto"
-    },
-    {
-      "pagina": "circuitos.html",
-      "clave": "id:expCsv",
-      "tipo": "control",
-      "etiqueta": "button",
-      "texto": "CSV de resultados",
+      "texto": "Exportar",
       "sonda": "t-circuitos",
       "espera": "",
       "estado": "cubierto"
@@ -9307,16 +9227,6 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Netlist .ac",
-      "sonda": "t-circuitos",
-      "espera": "",
-      "estado": "cubierto"
-    },
-    {
-      "pagina": "circuitos.html",
-      "clave": "id:expPdf",
-      "tipo": "control",
-      "etiqueta": "button",
-      "texto": "PDF de la hoja",
       "sonda": "t-circuitos",
       "espera": "",
       "estado": "cubierto"
@@ -10857,7 +10767,7 @@
       "tipo": "control",
       "etiqueta": "button",
       "texto": "Configuración",
-      "sonda": "t-temas",
+      "sonda": "cover-strings",
       "espera": "",
       "estado": "cubierto"
     },
