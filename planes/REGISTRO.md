@@ -313,6 +313,7 @@ Generado el 2026-11-01.
 | `js/editor/viewport.js` | código | pendiente |  |  |
 | `js/editor/wiring.js` | código | pendiente |  |  |
 | `js/embed.js` | código | pendiente |  |  |
+| `js/export/svg.js` | código | hecho | `export-files` | F1.17 · el SVG autónomo, el PNG y la descarga, comunes a los cuatro entornos; salieron de `export-files.js`, que los reexporta |
 | `js/export/hoja.js` | código | hecho | `export-hoja` | F1.17 · lo común de la exportación: nombres estables, orden de las páginas y CSV con BOM y CRLF |
 | `js/gate.js` | código | pendiente |  |  |
 | `js/help.js` | código | pendiente |  |  |

@@ -46,7 +46,9 @@ async function run() {
     context: env.context, identifier: file
   });
   const entry = get(path.join(ROOT, 'js', 'digital', 'export-files.js'));
-  await entry.link(() => { throw new Error('export-files no importa nada'); });
+  /* Desde F1.17 el dibujo vive en `js/export/svg.js` y aquí se reexporta:
+     el enlazador tiene que resolver ese import como cualquier otro. */
+  await entry.link((spec, parent) => get(path.resolve(path.dirname(parent.identifier), spec)));
   await entry.evaluate();
   const X = entry.namespace;
 
