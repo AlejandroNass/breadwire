@@ -16,6 +16,7 @@
 
 const assert = require('node:assert/strict');
 const path = require('node:path');
+const vm = require('node:vm');
 const fs = require('node:fs');
 const { pathToFileURL } = require('node:url');
 
@@ -237,7 +238,10 @@ async function run() {
   });
 
   await test('los ejemplos del prompt se montan en protoboard y el traductor los verifica red a red', async () => {
-    eval(fs.readFileSync(path.join(ROOT, 'translator.js'), 'utf8'));
+    new vm.Script(
+      fs.readFileSync(path.join(ROOT, 'translator.js'), 'utf8'),
+      { filename: path.join(ROOT, 'translator.js') }
+    ).runInThisContext();
     const { makeBoard } = await import(mod('js/protoboard/board.js'));
     const { makeTranslateCheck } = await import(mod('js/bot/translate-check.js'));
     const check = makeTranslateCheck({ makeBoard, translateCircuit: global.translateCircuit, verify: global.verifyTranslation });

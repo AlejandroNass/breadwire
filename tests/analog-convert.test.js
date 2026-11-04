@@ -13,6 +13,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const vm = require('node:vm');
 const { pathToFileURL } = require('node:url');
 
 const ROOT = path.resolve(__dirname, '..');
@@ -21,7 +22,10 @@ const mod = rel => pathToFileURL(path.join(ROOT, rel)).href;
 /* El traductor de verdad, para las bandas (`WIREBOARD_RES`) y para
    comprobar que el netlist que sale lo entiende y lo monta. */
 global.window = global;
-eval(fs.readFileSync(path.join(ROOT, 'translator.js'), 'utf8'));
+new vm.Script(
+  fs.readFileSync(path.join(ROOT, 'translator.js'), 'utf8'),
+  { filename: path.join(ROOT, 'translator.js') }
+).runInThisContext();
 
 let passed = 0;
 let failed = 0;
