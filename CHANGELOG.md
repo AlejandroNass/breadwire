@@ -5,6 +5,29 @@ detallado —qué hace cada entorno, qué está probado, qué falta y qué está
 roto— está en **`planes/ESTADO.md`**; cómo funciona por dentro, en
 `docs/PROYECTO.md`; las reglas para tocar el código, en `AGENTS.md`.
 
+## 4 de noviembre de 2026 · F1.17: un solo «Exportar» en los cuatro entornos
+
+- **La misma ventana en Traductor, Digitales, Simulador y Análisis**: tres
+  casillas —esquema, montaje y tabla— y **«Todo en un PDF»**. Antes cada uno
+  tenía la suya: siete opciones en el Traductor, seis botones sueltos en
+  Digitales, cuatro en el Simulador y cuatro en Análisis.
+- **Los nombres no cambian entre entornos**: `breadwire-<entorno>-esquema.svg`,
+  `-montaje.png`, `-tabla.csv` y `-hoja.pdf`, sin fecha ni contador, para que
+  dos exportaciones del mismo trabajo no se llamen distinto.
+- **El «Montaje» del Traductor exportaba el lienzo del esquema** —el mismo
+  dibujo dos veces con dos nombres—. Ahora monta la placa 2D, con el CSS de la
+  página de la protoboard, que si no el PNG sale sin colores.
+- **Análisis estrena «vista con sus nodos»**: el esquema con el nombre y la
+  tensión de cada nodo, que es lo que el análisis sabe y el dibujo no enseña.
+- **La tabla de Análisis lleva impedancia y fase** (`|Z| (Ω)`, `fase Z (°)`),
+  al final para no mover las columnas que ya lee una hoja guardada.
+- **El proyecto (.json) y Wokwi** siguen en el menú Archivo: no son ninguna de
+  las tres cosas.
+- **Lo que queda declarado**: la foto 3D. En el Traductor vive en
+  `protoboard3d.html` —otra página, su propio `WebGLRenderer`—; en el Simulador
+  el lienzo 3D sólo tiene tamaño con su pestaña abierta, así que la foto saldría
+  en blanco. Los dos exportan la placa 2D, que es el montaje que se imprime.
+
 ## 3 de noviembre de 2026 · V8.13: las piezas del traductor se dibujan donde dice su ficha
 
 - **27 de las 28 piezas miden lo que dice su hoja** (±0,2 mm) y sólo queda una
