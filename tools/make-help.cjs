@@ -23,8 +23,8 @@ const SALIDA = path.join(RAIZ, 'ayuda.html');
 /* Los capítulos, en orden. El nombre del fichero da el ancla: `01-x.md` →
    `#cap-01`, que es a donde apuntan los enlaces del índice. */
 const CAPITULOS = [
-  { id: 'README', es: 'README.md', en: 'en/README.md' },
-  { id: '01', es: '01-traductor.md', en: 'en/01-translator.md' },
+  { id: 'README', es: 'README.md', en: 'en/README.md', ja: 'ja/README.md' },
+  { id: '01', es: '01-traductor.md', en: 'en/01-translator.md', ja: 'ja/01-traductor.md' },
   { id: '02', es: '02-digitales.md', en: 'en/02-digital.md' },
   { id: '03', es: '03-simulador.md', en: 'en/03-simulator.md' },
   { id: '04', es: '04-analisis.md', en: 'en/04-analysis.md' },
@@ -39,7 +39,7 @@ const esc = s => String(s)
 
 /* En línea: código, enlaces y negrita. El código se aparta primero para que
    lo de dentro no se toque. */
-function enLinea(texto) {
+function enLinea(texto, idioma) {
   const trozos = [];
   let s = esc(texto).replace(/`([^`]+)`/g, (m, c) => {
     trozos.push('<code>' + c + '</code>');
@@ -48,7 +48,7 @@ function enLinea(texto) {
   s = s.replace(/\[([^\]]+)\]\(([^)]+)\)/g, (m, t, u) => {
     /* Un enlace a otro capítulo del manual se queda dentro de la página. */
     const cap = /^((?:en\/)?\d\d-[a-z-]+)\.md$/.exec(u);
-    const href = cap ? '#cap-' + cap[1].slice(-2) : u;
+    const href = cap ? '#cap-' + cap[1].slice(-2) + '-' + (idioma || 'es') : u;
     return '<a href="' + href + '">' + t + '</a>';
   });
   s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
@@ -61,7 +61,7 @@ function esTabla(linea) {
 
 /* Markdown → HTML. Se recorre línea a línea: el manual no usa nada más
    raro que esto, y un analizador pequeño se puede leer entero. */
-function aHtml(md) {
+function aHtml(md, idioma) {
   const lineas = md.replace(/\r\n/g, '\n').split('\n');
   const salida = [];
   let i = 0;
@@ -77,7 +77,7 @@ function aHtml(md) {
     if (h) {
       cerrarLista();
       const n = Math.min(4, h[1].length + 1);   /* el h1 del capítulo es h2 */
-      salida.push('<h' + n + '>' + enLinea(h[2]) + '</h' + n + '>');
+      salida.push('<h' + n + '>' + enLinea(h[2], idioma) + '</h' + n + '>');
       i++;
       continue;
     }
@@ -93,8 +93,8 @@ function aHtml(md) {
         i++;
       }
       salida.push('<table><thead><tr>' +
-        cab.map(c => '<th>' + enLinea(c) + '</th>').join('') + '</tr></thead><tbody>' +
-        filas.map(f => '<tr>' + f.map(c => '<td>' + enLinea(c) + '</td>').join('') + '</tr>').join('') +
+        cab.map(c => '<th>' + enLinea(c, idioma) + '</th>').join('') + '</tr></thead><tbody>' +
+        filas.map(f => '<tr>' + f.map(c => '<td>' + enLinea(c, idioma) + '</td>').join('') + '</tr>').join('') +
         '</tbody></table>');
       continue;
     }
@@ -104,7 +104,7 @@ function aHtml(md) {
     if (ul || ol) {
       const tipo = ul ? 'ul' : 'ol';
       if (lista !== tipo) { cerrarLista(); salida.push('<' + tipo + '>'); lista = tipo; }
-      salida.push('<li>' + enLinea((ul || ol)[1]) + '</li>');
+      salida.push('<li>' + enLinea((ul || ol)[1], idioma) + '</li>');
       i++;
       continue;
     }
@@ -121,22 +121,25 @@ function aHtml(md) {
       trozo.push(lineas[i]);
       i++;
     }
-    salida.push('<p>' + enLinea(trozo.join(' ')) + '</p>');
+    salida.push('<p>' + enLinea(trozo.join(' '), idioma) + '</p>');
   }
   cerrarLista();
   return salida.join('\n');
 }
 
 function pagina() {
-  const bloques = { es: [], en: [] };
+  const secciones = [];
   for (const c of CAPITULOS) {
-    for (const idioma of ['es', 'en']) {
+    for (const idioma of ['es', 'en', 'ja']) {
+      /* F8.1 pide el japonés sólo en los capítulos de inicio: los que no lo
+         tengan se quedan sin sección, y el conmutador no los echa en falta. */
+      if (!c[idioma]) continue;
       const ruta = path.join(MANUAL, c[idioma]);
       if (!fs.existsSync(ruta)) throw new Error('falta el capítulo ' + c[idioma]);
-      bloques[idioma].push(
-        '<section class="ayuda-cap" id="cap-' + c.id + '" data-lang="' + idioma + '"' +
-        (idioma === 'en' ? ' lang="en"' : '') + '>\n' +
-        aHtml(fs.readFileSync(ruta, 'utf8')) + '\n</section>'
+      secciones.push(
+        '<section class="ayuda-cap" id="cap-' + c.id + '-' + idioma + '" data-lang="' + idioma + '"' +
+        (idioma === 'en' ? ' lang="en"' : idioma === 'ja' ? ' lang="ja"' : '') + '>\n' +
+        aHtml(fs.readFileSync(ruta, 'utf8'), idioma) + '\n</section>'
       );
     }
   }
@@ -156,8 +159,19 @@ function pagina() {
 /* Un solo fichero, dos idiomas: se enseña el que pide la aplicación. El
    idioma vive en wireboard.lang.v1, que es el que escribe la tuerca. */
 (function(){try{var l=localStorage.getItem('wireboard.lang.v1')||'en';document.documentElement.setAttribute('lang',l);
-var ver=function(){var es=document.querySelectorAll('[data-lang="es"]'),en=document.querySelectorAll('[data-lang="en"]');
-for(var i=0;i<es.length;i++)es[i].hidden=(l!=='es');for(var j=0;j<en.length;j++)en[j].hidden=(l==='es');};
+var ver=function(){var d=document.querySelectorAll('[data-lang]');
+for(var i=0;i<d.length;i++)d[i].hidden=(d[i].getAttribute('data-lang')!==l);
+/* El japonés sólo tiene los capítulos de inicio: los que no están se leen en
+   inglés (mejor que un hueco), y los que sí están no se repiten. */
+if(l==='ja'){
+  for(var k=0;k<d.length;k++)if(d[k].getAttribute('data-lang')==='en')d[k].hidden=false;
+  var ja=document.querySelectorAll('[data-lang="ja"]');
+  for(var j=0;j<ja.length;j++){
+    var gem=document.getElementById(ja[j].id.replace(/-ja$/,'-en'));
+    if(gem)gem.hidden=true;
+  }
+}
+};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',ver);else ver();
 window.addEventListener('storage',ver);}catch(e){/* sin almacén o sin idioma: se queda el de por defecto */}})();
 </script>
@@ -174,8 +188,7 @@ window.addEventListener('storage',ver);}catch(e){/* sin almacén o sin idioma: s
 </header>
 <main class="lgl-wrap">
   <article class="lgl-doc ayuda-doc">
-${bloques.es.join('\n')}
-${bloques.en.join('\n')}
+${secciones.join('\n')}
   </article>
 </main>
 </body>

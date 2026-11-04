@@ -31,12 +31,18 @@ const html = fs.existsSync(PAGINA) ? fs.readFileSync(PAGINA, 'utf8') : '';
 test('la página existe y tiene los nueve capítulos, en los dos idiomas', () => {
   assert.ok(html, 'no hay ayuda.html');
   for (const id of ['README', '01', '02', '03', '04', '05', '06', '07', '08']) {
-    assert.ok(html.includes('id="cap-' + id + '"'), 'falta el capítulo ' + id);
+    assert.ok(html.includes('id="cap-' + id + '-es"'), 'falta el capítulo ' + id + ' en español');
+    assert.ok(html.includes('id="cap-' + id + '-en"'), 'falta el capítulo ' + id + ' en inglés');
   }
+  /* F8.1: el japonés, sólo en los capítulos de inicio. */
+  assert.ok(html.includes('id="cap-README-ja"'), 'falta el índice en japonés');
+  assert.ok(html.includes('id="cap-01-ja"'), 'falta el capítulo 1 en japonés');
   const es = (html.match(/class="ayuda-cap"[^>]*data-lang="es"/g) || []).length;
   const en = (html.match(/class="ayuda-cap"[^>]*data-lang="en"/g) || []).length;
   assert.strictEqual(es, 9, 'capítulos en español: ' + es);
   assert.strictEqual(en, 9, 'capítulos en inglés: ' + en);
+  const ja = (html.match(/class="ayuda-cap"[^>]*data-lang="ja"/g) || []).length;
+  assert.strictEqual(ja, 2, 'capítulos en japonés: ' + ja);
 });
 
 test('es pública: no lleva la puerta', () => {

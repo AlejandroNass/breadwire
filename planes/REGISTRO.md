@@ -36,6 +36,8 @@ Generado el 2026-11-01.
 | `docs/manual/06-tuerca.md` | documento | hecho | — | F8.1 · el manual de usuario: 06-tuerca |
 | `docs/manual/07-atajos.md` | documento | hecho | — | F8.1 · el manual de usuario: 07-atajos |
 | `docs/manual/08-formatos.md` | documento | hecho | — | F8.1 · el manual de usuario: 08-formatos |
+| `docs/manual/ja/README.md` | documento | hecho | — | F8.1 · el manual de usuario (japonés): índice y cómo se entra |
+| `docs/manual/ja/01-traductor.md` | documento | hecho | — | F8.1 · el manual de usuario (japonés): el Traductor |
 | `docs/manual/README.md` | documento | hecho | — | F8.1 · el manual de usuario: README |
 | `docs/manual/en/01-translator.md` | documento | hecho | — | F8.1 · el manual de usuario (inglés): 01-translator |
 | `docs/manual/en/02-digital.md` | documento | hecho | — | F8.1 · el manual de usuario (inglés): 02-digital |
