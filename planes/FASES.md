@@ -99,9 +99,24 @@ Traductor (`tabla-traductor.js`) y la de medidas (`tabla-medidas.js`).
 Digitales y Simulador con las tres; Traductor con esquema en PDF, montaje 2D y
 tabla; Análisis con esquema y tabla.
 
-**Falta:** el esquema en SVG del Traductor (el editor lo dibuja en `index.html`,
-donde `#svg` es el lienzo y no la placa), el montaje 3D, la vista como montaje
-en Análisis y el diálogo único con las tres casillas y «Todo en un PDF».
+**Falta:**
+
+1. **La tabla de conexiones como página del PDF del Traductor.** El PDF ya
+   lleva esquema, montaje y lista de componentes (`renderExportPages`), así que
+   lo que falta es **una página más**, no una función. El atajo bueno:
+   `composeListPages(groups, meta)` ya compone páginas de lista con
+   `{name, qty, refs}`, y las **redes tienen esa misma forma** (`N1` ×3:
+   `R1.1, D1.2, …`). Hay que darle un título propio a la página —hoy lo lleva
+   fijo— y comprobar con una sonda que el PDF sale con **cuatro** páginas y no
+   con tres y media.
+2. **El PDF de tres páginas en Simulador y Análisis.** `hojaPDF` y
+   `paginasDe` están hechos y probados; falta el compositor de cada entorno.
+3. **El montaje 3D del Traductor**: es un canvas de three.js, no un `<svg>`.
+   Hay que rasterizarlo (`preserveDrawingBuffer` o leer justo después de
+   pintar), no serializarlo.
+4. **La vista como montaje en Análisis**: hoy es el mismo dibujo que el
+   esquema. Si se pone, tiene que aportar algo —los nodos etiquetados—; si no,
+   no se pone. Un archivo idéntico con otro nombre no es una función.
 
 **Puerta.** Una sonda por entorno que **abra el archivo descargado**, no que
 compruebe que el botón existe.
