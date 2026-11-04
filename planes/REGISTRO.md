@@ -1189,7 +1189,7 @@ Generado el 2026-11-01.
 | `tests/estado.test.js` | pendiente |  |  |
 | `tests/explain.test.js` | pendiente |  |  |
 | `tests/export.test.js` | pendiente |  |  |
-| `tests/export-files.test.js` | hecho | 8 | V7.15 · estructura del SVG (estilo delante, fondo detrás), variables de tema, CSV y descarga |
+| `tests/export-files.test.js` | hecho | 11 | V7.15 · estructura del SVG (estilo delante, fondo detrás), variables de tema, CSV, descarga, SVG como archivo y el caso de que el navegador no dé PNG |
 | `tests/export-project.test.js` | hecho | 15 | V7.01 · el JSON que vuelve a entrar y la lista de materiales agrupada |
 | `tests/fasores.test.js` | pendiente |  |  |
 | `tests/flow3d.test.js` | pendiente |  |  |

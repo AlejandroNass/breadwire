@@ -198,6 +198,43 @@ async function run() {
     assert.equal(enlace.download, 'montaje.png');
   });
 
+  await test('exportSvgFile entrega el .svg con su tipo', () => {
+    env.cuerpo._hijos.length = 0;
+    let enlace = null;
+    const original = doc.createElement;
+    doc.createElement = tag => {
+      const n = original(tag);
+      if (String(tag).toLowerCase() === 'a') { enlace = n; n.click = () => {}; }
+      return n;
+    };
+    const svg = doc.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('viewBox', '0 0 10 10');
+    X.exportSvgFile(svg, 'esquema.svg');
+    doc.createElement = original;
+    assert.ok(enlace, 'no se entregó el SVG');
+    assert.strictEqual(enlace.download, 'esquema.svg');
+  });
+
+  await test('sin serie, el CSV sale sólo con la cabecera', () => {
+    /* `series` a null no puede reventar: la tabla puede estar vacía. */
+    assert.strictEqual(X.scopeCsv(null, 2).replace('\uFEFF', '').trim(), 'muestra;ch1;ch2');
+  });
+
+  await test('si el navegador no da PNG, se dice; no se entrega un archivo vacío', async () => {
+    const original = env.sandbox.HTMLCanvasElement;
+    const svg = doc.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('viewBox', '0 0 10 10');
+    /* Se fuerza el caso: un canvas cuyo `toBlob` no devuelve nada. */
+    const proto = Object.getPrototypeOf(doc.createElement('canvas'));
+    const antes = proto.toBlob;
+    proto.toBlob = cb => cb(null);
+    let fallo = null;
+    try { await X.exportPngFile(svg, 'x.png', 1); } catch (e) { fallo = e; }
+    proto.toBlob = antes;
+    assert.ok(fallo && /PNG/.test(fallo.message), 'no avisó de que no hubo PNG');
+    assert.strictEqual(original, undefined);
+  });
+
   console.log('\nResultado: ' + passed + ' ok, ' + failed + ' fallidos');
   process.exit(failed ? 1 : 0);
 }
