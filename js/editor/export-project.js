@@ -492,7 +492,12 @@ function wrapByComma(ctx, text, maxW) {
   return lines.length ? lines : [''];
 }
 
-function composeListPages(groups, meta) {
+function composeListPages(groups, meta, opts = {}) {
+  /* El título se puede cambiar: la misma composición sirve para la lista de
+     componentes y para la de conexiones, que tiene la misma forma (un nombre,
+     una cuenta y sus referencias). */
+  const titulo = opts.titulo || t('Lista de componentes');
+  const continuacion = opts.continuacion || t('Lista de componentes (continúa)');
   const pages = [];
   const rowH = Math.round(8.2 * MM);
   const lineH = Math.round(4.4 * MM);
@@ -725,6 +730,22 @@ export async function renderExportPages(say) {
   sayPhase(t('Componiendo la lista de componentes…'));
   await yieldFrame();
   pages.push(...composeListPages(componentGroups(), subtitle));
+
+  /* F1.17 · la tabla de conexiones, que era lo que faltaba del PDF (D-19).
+     Una red es un grupo con la misma forma que un componente: su nombre, sus
+     patas y cuántas son. Se reutiliza la composición en vez de escribir otra
+     paginación. */
+  const redes = (buildNetlist().nets) || {};
+  const gruposRed = Object.keys(redes).sort().map(id => ({
+    name: id, detail: '', qty: (redes[id] || []).length, refs: (redes[id] || []).slice()
+  }));
+  if (gruposRed.length) {
+    pages.push(...composeListPages(gruposRed, subtitle, {
+      titulo: t('Conexiones'),
+      continuacion: t('Conexiones (continúa)'),
+      resumen: n => t('{n} patas conectadas', { n })
+    }));
+  }
 
   /* La marca de agua, al final, cuando ya se sabe cuántas hojas hay. */
   sayPhase(t('Componiendo el PDF…'));

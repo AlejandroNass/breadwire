@@ -2,6 +2,7 @@
  "sonda": "t-wokwi",
  "fecha": "2026-11-04",
  "claves": [
+  "index.html|data:data-kind=pdf",
   "index.html|data:data-kind=tabla",
   "index.html|data:data-kind=wokwi",
   "index.html|data:data-mode=download",

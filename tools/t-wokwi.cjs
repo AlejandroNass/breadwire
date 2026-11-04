@@ -89,6 +89,27 @@ function check(name, cond, extra = '') {
     check('y lleva dentro las dos secciones', /red;pieza;pata/.test(texto) && /tipo;cantidad;referencias/.test(texto), texto.slice(0, 60));
   }
 
+  /* F1.17 · el PDF de la hoja tiene que llevar las CUATRO cosas de D-19:
+     esquema, montaje, componentes y **conexiones**. Se descarga y se cuenta
+     \/Count, que es lo que el PDF dice de sí mismo. */
+  await page.click('#btnFile');
+  await page.waitForTimeout(300);
+  await page.click('#miExport');
+  await page.waitForSelector('.bwdlg-opts button[data-kind]', { timeout: 10000 }).catch(() => null);
+  const esperaPdf = page.waitForEvent('download', { timeout: 60000 }).catch(() => null);
+  await page.click('.bwdlg-opts button[data-kind="pdf"]');
+  await page.waitForSelector('button[data-mode="download"]', { timeout: 60000 }).catch(() => null);
+  await page.click('button[data-mode="download"]');
+  const dlPdf = await esperaPdf;
+  check('el PDF de la hoja se descarga', !!dlPdf, dlPdf ? dlPdf.suggestedFilename() : 'sin descarga');
+  if (dlPdf) {
+    const rutaP = await dlPdf.path();
+    let bytes = '';
+    try { bytes = require('node:fs').readFileSync(rutaP, 'latin1'); } catch (_) { bytes = ''; }
+    const hojas = Number((/\/Count (\d+)/.exec(bytes) || [])[1]);
+    check('y lleva al menos cuatro hojas (esquema, montaje, componentes, conexiones)', hojas >= 4, hojas);
+  }
+
   /* ---------- 3 · la consola ---------- */
   check('sin errores en la consola', errs.length === 0, errs.slice(0, 3).join(' | '));
 
