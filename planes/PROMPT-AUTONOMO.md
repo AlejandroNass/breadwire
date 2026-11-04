@@ -4,7 +4,8 @@
 termine breadwire sin pedir permiso y sin saltarse una puerta. Está escrito
 para **repetirse**: no supone que la sesión recuerde nada.
 
-**Qué cambia en la v3.** Dos cosas, y las dos son decisiones del dueño:
+**Qué cambia en la v3.** El prompt **incluye terminar los planes** —no queda
+una tarea suya abierta— y añade dos decisiones del dueño:
 
 1. **La exportación en los cuatro entornos** entra como requisito de cierre:
    esquema, montaje y tabla desde Traductor, Digitales, Simulador y Análisis.
@@ -52,10 +53,15 @@ ARRANQUE (una vez por sesión, unos 10 minutos)
   6. node tools/cover-all.cjs --strict y node tools/test.js --fast: el parte.
   7. Tres líneas de estado y a trabajar.
 
-LO QUE QUEDA, EN ESTE ORDEN (lista cerrada, no se reordena)
-  E · EXPORTAR EN LOS CUATRO ENTORNOS  ← lo único que impide decir «completo»
-      Un solo botón «Exportar» con tres casillas (esquema · montaje · tabla) y
-      un «Todo en un PDF», igual en los cuatro entornos:
+TERMINAR LOS PLANES (esto es el trabajo; no hay otro)
+  El plan no está terminado mientras quede una tarea suya abierta. No se
+  inventan tareas nuevas ni se cierran por cansancio: se cierran con prueba.
+  Hoy quedan cuatro cosas, en este orden:
+
+  1 · F1.17 · EXPORTAR ESQUEMA, MONTAJE Y TABLA EN LOS CUATRO ENTORNOS (D-19)
+      Es la única tarea del plan que hoy no existe en el producto, y por eso
+      va primero. Un solo botón «Exportar» con tres casillas y «Todo en un
+      PDF», igual en los cuatro:
 
         entorno      esquema            montaje                  tabla
         Traductor    el circuito       la placa 2D y la 3D      conexiones + BOM
@@ -83,27 +89,31 @@ LO QUE QUEDA, EN ESTE ORDEN (lista cerrada, no se reordena)
       entorno aporta svgEsquema(), pngMontaje() y csvTabla(). No se duplica lo
       que ya está en export-files.js ni en circuitos/exportar.js.
 
-  V7 · LOS MOTORES, LÍNEA A LÍNEA (D-21)
-      Se cubre de verdad: translator.js, js/sim/solver.js, transient.js,
-      js/circuitos/*, js/digital/qm.js, lab/engine.js,
-      arduino/{compiler,runtime}.js, js/design/erc.js.
+  2 · V7 · F7.2 · CADA LÍNEA REVISADA, CUBIERTA O JUSTIFICADA (D-21)
+      Los MOTORES, línea a línea: translator.js, js/sim/solver.js,
+      transient.js, js/circuitos/*, js/digital/qm.js, lab/engine.js,
+      arduino/{compiler,runtime}.js, js/design/erc.js. Ahí un fallo no se ve:
+      se sufre.
+      La INTERFAZ, justificada por fichero en tools/lines-allow.json con su
+      motivo real (rama de navegador sin la API, hardware ausente, dibujo que
+      ya recorren las sondas). Justificar no es barrer: si no se puede
+      justificar, se escribe la prueba; si no se puede probar ni justificar,
+      es que sobra código y se borra.
       Estado medido (3 nov, suite completa + 119 sondas): 50 721/67 151
       (75,5 %) · 16 376 sin explicar. Cifra oficial: cover-lines --full.
 
-  V7 · LA INTERFAZ, JUSTIFICADA POR FICHERO (D-21)
-      Cada línea de interfaz que no ejecute ninguna prueba va a
-      tools/lines-allow.json con su motivo real: rama de navegador sin la API,
-      hardware ausente, dibujo que ya recorren las sondas. Justificar no es
-      barrer: si no se puede justificar, se escribe la prueba; si no se puede
-      probar ni justificar, es que sobra código y se borra.
+  3 · V9 · F8.1, F8.2, F8.3 Y LA 1.0
+      Manual de usuario (un capítulo por entorno), ayuda dentro de la app
+      generada desde el manual, documentación técnica, CHANGELOG, y la versión
+      1.0.0 en js/digital/app.js + docs/PROYECTO.md + CHANGELOG.md.
 
-  V9 · DOCUMENTACIÓN Y 1.0
-      CHANGELOG, docs/PROYECTO.md, manual de usuario, ayuda dentro de la app,
-      versión 1.0.0 en js/digital/app.js + docs/PROYECTO.md + CHANGELOG.md.
+  4 · L · LIMPIEZA FINAL
+      Borrar los planes cumplidos de planes/ (los de fases cerradas); dejar
+      ESTADO.md, FASES.md y este documento; escribir el parte final con lo
+      verificado y lo que no.
 
-  L · LIMPIEZA FINAL
-      Borrar los planes cumplidos de planes/; dejar ESTADO.md, FASES.md y este
-      documento; escribir el parte final con lo verificado y lo que no.
+  LO QUE NO SE REABRE: la fase 9 del plan (lo grande, después de la 1.0), D-18
+  (tensión por red), y lo de la lista de «declarado fuera» de más abajo.
 
 LA UNIDAD DE TRABAJO ES UNA TAREA. Su ritual, nueve pasos:
   1. Leer su fila y el código que vas a tocar. Entero.
@@ -184,8 +194,8 @@ FIN DE SESIÓN (siempre, también si se acaba el contexto)
 
 CUÁNDO HAS TERMINADO, Y ENTONCES PARAS
   Cuando se cumplan las DOS cosas a la vez:
-   A. Los cuatro entornos exportan esquema, montaje y tabla, con la sonda de
-      cada uno en verde y el PDF de tres páginas abriendo.
+   A. F1.17 cerrada: los cuatro entornos exportan esquema, montaje y tabla,
+      con la sonda de cada uno en verde y el PDF de tres páginas abriendo.
    B. Anexo N revisado con D-21: siete inventarios al 100 %; los motores sin
       una línea sin cubrir; la interfaz justificada por fichero con motivo; las
       162 piezas con sus seis filas o «sin verificar» con motivo; el banco de 60
@@ -197,8 +207,9 @@ CUÁNDO HAS TERMINADO, Y ENTONCES PARAS
 
 EMPIEZA AHORA
   1. Los siete pasos del arranque y tres líneas con el estado de la puerta.
-  2. Abre E: mirar qué exporta hoy cada entorno y escribir la primera prueba
-     que falle (la tabla del Traductor es la que no existe).
+  2. Abre F1.17: mirar qué exporta hoy cada entorno y escribir la primera
+     prueba que falle (la tabla del Traductor es la que no existe; el
+     Simulador no exporta nada).
   3. Sigue la lista cerrada hasta que su puerta esté verde; luego la siguiente.
   4. No pidas permiso y no preguntes qué prefiero. Si dudas entre dos opciones,
      elige la que se pueda probar hoy y anota la otra.

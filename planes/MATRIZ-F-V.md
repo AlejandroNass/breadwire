@@ -38,6 +38,7 @@ inventado. `node tools/cover-plan.cjs` comprueba las dos cosas.
 | `F1.14` | Las mismas interacciones en todos los entornos | V1 | cover-ui al 100 %, t-visual en las 12, capturas revisadas |
 | `F1.15` | El sitio, terminado | V1 | cover-ui al 100 %, t-visual en las 12, capturas revisadas |
 | `F1.16` | Ayuda en cada control | V1 | cover-ui al 100 %, t-visual en las 12, capturas revisadas |
+| `F1.17` | Exportar esquema, montaje y tabla en los cuatro entornos | V1 | Una sonda por entorno que pulsa el botón, captura la descarga y abre el archivo |
 | `F2.1` | Sistema de diseño único (`css/tokens.css`, `css/components.css`, `tool | V2 + V8 | Ficha de 6 filas por pieza + modelo contra la hoja |
 | `F2.2` | La carpeta de la verificación | V2 + V8 | Ficha de 6 filas por pieza + modelo contra la hoja |
 | `F2.3` | (sólo en prosa: no tiene fila propia en PLAN.md) | V2 + V8 | Ficha de 6 filas por pieza + modelo contra la hoja |
