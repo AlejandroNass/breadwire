@@ -109,8 +109,16 @@ tabla; Análisis con esquema y tabla.
    `R1.1, D1.2, …`). Hay que darle un título propio a la página —hoy lo lleva
    fijo— y comprobar con una sonda que el PDF sale con **cuatro** páginas y no
    con tres y media.
-2. **El PDF de tres páginas en Simulador y Análisis.** `hojaPDF` y
-   `paginasDe` están hechos y probados; falta el compositor de cada entorno.
+2. **El PDF del Simulador** (Análisis ya lo tiene: esquema, cómo se resuelve y
+   medidas). Es lo único que queda con código nuevo de verdad, y ya está a
+   medio hecho sin saberlo: **`exportPdfFile`, en `js/digital/export-files.js`
+   (línea 48), YA es el compositor de una hoja A4** —título, subtítulo, raya,
+   dibujo escalado «contain» y pie—. Lo que falta es sacarlo a
+   `js/export/hoja.js` como `componerPagina({titulo, subtitulo, imagen, pie})`
+   y que el Simulador componga tres: esquema (`#svgSch`), montaje (`#svg2d`) y
+   tabla (las líneas de `csvMedidas` pintadas como texto). `buildPdf` ya sabe
+   juntar los tres lienzos. **Ojo:** la página de texto es nueva; las de imagen
+   ya existen y no hay que reescribirlas.
 3. **El montaje 3D del Traductor**: es un canvas de three.js, no un `<svg>`.
    Hay que rasterizarlo (`preserveDrawingBuffer` o leer justo después de
    pintar), no serializarlo.
