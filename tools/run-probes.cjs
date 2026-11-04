@@ -265,18 +265,24 @@ const tiempoMax = Number(iTiempo >= 0 ? args[iTiempo + 1] : process.env.BW_TIMEO
 const filtros = [];
 for (let i = 0; i < args.length; i++) {
   if (args[i] === '--timeout') { i++; continue; }
+  if (args[i].startsWith('--desde') || args[i].startsWith('--hasta')) continue;
   if (args[i].startsWith('-')) continue;
   filtros.push(args[i]);
 }
 
 /* `--desde=<archivo>`: seguir la tanda desde una sonda, para no repetir
-   cuarenta minutos de las que ya pasaron. */
+   cuarenta minutos de las que ya pasaron. `--hasta=<archivo>` es su mitad:
+   la tanda se corta ANTES de esa sonda. Con las dos se puede partir el
+   barrido en dos procesos y no esperar dos horas de reloj. */
 const iDesde = args.findIndex(a => a.startsWith('--desde'));
 const desde = iDesde >= 0 ? args[iDesde].split('=')[1] || '' : '';
 const corte = desde ? PROBES.findIndex(p => p.file.includes(desde)) : -1;
+const iHasta = args.findIndex(a => a.startsWith('--hasta'));
+const hasta = iHasta >= 0 ? args[iHasta].split('=')[1] || '' : '';
+const fin = hasta ? PROBES.findIndex(p => p.file.includes(hasta)) : -1;
 
 const elegidas = PROBES.filter((p, i) =>
-  (conDist || !p.dist) && (corte < 0 || i >= corte) &&
+  (conDist || !p.dist) && (corte < 0 || i >= corte) && (fin < 0 || i < fin) &&
   (!filtros.length || filtros.some(f => p.file.includes(f)))
 );
 
