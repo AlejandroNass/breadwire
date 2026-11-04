@@ -111,6 +111,9 @@ const SUITES = [
      SVG sin estilos se abre en blanco y un fondo delante del dibujo tapa el
      esquema; las dos cosas se ven aquí. */
   { file: 'export-files.test.js', vm: true },
+  /* F1.17 · la hoja común de los cuatro entornos: nombres estables, orden de
+     las páginas y CSV con BOM y CRLF. Puro, sin DOM, para poder probarlo. */
+  { file: 'export-hoja.test.js', vm: true },
   /* V7.02: `js/editor/persistence.js` entero —la importación valida, restaura
      el tablero y pregunta antes de pisar— y los atajos del editor. Es el
      módulo que decide qué entra cuando alguien abre un archivo. */
