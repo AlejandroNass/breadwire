@@ -2751,6 +2751,8 @@ export const DICT = {
     'PDF de la hoja': 'Sheet PDF',
     'Esquema SVG': 'Schematic SVG',
     'Tabla (.csv)': 'Table (.csv)',
+    'Montaje (.png)': 'Breadboard (.png)',
+    'La placa en 2D, en imagen, para pegarla en el cuaderno.': 'The board in 2D, as an image, to paste in your notebook.',
     'Conexiones y lista de materiales, para llevarlas al taller.': 'Connections and bill of materials, to take to the bench.',
     'El esquema como SVG, con sus estilos dentro': 'The schematic as SVG, with its styles inside',
     'Descargado: {n}': 'Downloaded: {n}',

@@ -2540,6 +2540,8 @@ export const JA = {
   'PDF de la hoja': 'シートのPDF',
   'Esquema SVG': '回路図SVG',
   'Tabla (.csv)': '表(.csv)',
+  'Montaje (.png)': '実装(.png)',
+  'La placa en 2D, en imagen, para pegarla en el cuaderno.': '2Dのボードを画像で(ノートに貼る用)',
   'Conexiones y lista de materiales, para llevarlas al taller.': '接続と部品表(作業台へ持っていく用)',
   'El esquema como SVG, con sus estilos dentro': 'スタイルを内蔵した回路図のSVG',
   'Descargado: {n}': 'ダウンロード済み：{n}',

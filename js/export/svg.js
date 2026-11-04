@@ -131,9 +131,16 @@ export async function rasterize(svg, scale) {
   return { canvas, w, h };
 }
 
-export async function exportPngFile(svg, filename, scale = 2) {
+/* El PNG como Blob, sin descargarlo: lo necesita quien junta varios archivos
+   (la hoja de tres páginas) y no quiere disparar una descarga por cada uno.
+   `exportPngFile` es este mismo paso más la descarga. */
+export async function svgToPngBlob(svg, scale = 2) {
   const { canvas } = await rasterize(svg, scale);
   const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
   if (!blob) throw new Error('el navegador no pudo crear el PNG');
-  downloadBlob(blob, filename);
+  return blob;
+}
+
+export async function exportPngFile(svg, filename, scale = 2) {
+  downloadBlob(await svgToPngBlob(svg, scale), filename);
 }

@@ -46,6 +46,7 @@ import { svg } from './dom.js';
 import { buildNetlist } from './netlist.js';
 import { csvTabla } from '../export/tabla-traductor.js';
 import { nombres } from '../export/hoja.js';
+import { svgToPngBlob } from '../export/svg.js';
 import { A4_H, A4_W, buildPdf } from './pdf.js';
 import { save, serializeSchematic } from './persistence.js';
 import { canvasMarkup } from './rendering.js';
@@ -762,6 +763,17 @@ export async function buildExportArtifacts(kind, say) {
      El nombre es el estable de D-19, no el fechado de los otros archivos: la
      tabla se imprime y se lleva al taller, y dos copias del mismo trabajo no
      pueden llamarse distinto. */
+  /* F1.17 · el montaje en 2D como imagen. Es lo que se pega en el cuaderno o
+     se manda al profesor: la placa tal como está, sin tener que abrir la
+     página. Se rasteriza con el módulo común y se entrega como un archivo
+     más, no con una descarga suelta, para que la ventana de entrega valga
+     igual que para los demás. */
+  if (kind === 'montaje') {
+    const tablero = typeof document !== 'undefined' ? document.getElementById('svg') : null;
+    if (!tablero) throw new Error('no hay placa que exportar');
+    out.pngName = nombres('traductor').montaje;
+    out.png = await svgToPngBlob(tablero, 2);
+  }
   if (kind === 'tabla') {
     out.csvName = nombres('traductor').tabla;
     out.csv = new Blob([csvTabla(projectData().netlist)], { type: 'text/csv;charset=utf-8' });
@@ -899,7 +911,8 @@ function chooseFormat() {
       ['pdf', t('PDF (.pdf)'), t('Esquema en blanco y negro, montaje y lista de componentes.')],
       ['both', t('Los dos'), t('El proyecto y el PDF, en la misma carpeta.')],
       ['wokwi', t('Wokwi (diagram.json)'), t('Para abrirlo en wokwi.com y seguir simulando allí.')],
-      ['tabla', t('Tabla (.csv)'), t('Conexiones y lista de materiales, para llevarlas al taller.')]
+      ['tabla', t('Tabla (.csv)'), t('Conexiones y lista de materiales, para llevarlas al taller.')],
+      ['montaje', t('Montaje (.png)'), t('La placa en 2D, en imagen, para pegarla en el cuaderno.')]
     ];
     const box = back.querySelector('.bwdlg-opts');
     opts.forEach(([kind, label, hint]) => {
@@ -1088,6 +1101,7 @@ export async function exportProject() {
     if (art.pdf) files.push([art.pdfName, art.pdf]);
     if (art.wokwi) files.push([art.wokwiName, art.wokwi]);
     if (art.csv) files.push([art.csvName, art.csv]);
+    if (art.png) files.push([art.pngName, art.png]);
     if (!files.length) throw new Error('nada que guardar');
 
     /* Lo que Wokwi no sabe dibujar no se inventa: se dice cuántas piezas

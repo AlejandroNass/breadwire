@@ -48,6 +48,8 @@ function check(name, cond, extra = '') {
     [...document.querySelectorAll('.bwdlg-opts button[data-kind]')].map(b => b.getAttribute('data-kind')));
   check('el diálogo de exportar abre', opciones.length > 0, JSON.stringify(opciones));
   check('y ofrece la opción de Wokwi', opciones.includes('wokwi'), JSON.stringify(opciones));
+  /* F1.17 · el Traductor entrega además la tabla y el montaje (D-19). */
+  check('y las de tabla y montaje', opciones.includes('tabla') && opciones.includes('montaje'), JSON.stringify(opciones));
 
   /* ---------- 2 · elegir Wokwi descarga un diagram.json ---------- */
   const espera = page.waitForEvent('download', { timeout: 20000 }).catch(() => null);
@@ -66,6 +68,25 @@ function check(name, cond, extra = '') {
     check('y por dentro es un diagrama de Wokwi',
       !!json && json.version === 1 && json.editor === 'wokwi' && Array.isArray(json.parts),
       json ? JSON.stringify({ v: json.version, editor: json.editor, parts: json.parts.length }) : 'no es JSON');
+  }
+
+  /* ---------- 2 bis · la tabla se descarga con su nombre estable ---------- */
+  await page.click('#btnFile');
+  await page.waitForTimeout(300);
+  await page.click('#miExport');
+  await page.waitForSelector('.bwdlg-opts button[data-kind]', { timeout: 10000 }).catch(() => null);
+  const esperaTabla = page.waitForEvent('download', { timeout: 20000 }).catch(() => null);
+  await page.click('.bwdlg-opts button[data-kind="tabla"]');
+  await page.waitForSelector('button[data-mode="download"]', { timeout: 15000 }).catch(() => null);
+  await page.click('button[data-mode="download"]');
+  const dlTabla = await esperaTabla;
+  check('la tabla se descarga', !!dlTabla, dlTabla ? dlTabla.suggestedFilename() : 'sin descarga');
+  if (dlTabla) {
+    check('con el nombre estable de D-19', dlTabla.suggestedFilename() === 'breadwire-traductor-tabla.csv', dlTabla.suggestedFilename());
+    const rutaT = await dlTabla.path();
+    let texto = '';
+    try { texto = require('node:fs').readFileSync(rutaT, 'utf8'); } catch (_) { texto = ''; }
+    check('y lleva dentro las dos secciones', /red;pieza;pata/.test(texto) && /tipo;cantidad;referencias/.test(texto), texto.slice(0, 60));
   }
 
   /* ---------- 3 · la consola ---------- */
