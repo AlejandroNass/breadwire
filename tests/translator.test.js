@@ -10,11 +10,15 @@
 const fs = require('fs');
 const path = require('path');
 const assert = require('assert');
+const vm = require('vm');
 
 /* ---------- Cargar translator.js ---------- */
 global.window = global;
 const src = fs.readFileSync(path.join(__dirname, '..', 'translator.js'), 'utf8');
-eval(src);
+/* Con `filename`: mismo código y mismo efecto, pero V8 sabe de qué fichero
+   son estas líneas y `cover-lines` las cuenta. Con `eval` la cobertura de
+   translator.js salía a cero desde las suites. */
+new vm.Script(src, { filename: path.join(__dirname, '..', 'translator.js') }).runInThisContext();
 
 /* ---------- Tablero simulado (mismo modelo que protoboard.html) ---------- */
 function makeBoard(cols = 30, rails = false) {

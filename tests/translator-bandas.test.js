@@ -27,7 +27,10 @@ const assert = require('assert');
 /* El traductor es un script clásico: se evalúa en el contexto global para que
    deje sus publicaciones en `window`. */
 global.window = global;
-vm.runInThisContext(fs.readFileSync(path.join(__dirname, '..', 'translator.js'), 'utf8'));
+new vm.Script(
+  fs.readFileSync(path.join(__dirname, '..', 'translator.js'), 'utf8'),
+  { filename: path.join(__dirname, '..', 'translator.js') }
+).runInThisContext();
 const R = global.window.WIREBOARD_RES;
 
 let passed = 0, failed = 0;

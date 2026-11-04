@@ -22,11 +22,15 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const vm = require('node:vm');
 
 global.window = global;
 const src = fs.readFileSync(path.join(__dirname, '..', 'translator.js'), 'utf8');
-// eslint-disable-next-line no-eval
-eval(src);
+/* `vm.Script` con `filename` en vez de `eval`: el código es el mismo y se
+   ejecuta igual, pero V8 sabe a qué fichero pertenece y `cover-lines` puede
+   contar estas líneas. Con `eval` la cobertura de translator.js salía a cero
+   desde las suites y sólo la veían las sondas. */
+new vm.Script(src, { filename: path.join(__dirname, '..', 'translator.js') }).runInThisContext();
 
 /* ---------- el tablero ---------- */
 function makeBoard(cols = 30, rails = true) {
