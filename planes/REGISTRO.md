@@ -2265,6 +2265,7 @@ no leyendo el HTML: la mitad los crea el JavaScript.
 | simulador.html | `id:btnExportSvg` | Esquema SVG | sí | t-sim |
 | simulador.html | `id:btnExportPng` | Montaje PNG | sí | t-sim |
 | simulador.html | `id:btnExportCsv` | Tabla CSV | sí | t-sim |
+| simulador.html | `id:btnExportPdf` | PDF de la hoja | sí | t-sim |
 | simulador.html | `id:exampleSel` | LED con resistenciaDivisor de tensiónDos | sí | t-sim |
 | simulador.html | `id:btnEmbed` | Insertar | sí | t-buttons |
 | simulador.html | `data:data-type=vsource` | + − Pila / fuenteTensión continua | sí | t-buttons |
@@ -2870,7 +2871,7 @@ Cada fila es una cadena que se ve; las columnas dicen qué le falta.
 | home.html | Diseña, simula y monta circuitos en el navegador. | sí | sí | sí | sí |
 | home.html | Cuatro entornos en una sola web para el esquema, la lógica digital, la simulación y el análisis en alterna. | sí | sí | sí | sí |
 | home.html | Probar con un ejemplo | sí | sí | sí | sí |
-| home.html | P = V·I | **no** | **no** | — | sí |
+| home.html | Z = R + jX | sí | sí | **no** | sí |
 | home.html | AI | **no** | **no** | — | sí |
 | home.html | Traductor | sí | sí | sí | sí |
 | home.html | Digital | sí | sí | **no** | sí |
@@ -4059,6 +4060,7 @@ Cada fila es una cadena que se ve; las columnas dicen qué le falta.
 | simulador.html | Esquema SVG | sí | sí | sí | sí |
 | simulador.html | Montaje PNG | sí | sí | sí | sí |
 | simulador.html | Tabla CSV | sí | sí | sí | sí |
+| simulador.html | PDF de la hoja | sí | sí | sí | sí |
 | simulador.html | Ejemplo | sí | sí | sí | sí |
 | simulador.html | LED con resistencia | sí | sí | sí | sí |
 | simulador.html | Divisor de tensión | sí | sí | sí | sí |
@@ -4162,6 +4164,7 @@ Cada fila es una cadena que se ve; las columnas dicen qué le falta.
 | simulador.html | El esquema como SVG, con sus estilos dentro | sí | sí | sí | sí |
 | simulador.html | El montaje en 2D como imagen, a doble resolución | sí | sí | sí | sí |
 | simulador.html | Las medidas de cada elemento, en una hoja de cálculo | sí | sí | sí | sí |
+| simulador.html | Esquema, montaje y medidas en una hoja | sí | sí | sí | sí |
 | simulador.html | Circuito de ejemplo | sí | sí | sí | sí |
 | simulador.html | Código para insertar este ejemplo en otra web | sí | sí | sí | sí |
 | simulador.html | Paleta de componentes | sí | sí | sí | sí |
