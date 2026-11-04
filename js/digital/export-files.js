@@ -8,7 +8,11 @@
    llamaba cambie.
    ============================================================ */
 
-import { rasterize } from '../export/svg.js';
+/* `downloadBlob` se IMPORTA además de reexportarse: `exportPdfFile` lo llama
+   dentro de este módulo, y un `export { x } from` no crea un nombre local.
+   Sin esta línea, «Imprimir» y el PDF de una vista morían con
+   «downloadBlob is not defined» —lo cazó `t-menu-all`, no una suite—. */
+import { rasterize, downloadBlob } from '../export/svg.js';
 import { componerPagina } from '../export/pagina.js';
 
 export {
