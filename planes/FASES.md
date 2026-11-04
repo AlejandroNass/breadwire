@@ -105,6 +105,8 @@ cambios a la vez, porque entonces no se sabe cuál movió el número.
 | 80 | 2 × 2 | 856 ms | 2 000 ms |
 | 100 | 2 × 2 | 1 188 ms | 2 000 ms |
 
+**El 3D, medido aparte** (`t-perf-3d.cjs`, 40 integrados): **124,1 fps despierta** —el presupuesto es 60— y **9,6 fps en reposo** con tope 16, o sea que el ahorro de GPU sigue en pie. Tarjeta: Intel UHD (D3D11). **No hay nada que optimizar ahí**: el 3D va al doble del presupuesto, y tocarlo sería optimizar lo que ya está por delante de lo que se pide.
+
 Hay un **40 % de margen** a 100 piezas. Ese es el número contra el que se
 juzga cualquier cambio de fluidez: si un cambio en el 3D no mueve esto ni
 rompe nada, se queda; si lo empeora, se revierte. **Todavía no se ha tocado
